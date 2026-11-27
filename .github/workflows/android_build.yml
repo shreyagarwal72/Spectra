@@ -44,7 +44,7 @@ jobs:
             echo "$SIGNING_KEY" | base64 -d > /tmp/signing.keystore
             SIGN_ARGS="-PRELEASE_STORE_FILE=/tmp/signing.keystore -PRELEASE_STORE_PASSWORD=$KEY_STORE_PASSWORD -PRELEASE_KEY_ALIAS=$KEY_ALIAS -PRELEASE_KEY_PASSWORD=$KEY_PASSWORD"
           fi
-          ./gradlew :app:assembleRelease $SIGN_ARGS -x lint -x lintVitalRelease -x test --build-cache --parallel --no-daemon
+          ./gradlew :app:assembleRelease $SIGN_ARGS --build-cache --parallel --no-daemon
 
       - name: Rename Release APK
         run: |
