@@ -75,6 +75,7 @@ fun SpectraScaffold(
         PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
         Scaffold(
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 ExpressiveHeader(
                     title = title,
