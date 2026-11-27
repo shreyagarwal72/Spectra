@@ -50,13 +50,13 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailApi.addTag
 import com.aistra.hail.app.HailData
-import com.coolappstore.everlastingandroidtweak.databinding.DialogInputBinding
+import com.coolappstore.spectra.databinding.DialogInputBinding
 import com.aistra.hail.extensions.*
 import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.ui.theme.AppTheme
@@ -355,7 +355,7 @@ class PagerFragment : MainFragment(), MenuProvider {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier            = Modifier.padding(32.dp)
             ) {
-                // Card-style icon container matching Everlasting's feature icon aesthetic
+                // Card-style icon container matching Spectra's feature icon aesthetic
                 Surface(
                     shape  = RoundedCornerShape(28.dp),
                     color  = MaterialTheme.colorScheme.surfaceContainerHigh,

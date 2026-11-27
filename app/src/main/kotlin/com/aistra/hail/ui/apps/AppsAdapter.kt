@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
-import com.coolappstore.everlastingandroidtweak.databinding.ItemAppsBinding
+import com.coolappstore.spectra.databinding.ItemAppsBinding
 import com.aistra.hail.utils.AppIconCache
 import com.aistra.hail.utils.HPackages
 import com.google.android.material.color.MaterialColors

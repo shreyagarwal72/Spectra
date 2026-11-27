@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- ═══════════════════════════════════════════════════════════════════════
-         EVERLASTING CORE PERMISSIONS
+         SPECTRA CORE PERMISSIONS
     ════════════════════════════════════════════════════════════════════════ -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -55,9 +55,7 @@
     <uses-feature android:name="android.hardware.sensor.proximity"     android:required="false" />
     <uses-feature android:name="android.hardware.telephony"            android:required="false" />
 
-    <!-- ═══════════════════════════════════════════════════════════════════════
-         HAIL PERMISSIONS
-    ════════════════════════════════════════════════════════════════════════ -->
+    <!-- Hail App Freezer Permissions -->
     <uses-sdk tools:overrideLibrary="rikka.shizuku.api, com.rosan.dhizuku.api"/>
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission"/>
@@ -71,71 +69,33 @@
     <uses-permission android:name="com.oasisfeng.island.permission.FREEZE_PACKAGE"/>
     <uses-permission android:name="com.oasisfeng.island.permission.SUSPEND_PACKAGE"/>
 
-    <!-- ═══════════════════════════════════════════════════════════════════════
-         LOCKSCREEN WIDGETS PERMISSIONS
-    ════════════════════════════════════════════════════════════════════════ -->
-    <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
-    <uses-permission android:name="android.permission.BIND_APPWIDGET"
-        tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
-    <uses-permission android:name="tk.zwander.lockscreenwidgets.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-
-    <!-- Huawei weather (used by some LSW widgets) -->
-    <uses-permission android:name="com.huawei.android.totemweather.permission.ACCESS_WEATHERCLOCK_PROVIDER" />
-    <uses-permission android:name="android.permission.ACCESS_WEATHERCLOCK_PROVIDER" />
-
     <application
-        android:name=".EverlastingApp"
+        android:name=".SpectraApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.EverlastingAndroidTweak"
-        tools:targetApi="31">
+        android:theme="@style/Theme.Spectra"
+        tools:targetApi="33">
 
-        <!-- ══════════════════════════════════════════════════════════════════
-             EVERLASTING ACTIVITIES
-        ═══════════════════════════════════════════════════════════════════ -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.EverlastingAndroidTweak">
+            android:theme="@style/Theme.Spectra">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- SwiftSlate -->
-        <activity
-            android:name="com.musheer360.swiftslate.MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.EverlastingAndroidTweak" />
-
-        <!-- Watermark -->
-        <activity
-            android:name=".ui.activities.WatermarkActivity"
-            android:exported="false"
-            android:theme="@style/Theme.EverlastingAndroidTweak"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
-            </intent-filter>
-        </activity>
-
-        <!-- ══════════════════════════════════════════════════════════════════
-             EVERLASTING SERVICES
-        ═══════════════════════════════════════════════════════════════════ -->
-        <!-- Single merged accessibility service: Everlasting + Lock Screen Widgets + SwiftSlate AI -->
+        <!-- Core Accessibility Service -->
         <service
-            android:name=".services.EverlastingAccessibilityService"
+            android:name=".services.SpectraAccessibilityService"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             tools:ignore="AccessibilityPolicy">
@@ -147,8 +107,7 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
-
-        <service android:name=".services.EverlastingForegroundService"
+        <service android:name=".services.SpectraForegroundService"
             android:exported="false"
             android:foregroundServiceType="specialUse" />
         <service android:name=".features.musicleveler.MusicLevelerOverlayService"
@@ -214,13 +173,7 @@
             android:label="@string/tile_volume_boost" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 
-        <service android:name=".features.tiles.ScaleAnimationsTileService" android:exported="true"
-            android:label="@string/tile_scale_animations" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-
-        <!-- ══════════════════════════════════════════════════════════════════
-             EVERLASTING RECEIVERS / PROVIDERS
-        ═══════════════════════════════════════════════════════════════════ -->
+        <!-- Receivers / Providers -->
         <receiver android:name=".services.BootReceiver" android:exported="true">
             <intent-filter android:priority="1000">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -228,26 +181,6 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".features.autoreboot.AutoRebootReceiver" android:exported="false" />
-
-        <!-- Notification Lighting + Flash Pulse -->
-        <service
-            android:name=".features.notiflight.NotificationLightingService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse" />
-        <receiver
-            android:name=".features.notiflight.FlashlightActionReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.coolappstore.everlastingandroidtweak.ACTION_PULSE_NOTIFICATION" />
-                <action android:name="com.coolappstore.everlastingandroidtweak.ACTION_FLASHLIGHT_TOGGLE" />
-            </intent-filter>
-        </receiver>
-        <receiver android:name=".features.watermark.WatermarkReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MEDIA_SCANNER_SCAN_FILE" />
-                <data android:scheme="file" />
-            </intent-filter>
-        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -259,7 +192,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Shizuku (one provider covers both Everlasting + LSW) -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
@@ -268,9 +200,7 @@
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
-        <!-- ══════════════════════════════════════════════════════════════════
-             HAIL APP FREEZER INTEGRATION
-        ═══════════════════════════════════════════════════════════════════ -->
+        <!-- Hail App Freezer Integration -->
         <activity
             android:name="com.aistra.hail.ui.main.MainActivity"
             android:exported="true"
@@ -315,13 +245,6 @@
             <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin"/>
             <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
         </receiver>
-        <receiver android:name=".features.security.SecurityDeviceAdminReceiver"
-            android:description="@string/app_name"
-            android:exported="false"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin"/>
-            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
-        </receiver>
         <receiver android:name="com.aistra.hail.receiver.ScreenOffReceiver" android:exported="false"/>
         <receiver android:name="com.aistra.hail.receiver.UnsuspendedReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.PACKAGE_UNSUSPENDED_MANUALLY"/></intent-filter>
@@ -339,264 +262,6 @@
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
-
-        <!-- ══════════════════════════════════════════════════════════════════
-             LOCKSCREEN WIDGETS INTEGRATION
-        ═══════════════════════════════════════════════════════════════════ -->
-
-        <!-- Main LSW activity – launched from Everlasting's Lock Screen Widgets card -->
-        <activity
-            android:name="tk.zwander.lockscreenwidgets.MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme.NoActionBar" />
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.add.AddFrameWidgetActivity"
-            android:exported="true" android:label="@string/add_widget"
-            android:excludeFromRecents="true" android:launchMode="singleTop"
-            android:theme="@style/AppTheme.NoActionBar" android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.add.AddWidgetStackWidgetActivity"
-            android:exported="true" android:label="@string/add_widget"
-            android:excludeFromRecents="true" android:launchMode="singleTop"
-            android:theme="@style/AppTheme.NoActionBar" android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.common.activities.add.AddTileWidgetActivity"
-            android:exported="true" android:label="@string/add_widget"
-            android:excludeFromRecents="true" android:launchMode="singleTop"
-            android:theme="@style/AppTheme.NoActionBar" android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.common.activities.OnboardingActivity"
-            android:exported="false" android:theme="@style/AppTheme"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.common.activities.DismissOrUnlockActivity"
-            android:exported="false" android:launchMode="singleInstancePerTask"
-            android:excludeFromRecents="true" android:theme="@style/AppTheme.Null" />
-
-        <activity android:name="tk.zwander.common.activities.HideForIDsActivity"
-            android:exported="false" android:theme="@style/AppTheme.NoActionBar"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.UsageActivity"
-            android:exported="false" android:label="@string/usage"
-            android:theme="@style/AppTheme.NoActionBar" android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.add.ReconfigureFrameWidgetActivity"
-            android:exported="false" android:theme="@style/AppTheme.Null"
-            android:excludeFromRecents="true" />
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.add.WidgetStackReconfigureActivity"
-            android:exported="false" android:theme="@style/AppTheme.Null"
-            android:excludeFromRecents="true" />
-
-        <activity android:name="tk.zwander.widgetdrawer.activities.add.ReconfigureDrawerWidgetActivity"
-            android:exported="false" android:theme="@style/AppTheme.Null"
-            android:excludeFromRecents="true" />
-
-        <activity android:name="tk.zwander.widgetdrawer.activities.add.AddDrawerWidgetActivity"
-            android:exported="false" android:label="@string/add_widget"
-            android:excludeFromRecents="true" android:launchMode="singleTop"
-            android:theme="@style/AppTheme.NoActionBar" android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.widgetdrawer.activities.TriggerActivity"
-            android:label="@string/open_drawer" android:theme="@style/AppTheme.Null"
-            android:exported="true" android:launchMode="singleInstancePerTask">
-            <intent-filter><action android:name="android.intent.action.MAIN" /></intent-filter>
-        </activity>
-
-        <activity android:name="tk.zwander.widgetdrawer.activities.ShortcutConfigActivity"
-            android:exported="true" android:excludeFromRecents="true"
-            android:theme="@style/AppTheme.Null" android:label="@string/open_widget_drawer">
-            <intent-filter><action android:name="android.intent.action.CREATE_SHORTCUT" /></intent-filter>
-        </activity>
-
-        <activity android:name="tk.zwander.common.activities.HideOnAppsChooserActivity"
-            android:label="@string/settings_screen_hide_on_present_apps"
-            android:exported="false" android:theme="@style/AppTheme.NoActionBar"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity android:name="tk.zwander.common.activities.PermissionIntentLaunchActivity"
-            android:exported="false" android:theme="@style/AppTheme.Null"
-            android:launchMode="singleInstancePerTask" android:excludeFromRecents="true" />
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerCanShowActivity"
-            android:exported="true" android:label="@string/allow_show_frame"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerCanNotShowActivity"
-            android:exported="true" android:label="@string/disallow_show_frame"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerForceShowActivity"
-            android:exported="true" android:label="@string/force_show_frame"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerUnForceShowActivity"
-            android:exported="true" android:label="@string/unforce_show_frame"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerIsAllowedToShowFrame"
-            android:exported="true" android:label="@string/frame_allowed_to_show"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_CONDITION" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerIsShowingFrame"
-            android:exported="true" android:label="@string/is_showing_frame"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_CONDITION" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.TaskerIsForceShowingFrame"
-            android:exported="true" android:label="@string/frame_forced_to_show"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_CONDITION" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.widgetdrawer.activities.TaskerShowDrawerActivity"
-            android:exported="true" android:label="@string/open_drawer"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.widgetdrawer.activities.TaskerHideDrawerActivity"
-            android:exported="true" android:label="@string/close_widget_drawer"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" /></intent-filter>
-        </activity>
-        <activity android:name="tk.zwander.widgetdrawer.activities.TaskerIsShowingDrawer"
-            android:exported="true" android:label="@string/is_showing_drawer"
-            android:theme="@style/AppTheme.Null">
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.EDIT_CONDITION" /></intent-filter>
-        </activity>
-
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.WidgetStackConfigure"
-            android:theme="@style/AppTheme.NoActionBar" android:windowSoftInputMode="adjustResize"
-            android:taskAffinity="@string/configure_task_affinity"
-            android:excludeFromRecents="true" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
-        </activity>
-
-        <activity android:name="tk.zwander.common.activities.SelectIconPackActivity"
-            android:exported="false" android:label="@string/choose_icon_pack"
-            android:windowSoftInputMode="adjustResize" android:theme="@style/AppTheme.NoActionBar" />
-        <activity android:name="tk.zwander.common.activities.SelectIconFromPackActivity"
-            android:exported="false" android:label="@string/choose_icon_override"
-            android:windowSoftInputMode="adjustResize" android:theme="@style/AppTheme.NoActionBar" />
-        <activity android:name="tk.zwander.widgetdrawer.activities.ComposeDrawerSettingsActivity"
-            android:exported="false" android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme.NoActionBar" />
-        <activity android:name="tk.zwander.lockscreenwidgets.activities.ComposeFrameSettingsActivity"
-            android:exported="false" android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme.NoActionBar" />
-        <activity android:name="tk.zwander.common.activities.WidgetStackListActivity"
-            android:exported="true" android:windowSoftInputMode="adjustResize"
-            android:theme="@style/AppTheme.NoActionBar" />
-
-
-        <!-- LSW notification count is now handled by AutoFreezeService above -->
-
-        <!-- LSW QS Tiles -->
-        <service android:name="tk.zwander.common.tiles.EnableDisableTile"
-            android:label="@string/frame_enabled"
-            android:icon="@drawable/ic_baseline_power_settings_new_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-        <service android:name="tk.zwander.common.tiles.EnableDisableDrawerTile"
-            android:label="@string/drawer_enabled"
-            android:icon="@drawable/ic_baseline_power_settings_new_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-        <service android:name="tk.zwander.common.tiles.widget.WidgetTileOne"
-            android:label="@string/app_name" android:icon="@drawable/ic_baseline_launch_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-        <service android:name="tk.zwander.common.tiles.widget.WidgetTileTwo"
-            android:label="@string/app_name" android:icon="@drawable/ic_baseline_launch_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-        <service android:name="tk.zwander.common.tiles.widget.WidgetTileThree"
-            android:label="@string/app_name" android:icon="@drawable/ic_baseline_launch_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-        <service android:name="tk.zwander.common.tiles.widget.WidgetTileFour"
-            android:label="@string/app_name" android:icon="@drawable/ic_baseline_launch_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-        <service android:name="tk.zwander.common.tiles.widget.WidgetTileFive"
-            android:label="@string/app_name" android:icon="@drawable/ic_baseline_launch_24"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true" tools:targetApi="n">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-
-        <service android:name="tk.zwander.common.appwidget.RemoteViewsProxyService"
-            android:exported="true" android:permission="android.permission.BIND_REMOTEVIEWS" />
-        <service android:name="tk.zwander.common.appwidget.WidgetStackMonitorService"
-            android:foregroundServiceType="specialUse" android:exported="false" />
-
-        <!-- LSW App-Widget Providers -->
-        <receiver android:name="tk.zwander.lockscreenwidgets.appwidget.IDListProvider"
-            android:label="@string/id_list" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/id_list_provider_info" />
-        </receiver>
-        <receiver android:name="tk.zwander.lockscreenwidgets.appwidget.BlankWidgetProvider"
-            android:label="@string/blank_widget" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/blank_widget_provider_info" />
-        </receiver>
-        <receiver android:name="tk.zwander.lockscreenwidgets.appwidget.WidgetStackProvider"
-            android:label="@string/widget_stack" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_stack_provider" />
-        </receiver>
-        <receiver android:name="tk.zwander.common.appwidget.OpenDrawerProvider"
-            android:label="@string/open_drawer" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/open_drawer_provider_info" />
-        </receiver>
-        <receiver android:name="tk.zwander.common.receivers.OpenDrawerReceiver"
-            android:label="@string/open_drawer" android:exported="true"
-            tools:ignore="ExportedReceiver">
-            <intent-filter>
-                <action android:name="${applicationId}.action.OPEN_DRAWER" />
-            </intent-filter>
-        </receiver>
-        <receiver android:name="tk.zwander.common.receivers.PackageReplacedReceiver"
-            android:exported="true">
-            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
-        </receiver>
-
-        <!-- Tasker integration -->
-        <service android:name="com.joaomgcd.taskerpluginlibrary.action.IntentServiceAction"
-            android:exported="true" tools:ignore="ExportedService">
-            <meta-data android:name="canBind" android:value="true" />
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.FIRE_SETTING" /></intent-filter>
-        </service>
-        <service android:name="com.joaomgcd.taskerpluginlibrary.condition.IntentServiceCondition"
-            android:exported="true" tools:ignore="ExportedService">
-            <meta-data android:name="canBind" android:value="true" />
-            <intent-filter><action android:name="com.twofortyfouram.locale.intent.action.QUERY_CONDITION" /></intent-filter>
-        </service>
-
-        <!-- Bugsnag API key (harmless since Bugsnag is disabled at runtime) -->
-        <meta-data android:name="com.bugsnag.android.API_KEY"
-            android:value="a7b3e6e6f38ef16b7c3e80cb689f78a3"/>
-        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
 
     </application>
 </manifest>

@@ -1,0 +1,62 @@
+name: Build Spectra Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: spectra-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Assemble Signed Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Decode Signing Keystore
+        if: ${{ secrets.SIGNING_KEY != '' }}
+        run: |
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > /tmp/signing.keystore
+
+      - name: Build Signed Release APK
+        env:
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          SIGN_ARGS=""
+          if [ -f /tmp/signing.keystore ]; then
+            SIGN_ARGS="-PRELEASE_STORE_FILE=/tmp/signing.keystore -PRELEASE_STORE_PASSWORD=$KEY_STORE_PASSWORD -PRELEASE_KEY_ALIAS=$KEY_ALIAS -PRELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          fi
+          ./gradlew :app:assembleRelease $SIGN_ARGS -x lint -x lintVitalRelease -x test --build-cache --parallel --no-daemon
+
+      - name: Rename Release APK
+        run: |
+          mkdir -p build/release
+          cp app/build/outputs/apk/release/*.apk build/release/Spectra-v8.0.0-release.apk
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Spectra-v8.0.0-release-apk
+          path: build/release/*.apk
+          retention-days: 14

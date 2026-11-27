@@ -1,0 +1,532 @@
+package com.coolappstore.spectra.ui.screens
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.ShapeLine
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.preference.PreferenceManager
+import com.aistra.hail.app.HailData
+import com.coolappstore.spectra.BuildConfig
+import com.coolappstore.spectra.data.AppPreferences
+import com.coolappstore.spectra.ui.m3e.AppFont
+import com.coolappstore.spectra.ui.m3e.ColorStyle
+import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
+import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
+import com.coolappstore.spectra.ui.m3e.GSFlexPreset
+import com.coolappstore.spectra.ui.m3e.PetalBadgeVariant
+import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalGroup
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalGroupNavigationRow
+import com.coolappstore.spectra.ui.m3e.PetalGroupPosition
+import com.coolappstore.spectra.ui.m3e.PetalGroupRow
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalSettingsToggleRow
+import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.SpectraColorPickerDialog
+import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.navigation.Screen
+import com.coolappstore.spectra.utils.PermissionManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun SettingsScreen(navController: NavController) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val dynamicColor by AppPreferences.get(AppPreferences.DYNAMIC_COLOR, true).collectAsState(true)
+    val themeMode by AppPreferences.get(AppPreferences.DARK_THEME, 0).collectAsState(0)
+    val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
+    val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, true).collectAsState(true)
+    val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
+    val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
+    val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
+    val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
+    val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
+    val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
+    val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
+
+    val hailPrefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
+    LaunchedEffect(dynamicColor, themeMode, customPrimary) {
+        hailPrefs.edit()
+            .putBoolean(HailData.SPECTRA_DYNAMIC_COLOR, dynamicColor)
+            .putInt(HailData.SPECTRA_THEME_MODE, themeMode)
+            .putString(HailData.SPECTRA_CUSTOM_PRIMARY, customPrimary.trimStart('#'))
+            .apply()
+    }
+
+    var permA11y by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
+    var permOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
+    var permNotif by remember { mutableStateOf(PermissionManager.isNotificationListenerEnabled(context)) }
+    var permUsage by remember { mutableStateOf(PermissionManager.hasUsageStatsPermission(context)) }
+    var permAlarm by remember { mutableStateOf(PermissionManager.hasExactAlarmPermission(context)) }
+    var permShizuku by remember { mutableStateOf(PermissionManager.isShizukuGranted()) }
+    var permPostNotif by remember { mutableStateOf(PermissionManager.hasPostNotifications(context)) }
+    var permCamera by remember { mutableStateOf(PermissionManager.hasCamera(context)) }
+    var permAudio by remember { mutableStateOf(PermissionManager.hasRecordAudio(context)) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            permA11y = PermissionManager.isAccessibilityEnabled(context)
+            permOverlay = PermissionManager.hasOverlayPermission(context)
+            permNotif = PermissionManager.isNotificationListenerEnabled(context)
+            permUsage = PermissionManager.hasUsageStatsPermission(context)
+            permAlarm = PermissionManager.hasExactAlarmPermission(context)
+            permShizuku = PermissionManager.isShizukuGranted()
+            permPostNotif = PermissionManager.hasPostNotifications(context)
+            permCamera = PermissionManager.hasCamera(context)
+            permAudio = PermissionManager.hasRecordAudio(context)
+            delay(2000L)
+        }
+    }
+
+    val runtimePermLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        permPostNotif = PermissionManager.hasPostNotifications(context)
+        permCamera = PermissionManager.hasCamera(context)
+        permAudio = PermissionManager.hasRecordAudio(context)
+    }
+
+    val backupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val json = JSONObject().apply {
+                    put("app", "spectra")
+                    put("version", BuildConfig.VERSION_NAME)
+                    put("dynamic_color", dynamicColor)
+                    put("dark_theme", themeMode)
+                    put("amoled_enabled", amoledEnabled)
+                    put("bloom_enabled", bloomEnabled)
+                    put("app_font", appFontName)
+                    put("font_preset", fontPresetName)
+                    put("color_style", colorStyleName)
+                    put("custom_primary_color", customPrimary)
+                    put("icon_style_solid", iconStyleSolid)
+                    put("shake_torch_enabled", AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first())
+                    put("twist_camera_enabled", AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first())
+                    put("custom_haptics_enabled", AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first())
+                    put("double_tap_back_enabled", AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).first())
+                    put("flip_dnd_enabled", AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first())
+                }
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(json.toString(2).toByteArray()) }
+                }
+                Toast.makeText(context, "Spectra backup saved", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Backup failed: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText() ?: ""
+                }
+                val json = JSONObject(text)
+                if (json.has("dynamic_color")) AppPreferences.set(AppPreferences.DYNAMIC_COLOR, json.getBoolean("dynamic_color"))
+                if (json.has("dark_theme")) AppPreferences.set(AppPreferences.DARK_THEME, json.getInt("dark_theme"))
+                if (json.has("amoled_enabled")) AppPreferences.set(AppPreferences.AMOLED_ENABLED, json.getBoolean("amoled_enabled"))
+                if (json.has("bloom_enabled")) AppPreferences.set(AppPreferences.BLOOM_ENABLED, json.getBoolean("bloom_enabled"))
+                if (json.has("app_font")) AppPreferences.set(AppPreferences.APP_FONT, json.getString("app_font"))
+                if (json.has("font_preset")) AppPreferences.set(AppPreferences.FONT_PRESET, json.getString("font_preset"))
+                if (json.has("color_style")) AppPreferences.set(AppPreferences.COLOR_STYLE, json.getString("color_style"))
+                if (json.has("custom_primary_color")) AppPreferences.set(AppPreferences.CUSTOM_PRIMARY_COLOR, json.getString("custom_primary_color"))
+                if (json.has("icon_style_solid")) AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, json.getBoolean("icon_style_solid"))
+                Toast.makeText(context, "Settings restored", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    var showColorPicker by remember { mutableStateOf(false) }
+    var showResetDialog by remember { mutableStateOf(false) }
+
+    if (showColorPicker) {
+        SpectraColorPickerDialog(
+            initialHex = customPrimary.ifBlank { "#6750A4" },
+            onDismiss = { showColorPicker = false },
+            onColorSelected = { hex ->
+                scope.launch {
+                    AppPreferences.set(AppPreferences.DYNAMIC_COLOR, false)
+                    AppPreferences.set(AppPreferences.CUSTOM_PRIMARY_COLOR, hex)
+                }
+            },
+        )
+    }
+
+    if (showResetDialog) {
+        PetalDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = "Reset All Settings?",
+            confirmText = "Reset",
+            onConfirm = {
+                showResetDialog = false
+                scope.launch {
+                    AppPreferences.clearAll()
+                    AppPreferences.set(AppPreferences.FIRST_LAUNCH_DONE, true)
+                    Toast.makeText(context, "All settings reset", Toast.LENGTH_SHORT).show()
+                }
+            },
+        ) {
+            Text(
+                "This resets all Spectra preferences and theme options back to defaults.",
+                style = PetalText.dialogBody,
+            )
+        }
+    }
+
+    SpectraScaffold(
+        title = "Settings",
+        subtitle = "Material 3 Expressive · v${BuildConfig.VERSION_NAME}",
+        pageKey = "spectra_settings",
+        onBack = { navController.popBackStack() },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            item(key = "sec_theme") {
+                PetalSettingsSection(title = "Theme & Color") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Theme Mode", style = PetalText.rowTitle)
+                            val themeId = when (themeMode) {
+                                1 -> "light"
+                                2, 3 -> "dark"
+                                else -> "system"
+                            }
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("system", "System"),
+                                    ExpressiveSegmentItem("light", "Light"),
+                                    ExpressiveSegmentItem("dark", "Dark"),
+                                ),
+                                selectedId = themeId,
+                                onItemSelected = { id ->
+                                    val mode = when (id) {
+                                        "light" -> 1
+                                        "dark" -> 2
+                                        else -> 0
+                                    }
+                                    scope.launch { AppPreferences.set(AppPreferences.DARK_THEME, mode) }
+                                },
+                            )
+                        }
+                    }
+
+                    PetalSettingsToggleRow(
+                        title = "Dynamic Color (Monet)",
+                        subtitle = "Adapt palette from your wallpaper",
+                        icon = Icons.Rounded.Palette,
+                        checked = dynamicColor,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.DYNAMIC_COLOR, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "AMOLED Pure Black",
+                        subtitle = "True #000000 window surface in dark mode",
+                        icon = Icons.Rounded.DarkMode,
+                        checked = amoledEnabled,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AMOLED_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Expressive Bloom Background",
+                        subtitle = "Morphing Material 3 shapes behind cards",
+                        icon = Icons.Rounded.AutoAwesome,
+                        checked = bloomEnabled,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.BLOOM_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Expressive Icon Shapes",
+                        subtitle = "Cookie, clover & flower badge silhouettes",
+                        icon = Icons.Rounded.ShapeLine,
+                        checked = shapesEnabled,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Color Style", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = ColorStyle.entries.map { ExpressiveSegmentItem(it.name, it.label) },
+                                selectedId = colorStyleName,
+                                onItemSelected = { id ->
+                                    scope.launch { AppPreferences.set(AppPreferences.COLOR_STYLE, id) }
+                                },
+                            )
+                        }
+                    }
+
+                    PetalGroupRow(
+                        icon = Icons.Rounded.ColorLens,
+                        title = "Custom Seed Accent",
+                        subtitle = if (dynamicColor) "Disables Dynamic Color when picked" else customPrimary.ifBlank { "Default seed" },
+                        position = PetalGroupPosition.BOTTOM,
+                        onClick = { showColorPicker = true },
+                    ) {
+                        val preview = try {
+                            Color(android.graphics.Color.parseColor(customPrimary.ifBlank { "#6750A4" }))
+                        } catch (_: Throwable) {
+                            MaterialTheme.colorScheme.primary
+                        }
+                        Box(
+                            Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(preview)
+                                .border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        )
+                    }
+                }
+            }
+
+            item(key = "sec_fonts") {
+                PetalSettingsSection(title = "Typography & Icons") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Rounded.FontDownload, null, tint = MaterialTheme.colorScheme.primary)
+                                Text("Variable Font Family", style = PetalText.rowTitle)
+                            }
+                            ExpressiveButtonGroup(
+                                items = AppFont.entries.map { ExpressiveSegmentItem(it.name, it.label) },
+                                selectedId = appFontName,
+                                onItemSelected = { id ->
+                                    scope.launch { AppPreferences.set(AppPreferences.APP_FONT, id) }
+                                },
+                            )
+                            if (appFontName == AppFont.SPECTRA.name) {
+                                Text("Variable Axis Preset", style = PetalText.sectionHeader)
+                                ExpressiveButtonGroup(
+                                    items = GSFlexPreset.entries.map { ExpressiveSegmentItem(it.name, it.label) },
+                                    selectedId = fontPresetName,
+                                    onItemSelected = { id ->
+                                        scope.launch { AppPreferences.set(AppPreferences.FONT_PRESET, id) }
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    PetalSettingsToggleRow(
+                        title = "Solid Icon Badges",
+                        subtitle = "Fill home feature icons with rich color",
+                        icon = Icons.Rounded.Palette,
+                        checked = iconStyleSolid,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, it) } },
+                        position = PetalGroupPosition.BOTTOM,
+                    )
+                }
+            }
+
+            item(key = "sec_perms") {
+                PetalSettingsSection(title = "Permissions") {
+                    val permRows = listOf(
+                        Triple("Accessibility Service", permA11y) { PermissionManager.openAccessibilitySettings(context) },
+                        Triple("Display Over Other Apps", permOverlay) { PermissionManager.openOverlaySettings(context) },
+                        Triple("Notification Listener", permNotif) { PermissionManager.openNotificationListenerSettings(context) },
+                        Triple("Usage Access", permUsage) { PermissionManager.openUsageAccessSettings(context) },
+                        Triple("Exact Alarms", permAlarm) { PermissionManager.openExactAlarmSettings(context) },
+                        Triple("Shizuku Bridge", permShizuku) { PermissionManager.requestShizukuPermission(context) },
+                    )
+                    val permIcons = listOf(
+                        Icons.Rounded.AccessibilityNew,
+                        Icons.Rounded.Layers,
+                        Icons.Rounded.Notifications,
+                        Icons.Rounded.BarChart,
+                        Icons.Rounded.Schedule,
+                        Icons.Rounded.Terminal,
+                    )
+                    PetalGroup(rowCount = permRows.size + 1) { idx, pos ->
+                        if (idx < permRows.size) {
+                            val (label, granted, action) = permRows[idx]
+                            PetalGroupRow(
+                                icon = permIcons[idx],
+                                title = label,
+                                subtitle = if (granted) "Granted & ready" else "Tap to grant",
+                                position = pos,
+                                iconContainer = if (granted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+                                iconTint = if (granted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                                onClick = action,
+                            )
+                        } else {
+                            val runtimeGranted = permPostNotif && permCamera && permAudio
+                            PetalGroupRow(
+                                icon = Icons.Rounded.Security,
+                                title = "Runtime Permissions",
+                                subtitle = if (runtimeGranted) "Camera, Mic & Notifications granted" else "Tap to request Camera, Mic & Notifications",
+                                position = pos,
+                                iconContainer = if (runtimeGranted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = if (runtimeGranted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
+                                onClick = {
+                                    val perms = buildList {
+                                        add(Manifest.permission.CAMERA)
+                                        add(Manifest.permission.RECORD_AUDIO)
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            add(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                    }.toTypedArray()
+                                    runtimePermLauncher.launch(perms)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "sec_data") {
+                PetalSettingsSection(title = "Backup & Updates") {
+                    PetalSettingsToggleRow(
+                        title = "Auto Check Updates",
+                        subtitle = "Periodically check shreyagarwal72/Spectra releases",
+                        icon = Icons.Rounded.SystemUpdateAlt,
+                        checked = autoUpdate,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AUTO_UPDATE_ENABLED, it) } },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Backup Settings",
+                        subtitle = "Export Spectra configuration to JSON",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Backup,
+                        variant = PetalBadgeVariant.SECONDARY,
+                        onClick = {
+                            val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                            backupLauncher.launch("spectra_backup_$stamp.json")
+                        },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Restore Settings",
+                        subtitle = "Import configuration from JSON backup",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Restore,
+                        variant = PetalBadgeVariant.TERTIARY,
+                        onClick = { restoreLauncher.launch(arrayOf("application/json", "*/*")) },
+                    )
+                    PetalGroupRow(
+                        icon = Icons.Rounded.DeleteForever,
+                        title = "Reset All Settings",
+                        subtitle = "Restore factory defaults",
+                        position = PetalGroupPosition.BOTTOM,
+                        iconContainer = MaterialTheme.colorScheme.errorContainer,
+                        iconTint = MaterialTheme.colorScheme.onErrorContainer,
+                        danger = true,
+                        onClick = { showResetDialog = true },
+                    )
+                }
+            }
+
+            item(key = "sec_about") {
+                PetalSettingsSection(title = "About Spectra") {
+                    PetalGroupNavigationRow(
+                        title = "Spectra on GitHub",
+                        subtitle = "github.com/shreyagarwal72/Spectra",
+                        position = PetalGroupPosition.TOP,
+                        icon = Icons.Rounded.Code,
+                        variant = PetalBadgeVariant.PRIMARY,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Rate & Feedback",
+                        subtitle = "Share feedback on Spectra",
+                        position = PetalGroupPosition.BOTTOM,
+                        icon = Icons.Rounded.Star,
+                        variant = PetalBadgeVariant.TERTIARY,
+                        onClick = { navController.navigate(Screen.RatingReview.route) },
+                    )
+                }
+            }
+        }
+    }
+}

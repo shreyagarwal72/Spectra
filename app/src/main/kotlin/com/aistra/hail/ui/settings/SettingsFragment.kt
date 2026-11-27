@@ -33,11 +33,11 @@ import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
-import com.coolappstore.everlastingandroidtweak.databinding.DialogInputBinding
+import com.coolappstore.spectra.databinding.DialogInputBinding
 import com.aistra.hail.ui.main.MainActivity
 import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.ui.theme.AppTheme
@@ -104,7 +104,7 @@ class SettingsFragment : MainFragment(), MenuProvider {
                     // AppCompatDelegate night-mode change which recreates the Activity.
                     // The SharedPreferences write done by the preference library is enough:
                     // Hail's AppTheme observes APP_THEME via observeAsState and recomposes
-                    // automatically, and MainActivity's LaunchedEffect keeps EVERLASTING_THEME_MODE
+                    // automatically, and MainActivity's LaunchedEffect keeps SPECTRA_THEME_MODE
                     // in sync so the whole app updates without any restart.
                     true
                 },

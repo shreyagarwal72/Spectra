@@ -8,7 +8,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.widget.ImageView
 import androidx.collection.LruCache
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.app.HailData
 import kotlinx.coroutines.*
 import me.zhanghai.android.appiconloader.AppIconLoader

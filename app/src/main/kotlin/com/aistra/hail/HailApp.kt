@@ -13,12 +13,16 @@ import com.aistra.hail.app.HailData
 import com.aistra.hail.services.AutoFreezeService
 import com.aistra.hail.utils.HDhizuku
 import com.aistra.hail.utils.HTarget
-import tk.zwander.lockscreenwidgets.App
+import android.app.Application
+import android.os.Build
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 
-// Extends LSW's App so that App.instance is correctly set for all LSW components.
-open class HailApp : App() {
+open class HailApp : Application() {
     override fun onCreate() {
-        super.onCreate()        // LSW App initialises hidden API bypass, widget host, etc.
+        super.onCreate()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            HiddenApiBypass.addHiddenApiExemptions("L")
+        }
         hailApp = this
         if (!HTarget.S) setAppTheme(HailData.appTheme)
         if (HailData.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
