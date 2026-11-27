@@ -28,6 +28,9 @@
 -keep class rikka.shizuku.** { *; }
 -keep class com.rosan.dhizuku.** { *; }
 -keep class org.lsposed.hiddenapibypass.** { *; }
+-dontwarn android.app.ActivityThread
+-dontwarn rikka.shizuku.**
+-dontwarn com.rosan.dhizuku.**
 -dontwarn org.lsposed.hiddenapibypass.**
 
 -keep class com.coolappstore.spectra.** { *; }
