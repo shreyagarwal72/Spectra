@@ -115,24 +115,41 @@ data class ExpressiveShapeHolder(
 
 object PetalMaterialShapes {
     val Circle by lazy { ExpressiveShapeHolder("Circle", MaterialShapes.Circle) }
+    val Square by lazy { ExpressiveShapeHolder("Square", MaterialShapes.Square) }
     val Pill by lazy { ExpressiveShapeHolder("Pill", MaterialShapes.Pill) }
     val Sunny by lazy { ExpressiveShapeHolder("Sunny", MaterialShapes.Sunny) }
     val Cookie4Sided by lazy { ExpressiveShapeHolder("Cookie 4-Sided", MaterialShapes.Cookie4Sided) }
     val Cookie7Sided by lazy { ExpressiveShapeHolder("Cookie 7-Sided", MaterialShapes.Cookie7Sided) }
     val Cookie9Sided by lazy { ExpressiveShapeHolder("Cookie 9-Sided", MaterialShapes.Cookie9Sided) }
+    val Cookie12Sided by lazy { ExpressiveShapeHolder("Cookie 12-Sided", MaterialShapes.Cookie12Sided) }
     val Flower by lazy { ExpressiveShapeHolder("Flower", MaterialShapes.Flower) }
     val Clover4Leaf by lazy { ExpressiveShapeHolder("Clover 4-Leaf", MaterialShapes.Clover4Leaf) }
     val Clover8Leaf by lazy { ExpressiveShapeHolder("Clover 8-Leaf", MaterialShapes.Clover8Leaf) }
     val SoftBurst by lazy { ExpressiveShapeHolder("Soft Burst", MaterialShapes.SoftBurst) }
+    val Puffy by lazy { ExpressiveShapeHolder("Puffy", MaterialShapes.Puffy) }
+    val PuffyDiamond by lazy { ExpressiveShapeHolder("Puffy Diamond", MaterialShapes.PuffyDiamond) }
     val Burst by lazy { ExpressiveShapeHolder("Burst", MaterialShapes.Burst) }
     val Gem by lazy { ExpressiveShapeHolder("Gem", MaterialShapes.Gem) }
+}
+
+private val PetalBadgeMixedPool by lazy {
+    listOf(
+        PetalMaterialShapes.Cookie12Sided,
+        PetalMaterialShapes.Sunny,
+        PetalMaterialShapes.Flower,
+        PetalMaterialShapes.Clover4Leaf,
+        PetalMaterialShapes.Cookie9Sided,
+        PetalMaterialShapes.SoftBurst,
+        PetalMaterialShapes.Puffy,
+        PetalMaterialShapes.Cookie7Sided,
+    )
 }
 
 val ExpressiveButtonShape: Shape = RoundedCornerShape(50)
 
 fun expressiveIconShape(preset: ExpressiveButtonPreset = PetalShapeState.preset): Shape = when (preset) {
     ExpressiveButtonPreset.PILL, ExpressiveButtonPreset.CIRCLE -> RoundedCornerShape(50)
-    ExpressiveButtonPreset.COOKIE -> PetalMaterialShapes.Cookie7Sided.toShape()
+    ExpressiveButtonPreset.COOKIE -> PetalMaterialShapes.Cookie12Sided.toShape()
     ExpressiveButtonPreset.FLOWER -> PetalMaterialShapes.Flower.toShape()
     ExpressiveButtonPreset.CLOVER -> PetalMaterialShapes.Clover4Leaf.toShape()
     ExpressiveButtonPreset.SUNNY -> PetalMaterialShapes.Sunny.toShape()
@@ -141,9 +158,8 @@ fun expressiveIconShape(preset: ExpressiveButtonPreset = PetalShapeState.preset)
 
 fun expressiveBadgeShapeForKey(key: Any?): Shape {
     if (!PetalShapeState.enabled) return RoundedCornerShape(14.dp)
-    val varieties = ExpressiveButtonPreset.variety
-    val idx = Math.abs((key?.hashCode() ?: 0)) % varieties.size
-    return expressiveIconShape(varieties[idx])
+    val idx = Math.floorMod(key?.hashCode() ?: 0, PetalBadgeMixedPool.size)
+    return PetalBadgeMixedPool[idx].toShape()
 }
 
 /**

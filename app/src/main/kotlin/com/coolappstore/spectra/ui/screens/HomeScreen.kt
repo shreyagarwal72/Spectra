@@ -75,7 +75,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
+import com.coolappstore.spectra.ui.m3e.ExpressiveButtonPreset
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
+import com.coolappstore.spectra.ui.m3e.PetalBadgeVariant
 import com.coolappstore.spectra.ui.m3e.PetalFilterChip
 import com.coolappstore.spectra.ui.m3e.PetalGroup
 import com.coolappstore.spectra.ui.m3e.PetalGroupNavigationRow
@@ -85,6 +87,7 @@ import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.SpectraSearchField
+import com.coolappstore.spectra.ui.m3e.colors
 import com.coolappstore.spectra.ui.navigation.Screen
 import com.coolappstore.spectra.utils.PermissionManager
 
@@ -210,11 +213,13 @@ fun HomeScreen(navController: NavController) {
             HeaderActionIcon(
                 icon = Icons.Rounded.Visibility,
                 contentDescription = "Visible Features",
+                preset = ExpressiveButtonPreset.COOKIE,
                 onClick = { navController.navigate(Screen.VisibleFeatures.route) },
             )
             HeaderActionIcon(
                 icon = Icons.Rounded.Settings,
                 contentDescription = "Settings",
+                preset = ExpressiveButtonPreset.FLOWER,
                 onClick = { navController.navigate(Screen.Settings.route) },
                 emphasized = true,
             )
@@ -279,16 +284,26 @@ fun HomeScreen(navController: NavController) {
 
             groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
+                    val hubAccents = listOf(
+                        PetalBadgeVariant.PRIMARY,
+                        PetalBadgeVariant.SECONDARY,
+                        PetalBadgeVariant.TERTIARY,
+                        PetalBadgeVariant.SURFACE_TONAL,
+                    )
                     PetalSettingsSection(title = category) {
                         PetalGroup(rowCount = features.size) { idx, pos ->
                             val feature = features[idx]
-                            val baseColor = Color(feature.iconColor)
-                            val container = if (iconStyleSolid) {
-                                if (isDark) baseColor.copy(alpha = 0.85f) else baseColor
+                            val variant = hubAccents[idx % hubAccents.size]
+                            val (container, tint) = if (iconStyleSolid) {
+                                when (variant) {
+                                    PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+                                    PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
+                                    PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
+                                    else -> MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
+                                }
                             } else {
-                                baseColor.copy(alpha = if (isDark) 0.24f else 0.14f)
+                                variant.colors()
                             }
-                            val tint = if (iconStyleSolid) Color.White else baseColor
 
                             PetalGroupRow(
                                 icon = feature.icon,

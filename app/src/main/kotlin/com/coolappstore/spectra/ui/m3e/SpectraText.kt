@@ -26,7 +26,10 @@ object PetalText {
     val rowTitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+        get() = MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
 
     val rowSubtitle: TextStyle
         @Composable
@@ -61,7 +64,10 @@ object PetalText {
     val cardTitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+        get() = MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
 
     val cardBody: TextStyle
         @Composable
@@ -73,7 +79,10 @@ object PetalText {
     val dialogTitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+        get() = MaterialTheme.typography.headlineSmall.copy(
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
 
     val dialogBody: TextStyle
         @Composable
@@ -85,7 +94,10 @@ object PetalText {
     val sheetTitle: TextStyle
         @Composable
         @ReadOnlyComposable
-        get() = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+        get() = MaterialTheme.typography.headlineSmall.copy(
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
 
     val monoText: TextStyle
         @Composable

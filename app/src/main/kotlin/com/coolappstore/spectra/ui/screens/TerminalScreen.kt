@@ -181,6 +181,7 @@ fun TerminalScreen(navController: NavController) {
     }
 
     Scaffold(
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             ExpressiveHeader(
                 title = "Terminal ${theme.emoji}",

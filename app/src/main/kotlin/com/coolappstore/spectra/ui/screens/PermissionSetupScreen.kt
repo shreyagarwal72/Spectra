@@ -76,6 +76,7 @@ fun PermissionSetupScreen(navController: NavController) {
         PetalPageBackground(pageKey = "permission_setup", modifier = Modifier.fillMaxSize())
         Scaffold(
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 ExpressiveHeader(
                     title = "Permission Setup",

@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -258,7 +259,9 @@ fun PetalGroupRow(
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = activeSurfaceColor,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         interactionSource = source,
@@ -274,7 +277,7 @@ fun PetalGroupRow(
                 Text(
                     title,
                     style = PetalText.rowTitle,
-                    color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified,
+                    color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 )
                 subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
             }
@@ -479,7 +482,9 @@ fun PetalHeroCard(
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
-            contentColor = contentColorFor(containerColor),
+            contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
+                MaterialTheme.colorScheme.onSurface
+            },
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         content = content,
@@ -504,7 +509,9 @@ fun PetalActionCard(
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
-            contentColor = contentColorFor(containerColor),
+            contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
+                MaterialTheme.colorScheme.onSurface
+            },
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         interactionSource = source,
@@ -553,6 +560,7 @@ fun PetalStatusHeroCard(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f, fill = false),
                 ) {
                     Row(
@@ -569,6 +577,7 @@ fun PetalStatusHeroCard(
                         Text(
                             text = statusText,
                             style = PetalText.badge,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
