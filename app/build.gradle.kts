@@ -10,7 +10,7 @@ val releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
 
 android {
     namespace = "com.coolappstore.spectra"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.coolappstore.spectra"
