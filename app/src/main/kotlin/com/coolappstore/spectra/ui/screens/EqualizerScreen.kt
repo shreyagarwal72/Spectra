@@ -376,7 +376,7 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── Notice card ───────────────────────────────────────────────
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -397,7 +397,7 @@ fun EqualizerScreen(navController: NavController) {
             // ── Error banner ──────────────────────────────────────────────
             if (!eqInitialized) {
                 PetalGroupContainerCard(
-                    Modifier.padding(16.dp),
+                    modifier = Modifier.padding(16.dp),
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -415,7 +415,7 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── EQ enable toggle ──────────────────────────────────────────
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 containerColor = if (enabled) MaterialTheme.colorScheme.primaryContainer
                                  else MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
@@ -450,7 +450,7 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── EQ curve ─────────────────────────────────────────────────
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -473,7 +473,7 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── Band sliders ──────────────────────────────────────────────
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 12.dp)) {
@@ -578,7 +578,7 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── Bass Booster ──────────────────────────────────────────────
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = if (bassEnabled) MaterialTheme.colorScheme.secondaryContainer
                                  else MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
@@ -656,7 +656,7 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── Presets ───────────────────────────────────────────────────
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(16.dp)) {
