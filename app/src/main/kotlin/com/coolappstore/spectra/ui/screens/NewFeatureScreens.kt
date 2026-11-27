@@ -1842,14 +1842,14 @@ fun AppFreezerScreen(navController: NavController) {
                             android.net.Uri.parse("market://details?id=moe.shizuku.privileged.api"))
                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     })
-                return@Scaffold
+                return@SpectraScaffold
             }
 
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                return@Scaffold
+                return@SpectraScaffold
             }
 
             // Search bar
