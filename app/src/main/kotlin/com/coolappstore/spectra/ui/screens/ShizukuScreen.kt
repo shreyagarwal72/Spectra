@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import com.coolappstore.spectra.shizuku.ShizukuManager
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import rikka.shizuku.Shizuku
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -170,13 +171,8 @@ private fun StatusHeroCard(isRunning: Boolean, hasPermission: Boolean) {
         else      -> MaterialTheme.colorScheme.error
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = dotColor.copy(alpha = 0.10f)
-        ),
-        elevation = CardDefaults.cardElevation(0.dp)
+    PetalGroupContainerCard(
+        containerColor = dotColor.copy(alpha = 0.12f),
     ) {
         Column(
             Modifier.padding(24.dp).fillMaxWidth(),
@@ -337,13 +333,8 @@ private fun ActionButtons(
 private fun HowToStartCard(context: Context) {
     var expanded by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        elevation = CardDefaults.cardElevation(0.dp)
+    PetalGroupContainerCard(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
@@ -443,13 +434,8 @@ private fun HowToStep(
 
 @Composable
 private fun ShizukuFeaturesCard(isReady: Boolean) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        elevation = CardDefaults.cardElevation(0.dp)
+    PetalGroupContainerCard(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically,
@@ -513,13 +499,8 @@ private fun ShizukuFeaturesCard(isReady: Boolean) {
 
 @Composable
 private fun AboutCard() {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        ),
-        elevation = CardDefaults.cardElevation(0.dp)
+    PetalGroupContainerCard(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically,

@@ -16,9 +16,9 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -126,13 +126,17 @@ fun VisibleFeaturesScreen(navController: NavController) {
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                             )
                         }
-                        CircularProgressIndicator(
-                            progress = { visibleCount.toFloat() / totalCount.coerceAtLeast(1) },
-                            modifier = Modifier.size(36.dp),
-                            strokeWidth = 4.dp,
+                        Surface(
+                            shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                        )
+                        ) {
+                            Text(
+                                "${(visibleCount * 100 / totalCount.coerceAtLeast(1))}%",
+                                style = PetalText.badge,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            )
+                        }
                     }
                 }
             }

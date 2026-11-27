@@ -93,13 +93,9 @@ fun FlipToDndScreen(navController: NavController) {
 
     SpectraScaffold(title = "Flip to DND", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.large
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("📵 Flip to Silence", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Flip to Silence", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text("Place your phone face-down to automatically activate Do Not Disturb. Flip it back to restore normal mode.", style = MaterialTheme.typography.bodySmall)
                 }
@@ -147,13 +143,9 @@ fun ChargingSoundScreen(navController: NavController) {
 
     SpectraScaffold(title = "Charging Sound", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.large
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("🔋 Custom Charging Sound", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Custom Charging Sound", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text("Play a custom audio file whenever your phone is plugged in to charge.", style = MaterialTheme.typography.bodySmall)
                 }
@@ -209,20 +201,14 @@ fun VolumeBoosterScreen(navController: NavController) {
 
     SpectraScaffold(title = "Volume Booster", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.large
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("🔊 Volume Booster", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Volume Booster", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text("Uses Android's LoudnessEnhancer audio effect to amplify media output beyond the system maximum.", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -241,8 +227,8 @@ fun VolumeBoosterScreen(navController: NavController) {
                             dB == 0    -> "No boost (0 dB)"
                             dB <= 3    -> "Subtle (+${dB} dB)"
                             dB <= 6    -> "Noticeable (+${dB} dB)"
-                            dB <= 10   -> "Strong (+${dB} dB) ⚠️"
-                            else       -> "EXTREME (+${dB} dB) 🔊"
+                            dB <= 10   -> "Strong (+${dB} dB)"
+                            else       -> "EXTREME (+${dB} dB)"
                         }
                         Text("Boost Level: $label", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
@@ -303,12 +289,10 @@ fun MusicLevelerScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             // Header
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("🎵", style = MaterialTheme.typography.displaySmall)
+                        Icon(Icons.Default.MusicNote, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Music Leveler", style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -329,9 +313,7 @@ fun MusicLevelerScreen(navController: NavController) {
             }
 
             // Control card
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column {
                     // Enable toggle
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -380,9 +362,7 @@ fun MusicLevelerScreen(navController: NavController) {
             }
 
             // Size & Opacity
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Size & Opacity", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -403,9 +383,7 @@ fun MusicLevelerScreen(navController: NavController) {
             }
 
             // Color palette
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     // Header row with Full Picker button
                     var showLevelerColorPicker by remember { mutableStateOf(false) }
@@ -531,24 +509,17 @@ fun SecurityMotionScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             // Status card
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = when {
-                        alarmActive -> MaterialTheme.colorScheme.errorContainer
-                        countdown > 0 -> MaterialTheme.colorScheme.tertiaryContainer
-                        else -> MaterialTheme.colorScheme.primaryContainer
-                    }),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = when { alarmActive -> MaterialTheme.colorScheme.errorContainer countdown > 0 -> MaterialTheme.colorScheme.tertiaryContainer else -> MaterialTheme.colorScheme.primaryContainer }) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(when {
-                        alarmActive -> "🚨"
-                        countdown > 0 -> "⏱️"
-                        else -> "🔐"
-                    }, style = MaterialTheme.typography.displaySmall)
+                    Icon(when {
+                        alarmActive -> Icons.Default.Warning
+                        countdown > 0 -> Icons.Default.Timer
+                        else -> Icons.Default.Lock
+                    }, contentDescription = null, modifier = Modifier.size(40.dp), tint = if (alarmActive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
                     Spacer(Modifier.height(8.dp))
                     Text(when {
                         countdown > 0 -> "Arming in ${countdown}s — place your device"
-                        alarmActive -> "🔴 ALARM — Device was moved!"
+                        alarmActive -> "ALARM — Device was moved!"
                         else -> "Motion Guard — Ready to Arm"
                     }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center)
@@ -563,9 +534,7 @@ fun SecurityMotionScreen(navController: NavController) {
             }
 
             // Enable toggle
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -594,9 +563,7 @@ fun SecurityMotionScreen(navController: NavController) {
             }
 
             // Alarm sound settings
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -692,7 +659,7 @@ fun WalkieTalkieScreen(navController: NavController) {
     SpectraScaffold(title = "Walkie Talkie", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             TabRow(selectedTabIndex = activeTab, modifier = Modifier.fillMaxWidth()) {
-                listOf("🎙️ Talk", "💬 Chat", "⚙️ Setup").forEachIndexed { i, title ->
+                listOf("Talk", "Chat", "Setup").forEachIndexed { i, title ->
                     Tab(selected = activeTab == i, onClick = { activeTab = i },
                         text = { Text(title, style = MaterialTheme.typography.labelMedium) })
                 }
@@ -704,15 +671,9 @@ fun WalkieTalkieScreen(navController: NavController) {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Card(
-                        Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isTalking) MaterialTheme.colorScheme.errorContainer
-                                             else MaterialTheme.colorScheme.primaryContainer),
-                        shape = MaterialTheme.shapes.extraLarge
-                    ) {
+                    PetalGroupContainerCard(modifier = Modifier.fillMaxWidth(), containerColor = if (isTalking) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer) {
                         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (isTalking) "🔴" else "🟢", style = MaterialTheme.typography.displaySmall)
+                            Icon(if (isTalking) Icons.Default.GraphicEq else Icons.Default.Mic, null, modifier = Modifier.size(36.dp), tint = if (isTalking) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
                             Text(if (isTalking) "Transmitting…" else "Ready — tap to talk",
                                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             if (myIp.isNotEmpty()) Text("Your IP: $myIp",
@@ -757,7 +718,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                     }
 
                     Text(
-                        if (!hasAudio) "⚠️ Microphone permission required"
+                        if (!hasAudio) "Microphone permission required"
                         else "Both phones must be on the same Wi-Fi network or hotspot. No IP setup needed!",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -778,7 +739,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                             item {
                                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("💬", style = MaterialTheme.typography.displaySmall)
+                                        Icon(Icons.Default.Forum, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
                                         Text("Messages appear here when received",
                                             style = MaterialTheme.typography.bodyMedium,
                                             textAlign = TextAlign.Center,
@@ -791,13 +752,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                                 val msg = chatMessages[i]
                                 Row(Modifier.fillMaxWidth(),
                                     horizontalArrangement = if (msg.isMine) Arrangement.End else Arrangement.Start) {
-                                    Card(
-                                        shape = MaterialTheme.shapes.large,
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = if (msg.isMine) MaterialTheme.colorScheme.primary
-                                                             else MaterialTheme.colorScheme.surfaceVariant),
-                                        modifier = Modifier.widthIn(max = 280.dp)
-                                    ) {
+                                    PetalGroupContainerCard(modifier = Modifier.widthIn(max = 280.dp), containerColor = if (msg.isMine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant) {
                                         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                                             Text(msg.text, color = if (msg.isMine) MaterialTheme.colorScheme.onPrimary
                                                                     else MaterialTheme.colorScheme.onSurface)
@@ -841,16 +796,15 @@ fun WalkieTalkieScreen(navController: NavController) {
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    PetalGroupContainerCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                         Column(Modifier.padding(20.dp)) {
-                            Text("📡 Auto-Connect", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Auto-Connect", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(8.dp))
                             listOf(
-                                "✅ No IP setup needed by default",
-                                "📶 Both phones must be on the same Wi-Fi or hotspot",
-                                "🔊 Voice broadcasts to everyone on the network",
-                                "💬 Chat uses direct TCP connection (optional IP)"
+                                "No IP setup needed by default",
+                                "Both phones must be on the same Wi-Fi or hotspot",
+                                "Voice broadcasts to everyone on the network",
+                                "Chat uses direct TCP connection (optional IP)"
                             ).forEach {
                                 Text(it, style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -860,8 +814,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                     }
 
                     // Your IP
-                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    PetalGroupContainerCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -885,8 +838,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                     }
 
                     // Optional target IP for direct chat
-                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    PetalGroupContainerCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1004,14 +956,7 @@ fun CompassScreen(navController: NavController) {
             }
 
             // Compass rose canvas
-            Card(
-                Modifier.padding(16.dp).fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = if (compassTheme == "Minimal") MaterialTheme.colorScheme.surfaceVariant
-                                     else bgCol.takeIf { it != Color.Transparent } ?: MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.padding(16.dp).fillMaxWidth(), containerColor = if (compassTheme == "Minimal") MaterialTheme.colorScheme.surfaceVariant else bgCol.takeIf { it != Color.Transparent } ?: MaterialTheme.colorScheme.surfaceVariant) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -1038,7 +983,7 @@ fun CompassScreen(navController: NavController) {
                 StatCard("Pitch",   "${pitch.toInt()}°",   Icons.Default.RotateLeft,  Modifier.weight(1f))
                 StatCard("Roll",    "${roll.toInt()}°",    Icons.Default.RotateRight, Modifier.weight(1f))
                 StatCard("Bearing", "${azimuth.toInt()}°", Icons.Default.Explore,     Modifier.weight(1f))
-                StatCard("🧲 Field", "${magStrength.toInt()}µT", Icons.Default.Explore, Modifier.weight(1f))
+                StatCard("Field", "${magStrength.toInt()}µT", Icons.Default.Explore, Modifier.weight(1f))
             }
 
 
@@ -1086,8 +1031,7 @@ private fun DrawScope.drawThemedCompass(azimuth: Float, primary: Color, north: C
 
 @Composable
 private fun StatCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    Card(modifier, shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    PetalGroupContainerCard(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(4.dp))
@@ -1104,13 +1048,13 @@ fun FakeCallScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     var callerName   by remember { mutableStateOf("Mom") }
     var callerNumber by remember { mutableStateOf("+91 98765 43210") }
-    var callerAvatar by remember { mutableStateOf("👩") }
+    var callerAvatar by remember { mutableStateOf("M") }
     var delaySeconds by remember { mutableIntStateOf(5) }
     var ringtoneType by remember { mutableStateOf("Default") }
     var isScheduled  by remember { mutableStateOf(false) }
     var countdown    by remember { mutableIntStateOf(0) }
 
-    val avatarOptions = listOf("👩","👨","👧","👦","👴","👵","🧑","👮","👩‍⚕️","👨‍💼","🤖","👻","🐱","🐶")
+    val avatarOptions = listOf("M","D","S","B","G","A","F","O","DR","EX","AI","VIP","H","W")
     val ringtoneOptions = listOf("Default", "Vibrate Only")
 
     var hasOverlay by remember { mutableStateOf(android.provider.Settings.canDrawOverlays(context)) }
@@ -1139,12 +1083,10 @@ fun FakeCallScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             // Header
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("📞", style = MaterialTheme.typography.displaySmall)
+                        Icon(Icons.Default.PhoneInTalk, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Fake Call", style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -1158,9 +1100,7 @@ fun FakeCallScreen(navController: NavController) {
 
             // Permission check - only needs overlay
             if (!hasOverlay) {
-                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    shape = MaterialTheme.shapes.extraLarge) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.errorContainer) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
@@ -1180,9 +1120,7 @@ fun FakeCallScreen(navController: NavController) {
                     }
                 }
             } else {
-                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)),
-                    shape = MaterialTheme.shapes.large) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
@@ -1226,9 +1164,7 @@ fun FakeCallScreen(navController: NavController) {
             }
 
             // Caller setup
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1245,13 +1181,16 @@ fun FakeCallScreen(navController: NavController) {
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(avatarOptions.size) { i ->
+                            val selectedAvatar = callerAvatar == avatarOptions[i]
                             Surface(onClick = { callerAvatar = avatarOptions[i] },
                                 shape = CircleShape,
-                                color = if (callerAvatar == avatarOptions[i]) MaterialTheme.colorScheme.primary
+                                color = if (selectedAvatar) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.surface,
+                                contentColor = if (selectedAvatar) MaterialTheme.colorScheme.onPrimary
+                                               else MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(48.dp)) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text(avatarOptions[i], style = MaterialTheme.typography.titleLarge)
+                                    Text(avatarOptions[i], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1266,9 +1205,7 @@ fun FakeCallScreen(navController: NavController) {
             }
 
             // Ringtone
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Ringtone", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -1283,9 +1220,7 @@ fun FakeCallScreen(navController: NavController) {
             }
 
             // Delay
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Delay: ${if (delaySeconds == 0) "Instant" else "${delaySeconds}s"}",
                         style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
@@ -1303,11 +1238,9 @@ fun FakeCallScreen(navController: NavController) {
             Spacer(Modifier.height(8.dp))
 
             if (isScheduled) {
-                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    shape = MaterialTheme.shapes.extraLarge) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("📲 Incoming call in ${countdown}s…",
+                        Text("Incoming call in ${countdown}s…",
                             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator(
@@ -1356,8 +1289,8 @@ fun VibrationPatternsScreen(navController: NavController) {
         VibPatternData("Double Tap",     "··",  "Two quick taps",                longArrayOf(0, 80, 80, 80)),
         VibPatternData("Triple Tap",     "···", "Three quick taps",              longArrayOf(0, 70, 60, 70, 60, 70)),
         VibPatternData("Classic Ring",   "∿",   "Old-school phone ring",         longArrayOf(0, 300, 200, 300, 200, 300)),
-        VibPatternData("Heartbeat",      "♥",   "Ba-dum heartbeat",              longArrayOf(0, 80, 60, 120, 500)),
-        VibPatternData("Double Heart",   "♥♥",  "Double heartbeat rhythm",       longArrayOf(0, 80, 60, 120, 120, 80, 60, 120, 500)),
+        VibPatternData("Heartbeat",      "HB",  "Ba-dum heartbeat",              longArrayOf(0, 80, 60, 120, 500)),
+        VibPatternData("Double Heart",   "2H",  "Double heartbeat rhythm",       longArrayOf(0, 80, 60, 120, 120, 80, 60, 120, 500)),
         VibPatternData("SOS",            "···—···", "Morse code SOS",            longArrayOf(0,100,100,100,100,100,300,300,100,300,100,300,300,100,100,100,100,100)),
         VibPatternData("Rapid Fire",     "≡",   "Quick rapid bursts",            longArrayOf(0, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40)),
         VibPatternData("Slow Pulse",     "○",   "Slow rhythmic pulse",           longArrayOf(0, 400, 400, 400, 400)),
@@ -1366,13 +1299,13 @@ fun VibrationPatternsScreen(navController: NavController) {
         VibPatternData("Drumroll",       "⊕",   "Fast drumroll effect",          longArrayOf(0,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30)),
         VibPatternData("Gentle Pulse",   "~",   "Soft gentle notification",      longArrayOf(0, 150, 300, 150)),
         VibPatternData("Urgent",         "!!",  "Strong urgent alert",           longArrayOf(0, 500, 100, 500)),
-        VibPatternData("Tick Tock",      "⏱",   "Clock-like tick pattern",       longArrayOf(0, 80, 920, 80, 920)),
-        VibPatternData("Knock Knock",    "✊",   "Two knocks like a door",        longArrayOf(0, 200, 150, 200)),
-        VibPatternData("Buzz Buzz",      "⚡",   "Electric buzz feeling",         longArrayOf(0, 120, 80, 120, 80, 120)),
+        VibPatternData("Tick Tock",      "TT",  "Clock-like tick pattern",       longArrayOf(0, 80, 920, 80, 920)),
+        VibPatternData("Knock Knock",    "KK",  "Two knocks like a door",        longArrayOf(0, 200, 150, 200)),
+        VibPatternData("Buzz Buzz",      "BZ",  "Electric buzz feeling",         longArrayOf(0, 120, 80, 120, 80, 120)),
         VibPatternData("Wave",           "≈",   "Smooth wave motion",            longArrayOf(0, 100, 50, 200, 50, 300, 50, 200, 50, 100)),
-        VibPatternData("Syncopated",     "♪",   "Off-beat musical rhythm",       longArrayOf(0, 100, 200, 50, 150, 200, 100)),
-        VibPatternData("Alarm Clock",    "⏰",   "Traditional alarm pattern",     longArrayOf(0,200,100,200,100,200,400,200,100,200,100,200)),
-        VibPatternData("Incoming Call",  "📞",  "Traditional phone ring",        longArrayOf(0,500,500,500,500,500,500)),
+        VibPatternData("Syncopated",     "SY",  "Off-beat musical rhythm",       longArrayOf(0, 100, 200, 50, 150, 200, 100)),
+        VibPatternData("Alarm Clock",    "AL",  "Traditional alarm pattern",     longArrayOf(0,200,100,200,100,200,400,200,100,200,100,200)),
+        VibPatternData("Incoming Call",  "CL",  "Traditional phone ring",        longArrayOf(0,500,500,500,500,500,500)),
         VibPatternData("Military",       "▣",   "Three sharp bursts",            longArrayOf(0, 200, 150, 200, 150, 200)),
         VibPatternData("Morse Hi",       "—·",  "Dash-dot Morse",                longArrayOf(0, 300, 100, 100)),
         VibPatternData("Silent",         "∅",   "No vibration",                  longArrayOf(0))
@@ -1412,14 +1345,10 @@ fun VibrationPatternsScreen(navController: NavController) {
     SpectraScaffold(title = "Vibration Patterns", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             // Header card
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("📳", fontSize = 36.sp)
+                        Icon(Icons.Default.Vibration, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Custom Vibration Patterns", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -1427,7 +1356,7 @@ fun VibrationPatternsScreen(navController: NavController) {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
                             Spacer(Modifier.height(4.dp))
-                            Text("ℹ️ Works without any special permission. Patterns are triggered by your accessibility service when calls/alarms/notifs arrive.",
+                            Text("Works without any special permission. Patterns are triggered by your accessibility service when calls/alarms/notifs arrive.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.65f))
                         }
@@ -1439,15 +1368,15 @@ fun VibrationPatternsScreen(navController: NavController) {
             val alarmEnabled by AppPreferences.get(AppPreferences.ALARM_VIBRATION_ENABLED, false).collectAsState(false)
             val notifEnabled by AppPreferences.get(AppPreferences.NOTIF_VIBRATION_ENABLED, false).collectAsState(false)
 
-            PatternSection2("📞  Incoming Calls", callPattern, allPatterns, { testPattern(it) },
+            PatternSection2("Incoming Calls", callPattern, allPatterns, { testPattern(it) },
                 isEnabled = callEnabled, onToggle = { scope.launch { AppPreferences.set(AppPreferences.CALL_VIBRATION_ENABLED, it) } }
             ) { scope.launch { AppPreferences.set(AppPreferences.CALL_VIBRATION_PATTERN, it) } }
 
-            PatternSection2("⏰  Alarms", alarmPattern, allPatterns, { testPattern(it) },
+            PatternSection2("Alarms", alarmPattern, allPatterns, { testPattern(it) },
                 isEnabled = alarmEnabled, onToggle = { scope.launch { AppPreferences.set(AppPreferences.ALARM_VIBRATION_ENABLED, it) } }
             ) { scope.launch { AppPreferences.set(AppPreferences.ALARM_VIBRATION_PATTERN, it) } }
 
-            PatternSection2("🔔  Notifications", notifPattern, allPatterns, { testPattern(it) },
+            PatternSection2("Notifications", notifPattern, allPatterns, { testPattern(it) },
                 isEnabled = notifEnabled, onToggle = { scope.launch { AppPreferences.set(AppPreferences.NOTIF_VIBRATION_ENABLED, it) } }
             ) { scope.launch { AppPreferences.set(AppPreferences.NOTIF_VIBRATION_PATTERN, it) } }
 
@@ -1475,12 +1404,7 @@ private fun PatternSection2(
             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp, top = 12.dp))
 
-        Card(
-            Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            elevation = CardDefaults.cardElevation(0.dp)
-        ) {
+        PetalGroupContainerCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column(Modifier.padding(12.dp)) {
                 // Current selection display
                 val selected = patterns.find { it.name == current }
@@ -1569,11 +1493,9 @@ fun CustomQSTilesScreen(navController: NavController) {
 
     SpectraScaffold(title = "Custom QS Tiles", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.large) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("⚡ Quick Settings Tiles", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Quick Settings Tiles", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     Text("Toggle which tiles appear in the Quick Settings panel. Drag tiles to reorder in your notification shade.", style = MaterialTheme.typography.bodySmall)
                 }
@@ -1643,11 +1565,9 @@ fun ChargeLimitScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             // Hero card
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("⚡", style = MaterialTheme.typography.displayMedium)
+                    Icon(Icons.Default.BatteryChargingFull, null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     Text("Battery Health Guard", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Text("Now: $battLevel%  •  Limit: ${sliderVal.toInt()}%",
@@ -1666,16 +1586,14 @@ fun ChargeLimitScreen(navController: NavController) {
                     )
                     if (battLevel >= sliderVal.toInt()) {
                         Spacer(Modifier.height(8.dp))
-                        Text("🔴 UNPLUG NOW!", style = MaterialTheme.typography.labelLarge,
+                        Text("UNPLUG NOW", style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
             // Settings
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -1715,9 +1633,7 @@ fun ChargeLimitScreen(navController: NavController) {
             }
 
             // Ringtone selection
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Alarm Sound", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -1754,7 +1670,7 @@ fun ChargeLimitScreen(navController: NavController) {
                     val nm = context.getSystemService(android.app.NotificationManager::class.java)
                     nm?.notify(3001,
                         androidx.core.app.NotificationCompat.Builder(context, com.coolappstore.spectra.SpectraApp.CHANNEL_ALERTS)
-                            .setContentTitle("⚡ Charge Limit TEST")
+                            .setContentTitle("Charge Limit Test")
                             .setContentText("This is how the alarm looks when battery hits the limit.")
                             .setSmallIcon(android.R.drawable.ic_dialog_alert)
                             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
@@ -1820,11 +1736,9 @@ fun AppFreezerScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
 
             // Header
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("❄️ App Freezer", style = MaterialTheme.typography.titleMedium,
+                    Text("App Freezer", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Spacer(Modifier.height(4.dp))
                     Text("Force-stop selected apps immediately — identical to Settings → App Info → Force Stop. Apps resume normally when re-opened. Uses Shizuku.",
@@ -1847,7 +1761,7 @@ fun AppFreezerScreen(navController: NavController) {
 
             if (loading) {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    SpectraContainedLoadingIndicator()
                 }
                 return@SpectraScaffold
             }
@@ -1883,7 +1797,7 @@ fun AppFreezerScreen(navController: NavController) {
                     modifier = Modifier.weight(1f),
                     enabled = selectedApps.isNotEmpty() && !freezingInProgress
                 ) {
-                    if (freezingInProgress) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp); Spacer(Modifier.width(4.dp)) }
+                    if (freezingInProgress) { PetalLoadingIndicator(Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
                     Icon(Icons.Default.AcUnit, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Freeze (${selectedApps.size})", style = MaterialTheme.typography.labelMedium)
@@ -1998,7 +1912,7 @@ fun AppFreezerScreen(navController: NavController) {
                                     shape = MaterialTheme.shapes.small,
                                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                                 ) {
-                                    Text("✓ Stopped", Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    Text("Stopped", Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary)
                                 }
@@ -2117,15 +2031,14 @@ fun AppUpdaterScreen(navController: NavController) {
                     label = { Text("github.com/owner/repo or owner/repo") },
                     modifier = Modifier.fillMaxWidth(), singleLine = true,
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    trailingIcon = { if (isSearching) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
+                    trailingIcon = { if (isSearching) PetalLoadingIndicator(Modifier.size(20.dp)) }
                 )
                 Button(onClick = { viewModel.searchRepo(context) },
                     enabled = searchQuery.isNotBlank() && !isSearching,
                     modifier = Modifier.fillMaxWidth()) { Text("Search") }
 
                 errorMessage?.let {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                        shape = MaterialTheme.shapes.medium) {
+                    PetalGroupContainerCard(containerColor = MaterialTheme.colorScheme.errorContainer) {
                         Text(it, Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer,
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -2134,8 +2047,7 @@ fun AppUpdaterScreen(navController: NavController) {
                 if (searchResult != null && latestRelease != null) {
                     val repo = searchResult!!; val release = latestRelease!!
                     HorizontalDivider()
-                    Card(shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    PetalGroupContainerCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(repo.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             repo.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -2181,7 +2093,7 @@ fun AppUpdaterScreen(navController: NavController) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (repo.latestReleaseBody.isNullOrBlank()) {
-                    CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                    SpectraContainedLoadingIndicator(Modifier.align(Alignment.CenterHorizontally))
                 } else {
                     // Render GitHub Markdown as HTML in a WebView
                     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -2228,9 +2140,7 @@ fun AppUpdaterScreen(navController: NavController) {
 
             // ── Header card ──────────────────────────────────────────────────
             item {
-                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    shape = MaterialTheme.shapes.extraLarge) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(20.dp)) {
                         Text("GitHub App Updater", style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -2246,10 +2156,7 @@ fun AppUpdaterScreen(navController: NavController) {
             item {
                 PetalFeatureSection("Spectra") {
                     // Self-update card container
-                    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                        shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                    PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), containerColor = MaterialTheme.colorScheme.surface) {
                         ListItem(
                             headlineContent = {
                                 Text("Check for Spectra Updates",
@@ -2264,7 +2171,7 @@ fun AppUpdaterScreen(navController: NavController) {
                                 }
                             },
                             trailingContent = {
-                                if (checking) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                                if (checking) PetalLoadingIndicator(Modifier.size(24.dp))
                                 else FilledTonalButton(onClick = {
                                     checking = true
                                     scope.launch {
@@ -2276,11 +2183,7 @@ fun AppUpdaterScreen(navController: NavController) {
                         )
                         selfUpdate?.let { result ->
                             HorizontalDivider(Modifier.padding(horizontal = 12.dp))
-                            Card(Modifier.fillMaxWidth().padding(12.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (result.hasUpdate) MaterialTheme.colorScheme.errorContainer
-                                    else MaterialTheme.colorScheme.primaryContainer),
-                                shape = MaterialTheme.shapes.large) {
+                            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(12.dp), containerColor = if (result.hasUpdate) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer) {
                                 Column(Modifier.padding(12.dp)) {
                                     Text(if (result.hasUpdate) "Update Available  v${result.latestVersion}" else "Up to date",
                                         fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
@@ -2338,7 +2241,7 @@ fun AppUpdaterScreen(navController: NavController) {
                         modifier = Modifier.weight(1f)
                     ) {
                         if (refreshingRepoIds.isNotEmpty()) {
-                            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            PetalLoadingIndicator(Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp)); Text("Checking...")
                         } else {
                             Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
@@ -2365,14 +2268,12 @@ fun AppUpdaterScreen(navController: NavController) {
             if (isLoading) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        SpectraContainedLoadingIndicator()
                     }
                 }
             } else if (trackedRepos.isEmpty()) {
                 item {
-                    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Default.Apps, null,
@@ -2397,9 +2298,7 @@ fun AppUpdaterScreen(navController: NavController) {
                             modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 4.dp))
                     }
                     item {
-                        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            shape = MaterialTheme.shapes.extraLarge,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                             Column {
                                 pending.forEachIndexed { idx, repo ->
                                     AppUpdaterRepoRow(
@@ -2426,9 +2325,7 @@ fun AppUpdaterScreen(navController: NavController) {
                             modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
                     }
                     item {
-                        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            shape = MaterialTheme.shapes.extraLarge,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                             Column {
                                 upToDate.forEachIndexed { idx, repo ->
                                     AppUpdaterRepoRow(
@@ -2547,7 +2444,7 @@ private fun AppUpdaterRepoRow(
 
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (isRefreshing || isInstalling) {
-                CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                PetalLoadingIndicator(Modifier.size(22.dp))
             } else {
                 if (repo.isUpdateAvailable) {
                     Button(onClick = onInstall,
@@ -2641,14 +2538,10 @@ fun EyeDropperScreen(navController: NavController) {
                 .padding(bottom = 24.dp)
         ) {
             // Header
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Text(
-                        "💧 Eye Dropper / Color Picker",
+                        "Eye Dropper / Color Picker",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -2664,11 +2557,7 @@ fun EyeDropperScreen(navController: NavController) {
 
             // Color preview card
             if (pickedColor != null) {
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Row(
                         Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -2888,16 +2777,16 @@ fun BatteryHealthScreen(navController: NavController) {
         android.os.BatteryManager.BATTERY_HEALTH_UNKNOWN) ?: android.os.BatteryManager.BATTERY_HEALTH_UNKNOWN
 
     val healthStr = when (health) {
-        android.os.BatteryManager.BATTERY_HEALTH_GOOD          -> "Good ✅"
-        android.os.BatteryManager.BATTERY_HEALTH_OVERHEAT      -> "Overheating 🔥"
-        android.os.BatteryManager.BATTERY_HEALTH_DEAD          -> "Dead 💀"
-        android.os.BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE  -> "Over Voltage ⚡"
-        android.os.BatteryManager.BATTERY_HEALTH_COLD          -> "Cold 🧊"
-        else                                                    -> "Unknown ❓"
+        android.os.BatteryManager.BATTERY_HEALTH_GOOD          -> "Good"
+        android.os.BatteryManager.BATTERY_HEALTH_OVERHEAT      -> "Overheating"
+        android.os.BatteryManager.BATTERY_HEALTH_DEAD          -> "Dead"
+        android.os.BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE  -> "Over Voltage"
+        android.os.BatteryManager.BATTERY_HEALTH_COLD          -> "Cold"
+        else                                                    -> "Unknown"
     }
     val statusStr = when (status) {
-        android.os.BatteryManager.BATTERY_STATUS_CHARGING    -> "Charging 🔌"
-        android.os.BatteryManager.BATTERY_STATUS_FULL        -> "Full ✅"
+        android.os.BatteryManager.BATTERY_STATUS_CHARGING    -> "Charging"
+        android.os.BatteryManager.BATTERY_STATUS_FULL        -> "Full"
         android.os.BatteryManager.BATTERY_STATUS_DISCHARGING -> "Discharging"
         android.os.BatteryManager.BATTERY_STATUS_NOT_CHARGING-> "Not Charging"
         else -> "Unknown"
@@ -3031,9 +2920,7 @@ fun BatteryHealthScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             // Big battery indicator card
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("$pct%", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black,
                         color = when {
@@ -3059,9 +2946,7 @@ fun BatteryHealthScreen(navController: NavController) {
             }
 
             // Stats grid
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Battery Details", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -3097,9 +2982,7 @@ fun BatteryHealthScreen(navController: NavController) {
 
             // Shizuku OEM data section — separate card, only shown when data available
             Spacer(Modifier.height(4.dp))
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     Row(
                         Modifier.fillMaxWidth(),
@@ -3138,7 +3021,7 @@ fun BatteryHealthScreen(navController: NavController) {
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                            PetalLoadingIndicator(Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Reading battery data…", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -3266,8 +3149,7 @@ fun DeviceInfoScreen(navController: NavController) {
                 Text(title, style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
-                Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column {
                         sectionItems.forEachIndexed { idx, item ->
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -3359,14 +3241,10 @@ fun SecondaryDisplayScreen(navController: NavController) {
                 .padding(bottom = 24.dp)
         ) {
             // Header
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Text(
-                        "📺 Secondary Display",
+                        "Secondary Display",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -3397,11 +3275,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
                 }
             }
 
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 if (displays.isEmpty()) {
                     Box(
                         Modifier.fillMaxWidth().padding(32.dp),
@@ -3411,7 +3285,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("📺", style = MaterialTheme.typography.displaySmall)
+                            Icon(Icons.Default.Cast, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
                             Text(
                                 "No external displays found",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -3613,11 +3487,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
 
             if (activePresentation != null) {
                 Spacer(Modifier.height(4.dp))
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    shape = MaterialTheme.shapes.large
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                     Row(
                         Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -3671,12 +3541,10 @@ fun FlashIsoScreen(navController: NavController) {
     SpectraScaffold(title = "Flash ISO / USB", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("💾", style = MaterialTheme.typography.displaySmall)
+                        Icon(Icons.Default.Usb, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Flash ISO to USB", style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -3689,9 +3557,7 @@ fun FlashIsoScreen(navController: NavController) {
             }
 
             // USB devices
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween) {
@@ -3719,9 +3585,7 @@ fun FlashIsoScreen(navController: NavController) {
             }
 
             // File selection
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Select ISO / IMG File", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -3761,11 +3625,7 @@ fun FlashIsoScreen(navController: NavController) {
             if (selectedFile.isNotEmpty()) {
                 val ddCmd = "dd if=/sdcard/your.iso of=/dev/block/sda bs=4M status=progress"
                 val clipSvc = context.getSystemService(android.content.ClipboardManager::class.java)
-                Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable {
-                    clipSvc?.setPrimaryClip(android.content.ClipData.newPlainText("dd", ddCmd))
-                    android.widget.Toast.makeText(context, "Copied!", android.widget.Toast.LENGTH_SHORT).show()
-                }, shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable { clipSvc?.setPrimaryClip(android.content.ClipData.newPlainText("dd", ddCmd)) android.widget.Toast.makeText(context, "Copied!", android.widget.Toast.LENGTH_SHORT).show() }, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(12.dp)) {
                         Text("ADB/Root command (tap to copy):", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -3821,16 +3681,12 @@ fun MagneticFieldScreen(navController: NavController) {
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)
         ) {
             // Big reading card
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = magnetColor.copy(alpha = 0.12f)),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = magnetColor.copy(alpha = 0.12f)) {
                 Column(
                     Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("🧲", style = MaterialTheme.typography.displayMedium)
+                    Icon(Icons.Default.Explore, null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(8.dp))
                     Text(
                         if (magneticStrength > 0f) "${"%.1f".format(magneticStrength)} µT" else "—",
@@ -3860,11 +3716,7 @@ fun MagneticFieldScreen(navController: NavController) {
             }
 
             // Live progress bar
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Field Strength", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -3885,11 +3737,7 @@ fun MagneticFieldScreen(navController: NavController) {
             }
 
             // X/Y/Z axes card
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Axis Readings", style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -3947,15 +3795,11 @@ fun CustomPowerMenuScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
 
             // Hero card
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("⚡", fontSize = 32.sp)
+                        Icon(Icons.Default.Bolt, null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Custom Power Menu", style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -4016,14 +3860,14 @@ fun CustomPowerMenuScreen(navController: NavController) {
             PetalFeatureSection("Menu Contents") {
                 // Built-in actions (always present)
                 listOf(
-                    "⏻" to "Power Off",
-                    "🔄" to "Restart",
-                    "🔒" to "Lock Screen",
-                    "🛡️" to "Lockdown Mode"
-                ).forEachIndexed { i, (emoji, label) ->
+                    Icons.Default.PowerSettingsNew to "Power Off",
+                    Icons.Default.RestartAlt to "Restart",
+                    Icons.Default.Lock to "Lock Screen",
+                    Icons.Default.Security to "Lockdown Mode"
+                ).forEachIndexed { i, (icon, label) ->
                     ListItem(
                         headlineContent = { Text(label) },
-                        leadingContent = { Text(emoji, fontSize = 20.sp) },
+                        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)) },
                         trailingContent = {
                             Icon(Icons.Default.Check, null,
                                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
@@ -4072,9 +3916,9 @@ fun ScreenOffActionsScreen(navController: NavController) {
 
     val actionOptions = listOf(
         "none"        to "Disabled",
-        "flashlight"  to "🔦  Toggle Flashlight",
-        "dnd"         to "🤫  Toggle Do Not Disturb",
-        "app"         to "📱  Launch App…"
+        "flashlight"  to "Toggle Flashlight",
+        "dnd"         to "Toggle Do Not Disturb",
+        "app"         to "Launch App…"
     )
 
     // App picker
@@ -4095,7 +3939,7 @@ fun ScreenOffActionsScreen(navController: NavController) {
 
     if (showAppPicker) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { showAppPicker = false }) {
-            Card(shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard() {
                 Column(Modifier.padding(16.dp).heightIn(max = 480.dp)) {
                     Text("Pick an App", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
@@ -4137,11 +3981,7 @@ fun ScreenOffActionsScreen(navController: NavController) {
         Text(title, style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 6.dp))
-        Card(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
+        PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column {
                 actionOptions.forEachIndexed { i, (key, label) ->
                     ListItem(
@@ -4179,15 +4019,11 @@ fun ScreenOffActionsScreen(navController: NavController) {
     SpectraScaffold(title = "Screen-Off Button Actions", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
 
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("📵", fontSize = 32.sp)
+                        Icon(Icons.Default.PhonelinkLock, null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Screen-Off Actions", style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -4213,13 +4049,13 @@ fun ScreenOffActionsScreen(navController: NavController) {
             }
 
             if (enabled) {
-                ButtonActionSection("🔴  Power Button (long press)", powerLongAction, powerLongApp, "power") {
+                ButtonActionSection("Power Button (long press)", powerLongAction, powerLongApp, "power") {
                     pickingFor = "power"; showAppPicker = true
                 }
-                ButtonActionSection("🔼  Volume Up (long press)", volUpLongAction, volUpLongApp, "vol_up") {
+                ButtonActionSection("Volume Up (long press)", volUpLongAction, volUpLongApp, "vol_up") {
                     pickingFor = "vol_up"; showAppPicker = true
                 }
-                ButtonActionSection("🔽  Volume Down (long press)", volDownLongAction, volDownLongApp, "vol_dn") {
+                ButtonActionSection("Volume Down (long press)", volDownLongAction, volDownLongApp, "vol_dn") {
                     pickingFor = "vol_dn"; showAppPicker = true
                 }
             }
@@ -4269,7 +4105,7 @@ fun DoublePowerPressScreen(navController: NavController) {
 
     if (showAppPicker) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { showAppPicker = false }) {
-            Card(shape = MaterialTheme.shapes.extraLarge) {
+            PetalGroupContainerCard() {
                 Column(Modifier.padding(16.dp).heightIn(max = 480.dp)) {
                     Text("Pick an App", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
@@ -4295,23 +4131,19 @@ fun DoublePowerPressScreen(navController: NavController) {
     }
 
     val actionOptions = listOf(
-        "flashlight" to "🔦  Toggle Flashlight",
-        "dnd"        to "🤫  Toggle Do Not Disturb",
-        "app"        to "📱  Launch App…"
+        "flashlight" to "Toggle Flashlight",
+        "dnd"        to "Toggle Do Not Disturb",
+        "app"        to "Launch App…"
     )
 
     SpectraScaffold(title = "Double Power Press", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
 
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
+            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("⚡", fontSize = 32.sp)
+                        Icon(Icons.Default.Bolt, null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Column {
                             Text("Double Power Press", style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -4368,15 +4200,10 @@ fun DoublePowerPressScreen(navController: NavController) {
 
             // Visual indicator of selected action
             if (enabled) {
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
-                    shape = MaterialTheme.shapes.large
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("⚡⚡", fontSize = 22.sp)
+                        Icon(Icons.Default.FlashOn, null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
                         Column {
                             Text("Double press will:",
                                 style = MaterialTheme.typography.labelSmall,
@@ -4473,7 +4300,7 @@ private fun ChargingAnimationPreview(
                         )
                     }
                     drawContext.canvas.nativeCanvas.drawText(
-                        "⚡", cx, cy + maxR * 0.28f,
+                        "CHARGING", cx, cy + maxR * 0.22f,
                         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                             textAlign  = android.graphics.Paint.Align.CENTER
                             textSize   = maxR * 0.7f
@@ -4505,7 +4332,7 @@ private fun ChargingAnimationPreview(
                         radius = r, center = Offset(cx, cy)
                     )
                     drawContext.canvas.nativeCanvas.drawText(
-                        "⚡", cx, cy + r * 0.28f,
+                        "PWR", cx, cy + r * 0.22f,
                         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                             textAlign  = android.graphics.Paint.Align.CENTER
                             textSize   = r * 0.85f
@@ -4537,7 +4364,7 @@ private fun ChargingAnimationPreview(
                     )
                     val cy = h / 2f
                     drawContext.canvas.nativeCanvas.drawText(
-                        "🔥", cx, cy + minOf(w, h) * 0.14f,
+                        "TURBO", cx, cy + minOf(w, h) * 0.14f,
                         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                             textAlign  = android.graphics.Paint.Align.CENTER
                             textSize   = minOf(w, h) * 0.28f
@@ -4742,10 +4569,10 @@ fun ChargingAnimationScreen(navController: NavController) {
     }
 
     val styles = listOf(
-        "lightning" to "⚡ Lightning",
-        "ripple"    to "🌊 Ripple",
-        "pulse"     to "💫 Pulse",
-        "fire"      to "🔥 Fire"
+        "lightning" to "Lightning",
+        "ripple"    to "Ripple",
+        "pulse"     to "Pulse",
+        "fire"      to "Fire"
     )
     val presetColors = listOf(
         "#FFD600" to "Gold",  "#2196F3" to "Blue",  "#4CAF50" to "Green",
@@ -4760,11 +4587,7 @@ fun ChargingAnimationScreen(navController: NavController) {
         ) {
             item {
                 // Header with Settings navigation button
-                Card(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    shape = MaterialTheme.shapes.extraLarge
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -4772,7 +4595,7 @@ fun ChargingAnimationScreen(navController: NavController) {
                             Row(verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 modifier = Modifier.weight(1f)) {
-                                Text("⚡", style = MaterialTheme.typography.displaySmall)
+                                Icon(Icons.Default.BatteryChargingFull, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Column {
                                     Text("Charging Animation",
                                         style = MaterialTheme.typography.titleLarge,
@@ -4829,11 +4652,7 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item {
                 // Enable toggle
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Row(Modifier.fillMaxWidth().padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -4857,11 +4676,7 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item {
                 // Style picker
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(16.dp)) {
                         Text("Animation Style", style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -4886,11 +4701,7 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item {
                 // Color picker
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -4937,11 +4748,7 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item {
                 // Duration + show % toggles
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
+                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("Display Duration: ${if (sliderVal == 0f) "Until unplugged" else "${sliderVal.toInt()}s"}",
                             style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)

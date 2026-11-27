@@ -42,23 +42,23 @@ data class TerminalLine(val text: String, val type: LineType = LineType.OUTPUT)
 enum class LineType { COMMAND, OUTPUT, ERROR, INFO, SUCCESS }
 
 data class TerminalTheme(
-    val name: String, val emoji: String,
+    val name: String,
     val background: Color, val commandColor: Color, val outputColor: Color,
     val errorColor: Color, val successColor: Color, val infoColor: Color,
     val promptColor: Color, val cursorColor: Color, val inputBg: Color
 )
 
 val terminalThemes = listOf(
-    TerminalTheme("Hacker","💚",Color(0xFF0D0D0D),Color(0xFF00FF41),Color(0xFF00CC33),Color(0xFFFF0033),Color(0xFF00FF41),Color(0xFF00AA22),Color(0xFF00FF41),Color(0xFF00FF41),Color(0xFF1A1A1A)),
-    TerminalTheme("Ocean","🌊",Color(0xFF0A1628),Color(0xFF64FFDA),Color(0xFFB2EBF2),Color(0xFFFF5252),Color(0xFF69F0AE),Color(0xFF80DEEA),Color(0xFF4FC3F7),Color(0xFF64FFDA),Color(0xFF0D1F3C)),
-    TerminalTheme("Dracula","🧛",Color(0xFF282A36),Color(0xFFFF79C6),Color(0xFFF8F8F2),Color(0xFFFF5555),Color(0xFF50FA7B),Color(0xFF8BE9FD),Color(0xFFBD93F9),Color(0xFFF8F8F2),Color(0xFF44475A)),
-    TerminalTheme("Sunset","🌅",Color(0xFF1A0A00),Color(0xFFFFD700),Color(0xFFFFCC80),Color(0xFFFF5252),Color(0xFF8BC34A),Color(0xFFFFB74D),Color(0xFFFF6F00),Color(0xFFFFD700),Color(0xFF2D1500)),
-    TerminalTheme("Arctic","❄️",Color(0xFF1C2333),Color(0xFFE0F7FA),Color(0xFFB0BEC5),Color(0xFFEF9A9A),Color(0xFFA5D6A7),Color(0xFF80CBC4),Color(0xFF80DEEA),Color(0xFFE0F7FA),Color(0xFF253040)),
-    TerminalTheme("Neon","⚡",Color(0xFF000014),Color(0xFFE040FB),Color(0xFF00E5FF),Color(0xFFFF1744),Color(0xFF76FF03),Color(0xFF00BFA5),Color(0xFFE040FB),Color(0xFF00E5FF),Color(0xFF0A0A28)),
-    TerminalTheme("Monokai","🎨",Color(0xFF272822),Color(0xFFF92672),Color(0xFFF8F8F2),Color(0xFFF92672),Color(0xFFA6E22E),Color(0xFF66D9E8),Color(0xFFE6DB74),Color(0xFFF8F8F2),Color(0xFF3E3D32)),
-    TerminalTheme("Ubuntu","🟠",Color(0xFF300A24),Color(0xFFFFFFFF),Color(0xFFAAAAAA),Color(0xFFFF6666),Color(0xFF88FF88),Color(0xFF88AAFF),Color(0xFFE95420),Color(0xFFFFFFFF),Color(0xFF3D0F2B)),
-    TerminalTheme("Solarized","☀️",Color(0xFF002B36),Color(0xFF268BD2),Color(0xFF839496),Color(0xFFDC322F),Color(0xFF859900),Color(0xFF2AA198),Color(0xFFCB4B16),Color(0xFF93A1A1),Color(0xFF073642)),
-    TerminalTheme("Retro","📺",Color(0xFF0A0800),Color(0xFFFFAA00),Color(0xFFCC8800),Color(0xFFFF4400),Color(0xFF88AA00),Color(0xFFAA8800),Color(0xFFFFCC00),Color(0xFFFFAA00),Color(0xFF161200))
+    TerminalTheme("Hacker",Color(0xFF0D0D0D),Color(0xFF00FF41),Color(0xFF00CC33),Color(0xFFFF0033),Color(0xFF00FF41),Color(0xFF00AA22),Color(0xFF00FF41),Color(0xFF00FF41),Color(0xFF1A1A1A)),
+    TerminalTheme("Ocean",Color(0xFF0A1628),Color(0xFF64FFDA),Color(0xFFB2EBF2),Color(0xFFFF5252),Color(0xFF69F0AE),Color(0xFF80DEEA),Color(0xFF4FC3F7),Color(0xFF64FFDA),Color(0xFF0D1F3C)),
+    TerminalTheme("Dracula",Color(0xFF282A36),Color(0xFFFF79C6),Color(0xFFF8F8F2),Color(0xFFFF5555),Color(0xFF50FA7B),Color(0xFF8BE9FD),Color(0xFFBD93F9),Color(0xFFF8F8F2),Color(0xFF44475A)),
+    TerminalTheme("Sunset",Color(0xFF1A0A00),Color(0xFFFFD700),Color(0xFFFFCC80),Color(0xFFFF5252),Color(0xFF8BC34A),Color(0xFFFFB74D),Color(0xFFFF6F00),Color(0xFFFFD700),Color(0xFF2D1500)),
+    TerminalTheme("Arctic",Color(0xFF1C2333),Color(0xFFE0F7FA),Color(0xFFB0BEC5),Color(0xFFEF9A9A),Color(0xFFA5D6A7),Color(0xFF80CBC4),Color(0xFF80DEEA),Color(0xFFE0F7FA),Color(0xFF253040)),
+    TerminalTheme("Neon",Color(0xFF000014),Color(0xFFE040FB),Color(0xFF00E5FF),Color(0xFFFF1744),Color(0xFF76FF03),Color(0xFF00BFA5),Color(0xFFE040FB),Color(0xFF00E5FF),Color(0xFF0A0A28)),
+    TerminalTheme("Monokai",Color(0xFF272822),Color(0xFFF92672),Color(0xFFF8F8F2),Color(0xFFF92672),Color(0xFFA6E22E),Color(0xFF66D9E8),Color(0xFFE6DB74),Color(0xFFF8F8F2),Color(0xFF3E3D32)),
+    TerminalTheme("Ubuntu",Color(0xFF300A24),Color(0xFFFFFFFF),Color(0xFFAAAAAA),Color(0xFFFF6666),Color(0xFF88FF88),Color(0xFF88AAFF),Color(0xFFE95420),Color(0xFFFFFFFF),Color(0xFF3D0F2B)),
+    TerminalTheme("Solarized",Color(0xFF002B36),Color(0xFF268BD2),Color(0xFF839496),Color(0xFFDC322F),Color(0xFF859900),Color(0xFF2AA198),Color(0xFFCB4B16),Color(0xFF93A1A1),Color(0xFF073642)),
+    TerminalTheme("Retro",Color(0xFF0A0800),Color(0xFFFFAA00),Color(0xFFCC8800),Color(0xFFFF4400),Color(0xFF88AA00),Color(0xFFAA8800),Color(0xFFFFCC00),Color(0xFFFFAA00),Color(0xFF161200))
 )
 
 @Composable
@@ -75,11 +75,11 @@ fun TerminalScreen(navController: NavController) {
 
     val lines = remember {
         mutableStateListOf(
-            TerminalLine("╔═══════════════════════════════════╗", LineType.INFO),
-            TerminalLine("║   Spectra Terminal  v2.0          ║", LineType.SUCCESS),
-            TerminalLine("╚═══════════════════════════════════╝", LineType.INFO),
+            TerminalLine("+-----------------------------------+", LineType.INFO),
+            TerminalLine("|   Spectra Terminal  v2.0          |", LineType.SUCCESS),
+            TerminalLine("+-----------------------------------+", LineType.INFO),
             TerminalLine("Type 'help' for available commands.", LineType.INFO),
-            TerminalLine("Theme: ${theme.emoji} ${theme.name}  •  tap 🎨 to change", LineType.INFO),
+            TerminalLine("Theme: ${theme.name} (tap palette icon to change)", LineType.INFO),
         )
     }
 
@@ -92,7 +92,7 @@ fun TerminalScreen(navController: NavController) {
     // Update welcome line when theme changes
     LaunchedEffect(savedThemeIndex) {
         val idx = lines.indexOfFirst { it.text.startsWith("Theme:") }
-        if (idx >= 0) lines[idx] = TerminalLine("Theme: ${theme.emoji} ${theme.name}  •  tap 🎨 to change", LineType.INFO)
+        if (idx >= 0) lines[idx] = TerminalLine("Theme: ${theme.name} (tap palette icon to change)", LineType.INFO)
     }
 
     fun execute(cmd: String) {
@@ -104,7 +104,7 @@ fun TerminalScreen(navController: NavController) {
                     when (cmd.trim().lowercase()) {
                         "help" -> "SUCCESS:Commands: ls, pwd, date, id, uname -a, getprop\n  df -h, free, ps, pm list packages\n  cat /proc/cpuinfo, cat /proc/meminfo\n  clear, theme, exit"
                         "clear" -> "CLEAR"
-                        "theme" -> "INFO:Tap 🎨 in the top bar to pick from 10 themes.\nCurrent: ${theme.emoji} ${theme.name}"
+                        "theme" -> "INFO:Tap the palette button in the top bar to pick from 10 themes.\nCurrent: ${theme.name}"
                         "exit"  -> "INFO:Tap the back arrow to exit the terminal."
                         else -> {
                             val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
@@ -135,7 +135,7 @@ fun TerminalScreen(navController: NavController) {
     if (showThemePicker) {
         PetalDialog(
             onDismissRequest = { showThemePicker = false },
-            title = "🎨  Terminal Theme",
+            title = "Terminal Theme",
             confirmText = "Close",
             onConfirm = { showThemePicker = false },
             dismissText = null,
@@ -168,7 +168,7 @@ fun TerminalScreen(navController: NavController) {
                                     Box(Modifier.size(9.dp).clip(CircleShape).background(c))
                                 }
                             }
-                            Text("${t.emoji} ${t.name}",
+                            Text(t.name,
                                 color = if (selected) t.commandColor else Color(0xFFCCCCCC),
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.weight(1f))
@@ -184,7 +184,7 @@ fun TerminalScreen(navController: NavController) {
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             ExpressiveHeader(
-                title = "Terminal ${theme.emoji}",
+                title = "Terminal",
                 subtitle = theme.name,
                 onBack = { navController.popBackStack() },
                 actions = {
@@ -203,7 +203,7 @@ fun TerminalScreen(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("❯", color = theme.promptColor, fontFamily = FontFamily.Monospace,
+                    Text(">", color = theme.promptColor, fontFamily = FontFamily.Monospace,
                         fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(
                         value = input,
@@ -266,8 +266,8 @@ fun TerminalScreen(navController: NavController) {
                 }
                 Text(
                     text = when (line.type) {
-                        LineType.ERROR -> "✗ ${line.text}"
-                        LineType.SUCCESS -> if (line.text.startsWith("╔") || line.text.startsWith("║") || line.text.startsWith("╚")) line.text else "✓ ${line.text}"
+                        LineType.ERROR -> "[ERR] ${line.text}"
+                        LineType.SUCCESS -> line.text
                         else -> line.text
                     },
                     fontFamily = FontFamily.Monospace,
