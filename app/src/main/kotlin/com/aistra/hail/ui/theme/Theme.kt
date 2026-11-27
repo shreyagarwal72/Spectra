@@ -116,10 +116,10 @@ private val darkScheme = darkColorScheme(
 /**
  * Produces a Compose [State]<T> backed by a SharedPreferences value, registering a
  * listener so the state — and any composable reading it — updates automatically
- * whenever the preference changes (e.g. when Everlasting writes the sync key).
+ * whenever the preference changes (e.g. when Spectra writes the sync key).
  *
  * FIX: The previous version read SharedPrefs plain values (not Compose State),
- * so the AppTheme never recomposed when Everlasting changed the theme while
+ * so the AppTheme never recomposed when Spectra changed the theme while
  * the Hail fragment was live. This helper makes those reads reactive.
  */
 @Composable
@@ -138,11 +138,11 @@ private fun <T> SharedPreferences.observeAsState(key: String, default: T, get: S
 /**
  * App Freeze (Hail) theme.
  *
- * Reads Everlasting's theme settings reactively via SharedPreferences listeners,
+ * Reads Spectra's theme settings reactively via SharedPreferences listeners,
  * so the freeze UI recomposites immediately when the user changes the theme in
- * Everlasting Settings — no app restart needed.
+ * Spectra Settings — no app restart needed.
  *
- * Theme-mode mapping (mirrors EverlastingTheme):
+ * Theme-mode mapping (mirrors SpectraExpressiveTheme):
  *   -1 = not yet written (fall back to HailData.appTheme)
  *    0 = follow system
  *    1 = light
@@ -156,11 +156,11 @@ fun AppTheme(content: @Composable () -> Unit) {
     val sp      = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
 
     // FIX: Reactive SharedPrefs observation — recompositions fire on change.
-    val evMode      by sp.observeAsState(HailData.EVERLASTING_THEME_MODE, -1)
+    val evMode      by sp.observeAsState(HailData.SPECTRA_THEME_MODE, -1)
         { k, d -> getInt(k, d) }
-    val dynColor    by sp.observeAsState(HailData.EVERLASTING_DYNAMIC_COLOR, true)
+    val dynColor    by sp.observeAsState(HailData.SPECTRA_DYNAMIC_COLOR, true)
         { k, d -> getBoolean(k, d) }
-    val customPrimaryHex by sp.observeAsState(HailData.EVERLASTING_CUSTOM_PRIMARY, "")
+    val customPrimaryHex by sp.observeAsState(HailData.SPECTRA_CUSTOM_PRIMARY, "")
         { k, d -> getString(k, d) ?: d }
 
     val systemDark = isSystemInDarkTheme()
@@ -183,7 +183,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         else      -> lightScheme
     }
 
-    // Pure-black / pure-white surface overrides to match EverlastingTheme exactly
+    // Pure-black / pure-white surface overrides to match SpectraExpressiveTheme exactly
     colorScheme = when (evMode) {
         3 -> colorScheme.applyPureBlack()
         4 -> colorScheme.applyPureWhite()
@@ -191,10 +191,10 @@ fun AppTheme(content: @Composable () -> Unit) {
     }
 
     // Custom accent colour: applied when dynamic colour is off and the user has
-    // picked a custom primary in Everlasting Settings → Appearance.
+    // picked a custom primary in Spectra Settings → Appearance.
     // Parsing is guarded so a malformed string silently falls back to the scheme colour.
     //
-    // ROOT CAUSE FIX: Everlasting stores custom colours as 6-digit hex (e.g. "2196F3").
+    // ROOT CAUSE FIX: Spectra stores custom colours as 6-digit hex (e.g. "2196F3").
     // Parsing a 6-digit hex directly via parseLong gives alpha=0x00 (fully transparent),
     // making the primary colour invisible on the screen.  We always prefix "FF" so the
     // alpha channel is opaque (0xFF) before parsing.

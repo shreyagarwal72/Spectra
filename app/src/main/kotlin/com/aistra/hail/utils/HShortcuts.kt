@@ -9,7 +9,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData

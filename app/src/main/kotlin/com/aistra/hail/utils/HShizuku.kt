@@ -11,7 +11,7 @@ import android.os.SystemClock
 import android.view.InputEvent
 import android.view.KeyEvent
 import androidx.annotation.RequiresApi
-import com.coolappstore.everlastingandroidtweak.BuildConfig
+import com.coolappstore.spectra.BuildConfig
 import moe.shizuku.server.IShizukuService
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rikka.shizuku.Shizuku

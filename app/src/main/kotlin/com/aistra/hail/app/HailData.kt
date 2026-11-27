@@ -3,7 +3,7 @@ package com.aistra.hail.app
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.utils.HFiles
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,14 +15,14 @@ object HailData {
     const val URL_RELEASES = "$URL_GITHUB/releases"
     const val URL_TELEGRAM = "https://t.me/+yvRXYTounDIxODFl"
     const val URL_QQ = "http://qm.qq.com/cgi-bin/qm/qr?k=I2g_Ymanc6bQMo4cVKTG0knARE0twtSG"
-    const val URL_FDROID = "https://f-droid.org/packages/com.coolappstore.everlastingandroidtweak"
+    const val URL_FDROID = "https://f-droid.org/packages/com.coolappstore.spectra"
     const val URL_ALIPAY = "https://qr.alipay.com/tsx02922ajwj6xekqyd1rbf"
     const val URL_ALIPAY_API = "alipays://platformapi/startapp?saId=10000007&qrcode=$URL_ALIPAY"
     const val URL_BILIBILI = "https://space.bilibili.com/9261272"
     const val URL_LIBERAPAY = "https://liberapay.com/aistra0528"
     const val URL_PAYPAL = "https://www.paypal.me/aistra0528"
     const val URL_TRANSLATE = "https://hosted.weblate.org/engage/hail/"
-    val VERSION get() = "${com.coolappstore.everlastingandroidtweak.BuildConfig.VERSION_NAME} (${com.coolappstore.everlastingandroidtweak.BuildConfig.VERSION_CODE})"
+    val VERSION get() = "${com.coolappstore.spectra.BuildConfig.VERSION_NAME} (${com.coolappstore.spectra.BuildConfig.VERSION_CODE})"
     private const val KEY_ID = "id"
     const val KEY_TAG = "tag"
     private const val KEY_TAGS = "tags"
@@ -79,21 +79,21 @@ object HailData {
     const val THEME_DARK = "theme_dark"
     val APP_THEME_VALUES = listOf(FOLLOW_SYSTEM, THEME_LIGHT, THEME_DARK)
 
-    // ── Everlasting ↔ Hail sync keys (written by Everlasting, read by Hail) ──
+    // ── Spectra ↔ Hail sync keys (written by Spectra, read by Hail) ─────────
     // Stored in default SharedPreferences so both sides can access them
     // synchronously without DataStore.
     //
-    // EVERLASTING_THEME_MODE: 0=system, 1=light, 2=dark, 3=pure black, 4=pure white
-    //   -1 means Everlasting has not written the value yet (first launch).
-    const val EVERLASTING_THEME_MODE    = "everlasting_theme_mode"
-    const val EVERLASTING_DYNAMIC_COLOR = "everlasting_dynamic_color"
+    // SPECTRA_THEME_MODE: 0=system, 1=light, 2=dark, 3=pure black, 4=pure white
+    //   -1 means Spectra has not written the value yet (first launch).
+    const val SPECTRA_THEME_MODE    = "spectra_theme_mode"
+    const val SPECTRA_DYNAMIC_COLOR = "spectra_dynamic_color"
     // Custom primary colour hex string (e.g. "FF6200EE"). Empty string = use scheme default.
-    // Written by Everlasting when the user picks a custom accent in Settings.
-    const val EVERLASTING_CUSTOM_PRIMARY = "everlasting_custom_primary"
+    // Written by Spectra when the user picks a custom accent in Settings.
+    const val SPECTRA_CUSTOM_PRIMARY = "spectra_custom_primary"
     // Tab-pills in the App Freeze home screen.
     // true = solid/opaque surface  |  false = semi-transparent frosted glass
     const val FREEZE_TAB_PILL_SOLID     = "freeze_tab_pill_solid"
-    // Home-screen category-pill style (synced from Everlasting DataStore → SharedPrefs)
+    // Home-screen category-pill style (synced from Spectra DataStore → SharedPrefs)
     // 0 = Match App UI  |  1 = Blur  |  2 = System default
     const val HOME_PILL_STYLE           = "home_pill_style"
     const val HOME_PILL_BLUR_INTENSITY  = "home_pill_blur_intensity"
@@ -128,7 +128,7 @@ object HailData {
         ACTION_FREEZE_NON_WHITELISTED, ACTION_LOCK, ACTION_LOCK_FREEZE
     )
 
-    // 'sp' is private — Everlasting writes sync keys via its own PreferenceManager call,
+    // 'sp' is private — Spectra writes sync keys via its own PreferenceManager call,
     // not by accessing this field directly.
     private val sp = PreferenceManager.getDefaultSharedPreferences(app)
     val sortBy get() = sp.getString(SORT_BY, SORT_NAME)
@@ -140,11 +140,11 @@ object HailData {
     val biometricLogin get() = sp.getBoolean(BIOMETRIC_LOGIN, false)
     val appTheme get() = sp.getString(APP_THEME, FOLLOW_SYSTEM)!!
 
-    // Everlasting-sync reads (synchronous via SharedPreferences)
-    val everlastingThemeMode     get() = sp.getInt(EVERLASTING_THEME_MODE, -1)
-    val everlastingDynamicColor  get() = sp.getBoolean(EVERLASTING_DYNAMIC_COLOR, true)
+    // Spectra-sync reads (synchronous via SharedPreferences)
+    val spectraThemeMode     get() = sp.getInt(SPECTRA_THEME_MODE, -1)
+    val spectraDynamicColor  get() = sp.getBoolean(SPECTRA_DYNAMIC_COLOR, true)
     /** Hex ARGB string of custom accent, e.g. "FF6200EE". Empty = use scheme default. */
-    val everlastingCustomPrimary get() = sp.getString(EVERLASTING_CUSTOM_PRIMARY, "") ?: ""
+    val spectraCustomPrimary get() = sp.getString(SPECTRA_CUSTOM_PRIMARY, "") ?: ""
     val freezeTabPillSolid       get() = sp.getBoolean(FREEZE_TAB_PILL_SOLID, true)
     /** 0=Match App UI, 1=Blur, 2=System default */
     val homePillStyle           get() = sp.getInt(HOME_PILL_STYLE, 0)

@@ -10,7 +10,7 @@ import androidx.core.view.isVisible
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailData.tags
-import com.coolappstore.everlastingandroidtweak.databinding.FragmentHomeBinding
+import com.coolappstore.spectra.databinding.FragmentHomeBinding
 import com.aistra.hail.extensions.applyDefaultInsetter
 import com.aistra.hail.extensions.isLandscape
 import com.aistra.hail.extensions.isRtl

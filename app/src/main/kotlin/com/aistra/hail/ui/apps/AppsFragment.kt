@@ -15,10 +15,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
-import com.coolappstore.everlastingandroidtweak.databinding.FragmentAppsBinding
+import com.coolappstore.spectra.databinding.FragmentAppsBinding
 import com.aistra.hail.extensions.*
 import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.utils.HFiles

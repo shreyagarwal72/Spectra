@@ -1,177 +1,276 @@
-# Everlasting-Android-Tweak-Source-Code-Repo
+<div align="center">
 
-<br>
+<br/>
 
-<img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Assets/Everlasting%20Android%20Tweak%20Banner.png" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/hero.svg">
+  <img alt="Spectra — Material 3 Expressive Android Tweak & Utility Suite" src="docs/readme/hero.svg" width="100%">
+</picture>
 
-<br>
-Since the original repo is being banned due to Licenses..., this is a new repo is which is being hoisted and did all the corrections, if I miss anything Please Please Please contact me through Telegram, I don't want a Ban again, I'll Fix it if required.
+<br/><br/>
 
-Please Star this repo because we had reached 305+ starts last time when I checked... ThankYou !
-
-The Good thing is if we search the app in Google is redirecting it the website itself which made me happy, soon I'll Update the Website so that people can redirect to this Repo itself...
-
-Everlasting Android Tweak is the true heart of Android, powerful, feature rich toolkit designed to unlock the full potential of your Android device. It provides you many advanced gestures, customization, system controls, and smart utilities to enhance and personalize your device experience.
-<br>
-Think Different :)
-
-# Credits To These Apps Which I Have Forked:
-
-┈➤ [SwiftSlate](https://github.com/Musheer360/SwiftSlate)
-
-┈➤ [Lock screen widgets](https://github.com/zacharee/LockscreenWidgets)
-
-┈➤ [Fake power Off](https://github.com/BinitDOX/FakePowerOff)
-
-┈➤ [Essentials](https://github.com/sameerasw/essentials)
-
-# Featured On...
-
-Thanks To All Of Them Who Recommended This Cool App ❤️
-
-┈➤ [popMODS](https://t.me/popMODS) <br><br>
-┈➤ [How To Men](https://youtu.be/B59glf2bweo?si=f0LL93K-jvEZSENI&t=832) <br><br>
-┈➤ [Tech Karan](https://youtu.be/t7q31ozyW3c) <br><br>
-┈➤ [TechyNoob](https://youtu.be/DOCwXTz8PVw?si=BmHuFNEY2JpH7NFg)<br><br>
-┈➤ [All About Android](https://youtu.be/8ltMDTbRSmA)<br><br>
-┈➤ [Spire Tweaks](https://youtu.be/ssolFqLXABY)
-
-# 📦 Latest Releases
-
-GitHub: [Download](https://github.com/hari161008/Everlasting-Android-Tweak-Source-Code-Repo) ⬇️
-
-# 🚀 Telegram Links
-
-🌐 Cool Apps Recommending Channel: <a href="https://t.me/CoolAppStore">Join Now</a> <br>
-📢 Everlasting Support Group: <a href="https://t.me/EverlastingAndroidTweak">Join Now</a> <br>
-🔭 To contact me through Telegram: <a href="https://t.me/hariprabhu1008">@hariprabhu1008</a>
-
-# Website
-
-[Everlating Android Tweak](https://hari161008.github.io/Website-For-Everlasting-Android-Tweak/Ratings%20Reviews/Ratings%20and%20Reviews%20v3.html)
-
-# 📱 Screenshots:
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/1.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/2.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/3.png" width="32%"/>
+<p>
+  <a href="https://github.com/shreyagarwal72/Spectra/releases">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-download.svg">
+      <img alt="Download APK" src="docs/readme/light/btn-download.svg" height="52">
+    </picture>
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/shreyagarwal72/Spectra">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-github.svg">
+      <img alt="View on GitHub" src="docs/readme/light/btn-github.svg" height="52">
+    </picture>
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/shreyagarwal72/Spectra/issues">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-issues.svg">
+      <img alt="Report Issues" src="docs/readme/light/btn-issues.svg" height="52">
+    </picture>
+  </a>
 </p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/4.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/5.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/6.png" width="32%"/>
+<br/>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-android.svg">
+    <img alt="Android 11+" src="docs/readme/light/badge-android.svg" height="32">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-m3e.svg">
+    <img alt="Material 3 Expressive" src="docs/readme/light/badge-m3e.svg" height="32">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-kotlin.svg">
+    <img alt="Kotlin & Jetpack Compose" src="docs/readme/light/badge-kotlin.svg" height="32">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-shizuku.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-shizuku.svg">
+    <img alt="Shizuku Ready" src="docs/readme/light/badge-shizuku.svg" height="32">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-mit.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-mit.svg">
+    <img alt="MIT License" src="docs/readme/light/badge-mit.svg" height="32">
+  </picture>
+  &nbsp;
+  <a href="https://github.com/shreyagarwal72/Spectra/pulls">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-prs.svg">
+      <img alt="PRs Welcome" src="docs/readme/light/badge-prs.svg" height="32">
+    </picture>
+  </a>
 </p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/7.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/8.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/9.png" width="32%"/>
-</p>
+<br/>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/10.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/11.png" width="32%"/>
-  <img src="https://raw.githubusercontent.com/hari161008/Website-For-Everlasting-Android-Tweak/main/Everlasting%20Android%20Tweak/Screenshots/12.png" width="32%"/>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/m3-divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/m3-divider-light.svg">
+  <img alt="" src="docs/readme/m3-divider-light.svg" width="100%">
+</picture>
 
-<br>
+</div>
 
-# Features of Everlasting Android Tweak .✦ ݁˖
+---
 
-┈➤ Gestures<br><br>
+## Quick Facts
 
-• 🔦 Shake for Torch – Shake your phone to toggle the flashlight<br>
-• 📸 Twist for Camera – Twist your wrist to quickly open the camera<br>
-• 👆 Double Tap Back – Double-tap the back for torch or custom app<br>
-• 🔕 Flip to DND – Flip device face-down to enable Do Not Disturb<br>
-• ⚡ Charging Animation – Beautiful animation when charger connects<br>
-• 📱 Custom Nav Bar – Overlay your own custom navigation bar<br><br>
+<div align="center">
 
-┈➤ Power & Buttons<br><br>
+<table>
+<tr>
+  <td align="center" width="160"><b>App Name</b><br/><sub>Spectra</sub></td>
+  <td align="center" width="210"><b>Package ID</b><br/><sub><code>com.coolappstore.spectra</code></sub></td>
+  <td align="center" width="150"><b>Design System</b><br/><sub>Material 3 Expressive</sub></td>
+  <td align="center" width="150"><b>Min / Target SDK</b><br/><sub>Android 12 (31) / 16 (36)</sub></td>
+  <td align="center" width="150"><b>License</b><br/><sub>MIT Open Source</sub></td>
+</tr>
+</table>
 
-• 🔌 Custom Power Menu – Replace the default system power dialog<br>
-• ⚡ Double Power Press – Trigger actions with two quick presses<br>
-• 🔘 Screen-Off Actions – Long-press buttons even when screen is off<br>
-• 🎭 Fake Power Off – Simulate a realistic fake shutdown<br><br>
+</div>
 
-┈➤ Audio & Haptics<br><br>
+<br/>
 
-• 🎚️ Built-in Equalizer – Fine-tune audio with a 5-band EQ<br>
-• 🔊 Volume Booster – Increase volume beyond system limits<br>
-• 🎛️ Volume Styles – Customize the volume panel UI<br>
-• 📳 Custom Haptics – Adjust tap & scroll vibration feedback<br>
-• 🔔 Custom Sounds – Set sounds for lock, unlock, tap & charging<br>
-• ⏰ Call/Alarm Vibrations – Custom vibration patterns<br><br>
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
+  <img alt="" src="docs/readme/divider-light.svg" width="100%">
+</picture>
+</div>
 
-┈➤ Customization<br><br>
+## Material 3 Expressive Architecture
 
-• 🧩 Lock Screen Widgets – Add widgets directly to your lock screen<br>
-• ⚙️ Custom QS Tiles – Add 15+ quick settings tiles<br>
-• 🎨 Eye Dropper – Pick any color from your screen<br>
-• 🧭 Compass – Live compass with animated UI<br><br>
+Spectra brings the complete **Petal Material 3 Expressive** visual language to Android system customization — built from the ground up with Jetpack Compose, spring physics, and adaptive dynamic theming:
 
-┈➤ Visuals<br><br>
+- **Bloom Morphing Background**: Animated `androidx.graphics.shapes.Morph` canvas background (`PetalPageBackground`) paired with smooth spring motion (`PetalSpring`) and opt-out Reduce Motion compliance.
+- **Petal Containment UI**: Positional grouped cards (`PetalGroup` / `PetalGroupRow`), section headers (`PetalSettingsSection`), hero status cards (`PetalStatusHeroCard`), info banners (`PetalInfoCard`), and tactile bottom sheets & dialogs (`PetalBottomSheet`, `PetalDialog`).
+- **Expressive Controls & Typography**: Animated `PetalSwitch` & `IconSwitch`, physics-driven `PetalSlider` tracks, `ExpressiveButtonGroup` segmented controls, variable fonts (`Google Sans Flex` & `Nunito` via `VariableFontFactory`), and custom color style seeds + AMOLED pure-black mode.
+- **Predictive Back Gestures**: Native Android 14+ back gesture progress via `SpectraPredictiveBackContainer` and `android:enableOnBackInvokedCallback="true"`.
 
-• 🌌 Screensaver – Beautiful themed screensavers<br>
-• 🖼️ Wallpaper Effects – Pixel-style wallpaper enhancements<br>
-• 🤖 AI Image Upscaler – Upscale images to 2× or 4×<br>
-• 📷 Watermark Photos – Add EXIF overlay & custom frames<br><br>
+<br/>
 
-┈➤ Productivity<br><br>
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
+  <img alt="" src="docs/readme/divider-light.svg" width="100%">
+</picture>
+</div>
 
-• ❄️ App Freezer – Freeze, hide, or suspend apps (via Hail)<br>
-• 🔄 App Updater – Check GitHub for sideloaded app updates<br>
-• 🔋 Charge Limit Alarm – Get notified at a set battery level<br>
-• ⏳ Keep Screen On – Prevent screen sleep + quick tile<br><br>
+## Features
 
-┈➤ Device & System (Not working right now)<br><br>
+Spectra packs **41 native Android utilities & tweaks** organized into 11 focused categories:
 
-• 📊 Task Manager – View & kill running processes<br>
-• 💻 Terminal – Run shell commands on your device<br>
-• 🧹 Cache Cleaner – Clear app cache (via Shizuku)<br>
-• 🔐 Shizuku Manager – Control Shizuku service & permissions<br>
-• 🖥️ Secondary Display – Cast content to another screen<br>
-• 🔁 Auto Reboot – Schedule automatic restarts<br>
-• 🧩 Hidden Features – Unlock hidden Android settings<br>
-• 🗺️ Maps Power Saving – Reduce battery usage during navigation<br><br>
+<table>
+<tr>
+<td width="50%" valign="top">
 
-┈➤ Security<br><br>
+### <img src="docs/readme/shape-1.svg" width="22" valign="middle"/> &nbsp;Gestures & Power
+- **Shake for Torch** — Instant flashlight toggle with adjustable shake sensitivity
+- **Twist for Camera** — Double-twist wrist gesture to launch the camera
+- **Double Tap Back** — Back-of-device double-tap triggers torch, screenshot, or any app
+- **Flip to DND** — Place device face-down to toggle Do Not Disturb
+- **Charging Animation** — Expressive fullscreen & edge charging animations
+- **Custom Nav Bar** — Floating customizable overlay navigation pill bar
+- **Custom Power Menu** — Replace the system power dialog via Accessibility
+- **Double Power Press & Screen-Off Actions** — Fast hardware button shortcuts
 
-• 🚨 Motion Alert – Get notified when your device is moved<br>
-• 🔒 Screenshot Blocker – Prevent screenshots & screen recording<br><br>
+### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Audio, Haptics & Music
+- **Built-in Equalizer** — 5-band audio EQ with presets and bass boost
+- **Volume Booster** — Gain boost beyond default media limits
+- **Volume Styles** — Custom on-screen volume panel themes
+- **Custom Haptics & Vibration Patterns** — Fine-tuned tap, scroll, call & alarm vibrations
+- **Custom System Sounds** — Lock, unlock, tap, and charger connect sounds
+- **Music Reactive Light & Leveler** — Beat-synced flashlight pulse and animated overlay bars
 
-┈➤ Communication<br><br>
+### <img src="docs/readme/shape-3.svg" width="22" valign="middle"/> &nbsp;Visuals & Customization
+- **15+ Custom Quick Settings Tiles** — UI blur, mono audio, sound mode, stay awake, and more
+- **Screensaver** — Interactive DreamService clock, matrix rain, orbs, space, and retro themes
+- **Wallpaper Effects** — Pixel-style atmospheric & blur wallpaper filters
+- **AI Image Upscaler** — Background 2×, 4×, and 8× upscaling saved straight to `Pictures/Spectra`
+- **Eye Dropper & Animated Compass** — Screen color sampler and calibrated magnetic compass
 
-• 📡 Walkie Talkie – Push-to-talk via Wi-Fi Direct<br>
-• 📞 Fake Call – Simulate incoming calls<br><br>
+</td>
+<td width="50%" valign="top">
 
-┈➤ Notifications & Sensors<br><br>
+### <img src="docs/readme/shape-4.svg" width="22" valign="middle"/> &nbsp;Productivity & App Freezing
+- **App Freezer (Hail Engine)** — Freeze, hide, or suspend background apps via Shizuku, Dhizuku, Root, or Device Owner
+- **GitHub App Updater** — Track sideloaded GitHub releases, inspect release notes, and update Spectra itself
+- **Charge Limit Alarm** — Battery threshold chimes to extend cell health
+- **Keep Screen On** — Quick tile & toggle to inhibit display sleep
 
-• 💡 Notification Lighting – Edge lighting & flashlight alerts<br>
-• 🔋 Battery Health – View battery stats & OEM data<br>
-• 🧲 Magnetic Field Sensor – Real-time magnetic field strength<br>
-• 📱 Device Info – Full hardware & software details<br><br>
+### <img src="docs/readme/shape-5.svg" width="22" valign="middle"/> &nbsp;Device, Security & Sensors
+- **Task Manager** — Inspect active app processes and memory usage
+- **Inbuilt Terminal** — Local shell command runner with customizable themes
+- **Cache Cleaner & Shizuku Bridge** — Privileged app cache cleanup & shell bridge management
+- **Secondary Display** — Project content to external or virtual displays
+- **Auto Reboot & Hidden Features** — Scheduled device reboots and hidden Android activity launcher
+- **Security Motion Alert & Screenshot Blocker** — Anti-theft motion siren & window capture protection
+- **Battery Health, Magnetic Field & Device Info** — Real-time sensor gauges and hardware diagnostics
+- **Walkie Talkie & Fake Call** — Local Wi-Fi Direct push-to-talk and simulated incoming calls
 
-┈➤ Music & Light<br><br>
+</td>
+</tr>
+</table>
 
-• 🎵 Music Reactive Light – Flash & vibrate to music beats<br>
-• 📊 Music Leveler – Animated equalizer across the screen<br><br>
+<br/>
 
-┈➤ AI Writing<br><br>
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
+  <img alt="" src="docs/readme/divider-light.svg" width="100%">
+</picture>
+</div>
 
-• ✍️ SwiftSlate AI – AI-powered text replacement anywhere<br>
+## Architecture
 
-# For those who are wondering how Rate and Review work
+```mermaid
+flowchart TB
+    App["SpectraApp / HailApp"] --> Theme["SpectraExpressiveTheme<br/>Monet Dynamic Color · AMOLED · Google Sans Flex"]
+    Theme --> Nav["SpectraNavHost<br/>Predictive Back · PetalMotion Springs"]
+    Nav --> Home["HomeScreen<br/>Search · Category Chips · PetalGroups"]
+    Home --> Screens["41 Native Feature Screens & Settings"]
+    Screens --> Services["Background Services<br/>SpectraAccessibilityService · SpectraForegroundService · ScreensaverService"]
+    Screens --> Bridge["System Privileges<br/>Shizuku · Dhizuku · Root · Hail Freeze Engine"]
+    Screens --> Data["AppPreferences (DataStore) & SharedPreferences Sync"]
+```
 
-1. Create a Google form (with sign in required - to prevent multiple reviews and easily editable)
-2. Link the Google form with sheets (Name it as Original form)
-3. Create another Google form and name it as Website and link all the columns except the gmail column with the Original form (This is because the original form contains G-mail, which is not supposed to be exposed)
-4. Linking is easy, just make the original form to be visible to everyone temperorarly, share the link to AI and ask AI to give the code to link it in the another sheet (This will make the Website form to be automatically updated based on the changes in the original form)
-5. It will give you the code, and paste it there
-6. Then in the website form, click file > share > publish it on web > publish it as CSV > Publish.
-7. Now the Link form the website works a backend raw data
-8. If you want to have replies to your website, create a new column in the Website form as replies and type your replies to the respective people who you wanted to.
-<br><br>
-The source code of Rate and Review are open, Check it out: [Click Here](https://github.com/hari161008/Website-For-Everlasting-Android-Tweak)
+<details>
+<summary><b>Package Structure Map</b></summary>
+
+```text
+app/src/main/kotlin/
+├── com/coolappstore/spectra/
+│   ├── SpectraApp.kt                  # Application initialization & notification channels
+│   ├── data/                          # DataStore preferences & state persistence
+│   ├── features/                      # 40+ native hardware/system tweak engines & QS tiles
+│   ├── services/                      # Foreground & SpectraAccessibilityService
+│   ├── ui/
+│   │   ├── MainActivity.kt            # Edge-to-edge host, splash & M3E theme root
+│   │   ├── m3e/                       # Petal M3 Expressive containment, shapes, fonts, Bloom & controls
+│   │   ├── navigation/                # SpectraNavHost & PredictiveBackHandler transitions
+│   │   └── screens/                   # Home, Settings, Equalizer, Upscaler, Terminal & feature UIs
+│   └── utils/                         # PermissionManager, Shizuku & Root helpers
+└── com/aistra/hail/                   # App Freezer subsystem synced with Spectra's theme
+```
+
+</details>
+
+<br/>
+
+## Permissions Overview
+
+| Permission / Privilege | Purpose in Spectra | Required? |
+| :--- | :--- | :--- |
+| **Accessibility Service** | Custom power menu, double power press, screen-off button actions, tap haptics | Feature-specific |
+| **Display Over Other Apps** | Custom nav bar pill, music leveler, charging animations, volume styles | Feature-specific |
+| **Modify System Settings** | Brightness, sound mode, stay awake & system-level quick toggles | Feature-specific |
+| **Notification / DND Access** | Flip to DND, charge limit alarms, foreground service status | Feature-specific |
+| **Shizuku / Root (Optional)** | App Freezer, Cache Cleaner, Task Manager & privileged shell commands | Optional |
+
+<br/>
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Language & Runtime** | Kotlin `2.4.21`, Coroutines, AndroidX Lifecycle |
+| **UI Toolkit** | Jetpack Compose BOM `2026.09.00`, Material 3 `1.5.0-alpha22`, `androidx.graphics.shapes` `1.1.0` |
+| **Typography** | Variable Fonts (`Google Sans Flex`, `Nunito`) via `VariableFontFactory` |
+| **Build & CI** | Gradle `9.9.1`, AGP `9.5.1`, GitHub Actions Release APK Pipeline |
+
+<br/>
+
+## Building & CI
+
+```bash
+# Build signed release APK with local keystore properties
+./gradlew :app:assembleRelease --build-cache --parallel
+```
+
+Every push to `main` triggers [android_build.yml](.github/workflows/android_build.yml), which builds and signs `Spectra-v8.0.0-release.apk` with Gradle build caching enabled and uploads the APK artifact.
+
+<br/>
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright &copy; 2026 Spectra ([shreyagarwal72](https://github.com/shreyagarwal72)).

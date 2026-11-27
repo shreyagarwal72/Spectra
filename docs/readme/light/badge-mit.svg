@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="38" viewBox="0 0 134 38">
+  <rect width="134" height="38" rx="19" fill="#f1e5ee"/>
+  <circle cx="19" cy="19" r="11" fill="#7c5295"/>
+  <path d="M19 12.5L24.5 15V19.2C24.5 22.3 22.1 25.1 19 26C15.9 25.1 13.5 22.3 13.5 19.2V15L19 12.5Z" fill="#ffffff"/>
+  <text x="38" y="16" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="8.5" font-weight="700" fill="#6b5869" letter-spacing="0.6">LICENSE</text>
+  <text x="38" y="28" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13.5" font-weight="800" fill="#383038">MIT Open</text>
+</svg>

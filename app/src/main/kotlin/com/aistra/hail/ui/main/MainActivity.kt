@@ -19,9 +19,9 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 import com.aistra.hail.app.HailData
-import com.coolappstore.everlastingandroidtweak.databinding.ActivityMainBinding
+import com.coolappstore.spectra.databinding.ActivityMainBinding
 import com.aistra.hail.extensions.*
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
@@ -37,12 +37,12 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        // ── FIX: eliminate blank-white-screen flash when Everlasting launches Hail ──
+        // ── FIX: eliminate blank-white-screen flash when Spectra launches Hail ─────
         // Set the window background to a theme-appropriate colour BEFORE inflating
         // the view hierarchy. Without this, the Activity shows the default white/black
         // window background for the ~50 ms it takes Compose to render the first frame.
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-        val evMode = sp.getInt(HailData.EVERLASTING_THEME_MODE, -1)
+        val evMode = sp.getInt(HailData.SPECTRA_THEME_MODE, -1)
         val systemDark = resources.configuration.uiMode and
             android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -60,7 +60,7 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
             )
         )
 
-        // Sync night mode from Everlasting prefs so XML-inflated Views use the right theme
+        // Sync night mode from Spectra prefs so XML-inflated Views use the right theme
         val nightMode = when (evMode) {
             1, 4 -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
             2, 3 -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES

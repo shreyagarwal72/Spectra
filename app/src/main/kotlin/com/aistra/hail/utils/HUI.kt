@@ -8,7 +8,7 @@ import android.widget.Toast
 import androidx.core.content.getSystemService
 import androidx.core.view.WindowInsetsCompat
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.everlastingandroidtweak.R
+import com.coolappstore.spectra.R
 
 object HUI {
     /**

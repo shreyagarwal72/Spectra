@@ -1,0 +1,319 @@
+package com.coolappstore.spectra.ui.screens
+
+import android.app.ActivityOptions
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.BatteryAlert
+import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Colorize
+import androidx.compose.material.icons.rounded.DoNotDisturb
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.Screenshot
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SettingsVoice
+import androidx.compose.material.icons.rounded.Slideshow
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavController
+import com.coolappstore.spectra.data.AppPreferences
+import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
+import com.coolappstore.spectra.ui.m3e.PetalFilterChip
+import com.coolappstore.spectra.ui.m3e.PetalGroup
+import com.coolappstore.spectra.ui.m3e.PetalGroupNavigationRow
+import com.coolappstore.spectra.ui.m3e.PetalGroupRow
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
+import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.m3e.SpectraSearchField
+import com.coolappstore.spectra.ui.navigation.Screen
+import com.coolappstore.spectra.utils.PermissionManager
+
+data class FeatureItem(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val route: String,
+    val category: String,
+    val emoji: String = "",
+    val iconColor: Long = 0xFF2196F3L,
+)
+
+val SpectraAllFeatures: List<FeatureItem> = listOf(
+    // Gestures
+    FeatureItem("Shake for Torch", "Shake phone to toggle flashlight", Icons.Rounded.FlashOn, Screen.ShakeTorch.route, "Gestures", iconColor = 0xFFFF9800L),
+    FeatureItem("Twist for Camera", "Twist wrist to open camera", Icons.Rounded.CameraAlt, Screen.TwistCamera.route, "Gestures", iconColor = 0xFF009688L),
+    FeatureItem("Double Tap Back", "Double-tap back for torch or app", Icons.Rounded.TouchApp, Screen.DoubleTapBack.route, "Gestures", iconColor = 0xFF673AB7L),
+    FeatureItem("Flip to DND", "Flip face-down to enable Do Not Disturb", Icons.Rounded.DoNotDisturb, Screen.FlipToDnd.route, "Gestures", iconColor = 0xFF3F51B5L),
+    FeatureItem("Charging Animation", "Expressive animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
+    FeatureItem("Custom Nav Bar", "Overlay a custom navigation bar", Icons.Rounded.Navigation, Screen.NavBarOverlay.route, "Gestures", iconColor = 0xFF607D8BL),
+    // Power & Buttons
+    FeatureItem("Custom Power Menu", "Replacement for the system power dialog", Icons.Rounded.PowerSettingsNew, Screen.CustomPowerMenu.route, "Power & Buttons", iconColor = 0xFFE91E63L),
+    FeatureItem("Double Power Press", "Two quick power presses trigger an action", Icons.Rounded.FlashOn, Screen.DoublePowerPress.route, "Power & Buttons", iconColor = 0xFFFF9800L),
+    FeatureItem("Screen-Off Actions", "Long-press buttons while screen is off", Icons.Rounded.ScreenLockPortrait, Screen.ScreenOffActions.route, "Power & Buttons", iconColor = 0xFF607D8BL),
+    // Audio & Haptics
+    FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),
+    FeatureItem("Volume Booster", "Amplify audio beyond system limits", Icons.AutoMirrored.Rounded.VolumeUp, Screen.VolumeBooster.route, "Audio & Haptics", iconColor = 0xFFF44336L),
+    FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
+    FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
+    FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
+    FeatureItem("Call/Alarm Vibrations", "Custom vibration patterns", Icons.Rounded.Vibration, Screen.VibrationPatterns.route, "Audio & Haptics", iconColor = 0xFFE91E63L),
+    // Customization
+    FeatureItem("Custom QS Tiles", "Add 15+ custom quick settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
+    FeatureItem("Eye Dropper", "Pick any color from your screen", Icons.Rounded.Colorize, Screen.EyeDropper.route, "Customization", iconColor = 0xFF2196F3L),
+    FeatureItem("Compass", "Live compass with animated UI", Icons.Rounded.Explore, Screen.Compass.route, "Customization", iconColor = 0xFFF44336L),
+    // Visuals
+    FeatureItem("Screensaver", "Beautiful screensaver themes", Icons.Rounded.Slideshow, Screen.Screensaver.route, "Visuals", iconColor = 0xFF1565C0L),
+    FeatureItem("Wallpaper Effects", "Pixel-style wallpaper effects", Icons.Rounded.Wallpaper, Screen.WallpaperEffects.route, "Visuals", iconColor = 0xFF6A1B9AL),
+    FeatureItem("AI Image Upscaler", "Upscale photos to 2× or 4×", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
+    // Productivity
+    FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
+    FeatureItem("App Updater", "Check GitHub for sideloaded app updates", Icons.Rounded.SystemUpdateAlt, Screen.AppUpdater.route, "Productivity", iconColor = 0xFF4CAF50L),
+    FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
+    FeatureItem("Keep Screen On", "Prevent screen sleep + QS tile", Icons.Rounded.Lightbulb, Screen.KeepScreenOn.route, "Productivity", iconColor = 0xFFFFB300L),
+    // Device & System
+    FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Device & System", iconColor = 0xFF2196F3L),
+    FeatureItem("Terminal", "Run shell commands on device", Icons.Rounded.Terminal, Screen.Terminal.route, "Device & System", iconColor = 0xFF1B5E20L),
+    FeatureItem("Cache Cleaner", "Clear app caches via Shizuku", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "Device & System", iconColor = 0xFFFF9800L),
+    FeatureItem("Secondary Display", "Project content to a second screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
+    FeatureItem("Auto Reboot", "Schedule automatic reboots", Icons.Rounded.RestartAlt, Screen.AutoReboot.route, "Device & System", iconColor = 0xFFFF5722L),
+    FeatureItem("Hidden Features", "Unlock hidden Android settings", Icons.Rounded.Lock, Screen.HiddenFeatures.route, "Device & System", iconColor = 0xFF9C27B0L),
+    FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
+    // Security
+    FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
+    FeatureItem("Screenshot Blocker", "Block screenshots & screen recording", Icons.Rounded.Screenshot, Screen.ScreenshotBlocker.route, "Security", iconColor = 0xFF2196F3L),
+    // Communication
+    FeatureItem("Walkie Talkie", "Push-to-talk over Wi-Fi Direct", Icons.Rounded.SettingsVoice, Screen.WalkieTalkie.route, "Communication", iconColor = 0xFF009688L),
+    FeatureItem("Fake Call", "Simulate an incoming call", Icons.Rounded.Call, Screen.FakeCall.route, "Communication", iconColor = 0xFF4CAF50L),
+    // Sensors & Info
+    FeatureItem("Battery Health", "Battery stats & OEM data", Icons.Rounded.BatteryFull, Screen.BatteryHealth.route, "Sensors", iconColor = 0xFF2E7D32L),
+    FeatureItem("Magnetic Field", "Live magnetic field strength sensor", Icons.Rounded.Sensors, Screen.MagneticField.route, "Sensors", iconColor = 0xFF00897BL),
+    FeatureItem("Device Info", "Full hardware & software specs", Icons.Rounded.PhoneAndroid, Screen.DeviceInfo.route, "Sensors", iconColor = 0xFF1976D2L),
+    // Music & Light
+    FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
+    FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
+)
+
+@Composable
+fun HomeScreen(navController: NavController) {
+    val context = LocalContext.current
+    val hiddenRoutesStr by AppPreferences.get(AppPreferences.HIDDEN_FEATURE_ROUTES, "").collectAsState("")
+    val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
+    val hiddenRoutes = remember(hiddenRoutesStr) {
+        if (hiddenRoutesStr.isBlank()) emptySet()
+        else hiddenRoutesStr.split(",").filter { it.isNotBlank() }.toSet()
+    }
+
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("All") }
+
+    var a11yOk by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
+    var overlayOk by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
+    var shizukuOk by remember { mutableStateOf(PermissionManager.isShizukuGranted()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                a11yOk = PermissionManager.isAccessibilityEnabled(context)
+                overlayOk = PermissionManager.hasOverlayPermission(context)
+                shizukuOk = PermissionManager.isShizukuGranted()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
+
+    val visibleFeatures = remember(hiddenRoutes) {
+        SpectraAllFeatures.filter { it.route !in hiddenRoutes }
+    }
+    val categories = remember(visibleFeatures) {
+        listOf("All") + visibleFeatures.map { it.category }.distinct()
+    }
+    val filteredFeatures = remember(visibleFeatures, selectedCategory, searchQuery) {
+        visibleFeatures.filter { item ->
+            val matchesCat = selectedCategory == "All" || item.category == selectedCategory
+            val matchesQuery = searchQuery.isBlank() ||
+                item.title.contains(searchQuery, ignoreCase = true) ||
+                item.subtitle.contains(searchQuery, ignoreCase = true) ||
+                item.category.contains(searchQuery, ignoreCase = true)
+            matchesCat && matchesQuery
+        }
+    }
+    val groupedFeatures = remember(filteredFeatures) {
+        filteredFeatures.groupBy { it.category }
+    }
+
+    SpectraScaffold(
+        title = "Spectra",
+        subtitle = "${visibleFeatures.size} system tweaks ready",
+        pageKey = "spectra_home",
+        headerActions = {
+            HeaderActionIcon(
+                icon = Icons.Rounded.Visibility,
+                contentDescription = "Visible Features",
+                onClick = { navController.navigate(Screen.VisibleFeatures.route) },
+            )
+            HeaderActionIcon(
+                icon = Icons.Rounded.Settings,
+                contentDescription = "Settings",
+                onClick = { navController.navigate(Screen.Settings.route) },
+                emphasized = true,
+            )
+        },
+        headerBottomContent = {
+            SpectraSearchField(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = "Search gestures, audio, system…",
+            )
+        },
+    ) { padding ->
+        val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
+        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            item(key = "hero_status") {
+                PetalStatusHeroCard(
+                    title = "System Permissions",
+                    subtitle = "Accessibility, overlay & Shizuku bridge status",
+                    statusText = "$readyCount of 3 active",
+                    icon = Icons.Rounded.Security,
+                    statusActive = readyCount > 0,
+                    actionLabel = "Configure",
+                    onActionClick = { navController.navigate(Screen.Settings.route) },
+                )
+            }
+
+            item(key = "category_chips") {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    items(categories, key = { it }) { cat ->
+                        PetalFilterChip(
+                            selected = selectedCategory == cat,
+                            onClick = { selectedCategory = cat },
+                            label = { Text(cat, style = PetalText.chip) },
+                        )
+                    }
+                }
+            }
+
+            if (filteredFeatures.isEmpty()) {
+                item(key = "empty_search") {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = 48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("No matching features", style = PetalText.cardTitle)
+                            Spacer(Modifier.height(4.dp))
+                            Text("Try another search term or category.", style = PetalText.rowSubtitle)
+                        }
+                    }
+                }
+            }
+
+            groupedFeatures.forEach { (category, features) ->
+                item(key = "section_$category") {
+                    PetalSettingsSection(title = category) {
+                        PetalGroup(rowCount = features.size) { idx, pos ->
+                            val feature = features[idx]
+                            val baseColor = Color(feature.iconColor)
+                            val container = if (iconStyleSolid) {
+                                if (isDark) baseColor.copy(alpha = 0.85f) else baseColor
+                            } else {
+                                baseColor.copy(alpha = if (isDark) 0.24f else 0.14f)
+                            }
+                            val tint = if (iconStyleSolid) Color.White else baseColor
+
+                            PetalGroupRow(
+                                icon = feature.icon,
+                                title = feature.title,
+                                subtitle = feature.subtitle,
+                                position = pos,
+                                iconContainer = container,
+                                iconTint = tint,
+                                onClick = {
+                                    if (feature.route == Screen.AppFreezer.route) {
+                                        val opts = ActivityOptions.makeCustomAnimation(context, 0, 0).toBundle()
+                                        context.startActivity(
+                                            Intent(context, com.aistra.hail.ui.main.MainActivity::class.java)
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                            opts,
+                                        )
+                                    } else {
+                                        navController.navigate(feature.route)
+                                    }
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
