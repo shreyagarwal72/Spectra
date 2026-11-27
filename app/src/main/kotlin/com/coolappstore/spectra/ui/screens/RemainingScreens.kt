@@ -1367,7 +1367,7 @@ fun AutoRebootScreen(navController: NavController) {
             // ADB command — tap to copy to clipboard
             val adbCmd = "adb shell pm grant ${context.packageName} android.permission.REBOOT"
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     .clickable {
                         val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("adb_cmd", adbCmd))
@@ -1442,7 +1442,7 @@ fun CacheCleanerScreen(navController: NavController) {
 
             // Shizuku status
             PetalGroupContainerCard(
-                Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 16.dp),
                 containerColor = if (shizukuAvailable)
                     MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.errorContainer,
@@ -1516,7 +1516,7 @@ fun CacheCleanerScreen(navController: NavController) {
             if (result.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 PetalGroupContainerCard(
-                    Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     containerColor = if (result.startsWith("Cleared"))
                         MaterialTheme.colorScheme.primaryContainer
                     else MaterialTheme.colorScheme.errorContainer,
@@ -1642,11 +1642,23 @@ fun MusicLightScreen(navController: NavController) {
     SpectraScaffold(title = "Music Reactive Light", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             PetalHeroCard(
-                title = "Glyph-Style Reactive Light",
-                subtitle = "Flashlight and/or vibration pulses in sync with music.",
-                icon = Icons.Default.MusicNote,
                 modifier = Modifier.padding(16.dp),
-            )
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Row(
+                    Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Column {
+                        Text("Glyph-Style Reactive Light", style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Flashlight and/or vibration pulses in sync with music.", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+                    }
+                }
+            }
             PetalFeatureSection("Controls") {
                 PetalToggleRow("Flash with Music", "Pulse torch to the music beat", lightEnabled, {
                     if (!hasAudioPerm) { showPermDialog = true; return@PetalToggleRow }
@@ -1842,11 +1854,24 @@ fun CustomSoundsScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             PetalHeroCard(
-                title = "Custom Sounds",
-                subtitle = "Assign custom audio files to tap, lock, unlock and charging events.",
-                icon = Icons.Default.VolumeUp,
                 modifier = Modifier.padding(16.dp),
-            )
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Row(
+                    Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Default.VolumeUp, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Column {
+                        Text("Custom Sounds", style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Assign custom audio files to tap, lock, unlock and charging events.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+                    }
+                }
+            }
 
             // Helper composable for sound rows
             @Composable
@@ -2187,7 +2212,7 @@ fun VolumeStylesScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             if (!hasOverlay || !accessibilityEnabled) {
                 PetalGroupContainerCard(
-                    Modifier.padding(16.dp),
+                    modifier = Modifier.padding(16.dp),
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

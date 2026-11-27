@@ -509,7 +509,14 @@ fun SecurityMotionScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
             // Status card
-            PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(16.dp), containerColor = when { alarmActive -> MaterialTheme.colorScheme.errorContainer countdown > 0 -> MaterialTheme.colorScheme.tertiaryContainer else -> MaterialTheme.colorScheme.primaryContainer }) {
+            PetalGroupContainerCard(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                containerColor = when {
+                    alarmActive -> MaterialTheme.colorScheme.errorContainer
+                    countdown > 0 -> MaterialTheme.colorScheme.tertiaryContainer
+                    else -> MaterialTheme.colorScheme.primaryContainer
+                },
+            ) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(when {
                         alarmActive -> Icons.Default.Warning
@@ -3625,7 +3632,13 @@ fun FlashIsoScreen(navController: NavController) {
             if (selectedFile.isNotEmpty()) {
                 val ddCmd = "dd if=/sdcard/your.iso of=/dev/block/sda bs=4M status=progress"
                 val clipSvc = context.getSystemService(android.content.ClipboardManager::class.java)
-                PetalGroupContainerCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable { clipSvc?.setPrimaryClip(android.content.ClipData.newPlainText("dd", ddCmd)) android.widget.Toast.makeText(context, "Copied!", android.widget.Toast.LENGTH_SHORT).show() }, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                PetalGroupContainerCard(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable {
+                        clipSvc?.setPrimaryClip(android.content.ClipData.newPlainText("dd", ddCmd))
+                        android.widget.Toast.makeText(context, "Copied!", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
                     Column(Modifier.padding(12.dp)) {
                         Text("ADB/Root command (tap to copy):", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)

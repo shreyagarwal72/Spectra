@@ -371,11 +371,33 @@ fun ImageUpscalerScreen(navController: NavController) {
 
             // ── Header ────────────────────────────────────────────────────────
             PetalHeroCard(
-                title = "AI Image Upscaler",
-                subtitle = "Enhance photos 2x, 4x, or 8x using AI super-resolution.",
-                icon = Icons.Default.AutoFixHigh,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Row(
+                    Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Box(
+                        Modifier.size(52.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Default.AutoFixHigh, null, Modifier.size(28.dp),
+                            tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("AI Image Upscaler",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Enhance photos 2x, 4x, or 8x using AI super-resolution.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
+                    }
+                }
+            }
 
             // ── Processing indicator ──────────────────────────────────────────
             AnimatedVisibility(
