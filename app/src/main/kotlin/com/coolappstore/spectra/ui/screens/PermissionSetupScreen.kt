@@ -72,7 +72,8 @@ fun PermissionSetupScreen(navController: NavController) {
     val allRequiredGranted = steps.filterNot { it.optional }
         .all { it.checkGranted(context) }
 
-    PetalPageBackground(pageKey = "permission_setup") {
+    Box(Modifier.fillMaxSize()) {
+        PetalPageBackground(pageKey = "permission_setup", modifier = Modifier.fillMaxSize())
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
