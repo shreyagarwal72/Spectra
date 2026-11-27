@@ -87,7 +87,6 @@ import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.SpectraSearchField
-import com.coolappstore.spectra.ui.m3e.colors
 import com.coolappstore.spectra.ui.navigation.Screen
 import com.coolappstore.spectra.utils.PermissionManager
 
