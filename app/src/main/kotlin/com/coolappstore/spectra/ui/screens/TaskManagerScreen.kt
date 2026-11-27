@@ -32,6 +32,10 @@ import com.coolappstore.spectra.data.AppPreferences
 import com.coolappstore.spectra.features.appfreezer.AppFreezerHelper
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalInfoCard
+import com.coolappstore.spectra.ui.m3e.PetalLoadingIndicator
+import com.coolappstore.spectra.ui.m3e.SpectraContainedLoadingIndicator
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -161,41 +165,26 @@ fun TaskManagerScreen(navController: NavController) {
 
             // Shizuku badge
             if (usingShizuku) {
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.CheckCircle, null,
-                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                        Text("Using Shizuku — showing all running processes",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                }
+                PetalInfoCard(
+                    title = "Shizuku Active",
+                    subtitle = "Showing all running processes",
+                    icon = Icons.Default.CheckCircle,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
             } else {
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.Info, null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                        Text("ActivityManager mode — enable Shizuku for full process list",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                PetalInfoCard(
+                    title = "ActivityManager Mode",
+                    subtitle = "Enable Shizuku for full process list",
+                    icon = Icons.Default.Info,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
             }
 
             // RAM graph card
-            Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+            PetalGroupContainerCard(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ) {
                 Column(Modifier.padding(16.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
@@ -245,7 +234,7 @@ fun TaskManagerScreen(navController: NavController) {
             }
 
             if (loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { SpectraContainedLoadingIndicator() }
             } else {
                 LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     items(processes, key = { "${it.packageName}_${it.pid}" }) { proc ->
@@ -298,7 +287,7 @@ fun TaskManagerScreen(navController: NavController) {
                                         enabled = !isKilling
                                     ) {
                                         if (isKilling)
-                                            CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp)
+                                            PetalLoadingIndicator(Modifier.size(16.dp))
                                         else
                                             Text("Kill", style = MaterialTheme.typography.labelSmall)
                                     }

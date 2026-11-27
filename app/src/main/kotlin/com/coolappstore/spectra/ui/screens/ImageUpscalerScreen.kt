@@ -31,7 +31,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
+import com.coolappstore.spectra.ui.m3e.PetalSelectableOptionCard
+import com.coolappstore.spectra.ui.m3e.SpectraContainedLoadingIndicator
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -267,7 +271,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                             withContext(Dispatchers.Main) {
                                 state = UpscalerState.DONE
                                 Toast.makeText(context,
-                                    "✓ Saved to Pictures/Spectra",
+                                    "Saved to Pictures/Spectra",
                                     Toast.LENGTH_LONG).show()
                             }
                         }
@@ -366,55 +370,28 @@ fun ImageUpscalerScreen(navController: NavController) {
         ) {
 
             // ── Header ────────────────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
-                Row(
-                    Modifier.padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Box(Modifier.size(52.dp).clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.AutoFixHigh, null, Modifier.size(28.dp),
-                            tint = MaterialTheme.colorScheme.onPrimary)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text("AI Image Upscaler",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text("Enhance photos 2×, 4×, or 8× using AI super-resolution.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
-                    }
-                }
-            }
+            PetalHeroCard(
+                title = "AI Image Upscaler",
+                subtitle = "Enhance photos 2x, 4x, or 8x using AI super-resolution.",
+                icon = Icons.Default.AutoFixHigh,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
 
             // ── Processing indicator ──────────────────────────────────────────
             AnimatedVisibility(
                 visible = state == UpscalerState.UPSCALING,
                 enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()
             ) {
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                PetalGroupContainerCard(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
                     Column(
                         Modifier.fillMaxWidth().padding(36.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(Modifier.size(72.dp),
-                                color = MaterialTheme.colorScheme.secondary, strokeWidth = 5.dp)
-                            Icon(Icons.Default.AutoFixHigh, null, Modifier.size(28.dp),
-                                tint = MaterialTheme.colorScheme.secondary)
-                        }
+                        SpectraContainedLoadingIndicator(Modifier.size(72.dp))
                         Text("AI Processing…",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -444,10 +421,9 @@ fun ImageUpscalerScreen(navController: NavController) {
                 visible = state == UpscalerState.DONE,
                 enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()
             ) {
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
-                    shape = MaterialTheme.shapes.extraLarge
+                PetalGroupContainerCard(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 ) {
                     Row(Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -487,20 +463,12 @@ fun ImageUpscalerScreen(navController: NavController) {
                 enter = fadeIn(), exit = fadeOut()
             ) {
                 val hasImage = previewBitmap != null && state != UpscalerState.IDLE
-                Card(
+                PetalGroupContainerCard(
                     modifier = Modifier
-                        .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                         .clickable { imagePicker.launch("image/*") },
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (hasImage) MaterialTheme.colorScheme.surfaceVariant
-                        else MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    border = if (!hasImage) BorderStroke(
-                        2.dp, MaterialTheme.colorScheme.primary.copy(alpha = borderAlpha)
-                    ) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (hasImage) 0.dp else 2.dp)
+                    containerColor = if (hasImage) MaterialTheme.colorScheme.surfaceContainerHigh
+                    else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f + borderAlpha * 0.15f),
                 ) {
                     if (hasImage && previewBitmap != null) {
                         Box(Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 300.dp)) {
@@ -576,36 +544,13 @@ fun ImageUpscalerScreen(navController: NavController) {
                             Triple("8x", "8×", "Max · 2 passes")
                         ).forEach { (key, label, sub) ->
                             val selected = scaleChoice == key
-                            Card(
-                                modifier = Modifier.weight(1f).clickable { scaleChoice = key },
-                                shape = MaterialTheme.shapes.large,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (selected)
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    else MaterialTheme.colorScheme.surfaceVariant
-                                ),
-                                border = if (selected)
-                                    BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                                elevation = CardDefaults.cardElevation(
-                                    defaultElevation = if (selected) 0.dp else 1.dp)
-                            ) {
-                                Column(
-                                    Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                                ) {
-                                    Text(label,
-                                        style = MaterialTheme.typography.headlineSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = if (selected) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(sub,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        textAlign = TextAlign.Center,
-                                        color = if (selected) MaterialTheme.colorScheme.primary.copy(0.7f)
-                                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(0.7f))
-                                }
-                            }
+                            PetalSelectableOptionCard(
+                                selected = selected,
+                                onClick = { scaleChoice = key },
+                                title = label,
+                                subtitle = sub,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -642,8 +587,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(bottom = 10.dp, start = 2.dp))
-                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    PetalGroupContainerCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             listOf(
                                 Triple(Icons.Default.AddPhotoAlternate, "Pick Your Image",

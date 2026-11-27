@@ -3,12 +3,10 @@ package com.coolappstore.spectra.ui.m3e
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +23,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -33,6 +30,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import com.coolappstore.spectra.ui.m3e.sliders.FancySlider
+import com.coolappstore.spectra.ui.m3e.sliders.fancyThumbShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -144,8 +143,9 @@ fun IconSwitch(
 }
 
 /**
- * Material 3 Expressive Slider modeled after Petal's PetalSlider (thick rounded track,
- * active pill indicator, spring easing when updated programmatically, stepped tick haptics).
+ * Material 3 Expressive FancySlider modeled after Petal's PetalSlider
+ * (38dp rounded pill FancyTrack, tick dots, rotating 26dp MaterialStarShape thumb,
+ * spring easing when updated programmatically, stepped tick haptics).
  */
 @Composable
 fun PetalSlider(
@@ -158,6 +158,7 @@ fun PetalSlider(
     steps: Int = 0,
     colors: SliderColors? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    drawContainer: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
     val dragging by interactionSource.collectIsDraggedAsState()
@@ -175,72 +176,30 @@ fun PetalSlider(
         lastStep = currentStep
     }
 
-    val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveColor = MaterialTheme.colorScheme.secondaryContainer
-    val thumbColor = MaterialTheme.colorScheme.primary
+    val scheme = MaterialTheme.colorScheme
+    val sliderColors = colors ?: SliderDefaults.colors(
+        thumbColor = scheme.onPrimaryContainer,
+        activeTrackColor = scheme.primaryContainer,
+        inactiveTrackColor = scheme.secondaryContainer.copy(alpha = 0.55f),
+        activeTickColor = scheme.inverseSurface,
+        inactiveTickColor = scheme.surface,
+        disabledThumbColor = SwitchDefaults.colors().disabledCheckedThumbColor,
+        disabledActiveTrackColor = scheme.primaryContainer.copy(alpha = 0.38f),
+        disabledInactiveTrackColor = SwitchDefaults.colors().disabledCheckedTrackColor,
+    )
 
-    Slider(
+    FancySlider(
         value = shown.coerceIn(valueRange.start, valueRange.endInclusive),
-        onValueChange = onValueChange,
-        modifier = modifier,
         enabled = enabled,
+        colors = sliderColors,
+        interactionSource = interactionSource,
+        thumbShape = fancyThumbShape(),
+        modifier = modifier,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
         valueRange = valueRange,
         steps = steps,
-        onValueChangeFinished = onValueChangeFinished,
-        interactionSource = interactionSource,
-        colors = SliderDefaults.colors(
-            thumbColor = thumbColor,
-            activeTrackColor = activeColor,
-            inactiveTrackColor = inactiveColor,
-            activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
-            inactiveTickColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.45f),
-        ),
-        thumb = {
-            val thumbHeight by animateDpAsState(
-                targetValue = if (dragging || pressing) 34.dp else 28.dp,
-                animationSpec = PetalSpring.quick(),
-                label = "sliderThumbHeight",
-            )
-            val thumbWidth by animateDpAsState(
-                targetValue = if (dragging || pressing) 6.dp else 8.dp,
-                animationSpec = PetalSpring.quick(),
-                label = "sliderThumbWidth",
-            )
-            Box(Modifier.size(width = 24.dp, height = 36.dp), contentAlignment = Alignment.Center) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = if (enabled) thumbColor else thumbColor.copy(alpha = 0.38f),
-                    modifier = Modifier.size(width = thumbWidth, height = thumbHeight),
-                ) {}
-            }
-        },
-        track = { sliderState ->
-            val fraction = ((sliderState.value - sliderState.valueRange.start) /
-                (sliderState.valueRange.endInclusive - sliderState.valueRange.start).coerceAtLeast(1e-4f))
-                .coerceIn(0f, 1f)
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(14.dp)
-            ) {
-                val r = size.height / 2f
-                drawRoundRect(
-                    color = if (enabled) inactiveColor else inactiveColor.copy(alpha = 0.38f),
-                    topLeft = Offset.Zero,
-                    size = size,
-                    cornerRadius = CornerRadius(r, r),
-                )
-                val activeW = (size.width * fraction).coerceAtLeast(0f)
-                if (activeW > 0f) {
-                    drawRoundRect(
-                        color = if (enabled) activeColor else activeColor.copy(alpha = 0.38f),
-                        topLeft = Offset.Zero,
-                        size = Size(activeW, size.height),
-                        cornerRadius = CornerRadius(r, r),
-                    )
-                }
-            }
-        },
+        drawContainer = drawContainer,
     )
 }
 

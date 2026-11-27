@@ -30,6 +30,8 @@ import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
 import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalFilterChip
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalSlider
 import com.coolappstore.spectra.ui.m3e.PetalSwitch
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
@@ -373,12 +375,9 @@ fun EqualizerScreen(navController: NavController) {
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
 
             // ── Notice card ───────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                shape  = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                )
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -397,10 +396,9 @@ fun EqualizerScreen(navController: NavController) {
 
             // ── Error banner ──────────────────────────────────────────────
             if (!eqInitialized) {
-                Card(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    shape  = MaterialTheme.shapes.large
+                PetalGroupContainerCard(
+                    Modifier.padding(16.dp),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Warning, null,
@@ -416,13 +414,10 @@ fun EqualizerScreen(navController: NavController) {
             }
 
             // ── EQ enable toggle ──────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                shape  = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = if (enabled) primary.copy(alpha = 0.12f)
-                                     else MaterialTheme.colorScheme.surfaceVariant
-                )
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                containerColor = if (enabled) MaterialTheme.colorScheme.primaryContainer
+                                 else MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
@@ -454,10 +449,9 @@ fun EqualizerScreen(navController: NavController) {
             }
 
             // ── EQ curve ─────────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape  = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row(
@@ -478,10 +472,9 @@ fun EqualizerScreen(navController: NavController) {
             }
 
             // ── Band sliders ──────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape  = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 14.dp, bottom = 12.dp)) {
                     Row(
@@ -584,13 +577,10 @@ fun EqualizerScreen(navController: NavController) {
             }
 
             // ── Bass Booster ──────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape  = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(
-                    containerColor = if (bassEnabled) primary.copy(alpha = 0.10f)
-                                     else MaterialTheme.colorScheme.surfaceVariant
-                )
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                containerColor = if (bassEnabled) MaterialTheme.colorScheme.secondaryContainer
+                                 else MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Row(
@@ -665,10 +655,9 @@ fun EqualizerScreen(navController: NavController) {
             }
 
             // ── Presets ───────────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape  = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Presets", style = MaterialTheme.typography.labelMedium, color = primary, fontWeight = FontWeight.Bold)
@@ -697,23 +686,12 @@ fun EqualizerScreen(navController: NavController) {
             }
 
             // ── Info card ─────────────────────────────────────────────────
-            Card(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                shape  = MaterialTheme.shapes.large
-            ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, null,
-                        tint     = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Hardware: $deviceBandCount bands · UI: $uiBandCount bands · EQ applies in real time while dragging.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
+            PetalInfoCard(
+                title = "Audio Engine",
+                subtitle = "Hardware: $deviceBandCount bands · UI: $uiBandCount bands · EQ applies in real time while dragging.",
+                icon = Icons.Default.Info,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+            )
         }
     }
 }

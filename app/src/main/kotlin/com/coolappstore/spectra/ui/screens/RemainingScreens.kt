@@ -158,11 +158,8 @@ private fun SsSection(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(start = 2.dp, bottom = 8.dp)
         )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape    = MaterialTheme.shapes.extraLarge,
-            colors   = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            elevation = CardDefaults.cardElevation(0.dp)
+        PetalGroupContainerCard(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(content = content)
         }
@@ -244,20 +241,18 @@ private fun ThemeCard(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
     val containerColor = if (isSelected)
         MaterialTheme.colorScheme.primaryContainer
     else
-        MaterialTheme.colorScheme.surfaceVariant
+        MaterialTheme.colorScheme.surfaceContainerLow
 
-    Card(
+    Surface(
         onClick    = onClick,
-        modifier   = Modifier
-            .width(130.dp)
-            .border(width = if (isSelected) 2.dp else 0.dp, color = borderColor, shape = MaterialTheme.shapes.large),
+        modifier   = Modifier.width(130.dp),
         shape      = MaterialTheme.shapes.large,
-        colors     = CardDefaults.cardColors(containerColor = containerColor),
-        elevation  = CardDefaults.cardElevation(if (isSelected) 2.dp else 0.dp)
+        color      = containerColor,
+        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+        border     = null,
     ) {
         Column(
             Modifier.padding(12.dp),
@@ -638,10 +633,10 @@ fun ScreensaverScreen(navController: NavController) {
     data class ThemeEntry(val key: String, val label: String, val badge: String, val accent: Color)
     val themes = listOf(
         ThemeEntry("Matrix Rain",       "Matrix Rain",       "01", Color(0xFF66BB6A)),
-        ThemeEntry("Floating Orbs",     "Floating Orbs",     "●",  Color(0xFFFF8A65)),
-        ThemeEntry("Deep Space",        "Deep Space",        "★",  Color(0xFF5C6BC0)),
-        ThemeEntry("Ocean Wave",        "Ocean Wave",        "~",  Color(0xFF29B6F6)),
-        ThemeEntry("Moto Screen Saver", "Moto Screen Saver", "⚡", Color(0xFFE91E63)),
+        ThemeEntry("Floating Orbs",     "Floating Orbs",     "OR", Color(0xFFFF8A65)),
+        ThemeEntry("Deep Space",        "Deep Space",        "DS", Color(0xFF5C6BC0)),
+        ThemeEntry("Ocean Wave",        "Ocean Wave",        "OW", Color(0xFF29B6F6)),
+        ThemeEntry("Moto Screen Saver", "Moto Screen Saver", "MS", Color(0xFFE91E63)),
         ThemeEntry("Windows Phone",     "Windows Phone",     "WP", Color(0xFF78909C))
     )
 
@@ -1371,15 +1366,14 @@ fun AutoRebootScreen(navController: NavController) {
 
             // ADB command — tap to copy to clipboard
             val adbCmd = "adb shell pm grant ${context.packageName} android.permission.REBOOT"
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     .clickable {
                         val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("adb_cmd", adbCmd))
                         Toast.makeText(context, "ADB command copied!", Toast.LENGTH_SHORT).show()
                     },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                shape = MaterialTheme.shapes.large
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1447,14 +1441,11 @@ fun CacheCleanerScreen(navController: NavController) {
             Spacer(Modifier.height(8.dp))
 
             // Shizuku status
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (shizukuAvailable)
-                        MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.errorContainer
-                ),
-                shape = MaterialTheme.shapes.large
+            PetalGroupContainerCard(
+                Modifier.padding(horizontal = 16.dp),
+                containerColor = if (shizukuAvailable)
+                    MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.errorContainer,
             ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1486,11 +1477,11 @@ fun CacheCleanerScreen(navController: NavController) {
                                     CacheCleanerHelper.clearCacheForPackages(context, targets)
                                 else
                                     CacheCleanerHelper.clearAllCache(context)
-                                result = if (cleared > 0) "✓ Cleared caches for $cleared apps"
-                                         else "⚠ No caches cleared"
+                                result = if (cleared > 0) "Cleared caches for $cleared apps"
+                                         else "No caches cleared"
                                 selectedApps = emptySet()
                                 Toast.makeText(context,
-                                    if (cleared > 0) "✓ Cleared $cleared app caches" else "⚠ Failed — Shizuku needed",
+                                    if (cleared > 0) "Cleared $cleared app caches" else "Failed — Shizuku needed",
                                     Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
                                 result = "Error: ${e.message}"
@@ -1500,7 +1491,7 @@ fun CacheCleanerScreen(navController: NavController) {
                     modifier = Modifier.weight(1f),
                     enabled = !cleaning && shizukuAvailable
                 ) {
-                    if (cleaning) { CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Spacer(Modifier.width(6.dp)) }
+                    if (cleaning) { PetalLoadingIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
                     Icon(Icons.Default.CleaningServices, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
@@ -1524,14 +1515,11 @@ fun CacheCleanerScreen(navController: NavController) {
 
             if (result.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Card(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (result.startsWith("✓"))
-                            MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.errorContainer
-                    ),
-                    shape = MaterialTheme.shapes.large
+                PetalGroupContainerCard(
+                    Modifier.padding(horizontal = 16.dp),
+                    containerColor = if (result.startsWith("Cleared"))
+                        MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.errorContainer,
                 ) { Text(result, Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium) }
             }
 
@@ -1567,7 +1555,7 @@ fun CacheCleanerScreen(navController: NavController) {
                 PetalFeatureSection("Apps (${displayedApps.size})") {
                     if (loadingApps) {
                         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                            SpectraContainedLoadingIndicator()
                         }
                     } else {
                         displayedApps.forEachIndexed { i, app ->
@@ -1604,7 +1592,7 @@ fun CacheCleanerScreen(navController: NavController) {
                 }
             } else if (shizukuAvailable && loadingApps) {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    SpectraContainedLoadingIndicator()
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -1653,17 +1641,12 @@ fun MusicLightScreen(navController: NavController) {
 
     SpectraScaffold(title = "Music Reactive Light", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.large
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("🎵 Glyph-style Reactive Light", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Flashlight and/or vibration pulses in sync with music.", style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            PetalHeroCard(
+                title = "Glyph-Style Reactive Light",
+                subtitle = "Flashlight and/or vibration pulses in sync with music.",
+                icon = Icons.Default.MusicNote,
+                modifier = Modifier.padding(16.dp),
+            )
             PetalFeatureSection("Controls") {
                 PetalToggleRow("Flash with Music", "Pulse torch to the music beat", lightEnabled, {
                     if (!hasAudioPerm) { showPermDialog = true; return@PetalToggleRow }
@@ -1858,17 +1841,12 @@ fun CustomSoundsScreen(navController: NavController) {
     SpectraScaffold(title = "Custom Sounds", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
-            Card(Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.extraLarge) {
-                Column(Modifier.padding(20.dp)) {
-                    Text("🔊 Custom Sounds", style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("Assign custom audio files to tap, lock, unlock and charging events.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
-                }
-            }
+            PetalHeroCard(
+                title = "Custom Sounds",
+                subtitle = "Assign custom audio files to tap, lock, unlock and charging events.",
+                icon = Icons.Default.VolumeUp,
+                modifier = Modifier.padding(16.dp),
+            )
 
             // Helper composable for sound rows
             @Composable
@@ -1880,15 +1858,14 @@ fun CustomSoundsScreen(navController: NavController) {
                 onToggle: (Boolean) -> Unit,
                 fileUri: String,
                 onBrowse: () -> Unit,
-                iconEmoji: String
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Text(iconEmoji + "  " + sectionTitle, style = MaterialTheme.typography.labelLarge,
+                    Text(sectionTitle, style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 6.dp, top = 8.dp))
-                    Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                        elevation = CardDefaults.cardElevation(0.dp)) {
+                    PetalGroupContainerCard(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
                         Column {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
@@ -1939,19 +1916,19 @@ fun CustomSoundsScreen(navController: NavController) {
             SoundCard("Tap Sound", "Custom Tap Sound", "Play sound on every screen tap",
                 tapEnabled && accessibilityOk,
                 { if (accessibilityOk) scope.launch { AppPreferences.set(AppPreferences.TAP_SOUND_ENABLED, it) } },
-                tapUri, { pickingFor = "tap"; audioPicker.launch("audio/*") }, "👆")
+                tapUri, { pickingFor = "tap"; audioPicker.launch("audio/*") })
 
             SoundCard("Lock Sound", "Screen Lock Sound", "Sound when screen locks",
                 lockEnabled, { scope.launch { AppPreferences.set(AppPreferences.LOCK_SOUND_ENABLED, it) } },
-                lockUri, { pickingFor = "lock"; audioPicker.launch("audio/*") }, "🔒")
+                lockUri, { pickingFor = "lock"; audioPicker.launch("audio/*") })
 
             SoundCard("Unlock Sound", "Unlock Sound", "After PIN/biometric unlock",
                 unlockEnabled, { scope.launch { AppPreferences.set(AppPreferences.UNLOCK_SOUND_ENABLED, it) } },
-                unlockUri, { pickingFor = "unlock"; audioPicker.launch("audio/*") }, "🔓")
+                unlockUri, { pickingFor = "unlock"; audioPicker.launch("audio/*") })
 
             SoundCard("Charging Sound", "Charging Connect Sound", "Plays when charger is plugged in",
                 chargeEnabled, { scope.launch { AppPreferences.set(AppPreferences.CHARGING_SOUND_ENABLED, it) } },
-                chargeUri, { pickingFor = "charge"; audioPicker.launch("audio/*") }, "⚡")
+                chargeUri, { pickingFor = "charge"; audioPicker.launch("audio/*") })
 
             Spacer(Modifier.height(8.dp))
             PetalInfoCard(Icons.Default.Info, "How it works",
@@ -2209,14 +2186,14 @@ fun VolumeStylesScreen(navController: NavController) {
     SpectraScaffold(title = "Volume Styles", onBack = { navController.popBackStack() }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             if (!hasOverlay || !accessibilityEnabled) {
-                Card(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    shape = MaterialTheme.shapes.large
+                PetalGroupContainerCard(
+                    Modifier.padding(16.dp),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("⚠️ Permissions Needed for Custom Volume Panel",
-                            style = MaterialTheme.typography.titleSmall)
+                        Text("Permissions Needed for Custom Volume Panel",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer)
                         if (!hasOverlay) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("• Display Over Other Apps", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)

@@ -614,16 +614,14 @@ fun PetalSelectableOptionCard(
         animationSpec = PetalSpring.quick(),
         label = "petalOptionContainer",
     )
-    val borderColor = if (selected) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().scale(scale),
         shape = cardShape,
         color = container,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         interactionSource = source,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
+        border = null,
     ) {
         Row(
             Modifier.heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),

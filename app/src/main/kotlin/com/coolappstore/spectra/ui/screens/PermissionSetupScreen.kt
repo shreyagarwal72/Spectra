@@ -27,6 +27,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import com.coolappstore.spectra.ui.m3e.ExpressiveHeader
 import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalPageBackground
 import com.coolappstore.spectra.utils.PermissionManager
 
@@ -101,7 +102,11 @@ fun PermissionSetupScreen(navController: NavController) {
                         modifier = Modifier.fillMaxWidth(),
                         enabled = allRequiredGranted
                     ) {
-                        Text(if (allRequiredGranted) "✓ All Set — Continue" else "Grant required permissions above")
+                        if (allRequiredGranted) {
+                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(if (allRequiredGranted) "All Set - Continue" else "Grant required permissions above")
                     }
                     if (!allRequiredGranted) {
                         TextButton(
@@ -148,13 +153,10 @@ private fun PermissionCard(
 ) {
     val containerColor = when {
         granted -> MaterialTheme.colorScheme.primaryContainer
-        step.optional -> MaterialTheme.colorScheme.surfaceVariant
+        step.optional -> MaterialTheme.colorScheme.surfaceContainerHigh
         else -> MaterialTheme.colorScheme.errorContainer
     }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(24.dp)
-    ) {
+    PetalGroupContainerCard(containerColor = containerColor) {
         Row(
             Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -193,7 +195,7 @@ private fun PermissionCard(
                             when {
                                 !step.isSpecial -> "Grant Permission"
                                 step.title.contains("Shizuku", ignoreCase = true) -> "Grant Permission"
-                                else -> "Open Settings →"
+                                else -> "Open Settings"
                             }
                         )
                     }
