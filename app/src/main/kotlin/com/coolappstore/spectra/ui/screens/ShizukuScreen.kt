@@ -4,70 +4,80 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import com.coolappstore.spectra.shizuku.ShizukuManager
-import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalGroupStatRow
+import com.coolappstore.spectra.ui.m3e.PetalInfoCard
+import com.coolappstore.spectra.ui.m3e.PetalRowGroup
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
+import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.m3e.statusColors
 import rikka.shizuku.Shizuku
-
-// ── Data ──────────────────────────────────────────────────────────────────────
 
 private data class ShizukuFeatureInfo(
     val name: String,
     val description: String,
-    val icon: ImageVector
+    val icon: ImageVector,
 )
 
 private val SHIZUKU_POWERED_FEATURES = listOf(
-    ShizukuFeatureInfo("App Freezer",       "Force-stop any app instantly via shell",              Icons.Default.AcUnit),
-    ShizukuFeatureInfo("Cache Cleaner",     "Clear app caches with elevated access",               Icons.Default.CleaningServices),
-    ShizukuFeatureInfo("Maps Power Saving", "Launch Maps MinMode via privileged am start",         Icons.Default.Map),
-    ShizukuFeatureInfo("Task Manager",      "Kill background processes with am kill",              Icons.Default.Memory),
-    ShizukuFeatureInfo("Terminal",          "Run any shell command at adb privilege level",        Icons.Default.Terminal),
+    ShizukuFeatureInfo("App Freezer", "Force-stop any app instantly via shell", Icons.Rounded.AcUnit),
+    ShizukuFeatureInfo("Cache Cleaner", "Clear app caches with elevated access", Icons.Rounded.CleaningServices),
+    ShizukuFeatureInfo("Maps Power Saving", "Launch Maps MinMode via privileged am start", Icons.Rounded.Map),
+    ShizukuFeatureInfo("Task Manager", "Kill background processes with am kill", Icons.Rounded.Memory),
+    ShizukuFeatureInfo("Terminal", "Run any shell command at adb privilege level", Icons.Rounded.Terminal),
 )
 
-// ── Main Screen ───────────────────────────────────────────────────────────────
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShizukuScreen(navController: NavController) {
-    val context       = LocalContext.current
+    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Re-poll state every time the screen resumes (user may have started Shizuku)
-    var isRunning  by remember { mutableStateOf(ShizukuManager.isRunning()) }
+    var isRunning by remember { mutableStateOf(ShizukuManager.isRunning()) }
     var hasPermission by remember { mutableStateOf(ShizukuManager.hasPermission()) }
+    var guideExpanded by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                isRunning     = ShizukuManager.isRunning()
+                isRunning = ShizukuManager.isRunning()
                 hasPermission = ShizukuManager.hasPermission()
             }
         }
@@ -75,14 +85,13 @@ fun ShizukuScreen(navController: NavController) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // Also listen for Shizuku binder events in real-time
     DisposableEffect(Unit) {
         val binderReceived = Shizuku.OnBinderReceivedListener {
-            isRunning     = true
+            isRunning = true
             hasPermission = ShizukuManager.hasPermission()
         }
         val binderDead = Shizuku.OnBinderDeadListener {
-            isRunning     = false
+            isRunning = false
             hasPermission = false
         }
         val permResult = Shizuku.OnRequestPermissionResultListener { _, result ->
@@ -99,8 +108,9 @@ fun ShizukuScreen(navController: NavController) {
     }
 
     val isReady = isRunning && hasPermission
+    val statusColors = MaterialTheme.colorScheme.statusColors
 
-    com.coolappstore.spectra.ui.m3e.SpectraScaffold(
+    SpectraScaffold(
         title = "Shizuku",
         subtitle = when {
             isReady -> "Active & ready"
@@ -110,425 +120,170 @@ fun ShizukuScreen(navController: NavController) {
         pageKey = "shizuku",
         onBack = { navController.popBackStack() },
     ) { padding ->
-        Column(
-            Modifier
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // ── Status hero card ──────────────────────────────────────────────
-            StatusHeroCard(isRunning = isRunning, hasPermission = hasPermission)
+            item(key = "hero") {
+                PetalStatusHeroCard(
+                    title = when {
+                        isReady -> "Shizuku is Active"
+                        isRunning -> "Shizuku Running"
+                        else -> "Shizuku Not Running"
+                    },
+                    subtitle = when {
+                        isReady -> "All Shizuku-powered features are unlocked and ready to use."
+                        isRunning -> "Shizuku service is running. Tap Grant Permission to unlock all features."
+                        else -> "Start the Shizuku service via ADB or root to unlock advanced features."
+                    },
+                    statusText = when {
+                        isReady -> "Active & Granted"
+                        isRunning -> "Permission Needed"
+                        else -> "Stopped"
+                    },
+                    icon = Icons.Rounded.Terminal,
+                    statusActive = isReady,
+                    actionLabel = when {
+                        isRunning && !hasPermission -> "Grant"
+                        !isRunning -> "Get App"
+                        else -> "Open App"
+                    },
+                    onActionClick = {
+                        when {
+                            isRunning && !hasPermission -> ShizukuManager.requestPermission()
+                            !isRunning -> openShizukuPlayStore(context)
+                            else -> openShizukuApp(context)
+                        }
+                    },
+                )
+            }
 
-            // ── Action buttons ────────────────────────────────────────────────
-            ActionButtons(
-                context       = context,
-                isRunning     = isRunning,
-                hasPermission = hasPermission,
-                onPermissionRequested = {
-                    ShizukuManager.requestPermission()
+            item(key = "status") {
+                PetalSettingsSection(title = "Bridge Status") {
+                    PetalRowGroup {
+                        stat(
+                            icon = Icons.Rounded.Settings,
+                            label = "Service",
+                            value = if (isRunning) "Running" else "Stopped",
+                            valueColor = if (isRunning) statusColors.success else statusColors.danger,
+                        )
+                        stat(
+                            icon = Icons.Rounded.VpnKey,
+                            label = "Permission",
+                            value = if (hasPermission) "Granted" else "Not granted",
+                            valueColor = if (hasPermission) statusColors.success else statusColors.warning,
+                        )
+                    }
                 }
-            )
+            }
 
-            // ── How to start Shizuku ──────────────────────────────────────────
+            item(key = "actions") {
+                PetalSettingsSection(title = "Actions") {
+                    PetalRowGroup {
+                        if (!isRunning) {
+                            action(
+                                icon = Icons.Rounded.Download,
+                                title = "Install / Open Shizuku App",
+                                subtitle = "Download or launch Shizuku from Play Store",
+                                actionLabel = "Open",
+                                onClick = { openShizukuPlayStore(context) },
+                            )
+                        }
+                        if (isRunning && !hasPermission) {
+                            action(
+                                icon = Icons.Rounded.VpnKey,
+                                title = "Grant Permission",
+                                subtitle = "Allow Spectra to use Shizuku privileged APIs",
+                                actionLabel = "Grant",
+                                onClick = { ShizukuManager.requestPermission() },
+                            )
+                        }
+                        if (isRunning) {
+                            action(
+                                icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                                title = "Open Shizuku App",
+                                subtitle = "Manage authorized apps and service status",
+                                actionLabel = "Launch",
+                                onClick = { openShizukuApp(context) },
+                            )
+                        }
+                    }
+                }
+            }
+
             if (!isRunning) {
-                HowToStartCard(context)
-            }
-
-            // ── Features powered by Shizuku ───────────────────────────────────
-            ShizukuFeaturesCard(isReady = isReady)
-
-            // ── About ─────────────────────────────────────────────────────────
-            AboutCard()
-        }
-    }
-}
-
-// ── Status hero ───────────────────────────────────────────────────────────────
-
-@Composable
-private fun StatusHeroCard(isRunning: Boolean, hasPermission: Boolean) {
-    val isReady = isRunning && hasPermission
-
-    val pulseFraction = remember { Animatable(0.85f) }
-    LaunchedEffect(isReady) {
-        if (isReady) {
-            pulseFraction.animateTo(
-                1f,
-                animationSpec = infiniteRepeatable(
-                    tween(900, easing = FastOutSlowInEasing),
-                    RepeatMode.Reverse
-                )
-            )
-        } else {
-            pulseFraction.snapTo(0.85f)
-        }
-    }
-
-    val dotColor = when {
-        isReady   -> Color(0xFF4CAF50)
-        isRunning -> Color(0xFFFF9800)
-        else      -> MaterialTheme.colorScheme.error
-    }
-
-    PetalGroupContainerCard(
-        containerColor = dotColor.copy(alpha = 0.12f),
-    ) {
-        Column(
-            Modifier.padding(24.dp).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Animated status dot
-            Box(contentAlignment = Alignment.Center) {
-                if (isReady) {
-                    Box(
-                        Modifier
-                            .size((52 * pulseFraction.value).dp)
-                            .clip(CircleShape)
-                            .background(dotColor.copy(alpha = 0.20f))
-                    )
-                }
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(dotColor.copy(alpha = 0.18f))
-                        .border(2.dp, dotColor, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = when {
-                            isReady   -> Icons.Default.CheckCircle
-                            isRunning -> Icons.Default.Warning
-                            else      -> Icons.Default.Cancel
-                        },
-                        contentDescription = null,
-                        tint = dotColor,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-
-            Text(
-                when {
-                    isReady   -> "Shizuku is Active"
-                    isRunning -> "Shizuku Running"
-                    else      -> "Shizuku Not Running"
-                },
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                when {
-                    isReady   -> "All Shizuku-powered features are unlocked and ready to use."
-                    isRunning -> "Shizuku service is running. Tap 'Grant Permission' to unlock all features."
-                    else      -> "Start the Shizuku service via ADB or root to unlock advanced features."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-
-            // Inline status pills
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatusPill(
-                    label = "Service",
-                    ok    = isRunning,
-                    okText    = "Running",
-                    notOkText = "Stopped"
-                )
-                StatusPill(
-                    label = "Permission",
-                    ok    = hasPermission,
-                    okText    = "Granted",
-                    notOkText = "Not granted"
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatusPill(label: String, ok: Boolean, okText: String, notOkText: String) {
-    val color = if (ok) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = color.copy(alpha = 0.12f),
-        modifier = Modifier.border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(50))
-    ) {
-        Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(color))
-            Text(
-                "$label: ${if (ok) okText else notOkText}",
-                style = MaterialTheme.typography.labelSmall,
-                color = color,
-                fontWeight = FontWeight.Medium
-            )
-        }
-    }
-}
-
-// ── Action buttons ────────────────────────────────────────────────────────────
-
-@Composable
-private fun ActionButtons(
-    context: Context,
-    isRunning: Boolean,
-    hasPermission: Boolean,
-    onPermissionRequested: () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-
-        if (!isRunning) {
-            // Install / open Shizuku
-            Button(
-                onClick = { openShizukuPlayStore(context) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Icon(Icons.Default.Download, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Install / Open Shizuku App")
-            }
-        }
-
-        if (isRunning && !hasPermission) {
-            Button(
-                onClick = onPermissionRequested,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50)
-                )
-            ) {
-                Icon(Icons.Default.VpnKey, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Grant Permission")
-            }
-        }
-
-        if (isRunning) {
-            OutlinedButton(
-                onClick = { openShizukuApp(context) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.OpenInNew, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Open Shizuku App")
-            }
-        }
-    }
-}
-
-// ── How to start ──────────────────────────────────────────────────────────────
-
-@Composable
-private fun HowToStartCard(context: Context) {
-    var expanded by remember { mutableStateOf(false) }
-
-    PetalGroupContainerCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .clickable { expanded = !expanded }
-                    .fillMaxWidth()
-            ) {
-                Icon(Icons.Default.HelpOutline, null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("How to start Shizuku",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f))
-                Icon(
-                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    null, tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            AnimatedVisibility(visible = expanded) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HowToStep(
-                        step  = "1",
-                        title = "Install Shizuku",
-                        body  = "Download from Google Play or GitHub. Open the app once after installing.",
-                        action = "Get Shizuku",
-                        onAction = { openShizukuPlayStore(context) }
-                    )
-                    HowToStep(
-                        step  = "2a",
-                        title = "Start via ADB (no root needed)",
-                        body  = "Enable USB Debugging in Developer Options, connect to PC, then run:\n\nadb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh",
-                        action = null
-                    )
-                    HowToStep(
-                        step  = "2b",
-                        title = "Start via Wireless ADB (Android 11+)",
-                        body  = "Go to Developer Options → Wireless Debugging, open Shizuku app and tap 'Pair via Wireless Debugging'.",
-                        action = null
-                    )
-                    HowToStep(
-                        step  = "2c",
-                        title = "Start via Root",
-                        body  = "If your device is rooted, open Shizuku and tap 'Start via root' — no ADB needed.",
-                        action = null
-                    )
-                    HowToStep(
-                        step  = "3",
-                        title = "Grant permission to this app",
-                        body  = "Tap the 'Grant Permission' button above. A dialog from Shizuku will appear — tap Allow.",
-                        action = null
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HowToStep(
-    step: String, title: String, body: String,
-    action: String?, onAction: (() -> Unit)? = null
-) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
-    ) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                modifier = Modifier.size(28.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(step, style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                Text(body, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (action != null && onAction != null) {
-                    TextButton(onClick = onAction, contentPadding = PaddingValues(0.dp)) {
-                        Text(action, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-    }
-}
-
-// ── Features powered by Shizuku ───────────────────────────────────────────────
-
-@Composable
-private fun ShizukuFeaturesCard(isReady: Boolean) {
-    PetalGroupContainerCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.AutoAwesome, null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                Text("Shizuku-Powered Features",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold)
-            }
-            Spacer(Modifier.height(4.dp))
-            SHIZUKU_POWERED_FEATURES.forEachIndexed { idx, feat ->
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (isReady) Color(0xFF2196F3).copy(alpha = 0.15f)
-                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                            ),
-                        contentAlignment = Alignment.Center
+                item(key = "how_to_start") {
+                    PetalSettingsSection(
+                        title = "How to Start Shizuku",
+                        collapsible = true,
+                        expanded = guideExpanded,
+                        onToggleExpand = { guideExpanded = !guideExpanded },
                     ) {
-                        Icon(feat.icon, null,
-                            tint = if (isReady) Color(0xFF2196F3)
-                                   else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
-                            modifier = Modifier.size(18.dp))
+                        PetalRowGroup {
+                            action(
+                                icon = Icons.Rounded.Download,
+                                title = "1. Install Shizuku",
+                                subtitle = "Download from Google Play or GitHub and open once.",
+                                actionLabel = "Get",
+                                onClick = { openShizukuPlayStore(context) },
+                            )
+                            stat(
+                                icon = Icons.Rounded.Terminal,
+                                label = "2a. Start via ADB",
+                                subtitle = "adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh",
+                                value = "PC",
+                            )
+                            stat(
+                                icon = Icons.Rounded.PhoneAndroid,
+                                label = "2b. Wireless ADB (Android 11+)",
+                                subtitle = "Developer Options → Wireless Debugging → Pair in Shizuku.",
+                                value = "Wireless",
+                            )
+                            stat(
+                                icon = Icons.Rounded.VpnKey,
+                                label = "3. Grant Permission",
+                                subtitle = "Tap Grant Permission above and allow in Shizuku.",
+                                value = "Allow",
+                            )
+                        }
                     }
-                    Column(Modifier.weight(1f)) {
-                        Text(feat.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium)
-                        Text(feat.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            item(key = "features") {
+                PetalSettingsSection(title = "Shizuku-Powered Features") {
+                    PetalRowGroup {
+                        SHIZUKU_POWERED_FEATURES.forEach { feat ->
+                            row { pos, variant ->
+                                PetalGroupStatRow(
+                                    icon = feat.icon,
+                                    label = feat.name,
+                                    subtitle = feat.description,
+                                    value = if (isReady) "Ready" else "Locked",
+                                    valueColor = if (isReady) statusColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    position = pos,
+                                    variant = variant,
+                                )
+                            }
+                        }
                     }
-                    Icon(
-                        if (isReady) Icons.Default.CheckCircle else Icons.Default.Lock,
-                        null,
-                        tint = if (isReady) Color(0xFF4CAF50)
-                               else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-                        modifier = Modifier.size(18.dp)
-                    )
                 }
-                if (idx < SHIZUKU_POWERED_FEATURES.lastIndex) {
-                    HorizontalDivider(
-                        Modifier.padding(start = 48.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f)
-                    )
-                }
+            }
+
+            item(key = "about") {
+                PetalInfoCard(
+                    icon = Icons.Rounded.Info,
+                    title = "About Shizuku",
+                    subtitle = "Shizuku by RikkaApps lets apps use system APIs with shell (ADB) privileges without root. API 13.1.5.",
+                )
             }
         }
     }
 }
-
-// ── About card ────────────────────────────────────────────────────────────────
-
-@Composable
-private fun AboutCard() {
-    PetalGroupContainerCard(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Info, null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                Text("About Shizuku", style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold)
-            }
-            Text(
-                "Shizuku is a free, open-source tool by RikkaApps that lets apps use system APIs " +
-                "with shell (ADB) level privileges — without requiring your device to be rooted. " +
-                "It works by running a small service process that your app can connect to, " +
-                "unlocking advanced operations like force-stopping apps, clearing caches, and " +
-                "starting privileged activities.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                "Shizuku version used: API 13.1.5  •  Made by RikkaW",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
-        }
-    }
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
 
 private fun openShizukuPlayStore(context: Context) {
     val pkg = "moe.shizuku.privileged.api"
@@ -539,8 +294,7 @@ private fun openShizukuPlayStore(context: Context) {
         )
     } catch (_: Exception) {
         context.startActivity(
-            Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     }

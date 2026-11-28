@@ -6,7 +6,10 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -358,7 +361,7 @@ fun EqualizerScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Default.RestartAlt,
+                icon = Icons.Rounded.RestartAlt,
                 contentDescription = "Reset",
                 onClick = {
                     bandLevels.indices.forEach { bandLevels[it] = 0f }
@@ -381,7 +384,7 @@ fun EqualizerScreen(navController: NavController) {
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Default.Info, null,
+                        Icons.Rounded.Info, null,
                         tint     = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(18.dp)
                     )
@@ -401,7 +404,7 @@ fun EqualizerScreen(navController: NavController) {
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Warning, null,
+                        Icon(Icons.Rounded.Warning, null,
                             tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(
@@ -423,7 +426,7 @@ fun EqualizerScreen(navController: NavController) {
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Equalizer, null,
+                    Icon(Icons.Rounded.Equalizer, null,
                         tint = if (enabled) primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(14.dp))
@@ -689,7 +692,7 @@ fun EqualizerScreen(navController: NavController) {
             PetalInfoCard(
                 title = "Audio Engine",
                 subtitle = "Hardware: $deviceBandCount bands · UI: $uiBandCount bands · EQ applies in real time while dragging.",
-                icon = Icons.Default.Info,
+                icon = Icons.Rounded.Info,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
             )
         }

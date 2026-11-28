@@ -12,8 +12,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ClearAll
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,10 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
-import com.coolappstore.spectra.ui.m3e.ExpressiveHeader
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalDialog
-import com.coolappstore.spectra.ui.m3e.PetalPageBackground
+import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -172,7 +173,7 @@ fun TerminalScreen(navController: NavController) {
                                 color = if (selected) t.commandColor else Color(0xFFCCCCCC),
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.weight(1f))
-                            if (selected) Icon(Icons.Default.Check, null, tint = t.commandColor, modifier = Modifier.size(15.dp))
+                            if (selected) Icon(Icons.Rounded.Check, null, tint = t.commandColor, modifier = Modifier.size(15.dp))
                         }
                     }
                 }
@@ -180,18 +181,14 @@ fun TerminalScreen(navController: NavController) {
         }
     }
 
-    Scaffold(
-        contentColor = MaterialTheme.colorScheme.onBackground,
-        topBar = {
-            ExpressiveHeader(
-                title = "Terminal",
-                subtitle = theme.name,
-                onBack = { navController.popBackStack() },
-                actions = {
-                    HeaderActionIcon(Icons.Default.Palette, "Theme", onClick = { showThemePicker = true })
-                    HeaderActionIcon(Icons.Default.ClearAll, "Clear", onClick = { lines.clear() })
-                },
-            )
+    SpectraScaffold(
+        title = "Terminal",
+        subtitle = theme.name,
+        pageKey = "terminal",
+        onBack = { navController.popBackStack() },
+        headerActions = {
+            HeaderActionIcon(Icons.Rounded.Palette, "Theme", onClick = { showThemePicker = true })
+            HeaderActionIcon(Icons.Rounded.ClearAll, "Clear", onClick = { lines.clear() })
         },
         bottomBar = {
             Surface(color = theme.inputBg, shadowElevation = 10.dp) {
@@ -234,7 +231,7 @@ fun TerminalScreen(navController: NavController) {
                             contentColor = theme.promptColor
                         )
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, "Run", modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Rounded.Send, "Run", modifier = Modifier.size(20.dp))
                     }
                 }
             }

@@ -4,31 +4,47 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.PermMedia
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
-import com.coolappstore.spectra.ui.m3e.ExpressiveHeader
+import com.coolappstore.spectra.ui.m3e.PetalBadgeVariant
+import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalDialog
-import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
-import com.coolappstore.spectra.ui.m3e.PetalPageBackground
+import com.coolappstore.spectra.ui.m3e.PetalGroupActionRow
+import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
+import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
+import com.coolappstore.spectra.ui.m3e.PetalGroupPosition
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
+import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.m3e.petalBadgeVariantFor
+import com.coolappstore.spectra.ui.m3e.petalGroupPositionFor
+import com.coolappstore.spectra.ui.m3e.statusColors
 import com.coolappstore.spectra.utils.PermissionManager
 
 data class PermissionStep(
@@ -73,131 +89,136 @@ fun PermissionSetupScreen(navController: NavController) {
     val allRequiredGranted = steps.filterNot { it.optional }
         .all { it.checkGranted(context) }
 
-    Box(Modifier.fillMaxSize()) {
-        PetalPageBackground(pageKey = "permission_setup", modifier = Modifier.fillMaxSize())
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            topBar = {
-                ExpressiveHeader(
-                    title = "Permission Setup",
-                    subtitle = "Required for features to work",
-                )
-            },
-            bottomBar = {
-            Surface(shadowElevation = 8.dp) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val grantedCount = checkedStates.count { it }
+    val grantedCount = checkedStates.count { it }
+
+    SpectraScaffold(
+        title = "Permission Setup",
+        subtitle = "Required for features to work",
+        pageKey = "permission_setup",
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shadowElevation = 8.dp,
+            ) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     LinearProgressIndicator(
                         progress = { grantedCount.toFloat() / steps.size },
                         modifier = Modifier.fillMaxWidth(),
+                        strokeCap = StrokeCap.Round,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
-                    Text("$grantedCount / ${steps.size} permissions granted",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(
+                        "$grantedCount / ${steps.size} permissions granted",
+                        style = PetalText.rowSubtitle,
                         modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center)
-                    Button(
+                        textAlign = TextAlign.Center,
+                    )
+                    PetalButton(
                         onClick = { navController.popBackStack() },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = allRequiredGranted
+                        enabled = allRequiredGranted,
                     ) {
                         if (allRequiredGranted) {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                         }
-                        Text(if (allRequiredGranted) "All Set - Continue" else "Grant required permissions above")
+                        Text(
+                            if (allRequiredGranted) "All Set - Continue" else "Grant required permissions above",
+                            style = PetalText.button,
+                        )
                     }
                     if (!allRequiredGranted) {
                         TextButton(
                             onClick = { navController.popBackStack() },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("Skip (some features may not work)") }
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Skip (some features may not work)", style = PetalText.button) }
                     }
                 }
             }
-        }
+        },
     ) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            steps.forEachIndexed { index, step ->
-                val granted = checkedStates.getOrElse(index) { false }
-                PermissionCard(
-                    step = step,
-                    granted = granted,
-                    onGrant = {
-                        if (step.isSpecial) {
-                            step.openSettings?.invoke(context)
-                        } else {
-                            currentRuntimePermissions = step.runtimePermissions
-                            runtimeLauncher.launch(step.runtimePermissions.toTypedArray())
-                        }
-                    }
+            item(key = "hero") {
+                PetalStatusHeroCard(
+                    title = "System Permissions",
+                    subtitle = if (allRequiredGranted) "All required permissions granted" else "Grant permissions to unlock all tweaks",
+                    statusText = "$grantedCount of ${steps.size} granted",
+                    icon = Icons.Rounded.Security,
+                    statusActive = allRequiredGranted,
                 )
             }
-        }
-    }
-    }
-}
-
-@Composable
-private fun PermissionCard(
-    step: PermissionStep,
-    granted: Boolean,
-    onGrant: () -> Unit
-) {
-    val containerColor = when {
-        granted -> MaterialTheme.colorScheme.primaryContainer
-        step.optional -> MaterialTheme.colorScheme.surfaceContainerHigh
-        else -> MaterialTheme.colorScheme.errorContainer
-    }
-    PetalGroupContainerCard(containerColor = containerColor) {
-        Row(
-            Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                if (granted) Icons.Default.CheckCircle else step.icon,
-                contentDescription = null,
-                modifier = Modifier.size(36.dp),
-                tint = if (granted) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(step.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    if (step.optional) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text("Optional", style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp))
-                        }
-                    }
-                }
-                Text(step.description, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (!granted) {
-                    Spacer(Modifier.height(4.dp))
-                    Button(
-                        onClick = onGrant,
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            when {
-                                !step.isSpecial -> "Grant Permission"
-                                step.title.contains("Shizuku", ignoreCase = true) -> "Grant Permission"
-                                else -> "Open Settings"
+            item(key = "steps") {
+                PetalSettingsSection(title = "Permissions") {
+                    steps.forEachIndexed { index, step ->
+                        val granted = checkedStates.getOrElse(index) { false }
+                        val pos = petalGroupPositionFor(index, steps.size)
+                        val variant = petalBadgeVariantFor(index)
+                        val onGrant: () -> Unit = {
+                            if (step.isSpecial) {
+                                step.openSettings?.invoke(context)
+                            } else {
+                                currentRuntimePermissions = step.runtimePermissions
+                                runtimeLauncher.launch(step.runtimePermissions.toTypedArray())
                             }
-                        )
+                        }
+                        if (granted) {
+                            val status = MaterialTheme.colorScheme.statusColors
+                            PetalGroupListRow(
+                                position = pos,
+                                selected = true,
+                                onClick = {},
+                                leading = {
+                                    PetalGroupIconBadge(
+                                        icon = Icons.Rounded.CheckCircle,
+                                        container = status.successContainer,
+                                        tint = status.success,
+                                    )
+                                },
+                                content = {
+                                    Text(step.title, style = PetalText.rowTitle)
+                                    Text(step.description, style = PetalText.rowSubtitle)
+                                },
+                                trailing = {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = status.successContainer,
+                                    ) {
+                                        Text(
+                                            "Granted",
+                                            style = PetalText.badge,
+                                            color = status.onSuccessContainer,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        )
+                                    }
+                                },
+                            )
+                        } else {
+                            val actionLabel = when {
+                                !step.isSpecial -> "Grant"
+                                step.title.contains("Shizuku", ignoreCase = true) -> "Grant"
+                                else -> "Settings"
+                            }
+                            PetalGroupActionRow(
+                                icon = step.icon,
+                                title = if (step.optional) "${step.title} (Optional)" else step.title,
+                                subtitle = step.description,
+                                actionLabel = actionLabel,
+                                danger = !step.optional,
+                                position = pos,
+                                variant = variant,
+                                onClick = onGrant,
+                            )
+                        }
                     }
                 }
             }
@@ -223,7 +244,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Basic Permissions",
             description = "Camera, microphone, notifications, and media access. Required for Shake Torch, Music Light, and Custom Sounds.",
-            icon = Icons.Default.PermMedia,
+            icon = Icons.Rounded.PermMedia,
             isSpecial = false,
             checkGranted = { ctx ->
                 PermissionManager.hasRecordAudio(ctx) &&
@@ -236,7 +257,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Accessibility Service",
             description = "Powers Custom Haptics, Custom Sounds, Screenshot Blocker, Volume Styles, and Custom Nav Bar. Tap 'Open Settings' → find 'Spectra Accessibility' and enable it.",
-            icon = Icons.Default.Accessibility,
+            icon = Icons.Rounded.AccessibilityNew,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.isAccessibilityEnabled(ctx) },
             openSettings = { ctx -> PermissionManager.openAccessibilitySettings(ctx) }
@@ -244,7 +265,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Display Over Other Apps",
             description = "Required for Custom Nav Bar overlay and Volume Style overlays. Tap 'Open Settings' and enable for this app.",
-            icon = Icons.Default.Layers,
+            icon = Icons.Rounded.Layers,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.hasOverlayPermission(ctx) },
             openSettings = { ctx -> PermissionManager.openOverlaySettings(ctx) }
@@ -252,7 +273,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Notification Access",
             description = "Required for Music Reactive Light to detect music playback. Tap 'Open Settings' → find 'Spectra' and enable.",
-            icon = Icons.Default.Notifications,
+            icon = Icons.Rounded.Notifications,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.isNotificationListenerEnabled(ctx) },
             openSettings = { ctx -> PermissionManager.openNotificationListenerSettings(ctx) },
@@ -261,7 +282,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Usage Access (Stats)",
             description = "Required for Task Manager to show accurate app memory usage. Tap 'Open Settings' → find this app and allow.",
-            icon = Icons.Default.BarChart,
+            icon = Icons.Rounded.BarChart,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.hasUsageStatsPermission(ctx) },
             openSettings = { ctx -> PermissionManager.openUsageAccessSettings(ctx) },
@@ -270,7 +291,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Schedule Exact Alarms",
             description = "Required for Auto Reboot scheduling to trigger at precise times. Tap 'Open Settings' → enable for this app.",
-            icon = Icons.Default.Alarm,
+            icon = Icons.Rounded.Alarm,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.hasExactAlarmPermission(ctx) },
             openSettings = { ctx -> PermissionManager.openExactAlarmSettings(ctx) },
@@ -279,7 +300,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Shizuku Permission",
             description = "Powers App Freezer, Cache Cleaner, and advanced shell features. Install & start Shizuku, then tap 'Grant Permission'.",
-            icon = Icons.Default.Terminal,
+            icon = Icons.Rounded.Terminal,
             isSpecial = true,           // routes to openSettings → Shizuku dialog
             checkGranted = { _ -> PermissionManager.isShizukuGranted() },
             openSettings = { ctx -> PermissionManager.requestShizukuPermission(ctx) },

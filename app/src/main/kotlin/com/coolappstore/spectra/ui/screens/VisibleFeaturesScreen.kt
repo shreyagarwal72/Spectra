@@ -16,8 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,20 +28,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalGroup
+import com.coolappstore.spectra.ui.m3e.PetalGroupCheckboxRow
 import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
-import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
 import com.coolappstore.spectra.ui.m3e.PetalHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.SpectraSearchField
+import com.coolappstore.spectra.ui.m3e.petalBadgeVariantFor
 import kotlinx.coroutines.launch
 
 @Composable
@@ -70,8 +67,6 @@ fun VisibleFeaturesScreen(navController: NavController) {
     val totalCount = SpectraAllFeatures.size
     val visibleCount = SpectraAllFeatures.count { it.route !in hiddenRoutes }
     val allVisible = hiddenRoutes.isEmpty()
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val iconSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
 
     SpectraScaffold(
         title = "Visible Features",
@@ -165,43 +160,19 @@ fun VisibleFeaturesScreen(navController: NavController) {
                         PetalGroup(rowCount = features.size) { idx, pos ->
                             val feat = features[idx]
                             val isVisible = feat.route !in hiddenRoutes
-                            val iconColor = Color(feat.iconColor)
-                            val container = if (iconSolid) {
-                                iconColor.copy(alpha = if (isDark) 0.85f else 0.9f)
-                            } else {
-                                iconColor.copy(alpha = if (isDark) 0.22f else 0.14f)
-                            }
-                            PetalGroupListRow(
-                                position = pos,
-                                selected = isVisible,
-                                onClick = {
-                                    val next = if (isVisible) hiddenRoutes + feat.route else hiddenRoutes - feat.route
+                            PetalGroupCheckboxRow(
+                                icon = feat.icon,
+                                title = feat.title,
+                                subtitle = feat.subtitle,
+                                checked = isVisible,
+                                onCheckedChange = { checked ->
+                                    val next = if (checked) hiddenRoutes - feat.route else hiddenRoutes + feat.route
                                     scope.launch {
                                         AppPreferences.set(AppPreferences.HIDDEN_FEATURE_ROUTES, next.joinToString(","))
                                     }
                                 },
-                                leading = {
-                                    PetalGroupIconBadge(
-                                        icon = feat.icon,
-                                        container = container,
-                                        tint = if (iconSolid) Color.White else iconColor,
-                                    )
-                                },
-                                content = {
-                                    Text(feat.title, style = PetalText.rowTitle)
-                                    Text(feat.subtitle, style = PetalText.rowSubtitle, maxLines = 1)
-                                },
-                                trailing = {
-                                    Checkbox(
-                                        checked = isVisible,
-                                        onCheckedChange = { checked ->
-                                            val next = if (checked) hiddenRoutes - feat.route else hiddenRoutes + feat.route
-                                            scope.launch {
-                                                AppPreferences.set(AppPreferences.HIDDEN_FEATURE_ROUTES, next.joinToString(","))
-                                            }
-                                        },
-                                    )
-                                },
+                                position = pos,
+                                variant = petalBadgeVariantFor(idx),
                             )
                         }
                     }

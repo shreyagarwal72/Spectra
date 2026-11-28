@@ -3,12 +3,15 @@ package com.coolappstore.spectra.ui.m3e
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,9 +23,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -462,4 +470,90 @@ fun PetalConnectedButtonGroup(
             }
         }
     }
+}
+
+@Composable
+fun PetalButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = PetalSpring.quick(),
+        label = "petalButtonScale",
+    )
+    Button(
+        onClick = onClick,
+        modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
+        enabled = enabled,
+        shape = ExpressiveButtonShape,
+        colors = colors,
+        contentPadding = contentPadding,
+        interactionSource = source,
+        content = content,
+    )
+}
+
+@Composable
+fun PetalTonalButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = PetalSpring.quick(),
+        label = "petalTonalButtonScale",
+    )
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
+        enabled = enabled,
+        shape = ExpressiveButtonShape,
+        colors = colors,
+        contentPadding = contentPadding,
+        interactionSource = source,
+        content = content,
+    )
+}
+
+@Composable
+fun PetalOutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = PetalSpring.quick(),
+        label = "petalOutlinedButtonScale",
+    )
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
+        enabled = enabled,
+        shape = ExpressiveButtonShape,
+        colors = colors,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = source,
+        content = content,
+    )
 }

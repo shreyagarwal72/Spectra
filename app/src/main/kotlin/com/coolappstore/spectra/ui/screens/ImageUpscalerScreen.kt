@@ -17,7 +17,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -31,10 +38,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
+import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalGroupStatRow
 import com.coolappstore.spectra.ui.m3e.PetalHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
+import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSelectableOptionCard
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraContainedLoadingIndicator
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
@@ -384,7 +396,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                             .background(MaterialTheme.colorScheme.primary),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Default.AutoFixHigh, null, Modifier.size(28.dp),
+                        Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(28.dp),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     Column(Modifier.weight(1f)) {
@@ -450,7 +462,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                     Row(Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Default.CheckCircle, null, Modifier.size(36.dp),
+                        Icon(Icons.Rounded.CheckCircle, null, Modifier.size(36.dp),
                             tint = MaterialTheme.colorScheme.tertiary)
                         Column(Modifier.weight(1f)) {
                             Text("Image Saved!",
@@ -467,7 +479,7 @@ fun ImageUpscalerScreen(navController: NavController) {
 
             // ── Error banner ──────────────────────────────────────────────────
             AnimatedVisibility(visible = state == UpscalerState.ERROR) {
-                PetalInfoCard(icon = Icons.Default.Error,
+                PetalInfoCard(icon = Icons.Rounded.Error,
                     title = "Something Went Wrong",
                     subtitle = errorMessage.ifEmpty { "The website may have changed. Try again." },
                     isError = true, actionLabel = "Retry",
@@ -515,7 +527,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    Icon(Icons.Default.SwapHoriz, null, Modifier.size(16.dp),
+                                    Icon(Icons.Rounded.SwapHoriz, null, Modifier.size(16.dp),
                                         tint = MaterialTheme.colorScheme.primary)
                                     Text("Change", style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary,
@@ -532,7 +544,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                             Box(Modifier.size(80.dp).clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.AddPhotoAlternate, null, Modifier.size(40.dp),
+                                Icon(Icons.Rounded.AddPhotoAlternate, null, Modifier.size(40.dp),
                                     tint = MaterialTheme.colorScheme.primary)
                             }
                             Text("Tap to Choose an Image",
@@ -583,19 +595,18 @@ fun ImageUpscalerScreen(navController: NavController) {
                 visible = state == UpscalerState.IMAGE_SELECTED || state == UpscalerState.DONE,
                 enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()
             ) {
-                Button(
+                PetalButton(
                     onClick = { state = UpscalerState.UPSCALING },
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 10.dp).height(56.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Icon(Icons.Default.AutoFixHigh, null, Modifier.size(22.dp))
+                    Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
                         if (state == UpscalerState.DONE) "Upscale Another Image"
                         else "Upscale with AI ($scaleChoice)",
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        style = PetalText.button,
+                    )
                 }
             }
 
@@ -604,45 +615,35 @@ fun ImageUpscalerScreen(navController: NavController) {
                 visible = state == UpscalerState.IDLE || state == UpscalerState.IMAGE_SELECTED,
                 enter = fadeIn(), exit = fadeOut()
             ) {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Text("How It Works",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(bottom = 10.dp, start = 2.dp))
-                    PetalGroupContainerCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Column(Modifier.padding(vertical = 4.dp)) {
-                            listOf(
-                                Triple(Icons.Default.AddPhotoAlternate, "Pick Your Image",
-                                    "Select any JPEG, PNG, or WebP photo from your gallery."),
-                                Triple(Icons.Default.Tune, "Choose Scale",
-                                    "2× good · 4× great · 8× maximum (runs two AI passes in sequence)."),
-                                Triple(Icons.Default.AutoFixHigh, "Fully Automatic",
-                                    "Uploads, processes, extracts from ZIP, downloads — all in the background."),
-                                Triple(Icons.Default.DownloadDone, "Auto-Saved",
-                                    "Result saved directly to Pictures/Spectra and shown in your gallery.")
-                            ).forEachIndexed { i, (icon, title, desc) ->
-                                Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                                    verticalAlignment = Alignment.Top) {
-                                    Box(Modifier.size(38.dp).clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                                        contentAlignment = Alignment.Center) {
-                                        Icon(icon, null, Modifier.size(20.dp),
-                                            tint = MaterialTheme.colorScheme.primary)
-                                    }
-                                    Column(Modifier.weight(1f)) {
-                                        Text(title, style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.SemiBold)
-                                        Spacer(Modifier.height(2.dp))
-                                        Text(desc, style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                }
-                                if (i < 3) HorizontalDivider(
-                                    Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            }
-                        }
+                PetalSettingsSection(
+                    title = "How It Works",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                ) {
+                    PetalRowGroup {
+                        stat(
+                            icon = Icons.Rounded.AddPhotoAlternate,
+                            label = "Pick Your Image",
+                            subtitle = "Select any JPEG, PNG, or WebP photo from your gallery.",
+                            value = "Step 1",
+                        )
+                        stat(
+                            icon = Icons.Rounded.Tune,
+                            label = "Choose Scale",
+                            subtitle = "2× good · 4× great · 8× maximum (runs two AI passes in sequence).",
+                            value = "Step 2",
+                        )
+                        stat(
+                            icon = Icons.Rounded.AutoFixHigh,
+                            label = "Fully Automatic",
+                            subtitle = "Uploads, processes, extracts from ZIP, downloads — all in the background.",
+                            value = "Step 3",
+                        )
+                        stat(
+                            icon = Icons.Rounded.DownloadDone,
+                            label = "Auto-Saved",
+                            subtitle = "Result saved directly to Pictures/Spectra and shown in your gallery.",
+                            value = "Step 4",
+                        )
                     }
                 }
             }
@@ -652,7 +653,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                 enter = fadeIn(), exit = fadeOut()
             ) {
                 PetalInfoCard(
-                    icon = Icons.Default.Language,
+                    icon = Icons.Rounded.Language,
                     title = "Powered by imgupscaler.com",
                     subtitle = "Runs entirely in the background — you never leave the app. 4x results delivered as ZIP are automatically extracted.",
                     isError = false
