@@ -2,6 +2,9 @@
 package com.coolappstore.spectra.ui.screens
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -30,14 +33,21 @@ import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Security
@@ -45,6 +55,7 @@ import androidx.compose.material.icons.rounded.ShapeLine
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -224,6 +235,15 @@ fun SettingsScreen(navController: NavController) {
 
     var showColorPicker by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showBuildInfoSheet by remember { mutableStateOf(false) }
+
+    fun openExternalUrl(url: String) {
+        runCatching {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
 
     if (showColorPicker) {
         SpectraColorPickerDialog(
@@ -267,6 +287,47 @@ fun SettingsScreen(navController: NavController) {
                     modifier = Modifier.weight(1f),
                 ) {
                     Text("Reset", style = PetalText.button)
+                }
+            }
+        }
+    }
+
+    if (showBuildInfoSheet) {
+        val diagText = remember {
+            """
+            Spectra Build & System Diagnostics
+            Version: v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})
+            Package: ${context.packageName}
+            Build Type: ${BuildConfig.BUILD_TYPE}
+            UI: Jetpack Compose / Material 3 Expressive
+            Android OS: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
+            Device: ${Build.MANUFACTURER} ${Build.MODEL}
+            ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}
+            """.trimIndent()
+        }
+        PetalBottomSheet(
+            onDismissRequest = { showBuildInfoSheet = false },
+            title = "Build & System Diagnostics",
+        ) {
+            Text(diagText, style = PetalText.monoText)
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PetalTonalButton(
+                    onClick = { showBuildInfoSheet = false },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Close", style = PetalText.button)
+                }
+                PetalButton(
+                    onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("Spectra Diagnostics", diagText))
+                        Toast.makeText(context, "Diagnostics copied", Toast.LENGTH_SHORT).show()
+                        showBuildInfoSheet = false
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Copy", style = PetalText.button)
                 }
             }
         }
@@ -578,52 +639,92 @@ fun SettingsScreen(navController: NavController) {
                 }
             }
 
+            item(key = "sec_developer") {
+                PetalSettingsSection(title = "Developer & Community") {
+                    PetalGroupNavigationRow(
+                        title = "@shreyagarwal72",
+                        subtitle = "Lead Architect & Developer · GitHub Profile",
+                        position = PetalGroupPosition.TOP,
+                        icon = Icons.Rounded.Person,
+                        variant = PetalBadgeVariant.PRIMARY,
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Telegram Community",
+                        subtitle = "Official Telegram channel for updates & testing (t.me/championworkspace)",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Forum,
+                        variant = PetalBadgeVariant.SECONDARY,
+                        onClick = { openExternalUrl("https://t.me/championworkspace") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Support & Direct Contact",
+                        subtitle = "Connect on Telegram (@hereyourchampion)",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Favorite,
+                        variant = PetalBadgeVariant.TERTIARY,
+                        onClick = { openExternalUrl("https://t.me/hereyourchampion?text=Hello%20from%20Spectra") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Developer Ecosystem",
+                        subtitle = "Explore more open-source apps by shreyagarwal72",
+                        position = PetalGroupPosition.BOTTOM,
+                        icon = Icons.Rounded.Explore,
+                        variant = PetalBadgeVariant.SURFACE_TONAL,
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72?tab=repositories") },
+                    )
+                }
+            }
+
             item(key = "sec_about") {
                 PetalSettingsSection(title = "About Spectra") {
                     PetalGroupNavigationRow(
                         title = "Spectra on GitHub",
-                        subtitle = "github.com/shreyagarwal72/Spectra",
+                        subtitle = "shreyagarwal72/Spectra · Source code & stars",
                         position = PetalGroupPosition.TOP,
                         icon = Icons.Rounded.Code,
                         variant = PetalBadgeVariant.PRIMARY,
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }
-                        },
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra") },
                     )
                     PetalGroupNavigationRow(
-                        title = "Community & Reviews",
-                        subtitle = "GitHub Discussions & community feedback",
+                        title = "Releases & Changelog",
+                        subtitle = "Download latest builds & view release notes",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Update,
+                        variant = PetalBadgeVariant.SECONDARY,
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/releases") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Community Discussions",
+                        subtitle = "Share ideas, showcases & feedback",
                         position = PetalGroupPosition.MIDDLE,
                         icon = Icons.Rounded.Star,
-                        variant = PetalBadgeVariant.SECONDARY,
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra/discussions"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }
-                        },
+                        variant = PetalBadgeVariant.TERTIARY,
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/discussions") },
                     )
                     PetalGroupNavigationRow(
-                        title = "Rate & Feedback",
-                        subtitle = "Share feedback on Spectra",
+                        title = "Report Bug / Request Feature",
+                        subtitle = "Open an issue on GitHub",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.BugReport,
+                        variant = PetalBadgeVariant.SURFACE_TONAL,
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/issues") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Build & System Diagnostics",
+                        subtitle = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${Build.MODEL}",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Info,
+                        variant = PetalBadgeVariant.PRIMARY,
+                        onClick = { showBuildInfoSheet = true },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "License",
+                        subtitle = "GNU General Public License v3.0 or later (GPL-3.0-or-later)",
                         position = PetalGroupPosition.BOTTOM,
-                        icon = Icons.Rounded.Star,
-                        variant = PetalBadgeVariant.TERTIARY,
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra/issues"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }
-                        },
+                        icon = Icons.Rounded.Gavel,
+                        variant = PetalBadgeVariant.SECONDARY,
+                        onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/blob/main/LICENSE") },
                     )
                 }
             }
