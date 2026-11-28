@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryAlert
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CameraAlt
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
@@ -116,6 +118,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
     FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
+    FeatureItem("Charging Sound", "Play custom audio when charger connects", Icons.Rounded.BatteryChargingFull, Screen.ChargingSound.route, "Audio & Haptics", iconColor = 0xFFFFB300L),
     FeatureItem("Call/Alarm Vibrations", "Custom vibration patterns", Icons.Rounded.Vibration, Screen.VibrationPatterns.route, "Audio & Haptics", iconColor = 0xFFE91E63L),
     // Customization
     FeatureItem("Custom QS Tiles", "Add 15+ custom quick settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
@@ -138,6 +141,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Auto Reboot", "Schedule automatic reboots", Icons.Rounded.RestartAlt, Screen.AutoReboot.route, "Device & System", iconColor = 0xFFFF5722L),
     FeatureItem("Hidden Features", "Unlock hidden Android settings", Icons.Rounded.Lock, Screen.HiddenFeatures.route, "Device & System", iconColor = 0xFF9C27B0L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
+    FeatureItem("Flash ISO / USB", "Flash bootable ISO/IMG images to USB OTG", Icons.Rounded.Usb, Screen.FlashIso.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
     FeatureItem("Screenshot Blocker", "Block screenshots & screen recording", Icons.Rounded.Screenshot, Screen.ScreenshotBlocker.route, "Security", iconColor = 0xFF2196F3L),
