@@ -1,0 +1,30 @@
+<section class="page-hero"><div class="container"><h1>Permissions &amp; Shizuku</h1><p class="lead">Spectra asks for a permission only when you turn on a tool that needs it. Here is what each one is for.</p></div></section>
+<section class="section--tight"><div class="container">
+<ul class="toc"><li><a href="#table">Overview</a></li><li><a href="#shizuku">Shizuku setup</a></li><li><a href="#adb">ADB grants</a></li><li><a href="#oem">OEM tips</a></li></ul>
+<div class="table-wrap" id="table" style="margin-top:28px"><table>
+<caption class="sr-only">Spectra permissions</caption>
+<thead><tr><th scope="col">Permission</th><th scope="col">Used by</th><th scope="col">Required?</th></tr></thead>
+<tbody>
+<tr><th scope="row">Accessibility service</th><td>Custom power menu, double power press, screen-off button actions, tap haptics</td><td><span class="req req--feat">Per feature</span></td></tr>
+<tr><th scope="row">Display over other apps</th><td>Nav bar pill, music leveler, charging animations, volume styles, eye dropper</td><td><span class="req req--feat">Per feature</span></td></tr>
+<tr><th scope="row">Modify system settings</th><td>Brightness, sound mode, stay awake and quick toggles</td><td><span class="req req--feat">Per feature</span></td></tr>
+<tr><th scope="row">Notifications / DND access</th><td>Flip to DND, charge limit alarms, foreground service status</td><td><span class="req req--feat">Per feature</span></td></tr>
+<tr><th scope="row">Shizuku / Root</th><td>App Freezer, Cache Cleaner, Task Manager, privileged shell</td><td><span class="req req--opt">Optional</span></td></tr>
+<tr><th scope="row">ADB / Shizuku-granted</th><td><code>WRITE_SECURE_SETTINGS</code>, <code>FORCE_STOP_PACKAGES</code>, <code>CHANGE_COMPONENT_ENABLED_STATE</code>, <code>MANAGE_APP_OPS_MODES</code></td><td><span class="req req--opt">Optional</span></td></tr>
+</tbody></table></div>
+</div></section>
+<section class="section"><div class="container two-col">
+<div class="prose"><h2 id="shizuku">Set up Shizuku</h2>
+<ol><li>Install <a href="https://shizuku.rikka.app/" rel="noopener">Shizuku</a> from Play Store or GitHub.</li>
+<li>Open <strong>Settings → About phone</strong> and tap <strong>Build number</strong> seven times.</li>
+<li>In <strong>Developer options</strong>, turn on <strong>Wireless debugging</strong>.</li>
+<li>In Shizuku, tap <strong>Pair</strong>, enter the code from Wireless debugging, then tap <strong>Start</strong>.</li>
+<li>In Spectra, open <strong>Shizuku Bridge</strong> and tap <strong>Request permission</strong>.</li></ol>
+<div class="callout callout--info"><i data-i="info"></i><div><p>After a reboot, start Shizuku again. Rooted phones can start it automatically on boot.</p></div></div></div>
+<div class="prose"><h2 id="adb">Grant from a computer</h2><p>Some settings tweaks need <code>WRITE_SECURE_SETTINGS</code>. Grant it once over ADB:</p>
+<div class="codeblock"><button class="btn btn--sm btn--tonal copy" type="button" data-copy="cmd-wss"><i data-i="copy"></i>Copy</button><code id="cmd-wss">adb shell pm grant com.coolappstore.spectra android.permission.WRITE_SECURE_SETTINGS</code></div>
+<p>Or start Shizuku from a computer:</p>
+<div class="codeblock"><button class="btn btn--sm btn--tonal copy" type="button" data-copy="cmd-shz"><i data-i="copy"></i>Copy</button><code id="cmd-shz">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</code></div>
+<h2 id="oem" style="margin-top:32px">OEM tips</h2>
+<ul><li><strong>Xiaomi / HyperOS</strong>: allow Autostart and set battery to No restrictions.</li><li><strong>Samsung</strong>: add Spectra to Never sleeping apps.</li><li><strong>OnePlus / Oppo</strong>: allow background activity and lock Spectra in recents.</li><li><strong>Android 13+</strong>: for sideloaded apps, open App info → ⋮ → <strong>Allow restricted settings</strong> before enabling accessibility.</li></ul></div>
+</div></section>

@@ -1,0 +1,59 @@
+<section class="page-hero"><div class="container"><h1>Design language</h1><p class="lead">Spectra is built end to end on Material 3 Expressive with the Petal component set. Every screen follows the same Home pattern. Everything below is live, so tap, press and switch themes to see it work.</p></div></section>
+<section class="section--tight"><div class="container">
+<ul class="toc"><li><a href="#shapes">Shapes</a></li><li><a href="#containment">Containment</a></li><li><a href="#buttons">Buttons</a></li><li><a href="#loading">Loading</a></li><li><a href="#color">Color</a></li><li><a href="#motion">Motion</a></li><li><a href="#type">Type</a></li><li><a href="#pattern">Screen pattern</a></li></ul>
+
+<h2 id="shapes" style="margin-top:56px">Shaped icon badges</h2>
+<p class="lead">Icons sit on expressive shapes instead of plain circles. The app draws them with <code>RoundedPolygon</code> inside <code>PetalGroupIconBadge</code>. This site uses the same four shapes as CSS clip paths.</p>
+<div class="demo"><div class="demo-box"><div class="shape-row"><div style="text-align:center"><span class="shape shape--cookie shape--lg" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4"/></svg></span><p class="meta" style="margin:6px 0 0">Cookie</p></div><div style="text-align:center"><span class="shape shape--sunny shape--lg" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><p class="meta" style="margin:6px 0 0">Sunny</p></div><div style="text-align:center"><span class="shape shape--clover shape--lg" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><rect x="10" y="11" width="5" height="6" rx="1.5"/></svg></span><p class="meta" style="margin:6px 0 0">Clover</p></div><div style="text-align:center"><span class="shape shape--flower shape--lg" aria-hidden="true"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="3"/><rect x="13" y="3" width="8" height="8" rx="3"/><rect x="3" y="13" width="8" height="8" rx="3"/><path d="M17 14v6M14 17h6"/></svg></span><p class="meta" style="margin:6px 0 0">Flower</p></div></div><p>Cookie, sunny, clover and flower. Each screen picks a shape to tell sections apart.</p></div></div>
+
+<h2 id="containment" style="margin-top:56px">Connected containment</h2>
+<p class="lead">Related rows join into a <code>PetalRowGroup</code>. Each <code>PetalGroupRow</code> gets a positional shape (TOP, MIDDLE, BOTTOM or SINGLE) and rows sit 3dp apart with no dividers.</p>
+<div class="demo">
+ <div class="demo-box"><h3>Corner radius</h3><div class="radius-demo"><div>Top row: 28 outside, 6 inside</div><div>Middle row: 6 all round</div><div>Bottom row: 6 inside, 28 outside</div></div></div>
+ <div class="demo-box"><h3>Toggle button group</h3><p>Pick-one settings use a connected group instead of chips or sliders. The chosen button becomes a full pill.</p>
+  <div class="demo-stage"><div class="tbg" data-tbg role="group" aria-label="Charging style demo" style="width:100%"><button type="button" aria-pressed="true">Bloom</button><button type="button" aria-pressed="false">Pill</button><button type="button" aria-pressed="false">Pulse</button></div></div></div>
+</div>
+
+<h2 id="buttons" style="margin-top:56px">Pill buttons that morph</h2>
+<p class="lead">Buttons are full pills. When you press one, the corners tighten to a rounded square and spring back on release.</p>
+<div class="demo"><div class="demo-box"><div class="demo-stage"><button class="btn" type="button" data-toast="Filled button pressed">Filled</button><button class="btn btn--tonal" type="button" data-toast="Tonal button pressed">Tonal</button><button class="btn btn--outline" type="button" data-toast="Outlined button pressed">Outlined</button><button class="btn btn--text" type="button" data-toast="Text button pressed">Text</button></div><p>Press and hold to see the morph. It also works with the keyboard: hold Space or Enter.</p></div></div>
+
+<h2 id="loading" style="margin-top:56px">Contained loading indicator</h2>
+<p class="lead">One loader is used everywhere: a shape that morphs through cookie, sunny, clover and flower inside a rounded container. It replaces spinners and progress bars.</p>
+<div class="demo">
+ <div class="demo-box"><h3>Sizes</h3><div class="demo-stage"><div class="loader loader--sm" style="background:var(--primary-container)"></div><div class="loader"></div><div class="loader loader--lg"></div></div></div>
+ <div class="demo-box"><h3>In a button</h3><p>Buttons swap their icon for a small loader while they work.</p><div class="demo-stage"><button class="btn" type="button" data-loader-demo><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="loader loader--sm" aria-hidden="true"></span><span>Start download</span></button></div></div>
+</div>
+
+<h2 id="color" style="margin-top:56px">Color: palettes, modes and AMOLED</h2>
+<p class="lead">The app follows your wallpaper through Monet, or a custom seed color, with a pure black AMOLED option. This site offers the same four palettes as Switcher 5G: Tide (default), Zen, Ember and Forest.</p>
+<div class="demo"><div class="demo-box"><h3>Try a palette</h3><div class="swatches" role="group" aria-label="Palette"><button class="swatch" type="button" data-palette="tide" aria-pressed="false"><span class="shape shape--cookie" data-swatch="tide" aria-hidden="true"></span>Tide</button><button class="swatch" type="button" data-palette="zen" aria-pressed="false"><span class="shape shape--sunny" data-swatch="zen" aria-hidden="true"></span>Zen</button><button class="swatch" type="button" data-palette="ember" aria-pressed="false"><span class="shape shape--clover" data-swatch="ember" aria-hidden="true"></span>Ember</button><button class="swatch" type="button" data-palette="forest" aria-pressed="false"><span class="shape shape--flower" data-swatch="forest" aria-hidden="true"></span>Forest</button></div>
+ <div class="tbg" role="group" aria-label="Theme mode"><button type="button" data-mode="light" aria-pressed="false">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button><button type="button" data-mode="system" aria-pressed="false">Auto</button></div></div>
+ <div class="demo-box"><h3>Color roles</h3><div class="pal-grid">
+  <div class="pal-chip" style="background:var(--primary);color:var(--on-primary)">Primary</div>
+  <div class="pal-chip" style="background:var(--primary-container);color:var(--on-primary-container)">Primary container</div>
+  <div class="pal-chip" style="background:var(--secondary-container);color:var(--on-secondary-container)">Secondary container</div>
+  <div class="pal-chip" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Tertiary container</div>
+  <div class="pal-chip" style="background:var(--sc-highest);color:var(--on-surface)">Surface</div></div></div></div>
+<p>The site stores your choice in the <code>data-theme-mode</code>, <code>data-palette</code> and <code>data-amoled</code> attributes on the page, driven by CSS variables. In the app, Android 12+ can also use Material You colors from your wallpaper.</p>
+
+<h2 id="motion" style="margin-top:56px">Spring motion</h2>
+<p class="lead">Things move with a little overshoot, like a spring, then settle. Press the button to see it. If your device is set to reduce motion, the site skips these animations.</p>
+<div class="demo"><div class="demo-box"><div class="demo-stage" style="overflow:hidden"><span class="shape shape--flower" id="spring-ball" aria-hidden="true" style="transition:translate .7s var(--ease)"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span></div>
+ <button class="btn btn--tonal" type="button" id="spring-btn">Move it</button></div>
+ <div class="demo-box"><h3>Predictive back and depth blur</h3><p>In Spectra, <code>SpectraPredictiveBackContainer</code> shows a live preview of the screen behind with rounded corners and a soft blur. Reduce Motion turns springs and the Bloom background off.</p></div></div>
+
+<h2 id="type" style="margin-top:56px">Variable typography</h2>
+<p class="lead">The app pairs Google Sans Flex with Nunito through <code>VariableFontFactory</code>. This site uses Outfit for display and Nunito for body text, both variable.</p>
+<div class="demo"><div class="demo-box"><p style="font:300 2.2rem var(--font-display);margin:0">Spectra 300</p><p style="font:600 2.2rem var(--font-display);margin:0">Spectra 600</p><p style="font:800 2.2rem var(--font-display);margin:0">Spectra 800</p></div></div>
+<h2 id="pattern" style="margin-top:56px">The Home pattern</h2>
+<p class="lead">Every screen is assembled the same way, enforced in CI by <code>scripts/check_m3e_ui.sh</code>:</p>
+<div class="codeblock"><code style="white-space:pre">SpectraScaffold
+ └─ LazyColumn (16dp horizontal, 14dp vertical, 18dp spacing)
+     ├─ PetalStatusHeroCard        (optional)
+     └─ PetalSettingsSection(title)
+         └─ PetalRowGroup
+             └─ PetalGroupRow  ·  PetalGroupIconBadge + Icons.Rounded.*
+                                ·  PetalSwitch / PetalSlider / PetalButton</code></div>
+<p>No hard-coded hex colors outside <code>SpectraTheme.kt</code>. Everything reads from <code>MaterialTheme.colorScheme</code>.</p>
+</div></section>
