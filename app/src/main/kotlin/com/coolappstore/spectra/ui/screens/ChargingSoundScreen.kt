@@ -108,7 +108,7 @@ fun ChargingSoundScreen(navController: NavController) {
                                             setOnCompletionListener { release() }
                                             start()
                                         }
-                                    } catch (_: Exception) {}
+                                    } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargingSoundScreen", "Handled Exception", e) }
                                 }
                             },
                         )

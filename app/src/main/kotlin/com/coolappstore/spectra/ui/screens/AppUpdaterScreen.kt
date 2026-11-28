@@ -160,10 +160,10 @@ fun AppUpdaterScreen(navController: NavController) {
     val autoCheckMins by AppPreferences.get(AppPreferences.APP_UPDATER_AUTO_CHECK_MINS, 0).collectAsState(0)
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        uri?.let { try { context.contentResolver.openOutputStream(it)?.use { os -> viewModel.exportTrackedRepos(context, os) } } catch (_: Exception) {} }
+        uri?.let { try { context.contentResolver.openOutputStream(it)?.use { os -> viewModel.exportTrackedRepos(context, os) } } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdaterScreen", "Handled Exception", e) } }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { try { context.contentResolver.openInputStream(it)?.use { ins -> viewModel.importTrackedRepos(context, ins) } } catch (_: Exception) {} }
+        uri?.let { try { context.contentResolver.openInputStream(it)?.use { ins -> viewModel.importTrackedRepos(context, ins) } } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdaterScreen", "Handled Exception", e) } }
     }
 
     LaunchedEffect(Unit) { viewModel.loadTrackedRepos(context) }
@@ -202,9 +202,9 @@ fun AppUpdaterScreen(navController: NavController) {
                     PetalInfoCard(icon = Icons.Rounded.SystemUpdateAlt, title = "Error", subtitle = it, isError = true)
                 }
 
-                if (searchResult != null && latestRelease != null) {
-                    val repo = searchResult!!
-                    val release = latestRelease!!
+                val repo = searchResult
+                val release = latestRelease
+                if (repo != null && release != null) {
                     PetalGroupContainerCard {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(repo.name, style = PetalText.cardTitle)

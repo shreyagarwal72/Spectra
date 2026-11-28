@@ -137,7 +137,7 @@ fun FakeCallScreen(navController: NavController) {
                         }
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("FakeCallScreen", "Handled Exception", e) }
         }
     }
 

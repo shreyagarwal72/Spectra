@@ -53,7 +53,7 @@ object TaskManagerHelper {
                 am.getProcessMemoryInfo(pids).forEachIndexed { i, info ->
                     memMap[pids[i]] = info.totalPss.toLong()
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("TaskManagerHelper", "Handled Exception", e) }
         }
 
         // ── 3. Enumerate ALL installed apps ───────────────────────────────────

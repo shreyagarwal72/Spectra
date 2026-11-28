@@ -240,7 +240,7 @@ class VolumeOverlayService : Service() {
     private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
 
     private fun removeOverlay() {
-        overlayView?.let { try { windowManager?.removeView(it) } catch (_: Exception) {} }
+        overlayView?.let { try { windowManager?.removeView(it) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("VolumeOverlayService", "Handled Exception", e) } }
         overlayView = null
     }
 

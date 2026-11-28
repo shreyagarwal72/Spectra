@@ -155,7 +155,7 @@ class SpectraForegroundService : Service() {
                                 .setContentTitle("🔄 Update Available!").setContentText("Spectra v${result.latestVersion} is ready")
                                 .setSmallIcon(android.R.drawable.stat_sys_download).setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true).setContentIntent(pi).build())
                         }
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("Services", "Handled Exception", e) }
                 }
             }
         }

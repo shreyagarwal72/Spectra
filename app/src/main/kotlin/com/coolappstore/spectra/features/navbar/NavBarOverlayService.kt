@@ -74,7 +74,7 @@ class NavBarOverlayService : Service() {
 
     private fun removeOverlaySync() {
         overlayView?.let {
-            try { windowManager?.removeView(it) } catch (_: Exception) {}
+            try { windowManager?.removeView(it) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("NavBarOverlayService", "Handled Exception", e) }
             overlayView = null
         }
     }

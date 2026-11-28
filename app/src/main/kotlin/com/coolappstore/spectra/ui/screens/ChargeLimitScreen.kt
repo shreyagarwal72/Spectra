@@ -171,7 +171,7 @@ fun ChargeLimitScreen(navController: NavController) {
                                     try {
                                         val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
                                         vm.defaultVibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), -1))
-                                    } catch (_: Exception) {}
+                                    } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargeLimitScreen", "Handled Exception", e) }
                                 }
                             },
                         )

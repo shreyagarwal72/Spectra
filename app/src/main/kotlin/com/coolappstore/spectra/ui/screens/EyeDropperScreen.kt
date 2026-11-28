@@ -104,7 +104,7 @@ fun EyeDropperScreen(navController: NavController) {
                             hexValue = "#%06X".format(px and 0xFFFFFF)
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("EyeDropperScreen", "Handled Exception", e) }
             }
         }
     }
@@ -154,9 +154,10 @@ fun EyeDropperScreen(navController: NavController) {
                 )
             }
 
-            if (pickedColor != null) {
+            val currentColor = pickedColor
+            if (currentColor != null) {
                 item(key = "preview") {
-                    val c = pickedColor!!
+                    val c = currentColor
                     PetalSettingsSection(title = "Picked Color") {
                         PetalRowGroup {
                             row { pos, _ ->
@@ -227,8 +228,8 @@ fun EyeDropperScreen(navController: NavController) {
                             actionLabel = "Load",
                             onClick = { imagePicker.launch("image/*") },
                         )
-                        if (samplerBitmap != null) {
-                            val bmp = samplerBitmap!!
+                        val bmp = samplerBitmap
+                        if (bmp != null) {
                             row { pos, _ ->
                                 PetalGroupContainerCard(position = pos) {
                                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

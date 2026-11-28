@@ -112,8 +112,6 @@ class AppUpdatesStorage(context: Context) {
                 .putString(KEY_GITHUB_TOKEN_ENC, Base64.encodeToString(encrypted, Base64.NO_WRAP))
                 .putString(KEY_GITHUB_TOKEN_IV, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
                 .apply()
-        } catch (_: Exception) {
-            // Do not fall back to plaintext storage on Keystore failure
-        }
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdatesStorage", "Handled Exception", e) }
     }
 }

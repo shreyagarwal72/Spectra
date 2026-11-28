@@ -178,7 +178,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                     telephonyManager.listen(it as PhoneStateListener, PhoneStateListener.LISTEN_NONE)
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         telephonyCallback = null
     }
 
@@ -219,7 +219,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             vibrator.cancel()
             val effect = VibrationEffect.createWaveform(waveform, if (repeat) 0 else -1)
             vibrator.vibrate(effect)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
     // ── Alarm vibration via notification category ────────────────────────────
@@ -515,11 +515,11 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
 
         powerMenuView = root
-        try { windowManager.addView(root, wParams) } catch (_: Exception) {}
+        try { windowManager.addView(root, wParams) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
     private fun removePowerMenuOverlay() {
-        powerMenuView?.let { try { windowManager.removeView(it) } catch (_: Exception) {} }
+        powerMenuView?.let { try { windowManager.removeView(it) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) } }
         powerMenuView = null
     }
 
@@ -565,7 +565,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             } ?: return
             torchOn = !torchOn
             cameraManager.setTorchMode(id, torchOn)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
     // ── DND ───────────────────────────────────────────────────────────────────
@@ -580,7 +580,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                     else NotificationManager.INTERRUPTION_FILTER_ALL
                 )
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
     // ── App launch ────────────────────────────────────────────────────────────
@@ -589,7 +589,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         try {
             startActivity(packageManager.getLaunchIntentForPackage(packageName)
                 ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) } ?: return)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
     // ── Sound ─────────────────────────────────────────────────────────────────
@@ -603,7 +603,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                 val afd = contentResolver.openAssetFileDescriptor(parsedUri, "r") ?: return
                 sp.load(afd.fileDescriptor, afd.startOffset, afd.length, 1).also { afd.close() }
             } else sp.load(parsedUri.path, 1)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
     private fun playLockSound(uri: String) {
@@ -622,7 +622,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                     setVolume(vol, vol); prepare()
                     setOnCompletionListener { release() }; start()
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         }
     }
 
@@ -632,7 +632,7 @@ class SpectraAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         instance = null
-        try { unregisterReceiver(screenReceiver) } catch (_: Exception) {}
+        try { unregisterReceiver(screenReceiver) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         removePowerMenuOverlay()
         scope.cancel(); mainScope.cancel()

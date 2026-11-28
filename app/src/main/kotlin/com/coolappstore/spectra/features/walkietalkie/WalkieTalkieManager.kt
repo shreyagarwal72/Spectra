@@ -85,7 +85,7 @@ class WalkieTalkieManager(private val context: Context) {
                     val read = recorder.read(buf, 0, bufSize)
                     if (read > 0) {
                         val dest = targetAddress ?: getBroadcastAddress()
-                        try { socket.send(DatagramPacket(buf, read, dest, VOICE_PORT)) } catch (_: Exception) {}
+                        try { socket.send(DatagramPacket(buf, read, dest, VOICE_PORT)) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
                     }
                 }
             } finally { recorder.stop(); recorder.release(); socket.close() }
@@ -110,7 +110,7 @@ class WalkieTalkieManager(private val context: Context) {
             val packet = DatagramPacket(buf, buf.size)
             track.play()
             try {
-                while (!serverSocket!!.isClosed) {
+                while (serverSocket?.isClosed == false) {
                     try {
                         serverSocket?.receive(packet)
                         track.write(packet.data, 0, packet.length)
@@ -121,7 +121,7 @@ class WalkieTalkieManager(private val context: Context) {
     }
 
     fun stopListening() {
-        try { serverSocket?.close() } catch (_: Exception) {}
+        try { serverSocket?.close() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
         serverSocket = null
     }
 
@@ -131,7 +131,7 @@ class WalkieTalkieManager(private val context: Context) {
         scope.launch {
             chatServerSocket = try { ServerSocket(CHAT_PORT) } catch (_: Exception) { return@launch }
             try {
-                while (!chatServerSocket!!.isClosed) {
+                while (chatServerSocket?.isClosed == false) {
                     val client = try { chatServerSocket?.accept() } catch (_: Exception) { break } ?: break
                     launch {
                         try {
@@ -141,7 +141,7 @@ class WalkieTalkieManager(private val context: Context) {
                             onMessageReceived?.invoke(msg)
                             // Post notification when app might be in background
                             postChatNotification(line)
-                        } catch (_: Exception) {} finally { try { client.close() } catch (_: Exception) {} }
+                        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) } finally { try { client.close() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) } }
                     }
                 }
             } finally { chatServerSocket?.close() }
@@ -149,7 +149,7 @@ class WalkieTalkieManager(private val context: Context) {
     }
 
     fun stopChatServer() {
-        try { chatServerSocket?.close() } catch (_: Exception) {}
+        try { chatServerSocket?.close() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
         chatServerSocket = null
     }
 
@@ -168,7 +168,7 @@ class WalkieTalkieManager(private val context: Context) {
                     val payload = text.toByteArray(Charsets.UTF_8)
                     udp.send(DatagramPacket(payload, payload.size, getBroadcastAddress(), CHAT_PORT + 1))
                     udp.close()
-                } catch (_: Exception) {}
+                } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
             }
         }
     }

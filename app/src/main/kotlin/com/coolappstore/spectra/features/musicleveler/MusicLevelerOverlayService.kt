@@ -133,7 +133,7 @@ class MusicLevelerOverlayService : Service() {
                 // Store a reference so cleanup() can release it
                 activeVisualizer = vis
                 visualizerStarted = true
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLevelerOverlayService", "Handled Exception", e) }
         }
 
         if (!visualizerStarted) {
@@ -200,18 +200,18 @@ class MusicLevelerOverlayService : Service() {
 
     private fun showOverlay() {
         if (viewAdded || levelerView == null || overlayParams == null) return
-        try { wm?.addView(levelerView, overlayParams); viewAdded = true } catch (_: Exception) {}
+        try { wm?.addView(levelerView, overlayParams); viewAdded = true } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLevelerOverlayService", "Handled Exception", e) }
     }
 
     private fun hideOverlay() {
         if (!viewAdded || levelerView == null) return
-        try { wm?.removeView(levelerView); viewAdded = false } catch (_: Exception) {}
+        try { wm?.removeView(levelerView); viewAdded = false } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLevelerOverlayService", "Handled Exception", e) }
     }
 
     private fun cleanup() {
         handler.removeCallbacks(silenceRunnable)
         handler.post { hideOverlay() }
-        try { activeVisualizer?.enabled = false; activeVisualizer?.release() } catch (_: Exception) {}
+        try { activeVisualizer?.enabled = false; activeVisualizer?.release() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLevelerOverlayService", "Handled Exception", e) }
         activeVisualizer = null
     }
 

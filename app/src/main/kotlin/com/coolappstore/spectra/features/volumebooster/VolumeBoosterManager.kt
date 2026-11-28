@@ -16,7 +16,7 @@ class VolumeBoosterManager(private val context: Context) {
             enhancer = null
             // Restore original volume if saved
             if (originalVolume >= 0) {
-                try { am.setStreamVolume(AudioManager.STREAM_MUSIC, originalVolume, 0) } catch (_: Exception) {}
+                try { am.setStreamVolume(AudioManager.STREAM_MUSIC, originalVolume, 0) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("VolumeBoosterManager", "Handled Exception", e) }
                 originalVolume = -1
             }
             return
@@ -41,7 +41,7 @@ class VolumeBoosterManager(private val context: Context) {
         enhancer?.release()
         enhancer = null
         if (originalVolume >= 0) {
-            try { am.setStreamVolume(AudioManager.STREAM_MUSIC, originalVolume, 0) } catch (_: Exception) {}
+            try { am.setStreamVolume(AudioManager.STREAM_MUSIC, originalVolume, 0) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("VolumeBoosterManager", "Handled Exception", e) }
             originalVolume = -1
         }
     }

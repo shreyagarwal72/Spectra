@@ -154,7 +154,7 @@ fun TaskManagerScreen(navController: NavController) {
                 }
                 delay(300)
                 loadProcesses()
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("TaskManagerScreen", "Handled Exception", e) }
         }
     }
 

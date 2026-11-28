@@ -211,8 +211,7 @@ fun PetalBloomBackground(
                 renderEffect = android.graphics.RenderEffect.createBlurEffect(
                     36f, 36f, android.graphics.Shader.TileMode.CLAMP,
                 ).asComposeRenderEffect()
-            } catch (_: Throwable) {
-            }
+            } catch (e: Throwable) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraPageBackground", "Handled Throwable", e) }
         }
     } else Modifier
 

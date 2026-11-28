@@ -89,7 +89,7 @@ fun BatteryHealthScreen(navController: NavController) {
             if (chargeCounter > 0) {
                 capacityInfo = "${chargeCounter / 1000} mAh remaining"
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
 
         var dataLoaded = false
 
@@ -121,7 +121,7 @@ fun BatteryHealthScreen(navController: NavController) {
                             val v = f.readText().trim()
                             if (v.isNotEmpty()) rows.add(label to v)
                         }
-                    } catch (_: Exception) {}
+                    } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
                 }
                 if (rows.isNotEmpty()) {
                     shizukuRows = rows
@@ -129,7 +129,7 @@ fun BatteryHealthScreen(navController: NavController) {
                     dataLoaded = true
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
 
         if (!dataLoaded) {
             try {
@@ -153,7 +153,7 @@ fun BatteryHealthScreen(navController: NavController) {
                     shizukuReady = true
                     dataLoaded = true
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
         }
 
         if (!dataLoaded) {
@@ -177,7 +177,7 @@ fun BatteryHealthScreen(navController: NavController) {
                         .take(14)
                     if (parsed.isNotEmpty()) shizukuRows = parsed
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
         }
     }
 
