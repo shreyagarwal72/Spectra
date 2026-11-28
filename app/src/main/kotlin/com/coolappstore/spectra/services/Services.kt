@@ -18,7 +18,6 @@ import com.coolappstore.spectra.features.musicleveler.MusicLevelerOverlayService
 import com.coolappstore.spectra.features.securitymotion.SecurityMotionManager
 import com.coolappstore.spectra.features.torch.ShakeTorchManager
 import com.coolappstore.spectra.features.volumebooster.VolumeBoosterManager
-import com.coolappstore.spectra.features.navbar.NavBarOverlayService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 
@@ -131,13 +130,6 @@ class SpectraForegroundService : Service() {
         }
         scope.launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
         scope.launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
-        // NavBar overlay — start/stop based on pref so it survives app restarts
-        scope.launch {
-            AppPreferences.get(AppPreferences.NAVBAR_OVERLAY_ENABLED, false).collect { enabled ->
-                if (enabled) NavBarOverlayService.start(applicationContext)
-                else NavBarOverlayService.stop(applicationContext)
-            }
-        }
         // BUG FIX: use dedicated cancellable Job for auto-update delay
         scope.launch {
             AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collect { enabled ->

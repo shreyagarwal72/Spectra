@@ -138,10 +138,12 @@ class ChargingAnimationManager(private val context: Context) {
         val h    = dm.heightPixels
 
         return when (style) {
+            "m3e_bloom" -> buildM3eBloomView(w, h, color, showPct)
+            "m3e_pill"  -> buildM3ePillView(color, showPct)
             "ripple"    -> buildRippleView(w, h, color, showPct)
             "pulse"     -> buildPulseView(w, h, color, showPct)
             "fire"      -> buildFireView(w, h, color, showPct)
-            else        -> buildLightningView(w, h, color, showPct)   // default: lightning
+            else        -> buildLightningView(w, h, color, showPct)
         }
     }
 
@@ -510,5 +512,113 @@ class ChargingAnimationManager(private val context: Context) {
 
         frame.setOnClickListener { dismissAnimation() }
         return frame
+    }
+
+    // ── Material 3 Expressive Bloom ──────────────────────────────────────────
+    private fun buildM3eBloomView(w: Int, h: Int, color: Int, showPct: Boolean): View {
+        val frame = FrameLayout(context)
+        val bi = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val lv = bi?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val sc = bi?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val pct = if (lv >= 0) lv * 100 / sc else 0
+
+        val canvas = object : View(context) {
+            var phase = 0f
+            val bgPaint = Paint().apply { this.color = Color.argb(235, 12, 14, 20); style = Paint.Style.FILL }
+            val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = color; style = Paint.Style.STROKE; strokeWidth = 10f
+            }
+            val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = Color.argb(42, Color.red(color), Color.green(color), Color.blue(color))
+                style = Paint.Style.FILL
+            }
+            val pctPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = Color.WHITE; textAlign = Paint.Align.CENTER
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = Color.argb(200, 220, 225, 240); textAlign = Paint.Align.CENTER
+            }
+
+            override fun onDraw(c: Canvas) {
+                super.onDraw(c)
+                c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
+                val cx = width / 2f
+                val cy = height * 0.46f
+                val baseR = minOf(width, height) * 0.24f
+
+                // Scalloped M3E flower/cookie polygon path
+                val lobes = 9
+                val path = Path()
+                for (i in 0..72) {
+                    val a = (i / 72.0) * 2.0 * Math.PI + phase * Math.PI * 2.0
+                    val r = baseR * (1f + 0.09f * kotlin.math.sin(lobes * a).toFloat())
+                    val px = cx + r * kotlin.math.cos(a).toFloat()
+                    val py = cy + r * kotlin.math.sin(a).toFloat()
+                    if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                }
+                path.close()
+                c.drawPath(path, fillPaint)
+                c.drawPath(path, ringPaint)
+
+                if (showPct) {
+                    pctPaint.textSize = baseR * 0.56f
+                    c.drawText("$pct%", cx, cy + pctPaint.textSize * 0.32f, pctPaint)
+                    subPaint.textSize = baseR * 0.17f
+                    c.drawText("⚡ Charging", cx, cy + baseR * 1.45f, subPaint)
+                }
+            }
+        }
+
+        frame.addView(canvas, FrameLayout.LayoutParams(w, h))
+        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 6000L
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { a -> canvas.phase = a.animatedValue as Float; canvas.invalidate() }
+            start()
+        }
+        frame.setOnClickListener { dismissAnimation() }
+        return frame
+    }
+
+    // ── Material 3 Expressive Capsule Pill ───────────────────────────────────
+    private fun buildM3ePillView(color: Int, showPct: Boolean): View {
+        val density = context.resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val bi = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val lv = bi?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val sc = bi?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val pct = if (lv >= 0) lv * 100 / sc else 0
+
+        val root = FrameLayout(context)
+        val pill = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.argb(240, 24, 26, 36))
+                cornerRadius = dp(32).toFloat()
+                setStroke(dp(2), color)
+            }
+            setPadding(dp(22), dp(12), dp(22), dp(12))
+            elevation = 16f
+            scaleX = 0.8f; scaleY = 0.8f; alpha = 0f
+            animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(320L).start()
+        }
+        pill.addView(TextView(context).apply {
+            text = if (showPct) "⚡ Charging · $pct%" else "⚡ Charger Connected"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        })
+        root.addView(
+            pill,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            ).apply { topMargin = dp(56) }
+        )
+        root.setOnClickListener { dismissAnimation() }
+        return root
     }
 }

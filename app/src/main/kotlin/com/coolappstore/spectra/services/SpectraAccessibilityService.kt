@@ -442,76 +442,89 @@ class SpectraAccessibilityService : AccessibilityService() {
         fun dp(v: Int) = (v * density).toInt()
 
         val isFullscreen = powerMenuStyle == "fullscreen"
+        val isPill       = powerMenuStyle == "pill"
         val isNearPower  = powerMenuPosition == "near_power"
 
-        // Root container
         val root = if (isFullscreen) {
             FrameLayout(this).apply {
-                setBackgroundColor(Color.argb(160, 0, 0, 0))
+                setBackgroundColor(Color.argb(175, 10, 12, 18))
                 setOnClickListener { removePowerMenuOverlay() }
             }
         } else {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#1E1E2E"))
-                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor("#1D1B20"))
+                    cornerRadius = dp(if (isPill) 34 else 28).toFloat()
                 }
-                elevation = 16f
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+                elevation = 20f
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                scaleX = 0.88f; scaleY = 0.88f; alpha = 0f
+                animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220L).start()
             }
         }
 
         val menuItems = listOf(
-            Triple("⏻", "Power Off")  { performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) },
-            Triple("🔄", "Restart")   { performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) },
-            Triple("🔒", "Lock")      { performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) },
-            Triple("🛡️", "Lockdown")  { performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) },
+            Pair("⏻", "Power Off") to Pair(Color.parseColor("#B3261E")) { performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) },
+            Pair("↻", "Restart") to Pair(Color.parseColor("#2B2930")) { performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) },
+            Pair("🔒", "Lock") to Pair(Color.parseColor("#2B2930")) { performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) },
+            Pair("📷", "Screenshot") to Pair(Color.parseColor("#2B2930")) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+                else performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+            },
         )
 
         val container = if (isFullscreen) {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#1E1E2E"))
-                    cornerRadius = dp(24).toFloat()
+                    setColor(Color.parseColor("#1D1B20"))
+                    cornerRadius = dp(32).toFloat()
                 }
-                elevation = 16f
-                setPadding(dp(12), dp(16), dp(12), dp(16))
+                elevation = 24f
+                setPadding(dp(14), dp(16), dp(14), dp(16))
+                scaleX = 0.88f; scaleY = 0.88f; alpha = 0f
+                animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220L).start()
             }
         } else root as LinearLayout
 
-        menuItems.forEach { (emoji, label, action) ->
+        menuItems.forEach { (glyphLabel, colorAction) ->
+            val (glyph, label) = glyphLabel
+            val (tileColor, action) = colorAction
             val btn = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(dp(16), dp(12), dp(16), dp(12))
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(14), dp(16), dp(14))
                 background = GradientDrawable().apply {
-                    setColor(Color.argb(0, 0, 0, 0))
-                    cornerRadius = dp(12).toFloat()
+                    setColor(tileColor)
+                    cornerRadius = dp(if (isPill) 28 else 20).toFloat()
                 }
                 setOnClickListener { removePowerMenuOverlay(); action() }
             }
-            btn.addView(TextView(this).apply { text = emoji; textSize = 22f; setTextColor(Color.WHITE) })
+            btn.addView(TextView(this).apply { text = glyph; textSize = 20f; setTextColor(Color.WHITE) })
             btn.addView(View(this).also { it.layoutParams = LinearLayout.LayoutParams(dp(14), 0) })
             btn.addView(TextView(this).apply {
-                text = label; textSize = 16f; setTextColor(Color.WHITE)
+                text = label; textSize = 15f; setTextColor(Color.WHITE)
+                typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             })
-            container.addView(btn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(6)
+            }
+            container.addView(btn, lp)
         }
 
-        if (isFullscreen) (root as FrameLayout).addView(container, FrameLayout.LayoutParams(dp(220), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        if (isFullscreen) (root as FrameLayout).addView(container, FrameLayout.LayoutParams(dp(248), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
         val type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
         val wParams = WindowManager.LayoutParams(
-            if (isFullscreen) WindowManager.LayoutParams.MATCH_PARENT else dp(240),
+            if (isFullscreen) WindowManager.LayoutParams.MATCH_PARENT else dp(248),
             WindowManager.LayoutParams.WRAP_CONTENT,
             type,
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = if (isNearPower && !isFullscreen) Gravity.TOP or Gravity.END
-                      else Gravity.CENTER
+            gravity = if (isNearPower && !isFullscreen) Gravity.TOP or Gravity.END else Gravity.CENTER
             if (isNearPower && !isFullscreen) { x = dp(16); y = dp(120) }
         }
 

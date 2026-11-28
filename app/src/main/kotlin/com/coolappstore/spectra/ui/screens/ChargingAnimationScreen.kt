@@ -88,6 +88,45 @@ private fun ChargingAnimationPreview(
             val cx = w / 2f
 
             when (style) {
+                "m3e_bloom" -> {
+                    val baseR = minOf(w, h) * 0.28f
+                    val path = Path()
+                    for (i in 0..72) {
+                        val a = (i / 72.0) * 2.0 * Math.PI + ripple * Math.PI * 2.0
+                        val r = baseR * (1f + 0.1f * sin(9 * a).toFloat())
+                        val px = cx + r * cos(a).toFloat()
+                        val py = h * 0.5f + r * sin(a).toFloat()
+                        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                    }
+                    path.close()
+                    drawPath(path, color.copy(alpha = 0.2f))
+                    drawPath(path, color, style = Stroke(width = 6f))
+                    if (showPct) {
+                        drawContext.canvas.nativeCanvas.drawText(
+                            "$previewPct%", cx, h * 0.54f,
+                            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                this.color = android.graphics.Color.WHITE
+                                textSize = 52f; textAlign = android.graphics.Paint.Align.CENTER
+                                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                            }
+                        )
+                    }
+                }
+                "m3e_pill" -> {
+                    drawRoundRect(
+                        color = color.copy(alpha = 0.25f),
+                        topLeft = Offset(cx - w * 0.28f, h * 0.12f),
+                        size = androidx.compose.ui.geometry.Size(w * 0.56f, 52f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(26f, 26f),
+                    )
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(cx - w * 0.28f, h * 0.12f),
+                        size = androidx.compose.ui.geometry.Size(w * 0.56f, 52f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(26f, 26f),
+                        style = Stroke(width = 3f),
+                    )
+                }
                 "ripple" -> {
                     val cy    = h / 2f
                     val maxR  = minOf(w, h) * 0.42f
@@ -360,6 +399,8 @@ fun ChargingAnimationScreen(navController: NavController) {
     }
 
     val styles = listOf(
+        "m3e_bloom" to "M3E Bloom",
+        "m3e_pill" to "M3E Pill",
         "lightning" to "Lightning",
         "ripple" to "Ripple",
         "pulse" to "Pulse",
@@ -454,6 +495,24 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item(key = "style") {
                 PetalSettingsSection(title = "Animation Style") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Expressive Styles", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("m3e_bloom", "Bloom"),
+                                    ExpressiveSegmentItem("m3e_pill", "Pill"),
+                                    ExpressiveSegmentItem("lightning", "Bolt"),
+                                    ExpressiveSegmentItem("ripple", "Ripple"),
+                                    ExpressiveSegmentItem("pulse", "Pulse"),
+                                ),
+                                selectedId = style,
+                                onItemSelected = { key ->
+                                    scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_STYLE, key) }
+                                },
+                            )
+                        }
+                    }
                     PetalRowGroup {
                         styles.forEach { (key, label) ->
                             radio(

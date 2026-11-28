@@ -19,12 +19,10 @@ sealed class Screen(val route: String) {
     object Terminal            : Screen("terminal")
     object Equalizer           : Screen("equalizer")
     object Screensaver         : Screen("screensaver")
-    object AutoReboot          : Screen("auto_reboot")
     object CacheCleaner        : Screen("cache_cleaner")
     object MusicLight          : Screen("music_light")
     object Haptics             : Screen("haptics")
     object CustomSounds        : Screen("custom_sounds")
-    object NavBarOverlay       : Screen("navbar_overlay")
     object VolumeStyles        : Screen("volume_styles")
     object DoubleTapBack       : Screen("double_tap_back")
     object FlipToDnd           : Screen("flip_to_dnd")
@@ -35,7 +33,6 @@ sealed class Screen(val route: String) {
     object WalkieTalkie        : Screen("walkie_talkie")
     object Compass             : Screen("compass")
     object FakeCall            : Screen("fake_call")
-    object VibrationPatterns   : Screen("vibration_patterns")
     object CustomQSTiles       : Screen("custom_qs_tiles")
     object ChargeLimit         : Screen("charge_limit")
     object AppFreezer          : Screen("app_freezer")
@@ -46,7 +43,6 @@ sealed class Screen(val route: String) {
     object ImageUpscaler       : Screen("image_upscaler")
     object CustomPowerMenu     : Screen("custom_power_menu")
     object ScreenOffActions    : Screen("screen_off_actions")
-    object DoublePowerPress    : Screen("double_power_press")
     object Shizuku             : Screen("shizuku")
     object VisibleFeatures     : Screen("visible_features")
     object FocusSoundscapes    : Screen("focus_soundscapes")
@@ -91,12 +87,10 @@ fun SpectraNavHost(
         composable(Screen.Terminal.route)           { PredictiveScreen(navController) { TerminalScreen(navController) } }
         composable(Screen.Equalizer.route)          { PredictiveScreen(navController) { EqualizerScreen(navController) } }
         composable(Screen.Screensaver.route)        { PredictiveScreen(navController) { ScreensaverScreen(navController) } }
-        composable(Screen.AutoReboot.route)         { PredictiveScreen(navController) { AutoRebootScreen(navController) } }
         composable(Screen.CacheCleaner.route)       { PredictiveScreen(navController) { CacheCleanerScreen(navController) } }
         composable(Screen.MusicLight.route)         { PredictiveScreen(navController) { MusicLightScreen(navController) } }
         composable(Screen.Haptics.route)            { PredictiveScreen(navController) { HapticsScreen(navController) } }
         composable(Screen.CustomSounds.route)       { PredictiveScreen(navController) { CustomSoundsScreen(navController) } }
-        composable(Screen.NavBarOverlay.route)      { PredictiveScreen(navController) { NavBarOverlayScreen(navController) } }
         composable(Screen.VolumeStyles.route)       { PredictiveScreen(navController) { VolumeStylesScreen(navController) } }
         composable(Screen.DoubleTapBack.route)      { PredictiveScreen(navController) { DoubleTapBackScreen(navController) } }
         composable(Screen.FlipToDnd.route)          { PredictiveScreen(navController) { FlipToDndScreen(navController) } }
@@ -107,7 +101,6 @@ fun SpectraNavHost(
         composable(Screen.WalkieTalkie.route)       { PredictiveScreen(navController) { WalkieTalkieScreen(navController) } }
         composable(Screen.Compass.route)            { PredictiveScreen(navController) { CompassScreen(navController) } }
         composable(Screen.FakeCall.route)           { PredictiveScreen(navController) { FakeCallScreen(navController) } }
-        composable(Screen.VibrationPatterns.route)  { PredictiveScreen(navController) { VibrationPatternsScreen(navController) } }
         composable(Screen.CustomQSTiles.route)      { PredictiveScreen(navController) { CustomQSTilesScreen(navController) } }
         composable(Screen.ChargeLimit.route)        { PredictiveScreen(navController) { ChargeLimitScreen(navController) } }
         composable(Screen.AppFreezer.route)         { /* Hail launches as standalone Activity */ }
@@ -117,7 +110,6 @@ fun SpectraNavHost(
         composable(Screen.SecondaryDisplay.route)   { PredictiveScreen(navController) { SecondaryDisplayScreen(navController) } }
         composable(Screen.CustomPowerMenu.route)    { PredictiveScreen(navController) { CustomPowerMenuScreen(navController) } }
         composable(Screen.ScreenOffActions.route)   { PredictiveScreen(navController) { ScreenOffActionsScreen(navController) } }
-        composable(Screen.DoublePowerPress.route)   { PredictiveScreen(navController) { DoublePowerPressScreen(navController) } }
         composable(Screen.Shizuku.route)            { PredictiveScreen(navController) { ShizukuScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { PredictiveScreen(navController) { ImageUpscalerScreen(navController) } }
         composable(Screen.VisibleFeatures.route)    { PredictiveScreen(navController) { VisibleFeaturesScreen(navController) } }
