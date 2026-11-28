@@ -733,8 +733,8 @@ fun SettingsScreen(navController: NavController) {
                                 selectedId = "",
                                 onItemSelected = { id ->
                                     when (id) {
-                                        "petal" -> openExternalUrl("https://github.com/shreyagarwal72/petal")
-                                        "switcher5g" -> openExternalUrl("https://github.com/shreyagarwal72/switcher5G")
+                                        "petal" -> openExternalUrl("https://petal-browser.pages.dev")
+                                        "switcher5g" -> openExternalUrl("https://switcher-5g.vercel.app")
                                     }
                                 },
                             )
@@ -747,7 +747,7 @@ fun SettingsScreen(navController: NavController) {
                                 onItemSelected = { id ->
                                     when (id) {
                                         "mellune" -> openExternalUrl("https://github.com/shreyagarwal72/mellune")
-                                        "nextup" -> openExternalUrl("https://github.com/shreyagarwal72/nextup-resource")
+                                        "nextup" -> openExternalUrl("https://nextup-resource.vercel.app")
                                     }
                                 },
                             )
