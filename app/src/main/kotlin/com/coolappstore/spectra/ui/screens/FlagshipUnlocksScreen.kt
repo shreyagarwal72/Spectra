@@ -4,6 +4,7 @@ package com.coolappstore.spectra.ui.screens
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
@@ -41,15 +41,16 @@ import androidx.navigation.NavController
 import com.coolappstore.spectra.features.flagship.FlagshipUnlocksHelper
 import com.coolappstore.spectra.features.flagship.OemCategory
 import com.coolappstore.spectra.shizuku.ShizukuManager
+import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
+import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalButton
-import com.coolappstore.spectra.ui.m3e.PetalFilterChip
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
-import com.coolappstore.spectra.ui.m3e.PetalOutlinedButton
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.launch
 
@@ -129,19 +130,17 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             }
 
             item(key = "oem_chips") {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(OemCategory.entries.size) { idx ->
-                        val oem = OemCategory.entries[idx]
-                        PetalFilterChip(
-                            selected = selectedOem == oem,
-                            onClick = { selectedOem = oem },
-                            label = { Text(oem.label, style = PetalText.chip) },
-                        )
-                    }
-                }
+                ExpressiveButtonGroup(
+                    items = listOf(
+                        ExpressiveSegmentItem(OemCategory.OPLUS.name, "Oplus"),
+                        ExpressiveSegmentItem(OemCategory.XIAOMI.name, "HyperOS"),
+                        ExpressiveSegmentItem(OemCategory.SAMSUNG.name, "One UI"),
+                        ExpressiveSegmentItem(OemCategory.PIXEL.name, "Pixel"),
+                        ExpressiveSegmentItem(OemCategory.UNIVERSAL.name, "All"),
+                    ),
+                    selectedId = selectedOem.name,
+                    onItemSelected = { id -> selectedOem = OemCategory.valueOf(id) },
+                )
             }
 
             item(key = "batch_actions") {
@@ -165,9 +164,9 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         Text("Apply All", style = PetalText.button)
                     }
 
-                    PetalOutlinedButton(
+                    PetalTonalButton(
                         onClick = {
-                            if (!shizukuReady || isBusy) return@PetalOutlinedButton
+                            if (!shizukuReady || isBusy) return@PetalTonalButton
                             isBusy = true
                             scope.launch {
                                 val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = false)

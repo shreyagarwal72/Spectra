@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
-import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -133,14 +133,11 @@ fun TerminalScreen(navController: NavController) {
         }
     }
 
-    // Theme picker dialog
+    // Theme picker bottom sheet
     if (showThemePicker) {
-        PetalDialog(
+        PetalBottomSheet(
             onDismissRequest = { showThemePicker = false },
             title = "Terminal Theme",
-            confirmText = "Close",
-            onConfirm = { showThemePicker = false },
-            dismissText = null,
         ) {
             Surface(
                 shape = RoundedCornerShape(18.dp),

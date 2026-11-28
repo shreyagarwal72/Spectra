@@ -56,11 +56,11 @@ import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalGroupPosition
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
-import com.coolappstore.spectra.ui.m3e.PetalOutlinedButton
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.SpectraColorPickerDialog
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
@@ -339,7 +339,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
                         Text("Show on Display", style = PetalText.button)
                     }
 
-                    PetalOutlinedButton(
+                    PetalTonalButton(
                         onClick = {
                             activePresentation?.dismiss()
                             activePresentation = null

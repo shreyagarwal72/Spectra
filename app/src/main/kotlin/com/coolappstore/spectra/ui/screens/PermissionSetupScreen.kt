@@ -34,7 +34,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import com.coolappstore.spectra.ui.m3e.PetalBadgeVariant
 import com.coolappstore.spectra.ui.m3e.PetalButton
-import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
+import com.coolappstore.spectra.ui.m3e.PetalButton
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.PetalGroupActionRow
 import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
 import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
@@ -329,20 +331,32 @@ fun PermissionRequiredDialog(
         onDismiss()
     }
 
-    PetalDialog(
+    PetalBottomSheet(
         onDismissRequest = onDismiss,
         title = title,
-        confirmText = if (isSpecial) "Open Settings" else "Grant",
-        onConfirm = {
-            if (isSpecial) {
-                onOpenSettings?.invoke()
-                onDismiss()
-            } else {
-                runtimeLauncher.launch(runtimePermissions.toTypedArray())
-            }
-        },
-        dismissText = "Cancel",
     ) {
         Text(message, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PetalTonalButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text("Cancel")
+            }
+            PetalButton(
+                onClick = {
+                    if (isSpecial) {
+                        onOpenSettings?.invoke()
+                        onDismiss()
+                    } else {
+                        runtimeLauncher.launch(runtimePermissions.toTypedArray())
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(if (isSpecial) "Open Settings" else "Grant")
+            }
+        }
     }
 }

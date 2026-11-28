@@ -1096,7 +1096,7 @@ fun ScreensaverScreen(navController: NavController) {
                     Text("Preview Screensaver", style = MaterialTheme.typography.labelLarge)
                 }
                 Spacer(Modifier.height(8.dp))
-                PetalOutlinedButton(
+                PetalTonalButton(
                     onClick  = { context.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
