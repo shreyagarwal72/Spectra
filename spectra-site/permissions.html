@@ -67,7 +67,7 @@
 <li>In Spectra, open <strong>Shizuku Bridge</strong> and tap <strong>Request permission</strong>.</li></ol>
 <div class="callout callout--info"><i data-i="info"></i><div><p>After a reboot, start Shizuku again. Rooted phones can start it automatically on boot.</p></div></div></div>
 <div class="prose"><h2 id="adb">Grant from a computer</h2><p>Some settings tweaks need <code>WRITE_SECURE_SETTINGS</code>. Grant it once over ADB:</p>
-<div class="codeblock"><button class="btn btn--sm btn--tonal copy" type="button" data-copy="cmd-wss"><i data-i="copy"></i>Copy</button><code id="cmd-wss">adb shell pm grant com.coolappstore.spectra android.permission.WRITE_SECURE_SETTINGS</code></div>
+<div class="codeblock"><button class="btn btn--sm btn--tonal copy" type="button" data-copy="cmd-wss"><i data-i="copy"></i>Copy</button><code id="cmd-wss">adb shell pm grant app.spectra.tweaker android.permission.WRITE_SECURE_SETTINGS</code></div>
 <p>Or start Shizuku from a computer:</p>
 <div class="codeblock"><button class="btn btn--sm btn--tonal copy" type="button" data-copy="cmd-shz"><i data-i="copy"></i>Copy</button><code id="cmd-shz">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</code></div>
 <h2 id="oem" style="margin-top:32px">OEM tips</h2>

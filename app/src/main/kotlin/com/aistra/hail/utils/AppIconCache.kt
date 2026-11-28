@@ -9,7 +9,7 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.widget.ImageView
 import androidx.collection.LruCache
-import com.coolappstore.spectra.R
+import app.spectra.tweaker.R
 import com.aistra.hail.app.HailData
 import kotlinx.coroutines.*
 import me.zhanghai.android.appiconloader.AppIconLoader

@@ -14,7 +14,7 @@ Run from project root: python3 scripts/humanize_source.py
 import re, pathlib, sys
 
 ROOT = pathlib.Path(__file__).parent.parent
-KT_SOURCES = list((ROOT / "app/src/main/kotlin/com/coolappstore/spectra").rglob("*.kt"))
+KT_SOURCES = list((ROOT / "app/src/main/kotlin/app/spectra/tweaker").rglob("*.kt"))
 
 # ── 1. Unicode box divider patterns ──────────────────────────────────────────
 # Matches:  // ── Foo bar ───────────  or  // ─── Foo ─────

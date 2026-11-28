@@ -27,7 +27,7 @@ object AppManager {
     }
 
     fun setListFrozen(frozen: Boolean, vararg appInfo: AppInfo): String? {
-        val excludeMe = appInfo.filter { it.packageName != "com.coolappstore.spectra" }
+        val excludeMe = appInfo.filter { it.packageName != "app.spectra.tweaker" }
         var i = 0
         var denied = false
         var name = String()
@@ -51,7 +51,7 @@ object AppManager {
     }
 
     fun setAppFrozen(packageName: String, frozen: Boolean): Boolean =
-        packageName != "com.coolappstore.spectra" && when (HailData.workingMode) {
+        packageName != "app.spectra.tweaker" && when (HailData.workingMode) {
             HailData.MODE_OWNER_HIDE -> HPolicy.setAppHidden(packageName, frozen)
             HailData.MODE_OWNER_SUSPEND -> HPolicy.setAppSuspended(packageName, frozen)
             HailData.MODE_DHIZUKU_HIDE -> HDhizuku.setAppHidden(packageName, frozen)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCREENS_DIR="app/src/main/kotlin/com/coolappstore/spectra/ui/screens"
+SCREENS_DIR="app/src/main/kotlin/app/spectra/tweaker/ui/screens"
 ERRORS=0
 
 check_pattern() {

@@ -1,7 +1,12 @@
 # Third-Party Notices & Attributions
 
 Spectra is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`).
-The following third-party projects, libraries, and assets are used or adapted in Spectra:
+Spectra is a fork of **Everlasting Android Tweaks** rebuilt in **Material 3 Expressive (M3E) UI**.
+The following upstream and third-party projects, libraries, and assets are used or adapted in Spectra:
+
+## 0. Everlasting Android Tweaks (Upstream Fork Base)
+- **Source**: https://github.com/hari161008/Everlasting-Android-Tweak-Source-Code-Repo
+- **Usage**: Original Android tweak suite base, forked and redesigned into Spectra with Material 3 Expressive (M3E) UI, Petal components, and expanded Shizuku/system utilities.
 
 ## 1. Hail (`com.aistra.hail.*`)
 - **Source**: https://github.com/aistra0528/Hail
