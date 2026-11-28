@@ -23,7 +23,7 @@ object EqualizerManager {
     var deviceMaxMb: Short = 1500
         private set
 
-    /** Must be called from a coroutine (uses IO dispatcher internally). */
+    // Must be called from a coroutine (uses IO dispatcher internally).
     suspend fun init(): Boolean = withContext(Dispatchers.IO) {
         release()
         for (sessionId in SESSION_IDS_TO_TRY) {
@@ -47,7 +47,7 @@ object EqualizerManager {
         false
     }
 
-    /** Call from IO dispatcher only. */
+    // Call from IO dispatcher only.
     suspend fun setEnabled(enabled: Boolean) = withContext(Dispatchers.IO) {
         try { equalizer?.enabled = enabled }
         catch (e: Exception) { Log.e(TAG, "setEnabled failed: ${e.message}") }
@@ -55,10 +55,7 @@ object EqualizerManager {
 
     fun getEnabled(): Boolean = try { equalizer?.enabled ?: false } catch (_: Exception) { false }
 
-    /**
-     * Apply all band levels. Safe to call from any coroutine — dispatches to IO internally.
-     * levels is in dB; we convert to millibels and clamp to device range.
-     */
+    // apply all band levels (dB -> millibels, clamped to device range)
     suspend fun applyAllBands(levels: List<Float>) = withContext(Dispatchers.IO) {
         val eq = equalizer ?: return@withContext
         try {

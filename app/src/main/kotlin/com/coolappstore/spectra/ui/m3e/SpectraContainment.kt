@@ -1412,9 +1412,7 @@ fun PetalRowGroup(
     }
 }
 
-/**
- * Signature M3E attribution footer placed at the end of Home and Settings.
- */
+// Signature M3E attribution footer placed at the end of Home and Settings.
 @Composable
 fun SpectraSignatureFooter(
     modifier: Modifier = Modifier,

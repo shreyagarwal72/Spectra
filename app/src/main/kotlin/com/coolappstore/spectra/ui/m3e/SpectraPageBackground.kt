@@ -133,9 +133,7 @@ private fun resolveColorRole(
     }
 }
 
-/**
- * Unified expressive page background modeled directly after Petal's PetalPageBackground / Bloom renderer.
- */
+// Unified expressive page background modeled directly after Petal's PetalPageBackground / Bloom renderer.
 @Composable
 fun PetalPageBackground(
     pageKey: String = "spectra_page",

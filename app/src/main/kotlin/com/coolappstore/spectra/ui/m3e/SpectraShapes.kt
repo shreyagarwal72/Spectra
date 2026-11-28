@@ -35,7 +35,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 
-/** Standard M3E full-pill shape for badges and status chips. */
+// Standard M3E full-pill shape for badges and status chips.
 val ExpressivePillShape: Shape = androidx.compose.foundation.shape.CircleShape
 
 enum class ExpressiveButtonPreset(val id: String, val label: String) {
@@ -166,9 +166,7 @@ fun expressiveBadgeShapeForKey(key: Any?): Shape {
     return PetalBadgeMixedPool[idx].toShape()
 }
 
-/**
- * Smooth squircle-style rounded corner shape for headers & sheets.
- */
+// Smooth squircle-style rounded corner shape for headers & sheets.
 fun SmoothRoundedShape(
     topStart: Dp = 0.dp,
     topEnd: Dp = 0.dp,

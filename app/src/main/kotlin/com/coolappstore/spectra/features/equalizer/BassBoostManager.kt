@@ -38,7 +38,7 @@ object BassBoostManager {
 
     fun getEnabled(): Boolean = try { bassBoost?.enabled ?: false } catch (_: Exception) { false }
 
-    /** strength: 0..1000 */
+    // strength: 0..1000
     suspend fun setStrength(strength: Short) = withContext(Dispatchers.IO) {
         try {
             val clamped = strength.toInt().coerceIn(0, 1000).toShort()

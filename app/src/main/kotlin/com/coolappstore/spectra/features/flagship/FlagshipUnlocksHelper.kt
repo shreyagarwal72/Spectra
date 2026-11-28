@@ -40,7 +40,7 @@ object FlagshipUnlocksHelper {
     }
 
     val allTweaks: List<FlagshipTweak> = listOf(
-        // ── ColorOS / OxygenOS (Z Tweaks + Oplus Flagship Unlocks) ────────────
+        // ColorOS / OxygenOS (Z Tweaks + Oplus Flagship Unlocks)
         FlagshipTweak(
             id = "oplus_screen_blur",
             title = "Screen & QS Gaussian Blur",
@@ -135,7 +135,7 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "1",
         ),
 
-        // ── Xiaomi / HyperOS ──────────────────────────────────────────────────
+        // Xiaomi / HyperOS
         FlagshipTweak(
             id = "xiaomi_blur",
             title = "HyperOS Advanced Blur",
@@ -168,7 +168,7 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "120",
         ),
 
-        // ── Samsung One UI ────────────────────────────────────────────────────
+        // Samsung One UI
         FlagshipTweak(
             id = "samsung_extra_brightness",
             title = "Extra Brightness Mode",
@@ -200,7 +200,7 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "2",
         ),
 
-        // ── Pixel / AOSP ──────────────────────────────────────────────────────
+        // Pixel / AOSP
         FlagshipTweak(
             id = "pixel_window_blurs",
             title = "System Window Blurs",
@@ -222,7 +222,7 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "1",
         ),
 
-        // ── Universal Android ─────────────────────────────────────────────────
+        // Universal Android
         FlagshipTweak(
             id = "univ_force_120hz",
             title = "Force Peak 120Hz Refresh Rate",

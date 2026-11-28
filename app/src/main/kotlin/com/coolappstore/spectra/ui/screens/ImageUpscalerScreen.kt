@@ -222,10 +222,7 @@ private fun upscaleBitmapLocally(
     return dimensions
 }
 
-/**
- * Lightweight 3×3 unsharp-mask sharpening pass to restore crispness after
- * progressive bilinear/bicubic upscaling.
- */
+// Lightweight 3×3 unsharp-mask sharpening pass to restore crispness after progressive bilinear/bicubic upscaling.
 private fun applyUnsharpMask(src: Bitmap, amount: Float): Bitmap {
     val w = src.width
     val h = src.height

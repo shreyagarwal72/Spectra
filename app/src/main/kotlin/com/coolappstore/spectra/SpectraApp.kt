@@ -19,7 +19,7 @@ class SpectraApp : HailApp() {
         createNotificationChannels()
         AppPreferences.init(this)
 
-        // ── Eagerly seed Hail SharedPrefs with sane defaults on first launch ──
+        // Eagerly seed Hail SharedPrefs with sane defaults on first launch
         // DataStore is async so we can't read it synchronously at startup.
         // We write defaults here so Hail ALWAYS opens with a valid theme entry
         // (not an unset -1 / missing key). Once the user visits SettingsScreen,

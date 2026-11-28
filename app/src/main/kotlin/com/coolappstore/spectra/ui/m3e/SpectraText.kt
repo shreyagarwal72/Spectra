@@ -20,9 +20,7 @@ private fun TextStyle.withTallerLineHeight(extraSp: Float = 2f): TextStyle {
     return copy(lineHeight = next)
 }
 
-/**
- * Shared semantic typography role layer modeled after Petal's PetalText.
- */
+// Shared semantic typography role layer modeled after Petal's PetalText.
 object PetalText {
     val rowTitle: TextStyle
         @Composable

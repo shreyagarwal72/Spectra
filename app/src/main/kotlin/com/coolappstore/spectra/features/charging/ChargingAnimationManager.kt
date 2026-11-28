@@ -40,8 +40,7 @@ class ChargingAnimationManager(private val context: Context) {
     private var dismissJob: Job? = null
     private var animator: ValueAnimator? = null
 
-    // ── Broadcast receivers ──────────────────────────────────────────────────
-
+    // Broadcast receivers
     private val connectReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_POWER_CONNECTED) {
@@ -58,8 +57,7 @@ class ChargingAnimationManager(private val context: Context) {
         }
     }
 
-    // ── Public API ───────────────────────────────────────────────────────────
-
+    // Public API
     fun start() {
         if (registered) return
         scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -78,8 +76,7 @@ class ChargingAnimationManager(private val context: Context) {
         scope.cancel()
     }
 
-    // ── Internal ─────────────────────────────────────────────────────────────
-
+    // Internal
     private suspend fun showAnimation() {
         val enabled  = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ENABLED, false).first()
         if (!enabled) return
@@ -132,8 +129,7 @@ class ChargingAnimationManager(private val context: Context) {
         overlayView = null
     }
 
-    // ── View builders ─────────────────────────────────────────────────────────
-
+    // View builders
     private fun buildAnimationView(style: String, color: Int, showPct: Boolean): View {
         val dm   = context.resources.displayMetrics
         val w    = dm.widthPixels
@@ -149,7 +145,7 @@ class ChargingAnimationManager(private val context: Context) {
         }
     }
 
-    // ── Lightning / TurboPower style animation ───────────────────────────────
+    // Lightning / TurboPower style animation
     private fun buildLightningView(w: Int, h: Int, color: Int, showPct: Boolean): View {
         val frame = FrameLayout(context)
 
@@ -191,7 +187,7 @@ class ChargingAnimationManager(private val context: Context) {
                 val cx = vw / 2f
                 val cy = vh * 0.42f   // glow centre ~42% down
 
-                // ── Pulsing radial glow ───────────────────────────────────
+                // Pulsing radial glow
                 val glowR    = minOf(vw, vh) * (0.38f + animProgress * 0.05f)
                 val baseAlpha = (140 + (animProgress * 50).toInt()).coerceIn(0, 220)
                 val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -213,7 +209,7 @@ class ChargingAnimationManager(private val context: Context) {
                     val sc  = bi?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
                     val pct = if (lv >= 0) lv * 100 / sc else 14
 
-                    // ── Percentage number — thin font, centred ────────────
+                    // Percentage number — thin font, centred
                     val numFontSz = minOf(vw, vh) * 0.26f
                     val sufFontSz = numFontSz * 0.40f
                     numPaint.textSize = numFontSz
@@ -229,7 +225,7 @@ class ChargingAnimationManager(private val context: Context) {
                     canvas.drawText(numStr, numLeft, baseline, numPaint)
                     canvas.drawText("%", numLeft + numW, baseline - numFontSz * 0.32f, sufPaint)
 
-                    // ── Thin smile arc below number ───────────────────────
+                    // Thin smile arc below number
                     val arcR      = minOf(vw, vh) * 0.14f
                     val strokeW   = 3.5f * dp
                     // Arc centre: below number baseline
@@ -254,7 +250,7 @@ class ChargingAnimationManager(private val context: Context) {
                     canvas.drawArc(arcRect, 195f, sweep.coerceAtLeast(3f), false, arcPaint)
                     arcPaint.shader = null
 
-                    // ── Bolt at nadir (bottom of arc circle) ──────────────
+                    // Bolt at nadir (bottom of arc circle)
                     val bCX  = cx
                     val bCY  = arcCenterY + arcR
                     val bs   = numFontSz * 0.22f
@@ -269,7 +265,7 @@ class ChargingAnimationManager(private val context: Context) {
                     canvas.drawPath(bPath, boltPaint)
                 }
 
-                // ── Bottom arc — giant circle, only top sliver visible ─────
+                // Bottom arc — giant circle, only top sliver visible
                 val bArcR  = vw * 0.58f
                 val bArcCY = vh + bArcR * 0.28f
                 arcPaint.strokeWidth = 3f * dp
@@ -285,7 +281,7 @@ class ChargingAnimationManager(private val context: Context) {
                     205f, 130f, false, arcPaint)
                 arcPaint.shader = null
 
-                // ── TurboPower branding ────────────────────────────────────
+                // TurboPower branding
                 val bFontSz = vw * 0.038f
                 val bY      = vh * 0.955f
                 val bCapY   = bY - bFontSz * 0.62f
@@ -325,7 +321,7 @@ class ChargingAnimationManager(private val context: Context) {
         frame.setOnClickListener { dismissAnimation() }
         return frame
     }
-    // ── Ripple animation ─────────────────────────────────────────────────────
+    // Ripple animation
     private fun buildRippleView(w: Int, h: Int, color: Int, showPct: Boolean): View {
         val frame = FrameLayout(context)
 
@@ -385,7 +381,7 @@ class ChargingAnimationManager(private val context: Context) {
         return frame
     }
 
-    // ── Pulse glow animation ─────────────────────────────────────────────────
+    // Pulse glow animation
     private fun buildPulseView(w: Int, h: Int, color: Int, showPct: Boolean): View {
         val frame = FrameLayout(context)
 
@@ -443,7 +439,7 @@ class ChargingAnimationManager(private val context: Context) {
         return frame
     }
 
-    // ── Fire animation (warm gradient + rising particles) ────────────────────
+    // Fire animation (warm gradient + rising particles)
     private fun buildFireView(w: Int, h: Int, color: Int, showPct: Boolean): View {
         val frame = FrameLayout(context)
 
@@ -516,7 +512,7 @@ class ChargingAnimationManager(private val context: Context) {
         return frame
     }
 
-    // ── Material 3 Expressive Bloom ──────────────────────────────────────────
+    // Material 3 Expressive Bloom
     private fun buildM3eBloomView(w: Int, h: Int, color: Int, showPct: Boolean): View {
         val frame = FrameLayout(context)
         val bi = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -583,7 +579,7 @@ class ChargingAnimationManager(private val context: Context) {
         return frame
     }
 
-    // ── Material 3 Expressive Capsule Pill ───────────────────────────────────
+    // Material 3 Expressive Capsule Pill
     private fun buildM3ePillView(color: Int, showPct: Boolean): View {
         val density = context.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()

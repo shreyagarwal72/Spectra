@@ -89,8 +89,7 @@ class VolumeOverlayService : Service() {
         }
     }
 
-    // ─── Style builders ───────────────────────────────────────────────────────
-
+    // Style builders
     private fun buildVolumeView(style: String, bgColor: Int, cornerRadius: Float, fraction: Float): View =
         when (style) {
             "Circular"  -> buildCircularView(bgColor, fraction)
@@ -100,9 +99,7 @@ class VolumeOverlayService : Service() {
             else        -> buildVerticalBar(bgColor, cornerRadius, fraction, compact = false) // "Pill"
         }
 
-    /**
-     * Proper vertical fill bar using a custom drawn view — no ProgressBar issues.
-     */
+    // Proper vertical fill bar using a custom drawn view — no ProgressBar issues.
     private fun buildVerticalBar(bgColor: Int, cornerRadius: Float, fraction: Float, compact: Boolean): View {
         val cr = if (compact) 16f else cornerRadius
         return object : View(this) {
@@ -215,8 +212,7 @@ class VolumeOverlayService : Service() {
         return row
     }
 
-    // ─── Helpers ──────────────────────────────────────────────────────────────
-
+    // Helpers
     private fun dimensionsForStyle(style: String): Triple<Int, Int, Int> = when (style) {
         "Pill"      -> Triple(52, 180, Gravity.END or Gravity.CENTER_VERTICAL)
         "Minimal"   -> Triple(44, 80,  Gravity.END or Gravity.CENTER_VERTICAL)

@@ -22,12 +22,7 @@ data class AppProcess(
 
 object TaskManagerHelper {
 
-    /**
-     * Returns ALL installed user apps combined with running process info.
-     * System apps are included if [includeSystem] is true.
-     *
-     * This works on Android 12+ (minSdk=31) without needing root.
-     */
+    // returns all user apps + process info; includeSystem=false by default
     suspend fun getApps(
         context: Context,
         includeSystem: Boolean = false
@@ -35,7 +30,7 @@ object TaskManagerHelper {
         val pm = context.packageManager
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
 
-        // ── 1. Get ALL running processes (not just own) ───────────────────────
+        // 1. Get ALL running processes (not just own)
         val runningProcs: List<ActivityManager.RunningAppProcessInfo> = try {
             am.runningAppProcesses ?: emptyList()
         } catch (_: Exception) { emptyList() }
@@ -46,7 +41,7 @@ object TaskManagerHelper {
             proc.pkgList?.forEach { pkg -> procMap[pkg] = proc }
         }
 
-        // ── 2. Get memory stats for running pids ──────────────────────────────
+        // 2. Get memory stats for running pids
         val pids = runningProcs.map { it.pid }.toIntArray()
         val memMap = mutableMapOf<Int, Long>()
         if (pids.isNotEmpty()) {
@@ -57,12 +52,12 @@ object TaskManagerHelper {
             } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("TaskManagerHelper", "Handled Exception", e) }
         }
 
-        // ── 3. Enumerate ALL installed apps ───────────────────────────────────
+        // 3. Enumerate ALL installed apps
         val installedApps: List<ApplicationInfo> = try {
             pm.getInstalledApplications(PackageManager.GET_META_DATA)
         } catch (_: Exception) { emptyList() }
 
-        // ── 4. Merge ──────────────────────────────────────────────────────────
+        // 4. Merge
         val result = mutableListOf<AppProcess>()
 
         installedApps.forEach { appInfo ->
@@ -96,18 +91,13 @@ object TaskManagerHelper {
             )
         }
 
-        // ── 5. Sort: running first, then by memory usage descending ───────────
+        // 5. Sort: running first, then by memory usage descending
         result.sortWith(compareByDescending<AppProcess> { it.isRunning }
             .thenByDescending { it.memoryKb })
         result
     }
 
-    /**
-     * Kill an app's process. Requires the process UID to match or root.
-     * On non-rooted devices this can only kill processes with the same UID (our own).
-     * For other apps it sends a graceful signal via ActivityManager.killBackgroundProcesses
-     * which requires KILL_BACKGROUND_PROCESSES permission.
-     */
+    // kill app via ActivityManager.killBackgroundProcesses (needs KILL_BACKGROUND_PROCESSES)
     suspend fun killApp(context: Context, packageName: String) = withContext(Dispatchers.IO) {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         try {
@@ -115,9 +105,7 @@ object TaskManagerHelper {
         } catch (e: Exception) { e.printStackTrace() }
     }
 
-    /**
-     * Returns total RAM info: [totalMb, availableMb, usedMb].
-     */
+    // Returns total RAM info: [totalMb, availableMb, usedMb].
     fun getRamInfo(context: Context): Triple<Long, Long, Long> {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val info = ActivityManager.MemoryInfo()
