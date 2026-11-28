@@ -11,6 +11,19 @@ shizuku = "13.1.5"
 coroutines = "1.11.0"
 material3 = "1.5.0-alpha22"
 graphicsShapes = "1.1.0"
+appcompat = "1.7.0"
+biometricKtx = "1.2.0-alpha05"
+preferenceKtx = "1.2.1"
+workRuntimeKtx = "2.10.0"
+pinyin4j = "2.5.1"
+insetter = "0.6.1"
+dhizuku = "2.5.4"
+appiconloader = "1.5.0"
+commonsText = "1.12.0"
+hiddenapibypass = "6.1"
+gson = "2.11.0"
+colorpickerCompose = "1.1.0"
+desugarJdkLibs = "2.1.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -31,6 +44,19 @@ androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shape
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-biometric-ktx = { group = "androidx.biometric", name = "biometric-ktx", version.ref = "biometricKtx" }
+androidx-preference-ktx = { group = "androidx.preference", name = "preference-ktx", version.ref = "preferenceKtx" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntimeKtx" }
+pinyin4j = { group = "com.belerweb", name = "pinyin4j", version.ref = "pinyin4j" }
+insetter = { group = "dev.chrisbanes.insetter", name = "insetter", version.ref = "insetter" }
+dhizuku-api = { group = "io.github.iamr0s", name = "Dhizuku-API", version.ref = "dhizuku" }
+appiconloader = { group = "me.zhanghai.android.appiconloader", name = "appiconloader", version.ref = "appiconloader" }
+commons-text = { group = "org.apache.commons", name = "commons-text", version.ref = "commonsText" }
+hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypass", version.ref = "hiddenapibypass" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+colorpicker-compose = { group = "com.github.skydoves", name = "colorpicker-compose", version.ref = "colorpickerCompose" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
