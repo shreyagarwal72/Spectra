@@ -15,7 +15,7 @@
       "* **Petal containment UI**: every screen follows `SpectraScaffold` → `PetalSettingsSection` → `PetalRowGroup` with positional shapes and no dividers.\n" +
       "* **Predictive back**: native Android 14+ back progress via `SpectraPredictiveBackContainer`.\n" +
       "### Features\n" +
-      "* **Gestures & power**: Shake for Torch, Twist for Camera, Double Tap Back, Flip to DND, Charging Animation, Custom Power Menu, Screen-Off Actions.\n" +
+      "* **Gestures & power**: Shake for Torch, Twist for Camera, Double Tap Back, Flip to DND, Charging Animation, Screen-Off Actions.\n" +
       "* **Audio, haptics & soundscapes**: 5-band Equalizer, Volume Booster, Volume Styles, Custom Haptics and Sounds, Focus Soundscapes, Music Reactive Light and Leveler.\n" +
       "* **Visuals & media lab**: 15+ Quick Settings tiles, Screensaver, offline Image Upscaler, Display Scaling, Secondary Display, Eye Dropper.\n" +
       "* **System & Shizuku**: App Freezer (Hail engine), Flagship Unlocks, Hardware Benchmark, Battery Health, Charge Limit, Task Manager, Cache Cleaner, Terminal, Shizuku Bridge.\n" +

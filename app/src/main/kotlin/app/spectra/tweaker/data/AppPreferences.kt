@@ -248,12 +248,6 @@ object AppPreferences {
 
     // Magnetic field in home
 
-    // Custom Power Menu
-    val POWER_MENU_ENABLED = booleanPreferencesKey("power_menu_enabled")
-    val POWER_MENU_STYLE = stringPreferencesKey("power_menu_style")   // "container" | "fullscreen"
-    val POWER_MENU_POSITION = stringPreferencesKey("power_menu_position") // "center" | "near_power"
-    val POWER_MENU_SHOW_PEOPLE = booleanPreferencesKey("power_menu_show_people")
-
     // Screen-off button actions
     val SCREEN_OFF_ACTIONS_ENABLED = booleanPreferencesKey("screen_off_actions_enabled")
     val SCREEN_OFF_POWER_LONG = stringPreferencesKey("screen_off_power_long")   // "flashlight"|"dnd"|"app:|pkg"

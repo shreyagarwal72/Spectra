@@ -41,7 +41,6 @@ sealed class Screen(val route: String) {
     object DeviceInfo          : Screen("device_info")
     object SecondaryDisplay    : Screen("secondary_display")
     object ImageUpscaler       : Screen("image_upscaler")
-    object CustomPowerMenu     : Screen("custom_power_menu")
     object ScreenOffActions    : Screen("screen_off_actions")
     object Shizuku             : Screen("shizuku")
     object VisibleFeatures     : Screen("visible_features")
@@ -108,7 +107,6 @@ fun SpectraNavHost(
         composable(Screen.BatteryHealth.route)      { PredictiveScreen(navController) { BatteryHealthScreen(navController) } }
         composable(Screen.DeviceInfo.route)         { PredictiveScreen(navController) { DeviceInfoScreen(navController) } }
         composable(Screen.SecondaryDisplay.route)   { PredictiveScreen(navController) { SecondaryDisplayScreen(navController) } }
-        composable(Screen.CustomPowerMenu.route)    { PredictiveScreen(navController) { CustomPowerMenuScreen(navController) } }
         composable(Screen.ScreenOffActions.route)   { PredictiveScreen(navController) { ScreenOffActionsScreen(navController) } }
         composable(Screen.Shizuku.route)            { PredictiveScreen(navController) { ShizukuScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { PredictiveScreen(navController) { ImageUpscalerScreen(navController) } }

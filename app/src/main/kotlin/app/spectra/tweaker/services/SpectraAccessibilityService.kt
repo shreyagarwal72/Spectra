@@ -104,12 +104,6 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var volDownKeyDownTime       = 0L
     private val LONG_PRESS_MS            = 800L
 
-    // Custom power menu
-    private var powerMenuEnabled  = false
-    private var powerMenuStyle    = "container"   // "container" | "fullscreen"
-    private var powerMenuPosition = "center"      // "center" | "near_power"
-    private var powerMenuView: View? = null
-
     // Screen receiver
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -307,10 +301,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_UP_LONG_APP, "").collect { screenOffVolUpLongApp = it } }
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_DOWN_LONG, "none").collect { screenOffVolDownLongAction = it } }
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_DOWN_LONG_APP, "").collect { screenOffVolDownLongApp = it } }
-        // Power menu
-        scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_ENABLED, false).collect { powerMenuEnabled = it } }
-        scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_STYLE, "container").collect { powerMenuStyle = it } }
-        scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_POSITION, "center").collect { powerMenuPosition = it } }
     }
 
     // Key events
@@ -428,115 +418,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
-    // Custom Power Menu
-    // Triggered by long-pressing the power button when screen is ON.
-    // We intercept via global action GLOBAL_ACTION_POWER_DIALOG — but since we can't
-    // suppress the system power dialog, we show our overlay ON TOP of it.
-    fun showCustomPowerMenu() {
-        mainScope.launch { buildAndShowPowerMenu() }
-    }
-
-    private fun buildAndShowPowerMenu() {
-        removePowerMenuOverlay()
-        val density = resources.displayMetrics.density
-        fun dp(v: Int) = (v * density).toInt()
-
-        val isFullscreen = powerMenuStyle == "fullscreen"
-        val isPill       = powerMenuStyle == "pill"
-        val isNearPower  = powerMenuPosition == "near_power"
-
-        val root = if (isFullscreen) {
-            FrameLayout(this).apply {
-                setBackgroundColor(Color.argb(175, 10, 12, 18))
-                setOnClickListener { removePowerMenuOverlay() }
-            }
-        } else {
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#1D1B20"))
-                    cornerRadius = dp(if (isPill) 34 else 28).toFloat()
-                }
-                elevation = 20f
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                scaleX = 0.88f; scaleY = 0.88f; alpha = 0f
-                animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220L).start()
-            }
-        }
-
-        val menuItems = listOf(
-            Pair("⏻", "Power Off") to Pair(Color.parseColor("#B3261E")) { performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) },
-            Pair("↻", "Restart") to Pair(Color.parseColor("#2B2930")) { performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) },
-            Pair("🔒", "Lock") to Pair(Color.parseColor("#2B2930")) { performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) },
-            Pair("📷", "Screenshot") to Pair(Color.parseColor("#2B2930")) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
-                else performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
-            },
-        )
-
-        val container = if (isFullscreen) {
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#1D1B20"))
-                    cornerRadius = dp(32).toFloat()
-                }
-                elevation = 24f
-                setPadding(dp(14), dp(16), dp(14), dp(16))
-                scaleX = 0.88f; scaleY = 0.88f; alpha = 0f
-                animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220L).start()
-            }
-        } else root as LinearLayout
-
-        menuItems.forEach { (glyphLabel, colorAction) ->
-            val (glyph, label) = glyphLabel
-            val (tileColor, action) = colorAction
-            val btn = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(16), dp(14), dp(16), dp(14))
-                background = GradientDrawable().apply {
-                    setColor(tileColor)
-                    cornerRadius = dp(if (isPill) 28 else 20).toFloat()
-                }
-                setOnClickListener { removePowerMenuOverlay(); action() }
-            }
-            btn.addView(TextView(this).apply { text = glyph; textSize = 20f; setTextColor(Color.WHITE) })
-            btn.addView(View(this).also { it.layoutParams = LinearLayout.LayoutParams(dp(14), 0) })
-            btn.addView(TextView(this).apply {
-                text = label; textSize = 15f; setTextColor(Color.WHITE)
-                typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            })
-            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = dp(6)
-            }
-            container.addView(btn, lp)
-        }
-
-        if (isFullscreen) (root as FrameLayout).addView(container, FrameLayout.LayoutParams(dp(248), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-
-        val type = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-        val wParams = WindowManager.LayoutParams(
-            if (isFullscreen) WindowManager.LayoutParams.MATCH_PARENT else dp(248),
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            type,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = if (isNearPower && !isFullscreen) Gravity.TOP or Gravity.END else Gravity.CENTER
-            if (isNearPower && !isFullscreen) { x = dp(16); y = dp(120) }
-        }
-
-        powerMenuView = root
-        try { windowManager.addView(root, wParams) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
-    }
-
-    private fun removePowerMenuOverlay() {
-        powerMenuView?.let { try { windowManager.removeView(it) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) } }
-        powerMenuView = null
-    }
-
     // Accessibility events
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         when (event.eventType) {
@@ -648,7 +529,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         instance = null
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
-        removePowerMenuOverlay()
         scope.cancel(); mainScope.cancel()
         soundPool?.release(); soundPool = null
         super.onDestroy()
