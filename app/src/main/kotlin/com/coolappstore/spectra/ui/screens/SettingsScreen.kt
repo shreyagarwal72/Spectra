@@ -113,6 +113,7 @@ fun SettingsScreen(navController: NavController) {
     val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
     val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
+    val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
 
     val hailPrefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
     LaunchedEffect(dynamicColor, themeMode, customPrimary) {
@@ -473,6 +474,19 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AUTO_UPDATE_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
                     )
+                    if (autoUpdate) {
+                        com.coolappstore.spectra.ui.m3e.PetalGroupSliderRow(
+                            icon = Icons.Rounded.Schedule,
+                            title = "Update Check Interval",
+                            subtitle = "Hours between background checks",
+                            valueLabel = "${autoUpdateHours}h",
+                            value = autoUpdateHours.toFloat(),
+                            onValueChange = { scope.launch { AppPreferences.set(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, it.toInt()) } },
+                            valueRange = 12f..72f,
+                            steps = 4,
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                    }
                     PetalGroupNavigationRow(
                         title = "Backup Settings",
                         subtitle = "Export Spectra configuration to JSON",

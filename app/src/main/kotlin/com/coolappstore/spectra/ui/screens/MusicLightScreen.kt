@@ -47,6 +47,7 @@ fun MusicLightScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     val lightEnabled by AppPreferences.get(AppPreferences.MUSIC_LIGHT_ENABLED, false).collectAsState(false)
     val vibrateEnabled by AppPreferences.get(AppPreferences.MUSIC_VIBRATE_ENABLED, false).collectAsState(false)
+    val vibIntensity by AppPreferences.get(AppPreferences.MUSIC_VIBRATION_INTENSITY, 160).collectAsState(160)
     val savedSensitivity by AppPreferences.get(AppPreferences.MUSIC_LIGHT_SENSITIVITY, 0.35f).collectAsState(0.35f)
     val savedSpeed by AppPreferences.get(AppPreferences.MUSIC_SPEED_SENSITIVITY, 1.0f).collectAsState(1.0f)
     val savedBlinkDur by AppPreferences.get(AppPreferences.MUSIC_BLINK_DURATION_MS, 80).collectAsState(80)
@@ -188,6 +189,17 @@ fun MusicLightScreen(navController: NavController) {
                                 scope.launch { AppPreferences.set(AppPreferences.MUSIC_BLINK_DURATION_MS, it.toInt()) }
                             },
                             valueRange = 20f..300f,
+                        )
+                        slider(
+                            icon = Icons.Rounded.Vibration,
+                            title = "Vibration Intensity",
+                            subtitle = "Beat vibration amplitude",
+                            valueLabel = "$vibIntensity/255",
+                            value = vibIntensity.toFloat(),
+                            onValueChange = {
+                                scope.launch { AppPreferences.set(AppPreferences.MUSIC_VIBRATION_INTENSITY, it.toInt()) }
+                            },
+                            valueRange = 10f..255f,
                         )
                     }
                 }

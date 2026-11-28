@@ -56,7 +56,8 @@ fun HapticsScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     val enabled by AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).collectAsState(false)
     val scrollEnabled by AppPreferences.get(AppPreferences.HAPTICS_SCROLL_ENABLED, false).collectAsState(false)
-    val intensity by AppPreferences.get(AppPreferences.HAPTICS_INTENSITY, 100).collectAsState(100)
+    val tapIntensity by AppPreferences.get(AppPreferences.HAPTICS_TAP_INTENSITY, 150).collectAsState(150)
+    val scrollIntensity by AppPreferences.get(AppPreferences.HAPTICS_SCROLL_INTENSITY, 80).collectAsState(80)
     val savedPattern by AppPreferences.get(AppPreferences.HAPTICS_PATTERN, "Click").collectAsState("Click")
     val patterns = listOf("Click", "Tick", "Heavy Click", "Double Click", "Soft", "Custom")
     var selectedPattern by remember { mutableIntStateOf(0) }
@@ -146,14 +147,25 @@ fun HapticsScreen(navController: NavController) {
                         )
                         slider(
                             icon = Icons.Rounded.Tune,
-                            title = "Intensity",
-                            subtitle = "Vibration amplitude scale",
-                            valueLabel = "$intensity%",
-                            value = intensity.toFloat(),
+                            title = "Tap Intensity",
+                            subtitle = "Vibration amplitude for tap events",
+                            valueLabel = "${tapIntensity}/255",
+                            value = tapIntensity.toFloat(),
                             onValueChange = {
-                                scope.launch { AppPreferences.set(AppPreferences.HAPTICS_INTENSITY, it.toInt()) }
+                                scope.launch { AppPreferences.set(AppPreferences.HAPTICS_TAP_INTENSITY, it.toInt()) }
                             },
-                            valueRange = 10f..200f,
+                            valueRange = 10f..255f,
+                        )
+                        slider(
+                            icon = Icons.Rounded.Tune,
+                            title = "Scroll Intensity",
+                            subtitle = "Vibration amplitude while scrolling",
+                            valueLabel = "${scrollIntensity}/255",
+                            value = scrollIntensity.toFloat(),
+                            onValueChange = {
+                                scope.launch { AppPreferences.set(AppPreferences.HAPTICS_SCROLL_INTENSITY, it.toInt()) }
+                            },
+                            valueRange = 10f..255f,
                         )
                     }
                 }
