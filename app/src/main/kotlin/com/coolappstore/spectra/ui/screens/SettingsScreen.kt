@@ -537,6 +537,14 @@ fun SettingsScreen(navController: NavController) {
                         },
                     )
                     PetalGroupNavigationRow(
+                        title = "Community & Reviews",
+                        subtitle = "GitHub Discussions & community feedback",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Star,
+                        variant = PetalBadgeVariant.SECONDARY,
+                        onClick = { navController.navigate(Screen.ReviewsWebView.route) },
+                    )
+                    PetalGroupNavigationRow(
                         title = "Rate & Feedback",
                         subtitle = "Share feedback on Spectra",
                         position = PetalGroupPosition.BOTTOM,

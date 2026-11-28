@@ -32,8 +32,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Verify M3E UI Guardrails
-        run: bash scripts/check_m3e_ui.sh
+      - name: Verify M3E UI Guardrails & Wiring
+        run: |
+          bash scripts/check_m3e_ui.sh
+          python3 scripts/check_wiring.py
 
       - name: Build Signed Release APK
         env:
