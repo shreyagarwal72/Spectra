@@ -62,7 +62,7 @@ class MusicLightManager(private val context: Context) {
                         .get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLightManager", "Handled Exception", e) }
     }
 
     fun start() {
@@ -93,9 +93,9 @@ class MusicLightManager(private val context: Context) {
 
     fun stop() {
         isRunning = false
-        try { visualizer?.enabled = false; visualizer?.release(); visualizer = null } catch (_: Exception) {}
+        try { visualizer?.enabled = false; visualizer?.release(); visualizer = null } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLightManager", "Handled Exception", e) }
         job?.cancel(); job = null
-        try { torchCameraId?.let { cameraManager.setTorchMode(it, false) } } catch (_: Exception) {}
+        try { torchCameraId?.let { cameraManager.setTorchMode(it, false) } } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLightManager", "Handled Exception", e) }
     }
 
     private fun processLevel(normalized: Float) {
@@ -127,10 +127,10 @@ class MusicLightManager(private val context: Context) {
                         }
                         // Turn torch off after blinkDurationMs
                         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                            try { cameraManager.setTorchMode(id, false) } catch (_: Exception) {}
+                            try { cameraManager.setTorchMode(id, false) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLightManager", "Handled Exception", e) }
                         }, blinkDurationMs.toLong())
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLightManager", "Handled Exception", e) }
             }
         }
 
@@ -170,7 +170,7 @@ class MusicLightManager(private val context: Context) {
         } finally {
             audioRecord.stop(); audioRecord.release()
             withContext(Dispatchers.Main) {
-                try { torchCameraId?.let { cameraManager.setTorchMode(it, false) } } catch (_: Exception) {}
+                try { torchCameraId?.let { cameraManager.setTorchMode(it, false) } } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("MusicLightManager", "Handled Exception", e) }
             }
         }
     }

@@ -40,7 +40,7 @@ class KeepScreenOnTileService : TileService() {
         fun releaseWakeLock() {
             autoDisableJob?.cancel()
             autoDisableJob = null
-            try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (_: Exception) {}
+            try { if (wakeLock?.isHeld == true) wakeLock?.release() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("KeepScreenOnTileService", "Handled Exception", e) }
             wakeLock = null
         }
 

@@ -136,9 +136,9 @@ object HailData {
     val filterSystemApps get() = sp.getBoolean(FILTER_SYSTEM_APPS, false)
     val filterFrozenApps get() = sp.getBoolean(FILTER_FROZEN_APPS, true)
     val filterUnfrozenApps get() = sp.getBoolean(FILTER_UNFROZEN_APPS, true)
-    val workingMode get() = sp.getString(WORKING_MODE, MODE_DEFAULT)!!
+    val workingMode get() = sp.getString(WORKING_MODE, MODE_DEFAULT) ?: MODE_DEFAULT
     val biometricLogin get() = sp.getBoolean(BIOMETRIC_LOGIN, false)
-    val appTheme get() = sp.getString(APP_THEME, FOLLOW_SYSTEM)!!
+    val appTheme get() = sp.getString(APP_THEME, FOLLOW_SYSTEM) ?: FOLLOW_SYSTEM
 
     // Spectra-sync reads (synchronous via SharedPreferences)
     val spectraThemeMode     get() = sp.getInt(SPECTRA_THEME_MODE, -1)
@@ -150,14 +150,14 @@ object HailData {
     val homePillStyle           get() = sp.getInt(HOME_PILL_STYLE, 0)
     val homePillBlurIntensity   get() = sp.getFloat(HOME_PILL_BLUR_INTENSITY, 16f)
 
-    val iconPack get() = sp.getString(ICON_PACK, ACTION_NONE)!!
+    val iconPack get() = sp.getString(ICON_PACK, ACTION_NONE) ?: ACTION_NONE
     val grayscaleIcon get() = sp.getBoolean(GRAYSCALE_ICON, true)
     val compactIcon get() = sp.getBoolean(COMPACT_ICON, false)
     val synthesizeAdaptiveIcons get() = sp.getBoolean(SYNTHESIZE_ADAPTIVE_ICONS, false)
     val homeFontSize get() = sp.getFloat(HOME_FONT_SIZE, 14f)
     val fuzzySearch get() = sp.getBoolean(FUZZY_SEARCH, false)
     val nineKeySearch get() = sp.getBoolean(NINE_KEY_SEARCH, false)
-    val tileAction get() = sp.getString(TILE_ACTION, AUTO_FREEZE_AFTER_LOCK)!!
+    val tileAction get() = sp.getString(TILE_ACTION, AUTO_FREEZE_AFTER_LOCK) ?: AUTO_FREEZE_AFTER_LOCK
     var autoFreezeAfterLock
         get() = sp.getBoolean(AUTO_FREEZE_AFTER_LOCK, false)
         set(value) = sp.edit { putBoolean(AUTO_FREEZE_AFTER_LOCK, value) }
@@ -165,7 +165,7 @@ object HailData {
     val skipWhileCharging get() = sp.getBoolean(SKIP_WHILE_CHARGING, false)
     val skipForegroundApp get() = sp.getBoolean(SKIP_FOREGROUND_APP, false)
     val skipNotifyingApp get() = sp.getBoolean(SKIP_NOTIFYING_APP, false)
-    val dynamicShortcutAction get() = sp.getString(DYNAMIC_SHORTCUT_ACTION, ACTION_NONE)!!
+    val dynamicShortcutAction get() = sp.getString(DYNAMIC_SHORTCUT_ACTION, ACTION_NONE) ?: ACTION_NONE
 
     private val dir = "${app.filesDir.path}/v1"
     private val appsPath = "$dir/apps.json"

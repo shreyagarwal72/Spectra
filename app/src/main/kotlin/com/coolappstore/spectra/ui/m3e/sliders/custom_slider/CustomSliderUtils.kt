@@ -123,7 +123,7 @@ private suspend inline fun AwaitPointerEventScope.awaitPointerSlopOrCancellation
 
     while (true) {
         val event = awaitPointerEvent()
-        val dragEvent = event.changes.fastFirstOrNull { it.id == pointer }!!
+        val dragEvent = event.changes.fastFirstOrNull { it.id == pointer } ?: return false
         if (dragEvent.isConsumed) {
             return null
         } else if (dragEvent.changedToUpIgnoreConsumed()) {

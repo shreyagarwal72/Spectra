@@ -61,7 +61,7 @@ class ChargingSoundManager(private val context: Context) {
 
     fun stop() {
         if (!registered) return
-        try { context.unregisterReceiver(receiver) } catch (_: Exception) {}
+        try { context.unregisterReceiver(receiver) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargingSoundManager", "Handled Exception", e) }
         registered = false
         scope.cancel()
     }

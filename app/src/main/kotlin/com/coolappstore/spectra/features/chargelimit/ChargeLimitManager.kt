@@ -67,7 +67,7 @@ class ChargeLimitManager(private val context: Context) {
         try {
             val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
             vm.defaultVibrator.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0,400,200,400,200,400), -1))
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargeLimitManager", "Handled Exception", e) }
 
         // Play ringtone
         playAlarmSound(ringtoneUri, repeat)
@@ -118,7 +118,7 @@ class ChargeLimitManager(private val context: Context) {
 
     private fun stopAlarm() {
         repeatJob?.cancel(); repeatJob = null
-        try { mediaPlayer?.stop(); mediaPlayer?.release() } catch (_: Exception) {}
+        try { mediaPlayer?.stop(); mediaPlayer?.release() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargeLimitManager", "Handled Exception", e) }
         mediaPlayer = null
     }
 
@@ -130,7 +130,7 @@ class ChargeLimitManager(private val context: Context) {
 
     fun stop() {
         if (!registered) return
-        try { context.unregisterReceiver(receiver) } catch (_: Exception) {}
+        try { context.unregisterReceiver(receiver) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargeLimitManager", "Handled Exception", e) }
         registered = false
         stopAlarm()
         scope.cancel()

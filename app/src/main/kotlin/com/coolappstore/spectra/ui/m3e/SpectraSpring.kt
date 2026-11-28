@@ -143,7 +143,6 @@ object SpectraHapticEngine {
                 @Suppress("DEPRECATION")
                 vib.vibrate(12L)
             }
-        } catch (_: Throwable) {
-        }
+        } catch (e: Throwable) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraSpring", "Handled Throwable", e) }
     }
 }

@@ -89,7 +89,7 @@ fun SecurityMotionScreen(navController: NavController) {
             mediaPlayer?.stop()
             mediaPlayer?.release()
             mediaPlayer = null
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SecurityMotionScreen", "Handled Exception", e) }
     }
 
     val soundPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->

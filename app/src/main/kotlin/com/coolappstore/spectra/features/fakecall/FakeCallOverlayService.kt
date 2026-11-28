@@ -358,13 +358,13 @@ class FakeCallOverlayService : Service() {
     }
 
     private fun stopRinging() {
-        try { mediaPlayer?.stop(); mediaPlayer?.release() } catch (_: Exception) {}
+        try { mediaPlayer?.stop(); mediaPlayer?.release() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("FakeCallOverlayService", "Handled Exception", e) }
         mediaPlayer = null
         vibrator?.cancel()
     }
 
     private fun removeView() {
-        overlayView?.let { try { wm?.removeView(it) } catch (_: Exception) {} }
+        overlayView?.let { try { wm?.removeView(it) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("FakeCallOverlayService", "Handled Exception", e) } }
         overlayView = null
     }
 

@@ -1138,7 +1138,7 @@ class ScreensaverService : DreamService() {
                     .start()
             }
         }
-        handler.postDelayed(moveRunnable!!, stepMs)
+        moveRunnable?.let { handler.postDelayed(it, stepMs) }
     }
 
     // ─── Lifecycle ────────────────────────────────────────────────────────────

@@ -94,9 +94,8 @@ object FlashlightUtil {
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
-        } finally {
-            try { safeSetTorchMode(cameraManager, cameraId, false) } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("FlashlightUtil", "Handled Exception", e) } finally {
+            try { safeSetTorchMode(cameraManager, cameraId, false) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("FlashlightUtil", "Handled Exception", e) }
         }
     }
 

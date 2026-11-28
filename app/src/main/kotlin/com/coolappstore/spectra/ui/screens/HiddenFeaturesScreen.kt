@@ -34,28 +34,28 @@ fun HiddenFeaturesScreen(navController: NavController) {
     data class HiddenFeature(val icon: ImageVector, val title: String, val subtitle: String, val apply: (Boolean) -> Unit)
     val features = listOf(
         HiddenFeature(Icons.Rounded.DarkMode, "Force Dark Mode", "Force dark mode on all apps") { on ->
-            try { Settings.Global.putInt(context.contentResolver, "ui_night_mode", if (on) 2 else 1) } catch (_: Exception) {}
+            try { Settings.Global.putInt(context.contentResolver, "ui_night_mode", if (on) 2 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.TouchApp, "High Touch Sensitivity", "Enable for screen protectors") { on ->
-            try { Settings.System.putInt(context.contentResolver, "touch_sensitivity", if (on) 1 else 0) } catch (_: Exception) {}
+            try { Settings.System.putInt(context.contentResolver, "touch_sensitivity", if (on) 1 else 0) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.TouchApp, "Show Tap Circles", "Visual circles on touch") { on ->
-            try { Settings.System.putInt(context.contentResolver, "show_touches", if (on) 1 else 0) } catch (_: Exception) {}
+            try { Settings.System.putInt(context.contentResolver, "show_touches", if (on) 1 else 0) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.TouchApp, "Show Pointer Location", "Touch coordinate overlay") { on ->
-            try { Settings.System.putInt(context.contentResolver, "pointer_location", if (on) 1 else 0) } catch (_: Exception) {}
+            try { Settings.System.putInt(context.contentResolver, "pointer_location", if (on) 1 else 0) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.VolumeOff, "Disable Screenshot Sound", "Silent screenshots") { on ->
-            try { Settings.Global.putInt(context.contentResolver, "screenshot_shutter_sound", if (on) 0 else 1) } catch (_: Exception) {}
+            try { Settings.Global.putInt(context.contentResolver, "screenshot_shutter_sound", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.Refresh, "Force 60Hz (Battery Save)", "Lock refresh rate to 60Hz") { on ->
-            try { Settings.System.putFloat(context.contentResolver, "min_refresh_rate", if (on) 60f else 0f) } catch (_: Exception) {}
+            try { Settings.System.putFloat(context.contentResolver, "min_refresh_rate", if (on) 60f else 0f) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.BatterySaver, "Aggressive Doze", "More aggressive battery saving") { on ->
-            try { Runtime.getRuntime().exec(arrayOf("sh", "-c", "settings put global device_idle_constants ${if (on) "light_after_inactive_to=15000,inactive_to=30000" else ""}")) } catch (_: Exception) {}
+            try { Runtime.getRuntime().exec(arrayOf("sh", "-c", "settings put global device_idle_constants ${if (on) "light_after_inactive_to=15000,inactive_to=30000" else ""}")) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
         HiddenFeature(Icons.Rounded.BluetoothDisabled, "Disable Bluetooth Scanning", "Stop background BT scanning") { on ->
-            try { Settings.Global.putInt(context.contentResolver, "ble_scan_always_enabled", if (on) 0 else 1) } catch (_: Exception) {}
+            try { Settings.Global.putInt(context.contentResolver, "ble_scan_always_enabled", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("HiddenFeaturesScreen", "Handled Exception", e) }
         },
     )
     val states = remember { mutableStateListOf(*Array(features.size) { false }) }

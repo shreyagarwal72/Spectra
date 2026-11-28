@@ -304,7 +304,7 @@ class AppUpdatesViewModel : ViewModel() {
                     AppUpdatesStorage(context).addOrUpdateTrackedRepo(updatedRepo)
                     loadTrackedRepos(context)
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdatesViewModel", "Handled Exception", e) }
         }
     }
 
@@ -463,9 +463,8 @@ class AppUpdatesViewModel : ViewModel() {
             val repos = AppUpdatesStorage(context).getTrackedRepos()
             outputStream.write(gson.toJson(repos).toByteArray())
             outputStream.flush()
-        } catch (_: Exception) {
-        } finally {
-            try { outputStream.close() } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdatesViewModel", "Handled Exception", e) } finally {
+            try { outputStream.close() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdatesViewModel", "Handled Exception", e) }
         }
     }
 
@@ -486,7 +485,7 @@ class AppUpdatesViewModel : ViewModel() {
             } else false
         } catch (_: Exception) { false
         } finally {
-            try { inputStream.close() } catch (_: Exception) {}
+            try { inputStream.close() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AppUpdatesViewModel", "Handled Exception", e) }
         }
     }
 

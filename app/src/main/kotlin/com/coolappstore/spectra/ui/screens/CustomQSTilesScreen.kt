@@ -76,7 +76,7 @@ fun CustomQSTilesScreen(navController: NavController) {
                         } catch (_: Exception) {
                             try {
                                 context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                            } catch (_: Exception) {}
+                            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("CustomQSTilesScreen", "Handled Exception", e) }
                         }
                     },
                 )

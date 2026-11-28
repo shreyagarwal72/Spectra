@@ -19,7 +19,7 @@ class UiBlurTileService : TileService() {
         val enabled = qsTile?.state == Tile.STATE_ACTIVE
         try {
             Settings.Global.putInt(contentResolver, "blur_enabled", if (enabled) 0 else 1)
-        } catch (_: Exception) {}
+        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (enabled) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {
@@ -35,7 +35,7 @@ class MonoAudioTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
         val enabled = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.System.putInt(contentResolver, "master_mono", if (enabled) 0 else 1) } catch (_: Exception) {}
+        try { Settings.System.putInt(contentResolver, "master_mono", if (enabled) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (enabled) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {
@@ -72,7 +72,7 @@ class StayAwakeTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
         val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Global.putInt(contentResolver, "stay_on_while_plugged_in", if (on) 0 else 3) } catch (_: Exception) {}
+        try { Settings.Global.putInt(contentResolver, "stay_on_while_plugged_in", if (on) 0 else 3) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {
@@ -86,7 +86,7 @@ class AdaptiveBrightnessTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
         val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.System.putInt(contentResolver, "screen_brightness_mode", if (on) 0 else 1) } catch (_: Exception) {}
+        try { Settings.System.putInt(contentResolver, "screen_brightness_mode", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {
@@ -113,7 +113,7 @@ class AodTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
         val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Secure.putInt(contentResolver, "doze_always_on", if (on) 0 else 1) } catch (_: Exception) {}
+        try { Settings.Secure.putInt(contentResolver, "doze_always_on", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {
@@ -127,7 +127,7 @@ class TapToWakeTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
         val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Secure.putInt(contentResolver, "tap_to_wake", if (on) 0 else 1) } catch (_: Exception) {}
+        try { Settings.Secure.putInt(contentResolver, "tap_to_wake", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {
@@ -141,7 +141,7 @@ class SensitiveLockTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
         val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Secure.putInt(contentResolver, "lock_screen_show_notifications", if (on) 0 else 1) } catch (_: Exception) {}
+        try { Settings.Secure.putInt(contentResolver, "lock_screen_show_notifications", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
         qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
     }
     private fun Tile.refresh() {

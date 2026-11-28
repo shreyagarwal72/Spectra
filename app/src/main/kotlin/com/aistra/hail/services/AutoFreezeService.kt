@@ -92,7 +92,7 @@ class AutoFreezeService : NotificationListenerService() {
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
-        try { unregisterReceiver(lockReceiver) } catch (_: Exception) {}
+        try { unregisterReceiver(lockReceiver) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AutoFreezeService", "Handled Exception", e) }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 }

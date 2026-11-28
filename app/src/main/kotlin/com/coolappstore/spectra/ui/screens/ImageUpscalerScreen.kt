@@ -179,7 +179,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                     BitmapFactory.decodeStream(it, null, opts)
                 }
                 withContext(Dispatchers.Main) { previewBitmap = bmp }
-            } catch (_: Exception) {}
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ImageUpscalerScreen", "Handled Exception", e) }
         }
     }
 

@@ -85,7 +85,7 @@ object HIsland {
                 withTimeout(500L) {
                     result.await()
                 }
-            }.getOrElse { false }
+            }.onFailure { HLog.e(it) }.getOrElse { false }
         }
     }
 

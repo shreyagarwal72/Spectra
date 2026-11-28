@@ -80,7 +80,7 @@ object EqualizerManager {
     }
 
     fun release() {
-        try { equalizer?.enabled = false; equalizer?.release() } catch (_: Exception) {}
+        try { equalizer?.enabled = false; equalizer?.release() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("EqualizerManager", "Handled Exception", e) }
         equalizer = null
         isInitialized = false
     }

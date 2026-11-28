@@ -68,8 +68,8 @@ class ChargingAnimationManager(private val context: Context) {
 
     fun stop() {
         if (!registered) return
-        try { context.unregisterReceiver(connectReceiver) }    catch (_: Exception) {}
-        try { context.unregisterReceiver(disconnectReceiver) } catch (_: Exception) {}
+        try { context.unregisterReceiver(connectReceiver) }    catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargingAnimationManager", "Handled Exception", e) }
+        try { context.unregisterReceiver(disconnectReceiver) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargingAnimationManager", "Handled Exception", e) }
         registered = false
         dismissAnimation()
         scope.cancel()
@@ -124,7 +124,7 @@ class ChargingAnimationManager(private val context: Context) {
         animator?.cancel()
         animator = null
         overlayView?.let { v ->
-            try { windowManager?.removeView(v) } catch (_: Exception) {}
+            try { windowManager?.removeView(v) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("ChargingAnimationManager", "Handled Exception", e) }
         }
         overlayView = null
     }

@@ -48,7 +48,7 @@ object BassBoostManager {
     }
 
     fun release() {
-        try { bassBoost?.enabled = false; bassBoost?.release() } catch (_: Exception) {}
+        try { bassBoost?.enabled = false; bassBoost?.release() } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BassBoostManager", "Handled Exception", e) }
         bassBoost = null
     }
 }

@@ -58,7 +58,7 @@ open class HailApp : Application() {
     }
 
     fun setAppTheme(theme: String) {
-        if (HTarget.S) getSystemService<UiModeManager>()!!.setApplicationNightMode(
+        if (HTarget.S) getSystemService<UiModeManager>()?.setApplicationNightMode(
             when (theme) {
                 HailData.THEME_LIGHT -> UiModeManager.MODE_NIGHT_NO
                 HailData.THEME_DARK  -> UiModeManager.MODE_NIGHT_YES
