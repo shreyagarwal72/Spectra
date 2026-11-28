@@ -11,7 +11,7 @@ TODAY = datetime.date.today().isoformat()
 PAGES = {
     # page id: (title, description, extra scripts)
     "index": ("Spectra: Material 3 Expressive tweak & utility suite for Android",
-              "Spectra packs 41 Android tweaks and utilities into one Material 3 Expressive app: gestures, audio, Shizuku tools, benchmarks, privacy and more.", ["features.js"]),
+              "Spectra packs 40 Android tweaks and utilities into one Material 3 Expressive app: gestures, audio, Shizuku tools, benchmarks, privacy and more.", ["features.js"]),
     "features": ("All features · Spectra", "Search and filter every Spectra tool by category and the permissions it needs.", ["features.js"]),
     "playground": ("Live playground · Spectra", "Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more.", ["playground.js"]),
     "download": ("Download · Spectra", "Get the latest Spectra APK from GitHub Releases, check the file and keep it updated.", []),

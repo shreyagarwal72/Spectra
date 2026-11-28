@@ -54,7 +54,6 @@
     ["Double Tap Back", "Double-tap back for torch or app", "Gestures", "touch", "#673ab7", "Accessibility", "Double-tap the back of the device to trigger the torch, a screenshot or any app."],
     ["Flip to DND", "Flip face-down to enable Do Not Disturb", "Gestures", "dnd", "#3f51b5", "DND access", "Place the device face-down to toggle Do Not Disturb."],
     ["Charging Animation", "Expressive M3E animation when charger connects", "Gestures", "battery", "#ffb300", "Overlay", "M3E Bloom, M3E Pill, Lightning, Ripple, Pulse and Fire charging overlays."],
-    ["Custom Power Menu", "M3E replacement for the system power dialog", "Power & Buttons", "power", "#e91e63", "Accessibility", "Redesigned power dialog with quick action tiles and a live preview."],
     ["Screen-Off Actions", "Long-press buttons while screen is off", "Power & Buttons", "lock", "#607d8b", "Accessibility", "Fast hardware volume and power shortcuts while the screen is off."],
     ["Built-in Equalizer", "Tune audio with 5-band EQ", "Audio & Haptics", "eq", "#4caf50", "None", "5-band audio EQ with presets and bass boost."],
     ["Volume Booster", "Amplify audio beyond system limits", "Audio & Haptics", "volume", "#f44336", "None", "Gain boost beyond the default media limits."],

@@ -117,7 +117,6 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Flip to DND", "Flip face-down to enable Do Not Disturb", Icons.Rounded.DoNotDisturb, Screen.FlipToDnd.route, "Gestures", iconColor = 0xFF3F51B5L),
     FeatureItem("Charging Animation", "Expressive M3E animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
     // Power & Buttons
-    FeatureItem("Custom Power Menu", "M3E replacement for the system power dialog", Icons.Rounded.PowerSettingsNew, Screen.CustomPowerMenu.route, "Power & Buttons", iconColor = 0xFFE91E63L),
     FeatureItem("Screen-Off Actions", "Long-press buttons while screen is off", Icons.Rounded.ScreenLockPortrait, Screen.ScreenOffActions.route, "Power & Buttons", iconColor = 0xFF607D8BL),
     // Audio & Haptics
     FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),

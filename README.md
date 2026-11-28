@@ -142,7 +142,7 @@ Spectra brings the complete **Petal Material 3 Expressive** visual language to A
 
 ## Features
 
-Spectra packs **41 native Android screens & utilities** organized across focused Material 3 Expressive categories:
+Spectra packs **40 native Android screens & utilities** organized across focused Material 3 Expressive categories:
 
 <table>
 <tr>
@@ -154,7 +154,6 @@ Spectra packs **41 native Android screens & utilities** organized across focused
 - **Double Tap Back** — Back-of-device double-tap triggers torch, screenshot, or any app
 - **Flip to DND** — Place device face-down to toggle Do Not Disturb
 - **Charging Animation** — Expressive M3E Bloom, M3E Pill, Lightning, Ripple, Pulse & Fire charging overlays
-- **Custom Power Menu** — Redesigned M3E power dialog with quick action tiles & live preview via Accessibility
 - **Screen-Off Actions** — Fast hardware volume/power shortcuts while screen is off
 
 ### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Audio, Haptics & Soundscapes
@@ -245,7 +244,7 @@ app/src/main/kotlin/
 
 | Permission / Privilege | Purpose in Spectra | Required? |
 | :--- | :--- | :--- |
-| **Accessibility Service** | Custom power menu, double power press, screen-off button actions, tap haptics | Feature-specific |
+| **Accessibility Service** | Double power press, screen-off button actions, tap haptics | Feature-specific |
 | **Display Over Other Apps** | Custom nav bar pill, music leveler, charging animations, volume styles | Feature-specific |
 | **Modify System Settings** | Brightness, sound mode, stay awake & system-level quick toggles | Feature-specific |
 | **Notification / DND Access** | Flip to DND, charge limit alarms, foreground service status | Feature-specific |

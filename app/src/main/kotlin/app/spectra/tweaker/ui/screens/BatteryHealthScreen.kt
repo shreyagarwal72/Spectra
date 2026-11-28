@@ -60,7 +60,8 @@ fun BatteryHealthScreen(navController: NavController) {
     val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
     val plugged = batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
     val temp = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f
-    val voltage = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+    val rawVoltage = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+    val voltage = if (rawVoltage in 1..20) rawVoltage * 1000 else rawVoltage
     val techStr = batteryIntent?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY) ?: "Unknown"
     val health = batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)
         ?: BatteryManager.BATTERY_HEALTH_UNKNOWN
@@ -243,7 +244,13 @@ fun BatteryHealthScreen(navController: NavController) {
                         stat(icon = Icons.Rounded.Info, label = "Health", value = healthStr)
                         stat(icon = Icons.Rounded.Thermostat, label = "Temperature", value = "${temp}°C", valueColor = tempColor)
                         stat(icon = Icons.Rounded.ElectricBolt, label = "Voltage", value = "$voltage mV")
-                        stat(icon = Icons.Rounded.Speed, label = "Live Current / Power", value = "${liveCurrentMa} mA · ${"%.1f".format(liveWatts)} W (Peak ${"%.1f".format(peakWatts)} W)")
+                        stat(icon = Icons.Rounded.Speed, label = "Live Current", value = "$liveCurrentMa mA")
+                        stat(
+                            icon = Icons.Rounded.ElectricBolt,
+                            label = "Live Power",
+                            subtitle = "Peak ${"%.1f".format(peakWatts)} W",
+                            value = "${"%.1f".format(liveWatts)} W",
+                        )
                         stat(icon = Icons.Rounded.Memory, label = "Technology", value = techStr)
                         stat(icon = Icons.Rounded.Power, label = "Power Source", value = plugStr)
                         stat(icon = Icons.Rounded.Speed, label = "Charge Counter", value = capacityInfo ?: "—")

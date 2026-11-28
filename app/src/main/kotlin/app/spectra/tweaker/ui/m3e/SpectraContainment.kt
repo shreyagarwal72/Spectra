@@ -1142,6 +1142,7 @@ fun PetalGroupStatRow(
         Surface(
             shape = RoundedCornerShape(50),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.widthIn(max = 180.dp),
         ) {
             Text(
                 text = value,
