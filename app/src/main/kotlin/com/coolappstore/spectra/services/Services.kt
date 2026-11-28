@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.services
 
 import android.app.*

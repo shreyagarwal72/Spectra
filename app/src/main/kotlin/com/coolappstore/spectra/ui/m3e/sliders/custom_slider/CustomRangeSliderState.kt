@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * ImageToolbox is an image editor for android
  * Copyright (c) 2025 T8RIN (Malik Mukhametzyanov)

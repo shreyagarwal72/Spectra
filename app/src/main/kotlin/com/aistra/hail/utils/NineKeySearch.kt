@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.aistra.hail.utils
 
 import net.sourceforge.pinyin4j.PinyinHelper
