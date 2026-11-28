@@ -55,6 +55,7 @@ sealed class Screen(val route: String) {
     object DisplayScaling      : Screen("display_scaling")
     object LanInspector        : Screen("lan_inspector")
     object PrivacyGuard        : Screen("privacy_guard")
+    object Benchmark           : Screen("benchmark")
 }
 
 @Composable
@@ -126,5 +127,6 @@ fun SpectraNavHost(
         composable(Screen.DisplayScaling.route)     { PredictiveScreen(navController) { DisplayScalingScreen(navController) } }
         composable(Screen.LanInspector.route)       { PredictiveScreen(navController) { LanInspectorScreen(navController) } }
         composable(Screen.PrivacyGuard.route)       { PredictiveScreen(navController) { PrivacyGuardScreen(navController) } }
+        composable(Screen.Benchmark.route)          { PredictiveScreen(navController) { BenchmarkScreen(navController) } }
     }
 }

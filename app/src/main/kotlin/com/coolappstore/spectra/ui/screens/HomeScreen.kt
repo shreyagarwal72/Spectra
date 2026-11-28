@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsVoice
 import androidx.compose.material.icons.rounded.Slideshow
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.TouchApp
@@ -156,6 +157,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Sensors & Info
     FeatureItem("Battery Health", "Battery stats & OEM data", Icons.Rounded.BatteryFull, Screen.BatteryHealth.route, "Sensors", iconColor = 0xFF2E7D32L),
     FeatureItem("Device Info", "Full hardware & software specs", Icons.Rounded.PhoneAndroid, Screen.DeviceInfo.route, "Sensors", iconColor = 0xFF1976D2L),
+    FeatureItem("Hardware Benchmark", "CPU, RAM, Storage, Display & Touch tester", Icons.Rounded.Speed, Screen.Benchmark.route, "Sensors", iconColor = 0xFF7C4DFFL),
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
     FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
