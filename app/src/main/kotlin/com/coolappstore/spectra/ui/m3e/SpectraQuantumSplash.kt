@@ -13,6 +13,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import com.coolappstore.spectra.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -192,7 +195,7 @@ fun SpectraQuantumGlyphField(
 fun SpectraQuantumSplashScreen(
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
-    durationMs: Long = 950L,
+    durationMs: Long = 1550L,
     markSessionShown: Boolean = true,
 ) {
     val emblemScale = remember { Animatable(0.42f) }
@@ -331,18 +334,17 @@ fun SpectraQuantumSplashScreen(
         ) {
             Box(
                 Modifier
-                    .size(96.dp)
+                    .size(104.dp)
                     .scale(emblemScale.value)
                     .rotate(emblemSpin.value)
                     .clip(PetalMaterialShapes.Flower.toShape())
                     .background(colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
                     contentDescription = null,
-                    tint = colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(84.dp),
                 )
             }
 

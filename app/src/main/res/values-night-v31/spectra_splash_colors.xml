@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="spectra_splash_bg">@android:color/system_neutral1_900</color>
+    <color name="spectra_splash_cookie">@android:color/system_accent1_800</color>
+    <color name="spectra_splash_prism">@android:color/system_accent1_200</color>
+    <color name="spectra_splash_beam">@android:color/system_accent1_100</color>
+    <color name="spectra_splash_ray_top">@android:color/system_accent3_300</color>
+    <color name="spectra_splash_ray_mid">@android:color/system_accent1_300</color>
+    <color name="spectra_splash_ray_bot">@android:color/system_accent2_300</color>
+</resources>

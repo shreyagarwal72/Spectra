@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="spectra_splash_bg">#F7F9FF</color>
+    <color name="spectra_splash_cookie">#D8E2FF</color>
+    <color name="spectra_splash_prism">#2B5EA7</color>
+    <color name="spectra_splash_beam">#153462</color>
+    <color name="spectra_splash_ray_top">#7D5260</color>
+    <color name="spectra_splash_ray_mid">#3F6FD8</color>
+    <color name="spectra_splash_ray_bot">#4E616D</color>
+</resources>

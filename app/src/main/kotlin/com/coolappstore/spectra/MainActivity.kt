@@ -6,6 +6,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -180,6 +181,26 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+        splashScreen.setOnExitAnimationListener { provider ->
+            try {
+                provider.view.isClickable = false
+                provider.view.isFocusable = false
+                val remaining = (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
+                    System.currentTimeMillis()).coerceIn(0L, 900L)
+                provider.view.postDelayed({
+                    try {
+                        provider.view.animate().alpha(0f).setDuration(200L)
+                            .withEndAction { runCatching { provider.remove() } }
+                            .start()
+                    } catch (_: Throwable) {
+                        runCatching { provider.remove() }
+                    }
+                }, remaining)
+            } catch (_: Throwable) {
+                runCatching { provider.remove() }
+            }
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         SpectraForegroundService.start(this)

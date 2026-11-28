@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft Material You badge behind the prism -->
+    <group
+        android:name="cookie"
+        android:pivotX="54"
+        android:pivotY="54">
+        <path
+            android:fillColor="@color/spectra_splash_cookie"
+            android:pathData="M54,18 C62,18 67,21 73,24 C79,27 84,32 87,38 C90,44 90,50 90,54 C90,58 90,64 87,70 C84,76 79,81 73,84 C67,87 62,90 54,90 C46,90 41,87 35,84 C29,81 24,76 21,70 C18,64 18,58 18,54 C18,50 18,44 21,38 C24,32 29,27 35,24 C41,21 46,18 54,18 Z" />
+    </group>
+
+    <!-- Incoming beam -->
+    <group
+        android:name="beam"
+        android:pivotX="17.5"
+        android:pivotY="54">
+        <path
+            android:fillColor="@color/spectra_splash_beam"
+            android:pathData="M19.5,50.5 L38.5,50.5 A3.5,3.5 0 0 1 38.5,57.5 L19.5,57.5 A3.5,3.5 0 0 1 19.5,50.5 Z" />
+    </group>
+
+    <!-- Top spectral ray (-21 deg) -->
+    <group
+        android:name="ray_top_orbit"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-21">
+        <group
+            android:name="ray_top"
+            android:pivotX="58"
+            android:pivotY="54">
+            <path
+                android:fillColor="@color/spectra_splash_ray_top"
+                android:pathData="M58,50 L81,50 A4,4 0 0 1 81,58 L58,58 A4,4 0 0 1 58,50 Z" />
+        </group>
+    </group>
+
+    <!-- Middle spectral ray (0 deg) -->
+    <group
+        android:name="ray_mid"
+        android:pivotX="58"
+        android:pivotY="54">
+        <path
+            android:fillColor="@color/spectra_splash_ray_mid"
+            android:pathData="M58,50 L83,50 A4,4 0 0 1 83,58 L58,58 A4,4 0 0 1 58,50 Z" />
+    </group>
+
+    <!-- Bottom spectral ray (+21 deg) -->
+    <group
+        android:name="ray_bot_orbit"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="21">
+        <group
+            android:name="ray_bot"
+            android:pivotX="58"
+            android:pivotY="54">
+            <path
+                android:fillColor="@color/spectra_splash_ray_bot"
+                android:pathData="M58,50 L81,50 A4,4 0 0 1 81,58 L58,58 A4,4 0 0 1 58,50 Z" />
+        </group>
+    </group>
+
+    <!-- Center Spectra Prism -->
+    <group
+        android:name="prism"
+        android:pivotX="44"
+        android:pivotY="54">
+        <path
+            android:fillColor="@color/spectra_splash_prism"
+            android:pathData="M44,33 L27,67 L61,67 Z"
+            android:strokeColor="@color/spectra_splash_prism"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="10" />
+    </group>
+</vector>
