@@ -13,6 +13,8 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.*
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import com.coolappstore.spectra.data.AppPreferences
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
