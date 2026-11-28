@@ -35,6 +35,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 
+/** Standard M3E full-pill shape for badges and status chips. */
+val ExpressivePillShape: Shape = androidx.compose.foundation.shape.CircleShape
+
 enum class ExpressiveButtonPreset(val id: String, val label: String) {
     PILL("pill", "Pill"),
     CIRCLE("circle", "Circle"),
