@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -557,4 +558,67 @@ fun PetalOutlinedButton(
         interactionSource = source,
         content = content,
     )
+}
+
+/**
+ * Material 3 Expressive SplitButton: connected primary action + trailing menu/sheet trigger.
+ */
+@Composable
+fun PetalSplitButton(
+    primaryLabel: String,
+    primaryIcon: ImageVector,
+    onPrimaryClick: () -> Unit,
+    onSecondaryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(
+            onClick = onPrimaryClick,
+            enabled = enabled,
+            shape = expressiveButtonShape(0, 2),
+            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
+        ) {
+            Icon(primaryIcon, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(primaryLabel, style = PetalText.button)
+        }
+        Button(
+            onClick = onSecondaryClick,
+            enabled = enabled,
+            shape = expressiveButtonShape(1, 2),
+            contentPadding = PaddingValues(horizontal = 14.dp),
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+        ) {
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "More actions", modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+/**
+ * Material 3 Expressive Floating Toolbar pill container.
+ */
+@Composable
+fun PetalFloatingToolbar(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 4.dp,
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }

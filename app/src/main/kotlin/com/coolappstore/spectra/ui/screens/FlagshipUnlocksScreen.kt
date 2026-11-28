@@ -44,13 +44,16 @@ import com.coolappstore.spectra.shizuku.ShizukuManager
 import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
 import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
 import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalSplitButton
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.PetalTonalButton
+import com.coolappstore.spectra.ui.m3e.SpectraPullToRefreshBox
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.launch
 
@@ -62,6 +65,8 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var selectedOem by remember { mutableStateOf(FlagshipUnlocksHelper.detectDefaultOem()) }
     var shizukuReady by remember { mutableStateOf(ShizukuManager.isReady()) }
     var isBusy by remember { mutableStateOf(false) }
+    var isRefreshing by remember { mutableStateOf(false) }
+    var showActionsSheet by remember { mutableStateOf(false) }
     val tweakStates = remember { mutableStateMapOf<String, Boolean>() }
 
     val visibleTweaks = remember(selectedOem) {
@@ -72,9 +77,56 @@ fun FlagshipUnlocksScreen(navController: NavController) {
         shizukuReady = ShizukuManager.isReady()
         if (!shizukuReady) return
         scope.launch {
+            isRefreshing = true
             val map = FlagshipUnlocksHelper.readStates(FlagshipUnlocksHelper.allTweaks)
             tweakStates.clear()
             tweakStates.putAll(map)
+            isRefreshing = false
+        }
+    }
+
+    if (showActionsSheet) {
+        PetalBottomSheet(
+            onDismissRequest = { showActionsSheet = false },
+            title = "Flagship Actions",
+        ) {
+            PetalRowGroup {
+                action(
+                    icon = Icons.Rounded.RestartAlt,
+                    title = "Reset ${selectedOem.label} to Stock",
+                    subtitle = "Revert all overrides in this tab back to OEM defaults",
+                    actionLabel = "Reset",
+                    enabled = shizukuReady && !isBusy,
+                    onClick = {
+                        showActionsSheet = false
+                        isBusy = true
+                        scope.launch {
+                            val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = false)
+                            refreshStates()
+                            isBusy = false
+                            Toast.makeText(context, "Reset $count tweaks to stock", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+                action(
+                    icon = Icons.Rounded.Terminal,
+                    title = "Reload SystemUI",
+                    subtitle = "Restart SystemUI so Gauss blur, keyguard & capsule props apply",
+                    actionLabel = "Reload",
+                    enabled = shizukuReady && !isBusy,
+                    onClick = {
+                        showActionsSheet = false
+                        scope.launch {
+                            val ok = FlagshipUnlocksHelper.reloadSystemUi()
+                            Toast.makeText(
+                                context,
+                                if (ok) "SystemUI reloaded" else "Failed to reload SystemUI — check Shizuku",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                )
+            }
         }
     }
 
@@ -95,11 +147,16 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             )
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+        SpectraPullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { refreshStates() },
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = "${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
@@ -144,45 +201,23 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             }
 
             item(key = "batch_actions") {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PetalButton(
-                        onClick = {
-                            if (!shizukuReady || isBusy) return@PetalButton
-                            isBusy = true
-                            scope.launch {
-                                val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
-                                refreshStates()
-                                isBusy = false
-                                Toast.makeText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = shizukuReady && !isBusy,
-                    ) {
-                        Icon(Icons.Rounded.Bolt, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Apply All", style = PetalText.button)
-                    }
-
-                    PetalTonalButton(
-                        onClick = {
-                            if (!shizukuReady || isBusy) return@PetalTonalButton
-                            isBusy = true
-                            scope.launch {
-                                val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = false)
-                                refreshStates()
-                                isBusy = false
-                                Toast.makeText(context, "Reset $count tweaks to stock", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = shizukuReady && !isBusy,
-                    ) {
-                        Icon(Icons.Rounded.RestartAlt, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Reset Stock", style = PetalText.button)
-                    }
-                }
+                PetalSplitButton(
+                    primaryLabel = "Apply All (${visibleTweaks.size})",
+                    primaryIcon = Icons.Rounded.Bolt,
+                    onPrimaryClick = {
+                        if (!shizukuReady || isBusy) return@PetalSplitButton
+                        isBusy = true
+                        scope.launch {
+                            val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
+                            refreshStates()
+                            isBusy = false
+                            Toast.makeText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onSecondaryClick = { showActionsSheet = true },
+                    enabled = shizukuReady && !isBusy,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             item(key = "tweaks") {
@@ -244,6 +279,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     isError = false,
                 )
             }
+        }
         }
     }
 }
