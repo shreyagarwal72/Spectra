@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 @file:OptIn(ExperimentalTextApi::class)
 
 package com.coolappstore.spectra.ui.m3e

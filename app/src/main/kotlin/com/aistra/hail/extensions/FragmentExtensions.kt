@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.aistra.hail.extensions
 
 // Fragment.isRtl and Fragment.isLandscape removed — use requireContext().isRtl

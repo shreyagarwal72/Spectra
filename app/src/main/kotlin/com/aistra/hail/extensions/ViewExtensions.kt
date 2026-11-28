@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.aistra.hail.extensions
 
 // View.isRtl removed to resolve ambiguity with Context.isRtl and Fragment.isRtl.

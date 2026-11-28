@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement

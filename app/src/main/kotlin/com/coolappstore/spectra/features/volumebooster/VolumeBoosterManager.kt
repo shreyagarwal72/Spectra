@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.features.volumebooster
 
 import android.content.Context

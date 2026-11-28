@@ -66,7 +66,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-mit.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-mit.svg">
-    <img alt="MIT License" src="docs/readme/light/badge-mit.svg" height="32">
+    <img alt="GPL-3.0-or-later License" src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg" height="32">
   </picture>
   &nbsp;
   <a href="https://github.com/shreyagarwal72/Spectra/pulls">
@@ -100,7 +100,7 @@
   <td align="center" width="210"><b>Package ID</b><br/><sub><code>com.coolappstore.spectra</code></sub></td>
   <td align="center" width="150"><b>Design System</b><br/><sub>Material 3 Expressive</sub></td>
   <td align="center" width="150"><b>Min / Target SDK</b><br/><sub>Android 12 (31) / 16 (36)</sub></td>
-  <td align="center" width="150"><b>License</b><br/><sub>MIT Open Source</sub></td>
+  <td align="center" width="150"><b>License</b><br/><sub>GPL-3.0-or-later</sub></td>
 </tr>
 </table>
 
@@ -274,4 +274,5 @@ Every push to `main` triggers [android_build.yml](.github/workflows/android_buil
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright &copy; 2026 Spectra ([shreyagarwal72](https://github.com/shreyagarwal72)).
+Released under the [GNU General Public License v3.0 or later](LICENSE). Copyright &copy; 2026 Spectra ([shreyagarwal72](https://github.com/shreyagarwal72)).
+See [THIRD_PARTY.md](THIRD_PARTY.md) for third-party attributions and licenses.

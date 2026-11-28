@@ -1,13 +1,17 @@
-Android Jetpack (Apache 2.0): https://developer.android.com/jetpack
-Chinese to Pinyin (BSD): https://github.com/belerweb/pinyin4j
-Material Components for Android (Apache 2.0): https://github.com/material-components/material-components-android
-Insetter (Apache 2.0): https://github.com/chrisbanes/insetter
-Shizuku (Apache 2.0): https://github.com/RikkaApps/Shizuku
-Shizuku-API (MIT): https://github.com/RikkaApps/Shizuku-API
-Dhizuku-API (MIT): https://github.com/iamr0s/Dhizuku-API
+Hail (GPL-3.0-or-later): https://github.com/aistra0528/Hail
+AndroidX & Jetpack Compose (Apache 2.0): https://developer.android.com/jetpack
+Material Components & Material 3 (Apache 2.0): https://github.com/material-components/material-components-android
+Kotlin & Coroutines (Apache 2.0): https://kotlinlang.org
+Coil Compose (Apache 2.0): https://github.com/coil-kt/coil
+Shizuku API (MIT): https://github.com/RikkaApps/Shizuku-API
+Dhizuku API (MIT): https://github.com/iamr0s/Dhizuku-API
+AndroidHiddenApiBypass (Apache 2.0): https://github.com/LSPosed/AndroidHiddenApiBypass
 AppIconLoader (Apache 2.0): https://github.com/zhanghai/AppIconLoader
 Compose Preference (Apache 2.0): https://github.com/zhanghai/ComposePreference
+Insetter (Apache 2.0): https://github.com/chrisbanes/insetter
+Chinese to Pinyin / pinyin4j (BSD): https://github.com/belerweb/pinyin4j
 Apache Commons Text (Apache 2.0): https://github.com/apache/commons-text
-Kotlin (Apache 2.0): https://kotlinlang.org
-AndroidHiddenApiBypass (Apache 2.0): https://github.com/LSPosed/AndroidHiddenApiBypass
-XposedBridge (Apache 2.0): https://github.com/rovo89/XposedBridge
+Gson (Apache 2.0): https://github.com/google/gson
+ColorPicker Compose (Apache 2.0): https://github.com/skydoves/colorpicker-compose
+FancySlider (Apache 2.0): Copyright T8RIN & Google
+Nunito Font (OFL-1.1): https://fonts.google.com/specimen/Nunito
