@@ -73,10 +73,13 @@ private fun PredictiveScreen(
 }
 
 @Composable
-fun SpectraNavHost(navController: NavHostController = rememberNavController()) {
+fun SpectraNavHost(
+    navController: NavHostController = rememberNavController(),
+    startDestination: String = Screen.Home.route,
+) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = startDestination,
         enterTransition = { PetalMotion.forwardEnter() },
         exitTransition = { PetalMotion.forwardExit() },
         popEnterTransition = { PetalMotion.backEnter() },

@@ -66,6 +66,7 @@ import com.coolappstore.spectra.ui.m3e.PetalMaterialShapes
 import com.coolappstore.spectra.ui.m3e.PetalPageBackground
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraExpressiveTheme
+import com.coolappstore.spectra.ui.navigation.Screen
 import com.coolappstore.spectra.ui.navigation.SpectraNavHost
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -249,6 +250,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         SpectraForegroundService.start(this)
+        val startRoute = if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
+            Screen.AppFreezer.route
+        } else {
+            Screen.Home.route
+        }
 
         setContent {
             val dynamicColor by AppPreferences.get(AppPreferences.DYNAMIC_COLOR, true).collectAsState(true)
@@ -303,7 +309,7 @@ class MainActivity : ComponentActivity() {
                         visible = !showSplash && !showOnboarding,
                         enter = fadeIn(tween(300)),
                     ) {
-                        SpectraNavHost()
+                        SpectraNavHost(startDestination = startRoute)
                     }
 
                     if (showOnboarding) {
