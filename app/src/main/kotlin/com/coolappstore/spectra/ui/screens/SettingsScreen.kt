@@ -120,6 +120,7 @@ fun SettingsScreen(navController: NavController) {
     val themeMode by AppPreferences.get(AppPreferences.DARK_THEME, 0).collectAsState(0)
     val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
     val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, true).collectAsState(true)
+    val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
     val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
     val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
@@ -397,6 +398,15 @@ fun SettingsScreen(navController: NavController) {
                         icon = Icons.Rounded.AutoAwesome,
                         checked = bloomEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.BLOOM_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Quantum Launch Animation",
+                        subtitle = "Spectra glyph stream + emblem on cold start",
+                        icon = Icons.Rounded.RocketLaunch,
+                        checked = launchAnimationEnabled,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
 

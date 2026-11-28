@@ -238,8 +238,9 @@ object AppPreferences {
     val TERMINAL_THEME_INDEX         = intPreferencesKey("terminal_theme_index")  // 0-9 for 10 themes
     val TASK_UPDATE_INTERVAL         = intPreferencesKey("task_update_interval")
 
-    // Onboarding
+    // Onboarding & Launch
     val FIRST_LAUNCH_DONE            = booleanPreferencesKey("first_launch_done")
+    val LAUNCH_ANIMATION_ENABLED     = booleanPreferencesKey("launch_animation_enabled")
 
     // Bluetooth Auto-EQ & Privacy Guard
     val BT_EQ_PROFILES_JSON          = stringPreferencesKey("bt_eq_profiles_json")

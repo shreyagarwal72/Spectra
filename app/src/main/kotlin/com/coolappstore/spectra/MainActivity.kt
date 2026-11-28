@@ -68,81 +68,12 @@ import com.coolappstore.spectra.ui.m3e.PetalMaterialShapes
 import com.coolappstore.spectra.ui.m3e.PetalPageBackground
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraExpressiveTheme
+import com.coolappstore.spectra.ui.m3e.SpectraQuantumSplashScreen
+import com.coolappstore.spectra.ui.m3e.SpectraSplashState
 import com.coolappstore.spectra.ui.navigation.Screen
 import com.coolappstore.spectra.ui.navigation.SpectraNavHost
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-@Composable
-private fun SpectraSplashScreen(onFinished: () -> Unit) {
-    val scale = remember { Animatable(0.4f) }
-    val alpha = remember { Animatable(1f) }
-    val spin = remember { Animatable(-25f) }
-
-    LaunchedEffect(Unit) {
-        launch {
-            scale.animateTo(
-                1f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-            )
-        }
-        launch {
-            spin.animateTo(
-                0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessLow,
-                ),
-            )
-        }
-        delay(900)
-        alpha.animateTo(0f, animationSpec = tween(320, easing = FastOutSlowInEasing))
-        onFinished()
-    }
-
-    Box(
-        Modifier.fillMaxSize().alpha(alpha.value),
-        contentAlignment = Alignment.Center,
-    ) {
-        PetalPageBackground(pageKey = "spectra_splash", modifier = Modifier.fillMaxSize())
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                Modifier
-                    .size(96.dp)
-                    .scale(scale.value)
-                    .rotate(spin.value)
-                    .clip(PetalMaterialShapes.Flower.toShape())
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(44.dp),
-                )
-            }
-            Spacer(Modifier.height(18.dp))
-            Text(
-                text = "Spectra",
-                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(scale.value),
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Expressive Android Toolkit",
-                style = PetalText.rowSubtitle,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(scale.value),
-            )
-        }
-    }
-}
 
 @Composable
 private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
@@ -269,6 +200,7 @@ class MainActivity : ComponentActivity() {
             val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
             val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
             val firstLaunchDone by AppPreferences.get(AppPreferences.FIRST_LAUNCH_DONE, false).collectAsState(false)
+            val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
             val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
             val systemDark = isSystemInDarkTheme()
 
@@ -312,8 +244,17 @@ class MainActivity : ComponentActivity() {
                 colorStyle = ColorStyle.fromName(colorStyleName),
                 expressiveShapesEnabled = shapesEnabled,
             ) {
-                var showSplash by remember { mutableStateOf(true) }
+                var showSplash by remember {
+                    mutableStateOf(launchAnimationEnabled && !SpectraSplashState.hasShownThisSession)
+                }
                 var showOnboarding by remember { mutableStateOf(false) }
+
+                LaunchedEffect(launchAnimationEnabled) {
+                    if (!launchAnimationEnabled && showSplash) {
+                        showSplash = false
+                        if (!firstLaunchDone) showOnboarding = true
+                    }
+                }
 
                 Box(Modifier.fillMaxSize()) {
                     AnimatedVisibility(
@@ -333,10 +274,12 @@ class MainActivity : ComponentActivity() {
                     }
 
                     if (showSplash) {
-                        SpectraSplashScreen {
-                            showSplash = false
-                            if (!firstLaunchDone) showOnboarding = true
-                        }
+                        SpectraQuantumSplashScreen(
+                            onFinished = {
+                                showSplash = false
+                                if (!firstLaunchDone) showOnboarding = true
+                            },
+                        )
                     }
                 }
             }
