@@ -2,5 +2,5 @@
 <full-backup-content>
     <include domain="sharedpref" path="." />
     <exclude domain="sharedpref" path="spectra_app_updater_secrets.xml" />
-    <exclude domain="file" path="datastore" />
+    <!-- Only sharedpref is included; files/datastore are excluded by default -->
 </full-backup-content>
