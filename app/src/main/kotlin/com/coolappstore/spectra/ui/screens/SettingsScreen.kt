@@ -75,7 +75,9 @@ import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
 import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
 import com.coolappstore.spectra.ui.m3e.GSFlexPreset
 import com.coolappstore.spectra.ui.m3e.PetalBadgeVariant
-import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
+import com.coolappstore.spectra.ui.m3e.PetalButton
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.PetalGroup
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalGroupNavigationRow
@@ -237,23 +239,36 @@ fun SettingsScreen(navController: NavController) {
     }
 
     if (showResetDialog) {
-        PetalDialog(
+        PetalBottomSheet(
             onDismissRequest = { showResetDialog = false },
             title = "Reset All Settings?",
-            confirmText = "Reset",
-            onConfirm = {
-                showResetDialog = false
-                scope.launch {
-                    AppPreferences.clearAll()
-                    AppPreferences.set(AppPreferences.FIRST_LAUNCH_DONE, true)
-                    Toast.makeText(context, "All settings reset", Toast.LENGTH_SHORT).show()
-                }
-            },
         ) {
             Text(
                 "This resets all Spectra preferences and theme options back to defaults.",
                 style = PetalText.dialogBody,
             )
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PetalTonalButton(
+                    onClick = { showResetDialog = false },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Cancel", style = PetalText.button)
+                }
+                PetalButton(
+                    onClick = {
+                        showResetDialog = false
+                        scope.launch {
+                            AppPreferences.clearAll()
+                            AppPreferences.set(AppPreferences.FIRST_LAUNCH_DONE, true)
+                            Toast.makeText(context, "All settings reset", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Reset", style = PetalText.button)
+                }
+            }
         }
     }
 

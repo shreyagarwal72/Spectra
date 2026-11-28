@@ -49,7 +49,7 @@ import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
 import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalLoadingIndicator
-import com.coolappstore.spectra.ui.m3e.PetalOutlinedButton
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
@@ -178,9 +178,9 @@ fun AppFreezerScreen(navController: NavController) {
                             Spacer(Modifier.width(4.dp))
                             Text("Freeze (${selectedApps.size})", style = PetalText.button)
                         }
-                        PetalOutlinedButton(
+                        PetalTonalButton(
                             onClick = {
-                                if (selectedApps.isEmpty()) return@PetalOutlinedButton
+                                if (selectedApps.isEmpty()) return@PetalTonalButton
                                 scope.launch(Dispatchers.IO) {
                                     selectedApps.forEach { pkg -> AppFreezerHelper.unfreezeApp(pkg) }
                                     frozenApps = frozenApps - selectedApps

@@ -8,9 +8,14 @@ import android.os.Environment
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -30,12 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
+import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.SpectraSearchField
 import kotlinx.coroutines.Dispatchers
@@ -94,31 +101,9 @@ fun ApkAuditorScreen(navController: NavController) {
     }
 
     selectedApp?.let { app ->
-        PetalDialog(
+        PetalBottomSheet(
             onDismissRequest = { selectedApp = null },
             title = app.name,
-            confirmText = "Extract APK",
-            dismissText = "Close",
-            onConfirm = {
-                scope.launch(Dispatchers.IO) {
-                    val ok = runCatching {
-                        val outDir = File(
-                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                            "Spectra"
-                        ).also { it.mkdirs() }
-                        val outFile = File(outDir, "${app.packageName}_${app.versionName}.apk")
-                        File(app.sourceDir).copyTo(outFile, overwrite = true)
-                    }.isSuccess
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            context,
-                            if (ok) "Saved to Downloads/Spectra/" else "Failed to extract APK",
-                            Toast.LENGTH_LONG,
-                        ).show()
-                        selectedApp = null
-                    }
-                }
-            },
         ) {
             val topPerms = app.requestedPerms
                 .map { it.substringAfterLast('.') }
@@ -130,6 +115,40 @@ fun ApkAuditorScreen(navController: NavController) {
                     topPerms.ifEmpty { "None declared" },
                 style = PetalText.dialogBody,
             )
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PetalTonalButton(
+                    onClick = { selectedApp = null },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Close", style = PetalText.button)
+                }
+                PetalButton(
+                    onClick = {
+                        scope.launch(Dispatchers.IO) {
+                            val ok = runCatching {
+                                val outDir = File(
+                                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                                    "Spectra"
+                                ).also { it.mkdirs() }
+                                val outFile = File(outDir, "${app.packageName}_${app.versionName}.apk")
+                                File(app.sourceDir).copyTo(outFile, overwrite = true)
+                            }.isSuccess
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(
+                                    context,
+                                    if (ok) "Saved to Downloads/Spectra/" else "Failed to extract APK",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                                selectedApp = null
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Extract APK", style = PetalText.button)
+                }
+            }
         }
     }
 

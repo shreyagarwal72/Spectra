@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
-import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
@@ -84,12 +84,9 @@ fun ScreenOffActionsScreen(navController: NavController) {
     }
 
     if (showAppPicker) {
-        PetalDialog(
+        PetalBottomSheet(
             onDismissRequest = { showAppPicker = false },
             title = "Pick an App",
-            confirmText = "Cancel",
-            onConfirm = { showAppPicker = false },
-            dismissText = null,
         ) {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 PetalRowGroup {

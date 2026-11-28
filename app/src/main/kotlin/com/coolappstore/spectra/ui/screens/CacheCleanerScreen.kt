@@ -47,7 +47,7 @@ import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
 import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalLoadingIndicator
-import com.coolappstore.spectra.ui.m3e.PetalOutlinedButton
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
@@ -180,7 +180,7 @@ fun CacheCleanerScreen(navController: NavController) {
                             style = PetalText.button,
                         )
                     }
-                    PetalOutlinedButton(
+                    PetalTonalButton(
                         onClick = {
                             context.startActivity(
                                 Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=moe.shizuku.privileged.api"))

@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
-import com.coolappstore.spectra.ui.m3e.PetalOutlinedButton
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
@@ -195,7 +194,7 @@ fun EyeDropperScreen(navController: NavController) {
                                                 Spacer(Modifier.width(4.dp))
                                                 Text("Copy", style = PetalText.badge)
                                             }
-                                            PetalOutlinedButton(
+                                            PetalTonalButton(
                                                 onClick = { pickedColor = null; hexValue = ""; samplerBitmap = null; samplerImageUri = null },
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                             ) {

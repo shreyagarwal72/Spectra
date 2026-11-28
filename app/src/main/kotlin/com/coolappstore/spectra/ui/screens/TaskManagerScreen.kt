@@ -36,7 +36,7 @@ import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
 import com.coolappstore.spectra.features.appfreezer.AppFreezerHelper
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
-import com.coolappstore.spectra.ui.m3e.PetalDialog
+import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
 import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
@@ -334,12 +334,9 @@ fun TaskManagerScreen(navController: NavController) {
     }
 
     if (showIntervalPicker) {
-        PetalDialog(
+        PetalBottomSheet(
             onDismissRequest = { showIntervalPicker = false },
             title = "Refresh Interval",
-            confirmText = "Done",
-            onConfirm = { showIntervalPicker = false },
-            dismissText = null,
         ) {
             PetalRowGroup {
                 intervalOptions.forEach { (sec, label) ->
@@ -350,6 +347,7 @@ fun TaskManagerScreen(navController: NavController) {
                         onClick = {
                             intervalSec = sec
                             scope.launch { AppPreferences.set(AppPreferences.TASK_UPDATE_INTERVAL, sec) }
+                            showIntervalPicker = false
                         },
                     )
                 }
