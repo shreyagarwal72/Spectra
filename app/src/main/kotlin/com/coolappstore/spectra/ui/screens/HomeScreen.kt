@@ -1,7 +1,5 @@
 package com.coolappstore.spectra.ui.screens
 
-import android.app.ActivityOptions
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -311,18 +309,7 @@ fun HomeScreen(navController: NavController) {
                                 position = pos,
                                 iconContainer = container,
                                 iconTint = tint,
-                                onClick = {
-                                    if (feature.route == Screen.AppFreezer.route) {
-                                        val opts = ActivityOptions.makeCustomAnimation(context, 0, 0).toBundle()
-                                        context.startActivity(
-                                            Intent(context, com.aistra.hail.ui.main.MainActivity::class.java)
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                            opts,
-                                        )
-                                    } else {
-                                        navController.navigate(feature.route)
-                                    }
-                                },
+                                onClick = { navController.navigate(feature.route) },
                             )
                         }
                     }

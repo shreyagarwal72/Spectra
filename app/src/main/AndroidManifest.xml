@@ -86,7 +86,12 @@
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Spectra" />
+            android:theme="@style/Theme.Spectra">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
 
         <!-- Launcher icon variants (switched at runtime by AppIconManager). Exactly one is enabled. -->
         <activity-alias
@@ -243,16 +248,6 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <!-- Hail App Freezer Integration -->
-        <activity
-            android:name="com.aistra.hail.ui.main.MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:theme="@style/Theme.Hail">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-            </intent-filter>
-        </activity>
         <activity
             android:name="com.aistra.hail.ui.api.ApiActivity"
             android:excludeFromRecents="true"
