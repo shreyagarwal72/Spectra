@@ -161,6 +161,18 @@
             android:exported="false" />
         <service android:name=".features.navbar.NavBarOverlayService"
             android:exported="false" />
+        <service android:name=".features.volume.VolumeOverlayService"
+            android:exported="false" />
+        <service android:name=".features.fakecall.FakeCallOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall" />
+        <service android:name=".features.fakecall.FakeCallConnectionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
         <service android:name=".features.screensaver.ScreensaverService"
             android:exported="true"
             android:permission="android.permission.BIND_DREAM_SERVICE">
@@ -219,6 +231,9 @@
         <service android:name=".features.tiles.VolumeBoostTileService" android:exported="true"
             android:label="@string/tile_volume_boost" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.keepon.KeepScreenOnTileService" android:exported="true"
+            android:label="Keep Screen On" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 
         <!-- Receivers / Providers -->
         <receiver android:name=".services.BootReceiver" android:exported="true">
@@ -228,6 +243,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".features.autoreboot.AutoRebootReceiver" android:exported="false" />
+        <receiver android:name=".features.fakecall.FakeCallAlarmReceiver" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
