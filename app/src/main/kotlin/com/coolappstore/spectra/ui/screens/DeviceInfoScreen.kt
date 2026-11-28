@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.ElectricBolt
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Security
@@ -40,13 +41,22 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.coolappstore.spectra.shizuku.ShizukuManager
+import com.coolappstore.spectra.shizuku.ShizukuProcessHelper
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
@@ -57,6 +67,9 @@ import kotlin.math.sqrt
 @Composable
 fun DeviceInfoScreen(navController: NavController) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var thermalSummary by remember { mutableStateOf("Tap Scan to inspect via Shizuku") }
+    var wakelockSummary by remember { mutableStateOf("Not scanned") }
     data class InfoItem(val label: String, val value: String, val icon: ImageVector)
 
     val items = remember {
@@ -186,6 +199,32 @@ fun DeviceInfoScreen(navController: NavController) {
                                 stat(icon = item.icon, label = item.label, value = item.value)
                             }
                         }
+                    }
+                }
+            }
+
+            item(key = "sec_shizuku_diag") {
+                PetalSettingsSection(title = "Thermal & Wakelock Inspector (Shizuku)") {
+                    PetalRowGroup {
+                        stat(icon = Icons.Rounded.LocalFireDepartment, label = "Thermal Status", value = thermalSummary)
+                        stat(icon = Icons.Rounded.BatteryFull, label = "Active WakeLocks", value = wakelockSummary)
+                        action(
+                            icon = Icons.Rounded.LocalFireDepartment,
+                            title = "Scan Thermal & Wakelocks",
+                            subtitle = if (ShizukuManager.isReady()) "Query dumpsys thermalservice & power" else "Requires Shizuku permission",
+                            actionLabel = "Scan",
+                            enabled = ShizukuManager.isReady(),
+                            onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    val (_, thermOut) = ShizukuProcessHelper.runCommandWithOutput("dumpsys thermalservice | grep -E 'Current thermal status|mStatus' | head -n 2")
+                                    val (_, wakeOut) = ShizukuProcessHelper.runCommandWithOutput("dumpsys power | grep -E 'Wake Locks: size=' | head -n 1")
+                                    withContext(Dispatchers.Main) {
+                                        thermalSummary = thermOut.ifBlank { "No throttling reported" }.take(60)
+                                        wakelockSummary = wakeOut.ifBlank { "None active" }.take(60)
+                                    }
+                                }
+                            },
+                        )
                     }
                 }
             }

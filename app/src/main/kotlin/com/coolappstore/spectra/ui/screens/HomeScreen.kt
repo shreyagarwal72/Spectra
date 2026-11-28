@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryAlert
@@ -103,6 +104,8 @@ data class FeatureItem(
 )
 
 val SpectraAllFeatures: List<FeatureItem> = listOf(
+    // Flagship Unlocks
+    FeatureItem("Flagship Unlocks", "Z Tweaks blur, glow, 120Hz & OEM overrides", Icons.Rounded.AutoAwesome, Screen.FlagshipUnlocks.route, "Flagship Unlocks", iconColor = 0xFF7C4DFFL),
     // Gestures
     FeatureItem("Shake for Torch", "Shake phone to toggle flashlight", Icons.Rounded.FlashOn, Screen.ShakeTorch.route, "Gestures", iconColor = 0xFFFF9800L),
     FeatureItem("Twist for Camera", "Twist wrist to open camera", Icons.Rounded.CameraAlt, Screen.TwistCamera.route, "Gestures", iconColor = 0xFF009688L),
@@ -141,6 +144,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
+    FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
     // Communication
     FeatureItem("Walkie Talkie", "Push-to-talk over Wi-Fi Direct", Icons.Rounded.SettingsVoice, Screen.WalkieTalkie.route, "Communication", iconColor = 0xFF009688L),
     FeatureItem("Fake Call", "Simulate an incoming call", Icons.Rounded.Call, Screen.FakeCall.route, "Communication", iconColor = 0xFF4CAF50L),

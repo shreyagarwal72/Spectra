@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.ui.screens
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -29,12 +37,14 @@ import androidx.compose.material.icons.automirrored.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +69,12 @@ import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.statusColors
 import kotlin.math.cos
+import kotlin.math.log10
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 
 @Composable
 fun CompassScreen(navController: NavController) {
@@ -73,7 +87,47 @@ fun CompassScreen(navController: NavController) {
     var rawY by remember { mutableFloatStateOf(0f) }
     var rawZ by remember { mutableFloatStateOf(0f) }
     var lux by remember { mutableFloatStateOf(-1f) }
+    var dbMeterActive by remember { mutableStateOf(false) }
+    var decibels by remember { mutableFloatStateOf(0f) }
     var compassTheme by remember { mutableStateOf("Classic") }
+
+    val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) dbMeterActive = true
+    }
+
+    LaunchedEffect(dbMeterActive) {
+        if (!dbMeterActive) {
+            decibels = 0f
+            return@LaunchedEffect
+        }
+        withContext(Dispatchers.IO) {
+            val minBuf = AudioRecord.getMinBufferSize(8000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(1024)
+            val recorder = runCatching {
+                @Suppress("MissingPermission")
+                AudioRecord(MediaRecorder.AudioSource.MIC, 8000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, minBuf)
+            }.getOrNull() ?: return@withContext
+            val buf = ShortArray(minBuf / 2)
+            try {
+                recorder.startRecording()
+                while (isActive && dbMeterActive) {
+                    val read = recorder.read(buf, 0, buf.size)
+                    if (read > 0) {
+                        var sum = 0.0
+                        for (i in 0 until read) {
+                            val s = buf[i].toDouble()
+                            sum += s * s
+                        }
+                        val rms = sqrt(sum / read).coerceAtLeast(1.0)
+                        val db = (20.0 * log10(rms)).toFloat().coerceIn(0f, 110f)
+                        withContext(Dispatchers.Main) { decibels = db }
+                    }
+                }
+            } finally {
+                runCatching { recorder.stop() }
+                runCatching { recorder.release() }
+            }
+        }
+    }
     val compassThemes = listOf("Classic", "Neon", "Minimal", "Military", "Space", "Ocean")
 
     val animAzimuth by animateFloatAsState(
@@ -221,6 +275,35 @@ fun CompassScreen(navController: NavController) {
                             progress = (magStrength / 120f).coerceIn(0f, 1f),
                         )
                         stat(icon = Icons.Rounded.Sensors, label = "X / Y / Z (µT)", value = "${rawX.toInt()} / ${rawY.toInt()} / ${rawZ.toInt()}")
+                    }
+                }
+            }
+
+            item(key = "db_meter") {
+                PetalSettingsSection(title = "Acoustic Decibel Meter") {
+                    PetalRowGroup {
+                        toggle(
+                            icon = Icons.Rounded.Mic,
+                            title = "Live Sound Level (dB)",
+                            subtitle = if (dbMeterActive) "${"%.1f".format(decibels)} dB SPL" else "Tap to measure ambient noise",
+                            checked = dbMeterActive,
+                            onCheckedChange = { enable ->
+                                if (enable) {
+                                    val hasMic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                                    if (hasMic) dbMeterActive = true else micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                } else {
+                                    dbMeterActive = false
+                                }
+                            },
+                        )
+                        if (dbMeterActive) {
+                            progress(
+                                icon = Icons.Rounded.Mic,
+                                title = "Ambient Noise",
+                                subtitle = "${"%.1f".format(decibels)} dB (0 – 110 dB)",
+                                progress = (decibels / 110f).coerceIn(0f, 1f),
+                            )
+                        }
                     }
                 }
             }
