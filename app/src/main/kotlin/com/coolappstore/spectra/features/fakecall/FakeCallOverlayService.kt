@@ -42,21 +42,46 @@ class FakeCallOverlayService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     companion object {
-        const val ACTION_STOP    = "action_stop_fake_call"
-        const val EXTRA_NAME     = "caller_name"
-        const val EXTRA_NUMBER   = "caller_number"
-        const val EXTRA_AVATAR   = "caller_avatar"
-        const val EXTRA_RINGTONE = "ringtone_type"
-        const val NOTIF_ID       = 9001
+        const val ACTION_STOP      = "action_stop_fake_call"
+        const val EXTRA_NAME       = "caller_name"
+        const val EXTRA_NUMBER     = "caller_number"
+        const val EXTRA_AVATAR     = "caller_avatar"
+        const val EXTRA_RINGTONE   = "ringtone_type"
+        const val EXTRA_DIALER_UI  = "dialer_ui_style"
+        const val NOTIF_ID         = 9001
 
-        fun start(ctx: Context, name: String, number: String, avatar: String, ringtone: String) {
+        fun detectDefaultDialerStyle(): String {
+            val brand = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
+            return when {
+                listOf("oppo", "oneplus", "realme").any { it in brand } -> "ColorOS / OxygenOS"
+                "samsung" in brand -> "Samsung One UI"
+                listOf("xiaomi", "redmi", "poco").any { it in brand } -> "Xiaomi HyperOS"
+                "google" in brand -> "Google Pixel"
+                else -> "Spectra"
+            }
+        }
+
+        fun start(
+            ctx: Context,
+            name: String,
+            number: String,
+            avatar: String,
+            ringtone: String,
+            dialerStyle: String = detectDefaultDialerStyle(),
+        ) {
             if (!Settings.canDrawOverlays(ctx)) return
-            ctx.startService(Intent(ctx, FakeCallOverlayService::class.java).apply {
+            val intent = Intent(ctx, FakeCallOverlayService::class.java).apply {
                 putExtra(EXTRA_NAME, name)
                 putExtra(EXTRA_NUMBER, number)
                 putExtra(EXTRA_AVATAR, avatar)
                 putExtra(EXTRA_RINGTONE, ringtone)
-            })
+                putExtra(EXTRA_DIALER_UI, dialerStyle)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ctx.startForegroundService(intent)
+            } else {
+                ctx.startService(intent)
+            }
         }
 
         fun stop(ctx: Context) {
@@ -78,13 +103,14 @@ class FakeCallOverlayService : Service() {
         if (intent?.action == ACTION_STOP) {
             cleanup(); stopSelf(); return START_NOT_STICKY
         }
-        val name     = intent?.getStringExtra(EXTRA_NAME)     ?: "Unknown"
-        val number   = intent?.getStringExtra(EXTRA_NUMBER)   ?: ""
-        val avatar   = intent?.getStringExtra(EXTRA_AVATAR)   ?: "📞"
-        val ringtone = intent?.getStringExtra(EXTRA_RINGTONE) ?: "Default"
+        val name        = intent?.getStringExtra(EXTRA_NAME)      ?: "Unknown"
+        val number      = intent?.getStringExtra(EXTRA_NUMBER)    ?: ""
+        val avatar      = intent?.getStringExtra(EXTRA_AVATAR)    ?: "📞"
+        val ringtone    = intent?.getStringExtra(EXTRA_RINGTONE)  ?: "Default"
+        val dialerStyle = intent?.getStringExtra(EXTRA_DIALER_UI) ?: detectDefaultDialerStyle()
 
         startForeground(NOTIF_ID, buildNotif(name, number))
-        showCallScreen(name, number, avatar, ringtone)
+        showCallScreen(name, number, avatar, ringtone, dialerStyle)
         return START_NOT_STICKY
     }
 
@@ -125,31 +151,58 @@ class FakeCallOverlayService : Service() {
 
     // ─── Incoming call screen ─────────────────────────────────────────────────
 
-    private fun showCallScreen(name: String, number: String, avatar: String, ringtone: String) {
+    private fun oemPalette(style: String): Triple<IntArray, Int, Int> {
+        // Triple(gradientColors, avatarColorsStart, acceptColor)
+        return when (style) {
+            "ColorOS / OxygenOS" -> Triple(
+                intArrayOf(Color.parseColor("#081C15"), Color.parseColor("#112D24"), Color.parseColor("#091512")),
+                Color.parseColor("#2D6A4F"),
+                Color.parseColor("#00C853"),
+            )
+            "Samsung One UI" -> Triple(
+                intArrayOf(Color.parseColor("#0B162C"), Color.parseColor("#182B4D"), Color.parseColor("#0D1526")),
+                Color.parseColor("#3B5998"),
+                Color.parseColor("#2EBD59"),
+            )
+            "Google Pixel" -> Triple(
+                intArrayOf(Color.parseColor("#131314"), Color.parseColor("#1F2024"), Color.parseColor("#131314")),
+                Color.parseColor("#3C4043"),
+                Color.parseColor("#34A853"),
+            )
+            "Xiaomi HyperOS" -> Triple(
+                intArrayOf(Color.parseColor("#111118"), Color.parseColor("#1C1E2E"), Color.parseColor("#111118")),
+                Color.parseColor("#3F51B5"),
+                Color.parseColor("#00BFA5"),
+            )
+            else -> Triple(
+                intArrayOf(Color.parseColor("#0D1B2A"), Color.parseColor("#1A1A2E"), Color.parseColor("#16213E")),
+                Color.parseColor("#3D5A80"),
+                Color.parseColor("#43A047"),
+            )
+        }
+    }
+
+    private fun showCallScreen(name: String, number: String, avatar: String, ringtone: String, dialerStyle: String) {
         removeView()
         startRinging(ringtone)
 
-        val view = buildCallView(name, number, avatar)
+        val view = buildCallView(name, number, avatar, dialerStyle)
         overlayView = view
 
         try { wm?.addView(view, buildFullscreenParams()) } catch (e: Exception) { e.printStackTrace() }
     }
 
-    private fun buildCallView(name: String, number: String, avatar: String): View {
+    private fun buildCallView(name: String, number: String, avatar: String, dialerStyle: String): View {
         val ctx = this
         val density = resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
+        val (gradColors, avatarRingColor, acceptBtnColor) = oemPalette(dialerStyle)
 
-        // ── Root — full gradient background ──────────────────────────────────
+        // ── Root — OEM-styled full gradient background ────────────────────────
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            // Rich gradient: deep navy → dark blue-purple
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#0D1B2A"), Color.parseColor("#1A1A2E"), Color.parseColor("#16213E"))
-            )
-            // Extra top padding for status bar area (FLAG_LAYOUT_NO_LIMITS means we own that space)
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, gradColors)
             val statusBarHeight = try {
                 val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
                 if (resId > 0) resources.getDimensionPixelSize(resId) else dp(24)
@@ -165,12 +218,19 @@ class FakeCallOverlayService : Service() {
         }
         root.addView(rippleContainer)
 
-        // ── "Incoming Call" label ─────────────────────────────────────────────
+        // ── OEM Header Pill / Label ───────────────────────────────────────────
+        val headerLabel = when (dialerStyle) {
+            "ColorOS / OxygenOS" -> "SIM 1 · HD Voice · Incoming Call"
+            "Samsung One UI" -> "Incoming call · SIM 1"
+            "Google Pixel" -> "Incoming call"
+            "Xiaomi HyperOS" -> "HD · Incoming call"
+            else -> "Incoming Call"
+        }
         root.addView(TextView(ctx).apply {
-            text = "Incoming Call"
+            text = headerLabel
             textSize = 13f
-            letterSpacing = 0.12f
-            setTextColor(Color.argb(180, 180, 200, 255))
+            letterSpacing = 0.08f
+            setTextColor(Color.argb(200, 210, 225, 255))
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
@@ -179,12 +239,12 @@ class FakeCallOverlayService : Service() {
         // ── Avatar circle ─────────────────────────────────────────────────────
         val avatarBg = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            // Soft gradient ring
-            colors = intArrayOf(Color.parseColor("#3D5A80"), Color.parseColor("#2D2D5E"))
+            colors = intArrayOf(avatarRingColor, gradColors[1])
         }
         root.addView(TextView(ctx).apply {
             text = avatar
             textSize = 52f
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             background = avatarBg
         }, LinearLayout.LayoutParams(dp(128), dp(128)).apply {
@@ -256,9 +316,9 @@ class FakeCallOverlayService : Service() {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
         btnRow.addView(
-            actionCol("📞", "Accept", Color.parseColor("#43A047")) {
+            actionCol("📞", "Accept", acceptBtnColor) {
                 stopRinging()
-                showActiveCallScreen(name, number)
+                showActiveCallScreen(name, number, dialerStyle)
             },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
@@ -272,18 +332,19 @@ class FakeCallOverlayService : Service() {
 
     // ─── Active call screen ───────────────────────────────────────────────────
 
-    private fun showActiveCallScreen(name: String, number: String) {
+    private fun showActiveCallScreen(name: String, number: String, dialerStyle: String) {
         removeView()
         val density = resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
         var seconds = 0
+        val (gradColors, _, _) = oemPalette(dialerStyle)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#0D1B2A"), Color.parseColor("#1A1A2E"))
+                intArrayOf(gradColors[0], gradColors[1])
             )
             val statusBarHeight = try {
                 val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
@@ -343,8 +404,8 @@ class FakeCallOverlayService : Service() {
             }
             val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: return
             val am = getSystemService(AUDIO_SERVICE) as AudioManager
-            val vol = am.getStreamVolume(AudioManager.STREAM_RING).toFloat() /
-                      am.getStreamMaxVolume(AudioManager.STREAM_RING)
+            val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_RING).coerceAtLeast(1)
+            val vol = am.getStreamVolume(AudioManager.STREAM_RING).toFloat() / maxVol
             mediaPlayer = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)

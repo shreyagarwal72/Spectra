@@ -77,11 +77,13 @@ fun FakeCallScreen(navController: NavController) {
     var callerAvatar by remember { mutableStateOf("M") }
     var delaySeconds by remember { mutableIntStateOf(5) }
     var ringtoneType by remember { mutableStateOf("Default") }
+    var dialerStyle by remember { mutableStateOf(FakeCallOverlayService.detectDefaultDialerStyle()) }
     var isScheduled by remember { mutableStateOf(false) }
     var countdown by remember { mutableIntStateOf(0) }
 
     val avatarOptions = listOf("M", "D", "S", "B", "G", "A", "F", "O", "DR", "EX", "AI", "VIP", "H", "W")
     val ringtoneOptions = listOf("Default", "Vibrate Only")
+    val dialerStyles = listOf("ColorOS / OxygenOS", "Samsung One UI", "Google Pixel", "Xiaomi HyperOS", "Spectra")
 
     var hasOverlay by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -101,11 +103,10 @@ fun FakeCallScreen(navController: NavController) {
                 countdown--
             }
             isScheduled = false
-            FakeCallOverlayService.start(context, callerName, callerNumber, callerAvatar, ringtoneType)
+            FakeCallOverlayService.start(context, callerName, callerNumber, callerAvatar, ringtoneType, dialerStyle)
         }
     }
 
-    val contactPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val hasContactPerm = remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED,
@@ -140,6 +141,11 @@ fun FakeCallScreen(navController: NavController) {
                 }
             } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("FakeCallScreen", "Handled Exception", e) }
         }
+    }
+
+    val contactPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasContactPerm.value = granted
+        if (granted) contactPicker.launch(null)
     }
 
     SpectraScaffold(
@@ -233,6 +239,22 @@ fun FakeCallScreen(navController: NavController) {
                             value = callerNumber,
                             onValueChange = { callerNumber = it },
                         )
+                    }
+                }
+            }
+
+            item(key = "dialer_ui") {
+                PetalSettingsSection(title = "OEM Dialer UI Style") {
+                    PetalRowGroup {
+                        dialerStyles.forEach { style ->
+                            radio(
+                                icon = Icons.Rounded.PhoneInTalk,
+                                title = style,
+                                subtitle = if (style == FakeCallOverlayService.detectDefaultDialerStyle()) "Detected for your device" else "Simulated OEM call screen",
+                                selected = dialerStyle == style,
+                                onClick = { dialerStyle = style },
+                            )
+                        }
                     }
                 }
             }
