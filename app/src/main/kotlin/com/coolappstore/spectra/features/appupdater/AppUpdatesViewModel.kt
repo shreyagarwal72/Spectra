@@ -1,10 +1,16 @@
 package com.coolappstore.spectra.features.appupdater
 
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -162,8 +168,9 @@ class AppUpdatesViewModel : ViewModel() {
             release.assets.firstOrNull { it.name.endsWith(".apk") }?.name ?: "Auto"
         } else _selectedApkName.value
 
-        val downloadUrl = release.assets.find { it.name == apkName }?.downloadUrl
-            ?: release.assets.firstOrNull { it.name.endsWith(".apk") }?.downloadUrl
+        val selectedAsset = release.assets.find { it.name == apkName }
+            ?: release.assets.firstOrNull { it.name.endsWith(".apk") }
+        val downloadUrl = selectedAsset?.downloadUrl
 
         // Try to find installed app matching repo name
         val mappedPackageName = findInstalledPackage(context, repo.name)
@@ -189,7 +196,8 @@ class AppUpdatesViewModel : ViewModel() {
             selectedApkName = apkName,
             mappedPackageName = mappedPackageName,
             mappedAppName = mappedAppName,
-            allowPreReleases = _allowPreReleases.value
+            allowPreReleases = _allowPreReleases.value,
+            assetDigest = selectedAsset?.digest
         )
 
         storage.addOrUpdateTrackedRepo(trackedRepo)
@@ -231,16 +239,18 @@ class AppUpdatesViewModel : ViewModel() {
                             if (installed != null) compareVersions(release.tagName, installed) > 0 else false
                         } else false
 
+                        val matchedAsset = release.assets.find { it.name == repo.selectedApkName }
+                            ?: release.assets.firstOrNull { it.name.endsWith(".apk") }
                         val newRepo = repo.copy(
                             latestTagName = release.tagName,
                             latestReleaseName = release.name,
                             latestReleaseBody = release.body,
                             latestReleaseUrl = release.htmlUrl,
-                            downloadUrl = release.assets.find { it.name == repo.selectedApkName }?.downloadUrl
-                                ?: release.assets.firstOrNull { it.name.endsWith(".apk") }?.downloadUrl,
+                            downloadUrl = matchedAsset?.downloadUrl,
                             publishedAt = release.publishedAt,
                             isUpdateAvailable = isUpdateAvailable,
-                            lastETag = null
+                            lastETag = null,
+                            assetDigest = matchedAsset?.digest
                         )
 
                         if (newRepo != repo) {
@@ -280,14 +290,16 @@ class AppUpdatesViewModel : ViewModel() {
                 }
 
                 if (release != null) {
+                    val matchedAsset = release.assets.find { it.name == repo.selectedApkName }
+                        ?: release.assets.firstOrNull { it.name.endsWith(".apk") }
                     val updatedRepo = repo.copy(
                         latestTagName = release.tagName,
                         latestReleaseName = release.name,
                         latestReleaseBody = release.body,
                         latestReleaseUrl = release.htmlUrl,
-                        downloadUrl = release.assets.find { it.name == repo.selectedApkName }?.downloadUrl
-                            ?: release.assets.firstOrNull { it.name.endsWith(".apk") }?.downloadUrl,
-                        publishedAt = release.publishedAt
+                        downloadUrl = matchedAsset?.downloadUrl,
+                        publishedAt = release.publishedAt,
+                        assetDigest = matchedAsset?.digest
                     )
                     AppUpdatesStorage(context).addOrUpdateTrackedRepo(updatedRepo)
                     loadTrackedRepos(context)
@@ -328,6 +340,8 @@ class AppUpdatesViewModel : ViewModel() {
                 }
                 output.flush(); output.close(); input.close()
 
+                verifyDownloadedApk(context, file, repo)
+
                 withContext(Dispatchers.Main) { installApk(context, file) }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
@@ -339,16 +353,103 @@ class AppUpdatesViewModel : ViewModel() {
         }
     }
 
+    private fun verifyDownloadedApk(context: Context, file: File, repo: TrackedRepo) {
+        val expectedDigest = repo.assetDigest?.removePrefix("sha256:")?.trim()?.lowercase()
+        if (!expectedDigest.isNullOrBlank()) {
+            val md = java.security.MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { fis ->
+                val buf = ByteArray(8192)
+                var read: Int
+                while (fis.read(buf).also { read = it } != -1) {
+                    md.update(buf, 0, read)
+                }
+            }
+            val actual = md.digest().joinToString("") { "%02x".format(it) }
+            if (actual != expectedDigest) {
+                file.delete()
+                throw SecurityException("APK SHA-256 digest mismatch")
+            }
+        }
+
+        val mappedPkg = repo.mappedPackageName ?: return
+        val pm = context.packageManager
+        val installedInfo = try {
+            pm.getPackageInfo(mappedPkg, PackageManager.GET_SIGNING_CERTIFICATES)
+        } catch (_: Exception) {
+            null
+        } ?: return
+
+        val archiveInfo = pm.getPackageArchiveInfo(
+            file.absolutePath,
+            PackageManager.GET_SIGNING_CERTIFICATES,
+        ) ?: run {
+            file.delete()
+            throw SecurityException("Failed to read downloaded APK signing certificates")
+        }
+
+        val installedCerts = installedInfo.signingInfo?.apkContentsSigners?.map {
+            java.security.MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { b -> "%02x".format(b) }
+        }?.toSet().orEmpty()
+        val archiveCerts = archiveInfo.signingInfo?.apkContentsSigners?.map {
+            java.security.MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { b -> "%02x".format(b) }
+        }?.toSet().orEmpty()
+
+        if (installedCerts.isNotEmpty() && installedCerts.intersect(archiveCerts).isEmpty()) {
+            file.delete()
+            throw SecurityException("Downloaded APK signing certificate does not match installed app")
+        }
+    }
+
     private fun installApk(context: Context, file: File) {
         _installStatus.value = "Installing..."
         try {
+            val appContext = context.applicationContext
             val apkUri = FileProvider.getUriForFile(
-                context, "${context.packageName}.provider", file)
-            val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
-                data = apkUri
-                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
+                appContext, "${appContext.packageName}.provider", file
+            )
+            val installer = appContext.packageManager.packageInstaller
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            val sessionId = installer.createSession(params)
+            installer.openSession(sessionId).use { session ->
+                appContext.contentResolver.openInputStream(apkUri)?.use { input ->
+                    session.openWrite("base.apk", 0, file.length()).use { out ->
+                        input.copyTo(out)
+                        session.fsync(out)
+                    }
+                } ?: throw IllegalStateException("Unable to open APK URI from FileProvider")
+
+                val action = "${appContext.packageName}.INSTALL_COMMIT_$sessionId"
+                val receiver = object : BroadcastReceiver() {
+                    override fun onReceive(ctx: Context, intent: Intent) {
+                        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+                        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                            val confirmIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                            } else {
+                                @Suppress("DEPRECATION")
+                                intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                            }
+                            confirmIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let { appContext.startActivity(it) }
+                        }
+                        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                            runCatching { appContext.unregisterReceiver(this) }
+                        }
+                    }
+                }
+                ContextCompat.registerReceiver(
+                    appContext,
+                    receiver,
+                    IntentFilter(action),
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+                val pi = PendingIntent.getBroadcast(
+                    appContext,
+                    sessionId,
+                    Intent(action).setPackage(appContext.packageName),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                )
+                session.commit(pi.intentSender)
             }
-            context.startActivity(intent)
         } catch (e: Exception) {
             _errorMessage.value = "Install failed: ${e.message}"
         } finally {
