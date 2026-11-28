@@ -221,6 +221,7 @@ object AppPreferences {
     val VOLUME_STYLES_ENABLED        = booleanPreferencesKey("volume_styles_enabled")
     val AUTO_UPDATE_ENABLED          = booleanPreferencesKey("auto_update_enabled")
     val AUTO_UPDATE_INTERVAL_HOURS   = intPreferencesKey("auto_update_interval_hours")
+    val ALLOW_EXTERNAL_AUTOMATION    = booleanPreferencesKey("allow_external_automation")
     val ICON_STYLE_SOLID             = booleanPreferencesKey("icon_style_solid")  // true=solid, false=translucent
     /** App-Freeze tab pills: true = solid surface, false = frosted-glass (semi-transparent + blur) */
     val FREEZE_TAB_PILL_SOLID        = booleanPreferencesKey("freeze_tab_pill_solid")

@@ -114,6 +114,7 @@ fun SettingsScreen(navController: NavController) {
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
     val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
     val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
+    val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
 
     val hailPrefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
     LaunchedEffect(dynamicColor, themeMode, customPrimary) {
@@ -473,6 +474,14 @@ fun SettingsScreen(navController: NavController) {
                         checked = autoUpdate,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AUTO_UPDATE_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
+                    )
+                    PetalSettingsToggleRow(
+                        title = "Allow External Automation",
+                        subtitle = "Allow Tasker / third-party apps to trigger freeze & lock intents",
+                        icon = Icons.Rounded.Security,
+                        checked = allowExternalAutomation,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, it) } },
+                        position = PetalGroupPosition.MIDDLE,
                     )
                     if (autoUpdate) {
                         com.coolappstore.spectra.ui.m3e.PetalGroupSliderRow(

@@ -36,6 +36,9 @@ import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HTarget
 import com.aistra.hail.utils.HUI
 import com.aistra.hail.work.HWork.setAutoFreeze
+import com.coolappstore.spectra.data.AppPreferences
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 class ApiActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,6 +46,20 @@ class ApiActivity : ComponentActivity() {
         runCatching {
             if (handleAction(intent.action)) finish()
         }.onFailure(::setErrorDialog)
+    }
+
+    private fun verifyCallerAuthorized() {
+        val caller = callingPackage
+        if (caller == packageName) return
+        if (caller != null && checkCallingOrSelfPermission("com.coolappstore.spectra.permission.AUTOMATE") == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        val allowExternal = runBlocking {
+            AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).first()
+        }
+        if (!allowExternal) {
+            throw SecurityException("External automation is disabled. Enable 'Allow external automation' in Spectra Settings.")
+        }
     }
 
     private fun handleAction(action: String?): Boolean {
@@ -56,21 +73,24 @@ class ApiActivity : ComponentActivity() {
             Intent.ACTION_VIEW -> return handleSchema(intent.data)
 
             HailApi.ACTION_LAUNCH -> launchApp(requirePackage, runCatching { requireTagId }.getOrNull())
-            HailApi.ACTION_FREEZE -> setAppFrozen(requirePackage, true)
-            HailApi.ACTION_UNFREEZE -> setAppFrozen(requirePackage, false)
-            HailApi.ACTION_FREEZE_TAG -> setListFrozen(
-                true, HailData.checkedList.filter { requireTagId in it.tagIdList }, true
-            )
+            HailApi.ACTION_FREEZE -> { verifyCallerAuthorized(); setAppFrozen(requirePackage, true) }
+            HailApi.ACTION_UNFREEZE -> { verifyCallerAuthorized(); setAppFrozen(requirePackage, false) }
+            HailApi.ACTION_FREEZE_TAG -> {
+                verifyCallerAuthorized()
+                setListFrozen(true, HailData.checkedList.filter { requireTagId in it.tagIdList }, true)
+            }
 
-            HailApi.ACTION_UNFREEZE_TAG -> setListFrozen(
-                false, HailData.checkedList.filter { requireTagId in it.tagIdList })
+            HailApi.ACTION_UNFREEZE_TAG -> {
+                verifyCallerAuthorized()
+                setListFrozen(false, HailData.checkedList.filter { requireTagId in it.tagIdList })
+            }
 
-            HailApi.ACTION_FREEZE_ALL -> setListFrozen(true)
-            HailApi.ACTION_UNFREEZE_ALL -> setListFrozen(false)
-            HailApi.ACTION_FREEZE_NON_WHITELISTED -> setListFrozen(true, skipWhitelisted = true)
-            HailApi.ACTION_FREEZE_AUTO -> setAutoFreeze(false)
-            HailApi.ACTION_LOCK -> lockScreen(false)
-            HailApi.ACTION_LOCK_FREEZE -> lockScreen(true)
+            HailApi.ACTION_FREEZE_ALL -> { verifyCallerAuthorized(); setListFrozen(true) }
+            HailApi.ACTION_UNFREEZE_ALL -> { verifyCallerAuthorized(); setListFrozen(false) }
+            HailApi.ACTION_FREEZE_NON_WHITELISTED -> { verifyCallerAuthorized(); setListFrozen(true, skipWhitelisted = true) }
+            HailApi.ACTION_FREEZE_AUTO -> { verifyCallerAuthorized(); setAutoFreeze(false) }
+            HailApi.ACTION_LOCK -> { verifyCallerAuthorized(); lockScreen(false) }
+            HailApi.ACTION_LOCK_FREEZE -> { verifyCallerAuthorized(); lockScreen(true) }
             else -> throw IllegalArgumentException("Unknown action:\n$action")
         }
         return true
