@@ -156,8 +156,8 @@ fun ApkAuditorScreen(navController: NavController) {
 
             item(key = "search") {
                 SpectraSearchField(
-                    value = query,
-                    onValueChange = { query = it },
+                    query = query,
+                    onQueryChange = { query = it },
                     placeholder = "Filter apps by name or package…",
                 )
             }
