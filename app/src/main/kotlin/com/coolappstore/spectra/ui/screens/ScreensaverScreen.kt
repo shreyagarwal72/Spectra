@@ -770,7 +770,7 @@ fun ScreensaverScreen(navController: NavController) {
             }
 
             // moto screensaver settings
-            // if (isMotoTheme) {
+            if (isMotoTheme) {
                 PetalSettingsSection("Animation") {
                     SsChipRow("Style", listOf("Pulse", "Breathe", "Ripple", "Static"), motoAnimStyle) {
                         scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_MOTO_ANIMATION_STYLE, it) }
@@ -920,7 +920,7 @@ fun ScreensaverScreen(navController: NavController) {
             }
 
             // windows phone settings
-            // if (isWPTheme) {
+            if (isWPTheme) {
                 PetalSettingsSection("Layout & Style") {
                     SsChipRow("Layout", listOf("Minimal", "Full"), wpLayout) { scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_LAYOUT, it) } }
                     SsChipRow("Clock Alignment", listOf("Left", "Center"), wpClockPosition) { scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_CLOCK_POSITION, it) } }
