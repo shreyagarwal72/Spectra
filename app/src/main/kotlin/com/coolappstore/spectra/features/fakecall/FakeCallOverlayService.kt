@@ -123,12 +123,8 @@ class FakeCallOverlayService : Service() {
             .setOngoing(true)
             .build()
 
-    // ─── Shared WindowManager params builder ─────────────────────────────────
-
-    /**
-     * ROOT CAUSE FIX: added FLAG_LAYOUT_NO_LIMITS so the overlay truly covers
-     * the entire screen including status bar and navigation bar areas.
-     */
+    // builds WindowManager params that cover the full screen (status + nav bar)
+    // FLAG_LAYOUT_NO_LIMITS extends the overlay into inset areas
     private fun buildFullscreenParams(): WindowManager.LayoutParams {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -149,8 +145,7 @@ class FakeCallOverlayService : Service() {
         ).apply { gravity = Gravity.TOP or Gravity.START }
     }
 
-    // ─── Incoming call screen ─────────────────────────────────────────────────
-
+    // Incoming call screen
     private fun oemPalette(style: String): Triple<IntArray, Int, Int> {
         // Triple(gradientColors, avatarColorsStart, acceptColor)
         return when (style) {
@@ -198,7 +193,7 @@ class FakeCallOverlayService : Service() {
         fun dp(v: Int) = (v * density).toInt()
         val (gradColors, avatarRingColor, acceptBtnColor) = oemPalette(dialerStyle)
 
-        // ── Root — OEM-styled full gradient background ────────────────────────
+        // Root — OEM-styled full gradient background
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -210,7 +205,7 @@ class FakeCallOverlayService : Service() {
             setPadding(dp(24), statusBarHeight + dp(16), dp(24), dp(48))
         }
 
-        // ── Ripple animation dots (decorative) ───────────────────────────────
+        // Ripple animation dots (decorative)
         val rippleContainer = FrameLayout(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(8)
@@ -218,7 +213,7 @@ class FakeCallOverlayService : Service() {
         }
         root.addView(rippleContainer)
 
-        // ── OEM Header Pill / Label ───────────────────────────────────────────
+        // OEM Header Pill / Label
         val headerLabel = when (dialerStyle) {
             "ColorOS / OxygenOS" -> "SIM 1 · HD Voice · Incoming Call"
             "Samsung One UI" -> "Incoming call · SIM 1"
@@ -236,7 +231,7 @@ class FakeCallOverlayService : Service() {
 
         root.addView(View(ctx), LinearLayout.LayoutParams(0, dp(32)))
 
-        // ── Avatar circle ─────────────────────────────────────────────────────
+        // Avatar circle
         val avatarBg = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             colors = intArrayOf(avatarRingColor, gradColors[1])
@@ -253,7 +248,7 @@ class FakeCallOverlayService : Service() {
 
         root.addView(View(ctx), LinearLayout.LayoutParams(0, dp(24)))
 
-        // ── Caller name ───────────────────────────────────────────────────────
+        // Caller name
         root.addView(TextView(ctx).apply {
             text = name
             textSize = 30f
@@ -263,7 +258,7 @@ class FakeCallOverlayService : Service() {
             letterSpacing = 0.01f
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
 
-        // ── Number ────────────────────────────────────────────────────────────
+        // Number
         if (number.isNotBlank()) {
             root.addView(View(ctx), LinearLayout.LayoutParams(0, dp(6)))
             root.addView(TextView(ctx).apply {
@@ -274,10 +269,10 @@ class FakeCallOverlayService : Service() {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
 
-        // ── Spacer to push buttons down ───────────────────────────────────────
+        // Spacer to push buttons down
         root.addView(LinearLayout(ctx), LinearLayout.LayoutParams(0, 0, 1f))
 
-        // ── Action buttons row ────────────────────────────────────────────────
+        // Action buttons row
         val btnRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -330,8 +325,7 @@ class FakeCallOverlayService : Service() {
         return root
     }
 
-    // ─── Active call screen ───────────────────────────────────────────────────
-
+    // Active call screen
     private fun showActiveCallScreen(name: String, number: String, dialerStyle: String) {
         removeView()
         val density = resources.displayMetrics.density
@@ -394,8 +388,7 @@ class FakeCallOverlayService : Service() {
         handler.postDelayed(timerRunnable, 1000L)
     }
 
-    // ─── Ringing ──────────────────────────────────────────────────────────────
-
+    // Ringing
     private fun startRinging(ringtoneType: String) {
         try {
             if (ringtoneType == "Vibrate Only") {

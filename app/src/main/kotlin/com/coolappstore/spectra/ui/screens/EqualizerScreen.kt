@@ -80,9 +80,7 @@ private fun uiToHwLevels(uiLevels: List<Float>, hwCount: Int): List<Float> {
     }
 }
 
-/**
- * Interpolate a base preset (5 or 10 bands) to any uiCount using linear interpolation.
- */
+// Interpolate a base preset (5 or 10 bands) to any uiCount using linear interpolation.
 private fun interpolatePreset(base5: List<Float>, base10: List<Float>, uiCount: Int): List<Float> {
     val base      = if (uiCount <= 7) base5 else base10
     val baseCount = if (uiCount <= 7) 5 else 10
@@ -131,7 +129,7 @@ private fun Modifier.verticalSlider(trackLength: Dp): Modifier =
         }
     }.rotate(270f)
 
-// ── EQ Curve ─────────────────────────────────────────────────────────────────
+// EQ Curve
 @Composable
 private fun EqCurveCanvas(levels: List<Float>, primaryColor: Color, modifier: Modifier = Modifier) {
     val animLevels = levels.map { level ->
@@ -162,7 +160,7 @@ private fun EqCurveCanvas(levels: List<Float>, primaryColor: Color, modifier: Mo
     }
 }
 
-// ── Bass Boost Ring ───────────────────────────────────────────────────────────
+// Bass Boost Ring
 @Composable
 private fun BassBoostRing(
     strength: Int,        // 0..1000
@@ -281,7 +279,7 @@ private fun BassBoostRing(
     }
 }
 
-// ── Main Screen ───────────────────────────────────────────────────────────────
+// Main Screen
 @Composable
 fun EqualizerScreen(navController: NavController) {
     val scope   = rememberCoroutineScope()
@@ -335,7 +333,7 @@ fun EqualizerScreen(navController: NavController) {
     // Real-time debounce holder — not a state so it won't trigger recomposition
     val realtimeJobHolder = remember { arrayOf<Job?>(null) }
 
-    /** Apply EQ to hardware immediately (called from real-time slider drag). */
+    // Apply EQ to hardware immediately (called from real-time slider drag).
     fun applyRealtime() {
         realtimeJobHolder[0]?.cancel()
         realtimeJobHolder[0] = scope.launch {
@@ -346,7 +344,7 @@ fun EqualizerScreen(navController: NavController) {
         }
     }
 
-    /** Persist to DataStore + apply — called on slider release. */
+    // Persist to DataStore + apply — called on slider release.
     fun onSliderFinished() {
         scope.launch {
             AppPreferences.set(AppPreferences.EQ_BAND_LEVELS, bandLevels.joinToString(","))
@@ -388,7 +386,7 @@ fun EqualizerScreen(navController: NavController) {
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
 
-            // ── Notice card ───────────────────────────────────────────────
+            // Notice card
             PetalGroupContainerCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 containerColor = MaterialTheme.colorScheme.tertiaryContainer,
@@ -408,7 +406,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── Error banner ──────────────────────────────────────────────
+            // Error banner
             if (!eqInitialized) {
                 PetalGroupContainerCard(
                     modifier = Modifier.padding(16.dp),
@@ -427,7 +425,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── EQ enable toggle ──────────────────────────────────────────
+            // EQ enable toggle
             PetalGroupContainerCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 containerColor = if (enabled) MaterialTheme.colorScheme.primaryContainer
@@ -462,7 +460,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── EQ curve ─────────────────────────────────────────────────
+            // EQ curve
             PetalGroupContainerCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -485,7 +483,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── Band sliders ──────────────────────────────────────────────
+            // Band sliders
             PetalGroupContainerCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -590,7 +588,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── Bass Booster ──────────────────────────────────────────────
+            // Bass Booster
             PetalGroupContainerCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = if (bassEnabled) MaterialTheme.colorScheme.secondaryContainer
@@ -668,7 +666,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── Presets ───────────────────────────────────────────────────
+            // Presets
             PetalGroupContainerCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -699,7 +697,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── Bluetooth Auto-EQ & Codec Profile ─────────────────────────
+            // Bluetooth Auto-EQ & Codec Profile
             val eqContext = LocalContext.current
             val btProfilesJson by AppPreferences.get(AppPreferences.BT_EQ_PROFILES_JSON, "{}").collectAsState("{}")
             val connectedBtName = remember {
@@ -757,7 +755,7 @@ fun EqualizerScreen(navController: NavController) {
                 }
             }
 
-            // ── Info card ─────────────────────────────────────────────────
+            // Info card
             PetalInfoCard(
                 title = "Audio Engine",
                 subtitle = "Hardware: $deviceBandCount bands · UI: $uiBandCount bands · EQ applies in real time while dragging.",

@@ -73,9 +73,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-/**
- * Material 3 Expressive Switch modeled after Petal's PetalSwitch & IconSwitch.
- */
+// Material 3 Expressive Switch modeled after Petal's PetalSwitch & IconSwitch.
 @Composable
 fun PetalSwitch(
     checked: Boolean,
@@ -280,9 +278,7 @@ private fun expressiveButtonShape(index: Int, count: Int): Shape = when {
     else -> RoundedCornerShape(6.dp)
 }
 
-/**
- * Connected segmented button group modeled after Petal's ExpressiveButtonGroup.
- */
+// Connected segmented button group modeled after Petal's ExpressiveButtonGroup.
 @Composable
 fun ExpressiveButtonGroup(
     items: List<ExpressiveSegmentItem>,
@@ -561,9 +557,7 @@ fun PetalOutlinedButton(
     )
 }
 
-/**
- * Material 3 Expressive SplitButton: connected primary action + trailing menu/sheet trigger.
- */
+// Material 3 Expressive SplitButton: connected primary action + trailing menu/sheet trigger.
 @Composable
 fun PetalSplitButton(
     primaryLabel: String,
@@ -600,9 +594,7 @@ fun PetalSplitButton(
     }
 }
 
-/**
- * Material 3 Expressive Floating Toolbar pill container.
- */
+// Material 3 Expressive Floating Toolbar pill container.
 @Composable
 fun PetalFloatingToolbar(
     modifier: Modifier = Modifier,

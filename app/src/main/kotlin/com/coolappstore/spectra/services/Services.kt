@@ -185,7 +185,7 @@ class SpectraForegroundService : Service() {
     }
 }
 
-// ── Boot Receiver ─────────────────────────────────────────────────────────────
+// Boot Receiver
 // BUG FIX: was starting service unconditionally on every boot — wasted battery
 // even when all features were disabled. Now only starts if at least one
 // sensor/background feature is enabled.

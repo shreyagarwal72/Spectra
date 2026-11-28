@@ -373,9 +373,7 @@ fun SpectraColorPickerRow(
     }
 }
 
-/**
- * Official Material 3 Expressive PullToRefreshBox with morphing LoadingIndicator.
- */
+// Official Material 3 Expressive PullToRefreshBox with morphing LoadingIndicator.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SpectraPullToRefreshBox(

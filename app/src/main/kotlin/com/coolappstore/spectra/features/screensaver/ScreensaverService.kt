@@ -96,9 +96,8 @@ class ScreensaverService : DreamService() {
         }
     }
 
-    // ─── Screensaver themes ───────────────────────────────────────────────────
-
-    // ─── Classic Clock ─── Bold large digits + AM/PM + seconds + full date ──────
+    // Screensaver themes
+    // Classic Clock ─── Bold large digits + AM/PM + seconds + full date
     private fun buildClock(color: Int, size: Float, showDate: Boolean = true,
                            showBattery: Boolean = false, clockColor: Int = color): View {
         val container = FrameLayout(this)
@@ -186,7 +185,7 @@ class ScreensaverService : DreamService() {
         return container
     }
 
-    // ─── Pure Time ─── Ultra-thin giant time, almost invisible date ──────────────
+    // Pure Time ─── Ultra-thin giant time, almost invisible date
     private fun buildMinimalClock(color: Int, size: Float): View {
         val container = FrameLayout(this)
         val thinTf = try { Typeface.create("sans-serif-thin", Typeface.NORMAL) }
@@ -228,7 +227,7 @@ class ScreensaverService : DreamService() {
         return container
     }
 
-    // ─── Ambient Float ─── Light-weight glowing clock, day + month-date ─────────
+    // Ambient Float ─── Light-weight glowing clock, day + month-date
     private fun buildFloatingClock(color: Int, size: Float): View {
         val container = FrameLayout(this)
         val lightTf = try { Typeface.create("sans-serif-light", Typeface.NORMAL) }
@@ -467,7 +466,7 @@ class ScreensaverService : DreamService() {
         }
     }
 
-    // ─── Moto Screen Saver ────────────────────────────────────────────────────
+    // Moto Screen Saver
     //
     // Reference layout (from original Motorola TurboPower screen):
     //   • Pure black background
@@ -484,7 +483,7 @@ class ScreensaverService : DreamService() {
     //
     private suspend fun buildMotoScreensaver(): View {
 
-        // ── Read all preferences ──────────────────────────────────────────
+        // Read all preferences
         val glowColorHex    = AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_GLOW_COLOR,         "#AA CC0077").first()
         val textColorHex    = AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_TEXT_COLOR,         "#FFFFFF").first()
         val arcColorHex     = AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_ARC_COLOR,          "#FFCC0077").first()
@@ -524,7 +523,7 @@ class ScreensaverService : DreamService() {
         val brandingOffsetX = AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_BRANDING_OFFSET_X,  0.50f).first()
         val brandingOffsetY = AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_BRANDING_OFFSET_Y,  0.950f).first()
 
-        // ── Resolved colours ──────────────────────────────────────────────
+        // Resolved colours
         val glowColor  = try { Color.parseColor(glowColorHex.replace(" ",""))  } catch (_: Exception) { Color.parseColor("#AACC0077") }
         val textColor  = try { Color.parseColor(textColorHex)                  } catch (_: Exception) { Color.WHITE }
         val arcColor   = try { Color.parseColor(arcColorHex.replace(" ",""))   } catch (_: Exception) { glowColor   }
@@ -571,7 +570,7 @@ class ScreensaverService : DreamService() {
                 val h   = height.toFloat()
                 val dp  = resources.displayMetrics.density
 
-                // ── Element anchor points ─────────────────────────────────
+                // Element anchor points
                 val glowCX   = w * glowOffsetX.coerceIn(0f, 1f)
                 val glowCY   = h * glowOffsetY.coerceIn(0.10f, 0.90f)
                 val numCX    = w * numOffsetX.coerceIn(0f, 1f)
@@ -580,12 +579,12 @@ class ScreensaverService : DreamService() {
                 val brandCX  = w * brandingOffsetX.coerceIn(0f, 1f)
                 val brandY   = h * brandingOffsetY.coerceIn(0.40f, 0.99f)
 
-                // ── Black background ──────────────────────────────────────
+                // Black background
                 canvas.drawColor(bgColor)
 
                 val gr = Color.red(glowColor); val gg = Color.green(glowColor); val gb = Color.blue(glowColor)
 
-                // ── Layered pulsing radial glow ───────────────────────────
+                // Layered pulsing radial glow
                 val pulse   = when (animStyle) {
                     "Breathe" -> sin(pulsePhase) * 0.14f
                     "Static"  -> 0f
@@ -610,7 +609,7 @@ class ScreensaverService : DreamService() {
                     canvas.drawCircle(glowCX, glowCY, lr, pGlow)
                 }
 
-                // ── Edge vignette ─────────────────────────────────────────
+                // Edge vignette
                 if (bgVignette) {
                     pGlow.shader = RadialGradient(w / 2f, h / 2f, maxOf(w, h) * 0.85f,
                         intArrayOf(Color.TRANSPARENT, Color.argb(170, 0, 0, 0)),
@@ -619,7 +618,7 @@ class ScreensaverService : DreamService() {
                 }
                 pGlow.shader = null
 
-                // ── Percentage number ─────────────────────────────────────
+                // Percentage number
                 // Large thin number + raised superscript "%" — exactly like Moto reference
                 val pctFontSz  = w * 0.26f * fontSz.coerceIn(0.3f, 2.5f)
                 val sufFontSz  = pctFontSz * suffixSizeMult.coerceIn(0.15f, 1.0f)
@@ -648,7 +647,7 @@ class ScreensaverService : DreamService() {
                     canvas.drawText(displaySuffix, numLeft + numW, baseline - pctFontSz * 0.32f, sufPaint)
                 }
 
-                // ── Thin arc + lightning bolt ─────────────────────────────
+                // Thin arc + lightning bolt
                 if (showArc) {
                     val arcR      = w * arcRadiusMult.coerceIn(0.06f, 0.50f) * fontSz.coerceIn(0.3f, 2.5f)
                     val strokeW   = arcStrokeWidth.coerceIn(1f, 16f) * dp
@@ -685,7 +684,7 @@ class ScreensaverService : DreamService() {
                     canvas.drawArc(arcRect, arcAngleStart, sweep, false, pArc)
                     pArc.shader = null
 
-                    // ── Lightning bolt at nadir of arc (270° = bottom dead centre) ──
+                    // Lightning bolt at nadir of arc (270° = bottom dead centre)
                     if (boltStyle != "None") {
                         // Nadir: arcCenterY + arcR (bottom of arc circle)
                         val bCX = arcCX
@@ -710,7 +709,7 @@ class ScreensaverService : DreamService() {
                     }
                 }
 
-                // ── Bottom large arc — only top sliver visible ────────────
+                // Bottom large arc — only top sliver visible
                 // Giant circle whose centre is pushed below the screen, so only
                 // the top edge shows as the gentle arch seen in the Moto reference
                 if (showBranding) {
@@ -743,7 +742,7 @@ class ScreensaverService : DreamService() {
                     pArc.shader = null
                 }
 
-                // ── ⚡ TurboPower branding ─────────────────────────────────
+                // ⚡ TurboPower branding
                 if (showBranding) {
                     val bFontSz = w * 0.040f * fontSz.coerceIn(0.3f, 2.5f)
                     val bCapY   = brandY - bFontSz * 0.62f   // vertical centre of cap-height
@@ -786,8 +785,7 @@ class ScreensaverService : DreamService() {
     }
 
 
-    // ─── Windows Phone Screen Saver ───────────────────────────────────────────
-
+    // Windows Phone Screen Saver
     private suspend fun buildWindowsPhoneScreensaver(): View {
         val textColorHex  = AppPreferences.get(AppPreferences.SCREENSAVER_WP_TEXT_COLOR,       "#FFFFFF").first()
         val is24h         = AppPreferences.get(AppPreferences.SCREENSAVER_WP_IS_24H,           false).first()
@@ -917,7 +915,7 @@ class ScreensaverService : DreamService() {
 
                 val gap = (if (compact) 2f else 4f) * den
 
-                // ── Full layout — weather block drawn at top ───────────────
+                // Full layout — weather block drawn at top
                 if (isFullLayout) {
                     var wy      = vh * 0.042f
                     val fcDivX = vw * 0.58f
@@ -975,7 +973,7 @@ class ScreensaverService : DreamService() {
                     }
                 }
 
-                // ── Clock — positioned at clockVertPos fraction down screen ─
+                // Clock — positioned at clockVertPos fraction down screen
                 // clockVertPos 0.5 = middle, 0.75 = quite low
                 val clockAnchorY = vh * clockVertPos.coerceIn(0.35f, 0.90f)
 
@@ -995,7 +993,7 @@ class ScreensaverService : DreamService() {
 
                 var y = clkBase + paint.descent() + gap * 1.2f
 
-                // ── Date ──────────────────────────────────────────────────
+                // Date
                 if (showDate) {
                     val da = dateAlpha.coerceIn(0.2f, 1.0f)
                     paint.apply { typeface = segoeTf; textSize = datePx * 1.05f; color = tc(da * 0.88f); textAlign = al; letterSpacing = ls + 0.01f }
@@ -1006,7 +1004,7 @@ class ScreensaverService : DreamService() {
                     y += (-paint.ascent() + paint.descent()) + gap
                 }
 
-                // ── Events ────────────────────────────────────────────────
+                // Events
                 if (showEvents && eventTitle.isNotBlank()) {
                     y += gap * 2.5f
                     paint.apply { typeface = segoeTf; textSize = datePx * 0.85f; color = tc(0.86f); textAlign = al; letterSpacing = ls }
@@ -1033,7 +1031,7 @@ class ScreensaverService : DreamService() {
                 }
 
 
-                // ── Battery status ────────────────────────────────────────
+                // Battery status
                 if (showBattery) {
                     val battMgr = this@ScreensaverService.getSystemService(android.content.Context.BATTERY_SERVICE) as? android.os.BatteryManager
                     val battPct = battMgr?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
@@ -1088,7 +1086,7 @@ class ScreensaverService : DreamService() {
                     }
                 }
 
-                // ── Notifications at very bottom ──────────────────────────
+                // Notifications at very bottom
                 if (showNotif && (phoneCount > 0 || emailCount > 0)) {
                     val notifY = vh * 0.930f
                     val showI  = notifStyle == "Icons"   || notifStyle == "Both"
@@ -1117,9 +1115,7 @@ class ScreensaverService : DreamService() {
     }
 
 
-
-    // ─── Burn-in protection: move content slowly ──────────────────────────────
-
+    // Burn-in protection: move content slowly
     private fun startBurnInProtection(view: View, speed: Int, intervalSec: Int = 30) {
         val maxOffset = 80
         val stepMs = (intervalSec * 1000L).coerceAtLeast(3000L / speed.coerceIn(1, 10))
@@ -1142,8 +1138,7 @@ class ScreensaverService : DreamService() {
         moveRunnable?.let { handler.postDelayed(it, stepMs) }
     }
 
-    // ─── Lifecycle ────────────────────────────────────────────────────────────
-
+    // Lifecycle
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         scope.cancel()
@@ -1151,8 +1146,7 @@ class ScreensaverService : DreamService() {
         animators.forEach { it.cancel() }
     }
 
-    // ─── Data classes for animation ───────────────────────────────────────────
-
+    // Data classes for animation
     private class DigitalRainColumn(
         val x: Float, val height: Float, val charSize: Float,
         val charset: String, val rnd: Random

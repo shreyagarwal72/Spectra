@@ -9,7 +9,7 @@ object AppUpdaterScheduler {
 
     private const val WORK_NAME = "spectra_app_updater_periodic"
 
-    /** intervalMinutes == 0 cancels the schedule */
+    // intervalMinutes == 0 cancels the schedule
     fun schedule(context: Context, intervalMinutes: Int) {
         val wm = WorkManager.getInstance(context)
         if (intervalMinutes <= 0) {

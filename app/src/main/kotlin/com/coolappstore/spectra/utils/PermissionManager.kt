@@ -73,8 +73,7 @@ object PermissionManager {
             hasPermission(context, android.Manifest.permission.READ_MEDIA_IMAGES)
         else hasPermission(context, android.Manifest.permission.READ_EXTERNAL_STORAGE)
 
-    // ── Open Settings helpers ────────────────────────────────────────────────
-
+    // Open Settings helpers
     fun openOverlaySettings(context: Context) = context.startActivity(
         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -101,18 +100,13 @@ object PermissionManager {
         }
     }
 
-    // ── Shizuku ───────────────────────────────────────────────────────────────
-
-    /** True when the Shizuku service is alive (binder connected). */
+    // Shizuku
+    // True when the Shizuku service is alive (binder connected).
     fun isShizukuRunning(): Boolean = ShizukuManager.isRunning()
 
-    /** True when permission was granted via the Shizuku dialog. */
+    // True when permission was granted via the Shizuku dialog.
     fun isShizukuGranted(): Boolean = ShizukuManager.hasPermission()
 
-    /**
-     * Shows the Shizuku grant-permission dialog.
-     * Context is accepted for API symmetry; Shizuku handles the dialog itself.
-     */
     @Suppress("UNUSED_PARAMETER")
     fun requestShizukuPermission(context: Context) = ShizukuManager.requestPermission()
 }

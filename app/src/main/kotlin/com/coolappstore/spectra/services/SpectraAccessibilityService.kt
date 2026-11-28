@@ -52,7 +52,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     private val scope     = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mainScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
-    // ── Prefs cache ──────────────────────────────────────────────────────────
+    // Prefs cache
     private var hapticsEnabled         = false
     private var hapticsScrollEnabled   = false
     private var hapticsTapIntensity    = 150
@@ -129,8 +129,8 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
-    // ── Telephony callback for call vibration ────────────────────────────────
-    // ROOT CAUSE FIX: Vibration patterns for calls were saved but never triggered.
+    // Telephony callback for call vibration
+    // Vibration patterns for calls were saved but never triggered.
     // We register a TelephonyCallback (API 31+) / PhoneStateListener to detect
     // CALL_STATE_RINGING and fire the user-selected vibration waveform.
     private var telephonyCallback: Any? = null  // TelephonyCallback on API 31+
@@ -183,7 +183,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         telephonyCallback = null
     }
 
-    // ── Vibration pattern table ──────────────────────────────────────────────
+    // Vibration pattern table
     private val vibPatterns = mapOf(
         "Short Tap"     to longArrayOf(0, 60),
         "Long Press"    to longArrayOf(0, 600),
@@ -223,7 +223,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
-    // ── Alarm vibration via notification category ────────────────────────────
+    // Alarm vibration via notification category
     // Alarm vibration is triggered from AutoFreezeService (merged notification listener)
     // when it detects CATEGORY_ALARM. This function is called from there.
     fun triggerAlarmVibration() {
@@ -234,7 +234,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         if (notifVibEnabled) applyVibrationPattern(notifVibPattern)
     }
 
-    // ── Service lifecycle ─────────────────────────────────────────────────────
+    // Service lifecycle
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -287,7 +287,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).collect { doubleTapBackEnabled = it } }
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ACTION, "torch").collect { doubleTapBackAction = it } }
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_APP, "").collect { doubleTapBackApp = it } }
-        // ROOT CAUSE FIX: Vibration patterns were ON by default (true), meaning they fired
+        // Vibration patterns were ON by default (true), meaning they fired
         // immediately on first launch without user enabling them. Changed defaults to false.
         scope.launch { AppPreferences.get(AppPreferences.CALL_VIBRATION_ENABLED, false).collect { callVibEnabled = it } }
         scope.launch { AppPreferences.get(AppPreferences.CALL_VIBRATION_PATTERN, "Classic Ring").collect { callVibPattern = it } }
@@ -313,12 +313,12 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_POSITION, "center").collect { powerMenuPosition = it } }
     }
 
-    // ── Key events ────────────────────────────────────────────────────────────
+    // Key events
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val code   = event.keyCode
         val action = event.action
 
-        // ── Double tap back ──────────────────────────────────────────────────
+        // Double tap back
         if (doubleTapBackEnabled && code == KeyEvent.KEYCODE_BACK && action == KeyEvent.ACTION_UP) {
             val now = System.currentTimeMillis()
             if (now - lastBackTime < DOUBLE_TAP_MS) {
@@ -334,7 +334,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             return true
         }
 
-        // ── Double power press (screen ON) ────────────────────────────────────
+        // Double power press (screen ON)
         // ROOT CAUSE: Accessibility can intercept KEYCODE_POWER via FLAG_REQUEST_FILTER_KEY_EVENTS.
         // We use a 600ms window to detect a second press.
         if (doublePowerEnabled && code == KeyEvent.KEYCODE_POWER && action == KeyEvent.ACTION_UP && isScreenOn) {
@@ -348,7 +348,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             return false  // let first press pass through (screen off / lock normally)
         }
 
-        // ── Screen-off long press actions ─────────────────────────────────────
+        // Screen-off long press actions
         // ROOT CAUSE: When screen is off, normal tap is not accessible.
         // We track KEY_DOWN time and on KEY_UP, if elapsed > LONG_PRESS_MS, trigger action.
         // Works with screen off because accessibility service is still running.
@@ -428,7 +428,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
-    // ── Custom Power Menu ─────────────────────────────────────────────────────
+    // Custom Power Menu
     // Triggered by long-pressing the power button when screen is ON.
     // We intercept via global action GLOBAL_ACTION_POWER_DIALOG — but since we can't
     // suppress the system power dialog, we show our overlay ON TOP of it.
@@ -537,7 +537,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         powerMenuView = null
     }
 
-    // ── Accessibility events ─────────────────────────────────────────────────
+    // Accessibility events
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_CLICKED -> {
@@ -553,7 +553,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
-    // ── Haptics ───────────────────────────────────────────────────────────────
+    // Haptics
     private fun performTapHaptic() {
         val amp = hapticsTapIntensity.coerceIn(1, 255)
         val effect = when (hapticsPattern) {
@@ -571,7 +571,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         vibrator.vibrate(VibrationEffect.createOneShot(6, hapticsScrollIntensity.coerceIn(1, 255)))
     }
 
-    // ── Torch ─────────────────────────────────────────────────────────────────
+    // Torch
     private fun toggleTorch() {
         try {
             val id = cameraManager.cameraIdList.firstOrNull {
@@ -582,7 +582,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
-    // ── DND ───────────────────────────────────────────────────────────────────
+    // DND
     private fun toggleDnd() {
         try {
             val nm = getSystemService(NotificationManager::class.java)
@@ -597,7 +597,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
-    // ── App launch ────────────────────────────────────────────────────────────
+    // App launch
     private fun launchApp(packageName: String) {
         if (packageName.isBlank()) return
         try {
@@ -606,7 +606,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
-    // ── Sound ─────────────────────────────────────────────────────────────────
+    // Sound
     private fun reloadTapSound(uri: String) {
         if (uri.isBlank()) { tapSoundId = 0; tapSoundLoaded = false; return }
         tapSoundLoaded = false; tapSoundId = 0

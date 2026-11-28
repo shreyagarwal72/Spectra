@@ -50,9 +50,7 @@ private val HeaderShape = SmoothRoundedShape(
     bottomStart = 36.dp,
 )
 
-/**
- * Material 3 Expressive Header component ported from Petal's ExpressiveHeader.
- */
+// Material 3 Expressive Header component ported from Petal's ExpressiveHeader.
 @Composable
 fun ExpressiveHeader(
     title: String,

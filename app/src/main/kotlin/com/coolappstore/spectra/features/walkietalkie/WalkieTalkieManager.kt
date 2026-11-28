@@ -32,7 +32,7 @@ class WalkieTalkieManager(private val context: Context) {
     var statusCallback: ((String) -> Unit)? = null
     var onMessageReceived: ((ChatMessage) -> Unit)? = null
 
-    // ── Auto-detect LAN broadcast address ─────────────────────────────────────
+    // Auto-detect LAN broadcast address
     fun getLocalIp(): String {
         return try {
             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
@@ -54,7 +54,7 @@ class WalkieTalkieManager(private val context: Context) {
         }
     }
 
-    /** Derive broadcast address from local IP (e.g. 192.168.1.255) */
+    // Derive broadcast address from local IP (e.g. 192.168.1.255)
     fun getBroadcastAddress(): InetAddress {
         return try {
             val localIp = getLocalIp()
@@ -69,8 +69,7 @@ class WalkieTalkieManager(private val context: Context) {
                         else try { InetAddress.getByName(address) } catch (_: Exception) { null }
     }
 
-    // ── Voice ─────────────────────────────────────────────────────────────────
-
+    // Voice
     fun startTalking() {
         if (isTalking) return
         isTalking = true
@@ -126,8 +125,7 @@ class WalkieTalkieManager(private val context: Context) {
         serverSocket = null
     }
 
-    // ── Text chat via TCP ────────────────────────────────────────────────────
-
+    // Text chat via TCP
     fun startChatServer() {
         scope.launch {
             chatServerSocket = try { ServerSocket(CHAT_PORT) } catch (_: Exception) { return@launch }

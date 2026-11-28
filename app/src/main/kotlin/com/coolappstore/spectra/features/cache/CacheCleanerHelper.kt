@@ -19,8 +19,7 @@ object CacheCleanerHelper {
 
     private const val TAG = "CacheCleanerHelper"
 
-    // ── Shizuku state ────────────────────────────────────────────────────────
-
+    // Shizuku state
     fun isShizukuReady(): Boolean = ShizukuManager.isReady()
 
     fun isShizukuRunningButNotGranted(): Boolean =
@@ -29,8 +28,7 @@ object CacheCleanerHelper {
     fun requestShizukuPermissionIfNeeded(requestCode: Int = 1001) =
         ShizukuManager.requestPermission()
 
-    // ── Cache listing ────────────────────────────────────────────────────────
-
+    // Cache listing
     suspend fun listCacheEntries(context: Context): List<CacheEntry> = withContext(Dispatchers.IO) {
         val pm = context.packageManager
         val packages = try { pm.getInstalledPackages(0) } catch (_: Exception) { emptyList() }
@@ -52,8 +50,7 @@ object CacheCleanerHelper {
         entries.sortedByDescending { it.cacheSizeBytes }
     }
 
-    // ── Cache clearing ───────────────────────────────────────────────────────
-
+    // Cache clearing
     suspend fun clearCache(context: Context, packageName: String): Boolean =
         withContext(Dispatchers.IO) {
             if (isShizukuReady())
@@ -72,7 +69,7 @@ object CacheCleanerHelper {
         cleared
     }
 
-    /** Clear cache for a specific list of package names — used by per-app checkbox selection */
+    // Clear cache for a specific list of package names — used by per-app checkbox selection
     suspend fun clearCacheForPackages(context: Context, packageNames: List<String>): Int =
         withContext(Dispatchers.IO) {
             var cleared = 0
@@ -82,8 +79,7 @@ object CacheCleanerHelper {
             cleared
         }
 
-    // ── Storage info ─────────────────────────────────────────────────────────
-
+    // Storage info
     data class StorageInfo(val totalBytes: Long, val usedBytes: Long, val freeBytes: Long)
 
     fun getStorageInfo(context: Context): StorageInfo {
@@ -93,7 +89,7 @@ object CacheCleanerHelper {
         return StorageInfo(total, total - free, free)
     }
 
-    // ── Shizuku shell via Runtime (Shizuku grants elevated exec) ─────────────
+    // Shizuku shell via Runtime (Shizuku grants elevated exec)
     // NOTE: Shizuku.newProcess() was removed in newer API versions.
     // We use Runtime.getRuntime().exec() which inherits the elevated UID
     // when called from within a Shizuku-granted context.
@@ -132,8 +128,7 @@ object CacheCleanerHelper {
         }
     }
 
-    // ── No-root fallback (external cache dirs only) ───────────────────────────
-
+    // No-root fallback (external cache dirs only)
     private fun getCacheSizeFallback(context: Context, packageName: String): Long {
         val extBase = context.getExternalFilesDir(null)
             ?.parentFile?.parentFile?.absolutePath ?: return 0L

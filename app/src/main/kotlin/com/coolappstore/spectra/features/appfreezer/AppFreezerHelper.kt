@@ -9,8 +9,7 @@ import com.coolappstore.spectra.shizuku.ShizukuManager
 /**
  * AppFreezerHelper — manages force-stopping apps via Shizuku shell.
  *
- * ROOT CAUSE FIX:
- *   Old code used "pm disable-user --user 0 <pkg>" which PERMANENTLY DISABLES the
+ * *   Old code used "pm disable-user --user 0 <pkg>" which PERMANENTLY DISABLES the
  *   app (it disappears from the launcher and cannot be opened until re-enabled).
  *   That is not "freezing" — it is destructive.
  *
@@ -35,15 +34,12 @@ class AppFreezerHelper {
         fun forceStopApp(packageName: String): Boolean = try {
             val proc = Runtime.getRuntime()
                 .exec(arrayOf("sh", "-c", "am force-stop $packageName"))
-            // Drain stderr so the process doesn't block
+            // drain stderr
             proc.errorStream.readBytes()
             proc.waitFor() == 0
         } catch (_: Exception) { false }
 
-        /**
-         * Kill all background processes for [packageName].
-         * Secondary method used as fallback after force-stop.
-         */
+        // Kill all background processes for [packageName]. Secondary method used as fallback after force-stop.
         fun killBackgroundProcesses(packageName: String): Boolean = try {
             val proc = Runtime.getRuntime()
                 .exec(arrayOf("sh", "-c", "am kill $packageName"))
@@ -57,7 +53,7 @@ class AppFreezerHelper {
          */
         fun freezeApp(packageName: String): Boolean {
             val stopped = forceStopApp(packageName)
-            killBackgroundProcesses(packageName) // belt-and-suspenders
+            killBackgroundProcesses(packageName) // extra safety
             return stopped
         }
 
@@ -68,25 +64,20 @@ class AppFreezerHelper {
          */
         fun unfreezeApp(packageName: String): Boolean = true
 
-        /**
-         * Returns all user-installed (non-system) apps sorted by label.
-         */
+        // Returns all user-installed (non-system) apps sorted by label.
         fun getUserApps(context: Context): List<ApplicationInfo> =
             context.packageManager
                 .getInstalledApplications(PackageManager.GET_META_DATA)
                 .filter { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
                 .sortedBy { context.packageManager.getApplicationLabel(it).toString() }
 
-        /**
-         * Returns all currently running packages via `am dump-stack`.
-         * Used to show a "running" badge in the app list.
-         */
+        // Returns all currently running packages via `am dump-stack`. Used to show a "running" badge in the app list.
         fun getRunningPackages(): Set<String> = try {
             val proc = Runtime.getRuntime()
                 .exec(arrayOf("sh", "-c", "am stack list 2>/dev/null | grep 'packageName'"))
             val out = proc.inputStream.bufferedReader().readText()
             proc.waitFor()
-            // Parse "packageName=com.example" entries
+            // grab package names from output
             Regex("packageName=([\\w.]+)").findAll(out)
                 .map { it.groupValues[1] }.toSet()
         } catch (_: Exception) { emptySet() }

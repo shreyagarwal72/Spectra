@@ -200,7 +200,7 @@ private fun ThemeCard(
 }
 
 
-// ─── IN-APP SCREENSAVER PREVIEW ──────────────────────────────────────────────
+// IN-APP SCREENSAVER PREVIEW
 @Composable
 fun ScreensaverPreviewDialog(
     selectedThemeKey: String,
@@ -258,7 +258,7 @@ fun ScreensaverPreviewDialog(
 private fun MotoPreview(pulsePhase: Float) {
     val context = LocalContext.current
 
-    // ── Prefs ────────────────────────────────────────────────────────────────
+    // Prefs
     val glowColorHex  by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_GLOW_COLOR,        "#AACC0077").collectAsState("#AACC0077")
     val textColorHex  by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_TEXT_COLOR,        "#FFFFFF").collectAsState("#FFFFFF")
     val arcColorHex   by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_ARC_COLOR,         "#FFCC0077").collectAsState("#FFCC0077")
@@ -295,7 +295,7 @@ private fun MotoPreview(pulsePhase: Float) {
     val useRealPct    by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_USE_REAL_PCT,      true).collectAsState(true)
     val customPct     by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_CUSTOM_PCT,        77).collectAsState(77)
 
-    // ── Resolved values ──────────────────────────────────────────────────────
+    // Resolved values
     val glowColor = remember(glowColorHex) { try { android.graphics.Color.parseColor(glowColorHex.replace(" ","")) } catch (_: Exception) { android.graphics.Color.argb(170, 204, 0, 119) } }
     val textColor = remember(textColorHex) { try { android.graphics.Color.parseColor(textColorHex) } catch (_: Exception) { android.graphics.Color.WHITE } }
     val arcColor  = remember(arcColorHex)  { try { android.graphics.Color.parseColor(arcColorHex.replace(" ",""))  } catch (_: Exception) { glowColor } }
@@ -340,7 +340,7 @@ private fun MotoPreview(pulsePhase: Float) {
             val c = canvas.nativeCanvas
             c.drawColor(bgColor)
 
-            // ── Layered radial glow ───────────────────────────────────────
+            // Layered radial glow
             val pulse   = kotlin.math.sin(pulsePhase.toDouble()).toFloat() * 0.06f
             val baseR   = minOf(w, h) * 0.40f * glowSize.coerceIn(0.3f, 2.5f)
             val glowR   = baseR * (1f + pulse)
@@ -362,7 +362,7 @@ private fun MotoPreview(pulsePhase: Float) {
                 c.drawCircle(glowCX, glowCY, lr, gPaint)
             }
 
-            // ── Edge vignette ─────────────────────────────────────────────
+            // Edge vignette
             if (bgVignette) {
                 gPaint.shader = android.graphics.RadialGradient(w / 2f, h / 2f, maxOf(w, h) * 0.85f,
                     intArrayOf(android.graphics.Color.TRANSPARENT, android.graphics.Color.argb(170, 0, 0, 0)),
@@ -371,7 +371,7 @@ private fun MotoPreview(pulsePhase: Float) {
                 gPaint.shader = null
             }
 
-            // ── Percentage number ─────────────────────────────────────────
+            // Percentage number
             val pctFontSz = w * 0.26f * fontSz.coerceIn(0.3f, 2.5f)
             val sufFontSz = pctFontSz * suffixMult.coerceIn(0.15f, 1.0f)
             val numAlpha  = (numOpacity.coerceIn(0f, 1f) * 255f).toInt()
@@ -402,7 +402,7 @@ private fun MotoPreview(pulsePhase: Float) {
                 c.drawText(displaySuffix, numLeft + numW, baseline - pctFontSz * 0.32f, sufPaint)
             }
 
-            // ── Thin arc + bolt ───────────────────────────────────────────
+            // Thin arc + bolt
             if (showArc) {
                 val arcR      = w * arcRadiusMult.coerceIn(0.06f, 0.50f) * fontSz.coerceIn(0.3f, 2.5f)
                 val strokeW   = arcStroke.coerceIn(1f, 16f) * density
@@ -462,7 +462,7 @@ private fun MotoPreview(pulsePhase: Float) {
                 }
             }
 
-            // ── Bottom large arc — only top sliver visible ────────────────
+            // Bottom large arc — only top sliver visible
             if (showBranding) {
                 val bArcR  = w * 0.58f
                 val bArcCY = h + bArcR * 0.28f
@@ -488,7 +488,7 @@ private fun MotoPreview(pulsePhase: Float) {
                 )
             }
 
-            // ── TurboPower branding ───────────────────────────────────────
+            // TurboPower branding
             if (showBranding) {
                 val bFontSz = w * 0.040f * fontSz.coerceIn(0.3f, 2.5f)
                 val bCapY   = brandY - bFontSz * 0.62f
@@ -537,7 +537,7 @@ private fun WPPreview() {
     }
 }
 
-// ─── SCREENSAVER ─────────────────────────────────────────────────────────────
+// SCREENSAVER
 @Composable
 fun ScreensaverScreen(navController: NavController) {
     val context = LocalContext.current
@@ -554,7 +554,7 @@ fun ScreensaverScreen(navController: NavController) {
         ThemeEntry("Windows Phone",     "Windows Phone",     "WP", MaterialTheme.colorScheme.secondary)
     )
 
-    // ── Global prefs ─────────────────────────────────────────────────────────
+    // Global prefs
     val savedTheme       by AppPreferences.get(AppPreferences.SCREENSAVER_THEME, "Moto Screen Saver").collectAsState("Moto Screen Saver")
     val savedColor       by AppPreferences.get(AppPreferences.SCREENSAVER_COLOR, "#FFFFFF").collectAsState("#FFFFFF")
     val savedSize        by AppPreferences.get(AppPreferences.SCREENSAVER_SIZE, 1.0f).collectAsState(1.0f)
@@ -568,7 +568,7 @@ fun ScreensaverScreen(navController: NavController) {
     val savedMoveSpeed   by AppPreferences.get(AppPreferences.SCREENSAVER_MOVE_SPEED, 3).collectAsState(3)
     val savedFadeDur     by AppPreferences.get(AppPreferences.SCREENSAVER_FADE_DURATION, 0).collectAsState(0)
 
-    // ── Moto prefs ───────────────────────────────────────────────────────────
+    // Moto prefs
     val motoGlowColor    by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_GLOW_COLOR,         "#CC0077AA").collectAsState("#CC0077AA")
     val motoTextColor    by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_TEXT_COLOR,         "#FFFFFF").collectAsState("#FFFFFF")
     val motoArcColor     by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_ARC_COLOR,          "#CC0077AA").collectAsState("#CC0077AA")
@@ -614,7 +614,7 @@ fun ScreensaverScreen(navController: NavController) {
     val motoArcOffsetYAdj  by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_ARC_OFFSET_Y_ADJ,     0.0f).collectAsState(0.0f)
     val motoBrandOffsetX   by AppPreferences.get(AppPreferences.SCREENSAVER_MOTO_BRANDING_OFFSET_X,    0.50f).collectAsState(0.50f)
 
-    // ── WP prefs ─────────────────────────────────────────────────────────────
+    // WP prefs
     val wpTextColor      by AppPreferences.get(AppPreferences.SCREENSAVER_WP_TEXT_COLOR,      "#FFFFFF").collectAsState("#FFFFFF")
     val wpIs24h          by AppPreferences.get(AppPreferences.SCREENSAVER_WP_IS_24H,          false).collectAsState(false)
     val wpShowDate       by AppPreferences.get(AppPreferences.SCREENSAVER_WP_SHOW_DATE,       true).collectAsState(true)
@@ -681,7 +681,7 @@ fun ScreensaverScreen(navController: NavController) {
 
             Spacer(Modifier.height(4.dp))
 
-            // ── Theme Picker ─────────────────────────────────────────────────
+            // Theme Picker
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Text(
                     "Style",
@@ -708,7 +708,7 @@ fun ScreensaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Fade-in (all themes) ─────────────────────────────────────────
+            // Fade-in (all themes)
             PetalSettingsSection("Fade In") {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -721,7 +721,7 @@ fun ScreensaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Clock-based themes ───────────────────────────────────────────
+            // Clock-based themes
             if (isClockTheme) {
                 PetalSettingsSection("Clock Style") {
                     SsChipRow("Style", clockStyles, savedClockStyle) { scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_CLOCK_STYLE, it) } }
@@ -733,7 +733,7 @@ fun ScreensaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Non-specialty themes: color + size + protection ──────────────
+            // Non-specialty themes: color + size + protection
             if (!isMotoTheme && !isWPTheme) {
                 PetalSettingsSection("Color & Size") {
                     SpectraColorPickerRow("Accent Color", savedColor) { scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_COLOR, it) } }
@@ -769,11 +769,8 @@ fun ScreensaverScreen(navController: NavController) {
                 }
             }
 
-            // ════════════════════════════════════════════════════════════════
-            // ── MOTO SCREEN SAVER SETTINGS ───────────────────────────────────
-            // ════════════════════════════════════════════════════════════════
-            if (isMotoTheme) {
-
+            // moto screensaver settings
+            // if (isMotoTheme) {
                 PetalSettingsSection("Animation") {
                     SsChipRow("Style", listOf("Pulse", "Breathe", "Ripple", "Static"), motoAnimStyle) {
                         scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_MOTO_ANIMATION_STYLE, it) }
@@ -922,11 +919,8 @@ fun ScreensaverScreen(navController: NavController) {
                 }
             }
 
-            // ════════════════════════════════════════════════════════════════
-            // ── WINDOWS PHONE SETTINGS ────────────────────────────────────────
-            // ════════════════════════════════════════════════════════════════
-            if (isWPTheme) {
-
+            // windows phone settings
+            // if (isWPTheme) {
                 PetalSettingsSection("Layout & Style") {
                     SsChipRow("Layout", listOf("Minimal", "Full"), wpLayout) { scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_LAYOUT, it) } }
                     SsChipRow("Clock Alignment", listOf("Left", "Center"), wpClockPosition) { scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_CLOCK_POSITION, it) } }
@@ -1076,7 +1070,7 @@ fun ScreensaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Preview & Settings buttons ────────────────────────────────────
+            // Preview & Settings buttons
             var showPreview by remember { mutableStateOf(false) }
             if (showPreview) {
                 ScreensaverPreviewDialog(

@@ -81,9 +81,7 @@ object FlashlightUtil {
         } catch (e: Exception) { 1 }
     }
 
-    /**
-     * Pulse the flashlight a given number of times at the given speed.
-     */
+    // Pulse the flashlight a given number of times at the given speed.
     suspend fun pulseFlashlight(context: Context, cameraId: String, count: Int, speedMs: Long) {
         val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
@@ -100,9 +98,7 @@ object FlashlightUtil {
         }
     }
 
-    /**
-     * Smoothly transitions flashlight intensity between two levels.
-     */
+    // Smoothly transitions flashlight intensity between two levels.
     suspend fun fadeFlashlight(
         context: Context,
         cameraId: String,
@@ -151,7 +147,7 @@ object FlashlightUtil {
         return fadeFlashlight(context, cameraId, currentLevel, targetLevel, durationMs, steps)
     }
 
-    /** Return the first camera ID that has a flash, or null. */
+    // Return the first camera ID that has a flash, or null.
     fun getTorchCameraId(context: Context): String? {
         val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         return try {

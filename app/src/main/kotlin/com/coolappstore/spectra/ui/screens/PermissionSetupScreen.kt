@@ -311,8 +311,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
     )
 }
 
-// ── Inline Permission Dialog (used per-feature when toggling) ───────────────
-
+// Inline Permission Dialog (used per-feature when toggling)
 @Composable
 fun PermissionRequiredDialog(
     title: String,

@@ -12,7 +12,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// ─── FLIP TO DND TILE ────────────────────────────────────────────────────────
+// FLIP TO DND TILE
 class FlipDndTileService : TileService() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     override fun onStartListening() { qsTile?.refresh() }
@@ -39,7 +39,7 @@ class FlipDndTileService : TileService() {
     override fun onDestroy() { scope.cancel() }
 }
 
-// ─── VOLUME BOOST TILE ───────────────────────────────────────────────────────
+// VOLUME BOOST TILE
 class VolumeBoostTileService : TileService() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     override fun onStartListening() { qsTile?.refresh() }
@@ -66,7 +66,7 @@ class VolumeBoostTileService : TileService() {
     override fun onDestroy() { scope.cancel() }
 }
 
-// ─── FOCUS SOUNDSCAPES TILE ──────────────────────────────────────────────────
+// FOCUS SOUNDSCAPES TILE
 class SoundscapesTileService : TileService() {
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {

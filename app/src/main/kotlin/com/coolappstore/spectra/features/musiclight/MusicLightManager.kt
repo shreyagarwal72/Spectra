@@ -19,27 +19,20 @@ class MusicLightManager(private val context: Context) {
     private var visualizer: Visualizer? = null
     private var torchCameraId: String? = null
 
-    // ── Configurable properties (set from ForegroundService via preference observe) ──
+    // Configurable properties (set from ForegroundService via preference observe)
     var lightEnabled       = true
     var vibrationEnabled   = true
     var sensitivity        = 0.35f   // 0.1 (very reactive) → 1.0 (only loud beats)
 
-    /**
-     * Blink speed multiplier.
-     * 0.2 = slow (MIN_BEAT_GAP ~500ms)   1.0 = default (~120ms)   2.0 = fast (~60ms)
-     */
+    // Blink speed multiplier. 0.2 = slow (MIN_BEAT_GAP ~500ms)   1.0 = default (~120ms)   2.0 = fast (~60ms)
     var blinkSpeed: Float = 1.0f
         set(value) { field = value.coerceIn(0.2f, 2.0f); updateBeatGap() }
 
-    /**
-     * How long (ms) the torch stays ON per beat. Range 20–300ms.
-     */
+    // How long (ms) the torch stays ON per beat. Range 20–300ms.
     var blinkDurationMs: Int = 80
         set(value) { field = value.coerceIn(20, 300) }
 
-    /**
-     * Vibration amplitude when a beat is detected. 20–255.
-     */
+    // Vibration amplitude when a beat is detected. 20–255.
     var vibrationIntensity: Int = 160
         set(value) { field = value.coerceIn(20, 255) }
 
