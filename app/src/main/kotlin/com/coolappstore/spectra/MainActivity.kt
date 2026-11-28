@@ -63,8 +63,8 @@ import com.coolappstore.spectra.data.AppPreferences
 import com.coolappstore.spectra.services.SpectraForegroundService
 import com.coolappstore.spectra.ui.m3e.AppFont
 import com.coolappstore.spectra.ui.m3e.ColorStyle
-import com.coolappstore.spectra.ui.m3e.ExpressiveButtonShape
 import com.coolappstore.spectra.ui.m3e.GSFlexPreset
+import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalMaterialShapes
 import com.coolappstore.spectra.ui.m3e.PetalPageBackground
 import com.coolappstore.spectra.ui.m3e.PetalText
@@ -161,9 +161,8 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(44.dp))
-            Button(
+            PetalButton(
                 onClick = ::triggerExit,
-                shape = ExpressiveButtonShape,
             ) {
                 Text("Get Started", style = PetalText.button, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             }

@@ -53,6 +53,7 @@ import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraContainedLoadingIndicator
+import com.coolappstore.spectra.ui.m3e.SpectraPullToRefreshBox
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.SpectraSearchField
 import com.coolappstore.spectra.ui.m3e.petalBadgeVariantFor
@@ -116,11 +117,27 @@ fun CacheCleanerScreen(navController: NavController) {
             }
         } else null,
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+        SpectraPullToRefreshBox(
+            isRefreshing = loadingApps,
+            onRefresh = {
+                shizukuAvailable = CacheCleanerHelper.isShizukuReady()
+                if (shizukuAvailable) {
+                    loadingApps = true
+                    scope.launch(Dispatchers.IO) {
+                        apps = context.packageManager.getInstalledApplications(0)
+                            .filter { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
+                            .sortedBy { context.packageManager.getApplicationLabel(it).toString() }
+                        loadingApps = false
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = if (shizukuAvailable) "Shizuku Active" else "Shizuku Required",
@@ -272,6 +289,7 @@ fun CacheCleanerScreen(navController: NavController) {
                         SpectraContainedLoadingIndicator()
                     }
                 }
+            }
             }
         }
     }

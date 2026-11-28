@@ -7,7 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.coolappstore.spectra.ui.m3e.ExpressivePillShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Alarm
@@ -33,7 +33,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import com.coolappstore.spectra.ui.m3e.PetalBadgeVariant
-import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalBottomSheet
 import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalTonalButton
@@ -193,7 +192,7 @@ fun PermissionSetupScreen(navController: NavController) {
                                 },
                                 trailing = {
                                     Surface(
-                                        shape = RoundedCornerShape(50),
+                                        shape = ExpressivePillShape,
                                         color = status.successContainer,
                                     ) {
                                         Text(

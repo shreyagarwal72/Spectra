@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.coolappstore.spectra.ui.m3e.ExpressivePillShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Visibility
@@ -124,7 +124,7 @@ fun VisibleFeaturesScreen(navController: NavController) {
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(50),
+                            shape = ExpressivePillShape,
                             color = MaterialTheme.colorScheme.primary,
                         ) {
                             Text(
