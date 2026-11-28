@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.shizuku
 
-import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
-import rikka.shizuku.ShizukuRemoteProcess
 import java.lang.reflect.Method
 
 object ShizukuProcessHelper {
@@ -23,17 +21,12 @@ object ShizukuProcessHelper {
     }
 
     fun newProcess(cmd: Array<String>, env: Array<String>? = null, dir: String? = null): Process? {
-        try {
-            if (newProcessMethod != null) {
-                (newProcessMethod?.invoke(null, cmd, env, dir) as? Process)?.let { return it }
-            }
-        } catch (_: Exception) {
-        }
         return try {
-            val binder = Shizuku.getBinder() ?: return null
-            val service = IShizukuService.Stub.asInterface(binder) ?: return null
-            val remote = service.newProcess(cmd, env, dir) ?: return null
-            ShizukuRemoteProcess(remote)
+            if (newProcessMethod != null) {
+                newProcessMethod?.invoke(null, cmd, env, dir) as? Process
+            } else {
+                null
+            }
         } catch (_: Exception) {
             null
         }
