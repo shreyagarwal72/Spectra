@@ -61,6 +61,7 @@ import androidx.compose.animation.core.*
 import kotlinx.coroutines.delay
 
 
+@Composable
 private fun PetalSettingsSection(
     title: String,
     content: @Composable ColumnScope.() -> Unit
@@ -1088,7 +1089,6 @@ fun ScreensaverScreen(navController: NavController) {
                 PetalButton(
                     onClick  = { showPreview = true },
                     modifier = Modifier.fillMaxWidth(),
-                    shape    = MaterialTheme.shapes.large
                 ) {
                     Icon(Icons.Rounded.Visibility, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -1098,7 +1098,6 @@ fun ScreensaverScreen(navController: NavController) {
                 PetalOutlinedButton(
                     onClick  = { context.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape    = MaterialTheme.shapes.large
                 ) {
                     Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
@@ -1109,6 +1108,3 @@ fun ScreensaverScreen(navController: NavController) {
         }
     }
 }
-
-// ─── AUTO REBOOT ─────────────────────────────────────────────────────────────
-@Composable

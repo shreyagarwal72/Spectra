@@ -15,10 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush as ComposeBrush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -125,7 +127,7 @@ private fun ChargingAnimationPreview(
                     val r    = minOf(w, h) * 0.33f * sc
                     val cr   = color
                     drawCircle(
-                        brush = Brush.radialGradient(
+                        brush = ComposeBrush.radialGradient(
                             colors = listOf(cr, cr.copy(alpha = 0.3f), androidx.compose.ui.graphics.Color.Transparent),
                             center = Offset(cx, cy), radius = r
                         ),
@@ -154,7 +156,7 @@ private fun ChargingAnimationPreview(
                 "fire" -> {
                     // Warm gradient background
                     drawRect(
-                        brush = Brush.verticalGradient(
+                        brush = ComposeBrush.verticalGradient(
                             colors = listOf(
                                 fireDanger.copy(alpha = 0.86f),
                                 fireWarn.copy(alpha = 0.86f),
@@ -192,7 +194,7 @@ private fun ChargingAnimationPreview(
                     val glowR    = minOf(w, h) * (0.38f + pulse * 0.05f)
                     val baseAlph = (0.55f + pulse * 0.20f).coerceIn(0f, 0.88f)
                     drawCircle(
-                        brush = Brush.radialGradient(
+                        brush = ComposeBrush.radialGradient(
                             colors = listOf(
                                 color.copy(alpha = baseAlph),
                                 color.copy(alpha = baseAlph * 0.45f),
