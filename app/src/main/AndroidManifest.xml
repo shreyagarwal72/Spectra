@@ -69,6 +69,11 @@
     <uses-permission android:name="com.oasisfeng.island.permission.FREEZE_PACKAGE"/>
     <uses-permission android:name="com.oasisfeng.island.permission.SUSPEND_PACKAGE"/>
 
+    <permission
+        android:name="com.coolappstore.spectra.permission.AUTOMATE"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.coolappstore.spectra.permission.AUTOMATE" />
+
     <application
         android:name=".SpectraApp"
         android:allowBackup="true"
