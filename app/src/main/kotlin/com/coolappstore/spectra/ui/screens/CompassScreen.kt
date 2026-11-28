@@ -1,0 +1,255 @@
+package com.coolappstore.spectra.ui.screens
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.RotateLeft
+import androidx.compose.material.icons.automirrored.rounded.RotateRight
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.coolappstore.spectra.ui.m3e.PetalFilterChip
+import com.coolappstore.spectra.ui.m3e.PetalHeroCard
+import com.coolappstore.spectra.ui.m3e.PetalInfoCard
+import com.coolappstore.spectra.ui.m3e.PetalRowGroup
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.m3e.statusColors
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+@Composable
+fun CompassScreen(navController: NavController) {
+    val context = LocalContext.current
+    var azimuth by remember { mutableFloatStateOf(0f) }
+    var pitch by remember { mutableFloatStateOf(0f) }
+    var roll by remember { mutableFloatStateOf(0f) }
+    var magStrength by remember { mutableFloatStateOf(0f) }
+    var compassTheme by remember { mutableStateOf("Classic") }
+    val compassThemes = listOf("Classic", "Neon", "Minimal", "Military", "Space", "Ocean")
+
+    val animAzimuth by animateFloatAsState(
+        targetValue = azimuth,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessVeryLow),
+        label = "az",
+    )
+
+    val sm = remember { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
+    val gravity = remember { FloatArray(3) }
+    val geomag = remember { FloatArray(3) }
+
+    DisposableEffect(Unit) {
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(ev: SensorEvent) {
+                when (ev.sensor.type) {
+                    Sensor.TYPE_ACCELEROMETER -> gravity.indices.forEach { gravity[it] = ev.values[it] }
+                    Sensor.TYPE_MAGNETIC_FIELD -> {
+                        geomag.indices.forEach { geomag[it] = ev.values[it] }
+                        magStrength = sqrt(geomag[0] * geomag[0] + geomag[1] * geomag[1] + geomag[2] * geomag[2])
+                    }
+                }
+                val r = FloatArray(9)
+                val inc = FloatArray(9)
+                if (SensorManager.getRotationMatrix(r, inc, gravity, geomag)) {
+                    val ori = FloatArray(3)
+                    SensorManager.getOrientation(r, ori)
+                    azimuth = Math.toDegrees(ori[0].toDouble()).toFloat().let { if (it < 0) it + 360 else it }
+                    pitch = Math.toDegrees(ori[1].toDouble()).toFloat()
+                    roll = Math.toDegrees(ori[2].toDouble()).toFloat()
+                }
+            }
+
+            override fun onAccuracyChanged(s: Sensor, a: Int) {}
+        }
+        sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
+        sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)?.let { sm.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
+        onDispose { sm.unregisterListener(listener) }
+    }
+
+    val dir = when {
+        azimuth < 22.5 || azimuth >= 337.5 -> "N"
+        azimuth < 67.5 -> "NE"
+        azimuth < 112.5 -> "E"
+        azimuth < 157.5 -> "SE"
+        azimuth < 202.5 -> "S"
+        azimuth < 247.5 -> "SW"
+        azimuth < 292.5 -> "W"
+        else -> "NW"
+    }
+
+    val scheme = MaterialTheme.colorScheme
+    val statusColors = scheme.statusColors
+    val (bgCol, primaryCol, northCol, ringCol) = when (compassTheme) {
+        "Neon" -> listOf(scheme.surfaceContainerHighest, statusColors.success, scheme.error, scheme.tertiary)
+        "Military" -> listOf(scheme.surfaceContainerHigh, statusColors.success, statusColors.warning, scheme.secondary)
+        "Space" -> listOf(scheme.surfaceContainerLowest, scheme.primary, scheme.tertiary, scheme.secondary)
+        "Ocean" -> listOf(scheme.secondaryContainer, scheme.primary, scheme.error, scheme.tertiary)
+        "Minimal" -> listOf(scheme.surfaceContainerHigh, scheme.onSurface, scheme.error, scheme.outline)
+        else -> listOf(scheme.surfaceContainerHigh, scheme.primary, scheme.error, scheme.primary)
+    }
+
+    SpectraScaffold(
+        title = "Compass",
+        subtitle = "$dir · ${azimuth.toInt()}°",
+        pageKey = "compass",
+        onBack = { navController.popBackStack() },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            item(key = "themes") {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(compassThemes.size) { i ->
+                        PetalFilterChip(
+                            selected = compassTheme == compassThemes[i],
+                            onClick = { compassTheme = compassThemes[i] },
+                            label = { Text(compassThemes[i], style = PetalText.chip) },
+                        )
+                    }
+                }
+            }
+
+            item(key = "rose") {
+                PetalHeroCard(containerColor = bgCol) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth().aspectRatio(1f),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                drawThemedCompass(animAzimuth, primaryCol, northCol, ringCol, compassTheme, size.minDimension)
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text(dir, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black, color = primaryCol)
+                        Text("${azimuth.toInt()}°", style = MaterialTheme.typography.headlineSmall, color = primaryCol.copy(alpha = 0.8f))
+                    }
+                }
+            }
+
+            item(key = "stats") {
+                PetalSettingsSection(title = "Orientation & Field") {
+                    PetalRowGroup {
+                        stat(icon = Icons.Rounded.Explore, label = "Bearing", value = "$dir (${azimuth.toInt()}°)")
+                        stat(icon = Icons.AutoMirrored.Rounded.RotateLeft, label = "Pitch", value = "${pitch.toInt()}°")
+                        stat(icon = Icons.AutoMirrored.Rounded.RotateRight, label = "Roll", value = "${roll.toInt()}°")
+                        stat(icon = Icons.Rounded.Sensors, label = "Magnetic Field", value = "${magStrength.toInt()} µT")
+                    }
+                }
+            }
+
+            item(key = "calibration") {
+                PetalInfoCard(
+                    icon = Icons.Rounded.Info,
+                    title = "Calibration",
+                    subtitle = "Move your phone in a figure-8 pattern to calibrate. Keep away from metal objects for accurate readings.",
+                    isError = false,
+                )
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawThemedCompass(
+    azimuth: Float,
+    primary: Color,
+    north: Color,
+    ring: Color,
+    theme: String,
+    sz: Float,
+) {
+    val cx = sz / 2f
+    val cy = sz / 2f
+    val radius = sz * 0.40f
+    val glowAlpha = if (theme == "Neon" || theme == "Space") 0.25f else 0.12f
+
+    drawCircle(color = ring.copy(alpha = glowAlpha), radius = radius + 14f, center = Offset(cx, cy))
+    drawCircle(
+        color = ring.copy(alpha = 0.5f),
+        radius = radius + 14f,
+        center = Offset(cx, cy),
+        style = Stroke(if (theme == "Neon") 4f else 2f),
+    )
+
+    for (i in 0 until 360 step 5) {
+        val isCardinal = i % 90 == 0
+        val is45 = i % 45 == 0
+        val tickLen = if (isCardinal) 28f else if (is45) 18f else 8f
+        val rad = Math.toRadians(i.toDouble()).toFloat()
+        val sa = rad - Math.toRadians(azimuth.toDouble()).toFloat()
+        val sinA = sin(sa)
+        val cosA = cos(sa)
+        drawLine(
+            color = if (isCardinal) primary else ring.copy(alpha = 0.4f),
+            start = Offset(cx + radius * sinA, cy - radius * cosA),
+            end = Offset(cx + (radius - tickLen) * sinA, cy - (radius - tickLen) * cosA),
+            strokeWidth = if (isCardinal) 3.5f else 1f,
+        )
+    }
+
+    val nAngle = -Math.toRadians(azimuth.toDouble()).toFloat()
+    drawLine(
+        color = north,
+        start = Offset(cx, cy),
+        end = Offset(cx + sin(nAngle) * radius * 0.68f, cy - cos(nAngle) * radius * 0.68f),
+        strokeWidth = 7f,
+    )
+    val sAngle = nAngle + Math.PI.toFloat()
+    drawLine(
+        color = primary.copy(alpha = 0.45f),
+        start = Offset(cx, cy),
+        end = Offset(cx + sin(sAngle) * radius * 0.5f, cy - cos(sAngle) * radius * 0.5f),
+        strokeWidth = 5f,
+    )
+    drawCircle(color = ring, radius = 14f, center = Offset(cx, cy))
+    drawCircle(color = north, radius = 7f, center = Offset(cx, cy))
+}

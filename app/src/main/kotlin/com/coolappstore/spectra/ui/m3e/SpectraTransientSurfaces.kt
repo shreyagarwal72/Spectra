@@ -1,6 +1,7 @@
 package com.coolappstore.spectra.ui.m3e
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +16,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -70,6 +73,7 @@ fun SpectraScaffold(
     headerBottomContent: (@Composable ColumnScope.() -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -88,6 +92,7 @@ fun SpectraScaffold(
             },
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
+            bottomBar = bottomBar,
             content = content,
         )
     }
@@ -281,6 +286,85 @@ fun SpectraColorPickerDialog(
                 Box(Modifier.size(34.dp).clip(CircleShape).background(preview))
                 Text(pickedHex.uppercase(), style = PetalText.monoText)
             }
+        }
+    }
+}
+
+@Composable
+fun SpectraColorPickerRow(
+    label: String,
+    colorHex: String,
+    modifier: Modifier = Modifier,
+    onColorChange: (String) -> Unit,
+) {
+    val presets = listOf("#FFFFFF", "#000000", "#FF5722", "#2196F3", "#4CAF50", "#FFC107", "#9C27B0", "#00BCD4")
+    var showPicker by remember { mutableStateOf(false) }
+
+    if (showPicker) {
+        SpectraColorPickerDialog(
+            initialHex = colorHex.ifEmpty { "#2196F3" },
+            onDismiss = { showPicker = false },
+            onColorSelected = { onColorChange(it) },
+        )
+    }
+
+    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(label, style = PetalText.rowTitle)
+            PetalTonalButton(
+                onClick = { showPicker = true },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Icon(Icons.Rounded.Colorize, null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.size(6.dp))
+                Text("Full Picker", style = PetalText.badge)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            presets.forEach { hex ->
+                val color = try {
+                    Color(android.graphics.Color.parseColor(hex))
+                } catch (_: Exception) {
+                    MaterialTheme.colorScheme.surface
+                }
+                val isSelected = colorHex.equals(hex, ignoreCase = true)
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .border(
+                            width = if (isSelected) 3.dp else 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            shape = CircleShape,
+                        )
+                        .clickable { onColorChange(hex) },
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val current = try {
+                Color(android.graphics.Color.parseColor(colorHex.ifEmpty { "#2196F3" }))
+            } catch (_: Exception) {
+                MaterialTheme.colorScheme.primary
+            }
+            Box(
+                Modifier
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(current)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            )
+            Text(colorHex.ifEmpty { "Default" }.uppercase(), style = PetalText.monoText)
         }
     }
 }

@@ -22,21 +22,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ChipColors
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,6 +62,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +70,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -780,26 +789,17 @@ fun PetalToggleRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        if (icon != null) {
-            PetalGroupIconBadge(icon = icon)
-        }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = PetalText.rowTitle)
-            if (subtitle.isNotBlank()) {
-                Text(subtitle, style = PetalText.rowSubtitle)
-            }
-        }
-        IconSwitch(checked = checked, onCheckedChange = onCheckedChange)
-    }
+    PetalGroupToggleRow(
+        icon = icon ?: Icons.Rounded.Tune,
+        title = title,
+        subtitle = subtitle.takeIf { it.isNotBlank() },
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        position = position,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -808,13 +808,604 @@ fun PetalFeatureSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+    PetalSettingsSection(
+        title = title,
+        modifier = modifier,
+        content = content,
+    )
+}
+
+private val PetalRotatingBadgeVariants = listOf(
+    PetalBadgeVariant.PRIMARY,
+    PetalBadgeVariant.SECONDARY,
+    PetalBadgeVariant.TERTIARY,
+    PetalBadgeVariant.SURFACE_TONAL,
+)
+
+fun petalBadgeVariantFor(index: Int): PetalBadgeVariant =
+    PetalRotatingBadgeVariants[Math.floorMod(index, PetalRotatingBadgeVariants.size)]
+
+@Composable
+fun rememberBadgeVariant(index: Int): PetalBadgeVariant = remember(index) {
+    petalBadgeVariantFor(index)
+}
+
+@Composable
+fun PetalGroupSliderRow(
+    icon: ImageVector,
+    title: String,
+    valueLabel: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = variant.colors()
+    PetalGroupContainerCard(
+        position = position,
+        modifier = modifier.alpha(if (enabled) 1f else 0.45f),
     ) {
-        PetalSectionLabel(title)
-        PetalGroupContainerCard(content = content)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PetalGroupIconBadge(icon = icon, container = container, tint = tint)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(title, style = PetalText.rowTitle)
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(subtitle, style = PetalText.rowSubtitle)
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = valueLabel,
+                        style = PetalText.value,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            PetalSlider(
+                value = value,
+                onValueChange = onValueChange,
+                valueRange = valueRange,
+                steps = steps,
+                enabled = enabled,
+                onValueChangeFinished = onValueChangeFinished,
+            )
+        }
+    }
+}
+
+@Composable
+fun PetalGroupRadioRow(
+    icon: ImageVector,
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = variant.colors()
+    PetalGroupRow(
+        icon = icon,
+        title = title,
+        position = position,
+        onClick = onClick,
+        modifier = modifier.alpha(if (enabled) 1f else 0.45f),
+        subtitle = subtitle?.takeIf { it.isNotBlank() },
+        iconContainer = if (selected) MaterialTheme.colorScheme.primary else container,
+        iconTint = if (selected) MaterialTheme.colorScheme.onPrimary else tint,
+        enabled = enabled,
+        trailing = {
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                RadioButton(
+                    selected = selected,
+                    onClick = if (enabled) onClick else null,
+                    enabled = enabled,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+fun PetalGroupCheckboxRow(
+    icon: ImageVector,
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = variant.colors()
+    PetalGroupRow(
+        icon = icon,
+        title = title,
+        position = position,
+        onClick = { if (enabled) onCheckedChange(!checked) },
+        modifier = modifier.alpha(if (enabled) 1f else 0.45f),
+        subtitle = subtitle?.takeIf { it.isNotBlank() },
+        iconContainer = if (checked) MaterialTheme.colorScheme.primary else container,
+        iconTint = if (checked) MaterialTheme.colorScheme.onPrimary else tint,
+        enabled = enabled,
+        trailing = {
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = if (enabled) onCheckedChange else null,
+                    enabled = enabled,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+fun PetalGroupTextFieldRow(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = variant.colors()
+    PetalGroupContainerCard(position = position, modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PetalGroupIconBadge(icon = icon, container = container, tint = tint)
+            Spacer(Modifier.width(16.dp))
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                label = { Text(label) },
+                placeholder = placeholder?.let { { Text(it, style = PetalText.rowSubtitle) } },
+                supportingText = supportingText?.let { { Text(it) } },
+                singleLine = singleLine,
+                enabled = enabled,
+                keyboardOptions = keyboardOptions,
+                trailingIcon = trailingIcon,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f),
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+fun PetalGroupProgressRow(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    progress: Float? = null,
+    valueLabel: String? = null,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = variant.colors()
+    PetalGroupContainerCard(position = position, modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PetalGroupIconBadge(icon = icon, container = container, tint = tint)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(title, style = PetalText.rowTitle)
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(subtitle, style = PetalText.rowSubtitle)
+                    }
+                }
+                if (!valueLabel.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Text(
+                            text = valueLabel,
+                            style = PetalText.value,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.size(10.dp))
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    strokeCap = StrokeCap.Round,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+            } else {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    strokeCap = StrokeCap.Round,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PetalGroupActionRow(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    actionLabel: String? = null,
+    danger: Boolean = false,
+    enabled: Boolean = true,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = if (danger) {
+        PetalBadgeVariant.ERROR.colors()
+    } else {
+        variant.colors()
+    }
+    PetalGroupRow(
+        icon = icon,
+        title = title,
+        position = position,
+        onClick = onClick,
+        modifier = modifier,
+        subtitle = subtitle?.takeIf { it.isNotBlank() },
+        iconContainer = container,
+        iconTint = tint,
+        danger = danger,
+        enabled = enabled,
+        trailing = actionLabel?.let { label ->
+            {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (danger) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = label,
+                        style = PetalText.button,
+                        color = if (danger) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
+@Composable
+fun PetalGroupStatRow(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    valueColor: Color = Color.Unspecified,
+    onClick: (() -> Unit)? = null,
+    position: PetalGroupPosition = PetalGroupPosition.SINGLE,
+    variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
+) {
+    val (container, tint) = variant.colors()
+    val trailingBadge: @Composable () -> Unit = {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            Text(
+                text = value,
+                style = PetalText.value.copy(
+                    color = if (valueColor != Color.Unspecified) valueColor else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+        }
+    }
+    if (onClick != null) {
+        PetalGroupRow(
+            icon = icon,
+            title = label,
+            position = position,
+            onClick = onClick,
+            modifier = modifier,
+            subtitle = subtitle?.takeIf { it.isNotBlank() },
+            iconContainer = container,
+            iconTint = tint,
+            trailing = trailingBadge,
+        )
+    } else {
+        PetalGroupContainerCard(position = position, modifier = modifier) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 66.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PetalGroupIconBadge(icon = icon, container = container, tint = tint)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(label, style = PetalText.rowTitle)
+                    if (!subtitle.isNullOrBlank()) {
+                        Text(subtitle, style = PetalText.rowSubtitle)
+                    }
+                }
+                trailingBadge()
+            }
+        }
+    }
+}
+
+/**
+ * DSL scope that auto-assigns [PetalGroupPosition] and rotating [PetalBadgeVariant]
+ * to every row in a section so screens never compute positions by hand.
+ */
+class PetalRowsScope {
+    internal val items = mutableListOf<@Composable (PetalGroupPosition, PetalBadgeVariant) -> Unit>()
+
+    fun row(content: @Composable (PetalGroupPosition, PetalBadgeVariant) -> Unit) {
+        items.add(content)
+    }
+
+    fun nav(
+        icon: ImageVector,
+        title: String,
+        subtitle: String = "",
+        enabled: Boolean = true,
+        trailing: (@Composable () -> Unit)? = null,
+        onClick: () -> Unit,
+    ) = row { pos, variant ->
+        PetalGroupNavigationRow(
+            title = title,
+            subtitle = subtitle,
+            position = pos,
+            onClick = onClick,
+            icon = icon,
+            variant = variant,
+            enabled = enabled,
+            trailing = trailing,
+        )
+    }
+
+    fun toggle(
+        icon: ImageVector,
+        title: String,
+        subtitle: String = "",
+        checked: Boolean,
+        enabled: Boolean = true,
+        onCheckedChange: (Boolean) -> Unit,
+    ) = row { pos, variant ->
+        PetalSettingsToggleRow(
+            title = title,
+            subtitle = subtitle,
+            icon = icon,
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun radio(
+        icon: ImageVector,
+        title: String,
+        subtitle: String? = null,
+        selected: Boolean,
+        enabled: Boolean = true,
+        onClick: () -> Unit,
+    ) = row { pos, variant ->
+        PetalGroupRadioRow(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            selected = selected,
+            onClick = onClick,
+            enabled = enabled,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun checkbox(
+        icon: ImageVector,
+        title: String,
+        subtitle: String? = null,
+        checked: Boolean,
+        enabled: Boolean = true,
+        onCheckedChange: (Boolean) -> Unit,
+    ) = row { pos, variant ->
+        PetalGroupCheckboxRow(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun slider(
+        icon: ImageVector,
+        title: String,
+        valueLabel: String,
+        value: Float,
+        onValueChange: (Float) -> Unit,
+        subtitle: String? = null,
+        valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+        steps: Int = 0,
+        enabled: Boolean = true,
+        onValueChangeFinished: (() -> Unit)? = null,
+    ) = row { pos, variant ->
+        PetalGroupSliderRow(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            valueLabel = valueLabel,
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            steps = steps,
+            enabled = enabled,
+            onValueChangeFinished = onValueChangeFinished,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun stat(
+        icon: ImageVector,
+        label: String,
+        value: String,
+        subtitle: String? = null,
+        valueColor: Color = Color.Unspecified,
+        onClick: (() -> Unit)? = null,
+    ) = row { pos, variant ->
+        PetalGroupStatRow(
+            icon = icon,
+            label = label,
+            value = value,
+            subtitle = subtitle,
+            valueColor = valueColor,
+            onClick = onClick,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun action(
+        icon: ImageVector,
+        title: String,
+        subtitle: String? = null,
+        actionLabel: String? = null,
+        danger: Boolean = false,
+        enabled: Boolean = true,
+        onClick: () -> Unit,
+    ) = row { pos, variant ->
+        PetalGroupActionRow(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            actionLabel = actionLabel,
+            danger = danger,
+            enabled = enabled,
+            onClick = onClick,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun progress(
+        icon: ImageVector,
+        title: String,
+        subtitle: String? = null,
+        progress: Float? = null,
+        valueLabel: String? = null,
+    ) = row { pos, variant ->
+        PetalGroupProgressRow(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            progress = progress,
+            valueLabel = valueLabel,
+            position = pos,
+            variant = variant,
+        )
+    }
+
+    fun textField(
+        icon: ImageVector,
+        label: String,
+        value: String,
+        onValueChange: (String) -> Unit,
+        placeholder: String? = null,
+        supportingText: String? = null,
+        singleLine: Boolean = true,
+        enabled: Boolean = true,
+        keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+        trailingIcon: (@Composable () -> Unit)? = null,
+    ) = row { pos, variant ->
+        PetalGroupTextFieldRow(
+            icon = icon,
+            label = label,
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = placeholder,
+            supportingText = supportingText,
+            singleLine = singleLine,
+            enabled = enabled,
+            keyboardOptions = keyboardOptions,
+            trailingIcon = trailingIcon,
+            position = pos,
+            variant = variant,
+        )
+    }
+}
+
+@Composable
+fun PetalRowGroup(
+    modifier: Modifier = Modifier,
+    content: PetalRowsScope.() -> Unit,
+) {
+    val scope = PetalRowsScope().apply(content)
+    val count = scope.items.size
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        scope.items.forEachIndexed { index, rowContent ->
+            rowContent(petalGroupPositionFor(index, count), petalBadgeVariantFor(index))
+        }
     }
 }
 

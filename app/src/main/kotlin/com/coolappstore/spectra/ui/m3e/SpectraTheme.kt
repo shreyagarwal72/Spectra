@@ -19,6 +19,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -248,3 +249,55 @@ fun SpectraExpressiveTheme(
         )
     }
 }
+
+/**
+ * Semantic status colours derived from the active Material 3 [ColorScheme]
+ * (harmonized with primary/tertiary/error so they adapt to Light, Dark, AMOLED, and Dynamic Color).
+ */
+data class SpectraStatusColors(
+    val success: Color,
+    val onSuccess: Color,
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    val warning: Color,
+    val onWarning: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color,
+    val danger: Color,
+    val onDanger: Color,
+    val dangerContainer: Color,
+    val onDangerContainer: Color,
+)
+
+val ColorScheme.statusColors: SpectraStatusColors
+    get() {
+        val isDark = background.luminance() < 0.5f
+        val successSeed = if (isDark) Color(0xFF81C784) else Color(0xFF2E7D32)
+        val warningSeed = if (isDark) Color(0xFFFFB74D) else Color(0xFFE65100)
+        val successColor = lerp(successSeed, primary, 0.18f)
+        val warningColor = lerp(warningSeed, tertiary, 0.18f)
+        val successBg = if (isDark) {
+            lerp(surfaceContainerHigh, successColor, 0.24f)
+        } else {
+            lerp(surfaceContainerLowest, successColor, 0.16f)
+        }
+        val warningBg = if (isDark) {
+            lerp(surfaceContainerHigh, warningColor, 0.24f)
+        } else {
+            lerp(surfaceContainerLowest, warningColor, 0.16f)
+        }
+        return SpectraStatusColors(
+            success = successColor,
+            onSuccess = if (isDark) Color(0xFF003910) else Color.White,
+            successContainer = successBg,
+            onSuccessContainer = if (isDark) lerp(successColor, Color.White, 0.72f) else lerp(successColor, Color.Black, 0.55f),
+            warning = warningColor,
+            onWarning = if (isDark) Color(0xFF3E2000) else Color.White,
+            warningContainer = warningBg,
+            onWarningContainer = if (isDark) lerp(warningColor, Color.White, 0.72f) else lerp(warningColor, Color.Black, 0.55f),
+            danger = error,
+            onDanger = onError,
+            dangerContainer = errorContainer,
+            onDangerContainer = onErrorContainer,
+        )
+    }

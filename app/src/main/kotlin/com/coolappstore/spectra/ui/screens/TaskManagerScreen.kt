@@ -11,7 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,10 +37,20 @@ import com.coolappstore.spectra.features.appfreezer.AppFreezerHelper
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalDialog
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalGroupIconBadge
+import com.coolappstore.spectra.ui.m3e.PetalGroupListRow
+import com.coolappstore.spectra.ui.m3e.PetalGroupRadioRow
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalLoadingIndicator
+import com.coolappstore.spectra.ui.m3e.PetalRowGroup
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import com.coolappstore.spectra.ui.m3e.PetalText
+import com.coolappstore.spectra.ui.m3e.PetalTonalButton
 import com.coolappstore.spectra.ui.m3e.SpectraContainedLoadingIndicator
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.m3e.petalBadgeVariantFor
+import com.coolappstore.spectra.ui.m3e.petalGroupPositionFor
+import com.coolappstore.spectra.ui.m3e.statusColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -150,6 +164,7 @@ fun TaskManagerScreen(navController: NavController) {
     }
 
     val primaryColor = MaterialTheme.colorScheme.primary
+    val statusColors = MaterialTheme.colorScheme.statusColors
 
     SpectraScaffold(
         title = "Task Manager",
@@ -157,8 +172,8 @@ fun TaskManagerScreen(navController: NavController) {
         pageKey = "task_manager",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Default.Timer, "Refresh interval", onClick = { showIntervalPicker = true })
-            HeaderActionIcon(Icons.Default.Refresh, "Refresh", onClick = { scope.launch { loadProcesses() } })
+            HeaderActionIcon(Icons.Rounded.Timer, "Refresh interval", onClick = { showIntervalPicker = true })
+            HeaderActionIcon(Icons.Rounded.Refresh, "Refresh", onClick = { scope.launch { loadProcesses() } })
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -168,14 +183,14 @@ fun TaskManagerScreen(navController: NavController) {
                 PetalInfoCard(
                     title = "Shizuku Active",
                     subtitle = "Showing all running processes",
-                    icon = Icons.Default.CheckCircle,
+                    icon = Icons.Rounded.CheckCircle,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             } else {
                 PetalInfoCard(
                     title = "ActivityManager Mode",
                     subtitle = "Enable Shizuku for full process list",
-                    icon = Icons.Default.Info,
+                    icon = Icons.Rounded.Info,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
@@ -188,9 +203,9 @@ fun TaskManagerScreen(navController: NavController) {
                 Column(Modifier.padding(16.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("RAM Usage", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text("RAM Usage", style = PetalText.cardTitle)
                         Text("${totalMb - availMb} / $totalMb MB",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = PetalText.cardBody,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
                     }
                     Spacer(Modifier.height(8.dp))
@@ -199,8 +214,8 @@ fun TaskManagerScreen(navController: NavController) {
                         progress = { usedFraction },
                         modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape),
                         color = when {
-                            usedFraction > 0.85f -> Color(0xFFF44336)
-                            usedFraction > 0.65f -> Color(0xFFFF9800)
+                            usedFraction > 0.85f -> statusColors.danger
+                            usedFraction > 0.65f -> statusColors.warning
                             else -> primaryColor
                         },
                         trackColor = primaryColor.copy(alpha = 0.15f)
@@ -236,46 +251,62 @@ fun TaskManagerScreen(navController: NavController) {
             if (loading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { SpectraContainedLoadingIndicator() }
             } else {
-                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-                    items(processes, key = { "${it.packageName}_${it.pid}" }) { proc ->
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    items(processes.size, key = { idx -> val p = processes[idx]; "${p.packageName}_${p.pid}" }) { idx ->
+                        val proc = processes[idx]
+                        val pos = petalGroupPositionFor(idx, processes.size)
+                        val (badgeBg, badgeFg) = petalBadgeVariantFor(idx).colors()
                         val maxMem = processes.firstOrNull()?.memoryMb ?: 1f
                         val fraction = proc.memoryMb / maxMem
                         val isKilling = killingPid == proc.pid
 
-                        ListItem(
-                            headlineContent = {
-                                Text(proc.name, fontWeight = FontWeight.Medium,
-                                    style = MaterialTheme.typography.bodyMedium)
+                        PetalGroupListRow(
+                            position = pos,
+                            onClick = {},
+                            leading = {
+                                PetalGroupIconBadge(
+                                    icon = Icons.Rounded.Memory,
+                                    container = badgeBg,
+                                    tint = badgeFg,
+                                )
                             },
-                            supportingContent = {
-                                Column {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(proc.packageName, style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        if (proc.pid > 0)
-                                            Text("PID ${proc.pid}", style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                            content = {
+                                Text(proc.name, style = PetalText.rowTitle, maxLines = 1)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(proc.packageName, style = PetalText.rowSubtitle, maxLines = 1)
+                                    if (proc.pid > 0) {
+                                        Text(
+                                            "PID ${proc.pid}",
+                                            style = PetalText.badge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                        )
                                     }
-                                    Spacer(Modifier.height(4.dp))
-                                    LinearProgressIndicator(
-                                        progress = { fraction },
-                                        modifier = Modifier.fillMaxWidth(0.65f).height(4.dp).clip(CircleShape),
-                                        color = when {
-                                            fraction > 0.7f -> Color(0xFFF44336)
-                                            fraction > 0.4f -> Color(0xFFFF9800)
-                                            else -> primaryColor
-                                        },
-                                        trackColor = primaryColor.copy(alpha = 0.12f)
-                                    )
                                 }
+                                Spacer(Modifier.height(4.dp))
+                                LinearProgressIndicator(
+                                    progress = { fraction },
+                                    modifier = Modifier.fillMaxWidth(0.75f).height(4.dp).clip(CircleShape),
+                                    color = when {
+                                        fraction > 0.7f -> statusColors.danger
+                                        fraction > 0.4f -> statusColors.warning
+                                        else -> primaryColor
+                                    },
+                                    trackColor = primaryColor.copy(alpha = 0.12f),
+                                )
                             },
-                            trailingContent = {
-                                Column(horizontalAlignment = Alignment.End,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("${"%.1f".format(proc.memoryMb)} MB",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold)
-                                    FilledTonalButton(
+                            trailing = {
+                                Column(
+                                    horizontalAlignment = Alignment.End,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        "${"%.1f".format(proc.memoryMb)} MB",
+                                        style = PetalText.value,
+                                    )
+                                    PetalTonalButton(
                                         onClick = {
                                             killingPid = proc.pid
                                             scope.launch {
@@ -283,18 +314,18 @@ fun TaskManagerScreen(navController: NavController) {
                                                 killingPid = -1
                                             }
                                         },
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                        enabled = !isKilling
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        enabled = !isKilling,
                                     ) {
-                                        if (isKilling)
+                                        if (isKilling) {
                                             PetalLoadingIndicator(Modifier.size(16.dp))
-                                        else
-                                            Text("Kill", style = MaterialTheme.typography.labelSmall)
+                                        } else {
+                                            Text("Kill", style = PetalText.badge)
+                                        }
                                     }
                                 }
-                            }
+                            },
                         )
-                        HorizontalDivider()
                     }
                 }
             }
@@ -309,15 +340,17 @@ fun TaskManagerScreen(navController: NavController) {
             onConfirm = { showIntervalPicker = false },
             dismissText = null,
         ) {
-            Column {
+            PetalRowGroup {
                 intervalOptions.forEach { (sec, label) ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = intervalSec == sec, onClick = {
+                    radio(
+                        icon = Icons.Rounded.Timer,
+                        title = label,
+                        selected = intervalSec == sec,
+                        onClick = {
                             intervalSec = sec
                             scope.launch { AppPreferences.set(AppPreferences.TASK_UPDATE_INTERVAL, sec) }
-                        })
-                        Text(label, modifier = Modifier.padding(start = 8.dp))
-                    }
+                        },
+                    )
                 }
             }
         }
