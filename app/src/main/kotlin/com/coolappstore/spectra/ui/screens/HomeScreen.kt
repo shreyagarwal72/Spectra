@@ -88,6 +88,7 @@ import com.coolappstore.spectra.ui.m3e.PetalFilterChip
 import com.coolappstore.spectra.ui.m3e.PetalGroup
 import com.coolappstore.spectra.ui.m3e.PetalGroupNavigationRow
 import com.coolappstore.spectra.ui.m3e.PetalGroupRow
+import com.coolappstore.spectra.ui.m3e.SpectraSignatureFooter
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.PetalText
@@ -320,6 +321,10 @@ fun HomeScreen(navController: NavController) {
                         }
                     }
                 }
+            }
+
+            item(key = "signature_footer") {
+                SpectraSignatureFooter()
             }
         }
     }
