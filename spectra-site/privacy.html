@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-page="privacy" data-theme-mode="light" data-palette="tide" data-amoled="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy · Spectra</title>
+<meta name="description" content="Spectra collects nothing. Here is exactly what stays on your phone.">
+<link rel="canonical" href="https://spectra-m3e.vercel.app/privacy">
+<meta name="theme-color" content="#ebf3f0">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
+<link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spectra">
+<meta property="og:title" content="Privacy · Spectra">
+<meta property="og:description" content="Spectra collects nothing. Here is exactly what stays on your phone.">
+<meta property="og:url" content="https://spectra-m3e.vercel.app/privacy">
+<meta property="og:image" content="https://spectra-m3e.vercel.app/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>/* apply saved theme before paint */(function(){window.__spT0=performance.now();var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")})();</script>
+<link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="spectra.css">
+</head>
+<body>
+<main id="main" tabindex="-1">
+<section class="page-hero"><div class="container"><h1>Privacy</h1><p class="lead">Short version: Spectra collects nothing. No analytics, no ads, no accounts.</p></div></section>
+<section class="section--tight"><div class="container prose">
+<p class="meta">Last updated: November 2026</p>
+<h2>What the app collects</h2><p>Nothing. Spectra has no analytics SDK, no crash reporter that phones home and no advertising ID. Your settings are stored on your device in DataStore and SharedPreferences.</p>
+<h2>Network use</h2><p>Spectra works offline. The only network features are ones you start yourself: the LAN &amp; Wi-Fi Inspector scans your local network, and Walkie Talkie talks directly to nearby phones over Wi-Fi Direct. Neither sends data to us.</p>
+<h2>Sensitive permissions</h2><ul>
+<li><strong>Accessibility</strong> is used only to detect the events a tool needs, such as a power key press for the custom power menu. Spectra does not read or store screen content.</li>
+<li><strong>Microphone</strong> is used by the dB sound meter, Music Reactive Light and Walkie Talkie, only while those are running.</li>
+<li><strong>Camera / torch</strong> is used for flashlight tools.</li>
+<li><strong>Privacy Guard&rsquo;s</strong> camera and mic log reads Android&rsquo;s own app-ops history on your device.</li></ul>
+<h2>This website</h2><p>The site uses no cookies or trackers. Your theme choice is kept in your browser&rsquo;s local storage. Pages call the public GitHub API to show the latest release; GitHub&rsquo;s privacy policy applies to that request. Playground demos run entirely in your browser.</p>
+<h2>Contact</h2><p>Questions? Open an issue on <a href="https://github.com/shreyagarwal72/Spectra/issues" rel="noopener">GitHub</a>.</p>
+</div></section>
+</main>
+<noscript><p style="padding:24px;text-align:center">Spectra&rsquo;s site works best with JavaScript on. Pages: <a href="index.html">Home</a>, <a href="features.html">Features</a>, <a href="download.html">Download</a>, <a href="faq.html">FAQ</a>.</p></noscript>
+<script src="page.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

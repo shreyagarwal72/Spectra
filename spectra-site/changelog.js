@@ -1,0 +1,91 @@
+/* =====================================================================
+   changelog.js — renders Spectra's release history LIVE from the
+   GitHub Releases API (each release body is Markdown). If GitHub can't
+   be reached (offline, rate-limited), an embedded copy is shown.
+   ===================================================================== */
+(function () {
+  "use strict";
+  var REPO = "shreyagarwal72/Spectra";
+  var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
+  var EMBEDDED = [{
+    version: "1.0.0", date: "2026-11-01", url: "https://github.com/" + REPO + "/releases",
+    body: "### Material 3 Expressive architecture\n" +
+      "* **Animated app icon and Quantum launch**: Android 12+ animated Spectra Prism splash that dissolves into the `SpectraQuantumSplashScreen` glyph stream.\n" +
+      "* **Bloom morphing background**: `androidx.graphics.shapes.Morph` canvas background with `PetalSpring` motion and Reduce Motion support.\n" +
+      "* **Petal containment UI**: every screen follows `SpectraScaffold` → `PetalSettingsSection` → `PetalRowGroup` with positional shapes and no dividers.\n" +
+      "* **Predictive back**: native Android 14+ back progress via `SpectraPredictiveBackContainer`.\n" +
+      "### Features\n" +
+      "* **Gestures & power**: Shake for Torch, Twist for Camera, Double Tap Back, Flip to DND, Charging Animation, Custom Power Menu, Screen-Off Actions.\n" +
+      "* **Audio, haptics & soundscapes**: 5-band Equalizer, Volume Booster, Volume Styles, Custom Haptics and Sounds, Focus Soundscapes, Music Reactive Light and Leveler.\n" +
+      "* **Visuals & media lab**: 15+ Quick Settings tiles, Screensaver, offline Image Upscaler, Display Scaling, Secondary Display, Eye Dropper.\n" +
+      "* **System & Shizuku**: App Freezer (Hail engine), Flagship Unlocks, Hardware Benchmark, Battery Health, Charge Limit, Task Manager, Cache Cleaner, Terminal, Shizuku Bridge.\n" +
+      "* **Security & diagnostics**: APK Auditor, Privacy Guard, Sensor Lab, LAN Inspector, Device Info, Walkie Talkie, Fake Call, Security Motion Alert.\n" +
+      "### Build & CI\n" +
+      "* Kotlin `2.4.21`, Compose BOM `2026.09.00`, Material 3 `1.5.0-alpha22`, AGP `9.5.1`.\n" +
+      "* GitHub Actions verifies M3E UI guardrails (`check_m3e_ui.sh`) and wiring (`check_wiring.py`) before signing the release APK."
+  }];
+  var mount = document.getElementById("releases"); if (!mount) return;
+  var status = document.getElementById("changelog-status");
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function inline(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+  }
+  function stripEmoji(s) { return s.replace(/^[^\p{L}\p{N}\[]+/u, "").trim(); }
+  function parseBody(md) {
+    var groups = [], grp = null, stack = [], paras = [];
+    (md || "").split(/\r?\n/).forEach(function (line) {
+      var m;
+      if ((m = line.match(/^#{1,4}\s+(.*)$/))) { grp = { title: stripEmoji(m[1]), items: [] }; groups.push(grp); stack = []; return; }
+      if ((m = line.match(/^(\s*)[*-]\s+(.*)$/))) {
+        if (!grp) { grp = { title: "Changes", items: [] }; groups.push(grp); }
+        var depth = Math.floor(m[1].length / 2), node = { text: m[2], kids: [] };
+        if (depth === 0 || !stack.length) { grp.items.push(node); stack = [node]; }
+        else { var parent = stack[Math.min(depth, stack.length) - 1]; parent.kids.push(node); stack[depth] = node; stack.length = depth + 1; }
+      } else if (line.trim() && !/^<|^---/.test(line.trim())) {
+        if (!grp) { grp = { title: "Notes", items: [] }; groups.push(grp); }
+        grp.items.push({ text: line.trim(), kids: [], para: true });
+      }
+    });
+    return groups.filter(function (g) { return g.items.length; });
+  }
+  function list(items) {
+    return "<ul>" + items.map(function (i) { return "<li>" + inline(i.text) + (i.kids.length ? list(i.kids) : "") + "</li>"; }).join("") + "</ul>";
+  }
+  function fmt(d) { try { return new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return d; } }
+  function render(rels, live) {
+    mount.innerHTML = rels.map(function (r, i) {
+      var groups = parseBody(r.body);
+      var id = "v-" + esc(r.version);
+      return '<article class="release" aria-labelledby="' + id + '"><div class="release__head">' +
+        '<h2 class="release__ver" id="' + id + '">' + (/^\d/.test(r.version) ? "v" : "") + esc(r.version) + "</h2>" +
+        (i === 0 ? '<span class="release__latest">Latest</span>' : "") +
+        (r.pre ? '<span class="release__latest" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Pre-release</span>' : "") +
+        (r.date ? '<time datetime="' + esc(r.date) + '">' + esc(fmt(r.date)) + "</time>" : "") + "</div>" +
+        (groups.length ? groups.map(function (g) { return '<section class="release__group"><h3>' + inline(g.title) + "</h3>" + list(g.items) + "</section>"; }).join("") : "<p>No notes for this release.</p>") +
+        (r.assets ? '<p class="meta">' + r.assets + "</p>" : "") +
+        '<p><a class="btn btn--sm btn--tonal" href="' + esc(r.url) + '" rel="noopener">View on GitHub</a></p>' +
+        "</article>";
+    }).join("");
+    mount.setAttribute("aria-busy", "false");
+    if (status) status.textContent = live ? "Fetched live from GitHub Releases just now." : "Could not reach GitHub, so this is the bundled copy.";
+  }
+  render(EMBEDDED, false);
+  if (status) status.textContent = "Checking GitHub for releases…";
+  if (!window.fetch) return;
+  fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (j) {
+      var rels = (j || []).filter(function (r) { return !r.draft; }).map(function (r) {
+        var apks = (r.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
+        var dl = apks.reduce(function (s, a) { return s + (a.download_count || 0); }, 0);
+        return { version: String(r.tag_name || r.name || "").replace(/^v/i, ""), date: r.published_at, url: r.html_url, body: r.body, pre: r.prerelease,
+          assets: apks.length ? apks.length + " APK" + (apks.length > 1 ? "s" : "") + " · " + dl.toLocaleString() + " downloads" : "" };
+      });
+      if (rels.length) render(rels, true); else if (status) status.textContent = "No published releases on GitHub yet, so this is the bundled copy.";
+    })
+    .catch(function () { if (status) status.textContent = "Could not reach GitHub, so this is the bundled copy."; });
+})();

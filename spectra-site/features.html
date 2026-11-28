@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-page="features" data-theme-mode="light" data-palette="tide" data-amoled="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>All features · Spectra</title>
+<meta name="description" content="Search and filter every Spectra tool by category and the permissions it needs.">
+<link rel="canonical" href="https://spectra-m3e.vercel.app/features">
+<meta name="theme-color" content="#ebf3f0">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
+<link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spectra">
+<meta property="og:title" content="All features · Spectra">
+<meta property="og:description" content="Search and filter every Spectra tool by category and the permissions it needs.">
+<meta property="og:url" content="https://spectra-m3e.vercel.app/features">
+<meta property="og:image" content="https://spectra-m3e.vercel.app/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>/* apply saved theme before paint */(function(){window.__spT0=performance.now();var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")})();</script>
+<link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="spectra.css">
+</head>
+<body>
+<main id="main" tabindex="-1">
+<section class="page-hero"><div class="container"><h1>Every tool in Spectra</h1><p class="lead"><span data-count="features">38</span> tools across <span data-count="cats">13</span> categories, straight from the app&rsquo;s Home screen. Search, filter, and tap a row for details.</p></div></section>
+<section class="section--tight"><div class="container" id="catalog">
+<label class="search"><i data-i="search"></i><span class="sr-only">Search tools</span><input type="search" placeholder="Search tweaks, e.g. torch, Shizuku, battery" data-search autocomplete="off"></label>
+<div class="chips" data-chips role="group" aria-label="Filter by category"></div>
+<p class="fstat" data-stat aria-live="polite"></p>
+<div data-list></div>
+<p class="fempty" data-empty hidden>No tools match. Try another search term or category.</p>
+</div></section>
+<section class="section"><div class="container">
+<div class="section-head"><h2>Plus the parts you don&rsquo;t see on Home</h2></div>
+<div class="grid grid--features">
+<article class="feature"><span class="shape shape--cookie"><i data-i="key"></i></span><h3>System Permissions hub</h3><p>One card shows accessibility, overlay and Shizuku bridge status, with a one-tap fix for each.</p></article>
+<article class="feature"><span class="shape shape--sunny"><i data-i="grid"></i></span><h3>Visible features</h3><p>Hide tools you never use so Home only shows what matters to you.</p></article>
+<article class="feature"><span class="shape shape--clover"><i data-i="brush"></i></span><h3>App icon picker</h3><p>Switch Spectra&rsquo;s launcher icon to match your home screen.</p></article>
+<article class="feature"><span class="shape shape--flower"><i data-i="palette"></i></span><h3>Settings &amp; themes</h3><p>Monet or custom seed colors, AMOLED black, variable fonts and Reduce Motion.</p></article>
+</div>
+</div></section>
+</main>
+<noscript><p style="padding:24px;text-align:center">Spectra&rsquo;s site works best with JavaScript on. Pages: <a href="index.html">Home</a>, <a href="features.html">Features</a>, <a href="download.html">Download</a>, <a href="faq.html">FAQ</a>.</p></noscript>
+<script src="page.js"></script>
+<script src="features.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
