@@ -272,6 +272,17 @@
             android:theme="@style/Theme.Hail.Translucent">
             <intent-filter>
                 <action android:name="android.intent.action.SHOW_APP_INFO"/>
+                <action android:name="com.coolappstore.spectra.action.LAUNCH"/>
+                <action android:name="com.coolappstore.spectra.action.FREEZE"/>
+                <action android:name="com.coolappstore.spectra.action.UNFREEZE"/>
+                <action android:name="com.coolappstore.spectra.action.FREEZE_TAG"/>
+                <action android:name="com.coolappstore.spectra.action.UNFREEZE_TAG"/>
+                <action android:name="com.coolappstore.spectra.action.FREEZE_ALL"/>
+                <action android:name="com.coolappstore.spectra.action.UNFREEZE_ALL"/>
+                <action android:name="com.coolappstore.spectra.action.FREEZE_NON_WHITELISTED"/>
+                <action android:name="com.coolappstore.spectra.action.FREEZE_AUTO"/>
+                <action android:name="com.coolappstore.spectra.action.LOCK"/>
+                <action android:name="com.coolappstore.spectra.action.LOCK_FREEZE"/>
                 <action android:name="com.aistra.hail.action.LAUNCH"/>
                 <action android:name="com.aistra.hail.action.FREEZE"/>
                 <action android:name="com.aistra.hail.action.UNFREEZE"/>

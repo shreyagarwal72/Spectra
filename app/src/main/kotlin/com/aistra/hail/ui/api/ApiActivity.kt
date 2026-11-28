@@ -46,7 +46,8 @@ class ApiActivity : ComponentActivity() {
     }
 
     private fun handleAction(action: String?): Boolean {
-        when (action) {
+        val normalized = action?.replace("com.aistra.hail.action.", "com.coolappstore.spectra.action.")
+        when (normalized) {
             Intent.ACTION_SHOW_APP_INFO -> {
                 setContent { AppTheme { RedirectBottomSheet(requirePackage) } }
                 return false
