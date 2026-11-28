@@ -734,7 +734,7 @@ fun SettingsScreen(navController: NavController) {
                                 onItemSelected = { id ->
                                     when (id) {
                                         "petal" -> openExternalUrl("https://petal-browser.pages.dev")
-                                        "switcher5g" -> openExternalUrl("https://switcher-5g.vercel.app")
+                                        "switcher5g" -> openExternalUrl("https://switcher5g.pages.dev/")
                                     }
                                 },
                             )
