@@ -1,7 +1,5 @@
 package com.coolappstore.spectra.ui.screens
 
-import android.app.Activity
-import android.view.WindowManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +12,6 @@ import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,20 +49,9 @@ fun ScreenshotBlockerScreen(navController: NavController) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    LaunchedEffect(enabled) {
-        val activity = context as? Activity
-        if (activity != null) {
-            if (enabled) {
-                activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            } else {
-                activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
-        }
-    }
-
     SpectraScaffold(
         title = "Screenshot Blocker",
-        subtitle = "FLAG_SECURE privacy protection",
+        subtitle = "Protect Spectra's own windows",
         pageKey = "screenshot_blocker",
         onBack = { navController.popBackStack() },
     ) { padding ->
@@ -89,8 +75,8 @@ fun ScreenshotBlockerScreen(navController: NavController) {
                     PetalRowGroup {
                         toggle(
                             icon = Icons.Rounded.Security,
-                            title = "Block Screenshots in This App",
-                            subtitle = "Prevents screenshots & screen recording via FLAG_SECURE",
+                            title = "Block Screenshots in Spectra",
+                            subtitle = "Prevents screenshots & screen recording of Spectra's own windows via FLAG_SECURE",
                             checked = enabled,
                             onCheckedChange = {
                                 scope.launch { AppPreferences.set(AppPreferences.SCREENSHOT_BLOCK_ENABLED, it) }
