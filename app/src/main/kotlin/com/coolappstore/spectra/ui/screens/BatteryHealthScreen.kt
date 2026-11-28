@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,8 @@ import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.statusColors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -91,8 +94,29 @@ fun BatteryHealthScreen(navController: NavController) {
     var cycleCount by remember { mutableIntStateOf(-1) }
     var firstUsageDate by remember { mutableStateOf<String?>(null) }
     var mfgDate by remember { mutableStateOf<String?>(null) }
+    var liveCurrentMa by remember { mutableIntStateOf(0) }
+    var liveWatts by remember { mutableDoubleStateOf(0.0) }
+    var peakWatts by remember { mutableDoubleStateOf(0.0) }
     var shizukuRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var shizukuReady by remember { mutableStateOf(ShizukuManager.isReady()) }
+
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            while (isActive) {
+                val rawUa = runCatching { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) }.getOrDefault(0)
+                val ma = if (kotlin.math.abs(rawUa) > 10_000) rawUa / 1000 else rawUa
+                val vVolts = (voltage.takeIf { it > 0 } ?: 3850) / 1000.0
+                val watts = kotlin.math.abs(ma / 1000.0 * vVolts)
+                withContext(Dispatchers.Main) {
+                    liveCurrentMa = ma
+                    liveWatts = watts
+                    if (watts > peakWatts) peakWatts = watts
+                }
+                delay(2000L)
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -219,6 +243,7 @@ fun BatteryHealthScreen(navController: NavController) {
                         stat(icon = Icons.Rounded.Info, label = "Health", value = healthStr)
                         stat(icon = Icons.Rounded.Thermostat, label = "Temperature", value = "${temp}°C", valueColor = tempColor)
                         stat(icon = Icons.Rounded.ElectricBolt, label = "Voltage", value = "$voltage mV")
+                        stat(icon = Icons.Rounded.Speed, label = "Live Current / Power", value = "${liveCurrentMa} mA · ${"%.1f".format(liveWatts)} W (Peak ${"%.1f".format(peakWatts)} W)")
                         stat(icon = Icons.Rounded.Memory, label = "Technology", value = techStr)
                         stat(icon = Icons.Rounded.Power, label = "Power Source", value = plugStr)
                         stat(icon = Icons.Rounded.Speed, label = "Charge Counter", value = capacityInfo ?: "—")

@@ -7,10 +7,20 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.widget.Toast
+import androidx.compose.material.icons.rounded.BluetoothAudio
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.ui.platform.LocalContext
+import com.coolappstore.spectra.ui.m3e.PetalRowGroup
+import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
+import org.json.JSONObject
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -685,6 +695,64 @@ fun EqualizerScreen(navController: NavController) {
                             }
                         }
                         Spacer(Modifier.height(6.dp))
+                    }
+                }
+            }
+
+            // ── Bluetooth Auto-EQ & Codec Profile ─────────────────────────
+            val eqContext = LocalContext.current
+            val btProfilesJson by AppPreferences.get(AppPreferences.BT_EQ_PROFILES_JSON, "{}").collectAsState("{}")
+            val connectedBtName = remember {
+                val am = eqContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                        it.type == AudioDeviceInfo.TYPE_BLE_SPEAKER
+                }?.productName?.toString()
+            }
+            PetalSettingsSection(
+                title = "Bluetooth Device Auto-EQ",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                val btJson = remember(btProfilesJson) {
+                    runCatching { JSONObject(btProfilesJson) }.getOrElse { JSONObject() }
+                }
+                PetalRowGroup {
+                    stat(
+                        icon = Icons.Rounded.BluetoothAudio,
+                        label = "Connected Bluetooth Output",
+                        value = connectedBtName ?: "None",
+                    )
+                    if (connectedBtName != null) {
+                        action(
+                            icon = Icons.Rounded.Save,
+                            title = "Save Current EQ for $connectedBtName",
+                            subtitle = if (btJson.has(connectedBtName)) "Profile saved — tap to overwrite" else "Bind current bands to this device",
+                            actionLabel = "Save",
+                            onClick = {
+                                val nextJson = JSONObject(btJson.toString())
+                                nextJson.put(connectedBtName, bandLevels.joinToString(","))
+                                scope.launch {
+                                    AppPreferences.set(AppPreferences.BT_EQ_PROFILES_JSON, nextJson.toString())
+                                }
+                                Toast.makeText(eqContext, "Saved EQ for $connectedBtName", Toast.LENGTH_SHORT).show()
+                            },
+                        )
+                        if (btJson.has(connectedBtName)) {
+                            action(
+                                icon = Icons.Rounded.Equalizer,
+                                title = "Load Saved Profile",
+                                subtitle = "Apply saved EQ curve for $connectedBtName",
+                                actionLabel = "Load",
+                                onClick = {
+                                    val saved = btJson.optString(connectedBtName, "")
+                                        .split(",").mapNotNull { it.trim().toFloatOrNull() }
+                                    if (saved.isNotEmpty()) {
+                                        applyPreset(connectedBtName, saved)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }

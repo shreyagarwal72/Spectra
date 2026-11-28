@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BarChart
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -140,11 +142,14 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Terminal", "Run shell commands on device", Icons.Rounded.Terminal, Screen.Terminal.route, "Device & System", iconColor = 0xFF1B5E20L),
     FeatureItem("Cache Cleaner", "Clear app caches via Shizuku", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "Device & System", iconColor = 0xFFFF9800L),
     FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
+    FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "Device & System", iconColor = 0xFF7C4DFFL),
+    FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Device & System", iconColor = 0xFF00897BL),
     FeatureItem("Auto Reboot", "Schedule automatic reboots", Icons.Rounded.RestartAlt, Screen.AutoReboot.route, "Device & System", iconColor = 0xFFFF5722L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
     FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
+    FeatureItem("Privacy & Standby Guard", "Clipboard wipe, cam/mic log & standby buckets", Icons.Rounded.Security, Screen.PrivacyGuard.route, "Security", iconColor = 0xFF673AB7L),
     // Communication
     FeatureItem("Walkie Talkie", "Push-to-talk over Wi-Fi Direct", Icons.Rounded.SettingsVoice, Screen.WalkieTalkie.route, "Communication", iconColor = 0xFF009688L),
     FeatureItem("Fake Call", "Simulate an incoming call", Icons.Rounded.Call, Screen.FakeCall.route, "Communication", iconColor = 0xFF4CAF50L),

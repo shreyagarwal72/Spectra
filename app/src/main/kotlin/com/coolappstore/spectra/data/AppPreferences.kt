@@ -241,6 +241,10 @@ object AppPreferences {
     // Onboarding
     val FIRST_LAUNCH_DONE            = booleanPreferencesKey("first_launch_done")
 
+    // Bluetooth Auto-EQ & Privacy Guard
+    val BT_EQ_PROFILES_JSON          = stringPreferencesKey("bt_eq_profiles_json")
+    val CLIPBOARD_AUTO_CLEAR_SECS    = intPreferencesKey("clipboard_auto_clear_secs")
+
     // Notification Lighting — extended
     // Edge lighting extended keys
 

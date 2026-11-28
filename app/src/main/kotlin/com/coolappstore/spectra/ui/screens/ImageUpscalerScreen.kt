@@ -145,6 +145,30 @@ private fun compressWebpLocally(
     return "$origKb KB → $newKb KB (${if (savedPct >= 0) "-$savedPct%" else "+${-savedPct}%"})"
 }
 
+private fun extractDominantHex(context: Context, uri: Uri): String {
+    val srcBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        ?: error("Unable to read selected image")
+    val opts = BitmapFactory.Options().apply { inSampleSize = 8 }
+    val bmp = BitmapFactory.decodeByteArray(srcBytes, 0, srcBytes.size, opts)
+        ?: error("Unsupported image")
+    var bestColor = android.graphics.Color.parseColor("#6750A4")
+    var bestScore = -1f
+    val hsv = FloatArray(3)
+    for (y in 0 until bmp.height step 2) {
+        for (x in 0 until bmp.width step 2) {
+            val px = bmp.getPixel(x, y)
+            android.graphics.Color.colorToHSV(px, hsv)
+            val score = hsv[1] * (1f - kotlin.math.abs(hsv[2] - 0.55f))
+            if (score > bestScore) {
+                bestScore = score
+                bestColor = px
+            }
+        }
+    }
+    bmp.recycle()
+    return "#%06X".format(bestColor and 0xFFFFFF)
+}
+
 private enum class UpscalerState { IDLE, IMAGE_SELECTED, UPSCALING, DONE, ERROR }
 
 private const val MAX_OUTPUT_DIMENSION = 8192
@@ -294,6 +318,12 @@ fun ImageUpscalerScreen(navController: NavController) {
                         "webp_compress" -> compressWebpLocally(context, uri, webpQuality.toInt()) { p, msg ->
                             scope.launch(Dispatchers.Main) { progress = p; statusText = msg }
                         }
+                        "palette" -> {
+                            val hex = extractDominantHex(context, uri)
+                            com.coolappstore.spectra.data.AppPreferences.set(com.coolappstore.spectra.data.AppPreferences.DYNAMIC_COLOR, false)
+                            com.coolappstore.spectra.data.AppPreferences.set(com.coolappstore.spectra.data.AppPreferences.CUSTOM_PRIMARY_COLOR, hex)
+                            "Applied theme seed $hex"
+                        }
                         else -> {
                             val (w, h) = upscaleBitmapLocally(context, uri, factor) { p, msg ->
                                 scope.launch(Dispatchers.Main) { progress = p; statusText = msg }
@@ -348,8 +378,9 @@ fun ImageUpscalerScreen(navController: NavController) {
                 ExpressiveButtonGroup(
                     items = listOf(
                         ExpressiveSegmentItem("upscale", "Upscale"),
-                        ExpressiveSegmentItem("strip_exif", "Strip EXIF"),
+                        ExpressiveSegmentItem("strip_exif", "EXIF"),
                         ExpressiveSegmentItem("webp_compress", "WebP"),
+                        ExpressiveSegmentItem("palette", "Theme"),
                     ),
                     selectedId = mediaToolMode,
                     onItemSelected = { mediaToolMode = it },
@@ -646,6 +677,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                 val btnLabel = when (mediaToolMode) {
                     "strip_exif" -> if (state == UpscalerState.DONE) "Strip EXIF Again" else "Strip EXIF & GPS Metadata"
                     "webp_compress" -> if (state == UpscalerState.DONE) "Compress Again" else "Compress to WebP (${webpQuality.toInt()}%)"
+                    "palette" -> "Extract Palette & Apply M3E Theme"
                     else -> if (state == UpscalerState.DONE) "Upscale Another Image" else "Upscale Locally ($scaleChoice)"
                 }
                 PetalButton(
