@@ -54,11 +54,11 @@ jobs:
       - name: Rename Release APK
         run: |
           mkdir -p build/release
-          cp app/build/outputs/apk/release/*.apk build/release/Spectra-v8.0.0-release.apk
+          cp app/build/outputs/apk/release/*.apk build/release/Spectra-v1.0.0-release.apk
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Spectra-v8.0.0-release-apk
+          name: Spectra-v1.0.0-release-apk
           path: build/release/*.apk
           retention-days: 14

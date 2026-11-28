@@ -16,8 +16,8 @@ android {
         applicationId = "com.coolappstore.spectra"
         minSdk = 31
         targetSdk = 36
-        versionCode = 10
-        versionName = "8.0.0"
+        versionCode = 100
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

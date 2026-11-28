@@ -96,11 +96,12 @@
 
 <table>
 <tr>
-  <td align="center" width="160"><b>App Name</b><br/><sub>Spectra</sub></td>
-  <td align="center" width="210"><b>Package ID</b><br/><sub><code>com.coolappstore.spectra</code></sub></td>
+  <td align="center" width="150"><b>App Name</b><br/><sub>Spectra</sub></td>
+  <td align="center" width="160"><b>Version</b><br/><sub><code>v1.0.0 (100)</code> · Stable</sub></td>
+  <td align="center" width="200"><b>Package ID</b><br/><sub><code>com.coolappstore.spectra</code></sub></td>
   <td align="center" width="150"><b>Design System</b><br/><sub>Material 3 Expressive</sub></td>
   <td align="center" width="150"><b>Min / Target SDK</b><br/><sub>Android 12 (31) / 16 (36)</sub></td>
-  <td align="center" width="150"><b>License</b><br/><sub>GPL-3.0-or-later</sub></td>
+  <td align="center" width="130"><b>License</b><br/><sub>GPL-3.0-or-later</sub></td>
 </tr>
 </table>
 
@@ -120,9 +121,10 @@
 
 Spectra brings the complete **Petal Material 3 Expressive** visual language to Android system customization — built from the ground up with Jetpack Compose, spring physics, and adaptive dynamic theming:
 
+- **Animated App Icon + Quantum Launch**: Android 12+ `animated-vector` Spectra Prism splash (`ic_splash_spectra_animated`) that dissolves seamlessly into the procedural `SpectraQuantumSplashScreen` toolkit glyph stream and spring emblem reveal.
 - **Bloom Morphing Background**: Animated `androidx.graphics.shapes.Morph` canvas background (`PetalPageBackground`) paired with smooth spring motion (`PetalSpring`) and opt-out Reduce Motion compliance.
-- **Petal Containment UI (Home Pattern)**: Every screen follows `SpectraScaffold` → `LazyColumn` (`horizontal = 16.dp`, `vertical = 14.dp`, `spacedBy(18.dp)`) → optional `PetalStatusHeroCard` (only on screens with a real on/off or status state) → `PetalSettingsSection(title)` → `PetalRowGroup` / `PetalGroupRow` rows with positional shapes (`TOP` / `MIDDLE` / `BOTTOM` / `SINGLE` via `petalGroupPositionFor`, spaced `3.dp` apart with no `HorizontalDivider`s).
-- **Consistent Icons, Toggles & Semantic Colours**: Every row uses `Icons.Rounded.*` inside `PetalGroupIconBadge` with rotating `PetalBadgeVariant` colours (`PRIMARY`, `SECONDARY`, `TERTIARY`, `SURFACE_TONAL`), `PetalSwitch` / `IconSwitch` for toggles, `PetalSlider` for sliders, `PetalButton` / `PetalTonalButton` / `PetalOutlinedButton` for actions, and `MaterialTheme.colorScheme` / `ColorScheme.statusColors` (`success`, `warning`, `danger`) with zero hardcoded hex colours outside `SpectraTheme.kt` (and the themed Terminal exception). Guarded in CI by `scripts/check_m3e_ui.sh`.
+- **Petal Containment UI (Home Pattern)**: Every screen follows `SpectraScaffold` → `LazyColumn` (`horizontal = 16.dp`, `vertical = 14.dp`, `spacedBy(18.dp)`) → optional `PetalStatusHeroCard` → `PetalSettingsSection(title)` → `PetalRowGroup` / `PetalGroupRow` rows with positional shapes (`TOP` / `MIDDLE` / `BOTTOM` / `SINGLE` via `petalGroupPositionFor`, spaced `3.dp` apart with no `HorizontalDivider`s).
+- **Consistent Icons, Controls & Semantic Colours**: Every row uses `Icons.Rounded.*` inside `PetalGroupIconBadge`, `PetalSwitch` / `IconSwitch` for toggles, `PetalSlider` for sliders, `PetalButton` / `PetalTonalButton` / `PetalOutlinedButton` / `PetalSplitButton` for actions, `PetalBottomSheet` & `PetalDialog` for transient surfaces, `SpectraPullToRefreshBox` for refreshable lists, `ExpressivePillShape` for status pills, and `MaterialTheme.colorScheme` / `ColorScheme.statusColors` with zero hardcoded hex colours outside `SpectraTheme.kt` (and the themed Terminal exception). Guarded in CI by `scripts/check_m3e_ui.sh` and `scripts/check_wiring.py`.
 - **Expressive Controls & Typography**: Animated `PetalSwitch` & `IconSwitch`, physics-driven `PetalSlider` tracks, `ExpressiveButtonGroup` segmented controls, variable fonts (`Google Sans Flex` & `Nunito` via `VariableFontFactory`), and custom color style seeds + AMOLED pure-black mode.
 - **Predictive Back Gestures**: Native Android 14+ back gesture progress via `SpectraPredictiveBackContainer` and `android:enableOnBackInvokedCallback="true"`.
 
@@ -138,7 +140,7 @@ Spectra brings the complete **Petal Material 3 Expressive** visual language to A
 
 ## Features
 
-Spectra packs **41 native Android utilities & tweaks** organized into 11 focused categories:
+Spectra packs **41 native Android screens & utilities** organized across focused Material 3 Expressive categories:
 
 <table>
 <tr>
@@ -149,44 +151,43 @@ Spectra packs **41 native Android utilities & tweaks** organized into 11 focused
 - **Twist for Camera** — Double-twist wrist gesture to launch the camera
 - **Double Tap Back** — Back-of-device double-tap triggers torch, screenshot, or any app
 - **Flip to DND** — Place device face-down to toggle Do Not Disturb
-- **Charging Animation** — Expressive fullscreen & edge charging animations
-- **Custom Nav Bar** — Floating customizable overlay navigation pill bar
-- **Custom Power Menu** — Replace the system power dialog via Accessibility
-- **Double Power Press & Screen-Off Actions** — Fast hardware button shortcuts
+- **Charging Animation** — Expressive M3E Bloom, M3E Pill, Lightning, Ripple, Pulse & Fire charging overlays
+- **Custom Power Menu** — Redesigned M3E power dialog with quick action tiles & live preview via Accessibility
+- **Screen-Off Actions** — Fast hardware volume/power shortcuts while screen is off
 
-### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Audio, Haptics & Music
+### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Audio, Haptics & Soundscapes
 - **Built-in Equalizer** — 5-band audio EQ with presets and bass boost
 - **Volume Booster** — Gain boost beyond default media limits
 - **Volume Styles** — Custom on-screen volume panel themes
-- **Custom Haptics & Vibration Patterns** — Fine-tuned tap, scroll, call & alarm vibrations
-- **Custom System Sounds** — Lock, unlock, tap, and charger connect sounds
+- **Custom Haptics & System Sounds** — Fine-tuned haptic feedback and lock, unlock, tap & charger sounds
+- **Focus Soundscapes** — Procedural ambient audio mixer (rain, brown/pink noise, wind, binaural beats)
 - **Music Reactive Light & Leveler** — Beat-synced flashlight pulse and animated overlay bars
 
-### <img src="docs/readme/shape-3.svg" width="22" valign="middle"/> &nbsp;Visuals & Customization
+### <img src="docs/readme/shape-3.svg" width="22" valign="middle"/> &nbsp;Visuals, Media Lab & Displays
 - **15+ Custom Quick Settings Tiles** — UI blur, mono audio, sound mode, stay awake, and more
 - **Screensaver** — Interactive DreamService clock, matrix rain, orbs, space, and retro themes
-- **Wallpaper Effects** — Pixel-style atmospheric & blur wallpaper filters
-- **On-Device Image Upscaler** — Offline 2×, 4×, and 8× progressive upscaling with unsharp-mask sharpening saved straight to `Pictures/Spectra`
-- **Eye Dropper & Animated Compass** — Screen color sampler and calibrated magnetic compass
+- **On-Device Media Lab & Image Upscaler** — Offline 2×/4×/8× upscaling, EXIF stripper, WebP converter, and wallpaper color extractor
+- **Display Scaling & Secondary Display** — DPI/resolution overrides, external display projection & virtual screens
+- **Eye Dropper** — On-screen pixel color sampler
 
 </td>
 <td width="50%" valign="top">
 
-### <img src="docs/readme/shape-4.svg" width="22" valign="middle"/> &nbsp;Productivity & App Freezing
+### <img src="docs/readme/shape-4.svg" width="22" valign="middle"/> &nbsp;System, Benchmarks & Shizuku
 - **App Freezer (Hail Engine)** — Freeze, hide, or suspend background apps via Shizuku, Dhizuku, Root, or Device Owner
-- **GitHub App Updater** — Track sideloaded GitHub releases, inspect release notes, and update Spectra itself
-- **Charge Limit Alarm** — Battery threshold chimes to extend cell health
-- **Keep Screen On** — Quick tile & toggle to inhibit display sleep
+- **Flagship Unlocks** — Per-OEM & cross-device feature/FPS/AI unlocks with SystemUI soft-restart via Shizuku
+- **Hardware Benchmark & Testers** — Clean-room CPU, RAM & Storage benchmarks plus Dead-Pixel & Touch-Hz testers
+- **Battery Health & Charge Limit** — Shizuku-assisted maximum capacity measurement, cycle/health stats & threshold alarms
+- **Task Manager & Cache Cleaner** — Live process/RAM inspector with pull-to-refresh and Shizuku cache cleanup
+- **Inbuilt Terminal & Shizuku Bridge** — Local shell command runner with 10 themes & Shizuku privilege manager
 
-### <img src="docs/readme/shape-5.svg" width="22" valign="middle"/> &nbsp;Device, Security & Sensors
-- **Task Manager** — Inspect active app processes and memory usage
-- **Inbuilt Terminal** — Local shell command runner with customizable themes
-- **Cache Cleaner & Shizuku Bridge** — Privileged app cache cleanup & shell bridge management
-- **Secondary Display** — Project content to external or virtual displays
-- **Auto Reboot & Hidden Features** — Scheduled device reboots and hidden Android activity launcher
-- **Security Motion Alert & Screenshot Blocker** — Anti-theft motion siren & window capture protection
-- **Battery Health, Magnetic Field & Device Info** — Real-time sensor gauges and hardware diagnostics
-- **Walkie Talkie & Fake Call** — Local Wi-Fi Direct push-to-talk and simulated incoming calls
+### <img src="docs/readme/shape-5.svg" width="22" valign="middle"/> &nbsp;Security, Sensors & Diagnostics
+- **APK Auditor** — Inspect installed/external APKs for permissions, signatures, SDK targets & security flags
+- **Privacy Guard & Screenshot Blocker** — Clipboard auto-clear, permission audits & `FLAG_SECURE` window protection
+- **Sensor Lab & Compass** — Animated compass, magnetometer, bubble level, Lux light meter & dB sound meter
+- **Thermal, Wakelock & LAN Inspector** — Real-time thermal zones, wakelock diagnostics, and local network scanner
+- **Device Info & Hidden Features** — Hardware/SoC diagnostics and hidden Android activity launcher
+- **Walkie Talkie, Fake Call & Motion Alert** — Local Wi-Fi Direct PTT, OEM-styled simulated calls & anti-theft siren
 
 </td>
 </tr>
@@ -269,7 +270,7 @@ app/src/main/kotlin/
 ./gradlew :app:assembleRelease --build-cache --parallel
 ```
 
-Every push to `main` triggers [android_build.yml](.github/workflows/android_build.yml), which builds and signs `Spectra-v8.0.0-release.apk` with Gradle build caching enabled and uploads the APK artifact.
+Every push to `main` triggers [android_build.yml](.github/workflows/android_build.yml), which verifies M3E UI guardrails & wiring, builds and signs `Spectra-v1.0.0-release.apk` with Gradle build caching enabled, and uploads the APK artifact.
 
 <br/>
 
