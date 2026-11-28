@@ -294,6 +294,8 @@ object FlagshipUnlocksHelper {
     }
 
     suspend fun reloadSystemUi(): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("pkill -f com.android.systemui || am crash com.android.systemui")
+        val (ok, _) = ShizukuProcessHelper.runCommandWithOutput("am crash com.android.systemui")
+        if (ok) return@withContext true
+        ShizukuProcessHelper.runCommand("killall com.android.systemui || su -c 'killall com.android.systemui'")
     }
 }

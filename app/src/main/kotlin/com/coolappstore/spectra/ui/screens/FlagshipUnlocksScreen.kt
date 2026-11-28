@@ -224,8 +224,12 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             enabled = shizukuReady && !isBusy,
                             onClick = {
                                 scope.launch {
-                                    FlagshipUnlocksHelper.reloadSystemUi()
-                                    Toast.makeText(context, "SystemUI reloaded", Toast.LENGTH_SHORT).show()
+                                    val ok = FlagshipUnlocksHelper.reloadSystemUi()
+                                    Toast.makeText(
+                                        context,
+                                        if (ok) "SystemUI reloaded" else "Failed to reload SystemUI — check Shizuku",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
                                 }
                             },
                         )
