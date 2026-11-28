@@ -32,6 +32,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Verify M3E UI Guardrails
+        run: bash scripts/check_m3e_ui.sh
+
       - name: Build Signed Release APK
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
