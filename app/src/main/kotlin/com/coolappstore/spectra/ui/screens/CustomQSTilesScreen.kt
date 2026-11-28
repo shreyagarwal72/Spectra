@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.ui.screens
 
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
+import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,48 +17,113 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.DoNotDisturb
-import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.coolappstore.spectra.R
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 
+private data class SpectraTileEntry(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val serviceClassName: String,
+)
+
 @Composable
 fun CustomQSTilesScreen(navController: NavController) {
     val context = LocalContext.current
+    val pm = context.packageManager
 
-    val tiles = listOf(
-        Triple("Keep Screen On", "Prevent screen from sleeping", Icons.Rounded.Lightbulb),
-        Triple("Shake Torch", "Toggle shake-to-torch", Icons.Rounded.FlashOn),
-        Triple("Flip to DND", "Toggle flip-to-DND mode", Icons.Rounded.DoNotDisturb),
-        Triple("Volume Boost", "Toggle volume boost", Icons.AutoMirrored.Rounded.VolumeUp),
-        Triple("Music Leveler", "Toggle equalizer overlay", Icons.Rounded.BarChart),
-        Triple("Security Motion", "Toggle motion security alarm", Icons.Rounded.Security),
-        Triple("Auto Rotate", "Toggle screen rotation", Icons.Rounded.ScreenRotation),
-        Triple("Bluetooth", "Quick Bluetooth toggle", Icons.Rounded.Bluetooth),
-    )
-    val states = remember { mutableStateListOf(*Array(tiles.size) { i -> i < 2 }) }
-    val enabledCount = states.count { it }
+    val tiles = remember {
+        listOf(
+            SpectraTileEntry(
+                title = "Keep Screen On",
+                subtitle = "Wake-lock tile to inhibit display sleep",
+                icon = Icons.Rounded.Lightbulb,
+                serviceClassName = "com.coolappstore.spectra.features.keepon.KeepScreenOnTileService",
+            ),
+            SpectraTileEntry(
+                title = "Flip to DND",
+                subtitle = "Toggle face-down Do Not Disturb",
+                icon = Icons.Rounded.DoNotDisturb,
+                serviceClassName = "com.coolappstore.spectra.features.tiles.FlipDndTileService",
+            ),
+            SpectraTileEntry(
+                title = "Volume Boost",
+                subtitle = "Toggle media gain booster",
+                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                serviceClassName = "com.coolappstore.spectra.features.tiles.VolumeBoostTileService",
+            ),
+            SpectraTileEntry(
+                title = "Focus Soundscapes",
+                subtitle = "Start or stop offline noise & binaural beats",
+                icon = Icons.Rounded.GraphicEq,
+                serviceClassName = "com.coolappstore.spectra.features.tiles.SoundscapesTileService",
+            ),
+            SpectraTileEntry(
+                title = "Freeze All Apps (Hail)",
+                subtitle = "Freeze configured background apps",
+                icon = Icons.Rounded.AcUnit,
+                serviceClassName = "com.aistra.hail.services.QSTileService",
+            ),
+        )
+    }
+
+    val enabledStates = remember {
+        mutableStateListOf(
+            *tiles.map { entry ->
+                val cn = ComponentName(context.packageName, entry.serviceClassName)
+                pm.getComponentEnabledSetting(cn) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }.toTypedArray()
+        )
+    }
+    val enabledCount = enabledStates.count { it }
+
+    fun requestAddTile(entry: SpectraTileEntry) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val sbm = context.getSystemService(StatusBarManager::class.java)
+            val cn = ComponentName(context.packageName, entry.serviceClassName)
+            sbm?.requestAddTileService(
+                cn,
+                entry.title,
+                Icon.createWithResource(context, R.mipmap.ic_launcher),
+                context.mainExecutor,
+            ) { resultCode ->
+                val msg = when (resultCode) {
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "${entry.title} added to Quick Settings"
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "${entry.title} is already in Quick Settings"
+                    else -> "Dismissed or not added"
+                }
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(
+                context,
+                "Swipe down twice → Edit tiles → drag ${entry.title}",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
 
     SpectraScaffold(
         title = "Custom QS Tiles",
-        subtitle = "Quick Settings controls",
+        subtitle = "Spectra Quick Settings controls",
         pageKey = "custom_qs_tiles",
         onBack = { navController.popBackStack() },
     ) { padding ->
@@ -64,35 +135,61 @@ fun CustomQSTilesScreen(navController: NavController) {
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = "Quick Settings Tiles",
-                    subtitle = "Toggle which tiles appear in the Quick Settings panel",
-                    statusText = "$enabledCount of ${tiles.size} enabled",
+                    subtitle = "Spectra-exclusive tiles for your notification shade",
+                    statusText = "$enabledCount of ${tiles.size} active",
                     icon = Icons.Rounded.GridView,
                     statusActive = enabledCount > 0,
                     actionLabel = "QS Settings",
                     onActionClick = {
-                        try {
+                        runCatching {
                             context.startActivity(
                                 Intent("android.settings.ACTION_QS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                             )
-                        } catch (_: Exception) {
-                            try {
+                        }.onFailure {
+                            runCatching {
                                 context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("CustomQSTilesScreen", "Handled Exception", e) }
+                            }
                         }
                     },
                 )
             }
 
-            item(key = "tiles") {
-                PetalSettingsSection(title = "Available Tiles") {
+            item(key = "add_tiles") {
+                PetalSettingsSection(title = "Add to Quick Settings") {
                     PetalRowGroup {
-                        tiles.forEachIndexed { i, (name, desc, icon) ->
+                        tiles.forEachIndexed { i, entry ->
+                            action(
+                                icon = entry.icon,
+                                title = entry.title,
+                                subtitle = entry.subtitle,
+                                actionLabel = "Add",
+                                enabled = enabledStates[i],
+                                onClick = { requestAddTile(entry) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "toggle_tiles") {
+                PetalSettingsSection(title = "Enable / Disable Tile Components") {
+                    PetalRowGroup {
+                        tiles.forEachIndexed { i, entry ->
                             toggle(
-                                icon = icon,
-                                title = name,
-                                subtitle = desc,
-                                checked = states[i],
-                                onCheckedChange = { states[i] = it },
+                                icon = entry.icon,
+                                title = entry.title,
+                                subtitle = if (enabledStates[i]) "Visible in QS editor" else "Hidden from QS editor",
+                                checked = enabledStates[i],
+                                onCheckedChange = { enable ->
+                                    val cn = ComponentName(context.packageName, entry.serviceClassName)
+                                    val newState = if (enable) {
+                                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                    } else {
+                                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                                    }
+                                    pm.setComponentEnabledSetting(cn, newState, PackageManager.DONT_KILL_APP)
+                                    enabledStates[i] = enable
+                                },
                             )
                         }
                     }
@@ -102,8 +199,8 @@ fun CustomQSTilesScreen(navController: NavController) {
             item(key = "info") {
                 PetalInfoCard(
                     icon = Icons.Rounded.Info,
-                    title = "How to Add Tiles",
-                    subtitle = "Swipe down twice to open full Quick Settings → tap Edit/Pencil icon → drag Spectra tiles into position.",
+                    title = "One-Tap Add (Android 13+)",
+                    subtitle = "Tap Add on any tile to pin it directly to your Quick Settings panel, or toggle components off to keep your QS editor uncluttered.",
                     isError = false,
                 )
             }

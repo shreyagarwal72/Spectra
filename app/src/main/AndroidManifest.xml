@@ -195,51 +195,15 @@
                 android:resource="@xml/screensaver_config" />
         </service>
 
-        <!-- QS Tiles -->
-        <service android:name=".features.tiles.UiBlurTileService" android:exported="true"
-            android:label="@string/tile_ui_blur" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.MonoAudioTileService" android:exported="true"
-            android:label="@string/tile_mono_audio" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.SoundModeTileService" android:exported="true"
-            android:label="@string/tile_sound_mode" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.StayAwakeTileService" android:exported="true"
-            android:label="@string/tile_stay_awake" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.AdaptiveBrightnessTileService" android:exported="true"
-            android:label="@string/tile_adaptive_brightness" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.NfcTileService" android:exported="true"
-            android:label="@string/tile_nfc" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.AodTileService" android:exported="true"
-            android:label="@string/tile_aod" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.TapToWakeTileService" android:exported="true"
-            android:label="@string/tile_tap_to_wake" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.SensitiveLockTileService" android:exported="true"
-            android:label="@string/tile_sensitive_lock" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.PrivateDnsTileService" android:exported="true"
-            android:label="@string/tile_private_dns" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.UsbDebuggingTileService" android:exported="true"
-            android:label="@string/tile_usb_debugging" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.DevOptionsTileService" android:exported="true"
-            android:label="@string/tile_dev_options" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.CaffeinateTileService" android:exported="true"
-            android:label="@string/tile_caffeinate" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <!-- QS Tiles (Spectra-unique engines) -->
         <service android:name=".features.tiles.FlipDndTileService" android:exported="true"
             android:label="@string/tile_flip_dnd" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
         <service android:name=".features.tiles.VolumeBoostTileService" android:exported="true"
             android:label="@string/tile_volume_boost" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.SoundscapesTileService" android:exported="true"
+            android:label="Soundscapes" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
         <service android:name=".features.keepon.KeepScreenOnTileService" android:exported="true"
             android:label="Keep Screen On" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
