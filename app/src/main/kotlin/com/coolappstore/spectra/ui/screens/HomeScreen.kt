@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.DoNotDisturb
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Lock
@@ -119,39 +120,32 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
     FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
-    FeatureItem("Charging Sound", "Play custom audio when charger connects", Icons.Rounded.BatteryChargingFull, Screen.ChargingSound.route, "Audio & Haptics", iconColor = 0xFFFFB300L),
     FeatureItem("Call/Alarm Vibrations", "Custom vibration patterns", Icons.Rounded.Vibration, Screen.VibrationPatterns.route, "Audio & Haptics", iconColor = 0xFFE91E63L),
+    FeatureItem("Focus Soundscapes", "Offline noise & binaural beats", Icons.Rounded.GraphicEq, Screen.FocusSoundscapes.route, "Audio & Haptics", iconColor = 0xFF00897BL),
     // Customization
-    FeatureItem("Custom QS Tiles", "Add 15+ custom quick settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
+    FeatureItem("Custom QS Tiles", "Add Spectra Quick Settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
     FeatureItem("Eye Dropper", "Pick any color from your screen", Icons.Rounded.Colorize, Screen.EyeDropper.route, "Customization", iconColor = 0xFF2196F3L),
-    FeatureItem("Compass", "Live compass with animated UI", Icons.Rounded.Explore, Screen.Compass.route, "Customization", iconColor = 0xFFF44336L),
+    FeatureItem("Sensor Lab", "Compass, magnetometer, level & lux meter", Icons.Rounded.Explore, Screen.Compass.route, "Sensors", iconColor = 0xFFF44336L),
     // Visuals
     FeatureItem("Screensaver", "Beautiful screensaver themes", Icons.Rounded.Slideshow, Screen.Screensaver.route, "Visuals", iconColor = 0xFF1565C0L),
-    FeatureItem("Wallpaper Effects", "Pixel-style wallpaper effects", Icons.Rounded.Wallpaper, Screen.WallpaperEffects.route, "Visuals", iconColor = 0xFF6A1B9AL),
-    FeatureItem("AI Image Upscaler", "Upscale photos to 2× or 4×", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
+    FeatureItem("Media Lab", "Upscale, strip EXIF & compress WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
     // Productivity
     FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
-    FeatureItem("App Updater", "Check GitHub for sideloaded app updates", Icons.Rounded.SystemUpdateAlt, Screen.AppUpdater.route, "Productivity", iconColor = 0xFF4CAF50L),
     FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
-    FeatureItem("Keep Screen On", "Prevent screen sleep + QS tile", Icons.Rounded.Lightbulb, Screen.KeepScreenOn.route, "Productivity", iconColor = 0xFFFFB300L),
     // Device & System
     FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Device & System", iconColor = 0xFF2196F3L),
     FeatureItem("Terminal", "Run shell commands on device", Icons.Rounded.Terminal, Screen.Terminal.route, "Device & System", iconColor = 0xFF1B5E20L),
     FeatureItem("Cache Cleaner", "Clear app caches via Shizuku", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "Device & System", iconColor = 0xFFFF9800L),
-    FeatureItem("Secondary Display", "Project content to a second screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
+    FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
     FeatureItem("Auto Reboot", "Schedule automatic reboots", Icons.Rounded.RestartAlt, Screen.AutoReboot.route, "Device & System", iconColor = 0xFFFF5722L),
-    FeatureItem("Hidden Features", "Unlock hidden Android settings", Icons.Rounded.Lock, Screen.HiddenFeatures.route, "Device & System", iconColor = 0xFF9C27B0L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Flash ISO / USB", "Flash bootable ISO/IMG images to USB OTG", Icons.Rounded.Usb, Screen.FlashIso.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
-    FeatureItem("Screenshot Blocker", "Block screenshots & screen recording", Icons.Rounded.Screenshot, Screen.ScreenshotBlocker.route, "Security", iconColor = 0xFF2196F3L),
     // Communication
     FeatureItem("Walkie Talkie", "Push-to-talk over Wi-Fi Direct", Icons.Rounded.SettingsVoice, Screen.WalkieTalkie.route, "Communication", iconColor = 0xFF009688L),
     FeatureItem("Fake Call", "Simulate an incoming call", Icons.Rounded.Call, Screen.FakeCall.route, "Communication", iconColor = 0xFF4CAF50L),
     // Sensors & Info
     FeatureItem("Battery Health", "Battery stats & OEM data", Icons.Rounded.BatteryFull, Screen.BatteryHealth.route, "Sensors", iconColor = 0xFF2E7D32L),
-    FeatureItem("Magnetic Field", "Live magnetic field strength sensor", Icons.Rounded.Sensors, Screen.MagneticField.route, "Sensors", iconColor = 0xFF00897BL),
     FeatureItem("Device Info", "Full hardware & software specs", Icons.Rounded.PhoneAndroid, Screen.DeviceInfo.route, "Sensors", iconColor = 0xFF1976D2L),
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),

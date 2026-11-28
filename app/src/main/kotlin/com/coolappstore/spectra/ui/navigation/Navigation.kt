@@ -25,14 +25,9 @@ sealed class Screen(val route: String) {
     object Haptics             : Screen("haptics")
     object CustomSounds        : Screen("custom_sounds")
     object NavBarOverlay       : Screen("navbar_overlay")
-    object ScreenshotBlocker   : Screen("screenshot_blocker")
     object VolumeStyles        : Screen("volume_styles")
-    object HiddenFeatures      : Screen("hidden_features")
-    object WallpaperEffects    : Screen("wallpaper_effects")
-    object KeepScreenOn        : Screen("keep_screen_on")
     object DoubleTapBack       : Screen("double_tap_back")
     object FlipToDnd           : Screen("flip_to_dnd")
-    object ChargingSound       : Screen("charging_sound")
     object ChargingAnimation   : Screen("charging_animation")
     object VolumeBooster       : Screen("volume_booster")
     object MusicLeveler        : Screen("music_leveler")
@@ -44,21 +39,17 @@ sealed class Screen(val route: String) {
     object CustomQSTiles       : Screen("custom_qs_tiles")
     object ChargeLimit         : Screen("charge_limit")
     object AppFreezer          : Screen("app_freezer")
-    object AppUpdater          : Screen("app_updater")
     object EyeDropper          : Screen("eye_dropper")
     object BatteryHealth       : Screen("battery_health")
     object DeviceInfo          : Screen("device_info")
-    object FlashIso            : Screen("flash_iso")
     object SecondaryDisplay    : Screen("secondary_display")
-    object MagneticField       : Screen("magnetic_field")
     object ImageUpscaler       : Screen("image_upscaler")
     object CustomPowerMenu     : Screen("custom_power_menu")
     object ScreenOffActions    : Screen("screen_off_actions")
     object DoublePowerPress    : Screen("double_power_press")
     object Shizuku             : Screen("shizuku")
     object VisibleFeatures     : Screen("visible_features")
-    object RatingReview        : Screen("rating_review")
-    object ReviewsWebView      : Screen("reviews_webview")
+    object FocusSoundscapes    : Screen("focus_soundscapes")
 }
 
 @Composable
@@ -100,14 +91,9 @@ fun SpectraNavHost(
         composable(Screen.Haptics.route)            { PredictiveScreen(navController) { HapticsScreen(navController) } }
         composable(Screen.CustomSounds.route)       { PredictiveScreen(navController) { CustomSoundsScreen(navController) } }
         composable(Screen.NavBarOverlay.route)      { PredictiveScreen(navController) { NavBarOverlayScreen(navController) } }
-        composable(Screen.ScreenshotBlocker.route)  { PredictiveScreen(navController) { ScreenshotBlockerScreen(navController) } }
         composable(Screen.VolumeStyles.route)       { PredictiveScreen(navController) { VolumeStylesScreen(navController) } }
-        composable(Screen.HiddenFeatures.route)     { PredictiveScreen(navController) { HiddenFeaturesScreen(navController) } }
-        composable(Screen.WallpaperEffects.route)   { PredictiveScreen(navController) { WallpaperEffectsScreen(navController) } }
-        composable(Screen.KeepScreenOn.route)       { PredictiveScreen(navController) { KeepScreenOnScreen(navController) } }
         composable(Screen.DoubleTapBack.route)      { PredictiveScreen(navController) { DoubleTapBackScreen(navController) } }
         composable(Screen.FlipToDnd.route)          { PredictiveScreen(navController) { FlipToDndScreen(navController) } }
-        composable(Screen.ChargingSound.route)      { PredictiveScreen(navController) { ChargingSoundScreen(navController) } }
         composable(Screen.ChargingAnimation.route)  { PredictiveScreen(navController) { ChargingAnimationScreen(navController) } }
         composable(Screen.VolumeBooster.route)      { PredictiveScreen(navController) { VolumeBoosterScreen(navController) } }
         composable(Screen.MusicLeveler.route)       { PredictiveScreen(navController) { MusicLevelerScreen(navController) } }
@@ -119,20 +105,16 @@ fun SpectraNavHost(
         composable(Screen.CustomQSTiles.route)      { PredictiveScreen(navController) { CustomQSTilesScreen(navController) } }
         composable(Screen.ChargeLimit.route)        { PredictiveScreen(navController) { ChargeLimitScreen(navController) } }
         composable(Screen.AppFreezer.route)         { /* Hail launches as standalone Activity */ }
-        composable(Screen.AppUpdater.route)         { PredictiveScreen(navController) { AppUpdaterScreen(navController) } }
         composable(Screen.EyeDropper.route)         { PredictiveScreen(navController) { EyeDropperScreen(navController) } }
         composable(Screen.BatteryHealth.route)      { PredictiveScreen(navController) { BatteryHealthScreen(navController) } }
         composable(Screen.DeviceInfo.route)         { PredictiveScreen(navController) { DeviceInfoScreen(navController) } }
-        composable(Screen.FlashIso.route)           { PredictiveScreen(navController) { FlashIsoScreen(navController) } }
         composable(Screen.SecondaryDisplay.route)   { PredictiveScreen(navController) { SecondaryDisplayScreen(navController) } }
-        composable(Screen.MagneticField.route)      { PredictiveScreen(navController) { MagneticFieldScreen(navController) } }
         composable(Screen.CustomPowerMenu.route)    { PredictiveScreen(navController) { CustomPowerMenuScreen(navController) } }
         composable(Screen.ScreenOffActions.route)   { PredictiveScreen(navController) { ScreenOffActionsScreen(navController) } }
         composable(Screen.DoublePowerPress.route)   { PredictiveScreen(navController) { DoublePowerPressScreen(navController) } }
         composable(Screen.Shizuku.route)            { PredictiveScreen(navController) { ShizukuScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { PredictiveScreen(navController) { ImageUpscalerScreen(navController) } }
         composable(Screen.VisibleFeatures.route)    { PredictiveScreen(navController) { VisibleFeaturesScreen(navController) } }
-        composable(Screen.RatingReview.route)       { PredictiveScreen(navController) { RatingScreen(navController) } }
-        composable(Screen.ReviewsWebView.route)     { PredictiveScreen(navController) { ReviewsWebViewScreen(navController) } }
+        composable(Screen.FocusSoundscapes.route)   { PredictiveScreen(navController) { FocusSoundscapesScreen(navController) } }
     }
 }

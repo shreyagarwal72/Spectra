@@ -71,6 +71,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
+import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
 import com.coolappstore.spectra.ui.m3e.PetalButton
 import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalHeroCard
@@ -87,6 +89,61 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+
+private fun stripExifLocally(
+    context: Context,
+    uri: Uri,
+    onProgress: (Float, String) -> Unit,
+): String {
+    onProgress(0.25f, "Decoding image without metadata…")
+    val srcBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        ?: error("Unable to read selected image")
+    val bmp = BitmapFactory.decodeByteArray(srcBytes, 0, srcBytes.size)
+        ?: error("Unsupported or corrupted image")
+    onProgress(0.75f, "Saving clean copy to Pictures/Spectra…")
+    val dir = File(
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+        "Spectra"
+    ).also { it.mkdirs() }
+    val outFile = File(dir, "clean_${System.currentTimeMillis()}.jpg")
+    FileOutputStream(outFile).use { fos ->
+        bmp.compress(Bitmap.CompressFormat.JPEG, 95, fos)
+    }
+    MediaScannerConnection.scanFile(context, arrayOf(outFile.absolutePath), arrayOf("image/jpeg"), null)
+    val dims = "${bmp.width}×${bmp.height} px · EXIF stripped"
+    bmp.recycle()
+    onProgress(1f, "Done")
+    return dims
+}
+
+private fun compressWebpLocally(
+    context: Context,
+    uri: Uri,
+    quality: Int,
+    onProgress: (Float, String) -> Unit,
+): String {
+    onProgress(0.2f, "Reading original image…")
+    val srcBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        ?: error("Unable to read selected image")
+    val bmp = BitmapFactory.decodeByteArray(srcBytes, 0, srcBytes.size)
+        ?: error("Unsupported or corrupted image")
+    onProgress(0.7f, "Compressing to WebP ($quality%)…")
+    val dir = File(
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+        "Spectra"
+    ).also { it.mkdirs() }
+    val outFile = File(dir, "compressed_${System.currentTimeMillis()}.webp")
+    FileOutputStream(outFile).use { fos ->
+        bmp.compress(Bitmap.CompressFormat.WEBP_LOSSY, quality.coerceIn(10, 100), fos)
+    }
+    MediaScannerConnection.scanFile(context, arrayOf(outFile.absolutePath), arrayOf("image/webp"), null)
+    val origKb = (srcBytes.size / 1024).coerceAtLeast(1)
+    val newKb = (outFile.length() / 1024).coerceAtLeast(1)
+    val savedPct = ((1f - (newKb.toFloat() / origKb.toFloat())) * 100).toInt()
+    bmp.recycle()
+    onProgress(1f, "Done")
+    return "$origKb KB → $newKb KB (${if (savedPct >= 0) "-$savedPct%" else "+${-savedPct}%"})"
+}
 
 private enum class UpscalerState { IDLE, IMAGE_SELECTED, UPSCALING, DONE, ERROR }
 
@@ -189,6 +246,8 @@ fun ImageUpscalerScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     var state by remember { mutableStateOf(UpscalerState.IDLE) }
+    var mediaToolMode by remember { mutableStateOf("upscale") }
+    var webpQuality by remember { mutableFloatStateOf(75f) }
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var scaleChoice by remember { mutableStateOf("2x") }
@@ -228,14 +287,22 @@ fun ImageUpscalerScreen(navController: NavController) {
             statusText = "Preparing image…"
             withContext(Dispatchers.IO) {
                 try {
-                    val (w, h) = upscaleBitmapLocally(context, uri, factor) { p, msg ->
-                        scope.launch(Dispatchers.Main) {
-                            progress = p
-                            statusText = msg
+                    val resultSummary = when (mediaToolMode) {
+                        "strip_exif" -> stripExifLocally(context, uri) { p, msg ->
+                            scope.launch(Dispatchers.Main) { progress = p; statusText = msg }
+                        }
+                        "webp_compress" -> compressWebpLocally(context, uri, webpQuality.toInt()) { p, msg ->
+                            scope.launch(Dispatchers.Main) { progress = p; statusText = msg }
+                        }
+                        else -> {
+                            val (w, h) = upscaleBitmapLocally(context, uri, factor) { p, msg ->
+                                scope.launch(Dispatchers.Main) { progress = p; statusText = msg }
+                            }
+                            "${w}×${h} px"
                         }
                     }
                     withContext(Dispatchers.Main) {
-                        outputSizeText = "${w}×${h} px"
+                        outputSizeText = resultSummary
                         state = UpscalerState.DONE
                         Toast.makeText(context, "Saved to Pictures/Spectra", Toast.LENGTH_LONG).show()
                     }
@@ -265,7 +332,8 @@ fun ImageUpscalerScreen(navController: NavController) {
     )
 
     SpectraScaffold(
-        title = "Image Upscaler",
+        title = "Media Lab",
+        subtitle = "Upscaler, EXIF stripper & WebP compressor",
         pageKey = "image_upscaler",
         onBack = { navController.popBackStack() },
     ) { padding ->
@@ -276,6 +344,17 @@ fun ImageUpscalerScreen(navController: NavController) {
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp)
         ) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                ExpressiveButtonGroup(
+                    items = listOf(
+                        ExpressiveSegmentItem("upscale", "Upscale"),
+                        ExpressiveSegmentItem("strip_exif", "Strip EXIF"),
+                        ExpressiveSegmentItem("webp_compress", "WebP"),
+                    ),
+                    selectedId = mediaToolMode,
+                    onItemSelected = { mediaToolMode = it },
+                )
+            }
             PetalHeroCard(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -506,7 +585,7 @@ fun ImageUpscalerScreen(navController: NavController) {
             }
 
             AnimatedVisibility(
-                visible = state == UpscalerState.IMAGE_SELECTED || state == UpscalerState.DONE,
+                visible = (state == UpscalerState.IMAGE_SELECTED || state == UpscalerState.DONE) && mediaToolMode == "upscale",
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
@@ -538,10 +617,37 @@ fun ImageUpscalerScreen(navController: NavController) {
             }
 
             AnimatedVisibility(
+                visible = (state == UpscalerState.IMAGE_SELECTED || state == UpscalerState.DONE) && mediaToolMode == "webp_compress",
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                PetalSettingsSection(
+                    title = "WebP Quality",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                ) {
+                    PetalRowGroup {
+                        slider(
+                            icon = Icons.Rounded.Tune,
+                            title = "Compression Quality",
+                            valueLabel = "${webpQuality.toInt()}%",
+                            value = webpQuality,
+                            onValueChange = { webpQuality = it },
+                            valueRange = 30f..95f,
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(
                 visible = state == UpscalerState.IMAGE_SELECTED || state == UpscalerState.DONE,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
+                val btnLabel = when (mediaToolMode) {
+                    "strip_exif" -> if (state == UpscalerState.DONE) "Strip EXIF Again" else "Strip EXIF & GPS Metadata"
+                    "webp_compress" -> if (state == UpscalerState.DONE) "Compress Again" else "Compress to WebP (${webpQuality.toInt()}%)"
+                    else -> if (state == UpscalerState.DONE) "Upscale Another Image" else "Upscale Locally ($scaleChoice)"
+                }
                 PetalButton(
                     onClick = { state = UpscalerState.UPSCALING },
                     modifier = Modifier
@@ -552,8 +658,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                     Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (state == UpscalerState.DONE) "Upscale Another Image"
-                        else "Upscale Locally ($scaleChoice)",
+                        btnLabel,
                         style = PetalText.button,
                     )
                 }

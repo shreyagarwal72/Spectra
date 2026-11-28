@@ -6,12 +6,18 @@ import android.content.Context
 import android.graphics.Typeface
 import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Display
 import android.view.Gravity
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,8 +49,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
+import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
 import com.coolappstore.spectra.ui.m3e.HeaderActionIcon
 import com.coolappstore.spectra.ui.m3e.PetalButton
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalGroupPosition
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalOutlinedButton
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
@@ -67,6 +77,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
     var displays by remember { mutableStateOf(displayManager.displays.toList()) }
     var activePresentation by remember { mutableStateOf<Presentation?>(null) }
     var presentationContent by remember { mutableStateOf("Spectra") }
+    var displayMode by remember { mutableStateOf("text") }
     var selectedDisplayIndex by remember { mutableIntStateOf(-1) }
     var bgColorHex by remember { mutableStateOf("#1A1A2E") }
     var showColorPicker by remember { mutableStateOf(false) }
@@ -171,11 +182,25 @@ fun SecondaryDisplayScreen(navController: NavController) {
             }
 
             item(key = "content") {
-                PetalSettingsSection(title = "Presentation Content") {
+                PetalSettingsSection(title = "Presentation Mode & Content") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Display Mode", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("text", "Text"),
+                                    ExpressiveSegmentItem("teleprompter", "Teleprompter"),
+                                    ExpressiveSegmentItem("clock", "Desk Clock"),
+                                ),
+                                selectedId = displayMode,
+                                onItemSelected = { displayMode = it },
+                            )
+                        }
+                    }
                     PetalRowGroup {
                         textField(
                             icon = Icons.Rounded.TextFields,
-                            label = "Text to show on secondary display",
+                            label = if (displayMode == "teleprompter") "Script to scroll on external display" else "Text / subtitle on secondary display",
                             value = presentationContent,
                             onValueChange = { presentationContent = it },
                         )
@@ -208,25 +233,94 @@ fun SecondaryDisplayScreen(navController: NavController) {
                                     }.getOrDefault(android.graphics.Color.parseColor("#1A1A2E"))
                                     val textToDraw = presentationContent.ifEmpty { "Spectra" }
 
+                                    val mode = displayMode
                                     val presentation = object : Presentation(context, targetDisplay) {
+                                        private val scrollHandler = Handler(Looper.getMainLooper())
+                                        private var scrollRunnable: Runnable? = null
+
                                         override fun onCreate(savedInstanceState: Bundle?) {
                                             super.onCreate(savedInstanceState)
-                                            val root = FrameLayout(context).apply { setBackgroundColor(bgArgb) }
-                                            val tv = TextView(context).apply {
-                                                text = textToDraw
-                                                textSize = 48f
-                                                setTextColor(android.graphics.Color.WHITE)
-                                                gravity = Gravity.CENTER
-                                                typeface = Typeface.DEFAULT_BOLD
+                                            when (mode) {
+                                                "clock" -> {
+                                                    val col = LinearLayout(context).apply {
+                                                        orientation = LinearLayout.VERTICAL
+                                                        gravity = Gravity.CENTER
+                                                        setBackgroundColor(bgArgb)
+                                                        setPadding(48, 48, 48, 48)
+                                                    }
+                                                    val clock = TextClock(context).apply {
+                                                        format12Hour = "hh:mm"
+                                                        format24Hour = "HH:mm"
+                                                        textSize = 84f
+                                                        setTextColor(android.graphics.Color.WHITE)
+                                                        gravity = Gravity.CENTER
+                                                        typeface = Typeface.DEFAULT_BOLD
+                                                    }
+                                                    val date = TextClock(context).apply {
+                                                        format12Hour = "EEEE, MMM d"
+                                                        format24Hour = "EEEE, MMM d"
+                                                        textSize = 28f
+                                                        setTextColor(android.graphics.Color.LTGRAY)
+                                                        gravity = Gravity.CENTER
+                                                    }
+                                                    col.addView(clock)
+                                                    col.addView(date)
+                                                    if (textToDraw.isNotBlank()) {
+                                                        val sub = TextView(context).apply {
+                                                            text = textToDraw
+                                                            textSize = 22f
+                                                            setTextColor(android.graphics.Color.GRAY)
+                                                            gravity = Gravity.CENTER
+                                                            setPadding(0, 24, 0, 0)
+                                                        }
+                                                        col.addView(sub)
+                                                    }
+                                                    setContentView(col)
+                                                }
+                                                "teleprompter" -> {
+                                                    val scroll = ScrollView(context).apply { setBackgroundColor(bgArgb) }
+                                                    val tv = TextView(context).apply {
+                                                        text = "$textToDraw\n\n\n"
+                                                        textSize = 44f
+                                                        setTextColor(android.graphics.Color.WHITE)
+                                                        setPadding(64, 120, 64, 240)
+                                                    }
+                                                    scroll.addView(tv)
+                                                    setContentView(scroll)
+                                                    val r = object : Runnable {
+                                                        override fun run() {
+                                                            scroll.smoothScrollBy(0, 2)
+                                                            scrollHandler.postDelayed(this, 30L)
+                                                        }
+                                                    }
+                                                    scrollRunnable = r
+                                                    scrollHandler.postDelayed(r, 800L)
+                                                }
+                                                else -> {
+                                                    val root = FrameLayout(context).apply { setBackgroundColor(bgArgb) }
+                                                    val tv = TextView(context).apply {
+                                                        text = textToDraw
+                                                        textSize = 48f
+                                                        setTextColor(android.graphics.Color.WHITE)
+                                                        gravity = Gravity.CENTER
+                                                        typeface = Typeface.DEFAULT_BOLD
+                                                    }
+                                                    root.addView(
+                                                        tv,
+                                                        FrameLayout.LayoutParams(
+                                                            FrameLayout.LayoutParams.MATCH_PARENT,
+                                                            FrameLayout.LayoutParams.MATCH_PARENT,
+                                                        ),
+                                                    )
+                                                    setContentView(root)
+                                                }
                                             }
-                                            root.addView(
-                                                tv,
-                                                FrameLayout.LayoutParams(
-                                                    FrameLayout.LayoutParams.MATCH_PARENT,
-                                                    FrameLayout.LayoutParams.MATCH_PARENT,
-                                                ),
-                                            )
-                                            setContentView(root)
+                                        }
+
+                                        override fun dismiss() {
+                                            scrollRunnable?.let { scrollHandler.removeCallbacks(it) }
+                                            scrollRunnable = null
+                                            super.dismiss()
                                         }
                                     }
                                     presentation.show()

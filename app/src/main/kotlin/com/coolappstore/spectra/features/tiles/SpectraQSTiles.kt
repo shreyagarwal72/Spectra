@@ -1,224 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.coolappstore.spectra.features.tiles
 
-import android.content.Context
-import android.content.Intent
-import android.graphics.drawable.Icon
-import android.media.AudioManager
-import android.os.Build
-import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.coolappstore.spectra.data.AppPreferences
-import kotlinx.coroutines.*
+import com.coolappstore.spectra.features.soundscapes.SoundscapesManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-
-// ─── UI BLUR TILE ─────────────────────────────────────────────────────────────
-class UiBlurTileService : TileService() {
-    override fun onStartListening() { qsTile?.apply { updateTile(); refresh() } }
-    override fun onClick() {
-        val enabled = qsTile?.state == Tile.STATE_ACTIVE
-        try {
-            Settings.Global.putInt(contentResolver, "blur_enabled", if (enabled) 0 else 1)
-        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (enabled) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Global.getInt(contentResolver, "blur_enabled", 1) == 1 } catch (_: Exception) { true }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        label = "UI Blur"
-        updateTile()
-    }
-}
-
-// ─── MONO AUDIO TILE ─────────────────────────────────────────────────────────
-class MonoAudioTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val enabled = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.System.putInt(contentResolver, "master_mono", if (enabled) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (enabled) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.System.getInt(contentResolver, "master_mono", 0) == 1 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Mono Audio"; updateTile()
-    }
-}
-
-// ─── SOUND MODE TILE ─────────────────────────────────────────────────────────
-class SoundModeTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        when (am.ringerMode) {
-            AudioManager.RINGER_MODE_NORMAL  -> am.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-            AudioManager.RINGER_MODE_VIBRATE -> am.ringerMode = AudioManager.RINGER_MODE_SILENT
-            else -> am.ringerMode = AudioManager.RINGER_MODE_NORMAL
-        }
-        qsTile?.refresh()
-    }
-    private fun Tile.refresh() {
-        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        when (am.ringerMode) {
-            AudioManager.RINGER_MODE_NORMAL  -> { label = "Sound On";   state = Tile.STATE_ACTIVE }
-            AudioManager.RINGER_MODE_VIBRATE -> { label = "Vibrate";    state = Tile.STATE_ACTIVE }
-            else                             -> { label = "Silent";     state = Tile.STATE_INACTIVE }
-        }
-        updateTile()
-    }
-}
-
-// ─── STAY AWAKE TILE ─────────────────────────────────────────────────────────
-class StayAwakeTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Global.putInt(contentResolver, "stay_on_while_plugged_in", if (on) 0 else 3) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Global.getInt(contentResolver, "stay_on_while_plugged_in", 0) != 0 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Stay Awake"; updateTile()
-    }
-}
-
-// ─── ADAPTIVE BRIGHTNESS TILE ─────────────────────────────────────────────────
-class AdaptiveBrightnessTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.System.putInt(contentResolver, "screen_brightness_mode", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.System.getInt(contentResolver, "screen_brightness_mode", 0) == 1 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Auto Brightness"; updateTile()
-    }
-}
-
-// ─── NFC TILE ────────────────────────────────────────────────────────────────
-class NfcTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        startActivity(Intent(Settings.ACTION_NFC_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-    private fun Tile.refresh() {
-        val nfcAdapter = try { android.nfc.NfcAdapter.getDefaultAdapter(applicationContext) } catch (_: Exception) { null }
-        val on = nfcAdapter?.isEnabled == true
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "NFC"; updateTile()
-    }
-}
-
-// ─── AOD TILE ────────────────────────────────────────────────────────────────
-class AodTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Secure.putInt(contentResolver, "doze_always_on", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Secure.getInt(contentResolver, "doze_always_on", 0) == 1 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Always On Display"; updateTile()
-    }
-}
-
-// ─── TAP TO WAKE TILE ────────────────────────────────────────────────────────
-class TapToWakeTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Secure.putInt(contentResolver, "tap_to_wake", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Secure.getInt(contentResolver, "tap_to_wake", 0) == 1 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Tap to Wake"; updateTile()
-    }
-}
-
-// ─── SENSITIVE LOCK SCREEN TILE ───────────────────────────────────────────────
-class SensitiveLockTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        try { Settings.Secure.putInt(contentResolver, "lock_screen_show_notifications", if (on) 0 else 1) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("SpectraQSTiles", "Handled Exception", e) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; updateTile() }
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Secure.getInt(contentResolver, "lock_screen_show_notifications", 1) == 1 } catch (_: Exception) { true }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Lock Screen Notifs"; updateTile()
-    }
-}
-
-// ─── PRIVATE DNS TILE ────────────────────────────────────────────────────────
-class PrivateDnsTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-    private fun Tile.refresh() {
-        val mode = try { Settings.Global.getString(contentResolver, "private_dns_mode") ?: "off" } catch (_: Exception) { "off" }
-        state = if (mode != "off") Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Private DNS"; updateTile()
-    }
-}
-
-// ─── USB DEBUGGING TILE ──────────────────────────────────────────────────────
-class UsbDebuggingTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Global.getInt(contentResolver, Settings.Global.ADB_ENABLED, 0) == 1 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "USB Debugging"; updateTile()
-    }
-}
-
-// ─── DEVELOPER OPTIONS TILE ───────────────────────────────────────────────────
-class DevOptionsTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-    private fun Tile.refresh() {
-        val on = try { Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1 } catch (_: Exception) { false }
-        state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; label = "Developer Options"; updateTile()
-    }
-}
-
-// ─── CAFFEINATE TILE ─────────────────────────────────────────────────────────
-class CaffeinateTileService : TileService() {
-    private var wakeLock: android.os.PowerManager.WakeLock? = null
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        if (wakeLock?.isHeld == true) {
-            wakeLock?.release(); wakeLock = null
-            qsTile?.apply { state = Tile.STATE_INACTIVE; label = "Caffeinate"; updateTile() }
-        } else {
-            val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-            wakeLock = pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "Spectra:caffeinate")
-            wakeLock?.acquire(3600000L)
-            qsTile?.apply { state = Tile.STATE_ACTIVE; label = "Caffeinate ON"; updateTile() }
-        }
-    }
-    override fun onStopListening() { wakeLock?.release(); wakeLock = null }
-    private fun Tile.refresh() {
-        state = if (wakeLock?.isHeld == true) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        label = "Caffeinate"; updateTile()
-    }
-}
+import kotlinx.coroutines.launch
 
 // ─── FLIP TO DND TILE ────────────────────────────────────────────────────────
 class FlipDndTileService : TileService() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        scope.launch { AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, !on) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; label = "Flip to DND"; updateTile() }
+        scope.launch {
+            val current = AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first()
+            val next = !current
+            AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, next)
+            qsTile?.apply {
+                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                label = "Flip to DND"
+                updateTile()
+            }
+        }
     }
-    private fun Tile.refresh() { label = "Flip to DND"; state = Tile.STATE_INACTIVE; updateTile() }
+    private fun Tile.refresh() {
+        scope.launch {
+            val on = AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first()
+            label = "Flip to DND"
+            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            updateTile()
+        }
+    }
     override fun onDestroy() { scope.cancel() }
 }
 
@@ -227,10 +44,43 @@ class VolumeBoostTileService : TileService() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     override fun onStartListening() { qsTile?.refresh() }
     override fun onClick() {
-        val on = qsTile?.state == Tile.STATE_ACTIVE
-        scope.launch { AppPreferences.set(AppPreferences.VOLUME_BOOST_ENABLED, !on) }
-        qsTile?.apply { state = if (on) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE; label = "Volume Boost"; updateTile() }
+        scope.launch {
+            val current = AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).first()
+            val next = !current
+            AppPreferences.set(AppPreferences.VOLUME_BOOST_ENABLED, next)
+            qsTile?.apply {
+                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                label = "Volume Boost"
+                updateTile()
+            }
+        }
     }
-    private fun Tile.refresh() { label = "Volume Boost"; state = Tile.STATE_INACTIVE; updateTile() }
+    private fun Tile.refresh() {
+        scope.launch {
+            val on = AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).first()
+            label = "Volume Boost"
+            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            updateTile()
+        }
+    }
     override fun onDestroy() { scope.cancel() }
+}
+
+// ─── FOCUS SOUNDSCAPES TILE ──────────────────────────────────────────────────
+class SoundscapesTileService : TileService() {
+    override fun onStartListening() { qsTile?.refresh() }
+    override fun onClick() {
+        if (SoundscapesManager.isPlaying.value) {
+            SoundscapesManager.stop()
+        } else {
+            SoundscapesManager.start(SoundscapesManager.currentMode.value)
+        }
+        qsTile?.refresh()
+    }
+    private fun Tile.refresh() {
+        val active = SoundscapesManager.isPlaying.value
+        label = if (active) SoundscapesManager.currentMode.value.label else "Soundscapes"
+        state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        updateTile()
+    }
 }

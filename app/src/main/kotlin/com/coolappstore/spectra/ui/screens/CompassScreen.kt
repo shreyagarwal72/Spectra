@@ -28,7 +28,9 @@ import androidx.compose.material.icons.automirrored.rounded.RotateLeft
 import androidx.compose.material.icons.automirrored.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +69,10 @@ fun CompassScreen(navController: NavController) {
     var pitch by remember { mutableFloatStateOf(0f) }
     var roll by remember { mutableFloatStateOf(0f) }
     var magStrength by remember { mutableFloatStateOf(0f) }
+    var rawX by remember { mutableFloatStateOf(0f) }
+    var rawY by remember { mutableFloatStateOf(0f) }
+    var rawZ by remember { mutableFloatStateOf(0f) }
+    var lux by remember { mutableFloatStateOf(-1f) }
     var compassTheme by remember { mutableStateOf("Classic") }
     val compassThemes = listOf("Classic", "Neon", "Minimal", "Military", "Space", "Ocean")
 
@@ -87,7 +93,13 @@ fun CompassScreen(navController: NavController) {
                     Sensor.TYPE_ACCELEROMETER -> gravity.indices.forEach { gravity[it] = ev.values[it] }
                     Sensor.TYPE_MAGNETIC_FIELD -> {
                         geomag.indices.forEach { geomag[it] = ev.values[it] }
+                        rawX = ev.values[0]
+                        rawY = ev.values[1]
+                        rawZ = ev.values[2]
                         magStrength = sqrt(geomag[0] * geomag[0] + geomag[1] * geomag[1] + geomag[2] * geomag[2])
+                    }
+                    Sensor.TYPE_LIGHT -> {
+                        lux = ev.values[0]
                     }
                 }
                 val r = FloatArray(9)
@@ -105,6 +117,7 @@ fun CompassScreen(navController: NavController) {
         }
         sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
         sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)?.let { sm.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
+        sm.getDefaultSensor(Sensor.TYPE_LIGHT)?.let { sm.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
         onDispose { sm.unregisterListener(listener) }
     }
 
@@ -131,8 +144,8 @@ fun CompassScreen(navController: NavController) {
     }
 
     SpectraScaffold(
-        title = "Compass",
-        subtitle = "$dir · ${azimuth.toInt()}°",
+        title = "Sensor Lab",
+        subtitle = "$dir · ${azimuth.toInt()}° · ${magStrength.toInt()} µT",
         pageKey = "compass",
         onBack = { navController.popBackStack() },
     ) { padding ->
@@ -178,12 +191,36 @@ fun CompassScreen(navController: NavController) {
             }
 
             item(key = "stats") {
-                PetalSettingsSection(title = "Orientation & Field") {
+                val isLevel = kotlin.math.abs(pitch) < 2f && kotlin.math.abs(roll) < 2f
+                PetalSettingsSection(title = "Orientation & Level") {
                     PetalRowGroup {
                         stat(icon = Icons.Rounded.Explore, label = "Bearing", value = "$dir (${azimuth.toInt()}°)")
+                        stat(icon = Icons.Rounded.Straighten, label = "Surface Level", value = if (isLevel) "Level" else "Tilted")
                         stat(icon = Icons.AutoMirrored.Rounded.RotateLeft, label = "Pitch", value = "${pitch.toInt()}°")
                         stat(icon = Icons.AutoMirrored.Rounded.RotateRight, label = "Roll", value = "${roll.toInt()}°")
-                        stat(icon = Icons.Rounded.Sensors, label = "Magnetic Field", value = "${magStrength.toInt()} µT")
+                        if (lux >= 0f) {
+                            stat(icon = Icons.Rounded.LightMode, label = "Ambient Light", value = "${lux.toInt()} lux")
+                        }
+                    }
+                }
+            }
+
+            item(key = "magnetometer") {
+                val magnetLabel = when {
+                    magStrength > 80f -> "High Interference"
+                    magStrength > 40f -> "Moderate"
+                    magStrength > 0f -> "Normal"
+                    else -> "No reading"
+                }
+                PetalSettingsSection(title = "3-Axis Magnetometer") {
+                    PetalRowGroup {
+                        progress(
+                            icon = Icons.Rounded.Sensors,
+                            title = "Magnetic Field Strength ($magnetLabel)",
+                            subtitle = "${"%.1f".format(magStrength)} µT (0 – 120+ µT)",
+                            progress = (magStrength / 120f).coerceIn(0f, 1f),
+                        )
+                        stat(icon = Icons.Rounded.Sensors, label = "X / Y / Z (µT)", value = "${rawX.toInt()} / ${rawY.toInt()} / ${rawZ.toInt()}")
                     }
                 }
             }

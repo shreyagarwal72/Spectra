@@ -116,6 +116,7 @@ fun SettingsScreen(navController: NavController) {
     val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
     val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
+    val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
 
     val hailPrefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
     LaunchedEffect(dynamicColor, themeMode, customPrimary) {
@@ -484,6 +485,39 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
+                    PetalSettingsToggleRow(
+                        title = "Block Screenshots in Spectra",
+                        subtitle = "Prevent screenshots & screen recording of Spectra windows",
+                        icon = Icons.Rounded.Security,
+                        checked = screenshotBlock,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.SCREENSHOT_BLOCK_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Check for Spectra Updates",
+                        subtitle = "Check latest GitHub release for shreyagarwal72/Spectra",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.SystemUpdateAlt,
+                        variant = PetalBadgeVariant.PRIMARY,
+                        onClick = {
+                            scope.launch {
+                                val res = com.coolappstore.spectra.features.appupdater.AppUpdaterHelper.checkSelfUpdate(context)
+                                if (res == null) {
+                                    Toast.makeText(context, "Unable to check updates", Toast.LENGTH_SHORT).show()
+                                } else if (res.hasUpdate) {
+                                    Toast.makeText(context, "Update available: v${res.latestVersion}", Toast.LENGTH_SHORT).show()
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse(res.downloadUrl))
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                } else {
+                                    Toast.makeText(context, "Spectra v${res.installedVersion} is up to date", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                    )
                     if (autoUpdate) {
                         com.coolappstore.spectra.ui.m3e.PetalGroupSliderRow(
                             icon = Icons.Rounded.Schedule,
@@ -552,7 +586,14 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                         icon = Icons.Rounded.Star,
                         variant = PetalBadgeVariant.SECONDARY,
-                        onClick = { navController.navigate(Screen.ReviewsWebView.route) },
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra/discussions"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        },
                     )
                     PetalGroupNavigationRow(
                         title = "Rate & Feedback",
@@ -560,7 +601,14 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.BOTTOM,
                         icon = Icons.Rounded.Star,
                         variant = PetalBadgeVariant.TERTIARY,
-                        onClick = { navController.navigate(Screen.RatingReview.route) },
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra/issues"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        },
                     )
                 }
             }
