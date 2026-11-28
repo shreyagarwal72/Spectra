@@ -75,9 +75,9 @@
     <uses-permission android:name="com.oasisfeng.island.permission.SUSPEND_PACKAGE"/>
 
     <permission
-        android:name="com.coolappstore.spectra.permission.AUTOMATE"
+        android:name="app.spectra.tweaker.permission.AUTOMATE"
         android:protectionLevel="signature" />
-    <uses-permission android:name="com.coolappstore.spectra.permission.AUTOMATE" />
+    <uses-permission android:name="app.spectra.tweaker.permission.AUTOMATE" />
 
     <application
         android:name=".SpectraApp"
@@ -243,17 +243,17 @@
             android:theme="@style/Theme.Hail.Translucent">
             <intent-filter>
                 <action android:name="android.intent.action.SHOW_APP_INFO"/>
-                <action android:name="com.coolappstore.spectra.action.LAUNCH"/>
-                <action android:name="com.coolappstore.spectra.action.FREEZE"/>
-                <action android:name="com.coolappstore.spectra.action.UNFREEZE"/>
-                <action android:name="com.coolappstore.spectra.action.FREEZE_TAG"/>
-                <action android:name="com.coolappstore.spectra.action.UNFREEZE_TAG"/>
-                <action android:name="com.coolappstore.spectra.action.FREEZE_ALL"/>
-                <action android:name="com.coolappstore.spectra.action.UNFREEZE_ALL"/>
-                <action android:name="com.coolappstore.spectra.action.FREEZE_NON_WHITELISTED"/>
-                <action android:name="com.coolappstore.spectra.action.FREEZE_AUTO"/>
-                <action android:name="com.coolappstore.spectra.action.LOCK"/>
-                <action android:name="com.coolappstore.spectra.action.LOCK_FREEZE"/>
+                <action android:name="app.spectra.tweaker.action.LAUNCH"/>
+                <action android:name="app.spectra.tweaker.action.FREEZE"/>
+                <action android:name="app.spectra.tweaker.action.UNFREEZE"/>
+                <action android:name="app.spectra.tweaker.action.FREEZE_TAG"/>
+                <action android:name="app.spectra.tweaker.action.UNFREEZE_TAG"/>
+                <action android:name="app.spectra.tweaker.action.FREEZE_ALL"/>
+                <action android:name="app.spectra.tweaker.action.UNFREEZE_ALL"/>
+                <action android:name="app.spectra.tweaker.action.FREEZE_NON_WHITELISTED"/>
+                <action android:name="app.spectra.tweaker.action.FREEZE_AUTO"/>
+                <action android:name="app.spectra.tweaker.action.LOCK"/>
+                <action android:name="app.spectra.tweaker.action.LOCK_FREEZE"/>
                 <action android:name="com.aistra.hail.action.LAUNCH"/>
                 <action android:name="com.aistra.hail.action.FREEZE"/>
                 <action android:name="com.aistra.hail.action.UNFREEZE"/>

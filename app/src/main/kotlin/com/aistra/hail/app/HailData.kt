@@ -4,7 +4,7 @@ package com.aistra.hail.app
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.spectra.R
+import app.spectra.tweaker.R
 import com.aistra.hail.utils.HFiles
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,7 +14,7 @@ object HailData {
     const val URL_HAIL_GITHUB = "https://github.com/aistra0528/Hail"
     const val URL_README = "$URL_GITHUB#readme"
     const val URL_RELEASES = "$URL_GITHUB/releases"
-    val VERSION get() = "${com.coolappstore.spectra.BuildConfig.VERSION_NAME} (${com.coolappstore.spectra.BuildConfig.VERSION_CODE})"
+    val VERSION get() = "${app.spectra.tweaker.BuildConfig.VERSION_NAME} (${app.spectra.tweaker.BuildConfig.VERSION_CODE})"
     private const val KEY_ID = "id"
     const val KEY_TAG = "tag"
     private const val KEY_TAGS = "tags"

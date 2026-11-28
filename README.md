@@ -98,7 +98,7 @@
 <tr>
   <td align="center" width="150"><b>App Name</b><br/><sub>Spectra</sub></td>
   <td align="center" width="160"><b>Version</b><br/><sub><code>v1.0.0 (100)</code> · Stable</sub></td>
-  <td align="center" width="200"><b>Package ID</b><br/><sub><code>com.coolappstore.spectra</code></sub></td>
+  <td align="center" width="200"><b>Package ID</b><br/><sub><code>app.spectra.tweaker</code></sub></td>
   <td align="center" width="150"><b>Design System</b><br/><sub>Material 3 Expressive</sub></td>
   <td align="center" width="150"><b>Min / Target SDK</b><br/><sub>Android 12 (31) / 16 (36)</sub></td>
   <td align="center" width="130"><b>License</b><br/><sub>GPL-3.0-or-later</sub></td>
@@ -118,6 +118,8 @@
 </div>
 
 ## Material 3 Expressive Architecture
+
+> **Origin & Fork Note:** Spectra is a fork of [**Everlasting Android Tweaks**](https://github.com/hari161008/Everlasting-Android-Tweak-Source-Code-Repo), completely rebuilt and redesigned in **Material 3 Expressive (M3E) UI** with Jetpack Compose, Petal M3E components, Shizuku-powered system utilities, and an integrated Hail App Freezer.
 
 Spectra brings the complete **Petal Material 3 Expressive** visual language to Android system customization — built from the ground up with Jetpack Compose, spring physics, and adaptive dynamic theming:
 
@@ -221,7 +223,7 @@ flowchart TB
 
 ```text
 app/src/main/kotlin/
-├── com/coolappstore/spectra/
+├── app/spectra/tweaker/
 │   ├── SpectraApp.kt                  # Application initialization & notification channels
 │   ├── data/                          # DataStore preferences & state persistence
 │   ├── features/                      # 40+ native hardware/system tweak engines & QS tiles

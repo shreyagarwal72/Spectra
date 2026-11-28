@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 KOTLIN_ROOT = "app/src/main/kotlin"
 MANIFEST_PATH = "app/src/main/AndroidManifest.xml"
-NAV_PATH = "app/src/main/kotlin/com/coolappstore/spectra/ui/navigation/Navigation.kt"
+NAV_PATH = "app/src/main/kotlin/app/spectra/tweaker/ui/navigation/Navigation.kt"
 
 errors = []
 
@@ -36,7 +36,7 @@ for root, _, files in os.walk(KOTLIN_ROOT):
 # 2. Parse AndroidManifest.xml
 tree = ET.parse(MANIFEST_PATH)
 root_el = tree.getroot()
-manifest_pkg = root_el.attrib.get("package", "com.coolappstore.spectra")
+manifest_pkg = root_el.attrib.get("package", "app.spectra.tweaker")
 app_el = root_el.find("application")
 
 declared_components = set()
@@ -47,7 +47,7 @@ for tag in ("activity", "service", "receiver"):
             continue
         fqn = f"{manifest_pkg}{name}" if name.startswith(".") else name
         declared_components.add(fqn)
-        if fqn.startswith("com.coolappstore.spectra.") or fqn.startswith("com.aistra.hail."):
+        if fqn.startswith("app.spectra.tweaker.") or fqn.startswith("com.aistra.hail."):
             if fqn not in all_classes:
                 errors.append(f"Manifest <{tag}> class not found: {fqn}")
 

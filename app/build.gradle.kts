@@ -9,11 +9,11 @@ val releaseKeyAlias = providers.gradleProperty("RELEASE_KEY_ALIAS").orNull
 val releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
 
 android {
-    namespace = "com.coolappstore.spectra"
+    namespace = "app.spectra.tweaker"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.coolappstore.spectra"
+        applicationId = "app.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
         versionCode = 100

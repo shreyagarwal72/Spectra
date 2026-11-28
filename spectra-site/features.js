@@ -1,6 +1,6 @@
 /* =====================================================================
    features.js — Spectra's feature catalog (mirrors FeatureItem list in
-   app/src/main/kotlin/com/coolappstore/spectra/ui/screens/HomeScreen.kt)
+   app/src/main/kotlin/app/spectra/tweaker/ui/screens/HomeScreen.kt)
    and the live UIs built on it:
      #catalog       full searchable / filterable catalog (features.html)
      #mini-app      interactive "Spectra Home" inside the hero phone

@@ -4,7 +4,7 @@ package com.aistra.hail.receiver
 import android.app.admin.DeviceAdminReceiver
 import android.content.Context
 import android.content.Intent
-import com.coolappstore.spectra.R
+import app.spectra.tweaker.R
 import com.aistra.hail.utils.HPolicy
 
 class DeviceAdminReceiver : DeviceAdminReceiver() {

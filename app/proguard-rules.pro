@@ -33,5 +33,5 @@
 -dontwarn com.rosan.dhizuku.**
 -dontwarn org.lsposed.hiddenapibypass.**
 
--keep class com.coolappstore.spectra.** { *; }
+-keep class app.spectra.tweaker.** { *; }
 -keep class com.aistra.hail.** { *; }

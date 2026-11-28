@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.aistra.hail.HailApp.Companion.app
-import com.coolappstore.spectra.R
+import app.spectra.tweaker.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailApi
@@ -37,7 +37,7 @@ import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HTarget
 import com.aistra.hail.utils.HUI
 import com.aistra.hail.work.HWork.setAutoFreeze
-import com.coolappstore.spectra.data.AppPreferences
+import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -52,7 +52,7 @@ class ApiActivity : ComponentActivity() {
     private fun verifyCallerAuthorized() {
         val caller = callingPackage
         if (caller == packageName) return
-        if (caller != null && checkCallingOrSelfPermission("com.coolappstore.spectra.permission.AUTOMATE") == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (caller != null && checkCallingOrSelfPermission("app.spectra.tweaker.permission.AUTOMATE") == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             return
         }
         val allowExternal = runBlocking {
@@ -64,7 +64,7 @@ class ApiActivity : ComponentActivity() {
     }
 
     private fun handleAction(action: String?): Boolean {
-        val normalized = action?.replace("com.aistra.hail.action.", "com.coolappstore.spectra.action.")
+        val normalized = action?.replace("com.aistra.hail.action.", "app.spectra.tweaker.action.")
         when (normalized) {
             Intent.ACTION_SHOW_APP_INFO -> {
                 setContent { AppTheme { RedirectBottomSheet(requirePackage) } }

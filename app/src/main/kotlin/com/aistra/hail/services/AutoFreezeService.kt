@@ -16,8 +16,8 @@ import androidx.core.app.ServiceCompat
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
 import com.aistra.hail.receiver.ScreenOffReceiver
-import com.coolappstore.spectra.R
-import com.coolappstore.spectra.services.SpectraAccessibilityService
+import app.spectra.tweaker.R
+import app.spectra.tweaker.services.SpectraAccessibilityService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -93,7 +93,7 @@ class AutoFreezeService : NotificationListenerService() {
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
-        try { unregisterReceiver(lockReceiver) } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("AutoFreezeService", "Handled Exception", e) }
+        try { unregisterReceiver(lockReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("AutoFreezeService", "Handled Exception", e) }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 }
