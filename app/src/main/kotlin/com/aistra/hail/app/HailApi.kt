@@ -1,6 +1,9 @@
 package com.aistra.hail.app
 
+import android.content.ComponentName
 import android.content.Intent
+import com.aistra.hail.HailApp.Companion.app
+import com.aistra.hail.ui.api.ApiActivity
 
 object HailApi {
     const val ACTION_LAUNCH              = "com.coolappstore.spectra.action.LAUNCH"
@@ -16,9 +19,14 @@ object HailApi {
     const val ACTION_LOCK_FREEZE         = "com.coolappstore.spectra.action.LOCK_FREEZE"
 
     fun getIntentForPackage(action: String, packageName: String) =
-        Intent(action).putExtra(HailData.KEY_PACKAGE, packageName)
+        Intent(action)
+            .setComponent(ComponentName(app, ApiActivity::class.java))
+            .putExtra(HailData.KEY_PACKAGE, packageName)
 
     fun Intent.addTag(tag: String) = putExtra(HailData.KEY_TAG, tag)
 
-    fun getIntentForTag(action: String, tag: String) = Intent(action).addTag(tag)
+    fun getIntentForTag(action: String, tag: String) =
+        Intent(action)
+            .setComponent(ComponentName(app, ApiActivity::class.java))
+            .addTag(tag)
 }

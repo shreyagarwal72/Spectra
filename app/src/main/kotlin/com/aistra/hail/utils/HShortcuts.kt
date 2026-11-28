@@ -91,7 +91,9 @@ object HShortcuts {
                     app, icon
                 )!!
             )
-        ).setShortLabel(app.getString(label)).setIntent(Intent(id)).build()
+        ).setShortLabel(app.getString(label))
+            .setIntent(Intent(id).setComponent(android.content.ComponentName(app, com.aistra.hail.ui.api.ApiActivity::class.java)))
+            .build()
         ShortcutManagerCompat.pushDynamicShortcut(app, shortcut)
     }
 
