@@ -23,6 +23,8 @@ import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,13 +32,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.coolappstore.spectra.features.appfreezer.AppFreezerHelper
+import com.coolappstore.spectra.shizuku.ShizukuManager
+import com.coolappstore.spectra.shizuku.ShizukuProcessHelper
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.ui.m3e.statusColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @Composable
@@ -80,105 +85,96 @@ fun BatteryHealthScreen(navController: NavController) {
     }
 
     var capacityInfo by remember { mutableStateOf<String?>(null) }
+    var maxCapacityPct by remember { mutableFloatStateOf(-1f) }
+    var fullChargeMah by remember { mutableIntStateOf(-1) }
+    var designCapacityMah by remember { mutableIntStateOf(-1) }
+    var cycleCount by remember { mutableIntStateOf(-1) }
+    var firstUsageDate by remember { mutableStateOf<String?>(null) }
+    var mfgDate by remember { mutableStateOf<String?>(null) }
     var shizukuRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
-    var shizukuReady by remember { mutableStateOf(false) }
+    var shizukuReady by remember { mutableStateOf(ShizukuManager.isReady()) }
 
     LaunchedEffect(Unit) {
-        try {
-            val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            val chargeCounter = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
-            if (chargeCounter > 0) {
-                capacityInfo = "${chargeCounter / 1000} mAh remaining"
-            }
-        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
-
-        var dataLoaded = false
-
-        try {
-            val psDir = File("/sys/class/power_supply")
-            val battDir = psDir.listFiles()?.firstOrNull {
-                it.name.lowercase().contains("battery") || it.name.lowercase() == "bms"
-            }
-            if (battDir != null && battDir.exists()) {
-                val rows = mutableListOf<Pair<String, String>>()
-                val interestingFiles = listOf(
-                    "capacity" to "Capacity (%)",
-                    "charge_full" to "Full Charge (µAh)",
-                    "charge_full_design" to "Design Capacity (µAh)",
-                    "charge_now" to "Charge Now (µAh)",
-                    "cycle_count" to "Cycle Count",
-                    "health" to "Health",
-                    "present" to "Present",
-                    "status" to "Status",
-                    "technology" to "Technology",
-                    "temp" to "Temperature (×10 °C)",
-                    "voltage_now" to "Voltage Now (µV)",
-                    "current_now" to "Current Now (µA)",
-                )
-                interestingFiles.forEach { (filename, label) ->
-                    try {
-                        val f = File(battDir, filename)
-                        if (f.exists() && f.canRead()) {
-                            val v = f.readText().trim()
-                            if (v.isNotEmpty()) rows.add(label to v)
-                        }
-                    } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
-                }
-                if (rows.isNotEmpty()) {
-                    shizukuRows = rows
-                    shizukuReady = true
-                    dataLoaded = true
-                }
-            }
-        } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
-
-        if (!dataLoaded) {
+        withContext(Dispatchers.IO) {
             try {
-                val proc = Runtime.getRuntime().exec(arrayOf("sh", "-c", "dumpsys battery"))
-                val rawOutput = proc.inputStream.bufferedReader().readText()
-                proc.waitFor()
-                val parsed = rawOutput.lines()
+                val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+                val chargeCounter = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+                if (chargeCounter > 0) {
+                    capacityInfo = "${chargeCounter / 1000} mAh remaining"
+                }
+            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
+
+            val intentCycles = batteryIntent?.getIntExtra("android.os.extra.CYCLE_COUNT", -1) ?: -1
+            if (intentCycles >= 0) cycleCount = intentCycles
+
+            fun toMah(raw: Long): Int = if (raw > 100_000L) (raw / 1000L).toInt() else raw.toInt()
+
+            fun readSysfsNode(node: String): String? {
+                val direct = runCatching {
+                    val f = File("/sys/class/power_supply/battery/$node")
+                    if (f.exists() && f.canRead()) f.readText().trim() else null
+                }.getOrNull()
+                if (!direct.isNullOrBlank()) return direct
+                if (ShizukuManager.isReady()) {
+                    val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("cat /sys/class/power_supply/battery/$node 2>/dev/null")
+                    if (ok && out.isNotBlank()) return out.trim()
+                }
+                return null
+            }
+
+            shizukuReady = ShizukuManager.isReady()
+
+            val fullRaw = readSysfsNode("charge_full")?.toLongOrNull()
+            val designRaw = readSysfsNode("charge_full_design")?.toLongOrNull()
+            val cyclesRaw = readSysfsNode("cycle_count")?.toIntOrNull()
+            val firstUse = readSysfsNode("first_usage_date")
+            val mfg = readSysfsNode("manufacturing_date")
+
+            if (fullRaw != null && fullRaw > 0) fullChargeMah = toMah(fullRaw)
+            if (designRaw != null && designRaw > 0) designCapacityMah = toMah(designRaw)
+            if (cyclesRaw != null && cyclesRaw >= 0) cycleCount = cyclesRaw
+            if (!firstUse.isNullOrBlank()) firstUsageDate = firstUse
+            if (!mfg.isNullOrBlank()) mfgDate = mfg
+
+            if (fullChargeMah > 0 && designCapacityMah > 0) {
+                maxCapacityPct = ((fullChargeMah.toFloat() / designCapacityMah.toFloat()) * 100f).coerceIn(1f, 110f)
+            }
+
+            val dumpsysOut = if (ShizukuManager.isReady()) {
+                ShizukuProcessHelper.runCommandWithOutput("dumpsys battery").second
+            } else {
+                runCatching {
+                    val proc = Runtime.getRuntime().exec(arrayOf("sh", "-c", "dumpsys battery"))
+                    proc.inputStream.bufferedReader().readText().also { proc.waitFor() }
+                }.getOrDefault("")
+            }
+
+            if (dumpsysOut.isNotBlank()) {
+                val parsed = dumpsysOut.lines()
                     .mapNotNull { line ->
                         val trimmed = line.trim()
                         val colonIdx = trimmed.indexOf(':')
                         if (colonIdx > 0) {
-                            val key = trimmed.substring(0, colonIdx).trim().replaceFirstChar { it.uppercase() }
+                            val key = trimmed.substring(0, colonIdx).trim()
                             val value = trimmed.substring(colonIdx + 1).trim()
                             if (key.isNotEmpty() && value.isNotEmpty()) key to value else null
                         } else null
                     }
+                parsed.forEach { (k, v) ->
+                    when {
+                        k.equals("mSavedBatteryAsoc", true) -> {
+                            v.toFloatOrNull()?.let { if (it > 0f) maxCapacityPct = it }
+                        }
+                        k.equals("mSavedBatteryUsage", true) -> {
+                            v.toIntOrNull()?.let { if (it >= 0 && cycleCount < 0) cycleCount = it }
+                        }
+                    }
+                }
+                shizukuRows = parsed
+                    .map { it.first.replaceFirstChar { c -> c.uppercase() } to it.second }
                     .distinctBy { it.first }
                     .take(14)
-                if (parsed.isNotEmpty()) {
-                    shizukuRows = parsed
-                    shizukuReady = true
-                    dataLoaded = true
-                }
-            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
-        }
-
-        if (!dataLoaded) {
-            try {
-                shizukuReady = AppFreezerHelper.isShizukuReady()
-                if (shizukuReady) {
-                    val proc = Runtime.getRuntime().exec(arrayOf("sh", "-c", "dumpsys battery"))
-                    val rawOutput = proc.inputStream.bufferedReader().readText()
-                    proc.waitFor()
-                    val parsed = rawOutput.lines()
-                        .mapNotNull { line ->
-                            val trimmed = line.trim()
-                            val colonIdx = trimmed.indexOf(':')
-                            if (colonIdx > 0) {
-                                val key = trimmed.substring(0, colonIdx).trim().replaceFirstChar { it.uppercase() }
-                                val value = trimmed.substring(colonIdx + 1).trim()
-                                if (key.isNotEmpty() && value.isNotEmpty()) key to value else null
-                            } else null
-                        }
-                        .distinctBy { it.first }
-                        .take(14)
-                    if (parsed.isNotEmpty()) shizukuRows = parsed
-                }
-            } catch (e: Exception) { com.coolappstore.spectra.utils.SpectraLog.w("BatteryHealthScreen", "Handled Exception", e) }
+            }
         }
     }
 
@@ -230,16 +226,64 @@ fun BatteryHealthScreen(navController: NavController) {
                 }
             }
 
+            item(key = "max_cap") {
+                PetalSettingsSection(title = "Maximum Capacity (Shizuku)") {
+                    if (maxCapacityPct > 0f || fullChargeMah > 0 || cycleCount >= 0) {
+                        PetalRowGroup {
+                            if (maxCapacityPct > 0f) {
+                                progress(
+                                    icon = Icons.Rounded.BatteryChargingFull,
+                                    title = "Maximum Capacity",
+                                    subtitle = if (fullChargeMah > 0 && designCapacityMah > 0) {
+                                        "$fullChargeMah mAh / $designCapacityMah mAh"
+                                    } else {
+                                        "Estimated battery health vs design"
+                                    },
+                                    progress = (maxCapacityPct / 100f).coerceIn(0f, 1f),
+                                    valueLabel = "${"%.1f".format(maxCapacityPct)}%",
+                                )
+                            }
+                            if (designCapacityMah > 0) {
+                                stat(icon = Icons.Rounded.BatteryFull, label = "Design Capacity", value = "$designCapacityMah mAh")
+                            }
+                            if (fullChargeMah > 0) {
+                                stat(icon = Icons.Rounded.BatteryFull, label = "Current Full Charge", value = "$fullChargeMah mAh")
+                            }
+                            if (cycleCount >= 0) {
+                                stat(icon = Icons.Rounded.Speed, label = "Cycle Count", value = "$cycleCount cycles")
+                            }
+                            firstUsageDate?.let {
+                                stat(icon = Icons.Rounded.Info, label = "First Usage Date", value = it)
+                            }
+                            mfgDate?.let {
+                                stat(icon = Icons.Rounded.Info, label = "Manufacturing Date", value = it)
+                            }
+                        }
+                    } else {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Info,
+                            title = if (shizukuReady) "Kernel Nodes Restricted" else "Shizuku Recommended",
+                            subtitle = if (shizukuReady) {
+                                "This kernel does not expose charge_full / charge_full_design."
+                            } else {
+                                "Grant Shizuku permission to read kernel charge_full, design capacity, and cycle count."
+                            },
+                            isError = false,
+                        )
+                    }
+                }
+            }
+
             item(key = "oem") {
                 PetalSettingsSection(title = "OEM Battery Data") {
-                    if (!shizukuReady) {
+                    if (shizukuRows.isEmpty()) {
                         PetalInfoCard(
                             icon = Icons.Rounded.Info,
                             title = "OEM Data Unavailable",
-                            subtitle = "OEM data is read from /sys/class/power_supply/ or dumpsys battery — some devices restrict this.",
+                            subtitle = "Grant Shizuku to read full dumpsys battery diagnostics.",
                             isError = false,
                         )
-                    } else if (shizukuRows.isNotEmpty()) {
+                    } else {
                         PetalRowGroup {
                             shizukuRows.forEach { (key, value) ->
                                 stat(icon = Icons.Rounded.BatteryFull, label = key, value = value)
