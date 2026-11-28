@@ -11,6 +11,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,12 +75,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.preference.PreferenceManager
 import com.aistra.hail.app.HailData
 import com.coolappstore.spectra.BuildConfig
+import com.coolappstore.spectra.R
 import com.coolappstore.spectra.data.AppPreferences
 import com.coolappstore.spectra.ui.m3e.AppFont
 import com.coolappstore.spectra.ui.m3e.ColorStyle
@@ -95,6 +99,7 @@ import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
 import com.coolappstore.spectra.ui.m3e.PetalGroupNavigationRow
 import com.coolappstore.spectra.ui.m3e.PetalGroupPosition
 import com.coolappstore.spectra.ui.m3e.PetalGroupRow
+import com.coolappstore.spectra.ui.m3e.PetalMaterialShapes
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalSettingsToggleRow
 import com.coolappstore.spectra.ui.m3e.PetalText
@@ -653,38 +658,101 @@ fun SettingsScreen(navController: NavController) {
 
             item(key = "sec_developer") {
                 PetalSettingsSection(title = "Developer & Community") {
-                    PetalGroupNavigationRow(
-                        title = "@shreyagarwal72",
-                        subtitle = "Lead Architect & Developer · GitHub Profile",
-                        position = PetalGroupPosition.TOP,
-                        icon = Icons.Rounded.Person,
-                        variant = PetalBadgeVariant.PRIMARY,
-                        onClick = { openExternalUrl("https://github.com/shreyagarwal72") },
-                    )
-                    PetalGroupNavigationRow(
-                        title = "Telegram Community",
-                        subtitle = "Official Telegram channel for updates & testing (t.me/championworkspace)",
-                        position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Forum,
-                        variant = PetalBadgeVariant.SECONDARY,
-                        onClick = { openExternalUrl("https://t.me/championworkspace") },
-                    )
-                    PetalGroupNavigationRow(
-                        title = "Support & Direct Contact",
-                        subtitle = "Connect on Telegram (@hereyourchampion)",
-                        position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Favorite,
-                        variant = PetalBadgeVariant.TERTIARY,
-                        onClick = { openExternalUrl("https://t.me/hereyourchampion?text=Hello%20from%20Spectra") },
-                    )
-                    PetalGroupNavigationRow(
-                        title = "Developer Ecosystem",
-                        subtitle = "Explore more open-source apps by shreyagarwal72",
-                        position = PetalGroupPosition.BOTTOM,
-                        icon = Icons.Rounded.Explore,
-                        variant = PetalBadgeVariant.SURFACE_TONAL,
-                        onClick = { openExternalUrl("https://github.com/shreyagarwal72?tab=repositories") },
-                    )
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(56.dp)
+                                        .clip(PetalMaterialShapes.Flower.toShape())
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.avatar_developer),
+                                        contentDescription = "Developer Profile Picture",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Vanshu (@shreyagarwal72)",
+                                        style = PetalText.cardTitle,
+                                    )
+                                    Text(
+                                        text = "Lead Architect & Android Developer",
+                                        style = PetalText.rowSubtitle,
+                                    )
+                                }
+                            }
+
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("github", "GitHub"),
+                                    ExpressiveSegmentItem("tg_channel", "Telegram"),
+                                    ExpressiveSegmentItem("tg_dm", "Contact"),
+                                ),
+                                selectedId = "",
+                                onItemSelected = { id ->
+                                    when (id) {
+                                        "github" -> openExternalUrl("https://github.com/shreyagarwal72")
+                                        "tg_channel" -> openExternalUrl("https://t.me/championworkspace")
+                                        "tg_dm" -> openExternalUrl("https://t.me/hereyourchampion?text=Hello%20from%20Spectra")
+                                    }
+                                },
+                            )
+                        }
+                    }
+
+                    PetalGroupContainerCard(position = PetalGroupPosition.BOTTOM) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                text = "Developer Created Apps",
+                                style = PetalText.rowTitle,
+                            )
+                            Text(
+                                text = "Explore other open-source apps & projects by Vanshu",
+                                style = PetalText.rowSubtitle,
+                            )
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("petal", "Petal Browser"),
+                                    ExpressiveSegmentItem("switcher5g", "Switcher 5G"),
+                                ),
+                                selectedId = "",
+                                onItemSelected = { id ->
+                                    when (id) {
+                                        "petal" -> openExternalUrl("https://github.com/shreyagarwal72/petal")
+                                        "switcher5g" -> openExternalUrl("https://github.com/shreyagarwal72/switcher5G")
+                                    }
+                                },
+                            )
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("mellune", "Mellune"),
+                                    ExpressiveSegmentItem("nextup", "Nextup Resources"),
+                                ),
+                                selectedId = "",
+                                onItemSelected = { id ->
+                                    when (id) {
+                                        "mellune" -> openExternalUrl("https://github.com/shreyagarwal72/mellune")
+                                        "nextup" -> openExternalUrl("https://github.com/shreyagarwal72/nextup-resource")
+                                    }
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
