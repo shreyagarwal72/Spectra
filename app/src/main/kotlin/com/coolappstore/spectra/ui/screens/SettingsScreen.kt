@@ -100,6 +100,7 @@ import com.coolappstore.spectra.ui.m3e.PetalSettingsToggleRow
 import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraColorPickerDialog
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
+import com.coolappstore.spectra.ui.m3e.SpectraSignatureFooter
 import com.coolappstore.spectra.ui.navigation.Screen
 import com.coolappstore.spectra.utils.PermissionManager
 import kotlinx.coroutines.Dispatchers
@@ -738,6 +739,10 @@ fun SettingsScreen(navController: NavController) {
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/blob/main/LICENSE") },
                     )
                 }
+            }
+
+            item(key = "signature_footer") {
+                SpectraSignatureFooter()
             }
         }
     }

@@ -1410,4 +1410,85 @@ fun PetalRowGroup(
     }
 }
 
+/**
+ * Signature M3E attribution footer placed at the end of Home and Settings.
+ */
+@Composable
+fun SpectraSignatureFooter(
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    PetalGroupContainerCard(
+        modifier = modifier.fillMaxWidth(),
+        position = PetalGroupPosition.SINGLE,
+        containerColor = colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    Modifier
+                        .width(24.dp)
+                        .height(1.dp)
+                        .background(colorScheme.primary.copy(alpha = 0.30f)),
+                )
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .clip(PetalMaterialShapes.Flower.toShape())
+                        .background(colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+                Box(
+                    Modifier
+                        .width(24.dp)
+                        .height(1.dp)
+                        .background(colorScheme.primary.copy(alpha = 0.30f)),
+                )
+            }
+
+            Text(
+                text = "DESIGNED BY",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    letterSpacing = androidx.compose.ui.unit.TextUnit(2.2f, androidx.compose.ui.unit.TextUnitType.Sp),
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                ),
+                color = colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = "Vanshu",
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp),
+                ),
+                color = colorScheme.primary,
+            )
+
+            Text(
+                text = "Crafted with Material 3 Expressive",
+                style = PetalText.caption,
+                color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+            )
+        }
+    }
+}
+
 
