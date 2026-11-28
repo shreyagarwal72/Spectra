@@ -13,7 +13,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 
 // ─── UI BLUR TILE ─────────────────────────────────────────────────────────────
-class UIBlurTileService : TileService() {
+class UiBlurTileService : TileService() {
     override fun onStartListening() { qsTile?.apply { updateTile(); refresh() } }
     override fun onClick() {
         val enabled = qsTile?.state == Tile.STATE_ACTIVE
