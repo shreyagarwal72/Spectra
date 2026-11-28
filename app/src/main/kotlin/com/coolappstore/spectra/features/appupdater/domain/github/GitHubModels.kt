@@ -33,5 +33,6 @@ data class GitHubRelease(
 @Keep
 data class GitHubAsset(
     @SerializedName("name") val name: String,
-    @SerializedName("browser_download_url") val downloadUrl: String
+    @SerializedName("browser_download_url") val downloadUrl: String,
+    @SerializedName("digest") val digest: String? = null,
 )
