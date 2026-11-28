@@ -1,6 +1,7 @@
 package com.coolappstore.spectra
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -267,7 +268,16 @@ class MainActivity : ComponentActivity() {
             val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
             val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
             val firstLaunchDone by AppPreferences.get(AppPreferences.FIRST_LAUNCH_DONE, false).collectAsState(false)
+            val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
             val systemDark = isSystemInDarkTheme()
+
+            LaunchedEffect(screenshotBlock) {
+                if (screenshotBlock) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
 
             val sharedPrefsForHailSync = remember {
                 PreferenceManager.getDefaultSharedPreferences(this@MainActivity)
