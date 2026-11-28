@@ -35,7 +35,6 @@ object AppPreferences {
     val MUSIC_LIGHT_ENABLED          = booleanPreferencesKey("music_light_enabled")
     val MUSIC_VIBRATE_ENABLED        = booleanPreferencesKey("music_vibrate_enabled")
     val MUSIC_LIGHT_SENSITIVITY      = floatPreferencesKey("music_light_sensitivity")
-    val MUSIC_BLINK_SPEED            = floatPreferencesKey("music_blink_speed")
     val MUSIC_VIBRATION_INTENSITY    = intPreferencesKey("music_vibration_intensity")
     val MUSIC_SPEED_SENSITIVITY      = floatPreferencesKey("music_speed_sensitivity")
     val MUSIC_BLINK_DURATION_MS      = intPreferencesKey("music_blink_duration_ms")
@@ -56,7 +55,6 @@ object AppPreferences {
     val NAVBAR_PILL_COLOR            = stringPreferencesKey("navbar_pill_color")
     val NAVBAR_PILL_OPACITY          = floatPreferencesKey("navbar_pill_opacity")
     val NAVBAR_HEIGHT                = floatPreferencesKey("navbar_height")
-    val NAVBAR_Y_OFFSET              = intPreferencesKey("navbar_y_offset")
     val VOLUME_STYLE                 = stringPreferencesKey("volume_style")
     val VOLUME_COLOR                 = stringPreferencesKey("volume_color")
     val VOLUME_CORNER_RADIUS         = floatPreferencesKey("volume_corner_radius")
@@ -69,7 +67,6 @@ object AppPreferences {
     val SCREENSAVER_FADE_DURATION    = intPreferencesKey("screensaver_fade_duration")
     val SCREENSAVER_MOVE_ENABLED     = booleanPreferencesKey("screensaver_move_enabled")
     val SCREENSAVER_MOVE_SPEED       = intPreferencesKey("screensaver_move_speed")
-    val SCREENSAVER_MOVE_INTERVAL_S  = intPreferencesKey("screensaver_move_interval_s")
     val SCREENSAVER_CLOCK_STYLE      = stringPreferencesKey("screensaver_clock_style")
     val SCREENSAVER_CLOCK_COLOR      = stringPreferencesKey("screensaver_clock_color")
     val SCREENSAVER_SHOW_BATTERY     = booleanPreferencesKey("screensaver_show_battery")
@@ -88,7 +85,6 @@ object AppPreferences {
     val SCREENSAVER_MOTO_PULSE_SPEED        = floatPreferencesKey("ss_moto_pulse_speed")
     val SCREENSAVER_MOTO_BG_COLOR           = stringPreferencesKey("ss_moto_bg_color")
     val SCREENSAVER_MOTO_FONT_SIZE          = floatPreferencesKey("ss_moto_font_size")
-    val SCREENSAVER_MOTO_SHOW_BATTERY       = booleanPreferencesKey("ss_moto_show_battery_pct")
     val SCREENSAVER_MOTO_CUSTOM_PCT         = intPreferencesKey("ss_moto_custom_pct")
     val SCREENSAVER_MOTO_USE_REAL_PCT       = booleanPreferencesKey("ss_moto_use_real_pct")
     val SCREENSAVER_MOTO_ARC_PROGRESS       = booleanPreferencesKey("ss_moto_arc_progress")
@@ -152,7 +148,6 @@ object AppPreferences {
     val SCREENSAVER_WP_PHONE_COUNT          = intPreferencesKey("ss_wp_phone_count")
     val SCREENSAVER_WP_EMAIL_COUNT          = intPreferencesKey("ss_wp_email_count")
     val SCREENSAVER_WP_FONT_SIZE            = floatPreferencesKey("ss_wp_font_size")
-    val SCREENSAVER_WP_CLOCK_WEIGHT         = stringPreferencesKey("ss_wp_clock_weight")
     val SCREENSAVER_WP_SHOW_ALARM_ICON      = booleanPreferencesKey("ss_wp_show_alarm_icon")
     val SCREENSAVER_WP_BG_COLOR             = stringPreferencesKey("ss_wp_bg_color")
     val SCREENSAVER_WP_LETTER_SPACING       = floatPreferencesKey("ss_wp_letter_spacing")
@@ -168,7 +163,6 @@ object AppPreferences {
     val SCREENSAVER_WP_ACCENT_COLOR         = stringPreferencesKey("ss_wp_accent_color")       // accent for event/notif tint
     val SCREENSAVER_WP_SHOW_WEEK_NUMBER     = booleanPreferencesKey("ss_wp_show_week_number")
     val SCREENSAVER_WP_NOTIF_STYLE          = stringPreferencesKey("ss_wp_notif_style")        // "Icons"|"Numbers"|"Both"
-    val SCREENSAVER_WP_TEMP_UNIT            = stringPreferencesKey("ss_wp_temp_unit")          // "F"|"C"
     val SCREENSAVER_WP_SHOW_BATTERY         = booleanPreferencesKey("ss_wp_show_battery")
     val SCREENSAVER_WP_CLOCK_SIZE           = floatPreferencesKey("ss_wp_clock_size")          // independent clock text size multiplier
     val SCREENSAVER_WP_CLOCK_VERTICAL_POS  = floatPreferencesKey("ss_wp_clock_v_pos")
@@ -188,7 +182,6 @@ object AppPreferences {
     val DOUBLE_TAP_BACK_ACTION       = stringPreferencesKey("double_tap_back_action")
     val DOUBLE_TAP_BACK_APP          = stringPreferencesKey("double_tap_back_app")
     val DOUBLE_TAP_BACK_APP_NAME     = stringPreferencesKey("double_tap_back_app_name")
-    val SLIDER_STYLE                 = stringPreferencesKey("slider_style")
     val CHARGING_SOUND_ENABLED       = booleanPreferencesKey("charging_sound_enabled")
     val CHARGING_SOUND_URI           = stringPreferencesKey("charging_sound_uri")
 
@@ -209,24 +202,11 @@ object AppPreferences {
     val CALL_VIBRATION_PATTERN       = stringPreferencesKey("call_vibration_pattern")
     val ALARM_VIBRATION_PATTERN      = stringPreferencesKey("alarm_vibration_pattern")
     val NOTIF_VIBRATION_PATTERN      = stringPreferencesKey("notif_vibration_pattern")
-    val WALKIE_TALKIE_ENABLED        = booleanPreferencesKey("walkie_talkie_enabled")
-    val COMPASS_CALIBRATED           = booleanPreferencesKey("compass_calibrated")
     val CHARGE_LIMIT_ENABLED         = booleanPreferencesKey("charge_limit_enabled")
     val CHARGE_LIMIT_PERCENT         = intPreferencesKey("charge_limit_percent")
-    val APP_FREEZER_ENABLED          = booleanPreferencesKey("app_freezer_enabled")
-    val APP_UPDATER_LAST_CHECK       = stringPreferencesKey("app_updater_last_check")
     val APP_UPDATER_AUTO_CHECK_MINS  = intPreferencesKey("app_updater_auto_check_mins")
-    val POWER_SAVING_MAPS_ENABLED    = booleanPreferencesKey("power_saving_maps_enabled")
     val NAVBAR_X_POSITION            = floatPreferencesKey("navbar_x_position")
     val NAVBAR_Y_POSITION            = floatPreferencesKey("navbar_y_position")
-    val FAKE_CALL_NAME               = stringPreferencesKey("fake_call_name")
-    val FAKE_CALL_NUMBER             = stringPreferencesKey("fake_call_number")
-    val FAKE_CALL_DELAY              = intPreferencesKey("fake_call_delay")
-    val LOCK_WIDGETS_ENABLED         = booleanPreferencesKey("lock_widgets_enabled")
-    val UI_BLUR_ENABLED              = booleanPreferencesKey("ui_blur_enabled")
-    val EDGE_LIGHT_ENABLED           = booleanPreferencesKey("edge_light_enabled")
-    val EDGE_LIGHT_COLOR             = stringPreferencesKey("edge_light_color")
-    val FLASH_NOTIF_ENABLED          = booleanPreferencesKey("flash_notif_enabled")
     val MUSIC_LEVELER_HEIGHT         = floatPreferencesKey("music_leveler_height")
     val MUSIC_LEVELER_OPACITY        = floatPreferencesKey("music_leveler_opacity")
     val MUSIC_LEVELER_AUTO_HIDE      = booleanPreferencesKey("music_leveler_auto_hide")
@@ -235,20 +215,12 @@ object AppPreferences {
     val SECURITY_MOTION_ALARM_URI    = stringPreferencesKey("security_motion_alarm_uri")
     val SECURITY_MOTION_SOUND_ENABLED= booleanPreferencesKey("security_motion_sound_enabled")
     val CUSTOM_PRIMARY_COLOR         = stringPreferencesKey("custom_primary_color")
-    val CUSTOM_SECONDARY_COLOR       = stringPreferencesKey("custom_secondary_color")
     val CALL_VIBRATION_ENABLED       = booleanPreferencesKey("call_vibration_enabled")
     val ALARM_VIBRATION_ENABLED      = booleanPreferencesKey("alarm_vibration_enabled")
     val NOTIF_VIBRATION_ENABLED      = booleanPreferencesKey("notif_vibration_enabled")
     val VOLUME_STYLES_ENABLED        = booleanPreferencesKey("volume_styles_enabled")
-    val BG_WALLPAPER_URI             = stringPreferencesKey("bg_wallpaper_uri")
-    val BG_DIM_AMOUNT                = floatPreferencesKey("bg_dim_amount")
-    val BG_BLUR_ENABLED              = booleanPreferencesKey("bg_blur_enabled")
     val AUTO_UPDATE_ENABLED          = booleanPreferencesKey("auto_update_enabled")
     val AUTO_UPDATE_INTERVAL_HOURS   = intPreferencesKey("auto_update_interval_hours")
-    val BG_BLUR_AMOUNT               = floatPreferencesKey("bg_blur_amount")
-    val USE_DEVICE_WALLPAPER         = booleanPreferencesKey("use_device_wallpaper")
-    val UI_BLUR_AMOUNT               = floatPreferencesKey("ui_blur_amount")
-    val USE_EMOJI_ICONS              = booleanPreferencesKey("use_emoji_icons")
     val ICON_STYLE_SOLID             = booleanPreferencesKey("icon_style_solid")  // true=solid, false=translucent
     /** App-Freeze tab pills: true = solid surface, false = frosted-glass (semi-transparent + blur) */
     val FREEZE_TAB_PILL_SOLID        = booleanPreferencesKey("freeze_tab_pill_solid")
@@ -268,31 +240,17 @@ object AppPreferences {
     val FIRST_LAUNCH_DONE            = booleanPreferencesKey("first_launch_done")
 
     // Notification Lighting — extended
-    val NOTIF_FLASH_COUNT            = intPreferencesKey("notif_flash_count")
-    val NOTIF_FLASH_SPEED_MS         = intPreferencesKey("notif_flash_speed_ms")
-    val EDGE_LIGHT_THICKNESS         = floatPreferencesKey("edge_light_thickness")
-    val EDGE_LIGHT_DURATION_MS       = intPreferencesKey("edge_light_duration_ms")
-    val EDGE_LIGHT_STYLE             = stringPreferencesKey("edge_light_style")
-    val EDGE_LIGHT_ALPHA             = floatPreferencesKey("edge_light_alpha")
     // Edge lighting extended keys
-    val EDGE_LIGHT_ONLY_SCREEN_OFF   = booleanPreferencesKey("edge_light_only_screen_off")
-    val EDGE_LIGHT_PULSE_COUNT       = intPreferencesKey("edge_light_pulse_count")
-    val EDGE_LIGHT_CORNER_RADIUS     = floatPreferencesKey("edge_light_corner_radius")
-    val FLASH_PULSE_ENABLED          = booleanPreferencesKey("flash_pulse_enabled")
 
     // App Updater persistence
-    val APP_UPDATER_SAVED_APPS       = stringPreferencesKey("app_updater_saved_apps")
 
     // Magnetic field in home
-    val MAGNETIC_FIELD_IN_HOME       = booleanPreferencesKey("magnetic_field_in_home")
 
     // ── Custom Power Menu ────────────────────────────────────────────────────
     val POWER_MENU_ENABLED           = booleanPreferencesKey("power_menu_enabled")
     val POWER_MENU_STYLE             = stringPreferencesKey("power_menu_style")   // "container" | "fullscreen"
     val POWER_MENU_POSITION          = stringPreferencesKey("power_menu_position") // "center" | "near_power"
-    val POWER_MENU_APP_SHORTCUTS     = stringPreferencesKey("power_menu_app_shortcuts") // JSON list
     val POWER_MENU_SHOW_PEOPLE       = booleanPreferencesKey("power_menu_show_people")
-    val POWER_MENU_PEOPLE_JSON       = stringPreferencesKey("power_menu_people_json")
 
     // ── Screen-off button actions ────────────────────────────────────────────
     val SCREEN_OFF_ACTIONS_ENABLED    = booleanPreferencesKey("screen_off_actions_enabled")
@@ -309,10 +267,6 @@ object AppPreferences {
     val DOUBLE_POWER_APP              = stringPreferencesKey("double_power_app")
 
     // ── Fake Power Off ──────────────────────────────────────────────────────
-    val FAKE_POWER_OFF_ENABLED          = booleanPreferencesKey("fake_power_off_enabled")
-    val FAKE_POWER_OFF_LOCK_DEVICE      = booleanPreferencesKey("fake_power_off_lock_device")
-    val FAKE_POWER_OFF_DND              = booleanPreferencesKey("fake_power_off_dnd")
-    val FAKE_POWER_OFF_DISMISS_SEQUENCE = stringPreferencesKey("fake_power_off_dismiss_sequence")
 
     // ── NavBar accessibility mode ────────────────────────────────────────────
     val NAVBAR_USE_ACCESSIBILITY      = booleanPreferencesKey("navbar_use_accessibility")
@@ -322,13 +276,10 @@ object AppPreferences {
     /** Comma-separated route strings of features hidden from the home screen. */
     val HIDDEN_FEATURE_ROUTES     = stringPreferencesKey("hidden_feature_routes")
     /** Toggle switch animation enabled app-wide. Default true. */
-    val TOGGLE_ANIMATION_ENABLED  = booleanPreferencesKey("toggle_animation_enabled")
 
     // ── Welcome popup (shown once after first-launch swipe) ───────────────────
-    val WELCOME_POPUP_SHOWN       = booleanPreferencesKey("welcome_popup_shown")
 
     // ── Screen Locked Security ────────────────────────────────────────────────
-    val SCREEN_LOCKED_SECURITY_ENABLED = booleanPreferencesKey("screen_locked_security_enabled")
 
     fun <T> get(key: Preferences.Key<T>, default: T): Flow<T> =
         context.dataStore.data
