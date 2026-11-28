@@ -166,7 +166,7 @@ Spectra packs **41 native Android utilities & tweaks** organized into 11 focused
 - **15+ Custom Quick Settings Tiles** — UI blur, mono audio, sound mode, stay awake, and more
 - **Screensaver** — Interactive DreamService clock, matrix rain, orbs, space, and retro themes
 - **Wallpaper Effects** — Pixel-style atmospheric & blur wallpaper filters
-- **AI Image Upscaler** — Background 2×, 4×, and 8× upscaling saved straight to `Pictures/Spectra`
+- **On-Device Image Upscaler** — Offline 2×, 4×, and 8× progressive upscaling with unsharp-mask sharpening saved straight to `Pictures/Spectra`
 - **Eye Dropper & Animated Compass** — Screen color sampler and calibrated magnetic compass
 
 </td>
@@ -209,7 +209,7 @@ flowchart TB
     App["SpectraApp / HailApp"] --> Theme["SpectraExpressiveTheme<br/>Monet Dynamic Color · AMOLED · Google Sans Flex"]
     Theme --> Nav["SpectraNavHost<br/>Predictive Back · PetalMotion Springs"]
     Nav --> Home["HomeScreen<br/>Search · Category Chips · PetalGroups"]
-    Home --> Screens["41 Native Feature Screens & Settings"]
+    Home --> Screens["43 Feature Items & Settings"]
     Screens --> Services["Background Services<br/>SpectraAccessibilityService · SpectraForegroundService · ScreensaverService"]
     Screens --> Bridge["System Privileges<br/>Shizuku · Dhizuku · Root · Hail Freeze Engine"]
     Screens --> Data["AppPreferences (DataStore) & SharedPreferences Sync"]
@@ -247,6 +247,7 @@ app/src/main/kotlin/
 | **Modify System Settings** | Brightness, sound mode, stay awake & system-level quick toggles | Feature-specific |
 | **Notification / DND Access** | Flip to DND, charge limit alarms, foreground service status | Feature-specific |
 | **Shizuku / Root (Optional)** | App Freezer, Cache Cleaner, Task Manager & privileged shell commands | Optional |
+| **ADB / Shizuku-Granted** | `WRITE_SECURE_SETTINGS`, `FORCE_STOP_PACKAGES`, `CHANGE_COMPONENT_ENABLED_STATE`, `MANAGE_APP_OPS_MODES` (granted via Shizuku/ADB, not normal runtime prompts) | Optional |
 
 <br/>
 
