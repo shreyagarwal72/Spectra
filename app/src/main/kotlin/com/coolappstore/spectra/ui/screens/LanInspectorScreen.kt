@@ -40,6 +40,7 @@ import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
+import com.coolappstore.spectra.ui.m3e.SpectraPullToRefreshBox
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -60,9 +61,11 @@ fun LanInspectorScreen(navController: NavController) {
     var linkSpeed by remember { mutableStateOf("—") }
     var wifiBand by remember { mutableStateOf("—") }
     var dnsLatencyMs by remember { mutableStateOf("Tap Ping") }
+    var isRefreshing by remember { mutableStateOf(false) }
     var arpDevices by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
 
     fun refreshNetwork() {
+        isRefreshing = true
         scope.launch(Dispatchers.IO) {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
@@ -98,6 +101,7 @@ fun LanInspectorScreen(navController: NavController) {
                 linkSpeed = speed
                 wifiBand = band
                 arpDevices = arp
+                isRefreshing = false
             }
         }
     }
@@ -117,11 +121,16 @@ fun LanInspectorScreen(navController: NavController) {
             )
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+        SpectraPullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { refreshNetwork() },
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = localIp,
@@ -194,6 +203,7 @@ fun LanInspectorScreen(navController: NavController) {
                     isError = false,
                 )
             }
+        }
         }
     }
 }
