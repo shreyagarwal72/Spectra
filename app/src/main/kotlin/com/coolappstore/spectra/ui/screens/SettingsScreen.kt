@@ -365,6 +365,10 @@ fun SettingsScreen(navController: NavController) {
                 }
             }
 
+            item(key = "sec_app_icon") {
+                AppIconPickerSection()
+            }
+
             item(key = "sec_fonts") {
                 PetalSettingsSection(title = "Typography & Icons") {
                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
