@@ -114,11 +114,9 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Twist for Camera", "Twist wrist to open camera", Icons.Rounded.CameraAlt, Screen.TwistCamera.route, "Gestures", iconColor = 0xFF009688L),
     FeatureItem("Double Tap Back", "Double-tap back for torch or app", Icons.Rounded.TouchApp, Screen.DoubleTapBack.route, "Gestures", iconColor = 0xFF673AB7L),
     FeatureItem("Flip to DND", "Flip face-down to enable Do Not Disturb", Icons.Rounded.DoNotDisturb, Screen.FlipToDnd.route, "Gestures", iconColor = 0xFF3F51B5L),
-    FeatureItem("Charging Animation", "Expressive animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
-    FeatureItem("Custom Nav Bar", "Overlay a custom navigation bar", Icons.Rounded.Navigation, Screen.NavBarOverlay.route, "Gestures", iconColor = 0xFF607D8BL),
+    FeatureItem("Charging Animation", "Expressive M3E animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
     // Power & Buttons
-    FeatureItem("Custom Power Menu", "Replacement for the system power dialog", Icons.Rounded.PowerSettingsNew, Screen.CustomPowerMenu.route, "Power & Buttons", iconColor = 0xFFE91E63L),
-    FeatureItem("Double Power Press", "Two quick power presses trigger an action", Icons.Rounded.FlashOn, Screen.DoublePowerPress.route, "Power & Buttons", iconColor = 0xFFFF9800L),
+    FeatureItem("Custom Power Menu", "M3E replacement for the system power dialog", Icons.Rounded.PowerSettingsNew, Screen.CustomPowerMenu.route, "Power & Buttons", iconColor = 0xFFE91E63L),
     FeatureItem("Screen-Off Actions", "Long-press buttons while screen is off", Icons.Rounded.ScreenLockPortrait, Screen.ScreenOffActions.route, "Power & Buttons", iconColor = 0xFF607D8BL),
     // Audio & Haptics
     FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),
@@ -126,7 +124,6 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
     FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
-    FeatureItem("Call/Alarm Vibrations", "Custom vibration patterns", Icons.Rounded.Vibration, Screen.VibrationPatterns.route, "Audio & Haptics", iconColor = 0xFFE91E63L),
     FeatureItem("Focus Soundscapes", "Offline noise & binaural beats", Icons.Rounded.GraphicEq, Screen.FocusSoundscapes.route, "Audio & Haptics", iconColor = 0xFF00897BL),
     // Customization
     FeatureItem("Custom QS Tiles", "Add Spectra Quick Settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
@@ -145,7 +142,6 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "Device & System", iconColor = 0xFF7C4DFFL),
     FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Auto Reboot", "Schedule automatic reboots", Icons.Rounded.RestartAlt, Screen.AutoReboot.route, "Device & System", iconColor = 0xFFFF5722L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),

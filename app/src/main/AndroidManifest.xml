@@ -169,8 +169,6 @@
         </service>
         <service android:name=".features.musicleveler.MusicLevelerOverlayService"
             android:exported="false" />
-        <service android:name=".features.navbar.NavBarOverlayService"
-            android:exported="false" />
         <service android:name=".features.volume.VolumeOverlayService"
             android:exported="false" />
         <service android:name=".features.fakecall.FakeCallOverlayService"
@@ -216,7 +214,6 @@
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".features.autoreboot.AutoRebootReceiver" android:exported="false" />
         <receiver android:name=".features.fakecall.FakeCallAlarmReceiver" android:exported="false" />
 
         <provider

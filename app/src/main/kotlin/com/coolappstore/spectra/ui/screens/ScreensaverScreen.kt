@@ -42,9 +42,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
-import com.coolappstore.spectra.features.autoreboot.AutoRebootScheduler
 import com.coolappstore.spectra.features.cache.CacheCleanerHelper
-import com.coolappstore.spectra.features.navbar.NavBarOverlayService
 import com.coolappstore.spectra.ui.m3e.*
 import com.coolappstore.spectra.ui.navigation.Screen
 import com.coolappstore.spectra.utils.PermissionManager

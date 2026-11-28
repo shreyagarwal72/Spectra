@@ -2,22 +2,28 @@
 package com.coolappstore.spectra.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Contacts
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,10 +34,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.coolappstore.spectra.data.AppPreferences
+import com.coolappstore.spectra.services.SpectraAccessibilityService
+import com.coolappstore.spectra.ui.m3e.ExpressiveButtonGroup
+import com.coolappstore.spectra.ui.m3e.ExpressiveSegmentItem
+import com.coolappstore.spectra.ui.m3e.PetalButton
+import com.coolappstore.spectra.ui.m3e.PetalGroupContainerCard
+import com.coolappstore.spectra.ui.m3e.PetalGroupPosition
 import com.coolappstore.spectra.ui.m3e.PetalInfoCard
 import com.coolappstore.spectra.ui.m3e.PetalRowGroup
 import com.coolappstore.spectra.ui.m3e.PetalSettingsSection
 import com.coolappstore.spectra.ui.m3e.PetalStatusHeroCard
+import com.coolappstore.spectra.ui.m3e.PetalText
 import com.coolappstore.spectra.ui.m3e.SpectraScaffold
 import com.coolappstore.spectra.utils.PermissionManager
 import kotlinx.coroutines.launch
@@ -99,31 +112,46 @@ fun CustomPowerMenuScreen(navController: NavController) {
             }
 
             item(key = "style") {
-                PetalSettingsSection(title = "UI Style") {
-                    PetalRowGroup {
-                        styles.forEach { (key, label) ->
-                            radio(
-                                icon = Icons.Rounded.Layers,
-                                title = label,
-                                selected = savedStyle == key,
-                                onClick = { scope.launch { AppPreferences.set(AppPreferences.POWER_MENU_STYLE, key) } },
+                PetalSettingsSection(title = "M3E Layout & Position") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Menu Style", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("container", "Card"),
+                                    ExpressiveSegmentItem("fullscreen", "Fullscreen"),
+                                    ExpressiveSegmentItem("pill", "Edge Pill"),
+                                ),
+                                selectedId = savedStyle,
+                                onItemSelected = { key ->
+                                    scope.launch { AppPreferences.set(AppPreferences.POWER_MENU_STYLE, key) }
+                                },
+                            )
+                            Text("Placement", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("center", "Center"),
+                                    ExpressiveSegmentItem("near_power", "Near Power"),
+                                ),
+                                selectedId = savedPos,
+                                onItemSelected = { key ->
+                                    scope.launch { AppPreferences.set(AppPreferences.POWER_MENU_POSITION, key) }
+                                },
                             )
                         }
                     }
                 }
             }
 
-            item(key = "position") {
-                PetalSettingsSection(title = "Position") {
-                    PetalRowGroup {
-                        positions.forEach { (key, label) ->
-                            radio(
-                                icon = Icons.Rounded.Place,
-                                title = label,
-                                selected = savedPos == key,
-                                onClick = { scope.launch { AppPreferences.set(AppPreferences.POWER_MENU_POSITION, key) } },
-                            )
-                        }
+            if (accessibilityActive) {
+                item(key = "test_btn") {
+                    PetalButton(
+                        onClick = { SpectraAccessibilityService.instance?.showCustomPowerMenu() },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Test M3E Power Menu", style = PetalText.button)
                     }
                 }
             }
