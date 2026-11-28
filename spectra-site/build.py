@@ -2,10 +2,11 @@
 """Assemble Spectra site pages: wraps src/<page>.html (the <main> content)
 in the shared <head> and script tags. Run: python3 build.py
 Header, dock, sheets and footer are injected at runtime by page.js."""
-import pathlib, re
+import datetime, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://spectra-m3e.vercel.app"  # change to your deployed domain
+TODAY = datetime.date.today().isoformat()
 
 PAGES = {
     # page id: (title, description, extra scripts)
@@ -34,8 +35,13 @@ HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<meta name="keywords" content="Spectra, Android tweaks, Material 3 Expressive, M3E, Shizuku, App Freezer, Android utility, Jetpack Compose, open source, battery health, equalizer">
+<meta name="author" content="Vanshu (@shreyagarwal72)">
+<meta name="application-name" content="Spectra">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#ebf3f0">
+<meta name="theme-color" content="#ebf3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
@@ -43,11 +49,21 @@ HEAD = """<!doctype html>
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spectra">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{site}/assets/icons/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{site}/assets/icons/icon-512.png">
+<meta name="twitter:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
+<script type="application/ld+json">{json_ld}</script>
 <script>/* apply saved theme before paint */(function(){{window.__spT0=performance.now();var d=document.documentElement,g=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}}}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")}})();</script>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -66,14 +82,59 @@ TAIL = """</main>
 </html>
 """
 
+def build_json_ld(pid, title, desc, url):
+    if pid == "index":
+        data = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Spectra",
+            "description": desc,
+            "url": url,
+            "image": f"{SITE}/assets/icons/icon-512.png",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Android 12+",
+            "softwareVersion": "1.0.0",
+            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+            "author": {
+                "@type": "Person",
+                "name": "Vanshu",
+                "url": "https://github.com/shreyagarwal72",
+            },
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD",
+            },
+        }
+    else:
+        data = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": title,
+            "description": desc,
+            "url": url,
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": "Spectra",
+                "url": SITE,
+            },
+        }
+    return json.dumps(data, separators=(",", ":"))
+
 def main():
     for pid, (title, desc, extra) in PAGES.items():
         body = (ROOT / "src" / f"{pid}.html").read_text()
         url = SITE + ("/" if pid == "index" else f"/{pid}")
-        out = HEAD.format(id=pid, title=title, desc=desc, url=url, site=SITE) + body.strip() + "\n" + \
+        robots = "noindex, nofollow" if pid == "404" else "index, follow"
+        json_ld = build_json_ld(pid, title, desc, url)
+        out = HEAD.format(id=pid, title=title, desc=desc, url=url, site=SITE, robots=robots, json_ld=json_ld) + body.strip() + "\n" + \
             TAIL.format(extra="".join(f'<script src="{s}" defer></script>\n' for s in extra))
         (ROOT / f"{pid}.html").write_text(out)
-    urls = "".join(f"  <url><loc>{SITE}{'/' if p=='index' else '/'+p}</loc></url>\n" for p in PAGES if p != "404")
+    priorities = {"index": "1.0", "download": "0.9", "features": "0.9", "playground": "0.8", "changelog": "0.8", "permissions": "0.8", "faq": "0.8"}
+    urls = "".join(
+        f"  <url><loc>{SITE}{'/' if p=='index' else '/'+p}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{priorities.get(p, '0.6')}</priority></url>\n"
+        for p in PAGES if p != "404"
+    )
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     print("built", len(PAGES), "pages")
 

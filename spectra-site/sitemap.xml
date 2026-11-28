@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://spectra-m3e.vercel.app/</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/features</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/playground</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/download</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/changelog</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/faq</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/permissions</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/support</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/design</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/architecture</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/privacy</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/terms</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/licenses</loc></url>
-  <url><loc>https://spectra-m3e.vercel.app/code-of-conduct</loc></url>
+  <url><loc>https://spectra-m3e.vercel.app/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/features</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/playground</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/download</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/changelog</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/faq</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/permissions</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/support</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/design</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/architecture</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/privacy</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/terms</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/licenses</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://spectra-m3e.vercel.app/code-of-conduct</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>
