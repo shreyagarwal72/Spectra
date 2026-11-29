@@ -32,26 +32,15 @@ class WalkieTalkieManager(private val context: Context) {
     var statusCallback: ((String) -> Unit)? = null
     var onMessageReceived: ((ChatMessage) -> Unit)? = null
 
-    // Auto-detect LAN broadcast address
+    // Auto-detect LAN broadcast address (using NetworkInterface instead of deprecated WifiInfo.ipAddress)
     fun getLocalIp(): String {
         return try {
-            val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            @Suppress("DEPRECATION")
-            val ip = wm.connectionInfo.ipAddress
-            if (ip != 0) {
-                "${ip and 0xff}.${(ip shr 8) and 0xff}.${(ip shr 16) and 0xff}.${(ip shr 24) and 0xff}"
-            } else {
-                NetworkInterface.getNetworkInterfaces()?.asSequence()
-                    ?.flatMap { it.inetAddresses.asSequence() }
-                    ?.firstOrNull { !it.isLoopbackAddress && it is Inet4Address }
-                    ?.hostAddress ?: ""
-            }
-        } catch (_: Exception) {
             NetworkInterface.getNetworkInterfaces()?.asSequence()
+                ?.filter { it.isUp && !it.isLoopback }
                 ?.flatMap { it.inetAddresses.asSequence() }
                 ?.firstOrNull { !it.isLoopbackAddress && it is Inet4Address }
                 ?.hostAddress ?: ""
-        }
+        } catch (_: Exception) { "" }
     }
 
     // Derive broadcast address from local IP (e.g. 192.168.1.255)
@@ -72,8 +61,13 @@ class WalkieTalkieManager(private val context: Context) {
     // Voice
     fun startTalking() {
         if (isTalking) return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            // Android 14+ mic restriction warning if no active microphone FGS
+            statusCallback?.invoke("Transmitting… (Ensure Spectra background service is active)")
+        } else {
+            statusCallback?.invoke("Transmitting…")
+        }
         isTalking = true
-        statusCallback?.invoke("Transmitting…")
         scope.launch {
             val bufSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufSize)

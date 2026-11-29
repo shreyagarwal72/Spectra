@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -163,13 +164,14 @@
 
         <service android:name=".services.SpectraForegroundService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Runs user-configured gesture, sensor, audio, and charging utilities" />
         </service>
         <service android:name=".features.musicleveler.MusicLevelerOverlayService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <service android:name=".features.volume.VolumeOverlayService"
             android:exported="false" />
         <service android:name=".features.fakecall.FakeCallOverlayService"
