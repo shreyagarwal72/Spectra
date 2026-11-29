@@ -281,7 +281,9 @@ object AppPreferences {
     val SOUNDMASTER_SHOW_NOTI = booleanPreferencesKey("soundmaster_show_noti")
     val SOUNDMASTER_VOL_TRIGGER = booleanPreferencesKey("soundmaster_vol_trigger")
     val SOUNDMASTER_AUTO_HIDE = booleanPreferencesKey("soundmaster_auto_hide")
+    val SOUNDMASTER_PROFILES_JSON = stringPreferencesKey("soundmaster_profiles_json")
     val PRIVATE_DNS_HOSTNAME = stringPreferencesKey("private_dns_hostname")
+    val PRIVATE_DNS_WIFI_RULES_JSON = stringPreferencesKey("private_dns_wifi_rules_json")
 
     // Welcome popup (shown once after first-launch swipe)
     // Screen Locked Security

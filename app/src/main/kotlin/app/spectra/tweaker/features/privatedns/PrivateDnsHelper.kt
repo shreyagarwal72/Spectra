@@ -2,9 +2,18 @@
 package app.spectra.tweaker.features.privatedns
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import android.provider.Settings
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+
+data class WifiDnsRule(
+    val ssid: String,
+    val mode: String, // "off" | "opportunistic" | "hostname"
+    val hostname: String = "",
+)
 
 data class DnsProviderPreset(
     val id: String,
@@ -75,5 +84,32 @@ object PrivateDnsHelper {
         if (direct) return true
         if (!ShizukuManager.isReady()) return false
         return ShizukuProcessHelper.runCommand("settings put global $MODE_KEY ${mode.raw}")
+    }
+
+    fun currentWifiSsid(context: Context): String {
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return ""
+        @Suppress("DEPRECATION")
+        val raw = wm.connectionInfo?.ssid ?: return ""
+        return raw.removePrefix("\"").removeSuffix("\"").takeIf { it != "<unknown ssid>" } ?: ""
+    }
+
+    fun parseWifiRules(json: String): List<WifiDnsRule> = runCatching {
+        if (json.isBlank()) return emptyList()
+        val type = object : TypeToken<List<WifiDnsRule>>() {}.type
+        Gson().fromJson<List<WifiDnsRule>>(json, type) ?: emptyList()
+    }.getOrDefault(emptyList())
+
+    fun serializeWifiRules(rules: List<WifiDnsRule>): String = Gson().toJson(rules)
+
+    fun applyMatchingWifiRule(context: Context, rules: List<WifiDnsRule>): WifiDnsRule? {
+        val ssid = currentWifiSsid(context)
+        if (ssid.isBlank()) return null
+        val match = rules.firstOrNull { it.ssid.equals(ssid, ignoreCase = true) } ?: return null
+        when (PrivateDnsMode.fromRaw(match.mode)) {
+            PrivateDnsMode.HOSTNAME -> if (match.hostname.isNotBlank()) applyHostname(context, match.hostname)
+            PrivateDnsMode.AUTOMATIC -> applyMode(context, PrivateDnsMode.AUTOMATIC)
+            PrivateDnsMode.OFF -> applyMode(context, PrivateDnsMode.OFF)
+        }
+        return match
     }
 }

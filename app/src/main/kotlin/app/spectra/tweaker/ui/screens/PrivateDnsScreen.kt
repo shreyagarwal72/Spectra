@@ -17,11 +17,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +45,7 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
 import app.spectra.tweaker.features.privatedns.PrivateDnsMode
+import app.spectra.tweaker.features.privatedns.WifiDnsRule
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
@@ -67,6 +72,11 @@ fun PrivateDnsScreen(navController: NavController) {
 
     var currentState by remember { mutableStateOf(PrivateDnsHelper.readState(context)) }
     val savedHostname by AppPreferences.get(AppPreferences.PRIVATE_DNS_HOSTNAME, "dns.adguard-dns.com").collectAsState("dns.adguard-dns.com")
+    val wifiRulesJson by AppPreferences.get(AppPreferences.PRIVATE_DNS_WIFI_RULES_JSON, "").collectAsState("")
+    val wifiRules = remember(wifiRulesJson) { PrivateDnsHelper.parseWifiRules(wifiRulesJson) }
+    var newSsid by remember { mutableStateOf(PrivateDnsHelper.currentWifiSsid(context)) }
+    var newRuleMode by remember { mutableStateOf(PrivateDnsMode.AUTOMATIC) }
+    var nextDnsId by remember { mutableStateOf("") }
     var hostnameInput by remember(currentState.hostname, savedHostname) {
         mutableStateOf(currentState.hostname.ifBlank { savedHostname })
     }
@@ -231,6 +241,126 @@ fun PrivateDnsScreen(navController: NavController) {
                                 contentDescription = "Active",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
+                        }
+                    }
+                }
+            }
+
+            item(key = "nextdns_helper") {
+                PetalSettingsSection(title = "NextDNS Quick Link") {
+                    PetalGroupTextFieldRow(
+                        icon = Icons.Rounded.Dns,
+                        label = "NextDNS Profile ID (e.g. abc123)",
+                        value = nextDnsId,
+                        onValueChange = { nextDnsId = it },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    PetalGroupContainerCard(position = PetalGroupPosition.BOTTOM) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            PetalButton(
+                                enabled = nextDnsId.isNotBlank(),
+                                onClick = {
+                                    val formatted = "${nextDnsId.trim()}.dns.nextdns.io"
+                                    hostnameInput = formatted
+                                    scope.launch {
+                                        AppPreferences.set(AppPreferences.PRIVATE_DNS_HOSTNAME, formatted)
+                                        val ok = withContext(Dispatchers.IO) {
+                                            PrivateDnsHelper.applyHostname(context, formatted)
+                                        }
+                                        refreshState()
+                                        Toast.makeText(
+                                            context,
+                                            if (ok) "Linked $formatted" else "Failed to apply",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Rounded.Dns, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Apply NextDNS Profile")
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "wifi_rules") {
+                PetalSettingsSection(title = "Per-Wi-Fi Rules") {
+                    PetalGroupTextFieldRow(
+                        icon = Icons.Rounded.Wifi,
+                        label = "Wi-Fi SSID",
+                        value = newSsid,
+                        onValueChange = { newSsid = it },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    PetalGroupContainerCard(position = if (wifiRules.isEmpty()) PetalGroupPosition.BOTTOM else PetalGroupPosition.MIDDLE) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            ExpressiveButtonGroup(
+                                items = PrivateDnsMode.entries.map {
+                                    ExpressiveSegmentItem(it.raw, it.label)
+                                },
+                                selectedId = newRuleMode.raw,
+                                onItemSelected = { newRuleMode = PrivateDnsMode.fromRaw(it) },
+                            )
+                            PetalButton(
+                                enabled = newSsid.isNotBlank(),
+                                onClick = {
+                                    val updated = (wifiRules.filterNot { it.ssid.equals(newSsid.trim(), true) } +
+                                        WifiDnsRule(newSsid.trim(), newRuleMode.raw, hostnameInput.trim()))
+                                    scope.launch {
+                                        AppPreferences.set(
+                                            AppPreferences.PRIVATE_DNS_WIFI_RULES_JSON,
+                                            PrivateDnsHelper.serializeWifiRules(updated)
+                                        )
+                                        withContext(Dispatchers.IO) {
+                                            PrivateDnsHelper.applyMatchingWifiRule(context, updated)
+                                        }
+                                        refreshState()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Rounded.Add, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Save Wi-Fi Rule")
+                            }
+                        }
+                    }
+                    wifiRules.forEachIndexed { idx, rule ->
+                        PetalGroupContainerCard(
+                            position = if (idx == wifiRules.lastIndex) PetalGroupPosition.BOTTOM else PetalGroupPosition.MIDDLE
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(rule.ssid, style = PetalText.rowTitle)
+                                    Text(
+                                        if (rule.mode == PrivateDnsMode.HOSTNAME.raw) rule.hostname else PrivateDnsMode.fromRaw(rule.mode).label,
+                                        style = PetalText.rowSubtitle,
+                                    )
+                                }
+                                IconButton(onClick = {
+                                    val updated = wifiRules.filterNot { it.ssid == rule.ssid }
+                                    scope.launch {
+                                        AppPreferences.set(
+                                            AppPreferences.PRIVATE_DNS_WIFI_RULES_JSON,
+                                            PrivateDnsHelper.serializeWifiRules(updated)
+                                        )
+                                    }
+                                }) {
+                                    Icon(Icons.Rounded.Delete, "Remove Rule")
+                                }
+                            }
                         }
                     }
                 }

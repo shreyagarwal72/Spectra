@@ -4,6 +4,8 @@ package app.spectra.tweaker.ui.screens
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,11 +25,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -81,6 +86,7 @@ fun DebloaterScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
     var selectedTier by remember { mutableStateOf("Recommended") }
     var activeItem by remember { mutableStateOf<DebloatAppItem?>(null) }
+    var selectedPkgs by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     fun reload(forceDb: Boolean = false) {
         scope.launch {
@@ -92,7 +98,40 @@ fun DebloaterScreen(navController: NavController) {
             }
             uadMap = db
             itemsList = apps
+            selectedPkgs = emptySet()
             loading = false
+        }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val json = DebloaterHelper.exportPackagesJson(itemsList)
+            context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, "Exported debloat profile", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null || !shizukuReady) return@rememberLauncherForActivityResult
+        scope.launch {
+            val count = withContext(Dispatchers.IO) {
+                val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText().orEmpty()
+                val entries = DebloaterHelper.parseImportedPackages(json)
+                entries.forEach { (pkg, state) ->
+                    if (state == "uninstalled") DebloaterHelper.uninstallForUser(pkg)
+                    else DebloaterHelper.setPackageEnabled(pkg, enable = false)
+                }
+                entries.size
+            }
+            Toast.makeText(context, "Applied $count imported entries", Toast.LENGTH_SHORT).show()
+            reload(false)
         }
     }
 
@@ -222,6 +261,12 @@ fun DebloaterScreen(navController: NavController) {
         pageKey = "debloater",
         onBack = { navController.popBackStack() },
         headerActions = {
+            HeaderActionIcon(Icons.Rounded.FileUpload, "Export JSON", onClick = {
+                exportLauncher.launch("spectra-debloat-backup.json")
+            })
+            HeaderActionIcon(Icons.Rounded.FileDownload, "Import JSON", onClick = {
+                importLauncher.launch(arrayOf("application/json", "*/*"))
+            })
             HeaderActionIcon(Icons.Rounded.Refresh, "Refresh UAD Database", onClick = { reload(true) })
         },
     ) { padding ->
@@ -286,6 +331,44 @@ fun DebloaterScreen(navController: NavController) {
                 item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
 
+            if (selectedPkgs.isNotEmpty()) {
+                item(key = "batch_bar") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            PetalTonalButton(
+                                enabled = shizukuReady,
+                                onClick = {
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            selectedPkgs.forEach { DebloaterHelper.setPackageEnabled(it, false) }
+                                        }
+                                        Toast.makeText(context, "Disabled ${selectedPkgs.size} apps", Toast.LENGTH_SHORT).show()
+                                        reload(false)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Disable (${selectedPkgs.size})") }
+                            PetalButton(
+                                enabled = shizukuReady,
+                                onClick = {
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            selectedPkgs.forEach { DebloaterHelper.uninstallForUser(it) }
+                                        }
+                                        Toast.makeText(context, "Uninstalled ${selectedPkgs.size} apps", Toast.LENGTH_SHORT).show()
+                                        reload(false)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Uninstall (${selectedPkgs.size})") }
+                        }
+                    }
+                }
+            }
+
             itemsIndexed(filtered, key = { _, it -> it.packageName }) { index, item ->
                 val badge = buildString {
                     append(item.removalTier)
@@ -293,24 +376,35 @@ fun DebloaterScreen(navController: NavController) {
                     else if (item.isDisabled) append(" • Disabled")
                 }
                 PetalGroupContainerCard(position = petalGroupPositionFor(index, filtered.size)) {
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { activeItem = item }
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(item.appName, style = PetalText.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            item.packageName,
-                            style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            badge,
-                            style = PetalText.rowSubtitle,
-                            color = MaterialTheme.colorScheme.primary,
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(item.appName, style = PetalText.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                item.packageName,
+                                style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                badge,
+                                style = PetalText.rowSubtitle,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Checkbox(
+                            checked = item.packageName in selectedPkgs,
+                            onCheckedChange = { checked ->
+                                selectedPkgs = if (checked) selectedPkgs + item.packageName else selectedPkgs - item.packageName
+                            },
                         )
                     }
                 }

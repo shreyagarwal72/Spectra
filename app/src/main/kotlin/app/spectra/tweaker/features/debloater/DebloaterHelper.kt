@@ -123,4 +123,26 @@ object DebloaterHelper {
         val msg = out.ifBlank { err }
         return (msg.contains("installed", ignoreCase = true) || msg.contains("Success", ignoreCase = true)) to msg
     }
+
+    fun exportPackagesJson(items: List<DebloatAppItem>): String {
+        val disabledOrUninstalled = items
+            .filter { it.isDisabled || !it.isInstalled }
+            .map {
+                mapOf(
+                    "package" to it.packageName,
+                    "state" to if (!it.isInstalled) "uninstalled" else "disabled",
+                )
+            }
+        return Gson().toJson(disabledOrUninstalled)
+    }
+
+    fun parseImportedPackages(json: String): List<Pair<String, String>> = runCatching {
+        val type = object : TypeToken<List<Map<String, String>>>() {}.type
+        val list = Gson().fromJson<List<Map<String, String>>>(json, type) ?: emptyList()
+        list.mapNotNull { entry ->
+            val pkg = entry["package"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val state = entry["state"] ?: "disabled"
+            pkg to state
+        }
+    }.getOrDefault(emptyList())
 }

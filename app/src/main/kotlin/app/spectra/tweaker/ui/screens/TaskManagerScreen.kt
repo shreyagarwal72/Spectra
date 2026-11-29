@@ -35,8 +35,13 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.appfreezer.AppFreezerHelper
+import app.spectra.tweaker.features.debloater.DebloaterHelper
+import app.spectra.tweaker.features.mixedaudio.AudioFocusMode
+import app.spectra.tweaker.features.mixedaudio.MixedAudioHelper
+import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
+import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupIconBadge
 import app.spectra.tweaker.ui.m3e.PetalGroupListRow
@@ -78,6 +83,60 @@ fun TaskManagerScreen(navController: NavController) {
     val intervalOptions = listOf(2 to "2s", 5 to "5s", 10 to "10s", 30 to "30s", 60 to "1 min")
     var usingShizuku by remember { mutableStateOf(false) }
     var killingPid by remember { mutableStateOf(-1) }
+    var selectedProc by remember { mutableStateOf<AppProcess?>(null) }
+
+    selectedProc?.let { proc ->
+        PetalBottomSheet(
+            onDismissRequest = { selectedProc = null },
+            title = "App Power Guard • ${proc.name}",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("${proc.packageName} (${"%.1f".format(proc.memoryMb)} MB)", style = PetalText.rowSubtitle)
+                PetalButton(
+                    onClick = {
+                        scope.launch {
+                            killProcess(proc)
+                            selectedProc = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Force Stop Process") }
+                PetalTonalButton(
+                    enabled = ShizukuManager.isReady(),
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { DebloaterHelper.setPackageEnabled(proc.packageName, false) }
+                            selectedProc = null
+                            loadProcesses()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Freeze / Disable App") }
+                PetalTonalButton(
+                    enabled = ShizukuManager.isReady(),
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(proc.packageName, true) }
+                            selectedProc = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Mute Audio (PLAY_AUDIO deny)") }
+                PetalTonalButton(
+                    enabled = ShizukuManager.isReady(),
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                MixedAudioHelper.setFocusMode(proc.packageName, AudioFocusMode.IGNORED)
+                            }
+                            selectedProc = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Allow Multi-Audio (Ignore Focus)") }
+            }
+        }
+    }
 
     // Try to get process list — prefer Shizuku dumpsys, fallback to ActivityManager
     suspend fun loadProcesses() {
@@ -266,7 +325,7 @@ fun TaskManagerScreen(navController: NavController) {
 
                         PetalGroupListRow(
                             position = pos,
-                            onClick = {},
+                            onClick = { selectedProc = proc },
                             leading = {
                                 PetalGroupIconBadge(
                                     icon = Icons.Rounded.Memory,
