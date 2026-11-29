@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,7 +72,8 @@ import kotlinx.coroutines.withContext
 fun DebloaterScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shizukuReady = ShizukuManager.isReady()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     var loading by remember { mutableStateOf(true) }
     var uadMap by remember { mutableStateOf<Map<String, UadEntry>>(emptyMap()) }

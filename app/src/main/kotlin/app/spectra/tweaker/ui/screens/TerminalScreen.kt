@@ -77,7 +77,8 @@ fun TerminalScreen(navController: NavController) {
 
     val savedThemeIndex by AppPreferences.get(AppPreferences.TERMINAL_THEME_INDEX, 0).collectAsState(0)
     val shizukuMode by AppPreferences.get(AppPreferences.TERMINAL_SHIZUKU_MODE, false).collectAsState(false)
-    val shizukuReady = ShizukuManager.isReady()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
     val theme = terminalThemes.getOrElse(savedThemeIndex) { terminalThemes[0] }
 
     val lines = remember {

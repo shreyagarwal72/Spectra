@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +56,8 @@ import kotlinx.coroutines.withContext
 fun DisplayScalingScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shizukuReady = ShizukuManager.isReady()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
     val currentDpi = remember { context.resources.displayMetrics.densityDpi }
 
     var activeDpi by remember { mutableIntStateOf(currentDpi) }

@@ -22,6 +22,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,7 +58,8 @@ import kotlinx.coroutines.withContext
 fun MixedAudioScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shizukuReady = ShizukuManager.isReady()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     var loading by remember { mutableStateOf(true) }
     var states by remember { mutableStateOf<List<MixedAudioAppState>>(emptyList()) }

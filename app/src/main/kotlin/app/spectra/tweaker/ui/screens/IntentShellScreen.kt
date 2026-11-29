@@ -65,7 +65,8 @@ import java.util.UUID
 fun IntentShellScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shizukuReady = ShizukuManager.isReady()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     val enabled by AppPreferences.get(AppPreferences.INTENT_SHELL_ENABLED, false).collectAsState(false)
     val storedKey by AppPreferences.get(AppPreferences.INTENT_SHELL_KEY, "").collectAsState("")

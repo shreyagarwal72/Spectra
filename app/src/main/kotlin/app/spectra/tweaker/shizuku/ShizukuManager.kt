@@ -3,6 +3,9 @@ package app.spectra.tweaker.shizuku
 
 import android.content.pm.PackageManager
 import android.util.Log
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import rikka.shizuku.Shizuku
 
 // Manages Shizuku binder lifecycle and permission state for the whole app.
@@ -13,24 +16,35 @@ object ShizukuManager {
 
     const val PERMISSION_REQUEST_CODE = 9_999
 
+    private val _readyFlow = MutableStateFlow(false)
+    val readyFlow: StateFlow<Boolean> = _readyFlow.asStateFlow()
+
+    fun refreshState() {
+        _readyFlow.value = isReady()
+    }
+
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         Log.i(TAG, "shizuku up")
+        refreshState()
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         Log.w(TAG, "shizuku down")
+        refreshState()
     }
 
     private val requestPermissionResultListener =
         Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
             val granted = grantResult == PackageManager.PERMISSION_GRANTED
             Log.i(TAG, "shizuku perm [code=$requestCode] granted=$granted")
+            refreshState()
         }
 
     fun initialize() {
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(requestPermissionResultListener)
+        refreshState()
     }
 
     fun destroy() {
