@@ -30,6 +30,7 @@ import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveBackContainer
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveJunction
 import app.spectra.tweaker.ui.screens.*
+import app.spectra.tweaker.ui.screens.AppUpdatesScreen
 
 sealed class Screen(val route: String) {
     object Home                : Screen("home")
@@ -82,6 +83,7 @@ sealed class Screen(val route: String) {
     object PrivateDns          : Screen("private_dns")
     object HotspotManager      : Screen("hotspot_manager")
     object PixelGridSaver      : Screen("pixel_grid_saver")
+    object AppUpdates          : Screen("app_updates")
 }
 
 @Composable
@@ -205,6 +207,7 @@ fun SpectraNavHost(
         composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(navController, entry) { PrivateDnsScreen(navController) } }
         composable(Screen.HotspotManager.route)     { entry -> PredictiveScreen(navController, entry) { HotspotManagerScreen(navController) } }
         composable(Screen.PixelGridSaver.route)     { entry -> PredictiveScreen(navController, entry) { PixelGridSaverScreen(navController) } }
+        composable(Screen.AppUpdates.route)         { entry -> PredictiveScreen(navController, entry) { AppUpdatesScreen(navController) } }
     }
     }
 }
