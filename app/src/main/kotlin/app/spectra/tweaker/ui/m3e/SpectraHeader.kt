@@ -133,7 +133,7 @@ fun ExpressiveHeader(
                         }
 
                         AnimatedContent(
-                            targetState = title to (subtitle ?: ""),
+                            targetState = title,
                             transitionSpec = {
                                 (fadeIn(motion.defaultEffectsSpec()) +
                                     slideInVertically(motion.defaultSpatialSpec()) { it / 3 } +
@@ -146,10 +146,12 @@ fun ExpressiveHeader(
                             },
                             label = "ExpressiveHeaderTransition",
                             modifier = Modifier.weight(1f).padding(end = 8.dp),
-                        ) { (currentTitle, currentSubtitle) ->
+                        ) { currentTitle ->
+                            // Animate only on title changes; live subtitles (e.g. compass
+                            // heading) update in place instead of re-running the transition.
                             HeaderTitleBlock(
                                 title = currentTitle,
-                                subtitle = currentSubtitle.takeIf { it.isNotBlank() },
+                                subtitle = subtitle?.takeIf { it.isNotBlank() },
                                 hasBack = onBack != null,
                                 maxTitleLines = maxTitleLines,
                                 maxSubtitleLines = maxSubtitleLines,
