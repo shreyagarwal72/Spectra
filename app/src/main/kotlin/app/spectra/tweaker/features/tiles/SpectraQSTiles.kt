@@ -3,8 +3,12 @@ package app.spectra.tweaker.features.tiles
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.widget.Toast
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.soundscapes.SoundscapesManager
+import app.spectra.tweaker.features.universalpip.PipHelper
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -83,4 +87,165 @@ class SoundscapesTileService : TileService() {
         state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         updateTile()
     }
+}
+
+// SHAKE FOR TORCH TILE
+class ShakeTorchTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    override fun onStartListening() { qsTile?.refresh() }
+    override fun onClick() {
+        scope.launch {
+            val current = AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first()
+            val next = !current
+            AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, next)
+            qsTile?.apply {
+                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                label = "Shake Torch"
+                updateTile()
+            }
+        }
+    }
+    private fun Tile.refresh() {
+        scope.launch {
+            val on = AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first()
+            label = "Shake Torch"
+            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            updateTile()
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
+}
+
+// TWIST FOR CAMERA TILE
+class TwistCameraTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    override fun onStartListening() { qsTile?.refresh() }
+    override fun onClick() {
+        scope.launch {
+            val current = AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first()
+            val next = !current
+            AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, next)
+            qsTile?.apply {
+                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                label = "Twist Camera"
+                updateTile()
+            }
+        }
+    }
+    private fun Tile.refresh() {
+        scope.launch {
+            val on = AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first()
+            label = "Twist Camera"
+            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            updateTile()
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
+}
+
+// UNIVERSAL PIP TILE (SHIZUKU)
+class UniversalPipTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    override fun onStartListening() {
+        scope.launch {
+            val active = ShizukuManager.isReady() && PipHelper.isPipActive()
+            qsTile?.apply {
+                label = "Universal PiP"
+                state = if (!ShizukuManager.isReady()) Tile.STATE_UNAVAILABLE
+                else if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                updateTile()
+            }
+        }
+    }
+    override fun onClick() {
+        if (!ShizukuManager.isReady()) return
+        scope.launch {
+            PipHelper.toggleOrShowControls(applicationContext)
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
+}
+
+// MONO AUDIO TILE (SHIZUKU)
+class MonoAudioTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    override fun onStartListening() {
+        scope.launch {
+            val on = android.provider.Settings.System.getInt(contentResolver, "master_mono", 0) == 1
+            qsTile?.apply {
+                label = "Mono Audio"
+                state = if (!ShizukuManager.isReady()) Tile.STATE_UNAVAILABLE
+                else if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                updateTile()
+            }
+        }
+    }
+    override fun onClick() {
+        if (!ShizukuManager.isReady()) return
+        scope.launch {
+            val next = if (android.provider.Settings.System.getInt(contentResolver, "master_mono", 0) == 1) 0 else 1
+            ShizukuProcessHelper.runCommand("settings put system master_mono $next")
+            qsTile?.apply {
+                label = "Mono Audio"
+                state = if (next == 1) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                updateTile()
+            }
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
+}
+
+// SHOW TAPS TILE (SHIZUKU)
+class ShowTapsTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    override fun onStartListening() {
+        scope.launch {
+            val on = android.provider.Settings.System.getInt(contentResolver, "show_touches", 0) == 1
+            qsTile?.apply {
+                label = "Show Taps"
+                state = if (!ShizukuManager.isReady()) Tile.STATE_UNAVAILABLE
+                else if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                updateTile()
+            }
+        }
+    }
+    override fun onClick() {
+        if (!ShizukuManager.isReady()) return
+        scope.launch {
+            val next = if (android.provider.Settings.System.getInt(contentResolver, "show_touches", 0) == 1) 0 else 1
+            ShizukuProcessHelper.runCommand("settings put system show_touches $next")
+            qsTile?.apply {
+                label = "Show Taps"
+                state = if (next == 1) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                updateTile()
+            }
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
+}
+
+// CLEAN CACHES TILE (SHIZUKU)
+class CleanCacheTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    override fun onStartListening() {
+        qsTile?.apply {
+            label = "Clean Caches"
+            state = if (ShizukuManager.isReady()) Tile.STATE_INACTIVE else Tile.STATE_UNAVAILABLE
+            updateTile()
+        }
+    }
+    override fun onClick() {
+        if (!ShizukuManager.isReady()) return
+        scope.launch {
+            val ok = ShizukuProcessHelper.runCommand("pm trim-caches 999G")
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                Toast.makeText(
+                    applicationContext,
+                    if (ok) "App caches trimmed" else "Cache trim failed",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
 }

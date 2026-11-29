@@ -2,6 +2,7 @@
 package app.spectra.tweaker.ui.screens
 
 import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,11 +19,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DoNotDisturb
+import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -81,6 +89,42 @@ fun CustomQSTilesScreen(navController: NavController) {
                 subtitle = "Freeze configured background apps",
                 icon = Icons.Rounded.AcUnit,
                 serviceClassName = "com.aistra.hail.services.QSTileService",
+            ),
+            SpectraTileEntry(
+                title = "Shake Torch",
+                subtitle = "Toggle shake-for-flashlight gesture",
+                icon = Icons.Rounded.FlashOn,
+                serviceClassName = "app.spectra.tweaker.features.tiles.ShakeTorchTileService",
+            ),
+            SpectraTileEntry(
+                title = "Twist Camera",
+                subtitle = "Toggle twist-to-launch camera gesture",
+                icon = Icons.Rounded.CameraAlt,
+                serviceClassName = "app.spectra.tweaker.features.tiles.TwistCameraTileService",
+            ),
+            SpectraTileEntry(
+                title = "Universal PiP",
+                subtitle = "Toggle virtual display PiP via Shizuku",
+                icon = Icons.Rounded.PictureInPictureAlt,
+                serviceClassName = "app.spectra.tweaker.features.tiles.UniversalPipTileService",
+            ),
+            SpectraTileEntry(
+                title = "Mono Audio",
+                subtitle = "Toggle system-wide mono audio via Shizuku",
+                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                serviceClassName = "app.spectra.tweaker.features.tiles.MonoAudioTileService",
+            ),
+            SpectraTileEntry(
+                title = "Show Taps",
+                subtitle = "Toggle touch feedback dots via Shizuku",
+                icon = Icons.Rounded.TouchApp,
+                serviceClassName = "app.spectra.tweaker.features.tiles.ShowTapsTileService",
+            ),
+            SpectraTileEntry(
+                title = "Clean Caches",
+                subtitle = "Trim app caches via Shizuku",
+                icon = Icons.Rounded.CleaningServices,
+                serviceClassName = "app.spectra.tweaker.features.tiles.CleanCacheTileService",
             ),
         )
     }
@@ -192,6 +236,48 @@ fun CustomQSTilesScreen(navController: NavController) {
                                 },
                             )
                         }
+                    }
+                }
+            }
+
+            item(key = "m3e_widgets") {
+                val appWidgetManager = remember { AppWidgetManager.getInstance(context) }
+                PetalSettingsSection(title = "M3E Home Widgets") {
+                    PetalRowGroup {
+                        action(
+                            icon = Icons.Rounded.Widgets,
+                            title = "Spectra Quick Toggles (4×2)",
+                            subtitle = "Dynamic Monet pills for Torch, DND & Soundscapes",
+                            actionLabel = "Pin",
+                            onClick = {
+                                val cn = ComponentName(
+                                    context.packageName,
+                                    "app.spectra.tweaker.features.widgets.SpectraQuickTogglesWidgetProvider"
+                                )
+                                if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                                    appWidgetManager.requestPinAppWidget(cn, null, null)
+                                } else {
+                                    Toast.makeText(context, "Add from launcher widget picker", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                        action(
+                            icon = Icons.Rounded.BatteryChargingFull,
+                            title = "Spectra Status & Cache (4×1)",
+                            subtitle = "Live battery, temperature, Shizuku status & Clean Cache",
+                            actionLabel = "Pin",
+                            onClick = {
+                                val cn = ComponentName(
+                                    context.packageName,
+                                    "app.spectra.tweaker.features.widgets.SpectraStatusWidgetProvider"
+                                )
+                                if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                                    appWidgetManager.requestPinAppWidget(cn, null, null)
+                                } else {
+                                    Toast.makeText(context, "Add from launcher widget picker", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
                     }
                 }
             }

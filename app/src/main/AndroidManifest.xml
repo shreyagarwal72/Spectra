@@ -207,6 +207,24 @@
         <service android:name=".features.keepon.KeepScreenOnTileService" android:exported="true"
             android:label="Keep Screen On" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.ShakeTorchTileService" android:exported="true"
+            android:label="Shake Torch" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.TwistCameraTileService" android:exported="true"
+            android:label="Twist Camera" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.UniversalPipTileService" android:exported="true"
+            android:label="Universal PiP" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.MonoAudioTileService" android:exported="true"
+            android:label="Mono Audio" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.ShowTapsTileService" android:exported="true"
+            android:label="Show Taps" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.CleanCacheTileService" android:exported="true"
+            android:label="Clean Caches" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 
         <!-- Receivers / Providers -->
         <receiver android:name=".services.BootReceiver" android:exported="true">
@@ -337,6 +355,31 @@
             android:exported="false"
             android:label=""
             android:theme="@style/Theme.Hail.Translucent" />
+
+        <!-- M3E Home Screen Widgets -->
+        <receiver
+            android:name=".features.widgets.SpectraQuickTogglesWidgetProvider"
+            android:exported="true"
+            android:label="Spectra Quick Toggles">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spectra_toggles_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.widgets.SpectraStatusWidgetProvider"
+            android:exported="true"
+            android:label="Spectra Status &amp; Cache">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spectra_status_info" />
+        </receiver>
 
     </application>
 </manifest>
