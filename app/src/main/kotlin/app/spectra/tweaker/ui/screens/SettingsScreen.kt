@@ -482,6 +482,9 @@ fun SettingsScreen(navController: NavController) {
                 var blurMethod by remember { mutableStateOf(PetalBlurPrefs.method(blurPrefs)) }
                 var blurStrength by remember { mutableStateOf(PetalBlurPrefs.strengthDp(blurPrefs)) }
                 var blurDim by remember { mutableStateOf(PetalBlurPrefs.dim(blurPrefs)) }
+                var backBlurEnabled by remember {
+                    mutableStateOf(blurPrefs.getBoolean(PetalBlurSurface.PREDICTIVE_BACK.key, true))
+                }
                 val activeLabel = when (sheetBlurState.mode) {
                     PetalBlurMode.SYSTEM -> "Active: System Blur"
                     PetalBlurMode.IN_APP -> "Active: In-App Blur"
@@ -491,8 +494,8 @@ fun SettingsScreen(navController: NavController) {
                 PetalSettingsSection(title = "Background Blur") {
                     PetalGroupToggleRow(
                         icon = Icons.Rounded.BlurOn,
-                        title = "Blur Behind Sheets & Dialogs",
-                        subtitle = if (blurEnabled) activeLabel else "Disabled",
+                        title = "Blur Effects",
+                        subtitle = if (blurEnabled) "Sheets, dialogs & back gesture \u00B7 $activeLabel" else "Disabled",
                         checked = blurEnabled,
                         onCheckedChange = { enabled ->
                             blurEnabled = enabled
@@ -520,6 +523,17 @@ fun SettingsScreen(navController: NavController) {
                                 )
                             }
                         }
+                        PetalGroupToggleRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = "Blur During Back Gesture",
+                            subtitle = "Depth-blur the screen behind while swiping back",
+                            checked = backBlurEnabled,
+                            onCheckedChange = { on ->
+                                backBlurEnabled = on
+                                blurPrefs.edit().putBoolean(PetalBlurSurface.PREDICTIVE_BACK.key, on).apply()
+                            },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
                         PetalGroupSliderRow(
                             icon = Icons.Rounded.BlurOn,
                             title = "Blur Strength",
