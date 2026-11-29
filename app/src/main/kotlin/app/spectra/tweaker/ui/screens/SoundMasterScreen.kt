@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
@@ -33,13 +33,12 @@ import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,12 +64,15 @@ import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.PetalSlider
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 
 @Composable
 fun SoundMasterScreen(navController: NavController) {
@@ -129,12 +131,11 @@ fun SoundMasterScreen(navController: NavController) {
         ) {
             if (selectedPkgForAdd == null) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    PetalGroupTextFieldRow(
+                        icon = Icons.Rounded.Search,
+                        label = "Search apps",
                         value = appFilter,
                         onValueChange = { appFilter = it },
-                        label = { Text("Search apps") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
                     )
                     installedApps
                         .filter {
@@ -197,7 +198,7 @@ fun SoundMasterScreen(navController: NavController) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("L / R Balance: ${bal.toInt()}", style = PetalText.rowTitle)
-                Slider(
+                PetalSlider(
                     value = bal,
                     onValueChange = {
                         bal = it
@@ -206,7 +207,7 @@ fun SoundMasterScreen(navController: NavController) {
                     valueRange = -100f..100f,
                 )
                 Text("Low (0–250 Hz): ${low.toInt()}%", style = PetalText.rowTitle)
-                Slider(
+                PetalSlider(
                     value = low,
                     onValueChange = {
                         low = it
@@ -215,7 +216,7 @@ fun SoundMasterScreen(navController: NavController) {
                     valueRange = 0f..100f,
                 )
                 Text("Mid (250–2k Hz): ${mid.toInt()}%", style = PetalText.rowTitle)
-                Slider(
+                PetalSlider(
                     value = mid,
                     onValueChange = {
                         mid = it
@@ -224,7 +225,7 @@ fun SoundMasterScreen(navController: NavController) {
                     valueRange = 0f..100f,
                 )
                 Text("High (2k–20k Hz): ${high.toInt()}%", style = PetalText.rowTitle)
-                Slider(
+                PetalSlider(
                     value = high,
                     onValueChange = {
                         high = it
@@ -338,14 +339,14 @@ fun SoundMasterScreen(navController: NavController) {
                 }
             }
 
-            items(configs, key = { "${it.pkg}:${it.outputId}" }) { cfg ->
+            itemsIndexed(configs, key = { _, it -> "${it.pkg}:${it.outputId}" }) { index, cfg ->
                 val key = AudioOutputKey(cfg.pkg, cfg.outputId)
                 var volume by remember(key) { mutableFloatStateOf(SoundMasterService.getVolumeOf(key)) }
                 val deviceName = outputs.find { (it?.id ?: -1) == cfg.outputId }?.let {
                     "${it.productName} (${AudioOutputMap.getName(it.type)})"
                 } ?: "Default Output"
 
-                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                PetalGroupContainerCard(position = petalGroupPositionFor(index, configs.size)) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -373,7 +374,7 @@ fun SoundMasterScreen(navController: NavController) {
                                 }
                             }
                         }
-                        Slider(
+                        PetalSlider(
                             value = volume,
                             onValueChange = {
                                 volume = it

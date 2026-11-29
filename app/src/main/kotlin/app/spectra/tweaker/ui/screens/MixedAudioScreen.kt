@@ -11,17 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,13 +40,15 @@ import app.spectra.tweaker.features.mixedaudio.MixedAudioHelper
 import app.spectra.tweaker.features.soundmaster.SoundMasterService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
-import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -143,13 +142,11 @@ fun MixedAudioScreen(navController: NavController) {
             }
 
             item(key = "search") {
-                OutlinedTextField(
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.Search,
+                    label = "Filter apps",
                     value = query,
                     onValueChange = { query = it },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    label = { Text("Filter apps") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
 
@@ -157,8 +154,8 @@ fun MixedAudioScreen(navController: NavController) {
                 item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
 
-            items(filtered, key = { it.packageName }) { item ->
-                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+            itemsIndexed(filtered, key = { _, it -> it.packageName }) { index, item ->
+                PetalGroupContainerCard(position = petalGroupPositionFor(index, filtered.size)) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -198,7 +195,7 @@ fun MixedAudioScreen(navController: NavController) {
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AudioFocusMode.entries.forEach { mode ->
-                                FilterChip(
+                                PetalFilterChip(
                                     selected = item.focusMode == mode,
                                     enabled = shizukuReady,
                                     onClick = {

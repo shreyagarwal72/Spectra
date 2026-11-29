@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
@@ -28,11 +28,9 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,13 +53,16 @@ import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -254,13 +255,11 @@ fun DebloaterScreen(navController: NavController) {
             }
 
             item(key = "search") {
-                OutlinedTextField(
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.Search,
+                    label = "Search apps or packages",
                     value = query,
                     onValueChange = { query = it },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    label = { Text("Search apps or packages") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
 
@@ -272,7 +271,7 @@ fun DebloaterScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf("Recommended", "Advanced", "Expert", "Unsafe", "Uninstalled", "All").forEach { tier ->
-                        FilterChip(
+                        PetalFilterChip(
                             selected = selectedTier == tier,
                             onClick = { selectedTier = tier },
                             label = { Text(tier) },
@@ -285,13 +284,13 @@ fun DebloaterScreen(navController: NavController) {
                 item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
 
-            items(filtered, key = { it.packageName }) { item ->
+            itemsIndexed(filtered, key = { _, it -> it.packageName }) { index, item ->
                 val badge = buildString {
                     append(item.removalTier)
                     if (!item.isInstalled) append(" • Uninstalled")
                     else if (item.isDisabled) append(" • Disabled")
                 }
-                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                PetalGroupContainerCard(position = petalGroupPositionFor(index, filtered.size)) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
