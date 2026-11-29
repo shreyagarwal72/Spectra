@@ -73,9 +73,7 @@ fun ExpressiveHeader(
     )
     val decorColor = scheme.primary
     val decorAccent = scheme.tertiary
-    val backState = LocalPredictiveBackState.current
-    val progress = if (backState.isActive && onBack != null) backState.progress.coerceIn(0f, 1f) else 0f
-    val swipeDir = if (backState.swipeEdge == BackEventCompat.EDGE_LEFT) 1f else -1f
+    val backStateHolder = LocalPredictiveBackState.current
 
     Box(modifier.fillMaxWidth().zIndex(1f)) {
         Surface(
@@ -110,7 +108,10 @@ fun ExpressiveHeader(
                         ) {
                             Row(
                                 modifier = Modifier.graphicsLayer {
-                                    if (backState.isActive) {
+                                    val bs = backStateHolder.value
+                                    if (bs.isActive && onBack != null) {
+                                        val progress = bs.progress.coerceIn(0f, 1f)
+                                        val swipeDir = if (bs.swipeEdge == BackEventCompat.EDGE_LEFT) 1f else -1f
                                         alpha = (1f - progress * 2.0f).coerceIn(0f, 1f)
                                         val s = (1f - 0.20f * progress).coerceIn(0.8f, 1f)
                                         scaleX = s

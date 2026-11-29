@@ -58,6 +58,7 @@ import kotlin.math.roundToInt
 enum class PetalBlurSurface(val key: String) {
     OVERFLOW_MENU("spectra_blur_overflow_menu"),
     SHEETS("spectra_blur_sheets"),
+    PREDICTIVE_BACK("spectra_blur_predictive_back"),
     DIALOGS("spectra_blur_dialogs"),
 }
 
