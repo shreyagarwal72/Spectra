@@ -85,59 +85,6 @@ fun TaskManagerScreen(navController: NavController) {
     var killingPid by remember { mutableStateOf(-1) }
     var selectedProc by remember { mutableStateOf<AppProcess?>(null) }
 
-    selectedProc?.let { proc ->
-        PetalBottomSheet(
-            onDismissRequest = { selectedProc = null },
-            title = "App Power Guard • ${proc.name}",
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("${proc.packageName} (${"%.1f".format(proc.memoryMb)} MB)", style = PetalText.rowSubtitle)
-                PetalButton(
-                    onClick = {
-                        scope.launch {
-                            killProcess(proc)
-                            selectedProc = null
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Force Stop Process") }
-                PetalTonalButton(
-                    enabled = ShizukuManager.isReady(),
-                    onClick = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) { DebloaterHelper.setPackageEnabled(proc.packageName, false) }
-                            selectedProc = null
-                            loadProcesses()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Freeze / Disable App") }
-                PetalTonalButton(
-                    enabled = ShizukuManager.isReady(),
-                    onClick = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(proc.packageName, true) }
-                            selectedProc = null
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Mute Audio (PLAY_AUDIO deny)") }
-                PetalTonalButton(
-                    enabled = ShizukuManager.isReady(),
-                    onClick = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                MixedAudioHelper.setFocusMode(proc.packageName, AudioFocusMode.IGNORED)
-                            }
-                            selectedProc = null
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Allow Multi-Audio (Ignore Focus)") }
-            }
-        }
-    }
-
     // Try to get process list — prefer Shizuku dumpsys, fallback to ActivityManager
     suspend fun loadProcesses() {
         withContext(Dispatchers.IO) {
@@ -221,6 +168,59 @@ fun TaskManagerScreen(navController: NavController) {
     // Auto-refresh loop
     LaunchedEffect(intervalSec) {
         while (true) { loadProcesses(); delay(intervalSec * 1000L) }
+    }
+
+    selectedProc?.let { proc ->
+        PetalBottomSheet(
+            onDismissRequest = { selectedProc = null },
+            title = "App Power Guard • ${proc.name}",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("${proc.packageName} (${"%.1f".format(proc.memoryMb)} MB)", style = PetalText.rowSubtitle)
+                PetalButton(
+                    onClick = {
+                        scope.launch {
+                            killProcess(proc)
+                            selectedProc = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Force Stop Process") }
+                PetalTonalButton(
+                    enabled = ShizukuManager.isReady(),
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { DebloaterHelper.setPackageEnabled(proc.packageName, false) }
+                            selectedProc = null
+                            loadProcesses()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Freeze / Disable App") }
+                PetalTonalButton(
+                    enabled = ShizukuManager.isReady(),
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(proc.packageName, true) }
+                            selectedProc = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Mute Audio (PLAY_AUDIO deny)") }
+                PetalTonalButton(
+                    enabled = ShizukuManager.isReady(),
+                    onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                MixedAudioHelper.setFocusMode(proc.packageName, AudioFocusMode.IGNORED)
+                            }
+                            selectedProc = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Allow Multi-Audio (Ignore Focus)") }
+            }
+        }
     }
 
     val primaryColor = MaterialTheme.colorScheme.primary
