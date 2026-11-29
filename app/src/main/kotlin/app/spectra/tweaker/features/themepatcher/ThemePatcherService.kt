@@ -17,6 +17,7 @@ import androidx.core.app.NotificationManagerCompat
 import app.spectra.tweaker.R
 import app.spectra.tweaker.SpectraApp
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.shizuku.ShellInputValidator
 
 class ThemePatcherService : Service() {
 
