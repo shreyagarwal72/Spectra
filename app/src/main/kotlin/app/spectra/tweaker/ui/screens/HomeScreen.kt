@@ -66,6 +66,7 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -159,6 +160,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "Device & System", iconColor = 0xFF7C4DFFL),
     FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Device & System", iconColor = 0xFF00897BL),
     FeatureItem("Private DNS", "No-VPN system DNS-over-TLS controller (ADNS)", Icons.Rounded.Dns, Screen.PrivateDns.route, "Device & System", iconColor = 0xFF1565C0L),
+    FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Device & System", iconColor = 0xFF00897BL),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),

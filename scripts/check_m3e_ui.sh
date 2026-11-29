@@ -34,6 +34,10 @@ check_pattern "Raw Card( (use PetalGroupContainerCard / PetalHeroCard / PetalAct
 check_pattern "Raw ListItem( (use PetalGroupRow / PetalGroupListRow / PetalRowGroup)" "\bListItem\("
 check_pattern "HorizontalDivider inside screens (use spaced PetalRowGroup rows)" "HorizontalDivider\("
 
+check_pattern "OutlinedTextField (use PetalGroupTextFieldRow instead)" "\\bOutlinedTextField\\(" "TerminalScreen\\.kt:|ScreensaverScreen\\.kt:|WalkieTalkieScreen\\.kt:"
+check_pattern "OutlinedCard / OutlinedIconButton (use Petal card/icon equivalents)" "\\bOutlined(Card|IconButton)\\("
+check_pattern "BorderStroke / Modifier.border() (use elevation/surface instead)" "\\bBorderStroke\\(|Modifier\\.border\\("
+
 if [ "$ERRORS" -ne 0 ]; then
   echo "M3E UI guardrail check FAILED."
   exit 1
