@@ -2,19 +2,20 @@
 package app.spectra.tweaker.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavBackStackEntry
+import androidx.compose.ui.platform.LocalView
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import app.spectra.tweaker.ui.m3e.SpectraBackDirection
+import app.spectra.tweaker.ui.m3e.PetalMotion
+import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveBackContainer
-import app.spectra.tweaker.ui.m3e.trackBackEdge
+import app.spectra.tweaker.ui.m3e.SpectraPredictiveJunction
 import app.spectra.tweaker.ui.screens.*
 
 sealed class Screen(val route: String) {
@@ -70,13 +71,15 @@ sealed class Screen(val route: String) {
 
 @Composable
 private fun AnimatedVisibilityScope.PredictiveScreen(
-    entry: NavBackStackEntry,
-    navController: NavController,
+    navController: NavHostController,
+    isHome: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val previousRoute = navController.previousBackStackEntry?.destination?.route
     SpectraPredictiveBackContainer(
-        entry = entry,
-        navController = navController,
+        enabled = !isHome && navController.previousBackStackEntry != null,
+        onBack = { navController.popBackStack() },
+        behindRoute = previousRoute,
         animatedVisibilityScope = this,
         content = content,
     )
@@ -87,66 +90,82 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
-    // All visual transitions (scale, blur, dim, corners, shadow, fade) are owned
-    // exclusively by SpectraPredictiveBackContainer so they apply consistently for
-    // both forward pushes and predictive back gestures. NavHost transitions are None
-    // to avoid double-transforming or conflicting with container animations.
+    val rootView = LocalView.current.rootView
+    DisposableEffect(navController, rootView) {
+        var lastRoute: String? = navController.currentDestination?.route
+        val listener = NavController.OnDestinationChangedListener { _, dest, _ ->
+            val prev = lastRoute
+            if (prev != null && prev != dest.route) {
+                PredictiveSnapshotStore.capture(prev, rootView)
+            }
+            lastRoute = dest.route
+            SpectraPredictiveJunction.clearGestureDismissed()
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = Modifier.trackBackEdge(),
-        enterTransition = { SpectraBackDirection.isPop = false; EnterTransition.None },
-        exitTransition = { SpectraBackDirection.isPop = false; ExitTransition.None },
-        popEnterTransition = { SpectraBackDirection.isPop = true; EnterTransition.None },
-        popExitTransition = { SpectraBackDirection.isPop = true; ExitTransition.None },
+        enterTransition = { PetalMotion.forwardEnter() },
+        exitTransition = { PetalMotion.forwardExit() },
+        popEnterTransition = { PetalMotion.backEnter() },
+        popExitTransition = {
+            if (SpectraPredictiveJunction.gestureDismissed) {
+                ExitTransition.None
+            } else {
+                PetalMotion.backExit()
+            }
+        },
     ) {
-        composable(Screen.Home.route)               { entry -> PredictiveScreen(entry, navController) { HomeScreen(navController) } }
-        composable(Screen.Settings.route)           { entry -> PredictiveScreen(entry, navController) { SettingsScreen(navController) } }
-        composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(entry, navController) { ShakeTorchScreen(navController) } }
-        composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(entry, navController) { TwistCameraScreen(navController) } }
-        composable(Screen.TaskManager.route)        { entry -> PredictiveScreen(entry, navController) { TaskManagerScreen(navController) } }
-        composable(Screen.Terminal.route)           { entry -> PredictiveScreen(entry, navController) { TerminalScreen(navController) } }
-        composable(Screen.Equalizer.route)          { entry -> PredictiveScreen(entry, navController) { EqualizerScreen(navController) } }
-        composable(Screen.Screensaver.route)        { entry -> PredictiveScreen(entry, navController) { ScreensaverScreen(navController) } }
-        composable(Screen.CacheCleaner.route)       { entry -> PredictiveScreen(entry, navController) { CacheCleanerScreen(navController) } }
-        composable(Screen.MusicLight.route)         { entry -> PredictiveScreen(entry, navController) { MusicLightScreen(navController) } }
-        composable(Screen.Haptics.route)            { entry -> PredictiveScreen(entry, navController) { HapticsScreen(navController) } }
-        composable(Screen.CustomSounds.route)       { entry -> PredictiveScreen(entry, navController) { CustomSoundsScreen(navController) } }
-        composable(Screen.VolumeStyles.route)       { entry -> PredictiveScreen(entry, navController) { VolumeStylesScreen(navController) } }
-        composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(entry, navController) { DoubleTapBackScreen(navController) } }
-        composable(Screen.FlipToDnd.route)          { entry -> PredictiveScreen(entry, navController) { FlipToDndScreen(navController) } }
-        composable(Screen.ChargingAnimation.route)  { entry -> PredictiveScreen(entry, navController) { ChargingAnimationScreen(navController) } }
-        composable(Screen.VolumeBooster.route)      { entry -> PredictiveScreen(entry, navController) { VolumeBoosterScreen(navController) } }
-        composable(Screen.MusicLeveler.route)       { entry -> PredictiveScreen(entry, navController) { MusicLevelerScreen(navController) } }
-        composable(Screen.SecurityMotion.route)     { entry -> PredictiveScreen(entry, navController) { SecurityMotionScreen(navController) } }
-        composable(Screen.WalkieTalkie.route)       { entry -> PredictiveScreen(entry, navController) { WalkieTalkieScreen(navController) } }
-        composable(Screen.Compass.route)            { entry -> PredictiveScreen(entry, navController) { CompassScreen(navController) } }
-        composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(entry, navController) { FakeCallScreen(navController) } }
-        composable(Screen.CustomQSTiles.route)      { entry -> PredictiveScreen(entry, navController) { CustomQSTilesScreen(navController) } }
-        composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(entry, navController) { ChargeLimitScreen(navController) } }
+        composable(Screen.Home.route)               { PredictiveScreen(navController, isHome = true) { HomeScreen(navController) } }
+        composable(Screen.Settings.route)           { PredictiveScreen(navController) { SettingsScreen(navController) } }
+        composable(Screen.ShakeTorch.route)         { PredictiveScreen(navController) { ShakeTorchScreen(navController) } }
+        composable(Screen.TwistCamera.route)        { PredictiveScreen(navController) { TwistCameraScreen(navController) } }
+        composable(Screen.TaskManager.route)        { PredictiveScreen(navController) { TaskManagerScreen(navController) } }
+        composable(Screen.Terminal.route)           { PredictiveScreen(navController) { TerminalScreen(navController) } }
+        composable(Screen.Equalizer.route)          { PredictiveScreen(navController) { EqualizerScreen(navController) } }
+        composable(Screen.Screensaver.route)        { PredictiveScreen(navController) { ScreensaverScreen(navController) } }
+        composable(Screen.CacheCleaner.route)       { PredictiveScreen(navController) { CacheCleanerScreen(navController) } }
+        composable(Screen.MusicLight.route)         { PredictiveScreen(navController) { MusicLightScreen(navController) } }
+        composable(Screen.Haptics.route)            { PredictiveScreen(navController) { HapticsScreen(navController) } }
+        composable(Screen.CustomSounds.route)       { PredictiveScreen(navController) { CustomSoundsScreen(navController) } }
+        composable(Screen.VolumeStyles.route)       { PredictiveScreen(navController) { VolumeStylesScreen(navController) } }
+        composable(Screen.DoubleTapBack.route)      { PredictiveScreen(navController) { DoubleTapBackScreen(navController) } }
+        composable(Screen.FlipToDnd.route)          { PredictiveScreen(navController) { FlipToDndScreen(navController) } }
+        composable(Screen.ChargingAnimation.route)  { PredictiveScreen(navController) { ChargingAnimationScreen(navController) } }
+        composable(Screen.VolumeBooster.route)      { PredictiveScreen(navController) { VolumeBoosterScreen(navController) } }
+        composable(Screen.MusicLeveler.route)       { PredictiveScreen(navController) { MusicLevelerScreen(navController) } }
+        composable(Screen.SecurityMotion.route)     { PredictiveScreen(navController) { SecurityMotionScreen(navController) } }
+        composable(Screen.WalkieTalkie.route)       { PredictiveScreen(navController) { WalkieTalkieScreen(navController) } }
+        composable(Screen.Compass.route)            { PredictiveScreen(navController) { CompassScreen(navController) } }
+        composable(Screen.FakeCall.route)           { PredictiveScreen(navController) { FakeCallScreen(navController) } }
+        composable(Screen.CustomQSTiles.route)      { PredictiveScreen(navController) { CustomQSTilesScreen(navController) } }
+        composable(Screen.ChargeLimit.route)        { PredictiveScreen(navController) { ChargeLimitScreen(navController) } }
         composable(Screen.AppFreezer.route)         { /* Hail launches as standalone Activity */ }
-        composable(Screen.EyeDropper.route)         { entry -> PredictiveScreen(entry, navController) { EyeDropperScreen(navController) } }
-        composable(Screen.BatteryHealth.route)      { entry -> PredictiveScreen(entry, navController) { BatteryHealthScreen(navController) } }
-        composable(Screen.DeviceInfo.route)         { entry -> PredictiveScreen(entry, navController) { DeviceInfoScreen(navController) } }
-        composable(Screen.SecondaryDisplay.route)   { entry -> PredictiveScreen(entry, navController) { SecondaryDisplayScreen(navController) } }
-        composable(Screen.ScreenOffActions.route)   { entry -> PredictiveScreen(entry, navController) { ScreenOffActionsScreen(navController) } }
-        composable(Screen.Shizuku.route)            { entry -> PredictiveScreen(entry, navController) { ShizukuScreen(navController) } }
-        composable(Screen.ImageUpscaler.route)      { entry -> PredictiveScreen(entry, navController) { ImageUpscalerScreen(navController) } }
-        composable(Screen.VisibleFeatures.route)    { entry -> PredictiveScreen(entry, navController) { VisibleFeaturesScreen(navController) } }
-        composable(Screen.FocusSoundscapes.route)   { entry -> PredictiveScreen(entry, navController) { FocusSoundscapesScreen(navController) } }
-        composable(Screen.FlagshipUnlocks.route)    { entry -> PredictiveScreen(entry, navController) { FlagshipUnlocksScreen(navController) } }
-        composable(Screen.ApkAuditor.route)         { entry -> PredictiveScreen(entry, navController) { ApkAuditorScreen(navController) } }
-        composable(Screen.DisplayScaling.route)     { entry -> PredictiveScreen(entry, navController) { DisplayScalingScreen(navController) } }
-        composable(Screen.LanInspector.route)       { entry -> PredictiveScreen(entry, navController) { LanInspectorScreen(navController) } }
-        composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(entry, navController) { PrivacyGuardScreen(navController) } }
-        composable(Screen.Benchmark.route)          { entry -> PredictiveScreen(entry, navController) { BenchmarkScreen(navController) } }
-        composable(Screen.Debloater.route)          { entry -> PredictiveScreen(entry, navController) { DebloaterScreen(navController) } }
-        composable(Screen.ThemePatcher.route)       { entry -> PredictiveScreen(entry, navController) { ThemePatcherScreen(navController) } }
-        composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(entry, navController) { MixedAudioScreen(navController) } }
-        composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(entry, navController) { SoundMasterScreen(navController) } }
-        composable(Screen.Lookback.route)           { entry -> PredictiveScreen(entry, navController) { LookbackScreen(navController) } }
-        composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(entry, navController) { UniversalPipScreen(navController) } }
-        composable(Screen.IntentShell.route)        { entry -> PredictiveScreen(entry, navController) { IntentShellScreen(navController) } }
-        composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(entry, navController) { PrivateDnsScreen(navController) } }
+        composable(Screen.EyeDropper.route)         { PredictiveScreen(navController) { EyeDropperScreen(navController) } }
+        composable(Screen.BatteryHealth.route)      { PredictiveScreen(navController) { BatteryHealthScreen(navController) } }
+        composable(Screen.DeviceInfo.route)         { PredictiveScreen(navController) { DeviceInfoScreen(navController) } }
+        composable(Screen.SecondaryDisplay.route)   { PredictiveScreen(navController) { SecondaryDisplayScreen(navController) } }
+        composable(Screen.ScreenOffActions.route)   { PredictiveScreen(navController) { ScreenOffActionsScreen(navController) } }
+        composable(Screen.Shizuku.route)            { PredictiveScreen(navController) { ShizukuScreen(navController) } }
+        composable(Screen.ImageUpscaler.route)      { PredictiveScreen(navController) { ImageUpscalerScreen(navController) } }
+        composable(Screen.VisibleFeatures.route)    { PredictiveScreen(navController) { VisibleFeaturesScreen(navController) } }
+        composable(Screen.FocusSoundscapes.route)   { PredictiveScreen(navController) { FocusSoundscapesScreen(navController) } }
+        composable(Screen.FlagshipUnlocks.route)    { PredictiveScreen(navController) { FlagshipUnlocksScreen(navController) } }
+        composable(Screen.ApkAuditor.route)         { PredictiveScreen(navController) { ApkAuditorScreen(navController) } }
+        composable(Screen.DisplayScaling.route)     { PredictiveScreen(navController) { DisplayScalingScreen(navController) } }
+        composable(Screen.LanInspector.route)       { PredictiveScreen(navController) { LanInspectorScreen(navController) } }
+        composable(Screen.PrivacyGuard.route)       { PredictiveScreen(navController) { PrivacyGuardScreen(navController) } }
+        composable(Screen.Benchmark.route)          { PredictiveScreen(navController) { BenchmarkScreen(navController) } }
+        composable(Screen.Debloater.route)          { PredictiveScreen(navController) { DebloaterScreen(navController) } }
+        composable(Screen.ThemePatcher.route)       { PredictiveScreen(navController) { ThemePatcherScreen(navController) } }
+        composable(Screen.MixedAudio.route)         { PredictiveScreen(navController) { MixedAudioScreen(navController) } }
+        composable(Screen.SoundMaster.route)        { PredictiveScreen(navController) { SoundMasterScreen(navController) } }
+        composable(Screen.Lookback.route)           { PredictiveScreen(navController) { LookbackScreen(navController) } }
+        composable(Screen.UniversalPip.route)       { PredictiveScreen(navController) { UniversalPipScreen(navController) } }
+        composable(Screen.IntentShell.route)        { PredictiveScreen(navController) { IntentShellScreen(navController) } }
+        composable(Screen.PrivateDns.route)         { PredictiveScreen(navController) { PrivateDnsScreen(navController) } }
     }
 }
