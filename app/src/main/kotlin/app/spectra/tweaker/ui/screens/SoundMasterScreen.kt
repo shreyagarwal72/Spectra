@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -161,8 +163,6 @@ fun SoundMasterScreen(navController: NavController) {
                             "${it.productName} (${AudioOutputMap.getName(it.type)})"
                         } ?: "System Default Output"
                         PetalTonalButton(
-                            text = label,
-                            icon = Icons.Rounded.GraphicEq,
                             onClick = {
                                 val outId = device?.id ?: -1
                                 SoundMasterService.onDynamicAttach(
@@ -174,7 +174,11 @@ fun SoundMasterScreen(navController: NavController) {
                                 showAddSheet = false
                             },
                             modifier = Modifier.fillMaxWidth(),
-                        )
+                        ) {
+                            Icon(Icons.Rounded.GraphicEq, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(label)
+                        }
                     }
                 }
             }
@@ -291,36 +295,42 @@ fun SoundMasterScreen(navController: NavController) {
                         ) {
                             if (!serviceRunning) {
                                 PetalButton(
-                                    text = "Start Audio Capture",
-                                    icon = Icons.Rounded.PlayArrow,
                                     enabled = shizukuReady && hasMicPerm,
                                     onClick = {
                                         val mpm = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                                         projectionLauncher.launch(mpm.createScreenCaptureIntent())
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.PlayArrow, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Start Audio Capture")
+                                }
                             } else {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     PetalButton(
-                                        text = "Add App Output",
-                                        icon = Icons.Rounded.Add,
                                         onClick = { showAddSheet = true },
                                         modifier = Modifier.weight(1f),
-                                    )
+                                    ) {
+                                        Icon(Icons.Rounded.Add, null)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("Add App Output")
+                                    }
                                     PetalTonalButton(
-                                        text = "Stop Engine",
-                                        icon = Icons.Rounded.Stop,
                                         onClick = {
                                             context.stopService(Intent(context, SoundMasterService::class.java))
                                             serviceRunning = false
                                             configs = emptyList()
                                         },
                                         modifier = Modifier.weight(1f),
-                                    )
+                                    ) {
+                                        Icon(Icons.Rounded.Stop, null)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("Stop Engine")
+                                    }
                                 }
                             }
                         }

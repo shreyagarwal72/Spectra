@@ -109,7 +109,7 @@ object DebloaterHelper {
         val verb = if (enable) "enable" else "disable"
         val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package $verb -k --user 0 $packageName")
         val msg = out.ifBlank { err }
-        return msg.contains("Success", ignoreCase = true) || msg.contains("new state", ignoreCase = true) to msg
+        return (msg.contains("Success", ignoreCase = true) || msg.contains("new state", ignoreCase = true)) to msg
     }
 
     fun uninstallForUser(packageName: String): Pair<Boolean, String> {
@@ -121,6 +121,6 @@ object DebloaterHelper {
     fun reinstallExisting(packageName: String): Pair<Boolean, String> {
         val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package install-existing $packageName")
         val msg = out.ifBlank { err }
-        return msg.contains("installed", ignoreCase = true) || msg.contains("Success", ignoreCase = true) to msg
+        return (msg.contains("installed", ignoreCase = true) || msg.contains("Success", ignoreCase = true)) to msg
     }
 }

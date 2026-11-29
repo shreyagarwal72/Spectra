@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -151,8 +153,6 @@ fun DebloaterScreen(navController: NavController) {
                 ) {
                     if (item.isInstalled) {
                         PetalTonalButton(
-                            text = if (item.isDisabled) "Enable" else "Disable",
-                            icon = if (item.isDisabled) Icons.Rounded.CheckCircle else Icons.Rounded.Block,
                             enabled = shizukuReady,
                             onClick = {
                                 scope.launch {
@@ -165,10 +165,12 @@ fun DebloaterScreen(navController: NavController) {
                                 }
                             },
                             modifier = Modifier.weight(1f),
-                        )
+                        ) {
+                            Icon(if (item.isDisabled) Icons.Rounded.CheckCircle else Icons.Rounded.Block, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (item.isDisabled) "Enable" else "Disable")
+                        }
                         PetalButton(
-                            text = "Uninstall",
-                            icon = Icons.Rounded.DeleteSweep,
                             enabled = shizukuReady,
                             onClick = {
                                 scope.launch {
@@ -181,11 +183,13 @@ fun DebloaterScreen(navController: NavController) {
                                 }
                             },
                             modifier = Modifier.weight(1f),
-                        )
+                        ) {
+                            Icon(Icons.Rounded.DeleteSweep, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Uninstall")
+                        }
                     } else {
                         PetalButton(
-                            text = "Restore (install-existing)",
-                            icon = Icons.Rounded.RestoreFromTrash,
                             enabled = shizukuReady,
                             onClick = {
                                 scope.launch {
@@ -198,7 +202,11 @@ fun DebloaterScreen(navController: NavController) {
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                        )
+                        ) {
+                            Icon(Icons.Rounded.RestoreFromTrash, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Restore (install-existing)")
+                        }
                     }
                 }
             }
@@ -211,7 +219,7 @@ fun DebloaterScreen(navController: NavController) {
         pageKey = "debloater",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Rounded.Refresh, "Refresh UAD Database") { reload(true) }
+            HeaderActionIcon(Icons.Rounded.Refresh, "Refresh UAD Database", onClick = { reload(true) })
         },
     ) { padding ->
         LazyColumn(

@@ -90,14 +90,14 @@ fun MixedAudioScreen(navController: NavController) {
         pageKey = "mixed_audio",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Rounded.Restore, "Restore All") {
+            HeaderActionIcon(Icons.Rounded.Restore, "Restore All", onClick = {
                 if (!shizukuReady) return@HeaderActionIcon
                 scope.launch {
                     withContext(Dispatchers.IO) { MixedAudioHelper.restoreAll(states) }
                     Toast.makeText(context, "Restored all audio appops", Toast.LENGTH_SHORT).show()
                     reload()
                 }
-            }
+            })
         },
     ) { padding ->
         LazyColumn(

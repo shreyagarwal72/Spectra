@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -22,6 +24,7 @@ import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -128,8 +131,6 @@ fun UniversalPipScreen(navController: NavController) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 PetalButton(
-                                    text = "Start PiP",
-                                    icon = Icons.Rounded.PlayArrow,
                                     enabled = shizukuReady,
                                     onClick = {
                                         scope.launch {
@@ -143,10 +144,12 @@ fun UniversalPipScreen(navController: NavController) {
                                         }
                                     },
                                     modifier = Modifier.weight(1f),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.PlayArrow, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Start PiP")
+                                }
                                 PetalTonalButton(
-                                    text = "Stop PiP",
-                                    icon = Icons.Rounded.Close,
                                     enabled = shizukuReady,
                                     onClick = {
                                         scope.launch {
@@ -155,15 +158,21 @@ fun UniversalPipScreen(navController: NavController) {
                                         }
                                     },
                                     modifier = Modifier.weight(1f),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.Close, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Stop PiP")
+                                }
                             }
                             PetalTonalButton(
-                                text = "Open Floating Media Remote",
-                                icon = Icons.Rounded.Tune,
                                 enabled = shizukuReady && pipActive,
                                 onClick = { PipHelper.launchControlOverlay(context) },
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Icon(Icons.Rounded.Tune, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Open Floating Media Remote")
+                            }
                         }
                     }
                 }
@@ -181,8 +190,6 @@ fun UniversalPipScreen(navController: NavController) {
                                 style = PetalText.rowSubtitle,
                             )
                             PetalButton(
-                                text = "Show PiP Toggle Notification",
-                                icon = Icons.Rounded.NotificationsActive,
                                 onClick = {
                                     if (ActivityCompat.checkSelfPermission(
                                             context,
@@ -210,7 +217,11 @@ fun UniversalPipScreen(navController: NavController) {
                                     Toast.makeText(context, "PiP notification posted", Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Icon(Icons.Rounded.NotificationsActive, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Show PiP Toggle Notification")
+                            }
                         }
                     }
                 }

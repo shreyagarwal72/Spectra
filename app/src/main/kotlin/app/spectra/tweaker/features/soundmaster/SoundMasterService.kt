@@ -45,15 +45,17 @@ class SoundMasterService : Service() {
         audioManager.allowedCapturePolicy = ALLOW_CAPTURE_BY_NONE
 
         onDynamicAttach = { config, device ->
-            val proj = mediaProjection ?: return@onDynamicAttach
-            if (activeConfigs.none { it.pkg == config.pkg && it.outputId == config.outputId }) {
-                activeConfigs.add(config)
-            }
-            val thread = packageThreads.getOrPut(config.pkg) {
-                PlayBackThread(applicationContext, config.pkg, proj).also { it.start() }
-            }
-            if (!thread.hasOutput(config.outputId)) {
-                thread.createOutput(device = device, outputKey = config.outputId, startVolume = config.volume)
+            val proj = mediaProjection
+            if (proj != null) {
+                if (activeConfigs.none { it.pkg == config.pkg && it.outputId == config.outputId }) {
+                    activeConfigs.add(config)
+                }
+                val thread = packageThreads.getOrPut(config.pkg) {
+                    PlayBackThread(applicationContext, config.pkg, proj).also { it.start() }
+                }
+                if (!thread.hasOutput(config.outputId)) {
+                    thread.createOutput(device = device, outputKey = config.outputId, startVolume = config.volume)
+                }
             }
         }
 

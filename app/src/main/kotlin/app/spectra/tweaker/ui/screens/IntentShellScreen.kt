@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -174,14 +177,14 @@ fun IntentShellScreen(navController: NavController) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 PetalButton(
-                                    text = "Copy Key",
-                                    icon = Icons.Rounded.ContentCopy,
                                     onClick = { copyText("Intent Shell Key", storedKey) },
                                     modifier = Modifier.weight(1f),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.ContentCopy, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Copy Key")
+                                }
                                 PetalTonalButton(
-                                    text = "Regenerate",
-                                    icon = Icons.Rounded.Refresh,
                                     onClick = {
                                         scope.launch {
                                             AppPreferences.set(
@@ -191,7 +194,11 @@ fun IntentShellScreen(navController: NavController) {
                                         }
                                     },
                                     modifier = Modifier.weight(1f),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.Refresh, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Regenerate")
+                                }
                             }
                             Text("Broadcast Spec", style = PetalText.rowTitle)
                             Text(
@@ -205,11 +212,13 @@ fun IntentShellScreen(navController: NavController) {
                                 style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
                             )
                             PetalTonalButton(
-                                text = "Copy Action Name",
-                                icon = Icons.Rounded.Code,
                                 onClick = { copyText("Intent Action", IntentShellReceiver.ACTION_EXECUTE) },
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Icon(Icons.Rounded.Code, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Copy Action Name")
+                            }
                         }
                     }
                 }
@@ -230,8 +239,6 @@ fun IntentShellScreen(navController: NavController) {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             PetalButton(
-                                text = "Send Test Command",
-                                icon = Icons.Rounded.PlayArrow,
                                 enabled = shizukuReady && testCommand.isNotBlank(),
                                 onClick = {
                                     scope.launch {
@@ -249,7 +256,11 @@ fun IntentShellScreen(navController: NavController) {
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Icon(Icons.Rounded.PlayArrow, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Send Test Command")
+                            }
                             if (testOutput.isNotBlank()) {
                                 Text(
                                     text = testOutput,

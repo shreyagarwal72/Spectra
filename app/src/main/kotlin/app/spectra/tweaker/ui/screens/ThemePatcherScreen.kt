@@ -6,16 +6,19 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Launch
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -114,8 +117,6 @@ fun ThemePatcherScreen(navController: NavController) {
                                 style = PetalText.rowSubtitle,
                             )
                             PetalButton(
-                                text = "Launch Theme Store & Patch",
-                                icon = Icons.Rounded.Launch,
                                 enabled = shizukuReady && detectedStorePkg != null,
                                 onClick = {
                                     context.startForegroundService(Intent(context, ThemePatcherService::class.java))
@@ -131,11 +132,13 @@ fun ThemePatcherScreen(navController: NavController) {
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Icon(Icons.Rounded.Launch, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Launch Theme Store & Patch")
+                            }
                             if (serviceRunning) {
                                 PetalTonalButton(
-                                    text = "Stop Patcher Service",
-                                    icon = Icons.Rounded.Stop,
                                     onClick = {
                                         scope.launch {
                                             context.stopService(Intent(context, ThemePatcherService::class.java))
@@ -143,7 +146,11 @@ fun ThemePatcherScreen(navController: NavController) {
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.Stop, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Stop Patcher Service")
+                                }
                             }
                         }
                     }

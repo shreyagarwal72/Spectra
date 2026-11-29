@@ -8,16 +8,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.InstallMobile
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,14 +126,16 @@ fun LookbackScreen(navController: NavController) {
                                 style = PetalText.rowSubtitle,
                             )
                             PetalButton(
-                                text = "Pick APK File",
-                                icon = Icons.Rounded.FolderOpen,
                                 enabled = !busy,
                                 onClick = {
                                     picker.launch(arrayOf("application/vnd.android.package-archive", "*/*"))
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                            )
+                            ) {
+                                Icon(Icons.Rounded.FolderOpen, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Pick APK File")
+                            }
                             if (busy) {
                                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             }
@@ -157,8 +162,6 @@ fun LookbackScreen(navController: NavController) {
                                     style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
                                 )
                                 PetalButton(
-                                    text = "Install / Downgrade",
-                                    icon = Icons.Rounded.InstallMobile,
                                     enabled = shizukuReady && !busy,
                                     onClick = {
                                         scope.launch {
@@ -177,7 +180,11 @@ fun LookbackScreen(navController: NavController) {
                                         }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                )
+                                ) {
+                                    Icon(Icons.Rounded.InstallMobile, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Install / Downgrade")
+                                }
                             }
                         }
                     }
