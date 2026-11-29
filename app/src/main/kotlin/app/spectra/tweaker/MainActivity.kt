@@ -178,26 +178,6 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
             }
         }
     }
-
-    private fun enableHighestRefreshRate() {
-        runCatching {
-            val disp: Display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                display ?: windowManager.defaultDisplay
-            } else {
-                @Suppress("DEPRECATION")
-                windowManager.defaultDisplay
-            }
-            val current = disp.mode
-            val sameResModes = disp.supportedModes.filter {
-                it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight
-            }.ifEmpty { disp.supportedModes.toList() }
-            val bestMode = sameResModes.maxByOrNull { it.refreshRate } ?: return
-            window.attributes = window.attributes.apply {
-                preferredDisplayModeId = bestMode.modeId
-                preferredRefreshRate = bestMode.refreshRate
-            }
-        }
-    }
 }
 
 class MainActivity : ComponentActivity() {
