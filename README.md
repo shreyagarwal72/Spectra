@@ -2,6 +2,10 @@
 
 <br/>
 
+<img alt="Spectra App Icon" src="docs/readme/prism.png" width="96" />
+
+<br/><br/>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/banner.png">
@@ -129,6 +133,37 @@ Spectra brings the complete **Petal Material 3 Expressive** visual language to A
 - **Consistent Icons, Controls & Semantic Colours**: Every row uses `Icons.Rounded.*` inside `PetalGroupIconBadge`, `PetalSwitch` / `IconSwitch` for toggles, `PetalSlider` for sliders, `PetalButton` / `PetalTonalButton` / `PetalOutlinedButton` / `PetalSplitButton` for actions, `PetalBottomSheet` & `PetalDialog` for transient surfaces, `SpectraPullToRefreshBox` for refreshable lists, `ExpressivePillShape` for status pills, and `MaterialTheme.colorScheme` / `ColorScheme.statusColors` with zero hardcoded hex colours outside `SpectraTheme.kt` (and the themed Terminal exception). Guarded in CI by `scripts/check_m3e_ui.sh` and `scripts/check_wiring.py`.
 - **Expressive Controls & Typography**: Animated `PetalSwitch` & `IconSwitch`, physics-driven `PetalSlider` tracks, `ExpressiveButtonGroup` segmented controls, variable fonts (`Google Sans Flex` & `Nunito` via `VariableFontFactory`), and custom color style seeds + AMOLED pure-black mode.
 - **Predictive Back Gestures**: Native Android 14+ back gesture progress via `SpectraPredictiveBackContainer` and `android:enableOnBackInvokedCallback="true"`.
+
+<br/>
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
+  <img alt="" src="docs/readme/divider-light.svg" width="100%">
+</picture>
+</div>
+
+## Screenshots
+
+<div align="center">
+<table>
+<tr>
+  <td align="center" width="33%">
+    <img alt="Spectra Home Screen" src="docs/readme/mockup_home.png" width="240" /><br/>
+    <sub><b>Home</b></sub>
+  </td>
+  <td align="center" width="33%">
+    <img alt="Spectra Battery Health" src="docs/readme/mockup_battery.png" width="240" /><br/>
+    <sub><b>Battery Health</b></sub>
+  </td>
+  <td align="center" width="33%">
+    <img alt="Spectra Equalizer" src="docs/readme/mockup_eq.png" width="240" /><br/>
+    <sub><b>Built-in Equalizer</b></sub>
+  </td>
+</tr>
+</table>
+</div>
 
 <br/>
 
