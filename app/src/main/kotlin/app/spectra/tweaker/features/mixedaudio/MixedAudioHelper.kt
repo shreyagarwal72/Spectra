@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.shizuku.ShellInputValidator
 
 enum class AudioFocusMode(val opValue: String, val label: String) {
     ALLOWED("allow", "Allow"),

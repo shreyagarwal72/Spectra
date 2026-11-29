@@ -6,6 +6,7 @@ import android.net.wifi.WifiManager
 import android.provider.Settings
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.shizuku.ShellInputValidator
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -65,14 +66,15 @@ object PrivateDnsHelper {
 
     fun applyHostname(context: Context, hostname: String): Boolean {
         val clean = hostname.trim()
-        if (clean.isBlank() || clean.contains(' ')) return false
+        if (!ShellInputValidator.isValidHostname(clean)) return false
         val direct = runCatching {
             Settings.Global.putString(context.contentResolver, SPECIFIER_KEY, clean) &&
                 Settings.Global.putString(context.contentResolver, MODE_KEY, PrivateDnsMode.HOSTNAME.raw)
         }.getOrDefault(false)
         if (direct) return true
         if (!ShizukuManager.isReady()) return false
-        val okSpec = ShizukuProcessHelper.runCommand("settings put global $SPECIFIER_KEY $clean")
+        val safeSpec = ShellInputValidator.quote(clean)
+        val okSpec = ShizukuProcessHelper.runCommand("settings put global $SPECIFIER_KEY $safeSpec")
         val okMode = ShizukuProcessHelper.runCommand("settings put global $MODE_KEY ${PrivateDnsMode.HOSTNAME.raw}")
         return okSpec && okMode
     }

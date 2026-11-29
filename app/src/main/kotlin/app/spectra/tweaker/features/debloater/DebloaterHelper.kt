@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.shizuku.ShellInputValidator
+import java.net.HttpURLConnection
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.io.File
@@ -42,7 +44,12 @@ object DebloaterHelper {
             file.readText()
         } else {
             runCatching {
-                val downloaded = URL(UAD_URL).readText()
+                val conn = (URL(UAD_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    instanceFollowRedirects = true
+                }
+                val downloaded = conn.inputStream.bufferedReader().use { it.readText() }
                 file.writeText(downloaded)
                 downloaded
             }.getOrElse {
@@ -50,9 +57,12 @@ object DebloaterHelper {
             }
         }
         val type = object : TypeToken<Map<String, UadEntry>>() {}.type
-        return runCatching {
+        val rawMap = runCatching {
             Gson().fromJson<Map<String, UadEntry>>(rawJson, type) ?: emptyMap()
         }.getOrDefault(emptyMap())
+
+        // Filter and reject entries that do not pass strict package validation
+        return rawMap.filterKeys { ShellInputValidator.isValidPackageName(it) }
     }
 
     fun loadPackages(context: Context, uadMap: Map<String, UadEntry>): List<DebloatAppItem> {
@@ -119,7 +129,11 @@ object DebloaterHelper {
     }
 
     fun reinstallExisting(packageName: String): Pair<Boolean, String> {
-        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package install-existing $packageName")
+        if (!ShellInputValidator.isValidPackageName(packageName)) {
+            return false to "Invalid package name: $packageName"
+        }
+        val safePkg = ShellInputValidator.quote(packageName)
+        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package install-existing $safePkg")
         val msg = out.ifBlank { err }
         return (msg.contains("installed", ignoreCase = true) || msg.contains("Success", ignoreCase = true)) to msg
     }
@@ -140,7 +154,7 @@ object DebloaterHelper {
         val type = object : TypeToken<List<Map<String, String>>>() {}.type
         val list = Gson().fromJson<List<Map<String, String>>>(json, type) ?: emptyList()
         list.mapNotNull { entry ->
-            val pkg = entry["package"]?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val pkg = entry["package"]?.trim()?.takeIf { ShellInputValidator.isValidPackageName(it) } ?: return@mapNotNull null
             val state = entry["state"] ?: "disabled"
             pkg to state
         }
