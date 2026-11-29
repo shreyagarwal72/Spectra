@@ -16,10 +16,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -68,25 +64,14 @@ object PetalMotion {
     fun <T> effectsFast(): FiniteAnimationSpec<T> = PetalSpring.calm()
     fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.calm()
 
-    fun forwardEnter(): EnterTransition =
-        fadeIn(effectsDefault()) +
-            slideInHorizontally(spatialDefault()) { (it * 0.28f).toInt() } +
-            scaleIn(spatialFast(), initialScale = 0.94f)
-
-    fun forwardExit(): ExitTransition =
-        fadeOut(effectsFast(), targetAlpha = 0.85f) +
-            slideOutHorizontally(spatialDefault()) { -(it * 0.08f).toInt() } +
-            scaleOut(effectsDefault(), targetScale = 0.95f)
-
-    fun backEnter(): EnterTransition =
-        fadeIn(effectsDefault(), initialAlpha = 0.85f) +
-            slideInHorizontally(spatialDefault()) { -(it * 0.08f).toInt() } +
-            scaleIn(spatialFast(), initialScale = 0.95f)
-
-    fun backExit(): ExitTransition =
-        fadeOut(effectsFast()) +
-            slideOutHorizontally(spatialDefault()) { (it * 0.30f).toInt() } +
-            scaleOut(effectsDefault(), targetScale = 0.88f)
+    // Only a simple fade is used here — all scale / slide / corner / blur / dim
+    // effects are owned exclusively by SpectraPredictiveBackContainer so they
+    // apply consistently for both forward pushes and predictive back gestures
+    // without double-transforming or conflicting with the NavHost transition.
+    fun forwardEnter(): EnterTransition = fadeIn(effectsDefault())
+    fun forwardExit(): ExitTransition = fadeOut(effectsFast(), targetAlpha = 0f)
+    fun backEnter(): EnterTransition = EnterTransition.None
+    fun backExit(): ExitTransition = ExitTransition.None
 }
 
 @Composable

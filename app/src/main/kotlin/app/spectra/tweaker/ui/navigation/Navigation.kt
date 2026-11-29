@@ -12,7 +12,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import app.spectra.tweaker.ui.m3e.PetalMotion
 import app.spectra.tweaker.ui.m3e.SpectraBackDirection
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveBackContainer
 import app.spectra.tweaker.ui.m3e.trackBackEdge
@@ -88,14 +87,15 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
-    // Pop visuals (slide/scale/corners/blur/dim) live in SpectraPredictiveBackContainer, driven by the
-    // transition's child animations, so the NavHost pop transitions themselves are None. The lambdas
-    // also record the direction before the screens of a transition are composed.
+    // All visual transitions (scale, blur, dim, corners, shadow, fade) are owned
+    // exclusively by SpectraPredictiveBackContainer so they apply consistently for
+    // both forward pushes and predictive back gestures. NavHost transitions are None
+    // to avoid double-transforming or conflicting with container animations.
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = Modifier.trackBackEdge(),
-        enterTransition = { SpectraBackDirection.isPop = false; PetalMotion.forwardEnter() },
+        enterTransition = { SpectraBackDirection.isPop = false; EnterTransition.None },
         exitTransition = { SpectraBackDirection.isPop = false; ExitTransition.None },
         popEnterTransition = { SpectraBackDirection.isPop = true; EnterTransition.None },
         popExitTransition = { SpectraBackDirection.isPop = true; ExitTransition.None },
