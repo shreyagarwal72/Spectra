@@ -3,8 +3,6 @@ package app.spectra.tweaker.features.hotspot
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.LinkProperties
-import android.net.wifi.WifiManager
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
@@ -50,10 +48,20 @@ object HotspotManagerHelper {
     }
 
     fun isHotspotEnabled(context: Context): Boolean {
-        val wm = context.applicationContext
-            .getSystemService(Context.WIFI_SERVICE) as? WifiManager
-        @Suppress("DEPRECATION")
-        return wm?.isWifiApEnabled ?: false
+        // Use Shizuku shell to avoid removed WifiManager.isWifiApEnabled() API
+        if (ShizukuManager.isReady()) {
+            val (_, out) = ShizukuProcessHelper.runCommandWithOutput("cmd wifi get-softap-state")
+            val stateCode = out.filter { it.isDigit() }.trimEnd().takeLast(2).toIntOrNull() ?: 10
+            return stateCode == 14 // WIFI_AP_STATE_ENABLED
+        }
+        // Fallback: reflection on ConnectivityManager.getTetheredIfaces()
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        return runCatching {
+            @Suppress("DEPRECATION")
+            val method = ConnectivityManager::class.java.getMethod("getTetheredIfaces")
+            val ifaces = method.invoke(cm) as? Array<*>
+            ifaces?.any { it.toString().startsWith("wlan") } ?: false
+        }.getOrDefault(false)
     }
 
     // ── SSID & Passphrase ────────────────────────────────────────────────────
