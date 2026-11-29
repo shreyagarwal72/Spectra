@@ -180,30 +180,17 @@ fun PetalBloomBackground(
         if (!allowMotion) {
             bloomAnim.snapTo(1f)
         } else {
-            bloomAnim.snapTo(0f)
+            bloomAnim.snapTo(0.85f)
             bloomAnim.animateTo(
                 targetValue = 1f,
                 animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessLow,
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
                 ),
             )
         }
     }
 
-    val driftProgress = if (allowMotion) {
-        rememberInfiniteTransition(label = "bloom_drift").animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 24_000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "bloom_drift_progress",
-        ).value
-    } else 0f
-
-    val scratchMatrix = remember { Matrix() }
     val blurModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && allowMotion) {
         Modifier.graphicsLayer {
             try {
@@ -233,43 +220,50 @@ fun PetalBloomBackground(
                     endY = h,
                 )
 
+                val cachedMatrix = Matrix()
+                val cachedShapes = shapes.map { shapeDef ->
+                    val (roleColor, roleAlpha) = resolveColorRole(
+                        roleIndex = shapeDef.roleIndex,
+                        colorScheme = colorScheme,
+                        colorStyle = colorStyle,
+                        pageKey = pageSeed,
+                        isDark = isDark,
+                        isAmoled = isAmoled,
+                    )
+                    val cx = w * shapeDef.centerRelX
+                    val cy = h * shapeDef.centerRelY
+                    val radius = shapeDef.radiusDp.dp.toPx()
+                    val androidPath = shapeDef.morph.toPath(progress = 0.85f)
+                    cachedMatrix.reset()
+                    cachedMatrix.postScale(radius, radius)
+                    cachedMatrix.postTranslate(cx, cy)
+                    androidPath.transform(cachedMatrix)
+                    val composePath = androidPath.asComposePath()
+                    val fillBrush = Brush.radialGradient(
+                        colors = listOf(
+                            roleColor.copy(alpha = roleAlpha),
+                            roleColor.copy(alpha = roleAlpha * 0.45f),
+                            Color.Transparent,
+                        ),
+                        center = Offset(cx, cy),
+                        radius = (radius * 1.15f).coerceAtLeast(1f),
+                    )
+                    Triple(shapeDef, composePath, fillBrush)
+                }
+
                 onDrawBehind {
                     drawRect(baseBg)
-                    shapes.forEach { shapeDef ->
-                        val (roleColor, roleAlpha) = resolveColorRole(
-                            roleIndex = shapeDef.roleIndex,
-                            colorScheme = colorScheme,
-                            colorStyle = colorStyle,
-                            pageKey = pageSeed,
-                            isDark = isDark,
-                            isAmoled = isAmoled,
-                        )
+                    val scale = bloomAnim.value.coerceIn(0.01f, 1f)
+                    cachedShapes.forEach { (shapeDef, composePath, fillBrush) ->
                         val cx = w * shapeDef.centerRelX
                         val cy = h * shapeDef.centerRelY
-                        val morphProgress = (bloomAnim.value * 0.85f + driftProgress * 0.15f * shapeDef.driftSign)
-                            .coerceIn(0f, 1f)
-                        val breathe = 1f + shapeDef.driftSign * 0.03f * sin(driftProgress * PI.toFloat())
-                        val animatedRadius = shapeDef.radiusDp.dp.toPx() * bloomAnim.value * breathe
-                        val animatedRotation = shapeDef.baseRotation + shapeDef.driftSign * driftProgress * 12f
-
-                        if (animatedRadius > 2f) {
-                            rotate(degrees = animatedRotation, pivot = Offset(cx, cy)) {
-                                val androidPath = shapeDef.morph.toPath(progress = morphProgress)
-                                scratchMatrix.reset()
-                                scratchMatrix.postScale(animatedRadius, animatedRadius)
-                                scratchMatrix.postTranslate(cx, cy)
-                                androidPath.transform(scratchMatrix)
-                                val composePath = androidPath.asComposePath()
-                                val fillBrush = Brush.radialGradient(
-                                    colors = listOf(
-                                        roleColor.copy(alpha = roleAlpha),
-                                        roleColor.copy(alpha = roleAlpha * 0.45f),
-                                        Color.Transparent,
-                                    ),
-                                    center = Offset(cx, cy),
-                                    radius = animatedRadius * 1.15f,
-                                )
+                        rotate(degrees = shapeDef.baseRotation, pivot = Offset(cx, cy)) {
+                            if (scale >= 0.999f) {
                                 drawPath(path = composePath, brush = fillBrush)
+                            } else {
+                                drawContext.transform.scale(scaleX = scale, scaleY = scale, pivot = Offset(cx, cy))
+                                drawPath(path = composePath, brush = fillBrush)
+                                drawContext.transform.scale(scaleX = 1f / scale, scaleY = 1f / scale, pivot = Offset(cx, cy))
                             }
                         }
                     }

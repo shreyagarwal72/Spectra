@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -62,13 +63,16 @@ sealed class Screen(val route: String) {
 }
 
 @Composable
-private fun PredictiveScreen(
+private fun AnimatedVisibilityScope.PredictiveScreen(
     navController: NavHostController,
+    isHome: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     SpectraPredictiveBackContainer(
-        enabled = navController.previousBackStackEntry != null,
+        enabled = !isHome && navController.previousBackStackEntry != null,
         onBack = { navController.popBackStack() },
+        animatedVisibilityScope = this,
+        isBehindTop = true,
         content = content,
     )
 }
@@ -86,7 +90,7 @@ fun SpectraNavHost(
         popEnterTransition = { PetalMotion.backEnter() },
         popExitTransition = { PetalMotion.backExit() },
     ) {
-        composable(Screen.Home.route)               { HomeScreen(navController) }
+        composable(Screen.Home.route)               { PredictiveScreen(navController, isHome = true) { HomeScreen(navController) } }
         composable(Screen.Settings.route)           { PredictiveScreen(navController) { SettingsScreen(navController) } }
         composable(Screen.ShakeTorch.route)         { PredictiveScreen(navController) { ShakeTorchScreen(navController) } }
         composable(Screen.TwistCamera.route)        { PredictiveScreen(navController) { TwistCameraScreen(navController) } }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AcUnit
@@ -92,6 +93,8 @@ import app.spectra.tweaker.ui.m3e.ExpressiveButtonPreset
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.PetalSectionLabel
+import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.m3e.PetalGroup
 import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
@@ -256,7 +259,7 @@ fun HomeScreen(navController: NavController) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             item(key = "hero_status") {
                 PetalStatusHeroCard(
@@ -268,12 +271,13 @@ fun HomeScreen(navController: NavController) {
                     actionLabel = "Configure",
                     onActionClick = { navController.navigate(Screen.Settings.route) },
                 )
+                Spacer(Modifier.height(11.dp))
             }
 
             item(key = "category_chips") {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 ) {
                     items(categories, key = { it }) { cat ->
                         PetalFilterChip(
@@ -300,40 +304,42 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
+            val hubAccents = listOf(
+                PetalBadgeVariant.PRIMARY,
+                PetalBadgeVariant.SECONDARY,
+                PetalBadgeVariant.TERTIARY,
+                PetalBadgeVariant.SURFACE_TONAL,
+            )
             groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
-                    val hubAccents = listOf(
-                        PetalBadgeVariant.PRIMARY,
-                        PetalBadgeVariant.SECONDARY,
-                        PetalBadgeVariant.TERTIARY,
-                        PetalBadgeVariant.SURFACE_TONAL,
+                    PetalSectionLabel(
+                        text = category,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
                     )
-                    PetalSettingsSection(title = category) {
-                        PetalGroup(rowCount = features.size) { idx, pos ->
-                            val feature = features[idx]
-                            val variant = hubAccents[idx % hubAccents.size]
-                            val (container, tint) = if (iconStyleSolid) {
-                                when (variant) {
-                                    PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-                                    PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
-                                    PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
-                                    else -> MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
-                                }
-                            } else {
-                                variant.colors()
-                            }
-
-                            PetalGroupRow(
-                                icon = feature.icon,
-                                title = feature.title,
-                                subtitle = feature.subtitle,
-                                position = pos,
-                                iconContainer = container,
-                                iconTint = tint,
-                                onClick = { navController.navigate(feature.route) },
-                            )
+                }
+                itemsIndexed(features, key = { _, feature -> feature.route }) { idx, feature ->
+                    val pos = petalGroupPositionFor(idx, features.size)
+                    val variant = hubAccents[idx % hubAccents.size]
+                    val (container, tint) = if (iconStyleSolid) {
+                        when (variant) {
+                            PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+                            PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
+                            PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
+                            else -> MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
                         }
+                    } else {
+                        variant.colors()
                     }
+
+                    PetalGroupRow(
+                        icon = feature.icon,
+                        title = feature.title,
+                        subtitle = feature.subtitle,
+                        position = pos,
+                        iconContainer = container,
+                        iconTint = tint,
+                        onClick = { navController.navigate(feature.route) },
+                    )
                 }
             }
 
