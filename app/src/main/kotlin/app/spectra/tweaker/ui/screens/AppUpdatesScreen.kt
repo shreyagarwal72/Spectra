@@ -116,7 +116,7 @@ fun AppUpdatesScreen(
 
             // Overview Card
             item {
-                PetalGroupContainerCard(position = PetalGroupPosition.STANDALONE) {
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
@@ -181,7 +181,7 @@ fun AppUpdatesScreen(
             item {
                 val update = selfUpdate
                 if (update != null && update.hasUpdate && !ignoredApps.contains(update.packageName)) {
-                    PetalGroupContainerCard(position = PetalGroupPosition.STANDALONE) {
+                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
@@ -303,12 +303,12 @@ fun AppUpdatesScreen(
                         }
                     }
                 } else if (!isChecking) {
-                    PetalGroupContainerCard(position = PetalGroupPosition.STANDALONE) {
+                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterVertically
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
