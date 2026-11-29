@@ -6,10 +6,6 @@
     @kotlin.Metadata *;
 }
 
--keep class kotlinx.coroutines.** { *; }
--keep class kotlin.coroutines.** { *; }
--keep class androidx.compose.runtime.** { *; }
-
 # Keep WorkManager, Room, and AndroidX Startup classes instantiated via reflection
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
 -keep class * extends androidx.room.RoomDatabase { <init>(); *; }
@@ -33,5 +29,11 @@
 -dontwarn com.rosan.dhizuku.**
 -dontwarn org.lsposed.hiddenapibypass.**
 
--keep class app.spectra.tweaker.** { *; }
+# Specific reflection keeps for Spectra components instead of whole-package wildcard
+-keep class app.spectra.tweaker.shizuku.** { *; }
+-keep class app.spectra.tweaker.features.intentshell.IntentShellReceiver { *; }
+-keep class app.spectra.tweaker.features.tiles.** { *; }
+-keepnames class app.spectra.tweaker.** extends android.app.Service
+-keepnames class app.spectra.tweaker.** extends android.content.BroadcastReceiver
+-keepnames class app.spectra.tweaker.** extends android.app.Activity
 -keep class com.aistra.hail.** { *; }
