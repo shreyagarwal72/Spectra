@@ -32,10 +32,13 @@ class KeepScreenOnTileService : TileService() {
         fun acquireWakeLock(context: Context) {
             releaseWakeLock()
             val pm = context.applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+            // SCREEN_BRIGHT_WAKE_LOCK is deprecated and battery-draining.
+            // Use SCREEN_DIM_WAKE_LOCK with a safe 2-hour max acquisition clamp.
+            @Suppress("DEPRECATION")
             wakeLock = pm.newWakeLock(
-                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
                 "Spectra:KeepScreenOn"
-            ).apply { acquire(24 * 60 * 60 * 1000L) }
+            ).apply { acquire(2 * 60 * 60 * 1000L) }
         }
 
         fun releaseWakeLock() {
