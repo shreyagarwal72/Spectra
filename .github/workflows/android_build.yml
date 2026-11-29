@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: spectra-${{ github.ref }}
   cancel-in-progress: true
@@ -62,3 +65,14 @@ jobs:
           name: Spectra-v1.0.0-release-apk
           path: build/release/*.apk
           retention-days: 14
+
+      - name: Update v1.0.0 GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 build/release/Spectra-v1.0.0-release.apk --clobber
+          else
+            gh release create v1.0.0 build/release/Spectra-v1.0.0-release.apk --title "Spectra v1.0.0 (100)" --latest
+          fi
