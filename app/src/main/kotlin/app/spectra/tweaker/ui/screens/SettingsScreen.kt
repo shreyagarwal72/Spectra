@@ -684,28 +684,11 @@ fun SettingsScreen(navController: NavController) {
                     )
                     PetalGroupNavigationRow(
                         title = "Check for Spectra Updates",
-                        subtitle = "Check latest GitHub release for shreyagarwal72/Spectra",
+                        subtitle = "Open App Updates center",
                         position = PetalGroupPosition.MIDDLE,
                         icon = Icons.Rounded.SystemUpdateAlt,
                         variant = PetalBadgeVariant.PRIMARY,
-                        onClick = {
-                            scope.launch {
-                                val res = app.spectra.tweaker.features.appupdater.AppUpdaterHelper.checkSelfUpdate(context)
-                                if (res == null) {
-                                    Toast.makeText(context, "Unable to check updates", Toast.LENGTH_SHORT).show()
-                                } else if (res.hasUpdate) {
-                                    Toast.makeText(context, "Update available: v${res.latestVersion}", Toast.LENGTH_SHORT).show()
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse(res.downloadUrl))
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }
-                                } else {
-                                    Toast.makeText(context, "Spectra v${res.installedVersion} is up to date", Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        },
+                        onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.AppUpdates.route) },
                     )
                     if (autoUpdate) {
                         app.spectra.tweaker.ui.m3e.PetalGroupSliderRow(
