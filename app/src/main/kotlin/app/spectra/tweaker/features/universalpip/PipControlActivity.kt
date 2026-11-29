@@ -35,7 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import app.spectra.tweaker.ui.m3e.SpectraTheme
+import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 
 class PipControlActivity : ComponentActivity() {
 
@@ -55,7 +55,7 @@ class PipControlActivity : ComponentActivity() {
         }
 
         setContent {
-            SpectraTheme {
+            SpectraExpressiveTheme {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
