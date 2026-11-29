@@ -70,21 +70,23 @@ object PetalMotion {
 
     fun forwardEnter(): EnterTransition =
         fadeIn(effectsDefault()) +
-            slideInHorizontally(spatialDefault()) { it / 10 } +
-            scaleIn(spatialFast(), initialScale = 0.96f)
+            slideInHorizontally(spatialDefault()) { (it * 0.28f).toInt() } +
+            scaleIn(spatialFast(), initialScale = 0.94f)
 
     fun forwardExit(): ExitTransition =
-        fadeOut(effectsFast()) + scaleOut(effectsDefault(), targetScale = 0.985f)
+        fadeOut(effectsFast(), targetAlpha = 0.72f) +
+            slideOutHorizontally(spatialDefault()) { -(it * 0.10f).toInt() } +
+            scaleOut(effectsDefault(), targetScale = 0.96f)
 
     fun backEnter(): EnterTransition =
-        fadeIn(effectsDefault()) +
-            slideInHorizontally(spatialDefault()) { -it / 12 } +
+        fadeIn(effectsDefault(), initialAlpha = 0.72f) +
+            slideInHorizontally(spatialDefault()) { -(it * 0.10f).toInt() } +
             scaleIn(spatialFast(), initialScale = 0.96f)
 
     fun backExit(): ExitTransition =
         fadeOut(effectsFast()) +
-            slideOutHorizontally(spatialDefault()) { it / 12 } +
-            scaleOut(effectsDefault(), targetScale = 0.985f)
+            slideOutHorizontally(spatialDefault()) { (it * 0.30f).toInt() } +
+            scaleOut(effectsDefault(), targetScale = 0.92f)
 }
 
 @Composable
