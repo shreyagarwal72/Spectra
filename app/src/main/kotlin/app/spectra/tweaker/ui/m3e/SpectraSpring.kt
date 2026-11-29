@@ -74,13 +74,13 @@ object PetalMotion {
             slideInHorizontally(spatialDefault()) { it / 10 } +
             scaleIn(spatialFast(), initialScale = 0.96f)
 
+    // Only the TOP layer fades. The layer underneath stays opaque; cross-fading both layers dipped
+    // through the transparent window background mid-transition (the "shutter").
     fun forwardExit(): ExitTransition =
-        fadeOut(effectsFast()) +
-            scaleOut(effectsDefault(), targetScale = 0.985f)
+        scaleOut(effectsDefault(), targetScale = 0.985f)
 
     fun backEnter(): EnterTransition =
-        fadeIn(effectsDefault()) +
-            slideInHorizontally(spatialDefault()) { -it / 12 } +
+        slideInHorizontally(spatialDefault()) { -it / 12 } +
             scaleIn(spatialFast(), initialScale = 0.96f)
 
     fun backExit(): ExitTransition =
