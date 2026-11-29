@@ -67,6 +67,7 @@ sealed class Screen(val route: String) {
     object UniversalPip        : Screen("universal_pip")
     object IntentShell         : Screen("intent_shell")
     object PrivateDns          : Screen("private_dns")
+    object HotspotManager      : Screen("hotspot_manager")
 }
 
 @Composable
@@ -167,5 +168,6 @@ fun SpectraNavHost(
         composable(Screen.UniversalPip.route)       { PredictiveScreen(navController) { UniversalPipScreen(navController) } }
         composable(Screen.IntentShell.route)        { PredictiveScreen(navController) { IntentShellScreen(navController) } }
         composable(Screen.PrivateDns.route)         { PredictiveScreen(navController) { PrivateDnsScreen(navController) } }
+        composable(Screen.HotspotManager.route)     { PredictiveScreen(navController) { HotspotManagerScreen(navController) } }
     }
 }
