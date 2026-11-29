@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.features.soundmaster
+
+import android.app.Activity
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes.ALLOW_CAPTURE_BY_NONE
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import app.spectra.tweaker.R
+import app.spectra.tweaker.SpectraApp
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+
+class SoundMasterService : Service() {
+
+    private val audioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    private var mediaProjection: MediaProjection? = null
+    private val packageThreads = ConcurrentHashMap<String, PlayBackThread>()
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        val builder = NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
+            .setContentTitle("SoundMaster Active")
+            .setContentText("Routing per-app audio streams")
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOnlyAlertOnce(true)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTI_ID, builder.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(NOTI_ID, builder.build())
+        }
+
+        audioManager.allowedCapturePolicy = ALLOW_CAPTURE_BY_NONE
+
+        onDynamicAttach = { config, device ->
+            val proj = mediaProjection ?: return@onDynamicAttach
+            if (activeConfigs.none { it.pkg == config.pkg && it.outputId == config.outputId }) {
+                activeConfigs.add(config)
+            }
+            val thread = packageThreads.getOrPut(config.pkg) {
+                PlayBackThread(applicationContext, config.pkg, proj).also { it.start() }
+            }
+            if (!thread.hasOutput(config.outputId)) {
+                thread.createOutput(device = device, outputKey = config.outputId, startVolume = config.volume)
+            }
+        }
+
+        onDynamicDetach = { key ->
+            activeConfigs.removeAll { it.pkg == key.pkg && it.outputId == key.outputId }
+            val thread = packageThreads[key.pkg]
+            thread?.deleteOutput(key.outputId)
+            if (thread?.mPlayers?.isEmpty() == true) {
+                packageThreads.remove(key.pkg)
+            }
+        }
+
+        setVolumeOf = { key, vol ->
+            activeConfigs.find { it.pkg == key.pkg && it.outputId == key.outputId }?.volume = vol
+            packageThreads[key.pkg]?.setVolume(key.outputId, vol)
+        }
+
+        getVolumeOf = { key ->
+            packageThreads[key.pkg]?.getVolume(key.outputId)
+                ?: activeConfigs.find { it.pkg == key.pkg && it.outputId == key.outputId }?.volume
+                ?: 100f
+        }
+
+        setBalanceOf = { key, bal -> packageThreads[key.pkg]?.setBalance(key.outputId, bal) }
+        getBalanceOf = { key -> packageThreads[key.pkg]?.getBalance(key.outputId) ?: 0f }
+        setBandValueOf = { key, band, v -> packageThreads[key.pkg]?.setBand(key.outputId, band, v) }
+        getBandValueOf = { key, band -> packageThreads[key.pkg]?.getBand(key.outputId, band) ?: 50f }
+        getRmsSummary = { packageThreads.entries.map { "${it.key}: ${"%.1f".format(it.value.calculateRMS())}" } }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val data = projectionData
+        if (data != null && mediaProjection == null) {
+            val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            mediaProjection = mgr.getMediaProjection(Activity.RESULT_OK, data)
+            running = true
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        running = false
+        packageThreads.values.forEach { it.interrupt() }
+        packageThreads.clear()
+        activeConfigs.clear()
+        mediaProjection?.stop()
+        mediaProjection = null
+        super.onDestroy()
+    }
+
+    companion object {
+        const val NOTI_ID = 4105
+        @Volatile
+        var running = false
+        var projectionData: Intent? = null
+        val activeConfigs = CopyOnWriteArrayList<AudioOutputConfig>()
+
+        var onDynamicAttach: (AudioOutputConfig, AudioDeviceInfo?) -> Unit = { _, _ -> }
+        var onDynamicDetach: (AudioOutputKey) -> Unit = { _ -> }
+        var setVolumeOf: (AudioOutputKey, Float) -> Unit = { _, _ -> }
+        var getVolumeOf: (AudioOutputKey) -> Float = { 100f }
+        var setBalanceOf: (AudioOutputKey, Float) -> Unit = { _, _ -> }
+        var getBalanceOf: (AudioOutputKey) -> Float = { 0f }
+        var setBandValueOf: (AudioOutputKey, Int, Float) -> Unit = { _, _, _ -> }
+        var getBandValueOf: (AudioOutputKey, Int) -> Float = { _, _ -> 50f }
+        var getRmsSummary: () -> List<String> = { emptyList() }
+
+        fun getAvailableOutputs(context: Context): List<AudioDeviceInfo?> {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            var devs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).filter {
+                it.type !in arrayOf(1, 7, 18, 25)
+            }
+            if (devs.any { it.type in 3..4 }) devs = devs.filter { it.type != 2 }
+            return listOf<AudioDeviceInfo?>(null) + devs
+        }
+    }
+}

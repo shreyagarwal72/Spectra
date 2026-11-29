@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Palette
@@ -33,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
@@ -73,6 +76,8 @@ fun TerminalScreen(navController: NavController) {
     var showThemePicker by remember { mutableStateOf(false) }
 
     val savedThemeIndex by AppPreferences.get(AppPreferences.TERMINAL_THEME_INDEX, 0).collectAsState(0)
+    val shizukuMode by AppPreferences.get(AppPreferences.TERMINAL_SHIZUKU_MODE, false).collectAsState(false)
+    val shizukuReady = ShizukuManager.isReady()
     val theme = terminalThemes.getOrElse(savedThemeIndex) { terminalThemes[0] }
 
     val lines = remember {
@@ -109,14 +114,29 @@ fun TerminalScreen(navController: NavController) {
                         "theme" -> "INFO:Tap the palette button in the top bar to pick from 10 themes.\nCurrent: ${theme.name}"
                         "exit"  -> "INFO:Tap the back arrow to exit the terminal."
                         else -> {
-                            val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
-                            val out = process.inputStream.bufferedReader().readText()
-                            val err = process.errorStream.bufferedReader().readText()
-                            process.waitFor()
-                            when {
-                                err.isNotEmpty() -> "ERROR:$err"
-                                out.isNotEmpty() -> out
-                                else -> "SUCCESS:(done — no output)"
+                            if (shizukuMode) {
+                                if (!ShizukuManager.isReady()) {
+                                    "ERROR:Shizuku is not running or permission is not granted."
+                                } else {
+                                    val (code, out, err) = ShizukuProcessHelper.runCommandDetailed(cmd)
+                                    when {
+                                        err.isNotEmpty() && out.isNotEmpty() -> "$out\nERROR:$err"
+                                        err.isNotEmpty() -> "ERROR:$err"
+                                        out.isNotEmpty() -> out
+                                        code == 0 -> "SUCCESS:(done — no output)"
+                                        else -> "ERROR:Exited with code $code"
+                                    }
+                                }
+                            } else {
+                                val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
+                                val out = process.inputStream.bufferedReader().readText()
+                                val err = process.errorStream.bufferedReader().readText()
+                                process.waitFor()
+                                when {
+                                    err.isNotEmpty() -> "ERROR:$err"
+                                    out.isNotEmpty() -> out
+                                    else -> "SUCCESS:(done — no output)"
+                                }
                             }
                         }
                     }
@@ -181,10 +201,27 @@ fun TerminalScreen(navController: NavController) {
 
     SpectraScaffold(
         title = "Terminal",
-        subtitle = theme.name,
+        subtitle = "${theme.name} • ${if (shizukuMode) if (shizukuReady) "Shizuku" else "Shizuku (Unavailable)" else "Local sh"}",
         pageKey = "terminal",
         onBack = { navController.popBackStack() },
         headerActions = {
+            HeaderActionIcon(
+                icon = Icons.Rounded.AdminPanelSettings,
+                contentDescription = if (shizukuMode) "Disable Shizuku Shell" else "Enable Shizuku Shell",
+                onClick = {
+                    val next = !shizukuMode
+                    scope.launch { AppPreferences.set(AppPreferences.TERMINAL_SHIZUKU_MODE, next) }
+                    if (next && !ShizukuManager.isReady() && ShizukuManager.isRunning()) {
+                        ShizukuManager.requestPermission()
+                    }
+                    lines.add(
+                        TerminalLine(
+                            if (next) "Switched to Shizuku ADB shell mode." else "Switched to local app shell mode.",
+                            LineType.INFO
+                        )
+                    )
+                },
+            )
             HeaderActionIcon(Icons.Rounded.Palette, "Theme", onClick = { showThemePicker = true })
             HeaderActionIcon(Icons.Rounded.ClearAll, "Clear", onClick = { lines.clear() })
         },

@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -300,6 +301,42 @@
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
+
+        <!-- ShizuTools Features Integration -->
+        <service
+            android:name=".features.themepatcher.ThemePatcherService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
+
+        <service
+            android:name=".features.soundmaster.SoundMasterService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <receiver
+            android:name=".features.intentshell.IntentShellReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:label="Spectra Intent Shell">
+            <intent-filter>
+                <action android:name="app.spectra.tweaker.EXECUTE_SHELL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".features.universalpip.PipReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.universalpip.PipControlActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label=""
+            android:theme="@style/Theme.Hail.Translucent" />
 
     </application>
 </manifest>

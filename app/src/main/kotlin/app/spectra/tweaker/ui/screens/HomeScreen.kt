@@ -28,19 +28,25 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Colorize
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DoNotDisturb
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
@@ -125,19 +131,26 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
     FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
     FeatureItem("Focus Soundscapes", "Offline noise & binaural beats", Icons.Rounded.GraphicEq, Screen.FocusSoundscapes.route, "Audio & Haptics", iconColor = 0xFF00897BL),
+    FeatureItem("Mixed Audio", "Simultaneous media & per-app mute", Icons.Rounded.LibraryMusic, Screen.MixedAudio.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
+    FeatureItem("SoundMaster", "Per-app volume, multi-output & EQ", Icons.Rounded.Equalizer, Screen.SoundMaster.route, "Audio & Haptics", iconColor = 0xFF7C4DFFL),
     // Customization
     FeatureItem("Custom QS Tiles", "Add Spectra Quick Settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
     FeatureItem("Eye Dropper", "Pick any color from your screen", Icons.Rounded.Colorize, Screen.EyeDropper.route, "Customization", iconColor = 0xFF2196F3L),
+    FeatureItem("Theme Patcher", "Unlock Oppo/Realme/OnePlus Theme Store trials", Icons.Rounded.ColorLens, Screen.ThemePatcher.route, "Customization", iconColor = 0xFFE91E63L),
     FeatureItem("Sensor Lab", "Compass, magnetometer, level & lux meter", Icons.Rounded.Explore, Screen.Compass.route, "Sensors", iconColor = 0xFFF44336L),
     // Visuals
     FeatureItem("Screensaver", "Beautiful screensaver themes", Icons.Rounded.Slideshow, Screen.Screensaver.route, "Visuals", iconColor = 0xFF1565C0L),
     FeatureItem("Media Lab", "Upscale, strip EXIF & compress WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
+    FeatureItem("Universal PiP", "Force Picture-in-Picture for any app", Icons.Rounded.PictureInPictureAlt, Screen.UniversalPip.route, "Visuals", iconColor = 0xFF009688L),
     // Productivity
     FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
     FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
     // Device & System
     FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Device & System", iconColor = 0xFF2196F3L),
-    FeatureItem("Terminal", "Run shell commands on device", Icons.Rounded.Terminal, Screen.Terminal.route, "Device & System", iconColor = 0xFF1B5E20L),
+    FeatureItem("Terminal", "Run local or Shizuku shell commands", Icons.Rounded.Terminal, Screen.Terminal.route, "Device & System", iconColor = 0xFF1B5E20L),
+    FeatureItem("Intent Shell", "Run Shizuku commands from Tasker & MacroDroid", Icons.Rounded.Code, Screen.IntentShell.route, "Device & System", iconColor = 0xFF00897BL),
+    FeatureItem("Debloater", "UAD-backed system app disabler & remover", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Device & System", iconColor = 0xFFF44336L),
+    FeatureItem("LookBack", "Downgrade installed apps without losing data", Icons.Rounded.History, Screen.Lookback.route, "Device & System", iconColor = 0xFF3F51B5L),
     FeatureItem("Cache Cleaner", "Clear app caches via Shizuku", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "Device & System", iconColor = 0xFFFF9800L),
     FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "Device & System", iconColor = 0xFF7C4DFFL),

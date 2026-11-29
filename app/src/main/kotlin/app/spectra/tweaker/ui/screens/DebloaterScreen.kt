@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import app.spectra.tweaker.features.debloater.DebloatAppItem
+import app.spectra.tweaker.features.debloater.DebloaterHelper
+import app.spectra.tweaker.features.debloater.UadEntry
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.ui.m3e.HeaderActionIcon
+import app.spectra.tweaker.ui.m3e.PetalBottomSheet
+import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalInfoCard
+import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
+import app.spectra.tweaker.ui.m3e.PetalText
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
+import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun DebloaterScreen(navController: NavController) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val shizukuReady = ShizukuManager.isReady()
+
+    var loading by remember { mutableStateOf(true) }
+    var uadMap by remember { mutableStateOf<Map<String, UadEntry>>(emptyMap()) }
+    var itemsList by remember { mutableStateOf<List<DebloatAppItem>>(emptyList()) }
+    var query by remember { mutableStateOf("") }
+    var selectedTier by remember { mutableStateOf("Recommended") }
+    var activeItem by remember { mutableStateOf<DebloatAppItem?>(null) }
+
+    fun reload(forceDb: Boolean = false) {
+        scope.launch {
+            loading = true
+            val (db, apps) = withContext(Dispatchers.IO) {
+                val map = if (uadMap.isEmpty() || forceDb) DebloaterHelper.loadDatabase(context, forceDb) else uadMap
+                val list = DebloaterHelper.loadPackages(context, map)
+                map to list
+            }
+            uadMap = db
+            itemsList = apps
+            loading = false
+        }
+    }
+
+    LaunchedEffect(Unit) { reload(false) }
+
+    val filtered = remember(itemsList, query, selectedTier) {
+        itemsList.filter { item ->
+            val tierMatch = when (selectedTier) {
+                "All" -> true
+                "Uninstalled" -> !item.isInstalled
+                else -> item.removalTier.equals(selectedTier, ignoreCase = true)
+            }
+            val queryMatch = query.isBlank() ||
+                item.appName.contains(query, ignoreCase = true) ||
+                item.packageName.contains(query, ignoreCase = true)
+            tierMatch && queryMatch
+        }
+    }
+
+    activeItem?.let { item ->
+        PetalBottomSheet(
+            onDismissRequest = { activeItem = null },
+            title = item.appName,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "${item.packageName} • Tier: ${item.removalTier}" +
+                        if (item.listCategory.isNotBlank()) " (${item.listCategory})" else "",
+                    style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
+                )
+                Text(
+                    text = item.description.ifBlank { "No UAD description available for this package." },
+                    style = PetalText.rowSubtitle,
+                )
+                item.links.forEach { url ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                }
+                            }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+                        Text(
+                            text = url,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.primary,
+                            style = PetalText.rowSubtitle,
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (item.isInstalled) {
+                        PetalTonalButton(
+                            text = if (item.isDisabled) "Enable" else "Disable",
+                            icon = if (item.isDisabled) Icons.Rounded.CheckCircle else Icons.Rounded.Block,
+                            enabled = shizukuReady,
+                            onClick = {
+                                scope.launch {
+                                    val (ok, msg) = withContext(Dispatchers.IO) {
+                                        DebloaterHelper.setPackageEnabled(item.packageName, item.isDisabled)
+                                    }
+                                    Toast.makeText(context, msg.ifBlank { if (ok) "Done" else "Failed" }, Toast.LENGTH_SHORT).show()
+                                    activeItem = null
+                                    reload(false)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        PetalButton(
+                            text = "Uninstall",
+                            icon = Icons.Rounded.DeleteSweep,
+                            enabled = shizukuReady,
+                            onClick = {
+                                scope.launch {
+                                    val (ok, msg) = withContext(Dispatchers.IO) {
+                                        DebloaterHelper.uninstallForUser(item.packageName)
+                                    }
+                                    Toast.makeText(context, msg.ifBlank { if (ok) "Uninstalled" else "Failed" }, Toast.LENGTH_SHORT).show()
+                                    activeItem = null
+                                    reload(false)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        PetalButton(
+                            text = "Restore (install-existing)",
+                            icon = Icons.Rounded.RestoreFromTrash,
+                            enabled = shizukuReady,
+                            onClick = {
+                                scope.launch {
+                                    val (ok, msg) = withContext(Dispatchers.IO) {
+                                        DebloaterHelper.reinstallExisting(item.packageName)
+                                    }
+                                    Toast.makeText(context, msg.ifBlank { if (ok) "Restored" else "Failed" }, Toast.LENGTH_SHORT).show()
+                                    activeItem = null
+                                    reload(false)
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    SpectraScaffold(
+        title = "Debloater",
+        subtitle = "UAD-backed system app manager",
+        pageKey = "debloater",
+        onBack = { navController.popBackStack() },
+        headerActions = {
+            HeaderActionIcon(Icons.Rounded.Refresh, "Refresh UAD Database") { reload(true) }
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "hero") {
+                PetalStatusHeroCard(
+                    title = "${itemsList.size} Packages",
+                    subtitle = "${uadMap.size} UAD signatures loaded",
+                    statusText = if (shizukuReady) "Shizuku Ready" else "Shizuku Needed",
+                    icon = Icons.Rounded.DeleteSweep,
+                    statusActive = shizukuReady,
+                )
+            }
+
+            if (!shizukuReady) {
+                item(key = "warn") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.Warning,
+                        title = "Shizuku Required",
+                        subtitle = "Grant Shizuku permission to disable, uninstall, or restore system apps.",
+                        isError = true,
+                        actionLabel = "Grant",
+                        onAction = { ShizukuManager.requestPermission() },
+                    )
+                }
+            }
+
+            item(key = "search") {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    label = { Text("Search apps or packages") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            item(key = "tiers") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("Recommended", "Advanced", "Expert", "Unsafe", "Uninstalled", "All").forEach { tier ->
+                        FilterChip(
+                            selected = selectedTier == tier,
+                            onClick = { selectedTier = tier },
+                            label = { Text(tier) },
+                        )
+                    }
+                }
+            }
+
+            if (loading) {
+                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+            }
+
+            items(filtered, key = { it.packageName }) { item ->
+                val badge = buildString {
+                    append(item.removalTier)
+                    if (!item.isInstalled) append(" • Uninstalled")
+                    else if (item.isDisabled) append(" • Disabled")
+                }
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { activeItem = item }
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(item.appName, style = PetalText.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            item.packageName,
+                            style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            badge,
+                            style = PetalText.rowSubtitle,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

@@ -272,6 +272,16 @@ object AppPreferences {
     val HIDDEN_FEATURE_ROUTES = stringPreferencesKey("hidden_feature_routes")
     // Toggle switch animation enabled app-wide. Default true.
 
+    // ShizuTools integrations
+    val TERMINAL_SHIZUKU_MODE = booleanPreferencesKey("terminal_shizuku_mode")
+    val INTENT_SHELL_ENABLED = booleanPreferencesKey("intent_shell_enabled")
+    val INTENT_SHELL_KEY = stringPreferencesKey("intent_shell_key")
+    val INTENT_SHELL_LOCK_UNTIL = longPreferencesKey("intent_shell_lock_until")
+    val PIP_DISPLAY_SPEC = stringPreferencesKey("pip_display_spec")
+    val SOUNDMASTER_SHOW_NOTI = booleanPreferencesKey("soundmaster_show_noti")
+    val SOUNDMASTER_VOL_TRIGGER = booleanPreferencesKey("soundmaster_vol_trigger")
+    val SOUNDMASTER_AUTO_HIDE = booleanPreferencesKey("soundmaster_auto_hide")
+
     // Welcome popup (shown once after first-launch swipe)
     // Screen Locked Security
     fun <T> get(key: Preferences.Key<T>, default: T): Flow<T> =
