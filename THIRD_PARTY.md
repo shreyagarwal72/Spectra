@@ -30,5 +30,9 @@ The following upstream and third-party projects, libraries, and assets are used 
 - **License**: MIT License
 - **Usage**: Adaptive System (`blurBehindRadius`) + In-App (`PixelCopy` + 3-pass box blur) live background blur engine for bottom sheets and dialogs.
 
-## 6. Libraries
+## 6. ADNS (`eyalm2000/adns`)
+- **Source**: https://github.com/eyalm2000/adns
+- **Usage**: Private DNS (`private_dns_mode` / `private_dns_specifier`) controller concepts, DoT provider presets, and Quick Settings toggle adapted into Spectra's M3E `PrivateDnsScreen`.
+
+## 7. Libraries
 See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Shizuku, Dhizuku, Coil, Gson, and Material dependencies.
