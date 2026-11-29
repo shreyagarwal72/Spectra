@@ -81,6 +81,7 @@ sealed class Screen(val route: String) {
     object IntentShell         : Screen("intent_shell")
     object PrivateDns          : Screen("private_dns")
     object HotspotManager      : Screen("hotspot_manager")
+    object PixelGridSaver      : Screen("pixel_grid_saver")
 }
 
 @Composable
@@ -203,6 +204,7 @@ fun SpectraNavHost(
         composable(Screen.IntentShell.route)        { entry -> PredictiveScreen(navController, entry) { IntentShellScreen(navController) } }
         composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(navController, entry) { PrivateDnsScreen(navController) } }
         composable(Screen.HotspotManager.route)     { entry -> PredictiveScreen(navController, entry) { HotspotManagerScreen(navController) } }
+        composable(Screen.PixelGridSaver.route)     { entry -> PredictiveScreen(navController, entry) { PixelGridSaverScreen(navController) } }
     }
     }
 }

@@ -285,6 +285,12 @@ object AppPreferences {
     val PRIVATE_DNS_HOSTNAME = stringPreferencesKey("private_dns_hostname")
     val PRIVATE_DNS_WIFI_RULES_JSON = stringPreferencesKey("private_dns_wifi_rules_json")
 
+    // Pixel Grid OLED Saver
+    val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
+    val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%
+    val PIXEL_GRID_AUTO_BATTERY = booleanPreferencesKey("pixel_grid_auto_battery")
+    val PIXEL_GRID_BATTERY_THRESHOLD = intPreferencesKey("pixel_grid_battery_threshold") // percentage e.g. 20
+
     // Welcome popup (shown once after first-launch swipe)
     // Screen Locked Security
     fun <T> get(key: Preferences.Key<T>, default: T): Flow<T> =
