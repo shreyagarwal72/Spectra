@@ -175,6 +175,9 @@
         <service android:name=".features.fakecall.FakeCallOverlayService"
             android:exported="false"
             android:foregroundServiceType="phoneCall" />
+        <service android:name=".features.pixelgrid.PixelGridService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
         <service android:name=".features.fakecall.FakeCallConnectionService"
             android:exported="true"
             android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
