@@ -512,8 +512,8 @@ fun SettingsScreen(navController: NavController) {
                                     items = PetalBlurMethod.entries.map {
                                         ExpressiveSegmentItem(it.id, it.label)
                                     },
-                                    selectedKey = blurMethod.id,
-                                    onSelect = { id ->
+                                    selectedId = blurMethod.id,
+                                    onItemSelected = { id ->
                                         val next = PetalBlurMethod.fromId(id)
                                         blurMethod = next
                                         blurPrefs.edit().putString(PetalBlurPrefs.KEY_METHOD, next.id).apply()
@@ -524,7 +524,7 @@ fun SettingsScreen(navController: NavController) {
                         PetalGroupSliderRow(
                             icon = Icons.Rounded.BlurOn,
                             title = "Blur Strength",
-                            valueText = "${blurStrength.toInt()} dp",
+                            valueLabel = "${blurStrength.toInt()} dp",
                             value = blurStrength,
                             onValueChange = { v ->
                                 blurStrength = v
@@ -534,9 +534,9 @@ fun SettingsScreen(navController: NavController) {
                             position = PetalGroupPosition.MIDDLE,
                         )
                         PetalGroupSliderRow(
-                            icon = Icons.Rounded.Brightness4,
+                            icon = Icons.Rounded.BlurOn,
                             title = "Backdrop Dim",
-                            valueText = "${(blurDim * 100).toInt()}%",
+                            valueLabel = "${(blurDim * 100).toInt()}%",
                             value = blurDim,
                             onValueChange = { v ->
                                 blurDim = v

@@ -41,6 +41,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -77,7 +79,8 @@ import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 @Composable
 fun SoundMasterScreen(navController: NavController) {
     val context = LocalContext.current
-    val shizukuReady = ShizukuManager.isReady()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     var hasMicPerm by remember {
         mutableStateOf(
