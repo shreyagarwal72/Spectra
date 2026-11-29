@@ -111,14 +111,21 @@ fun PetalBottomSheet(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val blurState = rememberPetalBlurState(PetalBlurSurface.SHEETS)
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (blurState.active) {
+            MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        scrimColor = rememberPetalSheetScrim(PetalBlurSurface.SHEETS),
         dragHandle = { BottomSheetDefaults.DragHandle() },
         modifier = modifier,
     ) {
+        PetalSheetBlur(PetalBlurSurface.SHEETS)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -148,11 +155,22 @@ fun PetalDialog(
     dismissText: String? = "Cancel",
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
     Dialog(onDismissRequest = onDismissRequest) {
+        PetalWindowBlurEffect(
+            state = blurState,
+            fallbackDim = 0.32f,
+            visible = true,
+            manageDim = true,
+        )
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(30.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = if (blurState.active) {
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
             contentColor = MaterialTheme.colorScheme.onSurface,
             tonalElevation = 6.dp,
         ) {
