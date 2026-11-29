@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.musicleveler
 
+import android.app.Notification
 import android.app.Service
+import androidx.core.app.NotificationCompat
+import app.spectra.tweaker.SpectraApp
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.*
@@ -31,19 +34,42 @@ class MusicLevelerOverlayService : Service() {
 
     companion object {
         const val ACTION_STOP = "action_stop_leveler"
-        fun start(ctx: android.content.Context) =
-            ctx.startService(Intent(ctx, MusicLevelerOverlayService::class.java))
+        private const val LEVELER_NOTIF_ID = 2048
+
+        fun start(ctx: android.content.Context) {
+            val intent = Intent(ctx, MusicLevelerOverlayService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ctx.startForegroundService(intent)
+            } else {
+                ctx.startService(intent)
+            }
+        }
+
         fun stop(ctx: android.content.Context) {
             ctx.startService(Intent(ctx, MusicLevelerOverlayService::class.java).apply { action = ACTION_STOP })
         }
     }
+
+    private fun buildNotification(): Notification =
+        NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
+            .setContentTitle("Music Leveler Active")
+            .setContentText("Visualizing audio levels")
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setOngoing(true)
+            .build()
 
     private val silenceRunnable = Runnable { handler.post { hideOverlay() } }
 
     override fun onCreate() { super.onCreate(); wm = getSystemService(WINDOW_SERVICE) as WindowManager }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { cleanup(); stopSelf(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) {
+            cleanup()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        startForeground(LEVELER_NOTIF_ID, buildNotification())
         levelerJob?.cancel()
         levelerJob = scope.launch { startLeveler() }
         return START_STICKY
