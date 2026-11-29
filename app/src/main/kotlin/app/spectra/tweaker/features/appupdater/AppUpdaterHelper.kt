@@ -4,6 +4,7 @@ package app.spectra.tweaker.features.appupdater
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
 import java.net.URL
 
 data class UpdateResult(
@@ -34,7 +35,13 @@ class AppUpdaterHelper {
         suspend fun checkSelfUpdate(context: Context): UpdateResult? = withContext(Dispatchers.IO) {
             try {
                 val url = "https://api.github.com/repos/$SELF_REPO/releases/latest"
-                val json = org.json.JSONObject(URL(url).readText())
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    setRequestProperty("User-Agent", "Spectra-App")
+                }
+                val rawJson = conn.inputStream.bufferedReader().use { it.readText() }
+                val json = org.json.JSONObject(rawJson)
                 val latestTag = json.getString("tag_name").trimStart('v')
                 val apkAsset = json.getJSONArray("assets")
                     .let { arr -> (0 until arr.length()).map { arr.getJSONObject(it) } }
@@ -49,7 +56,13 @@ class AppUpdaterHelper {
         suspend fun checkGitHubApk(repoSlug: String, packageName: String, context: Context): UpdateResult? = withContext(Dispatchers.IO) {
             try {
                 val url = "https://api.github.com/repos/$repoSlug/releases/latest"
-                val json = org.json.JSONObject(URL(url).readText())
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    setRequestProperty("User-Agent", "Spectra-App")
+                }
+                val rawJson = conn.inputStream.bufferedReader().use { it.readText() }
+                val json = org.json.JSONObject(rawJson)
                 val latestTag = json.getString("tag_name").trimStart('v')
                 val apkAsset = json.getJSONArray("assets")
                     .let { arr -> (0 until arr.length()).map { arr.getJSONObject(it) } }
