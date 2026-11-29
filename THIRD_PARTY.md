@@ -26,5 +26,9 @@ The following upstream and third-party projects, libraries, and assets are used 
 - **License**: GPL-3.0
 - **Usage**: Debloater (UAD list integration), ThemePatcher, MixedAudio, SoundMaster, LookBack, UniversalPiP, Shizuku LocalShell, and IntentShell concepts and system-command workflows adapted to Spectra's Jetpack Compose M3E architecture.
 
-## 5. Libraries
+## 5. Petal Browser (`SpectraWindowBlur.kt`)
+- **License**: MIT License
+- **Usage**: Adaptive System (`blurBehindRadius`) + In-App (`PixelCopy` + 3-pass box blur) live background blur engine for bottom sheets and dialogs.
+
+## 6. Libraries
 See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Shizuku, Dhizuku, Coil, Gson, and Material dependencies.

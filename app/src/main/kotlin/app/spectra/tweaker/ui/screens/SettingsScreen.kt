@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BugReport
@@ -91,6 +92,10 @@ import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
 import app.spectra.tweaker.ui.m3e.GSFlexPreset
 import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
+import app.spectra.tweaker.ui.m3e.PetalBlurMethod
+import app.spectra.tweaker.ui.m3e.PetalBlurMode
+import app.spectra.tweaker.ui.m3e.PetalBlurPrefs
+import app.spectra.tweaker.ui.m3e.PetalBlurSurface
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
@@ -99,6 +104,8 @@ import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
+import app.spectra.tweaker.ui.m3e.PetalGroupSliderRow
+import app.spectra.tweaker.ui.m3e.PetalGroupToggleRow
 import app.spectra.tweaker.ui.m3e.PetalMaterialShapes
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
@@ -106,6 +113,7 @@ import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerDialog
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.SpectraSignatureFooter
+import app.spectra.tweaker.ui.m3e.rememberPetalBlurState
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.Dispatchers
@@ -464,6 +472,81 @@ fun SettingsScreen(navController: NavController) {
 
             item(key = "sec_app_icon") {
                 AppIconPickerSection()
+            }
+
+            item(key = "sec_blur") {
+                val blurPrefs = remember(context) {
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                }
+                val sheetBlurState = rememberPetalBlurState(PetalBlurSurface.SHEETS)
+                var blurEnabled by remember { mutableStateOf(blurPrefs.getBoolean(PetalBlurPrefs.KEY_ENABLED, true)) }
+                var blurMethod by remember { mutableStateOf(PetalBlurPrefs.method(blurPrefs)) }
+                var blurStrength by remember { mutableStateOf(PetalBlurPrefs.strengthDp(blurPrefs)) }
+                var blurDim by remember { mutableStateOf(PetalBlurPrefs.dim(blurPrefs)) }
+                val activeLabel = when (sheetBlurState.mode) {
+                    PetalBlurMode.SYSTEM -> "Active: System Blur"
+                    PetalBlurMode.IN_APP -> "Active: In-App Blur"
+                    PetalBlurMode.NONE -> "Inactive"
+                }
+
+                PetalSettingsSection(title = "Background Blur") {
+                    PetalGroupToggleRow(
+                        icon = Icons.Rounded.BlurOn,
+                        title = "Blur Behind Sheets & Dialogs",
+                        subtitle = if (blurEnabled) activeLabel else "Disabled",
+                        checked = blurEnabled,
+                        onCheckedChange = { enabled ->
+                            blurEnabled = enabled
+                            blurPrefs.edit().putBoolean(PetalBlurPrefs.KEY_ENABLED, enabled).apply()
+                        },
+                        position = if (blurEnabled) PetalGroupPosition.TOP else PetalGroupPosition.SINGLE,
+                    )
+                    if (blurEnabled) {
+                        PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text("Blur Engine", style = PetalText.rowTitle)
+                                ExpressiveButtonGroup(
+                                    items = PetalBlurMethod.entries.map {
+                                        ExpressiveSegmentItem(it.id, it.label)
+                                    },
+                                    selectedKey = blurMethod.id,
+                                    onSelect = { id ->
+                                        val next = PetalBlurMethod.fromId(id)
+                                        blurMethod = next
+                                        blurPrefs.edit().putString(PetalBlurPrefs.KEY_METHOD, next.id).apply()
+                                    },
+                                )
+                            }
+                        }
+                        PetalGroupSliderRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = "Blur Strength",
+                            valueText = "${blurStrength.toInt()} dp",
+                            value = blurStrength,
+                            onValueChange = { v ->
+                                blurStrength = v
+                                blurPrefs.edit().putFloat(PetalBlurPrefs.KEY_STRENGTH, v).apply()
+                            },
+                            valueRange = 4f..PetalBlurPrefs.MAX_STRENGTH_DP,
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                        PetalGroupSliderRow(
+                            icon = Icons.Rounded.Brightness4,
+                            title = "Backdrop Dim",
+                            valueText = "${(blurDim * 100).toInt()}%",
+                            value = blurDim,
+                            onValueChange = { v ->
+                                blurDim = v
+                                blurPrefs.edit().putFloat(PetalBlurPrefs.KEY_DIM, v).apply()
+                            },
+                            valueRange = 0f..PetalBlurPrefs.MAX_DIM,
+                            position = PetalGroupPosition.BOTTOM,
+                        )
+                    }
+                }
             }
 
             item(key = "sec_fonts") {
