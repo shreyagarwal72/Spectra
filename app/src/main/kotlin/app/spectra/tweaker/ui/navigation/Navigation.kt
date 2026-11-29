@@ -96,7 +96,7 @@ fun SpectraNavHost(
         startDestination = startDestination,
         modifier = Modifier.trackBackEdge(),
         enterTransition = { SpectraBackDirection.isPop = false; PetalMotion.forwardEnter() },
-        exitTransition = { SpectraBackDirection.isPop = false; PetalMotion.forwardExit() },
+        exitTransition = { SpectraBackDirection.isPop = false; ExitTransition.None },
         popEnterTransition = { SpectraBackDirection.isPop = true; EnterTransition.None },
         popExitTransition = { SpectraBackDirection.isPop = true; ExitTransition.None },
     ) {
