@@ -3,11 +3,15 @@ package app.spectra.tweaker.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.spectra.tweaker.ui.m3e.PetalMotion
+import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveBackContainer
 import app.spectra.tweaker.ui.screens.*
 
@@ -73,6 +77,7 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         onBack = { navController.popBackStack() },
         animatedVisibilityScope = this,
         isBehindTop = true,
+        behindRoute = navController.previousBackStackEntry?.destination?.route,
         content = content,
     )
 }
@@ -82,6 +87,20 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
+    val rootView = LocalView.current.rootView
+    DisposableEffect(navController, rootView) {
+        var lastRoute: String? = navController.currentDestination?.route
+        val listener = NavController.OnDestinationChangedListener { _, dest, _ ->
+            val prev = lastRoute
+            if (prev != null && prev != dest.route) {
+                PredictiveSnapshotStore.capture(prev, rootView)
+            }
+            lastRoute = dest.route
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
