@@ -133,6 +133,13 @@ private fun resolveColorRole(
     }
 }
 
+/**
+ * True while a page is being revealed by a back gesture/pop. The bloom entry animation is skipped
+ * then: it used to restart from scale 0.01 whenever the revealed page composed, so the page
+ * flashed empty and popped in (the "shutter").
+ */
+val LocalPageBloomSettled = androidx.compose.runtime.compositionLocalOf { false }
+
 // Unified expressive page background modeled directly after Petal's PetalPageBackground / Bloom renderer.
 @Composable
 fun PetalPageBackground(
@@ -163,9 +170,11 @@ fun PetalBloomBackground(
     val colorStyle = LocalColorStyle.current
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.background.luminance() < 0.5f
+    val settledFlag = LocalPageBloomSettled.current
 
     val shapes = remember(pageSeed) { BloomShapeCatalog.createShapesForSeed(pageSeed) }
-    val bloomAnim = remember { Animatable(0f) }
+    val settledAtEntry = remember { settledFlag }
+    val bloomAnim = remember { Animatable(if (settledAtEntry) 1f else 0.85f) }
     val reduceMotion = rememberReduceMotion()
     val batterySaver = remember {
         try {
@@ -177,7 +186,7 @@ fun PetalBloomBackground(
     val allowMotion = !reduceMotion && !batterySaver
 
     LaunchedEffect(pageSeed, allowMotion) {
-        if (!allowMotion) {
+        if (!allowMotion || settledAtEntry) {
             bloomAnim.snapTo(1f)
         } else {
             bloomAnim.snapTo(0.85f)

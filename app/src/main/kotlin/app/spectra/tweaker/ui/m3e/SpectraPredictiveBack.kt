@@ -4,6 +4,7 @@ package app.spectra.tweaker.ui.m3e
 import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
@@ -92,19 +93,28 @@ private class RoleLatch {
 }
 
 // Linear so that scrubbing with the finger maps 1:1 onto the gesture; commit/cancel reuse it.
-private const val POSE_DURATION_MS = 360
-private const val FALLBACK_DIM = 0.16f
+private const val POSE_DURATION_MS = 350
+
+// Petal's "petal" back style, ported 1:1 from PetalBackMotion.petal / PetalTransitions.kt.
+private val BackEmphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+private const val TOP_SCALE_DELTA = 0.15f
+private const val CORNER_DP = 32f
+private const val SHADOW_DP = 16f
+private const val BEHIND_BASE_SCALE = 0.94f
+private const val DIM_WITH_BLUR = 0.40f
+private const val DIM_NO_BLUR = 0.75f
 
 /**
  * Petal-style predictive back + depth-blur page container.
  *
  * All poses are driven by child animations of the NavHost transition, so the real system
  * gesture scrubs them live and commit/cancel settle without snapping or double-animating:
- *  - Foreground screen (pop exit): scales down, rounded corners and shadow grow, slides out
- *    toward the swipe direction and fades at the very end.
- *  - Screen behind (pop enter): parallax slide-in, depth blur and dim that clear as the top
- *    card leaves. Blur strength, dim and on/off follow the Background Blur settings.
- *  - Screen covered by a forward push: same depth blur/dim, so push and back match.
+ *  - Foreground screen: Petal's exact curves (M3 emphasized scale 1 -> 0.85, cubic slide, 32dp
+ *    corners, 16dp shadow).
+ *  - Screen behind: scale 0.94 -> 1, parallax from a third of the width, 32dp corners, depth blur
+ *    and dim (0.40, or 0.75 with blur off) that clear as the top card leaves. Blur on/off and
+ *    strength follow the Background Blur settings.
+ *  - Screen covered by a forward push: the same pose in reverse, so push and back mirror.
  */
 @Composable
 fun SpectraPredictiveBackContainer(
@@ -173,12 +183,15 @@ private fun PredictiveTransitionBox(
         }
     }
 
-    // Settings wiring: master toggle + "Blur During Back Gesture" + strength + dim.
+    // Settings wiring: master toggle + "Blur During Back Gesture" + strength (default 24dp = Petal's depth blur).
     val blurOn = blur.enabled
     val blurDp = if (blurOn) blur.strengthDp.coerceAtMost(40f) else 0f
-    val dimMax = if (blurOn) (blur.dim * 2f).coerceIn(0f, 0.5f) else FALLBACK_DIM
+    val dimMax = if (blurOn) DIM_WITH_BLUR else DIM_NO_BLUR
 
-    CompositionLocalProvider(LocalPredictiveBackState provides backState) {
+    CompositionLocalProvider(
+        LocalPredictiveBackState provides backState,
+        LocalPageBloomSettled provides (latch.role == PredictiveTransitionRole.BEHIND_POP_ENTER),
+    ) {
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -186,32 +199,48 @@ private fun PredictiveTransitionBox(
                     when (latch.role) {
                         PredictiveTransitionRole.FOREGROUND_POP_EXIT -> {
                             val p = exitP.value.coerceIn(0f, 1f)
-                            val slide = 0.10f * p + 0.90f * p.pow(2.5f)
-                            val s = 1f - 0.14f * p
-                            val chrome = (p * 6f).coerceIn(0f, 1f)
+                            val eased = BackEmphasized.transform(p)
+                            val s = 1f - TOP_SCALE_DELTA * eased
                             scaleX = s
                             scaleY = s
-                            translationX = latch.dir * size.width * slide
-                            alpha = 1f - ((p - 0.85f) / 0.15f).coerceIn(0f, 1f)
-                            if (chrome > 0f) {
-                                shape = RoundedCornerShape((32f * chrome).dp)
+                            translationX = latch.dir * size.width * (p * p * p)
+                            val cornerDp = CORNER_DP * eased
+                            if (cornerDp > 0.01f) {
+                                shape = RoundedCornerShape(cornerDp.dp)
                                 clip = true
-                                shadowElevation = 16f * chrome * density
                             }
+                            shadowElevation = SHADOW_DP * eased * density
                         }
 
                         PredictiveTransitionRole.BEHIND_POP_ENTER -> {
-                            val q = enterQ.value.coerceIn(0f, 1f)
-                            translationX = -latch.dir * size.width * 0.22f * q
-                            val s = 1f - 0.05f * q
+                            val e = BackEmphasized.transform(1f - enterQ.value.coerceIn(0f, 1f))
+                            val k = 1f - e
+                            val s = BEHIND_BASE_SCALE + (1f - BEHIND_BASE_SCALE) * e
                             scaleX = s
                             scaleY = s
-                            val r = blurDp * density * q
+                            translationX = size.width * (-latch.dir / 3f) * k
+                            val cornerDp = CORNER_DP * k
+                            if (cornerDp > 0.01f) {
+                                shape = RoundedCornerShape(cornerDp.dp)
+                                clip = true
+                            }
+                            val r = blurDp * density * k
                             renderEffect = if (r > 0.5f) BlurEffect(r, r, TileMode.Clamp) else null
                         }
 
                         PredictiveTransitionRole.BEHIND_EXIT -> {
-                            val r = blurDp * density * exitP.value.coerceIn(0f, 1f)
+                            // Reverse of the behind pose, so a push and a back gesture mirror each other.
+                            val e = BackEmphasized.transform(exitP.value.coerceIn(0f, 1f))
+                            val s = 1f - (1f - BEHIND_BASE_SCALE) * e
+                            scaleX = s
+                            scaleY = s
+                            translationX = -size.width / 3f * e
+                            val cornerDp = CORNER_DP * e
+                            if (cornerDp > 0.01f) {
+                                shape = RoundedCornerShape(cornerDp.dp)
+                                clip = true
+                            }
+                            val r = blurDp * density * e
                             renderEffect = if (r > 0.5f) BlurEffect(r, r, TileMode.Clamp) else null
                         }
 
@@ -221,8 +250,10 @@ private fun PredictiveTransitionBox(
                 .drawWithContent {
                     drawContent()
                     val a = when (latch.role) {
-                        PredictiveTransitionRole.BEHIND_POP_ENTER -> dimMax * enterQ.value
-                        PredictiveTransitionRole.BEHIND_EXIT -> dimMax * exitP.value
+                        PredictiveTransitionRole.BEHIND_POP_ENTER ->
+                            dimMax * (1f - BackEmphasized.transform(1f - enterQ.value.coerceIn(0f, 1f)))
+                        PredictiveTransitionRole.BEHIND_EXIT ->
+                            dimMax * BackEmphasized.transform(exitP.value.coerceIn(0f, 1f))
                         else -> 0f
                     }.coerceIn(0f, 1f)
                     if (a > 0.004f) drawRect(Color.Black.copy(alpha = a))
