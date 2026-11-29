@@ -36,16 +36,22 @@ object ShizukuProcessHelper {
         return runCommandWithOutput(command).first
     }
 
-    fun runCommandWithOutput(command: String): Pair<Boolean, String> {
+    fun runCommandDetailed(command: String): Triple<Int, String, String> {
         return try {
-            val process = newProcess(arrayOf("sh", "-c", command)) ?: return false to "Shizuku process unavailable"
+            val process = newProcess(arrayOf("sh", "-c", command))
+                ?: return Triple(-1, "", "Shizuku process unavailable")
             val out = process.inputStream.bufferedReader().readText()
             val err = process.errorStream.bufferedReader().readText()
             val code = process.waitFor()
-            val combined = (out.ifBlank { err }).trim()
-            (code == 0) to combined
+            Triple(code, out.trim(), err.trim())
         } catch (e: Exception) {
-            false to (e.message ?: "Command failed")
+            Triple(-1, "", e.message ?: "Command failed")
         }
+    }
+
+    fun runCommandWithOutput(command: String): Pair<Boolean, String> {
+        val (code, out, err) = runCommandDetailed(command)
+        val combined = out.ifBlank { err }
+        return (code == 0) to combined
     }
 }

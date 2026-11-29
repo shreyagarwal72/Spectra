@@ -3,9 +3,9 @@
 <br/>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/hero.svg">
-  <img alt="Spectra — Material 3 Expressive Android Tweak & Utility Suite" src="docs/readme/hero.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/banner.png">
+  <img alt="Spectra — Material 3 Expressive Android Tweak & Utility Suite" src="docs/readme/banner.png" width="100%">
 </picture>
 
 <br/><br/>

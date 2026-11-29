@@ -21,5 +21,10 @@ The following upstream and third-party projects, libraries, and assets are used 
 - **Nunito** (`nunito_variable.ttf`): SIL Open Font License 1.1 (OFL-1.1).
 - **Google Sans Flex** (`google_sans_flex_variable.ttf`): Google Font / Android system typeface. Verify redistribution rights before publishing outside personal/sideloaded builds, or replace with an OFL-1.1 typeface (e.g., Plus Jakarta Sans or Inter).
 
-## 4. Libraries
+## 4. ShizuTools (`legendsayantan/ShizuTools`)
+- **Source**: https://github.com/legendsayantan/ShizuTools
+- **License**: GPL-3.0
+- **Usage**: Debloater (UAD list integration), ThemePatcher, MixedAudio, SoundMaster, LookBack, UniversalPiP, Shizuku LocalShell, and IntentShell concepts and system-command workflows adapted to Spectra's Jetpack Compose M3E architecture.
+
+## 5. Libraries
 See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Shizuku, Dhizuku, Coil, Gson, and Material dependencies.

@@ -51,6 +51,13 @@ sealed class Screen(val route: String) {
     object LanInspector        : Screen("lan_inspector")
     object PrivacyGuard        : Screen("privacy_guard")
     object Benchmark           : Screen("benchmark")
+    object Debloater           : Screen("debloater")
+    object ThemePatcher        : Screen("theme_patcher")
+    object MixedAudio          : Screen("mixed_audio")
+    object SoundMaster         : Screen("soundmaster")
+    object Lookback            : Screen("lookback")
+    object UniversalPip        : Screen("universal_pip")
+    object IntentShell         : Screen("intent_shell")
 }
 
 @Composable
@@ -118,5 +125,12 @@ fun SpectraNavHost(
         composable(Screen.LanInspector.route)       { PredictiveScreen(navController) { LanInspectorScreen(navController) } }
         composable(Screen.PrivacyGuard.route)       { PredictiveScreen(navController) { PrivacyGuardScreen(navController) } }
         composable(Screen.Benchmark.route)          { PredictiveScreen(navController) { BenchmarkScreen(navController) } }
+        composable(Screen.Debloater.route)          { PredictiveScreen(navController) { DebloaterScreen(navController) } }
+        composable(Screen.ThemePatcher.route)       { PredictiveScreen(navController) { ThemePatcherScreen(navController) } }
+        composable(Screen.MixedAudio.route)         { PredictiveScreen(navController) { MixedAudioScreen(navController) } }
+        composable(Screen.SoundMaster.route)        { PredictiveScreen(navController) { SoundMasterScreen(navController) } }
+        composable(Screen.Lookback.route)           { PredictiveScreen(navController) { LookbackScreen(navController) } }
+        composable(Screen.UniversalPip.route)       { PredictiveScreen(navController) { UniversalPipScreen(navController) } }
+        composable(Screen.IntentShell.route)        { PredictiveScreen(navController) { IntentShellScreen(navController) } }
     }
 }
