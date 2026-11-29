@@ -36,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -49,10 +50,9 @@ import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
-import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
-import app.spectra.tweaker.ui.m3e.PetalSwitchRow
+import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
@@ -142,21 +142,29 @@ fun IntentShellScreen(navController: NavController) {
 
             item(key = "controls") {
                 PetalSettingsSection(title = "Receiver Configuration") {
-                    PetalRowGroup(
-                        items = listOf(
-                            {
-                                PetalSwitchRow(
-                                    icon = Icons.Rounded.Terminal,
-                                    title = "Enable Intent Shell",
-                                    subtitle = "Accept external broadcast commands with valid API key",
-                                    checked = enabled,
-                                    onCheckedChange = {
-                                        scope.launch { AppPreferences.set(AppPreferences.INTENT_SHELL_ENABLED, it) }
-                                    },
+                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text("Enable Intent Shell", style = PetalText.rowTitle)
+                                Text(
+                                    "Accept external broadcast commands with valid API key",
+                                    style = PetalText.rowSubtitle,
                                 )
                             }
-                        )
-                    )
+                            PetalSwitch(
+                                checked = enabled,
+                                onCheckedChange = {
+                                    scope.launch { AppPreferences.set(AppPreferences.INTENT_SHELL_ENABLED, it) }
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
