@@ -35,6 +35,9 @@ class SpectraForegroundService : Service() {
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
+    // Tracks observation job to prevent stacking duplicate collectors on multiple onStartCommand calls
+    private var observeJob: Job? = null
+
     // BUG FIX: auto-update used delay() inside collect{} stacking on every emit.
     // Use a dedicated cancellable Job instead.
     private var autoUpdateJob: Job? = null
@@ -54,101 +57,106 @@ class SpectraForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIF_ID, buildNotification())
-        observePreferences()
+        if (observeJob == null || observeJob?.isActive != true) {
+            observePreferences()
+        }
         return START_STICKY
     }
 
     private fun observePreferences() {
-        scope.launch { AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).collect { if (it) shakeTorchManager.start() else shakeTorchManager.stop() } }
-        scope.launch { AppPreferences.get(AppPreferences.SHAKE_SENSITIVITY, 12f).collect { shakeTorchManager.setSensitivity(it) } }
-        scope.launch { AppPreferences.get(AppPreferences.SHAKE_PROXIMITY_ENABLED, false).collect { shakeTorchManager.setProximityEnabled(it) } }
-        scope.launch { AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).collect { if (it) twistCameraManager.start() else twistCameraManager.stop() } }
-        scope.launch { AppPreferences.get(AppPreferences.TWIST_SENSITIVITY, 3.5f).collect { twistCameraManager.setSensitivity(it) } }
-        scope.launch { AppPreferences.get(AppPreferences.TWIST_PROXIMITY_ENABLED, false).collect { twistCameraManager.setProximityEnabled(it) } }
-        scope.launch {
-            AppPreferences.get(AppPreferences.MUSIC_LIGHT_ENABLED, false).collect { lightEnabled ->
-                val vibEnabled = AppPreferences.get(AppPreferences.MUSIC_VIBRATE_ENABLED, false).first()
-                if (lightEnabled || vibEnabled) {
-                    musicLightManager.lightEnabled = lightEnabled
-                    musicLightManager.vibrationEnabled = vibEnabled
-                    musicLightManager.start()
-                } else musicLightManager.stop()
-            }
-        }
-        scope.launch {
-            AppPreferences.get(AppPreferences.MUSIC_VIBRATE_ENABLED, false).collect { vibEnabled ->
-                musicLightManager.vibrationEnabled = vibEnabled
-                val lightEnabled = AppPreferences.get(AppPreferences.MUSIC_LIGHT_ENABLED, false).first()
-                if (vibEnabled || lightEnabled) {
-                    musicLightManager.lightEnabled = lightEnabled
-                    musicLightManager.start()
-                } else {
-                    musicLightManager.stop()
+        observeJob?.cancel()
+        observeJob = scope.launch {
+            launch { AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).collect { if (it) shakeTorchManager.start() else shakeTorchManager.stop() } }
+            launch { AppPreferences.get(AppPreferences.SHAKE_SENSITIVITY, 12f).collect { shakeTorchManager.setSensitivity(it) } }
+            launch { AppPreferences.get(AppPreferences.SHAKE_PROXIMITY_ENABLED, false).collect { shakeTorchManager.setProximityEnabled(it) } }
+            launch { AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).collect { if (it) twistCameraManager.start() else twistCameraManager.stop() } }
+            launch { AppPreferences.get(AppPreferences.TWIST_SENSITIVITY, 3.5f).collect { twistCameraManager.setSensitivity(it) } }
+            launch { AppPreferences.get(AppPreferences.TWIST_PROXIMITY_ENABLED, false).collect { twistCameraManager.setProximityEnabled(it) } }
+            launch {
+                AppPreferences.get(AppPreferences.MUSIC_LIGHT_ENABLED, false).collect { lightEnabled ->
+                    val vibEnabled = AppPreferences.get(AppPreferences.MUSIC_VIBRATE_ENABLED, false).first()
+                    if (lightEnabled || vibEnabled) {
+                        musicLightManager.lightEnabled = lightEnabled
+                        musicLightManager.vibrationEnabled = vibEnabled
+                        musicLightManager.start()
+                    } else musicLightManager.stop()
                 }
             }
-        }
-        scope.launch { AppPreferences.get(AppPreferences.MUSIC_LIGHT_SENSITIVITY, 0.35f).collect { musicLightManager.sensitivity = it } }
-        // FIX: UI saves blinkSpeed to MUSIC_SPEED_SENSITIVITY; observe the correct key
-        scope.launch { AppPreferences.get(AppPreferences.MUSIC_SPEED_SENSITIVITY, 1.0f).collect { musicLightManager.blinkSpeed = it } }
-        scope.launch { AppPreferences.get(AppPreferences.MUSIC_BLINK_DURATION_MS, 80).collect { musicLightManager.blinkDurationMs = it } }
-        scope.launch { AppPreferences.get(AppPreferences.MUSIC_VIBRATION_INTENSITY, 160).collect { musicLightManager.vibrationIntensity = it } }
-        scope.launch { AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED, false).collect { if (it) KeepScreenOnTileService.acquireWakeLock(applicationContext) else KeepScreenOnTileService.releaseWakeLock() } }
-        scope.launch { AppPreferences.get(AppPreferences.CHARGING_SOUND_ENABLED, false).collect { if (it) chargingSoundManager.start() else chargingSoundManager.stop() } }
-        // New: Charging Animation — defaults false so no drain on first install
-        scope.launch { AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ENABLED, false).collect { if (it) chargingAnimManager.start() else chargingAnimManager.stop() } }
-        scope.launch { AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).collect { if (it) flipToDndManager.start() else flipToDndManager.stop() } }
-        scope.launch {
-            AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).collect { enabled ->
-                val level = AppPreferences.get(AppPreferences.VOLUME_BOOST_LEVEL, 300).first()
-                volumeBoosterManager.setBoost(enabled, level)
-            }
-        }
-        scope.launch {
-            AppPreferences.get(AppPreferences.VOLUME_BOOST_LEVEL, 300).collect { level ->
-                val enabled = AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).first()
-                if (enabled) volumeBoosterManager.setBoost(true, level)
-            }
-        }
-        scope.launch {
-            AppPreferences.get(AppPreferences.SECURITY_MOTION_ENABLED, false).collect { enabled ->
-                if (enabled) {
-                    val sens = AppPreferences.get(AppPreferences.SECURITY_MOTION_SENSITIVITY, 0.5f).first()
-                    securityMotionManager.sensitivity = sens
-                    securityMotionManager.onMotionDetected = {
-                        val nm = getSystemService(NotificationManager::class.java)
-                        nm?.notify(SECURITY_NOTIF_ID,
-                            NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
-                                .setContentTitle("⚠️ Motion Detected!")
-                                .setContentText("Device was moved or tampered with.")
-                                .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                                .setAutoCancel(true).build())
+            launch {
+                AppPreferences.get(AppPreferences.MUSIC_VIBRATE_ENABLED, false).collect { vibEnabled ->
+                    musicLightManager.vibrationEnabled = vibEnabled
+                    val lightEnabled = AppPreferences.get(AppPreferences.MUSIC_LIGHT_ENABLED, false).first()
+                    if (vibEnabled || lightEnabled) {
+                        musicLightManager.lightEnabled = lightEnabled
+                        musicLightManager.start()
+                    } else {
+                        musicLightManager.stop()
                     }
-                    securityMotionManager.start()
-                } else securityMotionManager.stop()
+                }
             }
-        }
-        scope.launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
-        scope.launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
-        // BUG FIX: use dedicated cancellable Job for auto-update delay
-        scope.launch {
-            AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collect { enabled ->
-                autoUpdateJob?.cancel()
-                if (!enabled) return@collect
-                val intervalHours = AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).first()
-                autoUpdateJob = scope.launch {
-                    delay(intervalHours * 60 * 60 * 1000L)
-                    try {
-                        val result = app.spectra.tweaker.features.appupdater.AppUpdaterHelper.checkSelfUpdate(applicationContext)
-                        if (result?.hasUpdate == true) {
+            launch { AppPreferences.get(AppPreferences.MUSIC_LIGHT_SENSITIVITY, 0.35f).collect { musicLightManager.sensitivity = it } }
+            // FIX: UI saves blinkSpeed to MUSIC_SPEED_SENSITIVITY; observe the correct key
+            launch { AppPreferences.get(AppPreferences.MUSIC_SPEED_SENSITIVITY, 1.0f).collect { musicLightManager.blinkSpeed = it } }
+            launch { AppPreferences.get(AppPreferences.MUSIC_BLINK_DURATION_MS, 80).collect { musicLightManager.blinkDurationMs = it } }
+            launch { AppPreferences.get(AppPreferences.MUSIC_VIBRATION_INTENSITY, 160).collect { musicLightManager.vibrationIntensity = it } }
+            launch { AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED, false).collect { if (it) KeepScreenOnTileService.acquireWakeLock(applicationContext) else KeepScreenOnTileService.releaseWakeLock() } }
+            launch { AppPreferences.get(AppPreferences.CHARGING_SOUND_ENABLED, false).collect { if (it) chargingSoundManager.start() else chargingSoundManager.stop() } }
+            // New: Charging Animation — defaults false so no drain on first install
+            launch { AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ENABLED, false).collect { if (it) chargingAnimManager.start() else chargingAnimManager.stop() } }
+            launch { AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).collect { if (it) flipToDndManager.start() else flipToDndManager.stop() } }
+            launch {
+                AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).collect { enabled ->
+                    val level = AppPreferences.get(AppPreferences.VOLUME_BOOST_LEVEL, 300).first()
+                    volumeBoosterManager.setBoost(enabled, level)
+                }
+            }
+            launch {
+                AppPreferences.get(AppPreferences.VOLUME_BOOST_LEVEL, 300).collect { level ->
+                    val enabled = AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).first()
+                    if (enabled) volumeBoosterManager.setBoost(true, level)
+                }
+            }
+            launch {
+                AppPreferences.get(AppPreferences.SECURITY_MOTION_ENABLED, false).collect { enabled ->
+                    if (enabled) {
+                        val sens = AppPreferences.get(AppPreferences.SECURITY_MOTION_SENSITIVITY, 0.5f).first()
+                        securityMotionManager.sensitivity = sens
+                        securityMotionManager.onMotionDetected = {
                             val nm = getSystemService(NotificationManager::class.java)
-                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(result.downloadUrl)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                            val pi = android.app.PendingIntent.getActivity(applicationContext, 0, intent, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-                            nm?.notify(UPDATE_NOTIF_ID, NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
-                                .setContentTitle("🔄 Update Available!").setContentText("Spectra v${result.latestVersion} is ready")
-                                .setSmallIcon(android.R.drawable.stat_sys_download).setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true).setContentIntent(pi).build())
+                            nm?.notify(SECURITY_NOTIF_ID,
+                                NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
+                                    .setContentTitle("⚠️ Motion Detected!")
+                                    .setContentText("Device was moved or tampered with.")
+                                    .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                                    .setAutoCancel(true).build())
                         }
-                    } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("Services", "Handled Exception", e) }
+                        securityMotionManager.start()
+                    } else securityMotionManager.stop()
+                }
+            }
+            launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
+            launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
+            // BUG FIX: use dedicated cancellable Job for auto-update delay
+            launch {
+                AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collect { enabled ->
+                    autoUpdateJob?.cancel()
+                    if (!enabled) return@collect
+                    val intervalHours = AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).first()
+                    autoUpdateJob = scope.launch {
+                        delay(intervalHours * 60 * 60 * 1000L)
+                        try {
+                            val result = app.spectra.tweaker.features.appupdater.AppUpdaterHelper.checkSelfUpdate(applicationContext)
+                            if (result?.hasUpdate == true) {
+                                val nm = getSystemService(NotificationManager::class.java)
+                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(result.downloadUrl)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                val pi = android.app.PendingIntent.getActivity(applicationContext, 0, intent, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+                                nm?.notify(UPDATE_NOTIF_ID, NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
+                                    .setContentTitle("🔄 Update Available!").setContentText("Spectra v${result.latestVersion} is ready")
+                                    .setSmallIcon(android.R.drawable.stat_sys_download).setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true).setContentIntent(pi).build())
+                            }
+                        } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("Services", "Handled Exception", e) }
+                    }
                 }
             }
         }

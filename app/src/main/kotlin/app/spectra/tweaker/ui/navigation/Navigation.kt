@@ -179,7 +179,7 @@ fun SpectraNavHost(
         composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(navController, entry) { FakeCallScreen(navController) } }
         composable(Screen.CustomQSTiles.route)      { entry -> PredictiveScreen(navController, entry) { CustomQSTilesScreen(navController) } }
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry) { ChargeLimitScreen(navController) } }
-        composable(Screen.AppFreezer.route)         { /* Hail launches as standalone Activity */ }
+        composable(Screen.AppFreezer.route)         { entry -> PredictiveScreen(navController, entry) { AppFreezerScreen(navController) } }
         composable(Screen.EyeDropper.route)         { entry -> PredictiveScreen(navController, entry) { EyeDropperScreen(navController) } }
         composable(Screen.BatteryHealth.route)      { entry -> PredictiveScreen(navController, entry) { BatteryHealthScreen(navController) } }
         composable(Screen.DeviceInfo.route)         { entry -> PredictiveScreen(navController, entry) { DeviceInfoScreen(navController) } }
