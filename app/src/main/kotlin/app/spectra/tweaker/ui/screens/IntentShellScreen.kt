@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,10 +48,11 @@ import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
+import app.spectra.tweaker.ui.m3e.PetalGroupToggleRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
-import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
@@ -142,29 +142,15 @@ fun IntentShellScreen(navController: NavController) {
 
             item(key = "controls") {
                 PetalSettingsSection(title = "Receiver Configuration") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text("Enable Intent Shell", style = PetalText.rowTitle)
-                                Text(
-                                    "Accept external broadcast commands with valid API key",
-                                    style = PetalText.rowSubtitle,
-                                )
-                            }
-                            PetalSwitch(
-                                checked = enabled,
-                                onCheckedChange = {
-                                    scope.launch { AppPreferences.set(AppPreferences.INTENT_SHELL_ENABLED, it) }
-                                },
-                            )
-                        }
-                    }
+                    PetalGroupToggleRow(
+                        icon = Icons.Rounded.Terminal,
+                        title = "Enable Intent Shell",
+                        subtitle = "Accept external broadcast commands with valid API key",
+                        checked = enabled,
+                        onCheckedChange = {
+                            scope.launch { AppPreferences.set(AppPreferences.INTENT_SHELL_ENABLED, it) }
+                        },
+                    )
                 }
             }
 
@@ -234,18 +220,18 @@ fun IntentShellScreen(navController: NavController) {
 
             item(key = "test") {
                 PetalSettingsSection(title = "Test Execution") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    PetalGroupTextFieldRow(
+                        icon = Icons.Rounded.Terminal,
+                        label = "Command",
+                        value = testCommand,
+                        onValueChange = { testCommand = it },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    PetalGroupContainerCard(position = PetalGroupPosition.BOTTOM) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            OutlinedTextField(
-                                value = testCommand,
-                                onValueChange = { testCommand = it },
-                                label = { Text("Command") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
                             PetalButton(
                                 enabled = shizukuReady && testCommand.isNotBlank(),
                                 onClick = {

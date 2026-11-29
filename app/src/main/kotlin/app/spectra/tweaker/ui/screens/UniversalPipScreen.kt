@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,7 @@ import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
@@ -113,19 +113,19 @@ fun UniversalPipScreen(navController: NavController) {
 
             item(key = "controls") {
                 PetalSettingsSection(title = "PiP Controls") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    PetalGroupTextFieldRow(
+                        icon = Icons.Rounded.PictureInPictureAlt,
+                        label = "Package Name (optional)",
+                        placeholder = "e.g. com.google.android.youtube",
+                        value = targetPackage,
+                        onValueChange = { targetPackage = it },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    PetalGroupContainerCard(position = PetalGroupPosition.BOTTOM) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            OutlinedTextField(
-                                value = targetPackage,
-                                onValueChange = { targetPackage = it },
-                                label = { Text("Package Name (optional)") },
-                                placeholder = { Text("e.g. com.google.android.youtube") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
