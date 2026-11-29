@@ -7,15 +7,25 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes.ALLOW_CAPTURE_BY_NONE
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import app.spectra.tweaker.R
 import app.spectra.tweaker.SpectraApp
+import app.spectra.tweaker.data.AppPreferences
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -24,6 +34,18 @@ class SoundMasterService : Service() {
     private val audioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private var mediaProjection: MediaProjection? = null
     private val packageThreads = ConcurrentHashMap<String, PlayBackThread>()
+    private val serviceScope = CoroutineScope(Dispatchers.IO)
+
+    private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+            if (mediaProjection == null) return
+            addedDevices?.forEach { dev ->
+                activeConfigs.filter { it.outputId == dev.id }.forEach { cfg ->
+                    onDynamicAttach(cfg, dev)
+                }
+            }
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -43,6 +65,7 @@ class SoundMasterService : Service() {
         }
 
         audioManager.allowedCapturePolicy = ALLOW_CAPTURE_BY_NONE
+        audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
 
         onDynamicAttach = { config, device ->
             val proj = mediaProjection
@@ -56,6 +79,7 @@ class SoundMasterService : Service() {
                 if (!thread.hasOutput(config.outputId)) {
                     thread.createOutput(device = device, outputKey = config.outputId, startVolume = config.volume)
                 }
+                persistProfiles()
             }
         }
 
@@ -66,11 +90,13 @@ class SoundMasterService : Service() {
             if (thread?.mPlayers?.isEmpty() == true) {
                 packageThreads.remove(key.pkg)
             }
+            persistProfiles()
         }
 
         setVolumeOf = { key, vol ->
             activeConfigs.find { it.pkg == key.pkg && it.outputId == key.outputId }?.volume = vol
             packageThreads[key.pkg]?.setVolume(key.outputId, vol)
+            persistProfiles()
         }
 
         getVolumeOf = { key ->
@@ -92,12 +118,41 @@ class SoundMasterService : Service() {
             val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             mediaProjection = mgr.getMediaProjection(Activity.RESULT_OK, data)
             running = true
+            restoreProfiles()
         }
         return START_STICKY
     }
 
+    private fun persistProfiles() {
+        val snapshot = activeConfigs.toList()
+        serviceScope.launch {
+            runCatching {
+                AppPreferences.set(AppPreferences.SOUNDMASTER_PROFILES_JSON, Gson().toJson(snapshot))
+            }
+        }
+    }
+
+    private fun restoreProfiles() {
+        serviceScope.launch {
+            runCatching {
+                val json = AppPreferences.get(AppPreferences.SOUNDMASTER_PROFILES_JSON, "").first()
+                if (json.isBlank()) return@launch
+                val type = object : TypeToken<List<AudioOutputConfig>>() {}.type
+                val saved = Gson().fromJson<List<AudioOutputConfig>>(json, type) ?: return@launch
+                val outputs = getAvailableOutputs(applicationContext)
+                saved.forEach { cfg ->
+                    val device = if (cfg.outputId == -1) null else outputs.find { it?.id == cfg.outputId }
+                    if (cfg.outputId == -1 || device != null) {
+                        onDynamicAttach(cfg, device)
+                    }
+                }
+            }
+        }
+    }
+
     override fun onDestroy() {
         running = false
+        runCatching { audioManager.unregisterAudioDeviceCallback(deviceCallback) }
         packageThreads.values.forEach { it.interrupt() }
         packageThreads.clear()
         activeConfigs.clear()

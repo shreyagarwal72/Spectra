@@ -285,6 +285,23 @@ fun CustomQSTilesScreen(navController: NavController) {
                                 }
                             },
                         )
+                        action(
+                            icon = Icons.Rounded.Dns,
+                            title = "Spectra Private DNS (2×1)",
+                            subtitle = "One-tap DNS-over-TLS toggle pill",
+                            actionLabel = "Pin",
+                            onClick = {
+                                val cn = ComponentName(
+                                    context.packageName,
+                                    "app.spectra.tweaker.features.widgets.SpectraPrivateDnsWidgetProvider"
+                                )
+                                if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                                    appWidgetManager.requestPinAppWidget(cn, null, null)
+                                } else {
+                                    Toast.makeText(context, "Add from launcher widget picker", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
                     }
                 }
             }

@@ -3,6 +3,7 @@ package app.spectra.tweaker.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,6 +38,7 @@ import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
+import app.spectra.tweaker.ui.m3e.PetalAssistChip
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +92,10 @@ fun TerminalScreen(navController: NavController) {
             TerminalLine("Theme: ${theme.name} (tap palette icon to change)", LineType.INFO),
         )
     }
+    val history = remember { mutableStateListOf<String>() }
+    val quickSnippets = remember {
+        listOf("id", "getprop ro.build.version.release", "dumpsys battery", "pm list packages -3", "settings get global private_dns_mode")
+    }
 
     // AUTO-SHOW KEYBOARD: request focus immediately so keyboard pops up
     LaunchedEffect(Unit) {
@@ -105,6 +111,9 @@ fun TerminalScreen(navController: NavController) {
 
     fun execute(cmd: String) {
         if (cmd.isBlank()) return
+        history.remove(cmd)
+        history.add(0, cmd)
+        if (history.size > 20) history.removeAt(history.lastIndex)
         lines.add(TerminalLine("$ $cmd", LineType.COMMAND))
         scope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -228,14 +237,31 @@ fun TerminalScreen(navController: NavController) {
         },
         bottomBar = {
             Surface(color = theme.inputBg, shadowElevation = 10.dp) {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth()
                         .navigationBarsPadding()
                         .imePadding()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        (history.take(5) + quickSnippets).distinct().forEach { snippet ->
+                            PetalAssistChip(
+                                onClick = { input = snippet },
+                                label = { Text(snippet, fontSize = 11.sp, fontFamily = FontFamily.Monospace) },
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                     Text(">", color = theme.promptColor, fontFamily = FontFamily.Monospace,
                         fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     OutlinedTextField(
@@ -268,6 +294,7 @@ fun TerminalScreen(navController: NavController) {
                         )
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.Send, "Run", modifier = Modifier.size(20.dp))
+                    }
                     }
                 }
             }
