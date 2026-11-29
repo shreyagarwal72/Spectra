@@ -105,7 +105,6 @@ fun PermissionSetupScreen(navController: NavController) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .navigationBarsPadding()
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

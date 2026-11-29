@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -108,7 +107,7 @@ fun WalkieTalkieScreen(navController: NavController) {
         pageKey = "walkie_talkie",
         onBack = { navController.popBackStack() },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().navigationBarsPadding()) {
+        Column(Modifier.padding(padding).fillMaxSize()) {
             TabRow(selectedTabIndex = activeTab, modifier = Modifier.fillMaxWidth()) {
                 listOf("Talk", "Chat", "Setup").forEachIndexed { i, title ->
                     Tab(
