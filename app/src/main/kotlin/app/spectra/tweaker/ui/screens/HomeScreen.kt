@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.DoNotDisturb
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Explore
@@ -155,6 +156,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "Device & System", iconColor = 0xFF7C4DFFL),
     FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Device & System", iconColor = 0xFF00897BL),
+    FeatureItem("Private DNS", "No-VPN system DNS-over-TLS controller (ADNS)", Icons.Rounded.Dns, Screen.PrivateDns.route, "Device & System", iconColor = 0xFF1565C0L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),

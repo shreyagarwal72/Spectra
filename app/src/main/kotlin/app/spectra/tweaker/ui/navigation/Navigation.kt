@@ -58,6 +58,7 @@ sealed class Screen(val route: String) {
     object Lookback            : Screen("lookback")
     object UniversalPip        : Screen("universal_pip")
     object IntentShell         : Screen("intent_shell")
+    object PrivateDns          : Screen("private_dns")
 }
 
 @Composable
@@ -132,5 +133,6 @@ fun SpectraNavHost(
         composable(Screen.Lookback.route)           { PredictiveScreen(navController) { LookbackScreen(navController) } }
         composable(Screen.UniversalPip.route)       { PredictiveScreen(navController) { UniversalPipScreen(navController) } }
         composable(Screen.IntentShell.route)        { PredictiveScreen(navController) { IntentShellScreen(navController) } }
+        composable(Screen.PrivateDns.route)         { PredictiveScreen(navController) { PrivateDnsScreen(navController) } }
     }
 }

@@ -225,6 +225,9 @@
         <service android:name=".features.tiles.CleanCacheTileService" android:exported="true"
             android:label="Clean Caches" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.tiles.PrivateDnsTileService" android:exported="true"
+            android:label="Private DNS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 
         <!-- Receivers / Providers -->
         <receiver android:name=".services.BootReceiver" android:exported="true">

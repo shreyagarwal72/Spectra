@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.features.privatedns
+
+import android.content.Context
+import android.provider.Settings
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+
+data class DnsProviderPreset(
+    val id: String,
+    val name: String,
+    val hostname: String,
+    val description: String,
+)
+
+enum class PrivateDnsMode(val raw: String, val label: String) {
+    OFF("off", "Off"),
+    AUTOMATIC("opportunistic", "Automatic"),
+    HOSTNAME("hostname", "Custom"),
+    ;
+
+    companion object {
+        fun fromRaw(raw: String?): PrivateDnsMode = when (raw) {
+            "off" -> OFF
+            "hostname" -> HOSTNAME
+            else -> AUTOMATIC
+        }
+    }
+}
+
+data class PrivateDnsState(
+    val mode: PrivateDnsMode,
+    val hostname: String,
+)
+
+object PrivateDnsHelper {
+    private const val MODE_KEY = "private_dns_mode"
+    private const val SPECIFIER_KEY = "private_dns_specifier"
+
+    val presets = listOf(
+        DnsProviderPreset("adguard", "AdGuard DNS", "dns.adguard-dns.com", "Blocks ads, trackers & malware"),
+        DnsProviderPreset("adguard_family", "AdGuard Family", "family.adguard-dns.com", "Blocks ads, trackers & adult content"),
+        DnsProviderPreset("cloudflare", "Cloudflare 1.1.1.1", "1dot1dot1dot1.cloudflare-dns.com", "Fast privacy-first DNS"),
+        DnsProviderPreset("cloudflare_sec", "Cloudflare Security", "security.cloudflare-dns.com", "Blocks malware & phishing"),
+        DnsProviderPreset("quad9", "Quad9", "dns.quad9.net", "Threat-blocking DNS-over-TLS"),
+        DnsProviderPreset("google", "Google Public DNS", "dns.google", "Standard DNS-over-TLS"),
+        DnsProviderPreset("opendns", "OpenDNS", "dns.opendns.com", "Cisco OpenDNS resolver"),
+    )
+
+    fun readState(context: Context): PrivateDnsState {
+        val resolver = context.contentResolver
+        val mode = PrivateDnsMode.fromRaw(Settings.Global.getString(resolver, MODE_KEY))
+        val specifier = Settings.Global.getString(resolver, SPECIFIER_KEY).orEmpty()
+        return PrivateDnsState(mode = mode, hostname = specifier)
+    }
+
+    fun applyHostname(context: Context, hostname: String): Boolean {
+        val clean = hostname.trim()
+        if (clean.isBlank() || clean.contains(' ')) return false
+        val direct = runCatching {
+            Settings.Global.putString(context.contentResolver, SPECIFIER_KEY, clean) &&
+                Settings.Global.putString(context.contentResolver, MODE_KEY, PrivateDnsMode.HOSTNAME.raw)
+        }.getOrDefault(false)
+        if (direct) return true
+        if (!ShizukuManager.isReady()) return false
+        val okSpec = ShizukuProcessHelper.runCommand("settings put global $SPECIFIER_KEY $clean")
+        val okMode = ShizukuProcessHelper.runCommand("settings put global $MODE_KEY ${PrivateDnsMode.HOSTNAME.raw}")
+        return okSpec && okMode
+    }
+
+    fun applyMode(context: Context, mode: PrivateDnsMode): Boolean {
+        val direct = runCatching {
+            Settings.Global.putString(context.contentResolver, MODE_KEY, mode.raw)
+        }.getOrDefault(false)
+        if (direct) return true
+        if (!ShizukuManager.isReady()) return false
+        return ShizukuProcessHelper.runCommand("settings put global $MODE_KEY ${mode.raw}")
+    }
+}

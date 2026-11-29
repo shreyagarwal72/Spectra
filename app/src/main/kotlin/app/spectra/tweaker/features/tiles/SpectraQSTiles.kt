@@ -5,6 +5,8 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
+import app.spectra.tweaker.features.privatedns.PrivateDnsMode
 import app.spectra.tweaker.features.soundscapes.SoundscapesManager
 import app.spectra.tweaker.features.universalpip.PipHelper
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -244,6 +246,40 @@ class CleanCacheTileService : TileService() {
                     if (ok) "App caches trimmed" else "Cache trim failed",
                     Toast.LENGTH_SHORT
                 ).show()
+            }
+        }
+    }
+    override fun onDestroy() { scope.cancel() }
+}
+
+
+// PRIVATE DNS TILE (ADNS)
+class PrivateDnsTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    override fun onStartListening() {
+        val stateObj = PrivateDnsHelper.readState(applicationContext)
+        qsTile?.apply {
+            label = if (stateObj.mode == PrivateDnsMode.HOSTNAME) stateObj.hostname.ifBlank { "Private DNS" } else "Private DNS"
+            state = if (stateObj.mode == PrivateDnsMode.HOSTNAME) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            updateTile()
+        }
+    }
+    override fun onClick() {
+        scope.launch {
+            val cur = PrivateDnsHelper.readState(applicationContext)
+            if (cur.mode == PrivateDnsMode.HOSTNAME) {
+                PrivateDnsHelper.applyMode(applicationContext, PrivateDnsMode.AUTOMATIC)
+            } else {
+                val target = cur.hostname.ifBlank {
+                    AppPreferences.get(AppPreferences.PRIVATE_DNS_HOSTNAME, "dns.adguard-dns.com").first()
+                }
+                PrivateDnsHelper.applyHostname(applicationContext, target)
+            }
+            val next = PrivateDnsHelper.readState(applicationContext)
+            qsTile?.apply {
+                label = if (next.mode == PrivateDnsMode.HOSTNAME) next.hostname.ifBlank { "Private DNS" } else "Private DNS"
+                state = if (next.mode == PrivateDnsMode.HOSTNAME) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+                updateTile()
             }
         }
     }

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.DoNotDisturb
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -125,6 +126,12 @@ fun CustomQSTilesScreen(navController: NavController) {
                 subtitle = "Trim app caches via Shizuku",
                 icon = Icons.Rounded.CleaningServices,
                 serviceClassName = "app.spectra.tweaker.features.tiles.CleanCacheTileService",
+            ),
+            SpectraTileEntry(
+                title = "Private DNS",
+                subtitle = "Toggle system DNS-over-TLS hostname",
+                icon = Icons.Rounded.Dns,
+                serviceClassName = "app.spectra.tweaker.features.tiles.PrivateDnsTileService",
             ),
         )
     }
