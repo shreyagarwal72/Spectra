@@ -16,6 +16,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -64,14 +68,25 @@ object PetalMotion {
     fun <T> effectsFast(): FiniteAnimationSpec<T> = PetalSpring.calm()
     fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.calm()
 
-    // Only a simple fade is used here — all scale / slide / corner / blur / dim
-    // effects are owned exclusively by SpectraPredictiveBackContainer so they
-    // apply consistently for both forward pushes and predictive back gestures
-    // without double-transforming or conflicting with the NavHost transition.
-    fun forwardEnter(): EnterTransition = fadeIn(effectsDefault())
-    fun forwardExit(): ExitTransition = fadeOut(effectsFast(), targetAlpha = 0f)
-    fun backEnter(): EnterTransition = EnterTransition.None
-    fun backExit(): ExitTransition = ExitTransition.None
+    // Ported 1:1 from Petal's PetalMotion (ui/containment/PetalMotion.kt)
+    fun forwardEnter(): EnterTransition =
+        fadeIn(effectsDefault()) +
+            slideInHorizontally(spatialDefault()) { it / 10 } +
+            scaleIn(spatialFast(), initialScale = 0.96f)
+
+    fun forwardExit(): ExitTransition =
+        fadeOut(effectsFast()) +
+            scaleOut(effectsDefault(), targetScale = 0.985f)
+
+    fun backEnter(): EnterTransition =
+        fadeIn(effectsDefault()) +
+            slideInHorizontally(spatialDefault()) { -it / 12 } +
+            scaleIn(spatialFast(), initialScale = 0.96f)
+
+    fun backExit(): ExitTransition =
+        fadeOut(effectsFast()) +
+            slideOutHorizontally(spatialDefault()) { it / 12 } +
+            scaleOut(effectsDefault(), targetScale = 0.985f)
 }
 
 @Composable
