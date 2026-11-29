@@ -239,7 +239,6 @@ fun TerminalScreen(navController: NavController) {
             Surface(color = theme.inputBg, shadowElevation = 10.dp) {
                 Column(
                     modifier = Modifier.fillMaxWidth()
-                        .navigationBarsPadding()
                         .imePadding()
                 ) {
                     Row(
