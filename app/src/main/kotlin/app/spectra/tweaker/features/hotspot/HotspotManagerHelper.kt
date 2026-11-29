@@ -16,21 +16,36 @@ object HotspotManagerHelper {
     // ── Enable / Disable ─────────────────────────────────────────────────────
 
     suspend fun startHotspot(): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("cmd wifi start-softap")
-            .also {
-                // some builds need the tethering manager path
-                if (!it) ShizukuProcessHelper.runCommand(
-                    "svc wifi enable; settings put global tether_dun_required 0;" +
-                        "cmd connectivity start-tethering 0 false"
-                )
-            }
+        // Primary: standard cmd wifi start-softap
+        var ok = ShizukuProcessHelper.runCommand("cmd wifi start-softap")
+        if (!ok) {
+            // OEM / AOSP Fallback 1: cmd connectivity start-tethering
+            ok = ShizukuProcessHelper.runCommand(
+                "svc wifi enable; settings put global tether_dun_required 0; cmd connectivity start-tethering 0 false"
+            )
+        }
+        if (!ok) {
+            // OEM Fallback 2: svc wifi startSoftAp (older Android / OEM devices)
+            ok = ShizukuProcessHelper.runCommand("svc wifi startSoftAp")
+        }
+        if (!ok) {
+            app.spectra.tweaker.utils.SpectraLog.e("HotspotManagerHelper", "Failed to start hotspot across all fallback strategies")
+        }
+        ok
     }
 
     suspend fun stopHotspot(): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("cmd wifi stop-softap")
-            .also {
-                if (!it) ShizukuProcessHelper.runCommand("cmd connectivity stop-tethering 0")
-            }
+        var ok = ShizukuProcessHelper.runCommand("cmd wifi stop-softap")
+        if (!ok) {
+            ok = ShizukuProcessHelper.runCommand("cmd connectivity stop-tethering 0")
+        }
+        if (!ok) {
+            ok = ShizukuProcessHelper.runCommand("svc wifi stopSoftAp")
+        }
+        if (!ok) {
+            app.spectra.tweaker.utils.SpectraLog.e("HotspotManagerHelper", "Failed to stop hotspot across all fallback strategies")
+        }
+        ok
     }
 
     // ── State ─────────────────────────────────────────────────────────────────
