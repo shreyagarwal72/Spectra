@@ -56,11 +56,44 @@ class SpectraForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIF_ID, buildNotification())
+        promoteToForeground()
         if (observeJob == null || observeJob?.isActive != true) {
             observePreferences()
         }
         return START_STICKY
+    }
+
+    // Android 14+/targetSdk 34+: the microphone FGS type requires RECORD_AUDIO to be granted
+    // AND the app to be in a while-in-use eligible state (not boot/background). Declaring it
+    // unconditionally crashed with SecurityException. Add it only when valid, and fall back.
+    private fun promoteToForeground() {
+        val notification = buildNotification()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            startForeground(NOTIF_ID, notification)
+            return
+        }
+        val special = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+            android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        val micGranted = androidx.core.content.ContextCompat.checkSelfPermission(
+            this, android.Manifest.permission.RECORD_AUDIO
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+        if (micGranted) {
+            try {
+                androidx.core.app.ServiceCompat.startForeground(
+                    this, NOTIF_ID, notification,
+                    special or android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                )
+                return
+            } catch (_: SecurityException) {
+                // Not eligible for mic FGS right now (e.g. started from background) - fall through
+            }
+        }
+        try {
+            androidx.core.app.ServiceCompat.startForeground(this, NOTIF_ID, notification, special)
+        } catch (e: Exception) {
+            stopSelf()
+        }
     }
 
     private fun observePreferences() {
