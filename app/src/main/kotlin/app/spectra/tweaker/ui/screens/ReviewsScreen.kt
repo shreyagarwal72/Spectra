@@ -159,7 +159,13 @@ fun ReviewsScreen(navController: NavController) {
                                                 toast(if (mine != null) "Review updated" else "Thanks for your review!")
                                                 refresh()
                                             } catch (e: ReviewsException) {
-                                                toast(if (e.message == "403" && mine != null) "Wait 30 seconds between edits" else "Couldn't save review")
+                                                toast(
+                                                    when {
+                                                        e.message != "403" -> "Couldn't save review"
+                                                        mine != null -> "Wait 30 seconds between edits"
+                                                        else -> "Almost there! Wait a minute and try again"
+                                                    },
+                                                )
                                             } catch (e: Exception) { toast("Couldn't save review") }
                                             busy = false
                                         }

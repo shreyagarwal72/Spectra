@@ -131,7 +131,9 @@ function start() {
       await Promise.all([loadMine(), loadSummary(), loadList(true)]);
     } catch (err) {
       console.warn(err);
-      toast(err.code === "permission-denied" && mine ? "Please wait 30 seconds between edits" : "Could not save your review");
+      toast(err.code !== "permission-denied" ? "Could not save your review"
+        : mine ? "Please wait 30 seconds between edits"
+        : "Almost there! Please wait a minute and try again");
     } finally { submit.removeAttribute("aria-busy"); }
   });
 
