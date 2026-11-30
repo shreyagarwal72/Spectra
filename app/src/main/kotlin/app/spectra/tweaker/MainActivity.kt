@@ -59,8 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.preference.PreferenceManager
-import com.aistra.hail.app.HailData
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.services.SpectraForegroundService
 import app.spectra.tweaker.ui.m3e.AppFont
@@ -233,18 +231,6 @@ class MainActivity : ComponentActivity() {
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
-            }
-
-            val sharedPrefsForHailSync = remember {
-                PreferenceManager.getDefaultSharedPreferences(this@MainActivity)
-            }
-            LaunchedEffect(themeMode, dynamicColor, customPrimary, amoledEnabled) {
-                val effectiveMode = if (amoledEnabled && (themeMode == 2 || (themeMode == 0 && systemDark))) 3 else themeMode
-                sharedPrefsForHailSync.edit()
-                    .putInt(HailData.SPECTRA_THEME_MODE, effectiveMode)
-                    .putBoolean(HailData.SPECTRA_DYNAMIC_COLOR, dynamicColor)
-                    .putString(HailData.SPECTRA_CUSTOM_PRIMARY, customPrimary.trimStart('#'))
-                    .apply()
             }
 
             val isDark = when (themeMode) {

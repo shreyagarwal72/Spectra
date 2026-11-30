@@ -12,7 +12,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -170,8 +169,7 @@ fun EyeDropperScreen(navController: NavController) {
                                             Modifier
                                                 .size(56.dp)
                                                 .clip(MaterialTheme.shapes.large)
-                                                .background(c)
-                                                .border(2.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large),
+                                                .background(c),
                                         )
                                         Column(Modifier.weight(1f)) {
                                             Text(hexValue, style = PetalText.cardTitle, color = MaterialTheme.colorScheme.primary)
@@ -239,7 +237,7 @@ fun EyeDropperScreen(navController: NavController) {
                                                 .fillMaxWidth()
                                                 .height(220.dp)
                                                 .clip(MaterialTheme.shapes.large)
-                                                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                                 .pointerInput(bmp) {
                                                     detectTapGestures { offset ->
                                                         if (canvasSize.width > 0 && canvasSize.height > 0) {

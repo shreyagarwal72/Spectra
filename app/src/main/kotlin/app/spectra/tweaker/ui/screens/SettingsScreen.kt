@@ -13,7 +13,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,8 +79,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.preference.PreferenceManager
-import com.aistra.hail.app.HailData
 import app.spectra.tweaker.BuildConfig
 import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
@@ -145,15 +142,6 @@ fun SettingsScreen(navController: NavController) {
     val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
     val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
-
-    val hailPrefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
-    LaunchedEffect(dynamicColor, themeMode, customPrimary) {
-        hailPrefs.edit()
-            .putBoolean(HailData.SPECTRA_DYNAMIC_COLOR, dynamicColor)
-            .putInt(HailData.SPECTRA_THEME_MODE, themeMode)
-            .putString(HailData.SPECTRA_CUSTOM_PRIMARY, customPrimary.trimStart('#'))
-            .apply()
-    }
 
     var permA11y by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
     var permOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
@@ -463,7 +451,6 @@ fun SettingsScreen(navController: NavController) {
                                 .size(28.dp)
                                 .clip(CircleShape)
                                 .background(preview)
-                                .border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         )
                     }
                 }

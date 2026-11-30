@@ -4,7 +4,8 @@ package app.spectra.tweaker.ui.screens
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,6 +64,10 @@ fun AppIconPickerSection() {
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(MaterialTheme.shapes.large)
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                    else Color.Transparent
+                                )
                                 .clickable {
                                     if (!isSelected) {
                                         AppIconManager.set(context, variant)
@@ -76,19 +81,13 @@ fun AppIconPickerSection() {
                                 contentDescription = variant.label,
                                 modifier = Modifier
                                     .size(72.dp)
-                                    .clip(CircleShape)
-                                    .border(
-                                        width = if (isSelected) 3.dp else 0.dp,
-                                        color = if (isSelected) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.outlineVariant,
-                                        shape = CircleShape,
-                                    ),
+                                    .clip(CircleShape),
                             )
                             Text(
                                 variant.label,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                             )
