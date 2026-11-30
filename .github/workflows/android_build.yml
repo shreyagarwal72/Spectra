@@ -221,13 +221,17 @@ jobs:
           APK_PATH="build/release/Spectra-v${VERSION}-release.apk"
           NOTES=$(cat /tmp/release_notes.md)
 
-          # Only publish when the version was bumped; otherwise keep the build as an artifact.
+          # Always publish to GitHub Releases: update existing release if tag exists, otherwise create it.
           if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "Release $TAG already exists; bump versionName in app/build.gradle.kts to publish a new one."
-            exit 0
+            echo "Release $TAG already exists — updating APK and release notes."
+            gh release upload "$TAG" "$APK_PATH" --clobber
+            gh release edit "$TAG" \
+              --title "Spectra v${VERSION} (${CODE})" \
+              --notes "$NOTES" \
+              --latest
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "Spectra v${VERSION} (${CODE})" \
+              --notes "$NOTES" \
+              --latest
           fi
-
-          gh release create "$TAG" "$APK_PATH" \
-            --title "Spectra v${VERSION} (${CODE})" \
-            --notes "$NOTES" \
-            --latest
