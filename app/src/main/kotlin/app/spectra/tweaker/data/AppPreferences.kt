@@ -296,6 +296,9 @@ object AppPreferences {
     val NOTIF_HUB_LOG_ENABLED = booleanPreferencesKey("notif_hub_log_enabled")
     val NOTIF_HUB_RULES_JSON = stringPreferencesKey("notif_hub_rules_json")
 
+    // Activity Studio favorites (JSON list of "package/Class")
+    val ACTIVITY_STUDIO_FAVORITES = stringPreferencesKey("activity_studio_favorites")
+
     // Pixel Grid OLED Saver
     val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
     val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%

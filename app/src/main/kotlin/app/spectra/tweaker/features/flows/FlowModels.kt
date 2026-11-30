@@ -33,6 +33,7 @@ enum class FlowAction(val label: String, val paramHint: String? = null) {
     DND_OFF("Do Not Disturb off"),
     MEDIA_VOLUME("Set media volume", "Volume percent (0-100)"),
     LAUNCH_APP("Launch app", "Package name, e.g. com.spotify.music"),
+    LAUNCH_ACTIVITY("Launch activity", "Component, e.g. com.android.settings/.Settings"),
     NOTIFY("Show notification", "Notification text"),
     SHELL("Run shell command (Shizuku)", "Command, e.g. settings put global ...");
 
