@@ -291,6 +291,11 @@ object AppPreferences {
     // Per-app profiles (applied while an app is in the foreground), JSON-encoded list
     val APP_PROFILES_JSON = stringPreferencesKey("app_profiles_json")
 
+    // Notification Hub (history log + dismiss/snooze rules)
+    val NOTIF_HUB_ENABLED = booleanPreferencesKey("notif_hub_enabled")
+    val NOTIF_HUB_LOG_ENABLED = booleanPreferencesKey("notif_hub_log_enabled")
+    val NOTIF_HUB_RULES_JSON = stringPreferencesKey("notif_hub_rules_json")
+
     // Pixel Grid OLED Saver
     val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
     val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%
