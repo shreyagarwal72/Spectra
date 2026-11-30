@@ -147,6 +147,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Media Lab", "Upscale, strip EXIF & compress WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
     FeatureItem("Universal PiP", "Force Picture-in-Picture for any app", Icons.Rounded.PictureInPictureAlt, Screen.UniversalPip.route, "Visuals", iconColor = 0xFF009688L),
     // Productivity
+    FeatureItem("Spectra Flows", "Automate any trigger → action rule", Icons.Rounded.AutoAwesome, Screen.Flows.route, "Productivity", iconColor = 0xFF6200EAL),
     FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
     FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
     // Device & System

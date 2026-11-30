@@ -285,6 +285,9 @@ object AppPreferences {
     val PRIVATE_DNS_HOSTNAME = stringPreferencesKey("private_dns_hostname")
     val PRIVATE_DNS_WIFI_RULES_JSON = stringPreferencesKey("private_dns_wifi_rules_json")
 
+    // Spectra Flows (trigger → action automations), JSON-encoded list
+    val FLOWS_JSON = stringPreferencesKey("flows_json")
+
     // Pixel Grid OLED Saver
     val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
     val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%
