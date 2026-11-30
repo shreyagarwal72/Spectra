@@ -7,7 +7,21 @@
   "use strict";
   var REPO = "shreyagarwal72/Spectra";
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
+  // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [{
+    version: "1.0.6", date: "2026-11-30", url: "https://github.com/" + REPO + "/releases/tag/v1.0.6",
+    body: "#### 🎨 UI / Design\n" +
+      "- **ui**: unify theming on SpectraExpressiveTheme, drop borders, remove dead Hail legacy code\n"
+  },{
+    version: "1.0.5", date: "2026-11-30", url: "https://github.com/" + REPO + "/releases/tag/v1.0.5",
+    body: "#### ✨ New Features\n" +
+      "- **reviews**: require 60s account age before first review (anti-spam)\n" +
+      "- **reviews**: rate & review on website and app via Firebase\n" +
+      "#### 🐛 Bug Fixes\n" +
+      "- **reviews**: use PetalGroupTextFieldRow to satisfy M3E guardrails\n" +
+      "#### ⚙️ CI / Build\n" +
+      "- take version from build.gradle.kts instead of run number; set 1.0.4 (104)\n"
+  },{
     version: "1.0.0", date: "2026-11-01", url: "https://github.com/" + REPO + "/releases",
     body: "### Material 3 Expressive architecture\n" +
       "* **Animated app icon and Quantum launch**: Android 12+ animated Spectra Prism splash that dissolves into the `SpectraQuantumSplashScreen` glyph stream.\n" +
