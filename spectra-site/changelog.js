@@ -9,6 +9,12 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [{
+    version: "1.0.7", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.0.7",
+    body: "#### ✨ New Features\n" +
+      "- **flows**: Spectra Flows — trigger → action automations (charger, battery, screen, headset, airplane mode → torch, ringer, DND, volume, launch app, notification, Shizuku shell)\n" +
+      "- **profiles**: App Profiles — per-app refresh rate, ringer, DND, media volume and brightness that revert when you leave the app\n" +
+      "- **notifications**: Notification Hub — local notification history log with dismiss/snooze rules by app or keyword\n"
+  },{
     version: "1.0.6", date: "2026-11-30", url: "https://github.com/" + REPO + "/releases/tag/v1.0.6",
     body: "#### 🎨 UI / Design\n" +
       "- **ui**: unify theming on SpectraExpressiveTheme, drop borders, remove dead Hail legacy code\n"
