@@ -147,18 +147,13 @@ jobs:
           fi
           ./gradlew :app:assembleRelease $SIGN_ARGS --build-cache --parallel --no-daemon
 
-      - name: Package & Generate Checksums
+      - name: Package Release APK
         id: package
         run: |
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
           APK_FILE="build/release/Spectra-v${VERSION}-release.apk"
           cp app/build/outputs/apk/release/*.apk "$APK_FILE"
-
-          # Generate SHA-256 checksum
-          cd build/release
-          sha256sum "Spectra-v${VERSION}-release.apk" > "Spectra-v${VERSION}-release.apk.sha256"
-          cd ../..
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
@@ -224,17 +219,7 @@ jobs:
           CODE: ${{ steps.versioning.outputs.VERSION_CODE }}
         run: |
           APK_PATH="build/release/Spectra-v${VERSION}-release.apk"
-          SHA_PATH="build/release/Spectra-v${VERSION}-release.apk.sha256"
-          SHA_VAL=$(cat "$SHA_PATH" | awk '{print $1}')
-
-          # Append checksum block to the generated notes
           NOTES=$(cat /tmp/release_notes.md)
-          FULL_NOTES="${NOTES}
-
-          #### 🔐 Checksums (SHA-256)
-          \`\`\`
-          ${SHA_VAL}  Spectra-v${VERSION}-release.apk
-          \`\`\`"
 
           # Only publish when the version was bumped; otherwise keep the build as an artifact.
           if gh release view "$TAG" > /dev/null 2>&1; then
@@ -242,7 +227,7 @@ jobs:
             exit 0
           fi
 
-          gh release create "$TAG" "$APK_PATH" "$SHA_PATH" \
+          gh release create "$TAG" "$APK_PATH" \
             --title "Spectra v${VERSION} (${CODE})" \
-            --notes "$FULL_NOTES" \
+            --notes "$NOTES" \
             --latest
