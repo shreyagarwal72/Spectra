@@ -63,7 +63,13 @@
   var current = document.documentElement.getAttribute("data-page") || "index";
   function cur(id) { return id === current ? ' aria-current="page"' : ""; }
 
+  var scrollBar =
+    '<div class="scroll-progress" id="scroll-progress" aria-hidden="true">' +
+    '<div class="scroll-progress__bar" id="scroll-progress-bar"></div>' +
+    "</div>";
+
   var header =
+    scrollBar +
     '<header class="site-header" id="top-bar"><div class="site-header__bar">' +
     '<a class="brand" href="index.html" aria-label="Spectra home"><img src="assets/icons/icon-192.png" width="44" height="44" alt="" decoding="async"><span>Spectra</span></a>' +
     '<nav class="nav" aria-label="Main">' +
@@ -128,6 +134,27 @@
   if (main) main.insertAdjacentHTML("afterend", footer); else body.insertAdjacentHTML("beforeend", footer);
   body.insertAdjacentHTML("beforeend", dock + menu + appearance + '<div class="toast" id="toast" role="status" aria-live="polite"></div>');
   if (!document.getElementById("page-loader")) body.insertAdjacentHTML("afterbegin", loader);
+
+  /* ── M3E Scroll Progress Indicator ──────────────────────────────────── */
+  (function () {
+    var spEl  = document.getElementById("scroll-progress");
+    var spBar = document.getElementById("scroll-progress-bar");
+    if (!spEl || !spBar) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var p   = max > 1 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      spBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      spEl.classList.toggle("is-active", window.scrollY > 2);
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  })();
 
   // Fill inline icon placeholders: <i data-i="name"></i>
   Array.prototype.forEach.call(document.querySelectorAll("i[data-i]"), function (el) { el.outerHTML = svg(el.getAttribute("data-i"), el.className); });
