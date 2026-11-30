@@ -232,6 +232,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        app.spectra.tweaker.features.appprofiles.AppProfileManager.start(applicationContext)
 
         // Do NOT override serviceInfo here — the XML config already sets all flags correctly.
         // Dynamically re-assigning serviceInfo with a bare AccessibilityServiceInfo() strips
@@ -429,6 +430,11 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
                 if (hapticsScrollEnabled) performScrollHaptic()
+            }
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                app.spectra.tweaker.features.appprofiles.AppProfileManager.onForegroundChanged(
+                    applicationContext, event.packageName?.toString()
+                )
             }
             else -> {}
         }
