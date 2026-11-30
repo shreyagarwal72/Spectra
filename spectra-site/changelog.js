@@ -13,7 +13,8 @@
     body: "#### ✨ New Features\n" +
       "- **flows**: Spectra Flows — trigger → action automations (charger, battery, screen, headset, airplane mode → torch, ringer, DND, volume, launch app, notification, Shizuku shell)\n" +
       "- **profiles**: App Profiles — per-app refresh rate, ringer, DND, media volume and brightness that revert when you leave the app\n" +
-      "- **notifications**: Notification Hub — local notification history log with dismiss/snooze rules by app or keyword\n"
+      "- **notifications**: Notification Hub — local notification history log with dismiss/snooze rules by app or keyword\n" +
+      "- **activity-studio**: Activity Studio — browse every activity of any app, launch private ones via Shizuku, pass action/data/extras, pin home-screen shortcuts, favorites, and a new Flows \"Launch activity\" action\n"
   },{
     version: "1.0.6", date: "2026-11-30", url: "https://github.com/" + REPO + "/releases/tag/v1.0.6",
     body: "#### 🎨 UI / Design\n" +
