@@ -73,16 +73,6 @@ object HailData {
     val APP_THEME_VALUES = listOf(FOLLOW_SYSTEM, THEME_LIGHT, THEME_DARK)
 
     // ── Spectra ↔ Hail sync keys (written by Spectra, read by Hail) ─────────
-    // Stored in default SharedPreferences so both sides can access them
-    // synchronously without DataStore.
-    //
-    // SPECTRA_THEME_MODE: 0=system, 1=light, 2=dark, 3=pure black, 4=pure white
-    //   -1 means Spectra has not written the value yet (first launch).
-    const val SPECTRA_THEME_MODE    = "spectra_theme_mode"
-    const val SPECTRA_DYNAMIC_COLOR = "spectra_dynamic_color"
-    // Custom primary colour hex string (e.g. "FF6200EE"). Empty string = use scheme default.
-    // Written by Spectra when the user picks a custom accent in Settings.
-    const val SPECTRA_CUSTOM_PRIMARY = "spectra_custom_primary"
     // Tab-pills in the App Freeze home screen.
     // true = solid/opaque surface  |  false = semi-transparent frosted glass
     const val FREEZE_TAB_PILL_SOLID     = "freeze_tab_pill_solid"
@@ -133,11 +123,6 @@ object HailData {
     val biometricLogin get() = sp.getBoolean(BIOMETRIC_LOGIN, false)
     val appTheme get() = sp.getString(APP_THEME, FOLLOW_SYSTEM) ?: FOLLOW_SYSTEM
 
-    // Spectra-sync reads (synchronous via SharedPreferences)
-    val spectraThemeMode     get() = sp.getInt(SPECTRA_THEME_MODE, -1)
-    val spectraDynamicColor  get() = sp.getBoolean(SPECTRA_DYNAMIC_COLOR, true)
-    /** Hex ARGB string of custom accent, e.g. "FF6200EE". Empty = use scheme default. */
-    val spectraCustomPrimary get() = sp.getString(SPECTRA_CUSTOM_PRIMARY, "") ?: ""
     val freezeTabPillSolid       get() = sp.getBoolean(FREEZE_TAB_PILL_SOLID, true)
     /** 0=Match App UI, 1=Blur, 2=System default */
     val homePillStyle           get() = sp.getInt(HOME_PILL_STYLE, 0)
