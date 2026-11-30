@@ -21,7 +21,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0          # full history needed for changelog generation
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -45,6 +45,88 @@ jobs:
           echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_OUTPUT
           echo "TAG_NAME=v${VERSION_NAME}" >> $GITHUB_OUTPUT
           echo "Building Spectra $VERSION_NAME ($VERSION_CODE)"
+
+      - name: Generate Changelog from Git History
+        id: changelog
+        env:
+          TAG: ${{ steps.versioning.outputs.TAG_NAME }}
+          VERSION: ${{ steps.versioning.outputs.VERSION_NAME }}
+          CODE: ${{ steps.versioning.outputs.VERSION_CODE }}
+        run: |
+          # Find the most recent *existing* tag to compare against
+          PREV_TAG=$(git tag --sort=-version:refname | grep -E '^v[0-9]' | head -1)
+          if [ -z "$PREV_TAG" ]; then
+            RANGE="HEAD"
+            echo "No previous tag found — using full history"
+          else
+            RANGE="${PREV_TAG}..HEAD"
+            echo "Generating changelog from $RANGE"
+          fi
+          export RANGE
+
+          python3 - <<'PY'
+          import subprocess, os, sys
+
+          range_arg = os.environ.get("RANGE", "HEAD")
+          version   = os.environ["VERSION"]
+          code      = os.environ["CODE"]
+
+          SECTIONS = {
+            "feat":     "✨ New Features",
+            "fix":      "🐛 Bug Fixes",
+            "perf":     "⚡ Performance",
+            "ui":       "🎨 UI / Design",
+            "refactor": "♻️ Refactors",
+            "chore":    "🔧 Chores",
+            "ci":       "⚙️ CI / Build",
+            "docs":     "📝 Docs",
+            "test":     "🧪 Tests",
+          }
+          ORDER = ["feat","fix","perf","ui","refactor","chore","ci","docs","test"]
+
+          commits = subprocess.check_output(
+              ["git","log","--no-merges","--format=%s", range_arg],
+              text=True
+          ).splitlines()
+
+          import re
+          buckets = {k: [] for k in ORDER}
+          others  = []
+
+          for msg in commits:
+              msg = msg.strip()
+              if not msg: continue
+              # skip bare version-bump commits
+              if re.search(r'bump version|release bump', msg, re.I): continue
+              m = re.match(r'^([a-z]+)(?:\([^)]+\))?!?:\s+(.+)$', msg)
+              if m:
+                  t, body = m.group(1), m.group(2)
+                  scope_m = re.match(r'^[a-z]+\(([^)]+)\)', msg)
+                  scope = f"**{scope_m.group(1)}**: " if scope_m else ""
+                  label = f"- {scope}{body}"
+                  if t in buckets:
+                      buckets[t].append(label)
+                  else:
+                      others.append(f"- {msg}")
+              else:
+                  others.append(f"- {msg}")
+
+          lines = [f"### Spectra v{version} ({code})", ""]
+          for t in ORDER:
+              if buckets[t]:
+                  lines.append(f"#### {SECTIONS[t]}")
+                  lines.extend(buckets[t])
+                  lines.append("")
+          if others:
+              lines.append("#### 🗒 Other")
+              lines.extend(others)
+              lines.append("")
+
+          body = "\n".join(lines).rstrip() + "\n"
+          with open("/tmp/release_notes.md", "w") as f:
+              f.write(body)
+          print(body)
+          PY
 
       - name: Verify M3E UI Guardrails & Wiring
         run: |
@@ -85,6 +167,54 @@ jobs:
           path: build/release/*
           retention-days: 14
 
+      - name: Update CHANGELOG.md & Website Fallback
+        if: github.ref == 'refs/heads/main'
+        env:
+          VERSION: ${{ steps.versioning.outputs.VERSION_NAME }}
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+
+          # 1. Update CHANGELOG.md (developer-facing)
+          python3 - <<'PY'
+          import pathlib, re, subprocess, os
+
+          version  = os.environ["VERSION"]
+          date_str = subprocess.check_output(["date","-u","+%Y-%m-%d"]).decode().strip()
+          notes    = open("/tmp/release_notes.md").read().strip()
+          block    = f"## [v{version}] — {date_str}\n\n{notes}\n\n---\n\n"
+
+          p = pathlib.Path("CHANGELOG.md")
+          if p.exists():
+              content = p.read_text()
+              if f"## [v{version}]" in content:
+                  print(f"v{version} already in CHANGELOG.md — skipping")
+              else:
+                  m = re.search(r'^# .+\n', content, re.MULTILINE)
+                  if m:
+                      content = content[:m.end()] + "\n" + block + content[m.end():]
+                  else:
+                      content = block + content
+                  p.write_text(content)
+                  print(f"Prepended v{version} to CHANGELOG.md")
+          else:
+              header = "# Spectra Changelog\n\nAll notable changes to Spectra are documented here.\nAuto-generated by CI on every release.\n\n---\n\n"
+              p.write_text(header + block)
+              print(f"Created CHANGELOG.md with v{version}")
+          PY
+
+          # 2. Update spectra-site/changelog.js EMBEDDED offline fallback
+          python3 scripts/update_changelog_js.py "${VERSION}" "${DATE}"
+
+          # 3. Rebuild site pages (regenerates changelog.html from updated changelog.js)
+          cd spectra-site && python3 build.py && cd ..
+
+          # 4. Commit everything together
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md spectra-site/changelog.js spectra-site/changelog.html
+          git diff --cached --quiet || git commit -m "chore(changelog): auto-update changelog for v${VERSION} [skip ci]"
+          git push
+
       - name: Create Versioned GitHub Release
         if: github.ref == 'refs/heads/main'
         env:
@@ -97,25 +227,22 @@ jobs:
           SHA_PATH="build/release/Spectra-v${VERSION}-release.apk.sha256"
           SHA_VAL=$(cat "$SHA_PATH" | awk '{print $1}')
 
-          RELEASE_NOTES="### Spectra v${VERSION} (${CODE})
+          # Append checksum block to the generated notes
+          NOTES=$(cat /tmp/release_notes.md)
+          FULL_NOTES="${NOTES}
 
-          #### Changes
-          - Automated versioned build from commit \`${{ github.sha }}\`
-          - Complete built-in App Updates Center
-          - Material 3 Expressive UI & Petal Motion
-
-          #### Checksums (SHA-256)
+          #### 🔐 Checksums (SHA-256)
           \`\`\`
           ${SHA_VAL}  Spectra-v${VERSION}-release.apk
           \`\`\`"
 
           # Only publish when the version was bumped; otherwise keep the build as an artifact.
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG already exists; bump versionName in app/build.gradle.kts to publish a new one."
             exit 0
           fi
 
           gh release create "$TAG" "$APK_PATH" "$SHA_PATH" \
             --title "Spectra v${VERSION} (${CODE})" \
-            --notes "$RELEASE_NOTES" \
+            --notes "$FULL_NOTES" \
             --latest
