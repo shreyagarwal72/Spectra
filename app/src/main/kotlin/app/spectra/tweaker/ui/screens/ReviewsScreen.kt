@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RateReview
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.Button
@@ -26,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +50,8 @@ import app.spectra.tweaker.features.reviews.Review
 import app.spectra.tweaker.features.reviews.ReviewSummary
 import app.spectra.tweaker.features.reviews.ReviewsException
 import app.spectra.tweaker.features.reviews.ReviewsRepository
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalHeroCard
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
@@ -128,19 +130,23 @@ fun ReviewsScreen(navController: NavController) {
                                     }
                                 }
                             }
-                            OutlinedTextField(
-                                value = name, onValueChange = { name = it.take(40) },
-                                label = { Text("Name (optional)") }, singleLine = true,
-                                leadingIcon = { Icon(Icons.Rounded.Person, null) },
+                            PetalGroupTextFieldRow(
+                                icon = Icons.Rounded.Person,
+                                label = "Name (optional)",
+                                value = name,
+                                onValueChange = { name = it.take(40) },
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                                shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                                position = PetalGroupPosition.TOP,
                             )
-                            OutlinedTextField(
-                                value = text, onValueChange = { text = it.take(1000) },
-                                label = { Text("Review") }, minLines = 3,
-                                supportingText = { Text("${text.length}/1000") },
+                            PetalGroupTextFieldRow(
+                                icon = Icons.Rounded.RateReview,
+                                label = "Review",
+                                value = text,
+                                onValueChange = { text = it.take(1000) },
+                                supportingText = "${text.length}/1000",
+                                singleLine = false,
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                                shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth(),
+                                position = PetalGroupPosition.BOTTOM,
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Button(
