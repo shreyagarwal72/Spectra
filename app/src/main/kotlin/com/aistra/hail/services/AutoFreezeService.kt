@@ -80,6 +80,7 @@ class AutoFreezeService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        app.spectra.tweaker.features.notifhub.NotificationHub.onPosted(this, sbn)
         scope.launch {
             val svc = SpectraAccessibilityService.instance ?: return@launch
             if (sbn.notification?.category == Notification.CATEGORY_ALARM) {

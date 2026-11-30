@@ -88,6 +88,7 @@ sealed class Screen(val route: String) {
     object Reviews             : Screen("reviews")
     object Flows               : Screen("flows")
     object AppProfiles         : Screen("app_profiles")
+    object NotificationHub     : Screen("notification_hub")
 }
 
 @Composable
@@ -211,6 +212,7 @@ fun SpectraNavHost(
         composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(navController, entry) { PrivateDnsScreen(navController) } }
         composable(Screen.Flows.route)              { entry -> PredictiveScreen(navController, entry) { FlowsScreen(navController) } }
         composable(Screen.AppProfiles.route)        { entry -> PredictiveScreen(navController, entry) { AppProfilesScreen(navController) } }
+        composable(Screen.NotificationHub.route)    { entry -> PredictiveScreen(navController, entry) { NotificationHubScreen(navController) } }
         composable(Screen.HotspotManager.route)     { entry -> PredictiveScreen(navController, entry) { HotspotManagerScreen(navController) } }
         composable(Screen.PixelGridSaver.route)     { entry -> PredictiveScreen(navController, entry) { PixelGridSaverScreen(navController) } }
         composable(Screen.AppUpdates.route)         { entry -> PredictiveScreen(navController, entry) { AppUpdatesScreen(navController) } }
