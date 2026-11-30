@@ -1,13 +1,15 @@
-<section class="page-hero"><div class="container"><h1>Privacy</h1><p class="lead">Short version: Spectra collects nothing. No analytics, no ads, no accounts.</p></div></section>
+<section class="page-hero"><div class="container"><h1>Privacy</h1><p class="lead">Short version: Spectra collects nothing unless you post a review. No analytics, no ads, no accounts.</p></div></section>
 <section class="section--tight"><div class="container prose">
 <p class="meta">Last updated: November 2026</p>
 <h2>What the app collects</h2><p>Nothing. Spectra has no analytics SDK, no crash reporter that phones home and no advertising ID. Your settings are stored on your device in DataStore and SharedPreferences.</p>
 <h2>Network use</h2><p>Spectra works offline. The only network features are ones you start yourself: the LAN &amp; Wi-Fi Inspector scans your local network, and Walkie Talkie talks directly to nearby phones over Wi-Fi Direct. Neither sends data to us.</p>
+<h2>Ratings &amp; reviews (optional)</h2><p>If you choose to post a review, from the app or from this website, it is stored in Google Firebase (Cloud Firestore) and shown publicly. A review holds your star rating, the optional name and text you type, where it was posted from and the app version. To let you edit your own review, Firebase creates an anonymous ID for your device or browser; it is not linked to your name, email or Google account. You can delete your review at any time from the same place. Google&rsquo;s privacy policy applies to Firebase. Nothing is sent unless you post a review.</p>
 <h2>Sensitive permissions</h2><ul>
 <li><strong>Accessibility</strong> is used only to detect the events a tool needs, such as hardware button shortcuts while the screen is off. Spectra does not read or store screen content.</li>
 <li><strong>Microphone</strong> is used by the dB sound meter, Music Reactive Light and Walkie Talkie, only while those are running.</li>
 <li><strong>Camera / torch</strong> is used for flashlight tools.</li>
 <li><strong>Privacy Guard&rsquo;s</strong> camera and mic log reads Android&rsquo;s own app-ops history on your device.</li></ul>
 <h2>This website</h2><p>The site uses no cookies or trackers. Your theme choice is kept in your browser&rsquo;s local storage. Pages call the public GitHub API to show the latest release; GitHub&rsquo;s privacy policy applies to that request. Playground demos run entirely in your browser.</p>
+<p>The Ratings &amp; reviews page loads the Firebase SDK from Google to read and post reviews.</p>
 <h2>Contact</h2><p>Questions? Open an issue on <a href="https://github.com/shreyagarwal72/Spectra/issues" rel="noopener">GitHub</a>.</p>
 </div></section>

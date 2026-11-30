@@ -1,0 +1,20 @@
+<section class="page-hero"><div class="container"><h1>Ratings &amp; reviews</h1><p class="lead">What people think of Spectra. Reviews posted from the app and from this page show up in both places.</p></div></section>
+<section class="section--tight"><div class="container" id="reviews-app">
+<div class="rv-grid">
+<div class="card rv-summary" aria-live="polite">
+<div class="rv-summary__score"><span id="rv-avg" class="rv-avg">–</span><span class="rv-avg-stars" id="rv-avg-stars" aria-hidden="true">★★★★★</span><span id="rv-total" class="meta">Loading…</span></div>
+<div id="rv-bars" class="rv-bars" role="group" aria-label="Filter by star rating"></div>
+</div>
+<form class="card rv-form" id="rv-form" inert>
+<h2 id="rv-form-title">Rate Spectra</h2>
+<div class="rv-stars" id="rv-stars" role="radiogroup" aria-label="Your rating"></div>
+<label class="rv-field"><span>Name <small>(optional)</small></span><input id="rv-name" maxlength="40" autocomplete="nickname" placeholder="Anonymous"></label>
+<label class="rv-field"><span>Review <small id="rv-count">0/1000</small></span><textarea id="rv-text" maxlength="1000" rows="4" placeholder="What do you like? What should improve?"></textarea></label>
+<div class="rv-actions"><button class="btn" id="rv-submit" type="submit"><span class="loader loader--sm" aria-hidden="true"></span><span>Post review</span></button><button class="btn btn--text" id="rv-delete" type="button" hidden>Delete</button></div>
+<p class="meta">No account needed. One review per browser, which you can edit any time. Please don't include personal details.</p>
+</form>
+</div>
+<h2 class="rv-list-title">Latest reviews</h2>
+<ul class="rv-list" id="rv-list"></ul>
+<div style="text-align:center"><button class="btn btn--tonal" id="rv-more" type="button" hidden>Load more</button></div>
+</div></section>

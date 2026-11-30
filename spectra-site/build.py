@@ -16,6 +16,7 @@ PAGES = {
     "playground": ("Live playground · Spectra", "Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more.", ["playground.js"]),
     "download": ("Download · Spectra", "Get the latest Spectra APK from GitHub Releases, check the file and keep it updated.", []),
     "changelog": ("Changelog · Spectra", "Every Spectra release, fetched live from GitHub.", ["changelog.js"]),
+    "reviews": ("Ratings & reviews · Spectra", "Read and write reviews of Spectra. Reviews from the app and the website appear together.", ["reviews-config.js"]),
     "faq": ("FAQ · Spectra", "Answers about installing Spectra, Shizuku, permissions, safety and features.", []),
     "permissions": ("Permissions & Shizuku · Spectra", "What each Spectra permission does, which features need it, and how to set up Shizuku.", []),
     "support": ("Support · Spectra", "Get help with Spectra, report bugs and request features.", []),
@@ -129,9 +130,9 @@ def main():
         robots = "noindex, nofollow" if pid == "404" else "index, follow"
         json_ld = build_json_ld(pid, title, desc, url)
         out = HEAD.format(id=pid, title=title, desc=desc, url=url, site=SITE, robots=robots, json_ld=json_ld) + body.strip() + "\n" + \
-            TAIL.format(extra="".join(f'<script src="{s}" defer></script>\n' for s in extra))
+            TAIL.format(extra="".join(f'<script src="{s}" defer></script>\n' for s in extra) + ('<script type="module" src="reviews.js"></script>\n' if pid == "reviews" else ""))
         (ROOT / f"{pid}.html").write_text(out)
-    priorities = {"index": "1.0", "download": "0.9", "features": "0.9", "playground": "0.8", "changelog": "0.8", "permissions": "0.8", "faq": "0.8"}
+    priorities = {"index": "1.0", "download": "0.9", "features": "0.9", "playground": "0.8", "changelog": "0.8", "permissions": "0.8", "faq": "0.8", "reviews": "0.7"}
     urls = "".join(
         f"  <url><loc>{SITE}{'/' if p=='index' else '/'+p}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{priorities.get(p, '0.6')}</priority></url>\n"
         for p in PAGES if p != "404"
