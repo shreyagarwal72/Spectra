@@ -5,7 +5,7 @@ Header, dock, sheets and footer are injected at runtime by page.js."""
 import datetime, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
-SITE = "https://spectra-m3e.vercel.app"  # change to your deployed domain
+SITE = "https://spectra-tweaker.pages.dev"  # change to your deployed domain
 TODAY = datetime.date.today().isoformat()
 
 PAGES = {
@@ -16,7 +16,7 @@ PAGES = {
     "playground": ("Live playground · Spectra", "Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more.", ["playground.js"]),
     "download": ("Download · Spectra", "Get the latest Spectra APK from GitHub Releases, check the file and keep it updated.", []),
     "changelog": ("Changelog · Spectra", "Every Spectra release, fetched live from GitHub.", ["changelog.js"]),
-    "reviews": ("Ratings & reviews · Spectra", "Read and write reviews of Spectra. Reviews from the app and the website appear together.", ["reviews-config.js"]),
+    "reviews": ("Rate Spectra · Ratings & reviews", "Loving Spectra? Leave an honest rating and review, no account needed. Read what others think of the free Material 3 Expressive Android tweak app.", ["reviews-config.js"]),
     "faq": ("FAQ · Spectra", "Answers about installing Spectra, Shizuku, permissions, safety and features.", []),
     "permissions": ("Permissions & Shizuku · Spectra", "What each Spectra permission does, which features need it, and how to set up Shizuku.", []),
     "support": ("Support · Spectra", "Get help with Spectra, report bugs and request features.", []),
@@ -55,15 +55,15 @@ HEAD = """<!doctype html>
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{site}/assets/icons/icon-512.png">
+<meta property="og:image" content="{site}/{og_img}">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
+<meta property="og:image:width" content="{og_w}">
+<meta property="og:image:height" content="{og_h}">
 <meta property="og:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="{tw_card}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{site}/assets/icons/icon-512.png">
+<meta name="twitter:image" content="{site}/{og_img}">
 <meta name="twitter:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
 <script type="application/ld+json">{json_ld}</script>
 <script>/* apply saved theme before paint */(function(){{window.__spT0=performance.now();var d=document.documentElement,g=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}}}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")}})();</script>
@@ -83,6 +83,9 @@ TAIL = """</main>
 </body>
 </html>
 """
+
+# Per-page social preview images (path, width, height); others use the app icon.
+OG_IMAGES = {"reviews": ("assets/og/reviews.png", 1280, 720)}
 
 def build_json_ld(pid, title, desc, url):
     if pid == "index":
@@ -129,7 +132,10 @@ def main():
         url = SITE + ("/" if pid == "index" else f"/{pid}")
         robots = "noindex, nofollow" if pid == "404" else "index, follow"
         json_ld = build_json_ld(pid, title, desc, url)
-        out = HEAD.format(id=pid, title=title, desc=desc, url=url, site=SITE, robots=robots, json_ld=json_ld) + body.strip() + "\n" + \
+        og_img, og_w, og_h = OG_IMAGES.get(pid, ("assets/icons/icon-512.png", 512, 512))
+        tw_card = "summary_large_image" if pid in OG_IMAGES else "summary"
+        out = HEAD.format(id=pid, title=title, desc=desc, url=url, site=SITE, robots=robots, json_ld=json_ld,
+                          og_img=og_img, og_w=og_w, og_h=og_h, tw_card=tw_card) + body.strip() + "\n" + \
             TAIL.format(extra="".join(f'<script src="{s}" defer></script>\n' for s in extra) + ('<script type="module" src="reviews.js"></script>\n' if pid == "reviews" else ""))
         (ROOT / f"{pid}.html").write_text(out)
     priorities = {"index": "1.0", "download": "0.9", "features": "0.9", "playground": "0.8", "changelog": "0.8", "permissions": "0.8", "faq": "0.8", "reviews": "0.7"}
