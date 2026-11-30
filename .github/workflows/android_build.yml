@@ -35,18 +35,15 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Bump Version from Run Number
+      - name: Read Version from build.gradle.kts
         id: versioning
         run: |
-          VERSION_CODE=$(( 100 + GITHUB_RUN_NUMBER ))
-          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          # Version is set by hand in app/build.gradle.kts (see AGENTS.md); CI no longer overrides it.
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
           echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
           echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_OUTPUT
           echo "TAG_NAME=v${VERSION_NAME}" >> $GITHUB_OUTPUT
-
-          # Update app/build.gradle.kts dynamically for this build
-          sed -i "s/versionCode = [0-9]\+/versionCode = $VERSION_CODE/" app/build.gradle.kts
-          sed -i "s/versionName = \"[^\"]\+\"/versionName = \"$VERSION_NAME\"/" app/build.gradle.kts
           echo "Building Spectra $VERSION_NAME ($VERSION_CODE)"
 
       - name: Verify M3E UI Guardrails & Wiring
@@ -111,6 +108,12 @@ jobs:
           \`\`\`
           ${SHA_VAL}  Spectra-v${VERSION}-release.apk
           \`\`\`"
+
+          # Only publish when the version was bumped; otherwise keep the build as an artifact.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump versionName in app/build.gradle.kts to publish a new one."
+            exit 0
+          fi
 
           gh release create "$TAG" "$APK_PATH" "$SHA_PATH" \
             --title "Spectra v${VERSION} (${CODE})" \
