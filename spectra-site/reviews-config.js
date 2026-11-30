@@ -1,9 +1,7 @@
-/* Firebase web config for Spectra reviews.
-   Firebase console → Project settings → Your apps → Web app → SDK config.
-   These values are public by design; Firestore security rules protect the data. */
+/* Firebase web config for Spectra reviews. Public by design; Firestore rules protect the data. */
 window.SPECTRA_FIREBASE = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAeZktVN_dH9bPw_Xj5YHicRsflwypz0Dg",
+  authDomain: "spectra-reviews-eeb31.firebaseapp.com",
+  projectId: "spectra-reviews-eeb31",
+  appId: "1:153926122090:web:90f297a0f50691ea8ea813"
 };
