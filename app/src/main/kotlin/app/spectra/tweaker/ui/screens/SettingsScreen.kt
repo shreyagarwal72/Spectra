@@ -690,6 +690,14 @@ fun SettingsScreen(navController: NavController) {
                         variant = PetalBadgeVariant.PRIMARY,
                         onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.AppUpdates.route) },
                     )
+                    PetalGroupNavigationRow(
+                        title = "Rate & Review Spectra",
+                        subtitle = "Leave a rating, read what others say",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Star,
+                        variant = PetalBadgeVariant.TERTIARY,
+                        onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.Reviews.route) },
+                    )
                     if (autoUpdate) {
                         app.spectra.tweaker.ui.m3e.PetalGroupSliderRow(
                             icon = Icons.Rounded.Schedule,

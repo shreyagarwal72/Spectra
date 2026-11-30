@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-page="reviews" data-theme-mode="light" data-palette="tide" data-amoled="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ratings & reviews · Spectra</title>
+<meta name="description" content="Read and write reviews of Spectra. Reviews from the app and the website appear together.">
+<meta name="keywords" content="Spectra, Android tweaks, Material 3 Expressive, M3E, Shizuku, App Freezer, Android utility, Jetpack Compose, open source, battery health, equalizer">
+<meta name="author" content="Vanshu (@shreyagarwal72)">
+<meta name="application-name" content="Spectra">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://spectra-m3e.vercel.app/reviews">
+<meta name="theme-color" content="#ebf3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
+<link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="google-site-verification" content="PTcxPhKeBFGUU9cI6oSGaxo4LXyPiPPhXth-i85W_x4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spectra">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Ratings & reviews · Spectra">
+<meta property="og:description" content="Read and write reviews of Spectra. Reviews from the app and the website appear together.">
+<meta property="og:url" content="https://spectra-m3e.vercel.app/reviews">
+<meta property="og:image" content="https://spectra-m3e.vercel.app/assets/icons/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ratings & reviews · Spectra">
+<meta name="twitter:description" content="Read and write reviews of Spectra. Reviews from the app and the website appear together.">
+<meta name="twitter:image" content="https://spectra-m3e.vercel.app/assets/icons/icon-512.png">
+<meta name="twitter:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Ratings & reviews \u00b7 Spectra","description":"Read and write reviews of Spectra. Reviews from the app and the website appear together.","url":"https://spectra-m3e.vercel.app/reviews","isPartOf":{"@type":"WebSite","name":"Spectra","url":"https://spectra-m3e.vercel.app"}}</script>
+<script>/* apply saved theme before paint */(function(){window.__spT0=performance.now();var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")})();</script>
+<link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="spectra.css">
+</head>
+<body>
+<main id="main" tabindex="-1">
+<section class="page-hero"><div class="container"><h1>Ratings &amp; reviews</h1><p class="lead">What people think of Spectra. Reviews posted from the app and from this page show up in both places.</p></div></section>
+<section class="section--tight"><div class="container" id="reviews-app">
+<div class="rv-grid">
+<div class="card rv-summary" aria-live="polite">
+<div class="rv-summary__score"><span id="rv-avg" class="rv-avg">–</span><span class="rv-avg-stars" id="rv-avg-stars" aria-hidden="true">★★★★★</span><span id="rv-total" class="meta">Loading…</span></div>
+<div id="rv-bars" class="rv-bars" role="group" aria-label="Filter by star rating"></div>
+</div>
+<form class="card rv-form" id="rv-form" inert>
+<h2 id="rv-form-title">Rate Spectra</h2>
+<div class="rv-stars" id="rv-stars" role="radiogroup" aria-label="Your rating"></div>
+<label class="rv-field"><span>Name <small>(optional)</small></span><input id="rv-name" maxlength="40" autocomplete="nickname" placeholder="Anonymous"></label>
+<label class="rv-field"><span>Review <small id="rv-count">0/1000</small></span><textarea id="rv-text" maxlength="1000" rows="4" placeholder="What do you like? What should improve?"></textarea></label>
+<div class="rv-actions"><button class="btn" id="rv-submit" type="submit"><span class="loader loader--sm" aria-hidden="true"></span><span>Post review</span></button><button class="btn btn--text" id="rv-delete" type="button" hidden>Delete</button></div>
+<p class="meta">No account needed. One review per browser, which you can edit any time. Please don't include personal details.</p>
+</form>
+</div>
+<h2 class="rv-list-title">Latest reviews</h2>
+<ul class="rv-list" id="rv-list"></ul>
+<div style="text-align:center"><button class="btn btn--tonal" id="rv-more" type="button" hidden>Load more</button></div>
+</div></section>
+</main>
+<noscript><p style="padding:24px;text-align:center">Spectra&rsquo;s site works best with JavaScript on. Pages: <a href="index.html">Home</a>, <a href="features.html">Features</a>, <a href="download.html">Download</a>, <a href="faq.html">FAQ</a>.</p></noscript>
+<script src="page.js"></script>
+<script src="reviews-config.js" defer></script>
+<script type="module" src="reviews.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>

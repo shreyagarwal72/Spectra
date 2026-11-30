@@ -28,6 +28,7 @@
     scale: '<path d="M12 4v16M6 20h12M5 8h14"/><path d="m5 8-3 7a3 3 0 0 0 6 0zM19 8l-3 7a3 3 0 0 0 6 0z"/>',
     brush: '<path d="M18.4 3.6a2 2 0 0 1 0 2.8L11 14l-3-3 7.6-7.4a2 2 0 0 1 2.8 0z"/><path d="M8 11c-2.5 0-4 1.5-4 4 0 2-1 3-2 3.5 3 1 7 0 7.5-3.5A3 3 0 0 0 8 11z"/>',
     flow: '<rect x="3" y="3" width="7" height="6" rx="2"/><rect x="14" y="15" width="7" height="6" rx="2"/><path d="M10 6h4a3 3 0 0 1 3 3v6"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     heart: '<path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.2C20 15.4 12 20 12 20z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
@@ -48,6 +49,7 @@
     ["changelog.html", "Changelog", "log", "changelog"]
   ];
   var MORE = [
+    ["reviews.html", "Ratings & reviews", "star", "reviews"],
     ["faq.html", "FAQ", "faq", "faq"],
     ["permissions.html", "Permissions & Shizuku", "key", "permissions"],
     ["support.html", "Support", "support", "support"],
@@ -111,7 +113,7 @@
     '<p>A Material 3 Expressive tweak and utility suite for Android. 41 tools, one app. Free and open source under GPL-3.0-or-later.</p></div>' +
     '<div class="footer-col"><h2>App</h2><ul><li><a href="features.html">All features</a></li><li><a href="playground.html">Live playground</a></li><li><a href="download.html">Download</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="permissions.html">Permissions &amp; Shizuku</a></li></ul></div>' +
     '<div class="footer-col"><h2>Project</h2><ul><li><a href="design.html">Design language</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="licenses.html">Licenses and credits</a></li><li><a href="code-of-conduct.html">Code of conduct</a></li></ul></div>' +
-    '<div class="footer-col"><h2>Help</h2><ul><li><a href="faq.html">FAQ</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/' + REPO + '" rel="noopener">Source on GitHub</a></li><li><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></li></ul></div>' +
+    '<div class="footer-col"><h2>Help</h2><ul><li><a href="reviews.html">Ratings &amp; reviews</a></li><li><a href="faq.html">FAQ</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/' + REPO + '" rel="noopener">Source on GitHub</a></li><li><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></li></ul></div>' +
     "</div>" +
     '<div class="footer-base"><span>&copy; <span data-year>2026</span> Spectra contributors. GPL-3.0-or-later.</span>' +
     "<span>Built with Material 3 Expressive and the Petal design language.</span></div></div></footer>";

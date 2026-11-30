@@ -16,9 +16,13 @@ android {
         applicationId = "app.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 102
-        versionName = "1.0.2"
+        versionCode = 103
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Rate & Review backend (Firebase, free Spark plan). Public web values; Firestore rules protect data.
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${providers.gradleProperty("SPECTRA_FIREBASE_API_KEY").getOrElse("")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${providers.gradleProperty("SPECTRA_FIREBASE_PROJECT_ID").getOrElse("")}\"")
     }
 
     signingConfigs {
