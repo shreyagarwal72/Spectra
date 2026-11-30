@@ -59,7 +59,7 @@
         var depth = Math.floor(m[1].length / 2), node = { text: m[2], kids: [] };
         if (depth === 0 || !stack.length) { grp.items.push(node); stack = [node]; }
         else { var parent = stack[Math.min(depth, stack.length) - 1]; parent.kids.push(node); stack[depth] = node; stack.length = depth + 1; }
-      } else if (line.trim() && !/^<|^---/.test(line.trim())) {
+      } else if (line.trim() && !/^<|^---/.test(line.trim()) && !/^```/.test(line.trim())) {
         if (!grp) { grp = { title: "Notes", items: [] }; groups.push(grp); }
         grp.items.push({ text: line.trim(), kids: [], para: true });
       }
