@@ -105,6 +105,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Invisible trampoline for pinned Activity Studio shortcuts to private activities -->
+        <activity
+            android:name=".features.activitystudio.LaunchProxyActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Launcher icon variants (switched at runtime by AppIconManager). Exactly one is enabled. -->
         <activity-alias
             android:name=".IconPrism"

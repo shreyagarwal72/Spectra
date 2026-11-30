@@ -107,6 +107,7 @@ class FlowEngine(private val context: Context) {
             FlowAction.DND_OFF -> setDnd(NotificationManager.INTERRUPTION_FILTER_ALL)
             FlowAction.MEDIA_VOLUME -> setMediaVolume(param.toIntOrNull())
             FlowAction.LAUNCH_APP -> launchApp(param)
+            FlowAction.LAUNCH_ACTIVITY -> launchActivity(param)
             FlowAction.NOTIFY -> notify(rule, param)
             FlowAction.SHELL -> runShell(param)
         }
@@ -145,6 +146,14 @@ class FlowEngine(private val context: Context) {
         val intent = appContext.packageManager.getLaunchIntentForPackage(pkg) ?: return
         // Background launches need the "Display over other apps" permission Spectra already uses.
         appContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun launchActivity(component: String) {
+        val spec = app.spectra.tweaker.features.activitystudio.ActivityStudioHelper.parseComponent(component) ?: return
+        val result = app.spectra.tweaker.features.activitystudio.ActivityStudioHelper.launch(appContext, spec)
+        if (result is app.spectra.tweaker.features.activitystudio.LaunchResult.Failed) {
+            SpectraLog.w(TAG, "Launch activity flow failed: ${result.message}", null)
+        }
     }
 
     private fun notify(rule: FlowRule, text: String) {
