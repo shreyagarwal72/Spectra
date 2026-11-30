@@ -121,6 +121,11 @@ code{background:var(--sc-highest);padding:.12em .42em;border-radius:8px;overflow
 @keyframes loader-failsafe{to{opacity:0;visibility:hidden}}
 
 /* ---------- Header: collapses on scroll ---------- */
+/* M3E Scroll Progress Bar (fixed below browser address bar) */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:100;pointer-events:none;background:color-mix(in srgb,var(--primary) 16%,transparent);opacity:0;transition:opacity .25s var(--ease-out)}
+.scroll-progress.is-active{opacity:1}
+.scroll-progress__bar{width:100%;height:100%;background:var(--primary);border-radius:0 999px 999px 0;transform-origin:left center;transform:scaleX(0);will-change:transform}
+
 .site-header{position:sticky;top:0;z-index:60;padding-top:max(env(safe-area-inset-top),0px);transition:padding .35s var(--ease-out)}
 .site-header__bar{width:min(100% - 2*var(--gap),var(--maxw));margin-inline:auto;height:var(--hdr-h);display:flex;align-items:center;gap:12px;padding:0 6px 0 4px;
   border-radius:0 0 var(--r-outer) var(--r-outer);transition:height .4s var(--ease-out),background-color .3s,box-shadow .3s,padding .3s,border-radius .3s}
