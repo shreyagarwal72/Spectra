@@ -288,6 +288,9 @@ object AppPreferences {
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 
+    // Per-app profiles (applied while an app is in the foreground), JSON-encoded list
+    val APP_PROFILES_JSON = stringPreferencesKey("app_profiles_json")
+
     // Pixel Grid OLED Saver
     val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
     val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%
