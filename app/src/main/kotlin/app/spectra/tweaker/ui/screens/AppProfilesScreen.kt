@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
@@ -53,6 +56,7 @@ import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
+import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalSwitch
@@ -87,6 +91,16 @@ fun AppProfilesScreen(navController: NavController) {
             AudioManager.RINGER_MODE_SILENT -> add("silent")
         }
         when (p.dnd) { 1 -> add("DND on"); 0 -> add("DND off") }
+        if (p.ime.isNotBlank()) add("custom keyboard")
+        when (p.grayscale) { 1 -> add("grayscale"); 0 -> add("full colour") }
+        when (p.extraDim) { 1 -> add("extra dim"); 0 -> add("dim off") }
+        when (p.rotation) {
+            AppProfile.ROTATION_AUTO -> add("auto-rotate")
+            0 -> add("portrait lock")
+            1 -> add("landscape lock")
+        }
+        if (p.fontScale > 0) add("font ${p.fontScale}%")
+        if (p.animSpeed >= 0) add(if (p.animSpeed == 0) "no animations" else "animations ${p.animSpeed}%")
     }.joinToString(" · ")
 
     SpectraScaffold(
@@ -148,9 +162,9 @@ fun AppProfilesScreen(navController: NavController) {
                 PetalInfoCard(
                     icon = Icons.Rounded.Info,
                     title = "Requirements",
-                    subtitle = "Needs the Spectra accessibility service to see which app is open. Refresh rate needs " +
-                        "Shizuku (support varies by device), brightness needs “Modify system settings”, and " +
-                        "Do Not Disturb needs notification-policy access.",
+                    subtitle = "Needs the Spectra accessibility service to see which app is open. Refresh rate, keyboard, " +
+                        "grayscale, extra dim, rotation, font size and animation speed need Shizuku (support varies by " +
+                        "device), brightness needs “Modify system settings”, and Do Not Disturb needs notification-policy access.",
                     isError = false,
                 )
             }
@@ -185,6 +199,18 @@ private fun ProfileEditorSheet(
     var dnd by remember { mutableStateOf("-1") }
     var volume by remember { mutableStateOf("") }
     var brightness by remember { mutableStateOf("") }
+    var gray by remember { mutableStateOf("-1") }
+    var dim by remember { mutableStateOf("-1") }
+    var rot by remember { mutableStateOf("-1") }
+    var fontPct by remember { mutableStateOf("-1") }
+    var animPct by remember { mutableStateOf("-1") }
+    var ime by remember { mutableStateOf("") }
+    val imes = remember {
+        runCatching {
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.enabledInputMethodList.map { it.id to it.loadLabel(context.packageManager).toString() }
+        }.getOrDefault(emptyList())
+    }
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
@@ -259,6 +285,60 @@ private fun ProfileEditorSheet(
                             selectedId = dnd,
                             onItemSelected = { dnd = it },
                         )
+                        Text("Grayscale (Shizuku)", style = PetalText.rowTitle)
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem("-1", "Keep"),
+                                ExpressiveSegmentItem("1", "On"),
+                                ExpressiveSegmentItem("0", "Off"),
+                            ),
+                            selectedId = gray,
+                            onItemSelected = { gray = it },
+                        )
+                        Text("Extra dim (Shizuku)", style = PetalText.rowTitle)
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem("-1", "Keep"),
+                                ExpressiveSegmentItem("1", "On"),
+                                ExpressiveSegmentItem("0", "Off"),
+                            ),
+                            selectedId = dim,
+                            onItemSelected = { dim = it },
+                        )
+                        Text("Rotation (Shizuku)", style = PetalText.rowTitle)
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem("-1", "Keep"),
+                                ExpressiveSegmentItem("${AppProfile.ROTATION_AUTO}", "Auto"),
+                                ExpressiveSegmentItem("0", "Portrait"),
+                                ExpressiveSegmentItem("1", "Landscape"),
+                            ),
+                            selectedId = rot,
+                            onItemSelected = { rot = it },
+                        )
+                        Text("Font size (Shizuku)", style = PetalText.rowTitle)
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem("-1", "Keep"),
+                                ExpressiveSegmentItem("85", "85%"),
+                                ExpressiveSegmentItem("100", "100%"),
+                                ExpressiveSegmentItem("130", "130%"),
+                                ExpressiveSegmentItem("150", "150%"),
+                            ),
+                            selectedId = fontPct,
+                            onItemSelected = { fontPct = it },
+                        )
+                        Text("Animation speed (Shizuku)", style = PetalText.rowTitle)
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem("-1", "Keep"),
+                                ExpressiveSegmentItem("0", "Off"),
+                                ExpressiveSegmentItem("50", "0.5x"),
+                                ExpressiveSegmentItem("100", "1x"),
+                            ),
+                            selectedId = animPct,
+                            onItemSelected = { animPct = it },
+                        )
                     }
                 }
                 PetalSettingsSection(title = "Levels (leave blank to keep)") {
@@ -279,6 +359,27 @@ private fun ProfileEditorSheet(
                         position = PetalGroupPosition.BOTTOM,
                     )
                 }
+                if (imes.isNotEmpty()) {
+                    PetalSettingsSection(title = "Keyboard (Shizuku)") {
+                        PetalRowGroup {
+                            radio(
+                                icon = Icons.Rounded.Keyboard,
+                                title = "Keep current keyboard",
+                                selected = ime.isBlank(),
+                                onClick = { ime = "" },
+                            )
+                            imes.forEach { (id, name) ->
+                                radio(
+                                    icon = Icons.Rounded.Keyboard,
+                                    title = name,
+                                    subtitle = id,
+                                    selected = ime == id,
+                                    onClick = { ime = id },
+                                )
+                            }
+                        }
+                    }
+                }
                 val profile = AppProfile(
                     packageName = selected!!.pkg,
                     label = selected!!.label,
@@ -287,6 +388,12 @@ private fun ProfileEditorSheet(
                     brightness = brightness.toIntOrNull()?.coerceIn(1, 100) ?: AppProfile.UNCHANGED,
                     ringer = ringer.toInt(),
                     dnd = dnd.toInt(),
+                    ime = ime,
+                    grayscale = gray.toInt(),
+                    extraDim = dim.toInt(),
+                    rotation = rot.toInt(),
+                    fontScale = fontPct.toInt(),
+                    animSpeed = animPct.toInt(),
                 )
                 PetalButton(
                     enabled = profile.hasEffect,
