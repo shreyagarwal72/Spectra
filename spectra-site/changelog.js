@@ -9,6 +9,26 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.2.0", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.2.0",
+    body: "### Spectra v1.2.0 (120) - Polish & Bug Fixes Update
+
+Security hardening, crash fixes, a more reliable updater and a new one-tap GPU Renderer tile.
+
+- **New:** GPU Renderer Quick Settings tile - switch Vulkan / OpenGL in one tap, verified by read-back (also listed in Custom QS Tiles)
+- **Better:** GPU renderer restore after reboot now retries with backoff and also handles quick-boot broadcasts
+- **Security:** Flows no longer listen on an exported receiver, Intent Shell has a global brute-force lockout, and Debloater / App Profiles shell arguments are validated and quoted
+- **Fixed:** crashes in the app icon picker, boot-time service start and the Hail unsuspend receiver; battery screens no longer risk a divide-by-zero
+- **Fixed:** app updater now has network timeouts, closes streams and deletes incomplete downloads
+- **Fixed:** Flagship Unlocks \"SkiaVK\" reset now clears the override instead of forcing OpenGL
+- **Dev:** repaired the unit tests, added JUnit, and CI now runs them
+
+#### 📝 Docs
+- **release**: add named update for v1.2.0 and release-notes rule
+
+#### 🗒 Other
+- fix+feat: security hardening, crash fixes, updater timeouts, GPU Renderer QS tile with boot retry, repair unit tests"
+  },
+  {
     version: "1.1.0", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.1.0",
     body: "### Spectra v1.1.0 (110)
 
