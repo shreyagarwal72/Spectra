@@ -17,12 +17,22 @@ data class AppProfile(
     val ringer: Int = UNCHANGED,        // android.media.AudioManager.RINGER_MODE_*
     val dnd: Int = UNCHANGED,           // 0 = off, 1 = on (needs notification-policy access)
     val enabled: Boolean = true,
+    val ime: String = "",               // input-method id, blank = keep (needs Shizuku)
+    val grayscale: Int = UNCHANGED,     // 1 = on, 0 = off (needs Shizuku)
+    val extraDim: Int = UNCHANGED,      // 1 = on, 0 = off (needs Shizuku)
+    val rotation: Int = UNCHANGED,      // ROTATION_AUTO, 0 = portrait lock, 1 = landscape lock (needs Shizuku)
+    val fontScale: Int = UNCHANGED,     // percent, e.g. 85..200 (needs Shizuku)
+    val animSpeed: Int = UNCHANGED,     // percent, 0 = animations off (needs Shizuku)
 ) {
     val hasEffect: Boolean
         get() = refreshRate != UNCHANGED || mediaVolume != UNCHANGED || brightness != UNCHANGED ||
-            ringer != UNCHANGED || dnd != UNCHANGED
+            ringer != UNCHANGED || dnd != UNCHANGED || ime.isNotBlank() || grayscale != UNCHANGED ||
+            extraDim != UNCHANGED || rotation != UNCHANGED || fontScale != UNCHANGED || animSpeed != UNCHANGED
 
-    companion object { const val UNCHANGED = -1 }
+    companion object {
+        const val UNCHANGED = -1
+        const val ROTATION_AUTO = 10
+    }
 }
 
 object AppProfileCodec {
@@ -35,6 +45,9 @@ object AppProfileCodec {
                     .put("hz", it.refreshRate).put("vol", it.mediaVolume)
                     .put("bri", it.brightness).put("ringer", it.ringer)
                     .put("dnd", it.dnd).put("on", it.enabled)
+                    .put("ime", it.ime).put("gray", it.grayscale)
+                    .put("dim", it.extraDim).put("rot", it.rotation)
+                    .put("fs", it.fontScale).put("anim", it.animSpeed)
             )
         }
         return arr.toString()
@@ -56,6 +69,12 @@ object AppProfileCodec {
                     ringer = o.optInt("ringer", AppProfile.UNCHANGED),
                     dnd = o.optInt("dnd", AppProfile.UNCHANGED),
                     enabled = o.optBoolean("on", true),
+                    ime = o.optString("ime"),
+                    grayscale = o.optInt("gray", AppProfile.UNCHANGED),
+                    extraDim = o.optInt("dim", AppProfile.UNCHANGED),
+                    rotation = o.optInt("rot", AppProfile.UNCHANGED),
+                    fontScale = o.optInt("fs", AppProfile.UNCHANGED),
+                    animSpeed = o.optInt("anim", AppProfile.UNCHANGED),
                 )
             }
         } catch (_: Exception) {

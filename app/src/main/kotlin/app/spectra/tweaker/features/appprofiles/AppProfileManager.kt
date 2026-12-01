@@ -6,6 +6,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.provider.Settings
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.shizuku.ShellInputValidator
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.utils.SpectraLog
@@ -33,6 +34,25 @@ object AppProfileManager {
     private var currentPkg: String? = null
     private var snapshot: Snapshot? = null
 
+    // Secure/system/global keys the extended profile fields can change, as "namespace/key".
+    private val EXTRA_KEYS = listOf(
+        "secure/accessibility_display_daltonizer_enabled",
+        "secure/accessibility_display_daltonizer",
+        "secure/reduce_bright_colors_activated",
+        "secure/default_input_method",
+        "system/accelerometer_rotation",
+        "system/user_rotation",
+        "system/font_scale",
+        "global/window_animation_scale",
+        "global/transition_animation_scale",
+        "global/animator_duration_scale",
+    )
+    private const val IME_KEY = "secure/default_input_method"
+    private val IME_REGEX = Regex("^[A-Za-z0-9_.$/\\-]+$")
+
+    // Extended keys the currently applied profile has changed (restored when the app is left).
+    private val touched = mutableSetOf<String>()
+
     private class Snapshot(
         val refreshMin: String?,
         val refreshPeak: String?,
@@ -41,6 +61,7 @@ object AppProfileManager {
         val brightnessMode: Int?,
         val ringer: Int?,
         val dndFilter: Int?,
+        val extras: Map<String, String>,
     )
 
     fun start(context: Context) {
@@ -75,7 +96,9 @@ object AppProfileManager {
             val profile = profiles[pkg]
             try {
                 if (profile != null) {
-                    if (snapshot == null) snapshot = takeSnapshot(context)
+                    val snap = snapshot ?: takeSnapshot(context).also { snapshot = it }
+                    // Undo the previous profile's extended settings before applying the new ones.
+                    restoreExtras(snap.extras)
                     applyProfile(context, profile)
                 } else {
                     restore(context)
@@ -103,7 +126,79 @@ object AppProfileManager {
             brightnessMode = runCatching { Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE) }.getOrNull(),
             ringer = am.ringerMode,
             dndFilter = nm?.currentInterruptionFilter,
+            extras = if (shizuku) readExtras() else emptyMap(),
         )
+    }
+
+    /** Reads every extended key in one shell call. Unset keys come back as "null". */
+    private fun readExtras(): Map<String, String> {
+        val script = EXTRA_KEYS.joinToString("; ") { k ->
+            val (ns, key) = k.split("/")
+            "echo \"$k=\$(settings get $ns $key)\""
+        }
+        val (ok, out) = ShizukuProcessHelper.runCommandWithOutput(script)
+        if (!ok) return emptyMap()
+        val map = HashMap<String, String>()
+        for (line in out.lines()) {
+            val eq = line.indexOf('=')
+            if (eq > 0) map[line.substring(0, eq)] = line.substring(eq + 1).trim()
+        }
+        return map
+    }
+
+    private fun applyExtras(p: AppProfile) {
+        if (!ShizukuManager.isReady()) return
+        val cmds = mutableListOf<String>()
+        fun put(ns: String, key: String, value: String) {
+            touched.add("$ns/$key")
+            cmds.add("settings put $ns $key $value")
+        }
+        if (p.grayscale != AppProfile.UNCHANGED) {
+            // Daltonizer type 0 is monochromacy, i.e. grayscale.
+            put("secure", "accessibility_display_daltonizer", "0")
+            put("secure", "accessibility_display_daltonizer_enabled", if (p.grayscale == 1) "1" else "0")
+        }
+        if (p.extraDim != AppProfile.UNCHANGED) {
+            put("secure", "reduce_bright_colors_activated", if (p.extraDim == 1) "1" else "0")
+        }
+        if (p.rotation == AppProfile.ROTATION_AUTO) {
+            put("system", "accelerometer_rotation", "1")
+        } else if (p.rotation == 0 || p.rotation == 1) {
+            put("system", "accelerometer_rotation", "0")
+            put("system", "user_rotation", p.rotation.toString())
+        }
+        if (p.fontScale > 0) {
+            put("system", "font_scale", String.format(java.util.Locale.US, "%.2f", p.fontScale / 100f))
+        }
+        if (p.animSpeed >= 0) {
+            val scale = String.format(java.util.Locale.US, "%.1f", p.animSpeed / 100f)
+            put("global", "window_animation_scale", scale)
+            put("global", "transition_animation_scale", scale)
+            put("global", "animator_duration_scale", scale)
+        }
+        if (p.ime.isNotBlank() && IME_REGEX.matches(p.ime)) {
+            touched.add(IME_KEY)
+            cmds.add("ime set ${ShellInputValidator.quote(p.ime)}")
+        }
+        if (cmds.isNotEmpty()) ShizukuProcessHelper.runCommand(cmds.joinToString(" ; "))
+    }
+
+    private fun restoreExtras(saved: Map<String, String>) {
+        if (touched.isEmpty()) return
+        val keys = touched.toList()
+        touched.clear()
+        if (!ShizukuManager.isReady()) return
+        val cmds = keys.mapNotNull { k ->
+            val value = saved[k] ?: return@mapNotNull null
+            val (ns, key) = k.split("/")
+            when {
+                k == IME_KEY ->
+                    if (value != "null" && IME_REGEX.matches(value)) "ime set ${ShellInputValidator.quote(value)}" else null
+                value == "null" || value.isBlank() -> "settings delete $ns $key"
+                else -> "settings put $ns $key ${ShellInputValidator.quote(value)}"
+            }
+        }
+        if (cmds.isNotEmpty()) ShizukuProcessHelper.runCommand(cmds.joinToString(" ; "))
     }
 
     private fun applyProfile(context: Context, p: AppProfile) {
@@ -133,6 +228,7 @@ object AppProfileManager {
         if (p.ringer != AppProfile.UNCHANGED) {
             runCatching { am.ringerMode = p.ringer }
         }
+        applyExtras(p)
     }
 
     private fun restore(context: Context) {
@@ -163,5 +259,6 @@ object AppProfileManager {
             s.dndFilter?.let { nm.setInterruptionFilter(it) }
         }
         s.ringer?.let { runCatching { am.ringerMode = it } }
+        restoreExtras(s.extras)
     }
 }
