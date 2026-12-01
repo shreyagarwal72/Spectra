@@ -36,3 +36,8 @@ The following upstream and third-party projects, libraries, and assets are used 
 
 ## 7. Libraries
 See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Shizuku, Dhizuku, Coil, Gson, and Material dependencies.
+
+## GAMA — Graphics API Manager for Android
+- **Source**: https://github.com/palincat/gama (popovicialinc/gama)
+- **License**: MIT
+- **Usage**: The GPU Renderer screen (`features/renderer/`) re-implements GAMA's `debug.hwui.renderer` switching approach (set, read-back verify, SystemUI soft-restart, restore after reboot) on top of Spectra's Shizuku layer and Petal UI. No GAMA source files are copied.

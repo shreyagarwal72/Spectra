@@ -285,6 +285,11 @@ object AppPreferences {
     val PRIVATE_DNS_HOSTNAME = stringPreferencesKey("private_dns_hostname")
     val PRIVATE_DNS_WIFI_RULES_JSON = stringPreferencesKey("private_dns_wifi_rules_json")
 
+    // GPU Renderer Switcher
+    val RENDERER_DESIRED = stringPreferencesKey("renderer_desired")
+    val RENDERER_RESTORE_ON_BOOT = booleanPreferencesKey("renderer_restore_on_boot")
+    val RENDERER_RESTART_SYSTEMUI = booleanPreferencesKey("renderer_restart_systemui")
+
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 
