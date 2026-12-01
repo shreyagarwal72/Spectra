@@ -361,6 +361,12 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
+            val hubAccents = listOf(
+                PetalBadgeVariant.PRIMARY,
+                PetalBadgeVariant.SECONDARY,
+                PetalBadgeVariant.TERTIARY,
+                PetalBadgeVariant.SURFACE_TONAL,
+            )
             groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
                     PetalSectionLabel(
@@ -370,10 +376,16 @@ fun HomeScreen(navController: NavController) {
                 }
                 itemsIndexed(features, key = { _, feature -> feature.route }) { idx, feature ->
                     val pos = petalGroupPositionFor(idx, features.size)
+                    val variant = hubAccents[idx % hubAccents.size]
                     val (container, tint) = if (iconStyleSolid) {
-                        MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+                        when (variant) {
+                            PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+                            PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
+                            PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
+                            else -> MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
+                        }
                     } else {
-                        MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+                        variant.colors()
                     }
 
                     PetalGroupRow(
