@@ -48,7 +48,7 @@ class FlowEngine(private val context: Context) {
         val filter = IntentFilter().apply { needed.forEach { addAction(it) } }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                appContext.registerReceiver(r, filter, Context.RECEIVER_EXPORTED)
+                appContext.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
             } else {
                 @Suppress("UnspecifiedRegisterReceiverFlag")
                 appContext.registerReceiver(r, filter)

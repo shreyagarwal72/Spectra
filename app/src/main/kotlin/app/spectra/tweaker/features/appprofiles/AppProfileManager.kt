@@ -243,7 +243,7 @@ object AppProfileManager {
                 if (value == "null" || value.isBlank()) {
                     ShizukuProcessHelper.runCommand("settings delete system $key")
                 } else {
-                    ShizukuProcessHelper.runCommand("settings put system $key $value")
+                    ShizukuProcessHelper.runCommand("settings put system $key ${ShellInputValidator.quote(value)}")
                 }
             }
             put("min_refresh_rate", s.refreshMin)

@@ -247,18 +247,26 @@ class SpectraForegroundService : Service() {
 // sensor/background feature is enabled.
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) return
+        val bootActions = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+        )
+        if (intent.action !in bootActions) return
 
         // Re-apply the saved GPU renderer: debug.hwui.renderer is runtime-only and resets on reboot.
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                app.spectra.tweaker.features.renderer.RendererHelper.restoreOnBoot()
-            } catch (_: Exception) {
-            } finally {
-                pending.finish()
-            }
+        // Done via WorkManager because waiting for Shizuku can outlive a broadcast's time limit.
+        try {
+            androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(
+                "renderer_restore_on_boot",
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                androidx.work.OneTimeWorkRequestBuilder<app.spectra.tweaker.features.renderer.RendererRestoreWorker>()
+                    .setInitialDelay(20, java.util.concurrent.TimeUnit.SECONDS)
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+            )
+        } catch (_: Exception) {
         }
 
         CoroutineScope(Dispatchers.IO).launch {
@@ -280,7 +288,13 @@ class BootReceiver : BroadcastReceiver() {
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
             ).any { it }
 
-            if (anyEnabled) SpectraForegroundService.start(context)
+            if (anyEnabled) {
+                try {
+                    SpectraForegroundService.start(context)
+                } catch (_: Exception) {
+                    // Background FGS start can be refused on some OEM builds; don't crash the receiver process.
+                }
+            }
         }
     }
 }

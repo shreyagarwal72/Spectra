@@ -42,7 +42,7 @@ object RendererHelper {
     private const val SYSTEM_UI = "com.android.systemui"
     private const val SYSTEM_UI_RESTART_COOLDOWN_MS = 15_000L
     private const val BOOT_WAIT_MS = 90_000L
-    private const val BOOT_POLL_MS = 3_000L
+    private const val BOOT_POLL_MS = 2_000L
 
     @Volatile
     private var lastSystemUiRestart = 0L
@@ -110,18 +110,18 @@ object RendererHelper {
      * SystemUI is not restarted here: the property is set early enough that freshly started
      * processes already use it.
      */
-    suspend fun restoreOnBoot() {
+    suspend fun restoreOnBoot(): Boolean {
         val enabled = AppPreferences.get(AppPreferences.RENDERER_RESTORE_ON_BOOT, true).first()
-        if (!enabled) return
-        val desired = GpuRenderer.fromId(AppPreferences.get(AppPreferences.RENDERER_DESIRED, "").first()) ?: return
+        if (!enabled) return true
+        val desired = GpuRenderer.fromId(AppPreferences.get(AppPreferences.RENDERER_DESIRED, "").first()) ?: return true
 
         var waited = 0L
         while (!ShizukuManager.isReady() && waited < BOOT_WAIT_MS) {
             delay(BOOT_POLL_MS)
             waited += BOOT_POLL_MS
         }
-        if (!ShizukuManager.isReady()) return
-        if (readSnapshot().active == desired) return
-        apply(desired, restartSystemUi = false)
+        if (!ShizukuManager.isReady()) return false
+        if (readSnapshot().active == desired) return true
+        return apply(desired, restartSystemUi = false) is RendererApplyResult.Success
     }
 }

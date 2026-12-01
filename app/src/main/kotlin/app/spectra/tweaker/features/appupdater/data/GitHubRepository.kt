@@ -16,7 +16,11 @@ class GitHubRepository {
         withContext(Dispatchers.IO) {
             try {
                 val url = URL("https://api.github.com/repos/$owner/$repo")
-                val connection = url.openConnection() as HttpURLConnection
+                val connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
                 if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
                 when (connection.responseCode) {
                     200 -> gson.fromJson(connection.inputStream.bufferedReader().readText(), GitHubRepo::class.java)
@@ -33,7 +37,11 @@ class GitHubRepository {
         withContext(Dispatchers.IO) {
             try {
                 val url = URL("https://api.github.com/repos/$owner/$repo/releases/latest")
-                val connection = url.openConnection() as HttpURLConnection
+                val connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
                 if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
                 when (connection.responseCode) {
                     200 -> gson.fromJson(connection.inputStream.bufferedReader().readText(), GitHubRelease::class.java)
@@ -50,7 +58,11 @@ class GitHubRepository {
         withContext(Dispatchers.IO) {
             try {
                 val url = URL("https://api.github.com/repos/$owner/$repo/releases")
-                val connection = url.openConnection() as HttpURLConnection
+                val connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
                 if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
                 when (connection.responseCode) {
                     200 -> gson.fromJson(connection.inputStream.bufferedReader().readText(), Array<GitHubRelease>::class.java).toList()
@@ -67,7 +79,11 @@ class GitHubRepository {
         withContext(Dispatchers.IO) {
             try {
                 val url = URL("https://api.github.com/repos/$owner/$repo/readme")
-                val connection = url.openConnection() as HttpURLConnection
+                val connection = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 20_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
                 if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
                 if (connection.responseCode == 200) {
                     val data = connection.inputStream.bufferedReader().readText()

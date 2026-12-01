@@ -111,6 +111,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     debugImplementation(libs.androidx.ui.tooling)
 
+    testImplementation("junit:junit:4.13.2")
+
     // Hail App Freezer
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.biometric.ktx)

@@ -57,11 +57,11 @@ fun ChargeLimitScreen(navController: NavController) {
     var sliderVal by remember { mutableFloatStateOf(80f) }
     LaunchedEffect(limit) { sliderVal = limit.toFloat() }
 
-    val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     val battLevel = remember {
+        val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val lev = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scl = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-        if (lev >= 0) lev * 100 / scl else 0
+        if (lev >= 0 && scl > 0) lev * 100 / scl else 0
     }
 
     val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -83,6 +84,12 @@ fun CustomQSTilesScreen(navController: NavController) {
                 subtitle = "Start or stop offline noise & binaural beats",
                 icon = Icons.Rounded.GraphicEq,
                 serviceClassName = "app.spectra.tweaker.features.tiles.SoundscapesTileService",
+            ),
+            SpectraTileEntry(
+                title = "GPU Renderer",
+                subtitle = "Switch Vulkan / OpenGL in one tap (Shizuku)",
+                icon = Icons.Rounded.Memory,
+                serviceClassName = "app.spectra.tweaker.features.tiles.RendererTileService",
             ),
             SpectraTileEntry(
                 title = "Freeze All Apps (Hail)",

@@ -116,14 +116,20 @@ object DebloaterHelper {
     }
 
     fun setPackageEnabled(packageName: String, enable: Boolean): Pair<Boolean, String> {
+        if (!ShellInputValidator.isValidPackageName(packageName)) {
+            return false to "Invalid package name: $packageName"
+        }
         val verb = if (enable) "enable" else "disable"
-        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package $verb -k --user 0 $packageName")
+        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package $verb -k --user 0 ${ShellInputValidator.quote(packageName)}")
         val msg = out.ifBlank { err }
         return (msg.contains("Success", ignoreCase = true) || msg.contains("new state", ignoreCase = true)) to msg
     }
 
     fun uninstallForUser(packageName: String): Pair<Boolean, String> {
-        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("pm uninstall -k --user 0 $packageName")
+        if (!ShellInputValidator.isValidPackageName(packageName)) {
+            return false to "Invalid package name: $packageName"
+        }
+        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("pm uninstall -k --user 0 ${ShellInputValidator.quote(packageName)}")
         val msg = out.ifBlank { err }
         return msg.contains("Success", ignoreCase = true) to msg
     }
