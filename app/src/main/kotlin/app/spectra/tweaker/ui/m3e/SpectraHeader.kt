@@ -22,10 +22,15 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,11 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,8 +47,8 @@ import androidx.compose.ui.zIndex
 private val HeaderShape = SmoothRoundedShape(
     topStart = 0.dp,
     topEnd = 0.dp,
-    bottomEnd = 36.dp,
-    bottomStart = 36.dp,
+    bottomEnd = 28.dp,
+    bottomStart = 28.dp,
 )
 
 // Material 3 Expressive Header component ported from Petal's ExpressiveHeader.
@@ -65,14 +66,7 @@ fun ExpressiveHeader(
 ) {
     val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
-    val isDarkSurface = scheme.background.luminance() < 0.5f
-    val headerColor = lerp(
-        scheme.surfaceContainer,
-        scheme.primaryContainer,
-        if (isDarkSurface) 0.30f else 0.42f,
-    )
-    val decorColor = scheme.primary
-    val decorAccent = scheme.tertiary
+    val headerColor = scheme.surfaceContainer
     val backStateHolder = LocalPredictiveBackState.current
 
     Box(modifier.fillMaxWidth().zIndex(1f)) {
@@ -81,14 +75,13 @@ fun ExpressiveHeader(
             color = headerColor,
             contentColor = scheme.onSurface,
             tonalElevation = 0.dp,
-            shadowElevation = 3.dp,
+            shadowElevation = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.fillMaxWidth()) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .expressiveHeaderDecor(decorColor, decorAccent)
                         .statusBarsPadding()
                         .padding(horizontal = 20.dp)
                         .padding(top = 8.dp, bottom = if (bottomContent != null) 10.dp else 16.dp),
@@ -120,14 +113,17 @@ fun ExpressiveHeader(
                                     }
                                 }
                             ) {
-                                ExpressiveIconButton(
-                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = backContentDescription,
+                                FilledTonalIconButton(
                                     onClick = { onBack?.invoke() },
-                                    size = 44.dp,
-                                    containerColor = scheme.primaryContainer,
-                                    contentColor = scheme.onPrimaryContainer,
-                                )
+                                    modifier = Modifier.size(44.dp),
+                                    shape = CircleShape,
+                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = scheme.primaryContainer,
+                                        contentColor = scheme.onPrimaryContainer,
+                                    ),
+                                ) {
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backContentDescription)
+                                }
                                 Spacer(Modifier.width(12.dp))
                             }
                         }
@@ -219,38 +215,16 @@ fun HeaderActionIcon(
     preset: ExpressiveButtonPreset? = null,
     emphasized: Boolean = false,
 ) {
-    ExpressiveIconButton(
-        icon = icon,
-        contentDescription = contentDescription,
+    // `preset` is kept for source compatibility; header buttons are always circular now.
+    FilledTonalIconButton(
         onClick = onClick,
-        size = 44.dp,
-        containerColor = if (emphasized) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
-        contentColor = if (emphasized) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-        preset = preset,
-    )
-}
-
-private fun Modifier.expressiveHeaderDecor(color: Color, accent: Color): Modifier = this.drawWithCache {
-    val preset = PetalShapeState.preset
-    val show = preset != ExpressiveButtonPreset.CIRCLE && preset != ExpressiveButtonPreset.PILL
-    val path = if (show) {
-        buildExpressivePath(
-            ExpressiveButtonPreset.SUNNY,
-            cx = size.width * 0.98f,
-            cy = size.height * 0.02f,
-            radius = size.height * 0.62f,
-        )
-    } else null
-    val path2 = if (show) {
-        buildExpressivePath(
-            ExpressiveButtonPreset.SUNNY,
-            cx = size.width * 0.04f,
-            cy = size.height * 1.02f,
-            radius = size.height * 0.42f,
-        )
-    } else null
-    onDrawBehind {
-        if (path != null) drawPath(path, color.copy(alpha = 0.16f))
-        if (path2 != null) drawPath(path2, accent.copy(alpha = 0.14f))
+        modifier = Modifier.size(44.dp),
+        shape = CircleShape,
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = if (emphasized) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
+            contentColor = if (emphasized) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Icon(icon, contentDescription = contentDescription)
     }
 }

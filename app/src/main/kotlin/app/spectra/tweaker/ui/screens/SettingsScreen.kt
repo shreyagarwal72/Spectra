@@ -130,7 +130,7 @@ fun SettingsScreen(navController: NavController) {
     val dynamicColor by AppPreferences.get(AppPreferences.DYNAMIC_COLOR, true).collectAsState(true)
     val themeMode by AppPreferences.get(AppPreferences.DARK_THEME, 0).collectAsState(0)
     val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
-    val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, true).collectAsState(true)
+    val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
     val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
     val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
