@@ -8,7 +8,20 @@
   var REPO = "shreyagarwal72/Spectra";
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
-  var EMBEDDED = [{
+  var EMBEDDED = [  {
+    version: "1.1.0", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.1.0",
+    body: "### Spectra v1.1.0 (110)
+
+#### ✨ New Features
+- **renderer**: GPU Renderer — switch the system graphics API between Vulkan and OpenGL via Shizuku (`debug.hwui.renderer`), verified by read-back, with optional SystemUI soft-restart, reset to system default, and automatic restore after reboot (inspired by GAMA)
+
+#### 🐛 Bug Fixes
+- **ui**: pass the required `onClick` to `PetalGroupRow` in Install Quarantine and Temporary Permissions, fixing the release build
+
+#### 📝 Docs
+- **readme**: add the Get it on Orion Store badge and GPU Renderer feature entry; credit GAMA in THIRD_PARTY.md"
+  },
+{
     version: "1.0.7", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.0.7",
     body: "#### ✨ New Features\n" +
       "- **flows**: Spectra Flows — trigger → action automations (charger, battery, screen, headset, airplane mode → torch, ringer, DND, volume, launch app, notification, Shizuku shell)\n" +
