@@ -52,11 +52,11 @@ fun AppIconPickerSection() {
                     AppIconManager.Variant.entries.forEach { variant ->
                         val isSelected = variant == selected
                         val bitmap = remember(variant) {
-                            val d = context.getDrawable(variant.mipmap)!!.mutate()
                             val px = 216
+                            val d = context.getDrawable(variant.mipmap)?.mutate()
                             Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888).also {
-                                d.setBounds(0, 0, px, px)
-                                d.draw(Canvas(it))
+                                d?.setBounds(0, 0, px, px)
+                                d?.draw(Canvas(it))
                             }.asImageBitmap()
                         }
                         Column(

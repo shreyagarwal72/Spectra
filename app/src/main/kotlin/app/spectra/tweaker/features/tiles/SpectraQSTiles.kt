@@ -285,3 +285,64 @@ class PrivateDnsTileService : TileService() {
     }
     override fun onDestroy() { scope.cancel() }
 }
+
+// GPU RENDERER TILE (SHIZUKU) — one-tap Vulkan <-> OpenGL toggle, verified by read-back
+class RendererTileService : TileService() {
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    override fun onStartListening() {
+        scope.launch {
+            val ready = ShizukuManager.isReady()
+            val active = if (ready) app.spectra.tweaker.features.renderer.RendererHelper.readSnapshot().active else null
+            render(ready, active, busy = false)
+        }
+    }
+
+    override fun onClick() {
+        if (!ShizukuManager.isReady()) return
+        scope.launch {
+            val helper = app.spectra.tweaker.features.renderer.RendererHelper
+            val current = helper.readSnapshot().active
+            val target = if (current == app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN)
+                app.spectra.tweaker.features.renderer.GpuRenderer.OPENGL
+            else app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN
+            render(true, current, busy = true)
+            val result = helper.apply(target, restartSystemUi = false)
+            if (result is app.spectra.tweaker.features.renderer.RendererApplyResult.Success) {
+                helper.saveChoice(target)
+                render(true, target, busy = false)
+            } else {
+                render(true, current, busy = false, failed = true)
+            }
+        }
+    }
+
+    private fun render(
+        ready: Boolean,
+        active: app.spectra.tweaker.features.renderer.GpuRenderer?,
+        busy: Boolean,
+        failed: Boolean = false,
+    ) {
+        qsTile?.apply {
+            label = "GPU Renderer"
+            state = when {
+                !ready -> Tile.STATE_UNAVAILABLE
+                active == app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN -> Tile.STATE_ACTIVE
+                else -> Tile.STATE_INACTIVE
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                subtitle = when {
+                    !ready -> "Shizuku not running"
+                    busy -> "Switching…"
+                    failed -> "Failed – tap to retry"
+                    active == app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN -> "Vulkan · tap for OpenGL"
+                    active == app.spectra.tweaker.features.renderer.GpuRenderer.OPENGL -> "OpenGL · tap for Vulkan"
+                    else -> "System default · tap for Vulkan"
+                }
+            }
+            updateTile()
+        }
+    }
+
+    override fun onDestroy() { scope.cancel() }
+}

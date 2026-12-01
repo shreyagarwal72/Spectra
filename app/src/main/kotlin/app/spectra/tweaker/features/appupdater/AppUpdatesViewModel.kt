@@ -321,25 +321,33 @@ class AppUpdatesViewModel : ViewModel() {
                 val file = File(cacheDir, "${repo.name}.apk")
                 file.parentFile?.mkdirs()
 
-                val connection = URL(downloadUrl).openConnection() as HttpURLConnection
-                connection.connect()
-
-                if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                    throw Exception("Server returned ${connection.responseCode}")
+                val connection = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 30_000
                 }
-
-                val fileLength = connection.contentLength
-                val input = connection.inputStream
-                val output = FileOutputStream(file)
-                val data = ByteArray(4096)
-                var total: Long = 0
-                var count: Int
-                while (input.read(data).also { count = it } != -1) {
-                    total += count
-                    if (fileLength > 0) _updateProgress.value = total.toFloat() / fileLength
-                    output.write(data, 0, count)
+                try {
+                    if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                        throw Exception("Server returned ${connection.responseCode}")
+                    }
+                    val fileLength = connection.contentLengthLong
+                    var total = 0L
+                    connection.inputStream.use { input ->
+                        FileOutputStream(file).use { output ->
+                            val data = ByteArray(16 * 1024)
+                            var count: Int
+                            while (input.read(data).also { count = it } != -1) {
+                                total += count
+                                if (fileLength > 0) _updateProgress.value = total.toFloat() / fileLength
+                                output.write(data, 0, count)
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    runCatching { file.delete() } // never leave a truncated APK behind
+                    throw e
+                } finally {
+                    connection.disconnect()
                 }
-                output.flush(); output.close(); input.close()
 
                 verifyDownloadedApk(context, file, repo)
 

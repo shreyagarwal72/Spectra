@@ -40,6 +40,12 @@ class IntentShellReceiver : BroadcastReceiver() {
                     ?: "default_sender"
 
                 val now = System.currentTimeMillis()
+                // The `sender` extra is caller-supplied, so per-sender lockout alone can be dodged by
+                // rotating it. A global limiter caps total bad-key attempts regardless of sender.
+                if (now < globalLockedUntil) {
+                    SpectraLog.w(TAG, "IntentShell globally locked out after repeated invalid keys")
+                    return@launch
+                }
                 val lockedUntil = senderLockouts[senderId] ?: 0L
                 if (now < lockedUntil) {
                     SpectraLog.w(TAG, "Sender $senderId is currently locked out from IntentShell")
@@ -55,6 +61,14 @@ class IntentShellReceiver : BroadcastReceiver() {
 
                 if (!keyMatches) {
                     senderLockouts[senderId] = now + LOCKOUT_DURATION_MS
+                    synchronized(failureLock) {
+                        recentFailures.removeAll { now - it > LOCKOUT_DURATION_MS }
+                        recentFailures.add(now)
+                        if (recentFailures.size >= GLOBAL_MAX_FAILURES) {
+                            globalLockedUntil = now + LOCKOUT_DURATION_MS
+                            recentFailures.clear()
+                        }
+                    }
                     SpectraLog.w(TAG, "Invalid IntentShell key from $senderId; locked out for 5 minutes")
                     return@launch
                 }
@@ -97,5 +111,9 @@ class IntentShellReceiver : BroadcastReceiver() {
 
         // Per-sender in-memory lockout map to avoid global denial-of-service
         private val senderLockouts = ConcurrentHashMap<String, Long>()
+        private const val GLOBAL_MAX_FAILURES = 5
+        private val failureLock = Any()
+        private val recentFailures = ArrayList<Long>()
+        @Volatile private var globalLockedUntil = 0L
     }
 }

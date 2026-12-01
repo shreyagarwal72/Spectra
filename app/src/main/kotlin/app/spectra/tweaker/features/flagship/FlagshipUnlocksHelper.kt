@@ -249,7 +249,7 @@ object FlagshipUnlocksHelper {
             subtitle = "Switch HWUI 2D rendering pipeline to Vulkan",
             oem = OemCategory.UNIVERSAL,
             enableCmd = "setprop debug.hwui.renderer skiavk",
-            resetCmd = "setprop debug.hwui.renderer skiagl",
+            resetCmd = "setprop debug.hwui.renderer \"\"",
             readCmd = "getprop debug.hwui.renderer",
             expectedEnabledValue = "skiavk",
         ),

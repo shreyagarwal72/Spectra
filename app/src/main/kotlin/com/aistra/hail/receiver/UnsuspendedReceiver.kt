@@ -11,10 +11,8 @@ import com.aistra.hail.utils.HTarget
 class UnsuspendedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_PACKAGE_UNSUSPENDED_MANUALLY) runCatching {
-            if (HTarget.P) setAppRestricted(
-                intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME)!!,
-                false
-            )
+            val pkg = intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME)
+            if (HTarget.P && pkg != null) setAppRestricted(pkg, false)
             app.setAutoFreezeService()
         }
     }
