@@ -183,6 +183,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
     FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
+    FeatureItem("Settings Time Machine", "Snapshot, diff & revert every system setting", Icons.Rounded.History, Screen.SettingsTimeMachine.route, "Device & System", iconColor = 0xFF5E35B1L),
 )
 
 @Composable
