@@ -92,6 +92,7 @@ sealed class Screen(val route: String) {
     object ActivityStudio      : Screen("activity_studio")
     object SettingsTimeMachine : Screen("settings_time_machine")
     object InstallQuarantine : Screen("install_quarantine")
+    object TempPermissions : Screen("temp_permissions")
 }
 
 @Composable
@@ -223,6 +224,7 @@ fun SpectraNavHost(
         composable(Screen.Reviews.route)            { entry -> PredictiveScreen(navController, entry) { ReviewsScreen(navController) } }
         composable(Screen.SettingsTimeMachine.route) { entry -> PredictiveScreen(navController, entry) { SettingsTimeMachineScreen(navController) } }
         composable(Screen.InstallQuarantine.route) { entry -> PredictiveScreen(navController, entry) { InstallQuarantineScreen(navController) } }
+        composable(Screen.TempPermissions.route) { entry -> PredictiveScreen(navController, entry) { TempPermissionsScreen(navController) } }
     }
     }
 }

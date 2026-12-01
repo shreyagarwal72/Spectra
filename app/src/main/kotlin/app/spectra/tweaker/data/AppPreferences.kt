@@ -299,6 +299,9 @@ object AppPreferences {
     val QUARANTINE_FREEZE = booleanPreferencesKey("quarantine_freeze")
     val QUARANTINE_LOG_JSON = stringPreferencesKey("quarantine_log_json")
 
+    // Temporary Permissions (grants waiting to be revoked), JSON-encoded list
+    val TEMP_PERMS_JSON = stringPreferencesKey("temp_perms_json")
+
     // Notification Hub (history log + dismiss/snooze rules)
     val NOTIF_HUB_ENABLED = booleanPreferencesKey("notif_hub_enabled")
     val NOTIF_HUB_LOG_ENABLED = booleanPreferencesKey("notif_hub_log_enabled")

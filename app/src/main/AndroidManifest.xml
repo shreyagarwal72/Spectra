@@ -250,6 +250,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".features.fakecall.FakeCallAlarmReceiver" android:exported="false" />
+        <receiver android:name=".features.temppermissions.TempPermissionReceiver" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

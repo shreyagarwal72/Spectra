@@ -19,6 +19,9 @@ import app.spectra.tweaker.features.musiclight.MusicLightManager
 import app.spectra.tweaker.features.musicleveler.MusicLevelerOverlayService
 import app.spectra.tweaker.features.quarantine.InstallQuarantineManager
 import app.spectra.tweaker.features.securitymotion.SecurityMotionManager
+import app.spectra.tweaker.features.temppermissions.TempGrantCodec
+import app.spectra.tweaker.features.temppermissions.TempPermissions
+import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.features.torch.ShakeTorchManager
 import app.spectra.tweaker.features.volumebooster.VolumeBoosterManager
 import kotlinx.coroutines.*
@@ -176,6 +179,8 @@ class SpectraForegroundService : Service() {
                 }
             }
             launch { AppPreferences.get(AppPreferences.FLOWS_JSON, "").collect { flowEngine.update(FlowCodec.decode(it)) } }
+            // Retry revoking expired temporary permissions as soon as Shizuku is available
+            launch { ShizukuManager.readyFlow.collect { if (it) TempPermissions.sweep(applicationContext) } }
             launch { AppPreferences.get(AppPreferences.QUARANTINE_ENABLED, false).collect { if (it) quarantineManager.start() else quarantineManager.stop() } }
             launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
             launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
@@ -261,6 +266,7 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
                 AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED,        false).first(),
                 AppPreferences.get(AppPreferences.QUARANTINE_ENABLED,         false).first(),
+                TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
             ).any { it }
 
             if (anyEnabled) SpectraForegroundService.start(context)
