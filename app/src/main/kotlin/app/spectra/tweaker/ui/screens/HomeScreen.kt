@@ -172,6 +172,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
     FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
+    FeatureItem("Install Quarantine", "Lock down new apps the moment they install", Icons.Rounded.Security, Screen.InstallQuarantine.route, "Security", iconColor = 0xFFD84315L),
     FeatureItem("Privacy & Standby Guard", "Clipboard wipe, cam/mic log & standby buckets", Icons.Rounded.Security, Screen.PrivacyGuard.route, "Security", iconColor = 0xFF673AB7L),
     // Communication
     FeatureItem("Walkie Talkie", "Push-to-talk over Wi-Fi Direct", Icons.Rounded.SettingsVoice, Screen.WalkieTalkie.route, "Communication", iconColor = 0xFF009688L),

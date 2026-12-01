@@ -291,6 +291,14 @@ object AppPreferences {
     // Per-app profiles (applied while an app is in the foreground), JSON-encoded list
     val APP_PROFILES_JSON = stringPreferencesKey("app_profiles_json")
 
+    // Install Quarantine (lock down newly installed apps), log is a JSON-encoded list
+    val QUARANTINE_ENABLED = booleanPreferencesKey("quarantine_enabled")
+    val QUARANTINE_REVOKE = booleanPreferencesKey("quarantine_revoke")
+    val QUARANTINE_BACKGROUND = booleanPreferencesKey("quarantine_background")
+    val QUARANTINE_BUCKET = booleanPreferencesKey("quarantine_bucket")
+    val QUARANTINE_FREEZE = booleanPreferencesKey("quarantine_freeze")
+    val QUARANTINE_LOG_JSON = stringPreferencesKey("quarantine_log_json")
+
     // Notification Hub (history log + dismiss/snooze rules)
     val NOTIF_HUB_ENABLED = booleanPreferencesKey("notif_hub_enabled")
     val NOTIF_HUB_LOG_ENABLED = booleanPreferencesKey("notif_hub_log_enabled")

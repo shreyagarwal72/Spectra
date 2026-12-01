@@ -17,6 +17,7 @@ import app.spectra.tweaker.features.flows.FlowEngine
 import app.spectra.tweaker.features.keepon.KeepScreenOnTileService
 import app.spectra.tweaker.features.musiclight.MusicLightManager
 import app.spectra.tweaker.features.musicleveler.MusicLevelerOverlayService
+import app.spectra.tweaker.features.quarantine.InstallQuarantineManager
 import app.spectra.tweaker.features.securitymotion.SecurityMotionManager
 import app.spectra.tweaker.features.torch.ShakeTorchManager
 import app.spectra.tweaker.features.volumebooster.VolumeBoosterManager
@@ -35,6 +36,7 @@ class SpectraForegroundService : Service() {
     private lateinit var securityMotionManager: SecurityMotionManager
     private lateinit var chargeLimitManager:    ChargeLimitManager
     private lateinit var flowEngine:            FlowEngine
+    private lateinit var quarantineManager:     InstallQuarantineManager
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -57,6 +59,7 @@ class SpectraForegroundService : Service() {
         securityMotionManager = SecurityMotionManager(this)
         chargeLimitManager    = ChargeLimitManager(this)
         flowEngine            = FlowEngine(this)
+        quarantineManager     = InstallQuarantineManager(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -173,6 +176,7 @@ class SpectraForegroundService : Service() {
                 }
             }
             launch { AppPreferences.get(AppPreferences.FLOWS_JSON, "").collect { flowEngine.update(FlowCodec.decode(it)) } }
+            launch { AppPreferences.get(AppPreferences.QUARANTINE_ENABLED, false).collect { if (it) quarantineManager.start() else quarantineManager.stop() } }
             launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
             launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
             // BUG FIX: use dedicated cancellable Job for auto-update delay
@@ -205,7 +209,7 @@ class SpectraForegroundService : Service() {
         shakeTorchManager.stop(); twistCameraManager.stop(); musicLightManager.stop()
         chargingSoundManager.stop(); chargingAnimManager.stop(); flipToDndManager.stop()
         volumeBoosterManager.release(); securityMotionManager.stop(); chargeLimitManager.stop()
-        flowEngine.stop()
+        flowEngine.stop(); quarantineManager.stop()
         KeepScreenOnTileService.releaseWakeLock()
     }
 
@@ -256,6 +260,7 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED,      false).first(),
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
                 AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED,        false).first(),
+                AppPreferences.get(AppPreferences.QUARANTINE_ENABLED,         false).first(),
             ).any { it }
 
             if (anyEnabled) SpectraForegroundService.start(context)
