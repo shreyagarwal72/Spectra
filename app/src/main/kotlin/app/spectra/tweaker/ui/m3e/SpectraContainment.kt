@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -542,73 +544,89 @@ fun PetalStatusHeroCard(
     statusActive: Boolean = true,
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null,
+    busy: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val containerColor = if (statusActive) scheme.surfaceContainerHigh else scheme.errorContainer
+    val contentColor = if (statusActive) scheme.onSurface else scheme.onErrorContainer
+    val badgeContainer = if (statusActive) scheme.primaryContainer else scheme.error
+    val badgeContent = if (statusActive) scheme.onPrimaryContainer else scheme.onError
+    val showAction = actionLabel != null && onActionClick != null
     PetalHeroCard(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(24.dp),
+        containerColor = containerColor,
     ) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 PetalGroupIconBadge(
-                    icon = icon,
-                    container = MaterialTheme.colorScheme.secondary,
-                    tint = MaterialTheme.colorScheme.onSecondary,
-                    size = 48.dp,
+                    shape = CircleShape,
+                    containerColor = badgeContainer,
+                    contentColor = badgeContent,
+                    size = 40.dp,
                     iconSize = 24.dp,
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = PetalText.cardTitle, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    Text(subtitle, style = PetalText.cardBody, color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f))
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f, fill = false),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    if (busy) {
+                        PetalLoadingIndicator(Modifier.size(24.dp))
+                    } else {
+                        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = PetalText.cardTitle, color = contentColor)
+                    Text(subtitle, style = PetalText.cardBody, color = contentColor.copy(alpha = 0.85f))
+                    Spacer(Modifier.height(6.dp))
+                    // Non-interactive AssistChip-style status label.
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (statusActive) scheme.secondaryContainer else contentColor.copy(alpha = 0.12f),
+                        contentColor = if (statusActive) scheme.onSecondaryContainer else contentColor,
                     ) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(ExpressiveButtonShape)
-                                .background(if (statusActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
-                        )
                         Text(
                             text = statusText,
                             style = PetalText.badge,
-                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         )
                     }
                 }
-                if (actionLabel != null && onActionClick != null) {
-                    Spacer(Modifier.width(8.dp))
-                    TextButton(
-                        onClick = onActionClick,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                if (statusActive && trailing != null) {
+                    trailing()
+                }
+            }
+            if (showAction) {
+                if (statusActive) {
+                    PetalTonalButton(onClick = onActionClick!!) {
+                        Text(actionLabel!!, style = PetalText.button)
+                    }
+                } else {
+                    PetalButton(
+                        onClick = onActionClick!!,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = scheme.error,
+                            contentColor = scheme.onError,
+                        ),
                     ) {
-                        Text(actionLabel, style = PetalText.button)
+                        Text(actionLabel!!, style = PetalText.button)
                     }
                 }
             }
         }
     }
 }
+
+/** Dims and (together with `enabled = false` on the controls) visually disables content below a missing-permission banner. */
+fun Modifier.petalDimWhen(dimmed: Boolean): Modifier = if (dimmed) this.alpha(0.5f) else this
 
 @Composable
 fun PetalSelectableOptionCard(

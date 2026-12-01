@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -26,6 +27,9 @@ import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -71,6 +75,8 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -83,7 +89,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -100,10 +105,11 @@ import app.spectra.tweaker.ui.m3e.PetalSectionLabel
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.m3e.PetalGroup
 import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraSignatureFooter
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
-import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
@@ -267,23 +273,58 @@ fun HomeScreen(navController: NavController) {
         },
     ) { padding ->
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
-        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            item(key = "hero_status") {
-                PetalStatusHeroCard(
-                    title = "System Permissions",
-                    subtitle = "Accessibility, overlay & Shizuku bridge status",
-                    statusText = "$readyCount of 3 active",
-                    icon = Icons.Rounded.Security,
-                    statusActive = readyCount > 0,
-                    actionLabel = "Configure",
-                    onActionClick = { navController.navigate(Screen.Settings.route) },
-                )
+            item(key = "permissions_status") {
+                if (readyCount < 3) {
+                    val pending = listOf(
+                        Triple("Accessibility", a11yOk, "Needed for gestures and screen-off actions"),
+                        Triple("Display over apps", overlayOk, "Needed for overlays and floating tools"),
+                        Triple("Shizuku bridge", shizukuOk, "Needed for privileged shell tweaks"),
+                    )
+                    val fixActions = listOf<() -> Unit>(
+                        { PermissionManager.openAccessibilitySettings(context) },
+                        { PermissionManager.openOverlaySettings(context) },
+                        { navController.navigate(Screen.Shizuku.route) },
+                    )
+                    Column {
+                        PetalSectionLabel(
+                            text = "$readyCount of 3 permissions",
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                        PetalGroup(rowCount = pending.size) { index, pos ->
+                            val (name, granted, hint) = pending[index]
+                            PetalGroupRow(
+                                icon = if (granted) Icons.Rounded.Check else Icons.Rounded.Warning,
+                                title = name,
+                                subtitle = if (granted) "Granted" else hint,
+                                position = pos,
+                                iconContainer = if (granted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+                                iconTint = if (granted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                                onClick = { if (!granted) fixActions[index]() },
+                                trailing = {
+                                    if (!granted) {
+                                        PetalTonalButton(
+                                            onClick = { fixActions[index]() },
+                                            contentPadding = PaddingValues(horizontal = 16.dp),
+                                        ) { Text("Fix", style = PetalText.button) }
+                                    }
+                                },
+                            )
+                        }
+                    }
+                } else {
+                    PetalGroupRow(
+                        icon = Icons.Rounded.VerifiedUser,
+                        title = "All permissions on",
+                        position = PetalGroupPosition.SINGLE,
+                        onClick = { navController.navigate(Screen.Settings.route) },
+                    )
+                }
                 Spacer(Modifier.height(11.dp))
             }
 
@@ -297,6 +338,9 @@ fun HomeScreen(navController: NavController) {
                             selected = selectedCategory == cat,
                             onClick = { selectedCategory = cat },
                             label = { Text(cat, style = PetalText.chip) },
+                            leadingIcon = if (selectedCategory == cat) {
+                                { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                            } else null,
                         )
                     }
                 }
@@ -317,12 +361,6 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
-            val hubAccents = listOf(
-                PetalBadgeVariant.PRIMARY,
-                PetalBadgeVariant.SECONDARY,
-                PetalBadgeVariant.TERTIARY,
-                PetalBadgeVariant.SURFACE_TONAL,
-            )
             groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
                     PetalSectionLabel(
@@ -332,16 +370,10 @@ fun HomeScreen(navController: NavController) {
                 }
                 itemsIndexed(features, key = { _, feature -> feature.route }) { idx, feature ->
                     val pos = petalGroupPositionFor(idx, features.size)
-                    val variant = hubAccents[idx % hubAccents.size]
                     val (container, tint) = if (iconStyleSolid) {
-                        when (variant) {
-                            PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-                            PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
-                            PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
-                            else -> MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
-                        }
+                        MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
                     } else {
-                        variant.colors()
+                        MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
                     }
 
                     PetalGroupRow(

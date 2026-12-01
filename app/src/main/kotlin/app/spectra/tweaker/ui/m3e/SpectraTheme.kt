@@ -38,7 +38,7 @@ enum class ColorStyle(val label: String) {
     }
 }
 
-val LocalBloomEnabled = compositionLocalOf { true }
+val LocalBloomEnabled = compositionLocalOf { false }
 val LocalAmoledEnabled = compositionLocalOf { false }
 val LocalColorStyle = compositionLocalOf { ColorStyle.EXPRESSIVE }
 
@@ -158,7 +158,7 @@ fun SpectraExpressiveTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     useAmoled: Boolean = false,
-    bloomEnabled: Boolean = true,
+    bloomEnabled: Boolean = false,
     customPrimaryHex: String = "",
     appFont: AppFont = AppFont.SPECTRA,
     fontPreset: GSFlexPreset = GSFlexPreset.SIGNATURE,
