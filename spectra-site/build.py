@@ -2,7 +2,7 @@
 """Assemble Spectra site pages: wraps src/<page>.html (the <main> content)
 in the shared <head> and script tags. Run: python3 build.py
 Header, dock, sheets and footer are injected at runtime by page.js."""
-import datetime, json, pathlib, re
+import datetime, html, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://spectra-tweaker.pages.dev"  # change to your deployed domain
@@ -10,22 +10,22 @@ TODAY = datetime.date.today().isoformat()
 
 PAGES = {
     # page id: (title, description, extra scripts)
-    "index": ("Spectra: Material 3 Expressive tweak & utility suite for Android",
-              "Spectra packs 45+ Android tweaks and utilities into one Material 3 Expressive app: gestures, audio, Shizuku tools, Private DNS, blur, widgets and more.", ["features.js"]),
-    "features": ("All features · Spectra", "Search and filter every Spectra tool by category and the permissions it needs.", ["features.js"]),
-    "playground": ("Live playground · Spectra", "Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more.", ["playground.js"]),
-    "download": ("Download · Spectra", "Get the latest Spectra APK from GitHub Releases, check the file and keep it updated.", []),
-    "changelog": ("Changelog · Spectra", "Every Spectra release, fetched live from GitHub.", ["changelog.js"]),
-    "reviews": ("Rate Spectra · Ratings & reviews", "Loving Spectra? Leave an honest rating and review, no account needed. Read what others think of the free Material 3 Expressive Android tweak app.", ["reviews-config.js"]),
-    "faq": ("FAQ · Spectra", "Answers about installing Spectra, Shizuku, permissions, safety and features.", []),
-    "permissions": ("Permissions & Shizuku · Spectra", "What each Spectra permission does, which features need it, and how to set up Shizuku.", []),
-    "support": ("Support · Spectra", "Get help with Spectra, report bugs and request features.", []),
-    "design": ("Design language · Spectra", "Spectra's Material 3 Expressive and Petal design language, live.", []),
-    "architecture": ("Architecture · Spectra", "How Spectra is built: Compose UI, services, privilege bridges and the Hail freeze engine.", []),
-    "privacy": ("Privacy · Spectra", "Spectra collects nothing. Here is exactly what stays on your phone.", []),
-    "terms": ("Terms · Spectra", "Terms of use for the Spectra app and website.", []),
-    "licenses": ("Licenses and credits · Spectra", "Spectra's license and the open-source projects it builds on.", []),
-    "code-of-conduct": ("Code of conduct · Spectra", "How we work together in the Spectra community.", []),
+    "index": ("Spectra: Free Android Tweaks & Utilities, No Root (Shizuku)",
+              "Spectra packs 45+ Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Private DNS, blur and more.", ["features.js"]),
+    "features": ("All Spectra Features: 45+ Android Tweaks & Tools", "Search and filter every Spectra tool by category and the permission it needs: gestures, audio, display, privacy, Shizuku power tools and widgets.", ["features.js"]),
+    "playground": ("Live Playground: Try Spectra Tools in Your Browser", "Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.", ["playground.js"]),
+    "download": ("Download Spectra APK for Android (Free, Open Source)", "Download the latest Spectra APK for Android 12+ from GitHub Releases, verify the file and keep it updated with the built-in updater.", []),
+    "changelog": ("Spectra Changelog: New Features & Fixes", "Every Spectra release with its new tools, fixes and improvements, fetched live from GitHub Releases. See what changed in the latest version.", ["changelog.js"]),
+    "reviews": ("Rate Spectra · Ratings & Reviews", "Loving Spectra? Leave an honest rating and review, no account needed. Read what others think of the free Material 3 Expressive Android tweak app.", ["reviews-config.js"]),
+    "faq": ("Spectra FAQ: Shizuku, Root, Permissions & Safety", "Answers about Spectra: supported Android versions, whether you need root, setting up Shizuku, permissions, safety, battery use and features.", []),
+    "permissions": ("Spectra Permissions & Shizuku Setup Guide", "What each Spectra permission does, which features need it, and a step-by-step guide to setting up Shizuku over wireless debugging, no root needed.", []),
+    "support": ("Spectra Support: Get Help & Report Bugs", "Get help with Spectra, report bugs on GitHub, request features and join the Telegram community. What to include for a fast fix.", []),
+    "design": ("Spectra Design Language: Material 3 Expressive", "Spectra's Material 3 Expressive and Petal design language, live: shapes, colour palettes, typography, motion and components you can try.", []),
+    "architecture": ("Spectra Architecture: How the App Is Built", "How Spectra is built: Kotlin and Jetpack Compose UI, background services, Shizuku and Dhizuku privilege bridges and the Hail freeze engine.", []),
+    "privacy": ("Spectra Privacy Policy", "Spectra has no ads, analytics or tracking and keeps your data on your phone. The only exception is an optional public review you choose to post.", []),
+    "terms": ("Spectra Terms of Use", "Terms of use for the Spectra Android app and website: GPL-3.0 licence, no warranty, acceptable use of power tools and how to contact us.", []),
+    "licenses": ("Spectra Licenses & Open-Source Credits", "Spectra's GPL-3.0-or-later licence and the open-source projects, libraries and fonts it builds on, with credits to their authors.", []),
+    "code-of-conduct": ("Spectra Community Code of Conduct", "How we work together in the Spectra community on GitHub and Telegram: expected behaviour, unacceptable behaviour and how to report problems.", []),
     "404": ("Page not found · Spectra", "That page does not exist.", []),
 }
 
@@ -87,44 +87,78 @@ TAIL = """</main>
 # Per-page social preview images (path, width, height); others use the app icon.
 OG_IMAGES = {"reviews": ("assets/og/reviews.png", 1280, 720)}
 
+def app_version():
+    m = re.search(r'versionName\s*=\s*"([^"]+)"', (ROOT.parent / "app" / "build.gradle.kts").read_text())
+    return m.group(1) if m else ""
+
+
+def faq_entries():
+    """(question, answer) pairs parsed from src/faq.html, for FAQPage schema and llms.txt."""
+    src = (ROOT / "src" / "faq.html").read_text()
+    out = []
+    for q, a in re.findall(r'<span>([^<]+)</span><i data-i="chev"></i></button></h3>\s*<div class="acc-panel"[^>]*><div><div class="acc-body">(.*?)</div></div></div>', src, re.S):
+        text = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", a))).strip()
+        out.append((html.unescape(q).strip(), text.replace(" .", ".").replace(" ,", ",")))
+    return out
+
+
 def build_json_ld(pid, title, desc, url):
+    site = {"@type": "WebSite", "@id": f"{SITE}/#website", "name": "Spectra", "url": f"{SITE}/", "inLanguage": "en"}
     if pid == "index":
-        data = {
+        data = [{
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
+            "@id": f"{SITE}/#app",
             "name": "Spectra",
             "description": desc,
             "url": url,
             "image": f"{SITE}/assets/icons/icon-512.png",
             "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Android 12+",
-            "softwareVersion": "1.0.0",
+            "operatingSystem": "Android 12 or later",
+            "softwareVersion": app_version(),
             "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-            "author": {
-                "@type": "Person",
-                "name": "Vanshu",
-                "url": "https://github.com/shreyagarwal72",
-            },
-            "offers": {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "USD",
-            },
-        }
+            "isAccessibleForFree": True,
+            "downloadUrl": "https://github.com/shreyagarwal72/Spectra/releases/latest",
+            "featureList": ["45+ Android tweaks and utilities", "Shizuku and Dhizuku power tools without root",
+                            "App Freezer (Hail engine)", "Gesture tools", "Audio tools", "Private DNS",
+                            "Display scaling with safe auto-revert", "Material 3 Expressive design"],
+            "author": {"@type": "Person", "name": "Vanshu", "url": "https://github.com/shreyagarwal72"},
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "sameAs": ["https://github.com/shreyagarwal72/Spectra"],
+        }, {"@context": "https://schema.org", **site, "about": {"@id": f"{SITE}/#app"}}]
     else:
-        data = {
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-            "name": title,
-            "description": desc,
-            "url": url,
-            "isPartOf": {
-                "@type": "WebSite",
-                "name": "Spectra",
-                "url": SITE,
-            },
-        }
-    return json.dumps(data, separators=(",", ":"))
+        crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": title.split(" · ")[0].split(":")[0], "item": url}]}
+        page = {"@context": "https://schema.org", "@type": "FAQPage" if pid == "faq" else "WebPage",
+                "name": title, "description": desc, "url": url, "isPartOf": site, "breadcrumb": crumbs}
+        if pid == "faq":
+            page["mainEntity"] = [{"@type": "Question", "name": q,
+                                   "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq_entries()]
+        data = page
+    return json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+
+
+def build_llms_txt():
+    lines = [
+        "# Spectra", "",
+        "> Spectra is a free, open-source (GPL-3.0-or-later) Android app for Android 12+ that bundles 45+ system tweaks and utilities into one Material 3 Expressive interface. Most tools work without root; power tools use Shizuku (or Dhizuku / Device Owner). No ads, no analytics, no tracking.", "",
+        "Key facts:",
+        f"- Latest version: {app_version()}",
+        "- Platform: Android 12 (SDK 31) or newer; built with Kotlin and Jetpack Compose",
+        "- Get it: https://github.com/shreyagarwal72/Spectra/releases/latest (APK)",
+        "- Source: https://github.com/shreyagarwal72/Spectra", "",
+        "## Pages",
+    ]
+    for p, (t, d, _) in PAGES.items():
+        if p == "404":
+            continue
+        lines.append(f"- [{t}]({SITE}{'/' if p == 'index' else '/' + p}): {d}")
+    lines += ["", "## FAQ"]
+    for q, a in faq_entries():
+        lines += ["", f"### {q}", a]
+    (ROOT / "llms.txt").write_text("\n".join(lines) + "\n")
+
 
 def main():
     for pid, (title, desc, extra) in PAGES.items():
@@ -144,6 +178,7 @@ def main():
         for p in PAGES if p != "404"
     )
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    build_llms_txt()
     print("built", len(PAGES), "pages")
 
 if __name__ == "__main__":
