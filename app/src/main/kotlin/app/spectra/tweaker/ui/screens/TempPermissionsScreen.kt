@@ -130,6 +130,7 @@ fun TempPermissionsScreen(navController: NavController) {
                                 subtitle = if (left > 0) "Revokes in ${(left + 59_999) / 60_000} min"
                                 else "Expired, waiting for Shizuku to revoke",
                                 position = petalGroupPositionFor(index, grants.size),
+                                onClick = {},
                                 trailing = {
                                     IconButton(onClick = {
                                         scope.launch {

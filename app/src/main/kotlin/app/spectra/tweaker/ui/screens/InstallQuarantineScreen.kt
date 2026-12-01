@@ -141,6 +141,7 @@ fun InstallQuarantineScreen(navController: NavController) {
                                 subtitle = entry.summary + " · " +
                                     DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(entry.time)),
                                 position = petalGroupPositionFor(index, log.size),
+                                onClick = {},
                                 trailing = {
                                     IconButton(onClick = {
                                         scope.launch {
