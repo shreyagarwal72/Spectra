@@ -22,15 +22,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -113,17 +108,14 @@ fun ExpressiveHeader(
                                     }
                                 }
                             ) {
-                                FilledTonalIconButton(
+                                ExpressiveIconButton(
+                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = backContentDescription,
                                     onClick = { onBack?.invoke() },
-                                    modifier = Modifier.size(44.dp),
-                                    shape = CircleShape,
-                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                        containerColor = scheme.primaryContainer,
-                                        contentColor = scheme.onPrimaryContainer,
-                                    ),
-                                ) {
-                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backContentDescription)
-                                }
+                                    size = 44.dp,
+                                    containerColor = scheme.primaryContainer,
+                                    contentColor = scheme.onPrimaryContainer,
+                                )
                                 Spacer(Modifier.width(12.dp))
                             }
                         }
@@ -215,16 +207,13 @@ fun HeaderActionIcon(
     preset: ExpressiveButtonPreset? = null,
     emphasized: Boolean = false,
 ) {
-    // `preset` is kept for source compatibility; header buttons are always circular now.
-    FilledTonalIconButton(
+    ExpressiveIconButton(
+        icon = icon,
+        contentDescription = contentDescription,
         onClick = onClick,
-        modifier = Modifier.size(44.dp),
-        shape = CircleShape,
-        colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = if (emphasized) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer,
-            contentColor = if (emphasized) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
-        Icon(icon, contentDescription = contentDescription)
-    }
+        size = 44.dp,
+        containerColor = if (emphasized) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
+        contentColor = if (emphasized) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+        preset = preset,
+    )
 }

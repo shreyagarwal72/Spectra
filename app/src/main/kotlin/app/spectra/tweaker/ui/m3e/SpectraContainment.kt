@@ -567,18 +567,24 @@ fun PetalStatusHeroCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                PetalGroupIconBadge(
-                    shape = CircleShape,
-                    containerColor = badgeContainer,
-                    contentColor = badgeContent,
-                    size = 40.dp,
-                    iconSize = 24.dp,
-                ) {
-                    if (busy) {
+                if (busy) {
+                    PetalGroupIconBadge(
+                        shape = CircleShape,
+                        containerColor = badgeContainer,
+                        contentColor = badgeContent,
+                        size = 48.dp,
+                        iconSize = 24.dp,
+                    ) {
                         PetalLoadingIndicator(Modifier.size(24.dp))
-                    } else {
-                        Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
                     }
+                } else {
+                    PetalGroupIconBadge(
+                        icon = icon,
+                        container = badgeContainer,
+                        tint = badgeContent,
+                        size = 48.dp,
+                        iconSize = 24.dp,
+                    )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, style = PetalText.cardTitle, color = contentColor)
