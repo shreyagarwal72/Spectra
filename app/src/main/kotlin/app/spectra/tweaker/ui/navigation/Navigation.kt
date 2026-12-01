@@ -82,6 +82,7 @@ sealed class Screen(val route: String) {
     object UniversalPip        : Screen("universal_pip")
     object IntentShell         : Screen("intent_shell")
     object PrivateDns          : Screen("private_dns")
+    object GpuRenderer         : Screen("gpu_renderer")
     object HotspotManager      : Screen("hotspot_manager")
     object PixelGridSaver      : Screen("pixel_grid_saver")
     object AppUpdates          : Screen("app_updates")
@@ -218,6 +219,7 @@ fun SpectraNavHost(
         composable(Screen.AppProfiles.route)        { entry -> PredictiveScreen(navController, entry) { AppProfilesScreen(navController) } }
         composable(Screen.NotificationHub.route)    { entry -> PredictiveScreen(navController, entry) { NotificationHubScreen(navController) } }
         composable(Screen.ActivityStudio.route)     { entry -> PredictiveScreen(navController, entry) { ActivityStudioScreen(navController) } }
+        composable(Screen.GpuRenderer.route)        { entry -> PredictiveScreen(navController, entry) { GpuRendererScreen(navController) } }
         composable(Screen.HotspotManager.route)     { entry -> PredictiveScreen(navController, entry) { HotspotManagerScreen(navController) } }
         composable(Screen.PixelGridSaver.route)     { entry -> PredictiveScreen(navController, entry) { PixelGridSaverScreen(navController) } }
         composable(Screen.AppUpdates.route)         { entry -> PredictiveScreen(navController, entry) { AppUpdatesScreen(navController) } }

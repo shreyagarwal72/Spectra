@@ -250,6 +250,17 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) return
 
+        // Re-apply the saved GPU renderer: debug.hwui.renderer is runtime-only and resets on reboot.
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                app.spectra.tweaker.features.renderer.RendererHelper.restoreOnBoot()
+            } catch (_: Exception) {
+            } finally {
+                pending.finish()
+            }
+        }
+
         CoroutineScope(Dispatchers.IO).launch {
             val anyEnabled = listOf(
                 AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED,        false).first(),

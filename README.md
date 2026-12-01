@@ -38,6 +38,10 @@
       <img alt="Report Issues" src="docs/readme/light/btn-issues.svg" height="52">
     </picture>
   </a>
+  &nbsp;&nbsp;
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=spectra">
+    <img alt="Get it on Orion Store" src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" height="52">
+  </a>
 </p>
 
 <br/>
@@ -214,6 +218,7 @@ Spectra packs **40 native Android screens & utilities** organized across focused
 - **Flagship Unlocks** — Per-OEM & cross-device feature/FPS/AI unlocks with SystemUI soft-restart via Shizuku
 - **Hardware Benchmark & Testers** — Clean-room CPU, RAM & Storage benchmarks plus Dead-Pixel & Touch-Hz testers
 - **Battery Health & Charge Limit** — Shizuku-assisted maximum capacity measurement, cycle/health stats & threshold alarms
+- **GPU Renderer Switcher** — Switch the system graphics API between Vulkan and OpenGL via Shizuku, with SystemUI soft-restart and restore-on-boot (inspired by GAMA)
 - **Task Manager & Cache Cleaner** — Live process/RAM inspector with pull-to-refresh and Shizuku cache cleanup
 - **Inbuilt Terminal & Shizuku Bridge** — Local shell command runner with 10 themes & Shizuku privilege manager
 
