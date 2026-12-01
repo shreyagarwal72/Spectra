@@ -111,7 +111,26 @@ jobs:
               else:
                   others.append(f"- {msg}")
 
-          lines = [f"### Spectra v{version} ({code})", ""]
+          # Human-written update name + highlights live in release-notes/v<version>.md (see AGENTS.md).
+          # First line "# <Update name>" becomes the release title; the rest is shown above the commit list.
+          notes_file = f"release-notes/v{version}.md"
+          title, intro = "", ""
+          if os.path.exists(notes_file):
+              raw = open(notes_file, encoding="utf-8").read().strip().splitlines()
+              if raw and raw[0].startswith("#"):
+                  title = raw[0].lstrip("#").strip()
+                  intro = "\n".join(raw[1:]).strip()
+              else:
+                  intro = "\n".join(raw).strip()
+          else:
+              print(f"::warning::{notes_file} is missing - add a named update and changelog (see AGENTS.md)")
+          full_title = f"Spectra v{version} ({code})" + (f" - {title}" if title else "")
+          with open("/tmp/release_title.txt", "w", encoding="utf-8") as f:
+              f.write(full_title)
+
+          lines = [f"### Spectra v{version} ({code})" + (f" - {title}" if title else ""), ""]
+          if intro:
+              lines.extend([intro, ""])
           for t in ORDER:
               if buckets[t]:
                   lines.append(f"#### {SECTIONS[t]}")
@@ -224,18 +243,19 @@ jobs:
         run: |
           APK_PATH="build/release/Spectra-v${VERSION}-release.apk"
           NOTES=$(cat /tmp/release_notes.md)
+          TITLE=$(cat /tmp/release_title.txt 2>/dev/null || echo "Spectra v${VERSION} (${CODE})")
 
           # Always publish to GitHub Releases: update existing release if tag exists, otherwise create it.
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG already exists — updating APK and release notes."
             gh release upload "$TAG" "$APK_PATH" --clobber
             gh release edit "$TAG" \
-              --title "Spectra v${VERSION} (${CODE})" \
+              --title "$TITLE" \
               --notes "$NOTES" \
               --latest
           else
             gh release create "$TAG" "$APK_PATH" \
-              --title "Spectra v${VERSION} (${CODE})" \
+              --title "$TITLE" \
               --notes "$NOTES" \
               --latest
           fi
