@@ -90,6 +90,7 @@ sealed class Screen(val route: String) {
     object AppProfiles         : Screen("app_profiles")
     object NotificationHub     : Screen("notification_hub")
     object ActivityStudio      : Screen("activity_studio")
+    object SettingsTimeMachine : Screen("settings_time_machine")
 }
 
 @Composable
@@ -219,6 +220,7 @@ fun SpectraNavHost(
         composable(Screen.PixelGridSaver.route)     { entry -> PredictiveScreen(navController, entry) { PixelGridSaverScreen(navController) } }
         composable(Screen.AppUpdates.route)         { entry -> PredictiveScreen(navController, entry) { AppUpdatesScreen(navController) } }
         composable(Screen.Reviews.route)            { entry -> PredictiveScreen(navController, entry) { ReviewsScreen(navController) } }
+        composable(Screen.SettingsTimeMachine.route) { entry -> PredictiveScreen(navController, entry) { SettingsTimeMachineScreen(navController) } }
     }
     }
 }
