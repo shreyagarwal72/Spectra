@@ -1,0 +1,10 @@
+# Keep GitHub's language bar Kotlin-only
+spectra-site/** linguist-vendored
+docs/** linguist-vendored
+firebase/** linguist-vendored
+scripts/** linguist-vendored
+gradle/** linguist-vendored
+gradlew linguist-vendored
+gradlew.bat linguist-vendored
+build/** linguist-generated
+app/release/** linguist-generated
