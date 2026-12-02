@@ -65,7 +65,6 @@ import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
-import app.spectra.tweaker.ui.m3e.PetalSettingsSliderRow
 import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerRow
@@ -334,29 +333,29 @@ fun VolumeStylesScreen(navController: NavController) {
                                 variant = variant,
                             )
                         }
-                        row { pos, variant ->
-                            PetalSettingsSliderRow(
-                                icon = Icons.Rounded.RoundedCorner,
-                                title = "Corner Radius",
-                                value = cornerRadius,
-                                valueRange = 12f..36f,
-                                valueLabel = "${cornerRadius.toInt()} dp",
-                                onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_CORNER_RADIUS, it) } },
-                                position = pos,
-                                variant = variant,
-                            )
+                        row { pos, _ ->
+                            PetalGroupContainerCard(position = pos) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Corner Radius: ${cornerRadius.toInt()} dp", style = MaterialTheme.typography.labelLarge)
+                                    androidx.compose.material3.Slider(
+                                        value = cornerRadius,
+                                        onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_CORNER_RADIUS, it) } },
+                                        valueRange = 12f..36f,
+                                    )
+                                }
+                            }
                         }
-                        row { pos, variant ->
-                            PetalSettingsSliderRow(
-                                icon = Icons.Rounded.Opacity,
-                                title = "Panel Opacity",
-                                value = opacity,
-                                valueRange = 0.55f..1f,
-                                valueLabel = "${(opacity * 100).toInt()}%",
-                                onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_OPACITY, it) } },
-                                position = pos,
-                                variant = variant,
-                            )
+                        row { pos, _ ->
+                            PetalGroupContainerCard(position = pos) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Panel Opacity: ${(opacity * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
+                                    androidx.compose.material3.Slider(
+                                        value = opacity,
+                                        onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_OPACITY, it) } },
+                                        valueRange = 0.55f..1f,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
