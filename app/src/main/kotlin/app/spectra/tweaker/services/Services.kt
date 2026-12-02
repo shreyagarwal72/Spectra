@@ -271,6 +271,18 @@ class BootReceiver : BroadcastReceiver() {
         } catch (_: Exception) {
         }
 
+        try {
+            androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(
+                "oplus_effects_restore_on_boot",
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                androidx.work.OneTimeWorkRequestBuilder<app.spectra.tweaker.features.flagship.OplusEffectsRestoreWorker>()
+                    .setInitialDelay(25, java.util.concurrent.TimeUnit.SECONDS)
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+            )
+        } catch (_: Exception) {
+        }
+
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
           try {
