@@ -114,7 +114,6 @@ import app.spectra.tweaker.ui.navigation.Screen
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import app.spectra.tweaker.ui.m3e.PetalDialog
-import app.spectra.tweaker.ui.m3e.PetalTextButton
 import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -927,41 +926,14 @@ fun SettingsScreen(navController: NavController) {
         PetalDialog(
             onDismissRequest = { showAdbPermDialog = false },
             title = "Grant All via ADB",
-            icon = Icons.Rounded.Terminal,
-            confirmButton = {
-                PetalTonalButton(
-                    onClick = {
-                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbGrantCmd))
-                        Toast.makeText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
-                        showAdbPermDialog = false
-                    },
-                ) { Text("Copy Command", style = PetalText.button) }
+            confirmText = "Copy Command",
+            onConfirm = {
+                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbGrantCmd))
+                Toast.makeText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
+                showAdbPermDialog = false
             },
-            dismissButton = {
-                PetalTextButton(
-                    onClick = {
-                        if (PermissionManager.isShizukuGranted()) {
-                            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                                app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
-                                    PermissionManager.buildGrantAllShellScript(context.packageName)
-                                )
-                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                    Toast.makeText(context, "Permissions granted via Shizuku", Toast.LENGTH_SHORT).show()
-                                    showAdbPermDialog = false
-                                }
-                            }
-                        } else {
-                            showAdbPermDialog = false
-                        }
-                    },
-                ) {
-                    Text(
-                        if (PermissionManager.isShizukuGranted()) "Run via Shizuku" else "Close",
-                        style = PetalText.button,
-                    )
-                }
-            },
+            dismissText = "Close",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -978,6 +950,22 @@ fun SettingsScreen(navController: NavController) {
                         style = PetalText.monoText,
                         modifier = Modifier.padding(12.dp),
                     )
+                }
+                if (PermissionManager.isShizukuGranted()) {
+                    PetalTonalButton(
+                        onClick = {
+                            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                                    PermissionManager.buildGrantAllShellScript(context.packageName)
+                                )
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    Toast.makeText(context, "Permissions granted via Shizuku", Toast.LENGTH_SHORT).show()
+                                    showAdbPermDialog = false
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Run via Shizuku", style = PetalText.button) }
                 }
             }
         }
