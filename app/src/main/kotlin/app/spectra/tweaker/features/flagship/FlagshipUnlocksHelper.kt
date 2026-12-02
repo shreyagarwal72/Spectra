@@ -2,6 +2,10 @@
 package app.spectra.tweaker.features.flagship
 
 import android.os.Build
+import app.spectra.tweaker.data.AppPreferences
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import org.json.JSONObject
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -133,6 +137,19 @@ object FlagshipUnlocksHelper {
             resetCmd = "settings put system oplus_customize_aod_curved_display_notification_switch 0",
             readCmd = "settings get system oplus_customize_aod_curved_display_notification_switch",
             expectedEnabledValue = "1",
+        ),
+        FlagshipTweak(
+            id = "oplus_full_screen_aod",
+            title = "Full-Screen AOD",
+            subtitle = "Let Always-On Display use the whole screen (wallpaper AOD). Needs AOD turned on in Settings",
+            oem = OemCategory.OPLUS,
+            enableCmd = "settings put secure full_screen_aod 1 && " +
+                "settings put secure panoramic_aod_enable 1 && settings put secure oplus_keyguard_panoramic_aod_support 1",
+            resetCmd = "settings put secure full_screen_aod 0 && settings put secure panoramic_aod_enable 0 && " +
+                "settings put secure oplus_keyguard_panoramic_aod_support 0",
+            readCmd = "settings get secure full_screen_aod",
+            expectedEnabledValue = "1",
+            requiresSystemUiReload = true,
         ),
 
         // Xiaomi / HyperOS
@@ -279,23 +296,120 @@ object FlagshipUnlocksHelper {
         result
     }
 
+    // Exact reset: original values are saved before a tweak is first applied and put back on disable.
+    private class Op(val kind: String, val ns: String, val key: String) {
+        fun id() = if (kind == "settings") "settings:$ns:$key" else "prop:$key"
+    }
+
+    private val settingsRe = Regex("""^settings put (system|secure|global) (\S+) .+$""")
+    private val propRe = Regex("""^setprop (\S+) .+$""")
+
+    private fun parseOps(cmd: String): List<Op> = cmd.split("&&").map { it.trim() }.mapNotNull { part ->
+        settingsRe.matchEntire(part)?.let { Op("settings", it.groupValues[1], it.groupValues[2]) }
+            ?: propRe.matchEntire(part)?.let { Op("prop", "", it.groupValues[1]) }
+    }
+
+    private fun quote(v: String) = "'" + v.replace("'", "'\\''") + "'"
+
+    private suspend fun loadSnapshot(): JSONObject = try {
+        JSONObject(AppPreferences.get(AppPreferences.FLAGSHIP_SNAPSHOT_JSON, "{}").first())
+    } catch (_: Exception) {
+        JSONObject()
+    }
+
+    private suspend fun saveSnapshot(o: JSONObject) =
+        AppPreferences.set(AppPreferences.FLAGSHIP_SNAPSHOT_JSON, o.toString())
+
+    private fun readCurrent(op: Op): String? {
+        val cmd = if (op.kind == "settings") "settings get ${op.ns} ${op.key}" else "getprop ${op.key}"
+        val (ok, out) = ShizukuProcessHelper.runCommandWithOutput(cmd)
+        return if (ok) out.trim() else null
+    }
+
+    private suspend fun snapshot(tweak: FlagshipTweak) {
+        val snap = loadSnapshot()
+        var changed = false
+        for (op in parseOps(tweak.enableCmd)) {
+            if (snap.has(op.id())) continue
+            val cur = readCurrent(op) ?: continue
+            snap.put(op.id(), if (op.kind == "settings" && cur == "null") JSONObject.NULL else cur)
+            changed = true
+        }
+        if (changed) saveSnapshot(snap)
+    }
+
+    private suspend fun restore(tweak: FlagshipTweak): Boolean {
+        val snap = loadSnapshot()
+        val ops = parseOps(tweak.enableCmd)
+        if (ops.none { snap.has(it.id()) }) return ShizukuProcessHelper.runCommand(tweak.resetCmd)
+        var allOk = true
+        for (op in ops) {
+            val id = op.id()
+            if (!snap.has(id)) continue
+            val cmd = when {
+                op.kind == "settings" && snap.isNull(id) -> "settings delete ${op.ns} ${op.key}"
+                op.kind == "settings" -> "settings put ${op.ns} ${op.key} ${quote(snap.getString(id))}"
+                else -> "setprop ${op.key} ${quote(snap.optString(id, ""))}"
+            }
+            if (ShizukuProcessHelper.runCommand(cmd)) snap.remove(id) else allOk = false
+        }
+        saveSnapshot(snap)
+        return allOk
+    }
+
+    private suspend fun applyOne(tweak: FlagshipTweak, enable: Boolean): Boolean {
+        if (enable) {
+            snapshot(tweak)
+            return ShizukuProcessHelper.runCommand(tweak.enableCmd)
+        }
+        return restore(tweak)
+    }
+
     suspend fun applyTweak(tweak: FlagshipTweak, enable: Boolean): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand(if (enable) tweak.enableCmd else tweak.resetCmd)
+        applyOne(tweak, enable)
     }
 
     suspend fun applyBatch(tweaks: List<FlagshipTweak>, enable: Boolean): Int = withContext(Dispatchers.IO) {
         var success = 0
-        for (tweak in tweaks) {
-            if (ShizukuProcessHelper.runCommand(if (enable) tweak.enableCmd else tweak.resetCmd)) {
-                success++
-            }
-        }
+        for (tweak in tweaks) if (applyOne(tweak, enable)) success++
         success
     }
 
-    suspend fun reloadSystemUi(): Boolean = withContext(Dispatchers.IO) {
-        val (ok, _) = ShizukuProcessHelper.runCommandWithOutput("am crash com.android.systemui")
-        if (ok) return@withContext true
-        ShizukuProcessHelper.runCommand("killall com.android.systemui || su -c 'killall com.android.systemui'")
+    private fun systemUiPid(): String =
+        ShizukuProcessHelper.runCommandWithOutput("pidof com.android.systemui").second.trim()
+
+    /** Tries each command in turn and succeeds only once SystemUI is running again under a new PID. */
+    private suspend fun restartSystemUi(cmds: List<String>): Boolean = withContext(Dispatchers.IO) {
+        val before = systemUiPid()
+        if (before.isEmpty()) return@withContext cmds.any { ShizukuProcessHelper.runCommand(it) }
+        for (cmd in cmds) {
+            ShizukuProcessHelper.runCommand(cmd)
+            var waited = 0L
+            while (waited < 8_000L) {
+                delay(500)
+                waited += 500
+                val now = systemUiPid()
+                if (now.isNotEmpty() && now != before) return@withContext true
+            }
+        }
+        false
     }
+
+    suspend fun reloadSystemUi(): Boolean = restartSystemUi(
+        listOf(
+            "am crash com.android.systemui",
+            "am force-stop com.android.systemui",
+            "pkill -f com.android.systemui",
+            "killall com.android.systemui",
+            "su -c 'killall com.android.systemui'",
+        ),
+    )
+
+    suspend fun forceStopSystemUi(): Boolean = restartSystemUi(
+        listOf(
+            "am force-stop com.android.systemui",
+            "pkill -f com.android.systemui",
+            "killall com.android.systemui",
+        ),
+    )
 }
