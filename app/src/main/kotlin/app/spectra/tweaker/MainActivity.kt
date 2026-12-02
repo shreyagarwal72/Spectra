@@ -297,7 +297,7 @@ class MainActivity : ComponentActivity() {
             val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
             val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
             val firstLaunchDone by AppPreferences.get(AppPreferences.FIRST_LAUNCH_DONE, false).collectAsState(false)
-            val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
+            val launchAnimationState by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(null)
             val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
             val systemDark = isSystemInDarkTheme()
 
@@ -331,12 +331,15 @@ class MainActivity : ComponentActivity() {
                 expressiveHeaderEnabled = expressiveHeaderEnabled,
             ) {
                 var showSplash by remember {
-                    mutableStateOf(launchAnimationEnabled && !SpectraSplashState.hasShownThisSession)
+                    mutableStateOf(false)
                 }
                 var showOnboarding by remember { mutableStateOf(false) }
 
-                LaunchedEffect(launchAnimationEnabled) {
-                    if (!launchAnimationEnabled && showSplash) {
+                LaunchedEffect(launchAnimationState, firstLaunchDone) {
+                    val enabled = launchAnimationState ?: return@LaunchedEffect
+                    if (enabled && !SpectraSplashState.hasShownThisSession) {
+                        showSplash = true
+                    } else {
                         showSplash = false
                         if (!firstLaunchDone) showOnboarding = true
                     }
