@@ -27,6 +27,8 @@ import android.view.*
 import android.view.accessibility.AccessibilityEvent
 import android.widget.*
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.backtap.BackTapDetector
+import app.spectra.tweaker.features.volume.VolumeOverlayService
 import kotlinx.coroutines.*
 
 class SpectraAccessibilityService : AccessibilityService() {
@@ -63,6 +65,9 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var keepScreenOn           = false
     private var doubleTapBackEnabled   = false
     private var doubleTapBackAction    = "torch"
+    private var tripleTapBackAction    = "none"
+    private var doubleTapBackApp       = ""
+    private var backTapDetector: BackTapDetector? = null
     private var doubleTapBackApp       = ""
     private var lockSoundEnabled       = false
     private var unlockSoundEnabled     = false
@@ -279,9 +284,30 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.LOCK_SOUND_URI, "").collect { lockSoundUri = it } }
         scope.launch { AppPreferences.get(AppPreferences.UNLOCK_SOUND_URI, "").collect { unlockSoundUri = it } }
         scope.launch { AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED, false).collect { keepScreenOn = it } }
-        scope.launch { AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).collect { doubleTapBackEnabled = it } }
+        scope.launch {
+            AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).collect { enabled ->
+                doubleTapBackEnabled = enabled
+                if (enabled) {
+                    if (backTapDetector == null) {
+                        backTapDetector = BackTapDetector(
+                            context = this@SpectraAccessibilityService,
+                            onDoubleTap = { handleDoubleTapBack() },
+                            onTripleTap = { handleTripleTapBack() },
+                        )
+                    }
+                    backTapDetector?.start()
+                } else {
+                    backTapDetector?.stop()
+                }
+            }
+        }
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ACTION, "torch").collect { doubleTapBackAction = it } }
+        scope.launch { AppPreferences.get(AppPreferences.TRIPLE_TAP_BACK_ACTION, "none").collect { tripleTapBackAction = it } }
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_APP, "").collect { doubleTapBackApp = it } }
+        scope.launch { AppPreferences.get(AppPreferences.BACK_TAP_SENSITIVITY, 0.5f).collect { backTapDetector?.sensitivity = it } }
+        scope.launch { AppPreferences.get(AppPreferences.BACK_TAP_GATE_SCREEN_OFF, true).collect { backTapDetector?.gateScreenOff = it } }
+        scope.launch { AppPreferences.get(AppPreferences.BACK_TAP_GATE_CALL, true).collect { backTapDetector?.gateInCall = it } }
+        scope.launch { AppPreferences.get(AppPreferences.BACK_TAP_GATE_POCKET, true).collect { backTapDetector?.gatePocket = it } }
         // Vibration patterns were ON by default (true), meaning they fired
         // immediately on first launch without user enabling them. Changed defaults to false.
         scope.launch { AppPreferences.get(AppPreferences.CALL_VIBRATION_ENABLED, false).collect { callVibEnabled = it } }
@@ -393,12 +419,30 @@ class SpectraAccessibilityService : AccessibilityService() {
 
     private fun handleDoubleTapBack() {
         vibrator.vibrate(VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE))
-        when (doubleTapBackAction) {
-            "torch"      -> toggleTorch()
-            "app"        -> launchApp(doubleTapBackApp)
-            "home"       -> performGlobalAction(GLOBAL_ACTION_HOME)
-            "recents"    -> performGlobalAction(GLOBAL_ACTION_RECENTS)
-            "screenshot" -> performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+        executeBackTapAction(doubleTapBackAction)
+    }
+
+    private fun handleTripleTapBack() {
+        if (tripleTapBackAction == "none") return
+        vibrator.vibrate(VibrationEffect.createOneShot(35, VibrationEffect.DEFAULT_AMPLITUDE))
+        executeBackTapAction(tripleTapBackAction)
+    }
+
+    private fun executeBackTapAction(action: String) {
+        when (action) {
+            "torch"            -> toggleTorch()
+            "app"              -> launchApp(doubleTapBackApp)
+            "home"             -> performGlobalAction(GLOBAL_ACTION_HOME)
+            "recents"          -> performGlobalAction(GLOBAL_ACTION_RECENTS)
+            "screenshot"       -> performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+            "notifications"    -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+            "quick_settings"   -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+            "volume_panel"     -> runCatching { startService(Intent(this, VolumeOverlayService::class.java)) }
+            "media_play_pause" -> {
+                val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager
+                am?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+                am?.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
+            }
         }
     }
 
