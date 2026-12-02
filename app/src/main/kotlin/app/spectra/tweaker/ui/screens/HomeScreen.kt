@@ -401,8 +401,8 @@ fun HomeScreen(navController: NavController) {
                                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
-                                    .size(96.dp)
-                                    .offset(x = 14.dp, y = 18.dp),
+                                    .size(84.dp)
+                                    .offset(x = 10.dp, y = 12.dp),
                             )
                         }
                     }
