@@ -190,7 +190,11 @@ fun ActivityStudioScreen(navController: NavController) {
                 }
             }
 
-            if (!loading && filtered.isEmpty()) {
+            if (loading) {
+                item(key = "skeleton") {
+                    app.spectra.tweaker.ui.m3e.PetalSkeletonGroup(rowCount = 6)
+                }
+            } else if (filtered.isEmpty()) {
                 item(key = "empty") {
                     PetalInfoCard(
                         icon = Icons.Rounded.Search,
@@ -261,7 +265,11 @@ private fun ActivityListSheet(
                 onValueChange = { query = it },
                 position = PetalGroupPosition.SINGLE,
             )
-            if (!loading && shown.isEmpty()) {
+            if (loading) {
+                item(key = "skeleton_activities") {
+                    app.spectra.tweaker.ui.m3e.PetalSkeletonGroup(rowCount = 6)
+                }
+            } else if (shown.isEmpty()) {
                 Text("No activities found.", style = PetalText.rowSubtitle)
             }
             LazyColumn(

@@ -252,6 +252,61 @@ fun PetalLoadingIndicator(modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun PetalSkeletonGroup(
+    rowCount: Int = 5,
+    modifier: Modifier = Modifier,
+) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "PetalSkeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 0.9f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(850),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "PetalSkeletonAlpha",
+    )
+    val baseColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha)
+    PetalGroup(rowCount = rowCount, modifier = modifier) { _, pos ->
+        PetalGroupContainerCard(position = pos) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(baseColor),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(0.55f)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(baseColor),
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxWidth(0.82f)
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(baseColor),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun SpectraColorPickerDialog(
     initialHex: String,
     onDismiss: () -> Unit,
