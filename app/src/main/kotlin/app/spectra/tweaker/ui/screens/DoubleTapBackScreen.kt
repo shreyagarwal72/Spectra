@@ -41,6 +41,7 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupRadioRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
@@ -162,7 +163,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                     PetalRowGroup {
                         actionOptions.forEach { (key, label, icon) ->
                             row { pos, variant ->
-                                radioRow(
+                                PetalGroupRadioRow(
                                     icon = icon,
                                     title = label,
                                     selected = savedAction == key,
@@ -193,7 +194,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                         }
                         actionOptions.forEach { (key, label, icon) ->
                             row { pos, variant ->
-                                radioRow(
+                                PetalGroupRadioRow(
                                     icon = icon,
                                     title = label,
                                     selected = tripleAction == key,
