@@ -14,74 +14,68 @@
 
 <br/><br/>
 
-<p>
+<p align="center">
   <a href="https://github.com/shreyagarwal72/Spectra/releases">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-download.svg">
-      <img alt="Download APK" src="docs/readme/light/btn-download.svg" height="52">
+      <img alt="Download APK" src="docs/readme/light/btn-download.svg" width="44%">
     </picture>
   </a>
-  &nbsp;&nbsp;
   <a href="https://github.com/shreyagarwal72/Spectra">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-github.svg">
-      <img alt="View on GitHub" src="docs/readme/light/btn-github.svg" height="52">
+      <img alt="View on GitHub" src="docs/readme/light/btn-github.svg" width="44%">
     </picture>
   </a>
-  &nbsp;&nbsp;
+  <br>
   <a href="https://github.com/shreyagarwal72/Spectra/issues">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-issues.svg">
-      <img alt="Report Issues" src="docs/readme/light/btn-issues.svg" height="52">
+      <img alt="Report Issues" src="docs/readme/light/btn-issues.svg" width="44%">
     </picture>
   </a>
-  &nbsp;&nbsp;
   <a href="https://rookieenough.github.io/Orion-Data/app/?id=spectra">
-    <img alt="Get it on Orion Store" src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" height="52">
+    <img alt="Get it on Orion Store" src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" width="44%">
   </a>
 </p>
 
 <br/>
 
-<p>
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-android.svg">
-    <img alt="Android 11+" src="docs/readme/light/badge-android.svg" height="32">
+    <img alt="Android 11+" src="docs/readme/light/badge-android.svg" height="26">
   </picture>
-  &nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-m3e.svg">
-    <img alt="Material 3 Expressive" src="docs/readme/light/badge-m3e.svg" height="32">
+    <img alt="Material 3 Expressive" src="docs/readme/light/badge-m3e.svg" height="26">
   </picture>
-  &nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-kotlin.svg">
-    <img alt="Kotlin & Jetpack Compose" src="docs/readme/light/badge-kotlin.svg" height="32">
+    <img alt="Kotlin & Jetpack Compose" src="docs/readme/light/badge-kotlin.svg" height="26">
   </picture>
-  &nbsp;
+  <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-shizuku.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-shizuku.svg">
-    <img alt="Shizuku Ready" src="docs/readme/light/badge-shizuku.svg" height="32">
+    <img alt="Shizuku Ready" src="docs/readme/light/badge-shizuku.svg" height="26">
   </picture>
-  &nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-mit.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-mit.svg">
-    <img alt="GPL-3.0-or-later License" src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg" height="32">
+    <img alt="GPL-3.0-or-later License" src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg" height="26">
   </picture>
-  &nbsp;
   <a href="https://github.com/shreyagarwal72/Spectra/pulls">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg">
       <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-prs.svg">
-      <img alt="PRs Welcome" src="docs/readme/light/badge-prs.svg" height="32">
+      <img alt="PRs Welcome" src="docs/readme/light/badge-prs.svg" height="26">
     </picture>
   </a>
 </p>
@@ -151,22 +145,14 @@ Spectra brings the complete **Petal Material 3 Expressive** visual language to A
 ## Screenshots
 
 <div align="center">
-<table>
-<tr>
-  <td align="center" width="33%">
-    <img alt="Spectra Home Screen" src="docs/readme/mockup_home.png" width="240" /><br/>
-    <sub><b>Home</b></sub>
-  </td>
-  <td align="center" width="33%">
-    <img alt="Spectra Battery Health" src="docs/readme/mockup_battery.png" width="240" /><br/>
-    <sub><b>Battery Health</b></sub>
-  </td>
-  <td align="center" width="33%">
-    <img alt="Spectra Equalizer" src="docs/readme/mockup_eq.png" width="240" /><br/>
-    <sub><b>Built-in Equalizer</b></sub>
-  </td>
-</tr>
-</table>
+  <img alt="Spectra Home Screen" src="docs/readme/mockup_home.png" width="100%" /><br/>
+  <sub><b>Home</b></sub>
+  <br/><br/>
+  <img alt="Spectra Battery Health" src="docs/readme/mockup_battery.png" width="100%" /><br/>
+  <sub><b>Battery Health</b></sub>
+  <br/><br/>
+  <img alt="Spectra Equalizer" src="docs/readme/mockup_eq.png" width="100%" /><br/>
+  <sub><b>Built-in Equalizer</b></sub>
 </div>
 
 <br/>
