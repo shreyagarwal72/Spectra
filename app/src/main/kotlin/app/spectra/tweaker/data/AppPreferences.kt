@@ -68,6 +68,7 @@ object AppPreferences {
     val VOLUME_HAPTICS = booleanPreferencesKey("volume_haptics")
     val VOLUME_SHOW_LIVE_CAPTION = booleanPreferencesKey("volume_show_live_caption")
     val POWER_MENU_ENABLED = booleanPreferencesKey("power_menu_enabled")
+    val NAVBAR_BLUR_ENABLED = booleanPreferencesKey("navbar_blur_enabled")
 
     // Screensaver — extended
     val SCREENSAVER_THEME = stringPreferencesKey("screensaver_theme")

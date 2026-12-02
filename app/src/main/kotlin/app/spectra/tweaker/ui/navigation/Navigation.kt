@@ -23,7 +23,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.ui.m3e.SpectraFloatingNavBar
 import app.spectra.tweaker.ui.m3e.LocalAmoledEnabled
 import app.spectra.tweaker.ui.m3e.PetalMotion
 import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
@@ -157,6 +162,11 @@ fun SpectraNavHost(
     // Opaque base so no cross-fade / scale gap ever shows the transparent window (black flash).
     val baseColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(baseColor)) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
+
+    Box(modifier = Modifier.fillMaxSize()) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -231,6 +241,28 @@ fun SpectraNavHost(
         composable(Screen.SettingsTimeMachine.route) { entry -> PredictiveScreen(navController, entry) { SettingsTimeMachineScreen(navController) } }
         composable(Screen.InstallQuarantine.route) { entry -> PredictiveScreen(navController, entry) { InstallQuarantineScreen(navController) } }
         composable(Screen.TempPermissions.route) { entry -> PredictiveScreen(navController, entry) { TempPermissionsScreen(navController) } }
+    }
+    }
+
+    if (currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route) {
+        SpectraFloatingNavBar(
+            currentRoute = currentRoute,
+            blurEnabled = navbarBlur,
+            onNavigateHome = {
+                if (currentRoute != Screen.Home.route) {
+                    navController.popBackStack(Screen.Home.route, inclusive = false)
+                }
+            },
+            onNavigateSettings = {
+                if (currentRoute != Screen.Settings.route) {
+                    navController.navigate(Screen.Settings.route) {
+                        launchSingleTop = true
+                    }
+                }
+            },
+            onBackCommit = { navController.popBackStack() },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
     }
 }
