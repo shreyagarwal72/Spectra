@@ -7,6 +7,8 @@ import android.os.PowerManager
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -16,7 +18,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Soft bottom gradient scrim so the floating navigation bar stays readable over scrolling content.
+ * In-app Gaussian blur + soft [scrim] gradient for the bottom navigation bar, sheets, and
+ * floating surfaces. Works independently of OS-level window blur on Android 12+.
  */
 fun Modifier.spectraBottomBlur(
     enabled: Boolean,
@@ -29,12 +32,18 @@ fun Modifier.spectraBottomBlur(
     val powerSave = remember(context) {
         (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
     }
-    if (!enabled || powerSave || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || height <= 0.dp) {
+    if (!enabled || powerSave || height <= 0.dp) {
         return@composed this
     }
     val heightPx = with(density) { height.toPx() }
 
-    drawWithContent {
+    val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        this.blur(radius = maxRadius, edgeTreatment = BlurredEdgeTreatment.Rectangle)
+    } else {
+        this
+    }
+
+    base.drawWithContent {
         drawContent()
         drawRect(
             brush = Brush.verticalGradient(
