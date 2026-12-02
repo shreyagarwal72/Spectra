@@ -121,6 +121,7 @@ object PermissionManager {
         "appops set $packageName WRITE_SETTINGS allow",
         "appops set $packageName MANAGE_EXTERNAL_STORAGE allow",
         "appops set $packageName SCHEDULE_EXACT_ALARM allow",
+        "cmd notification allow_listener $packageName/com.aistra.hail.services.AutoFreezeService",
     ).joinToString("; ")
 
     fun buildGrantAllAdbCommand(packageName: String): String =
