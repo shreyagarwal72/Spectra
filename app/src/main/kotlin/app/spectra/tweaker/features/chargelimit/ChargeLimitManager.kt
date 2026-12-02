@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import androidx.core.app.NotificationCompat
 import app.spectra.tweaker.SpectraApp
+import app.spectra.tweaker.utils.LiveActionManager
 import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -54,15 +55,13 @@ class ChargeLimitManager(private val context: Context) {
     }
 
     private fun fireAlarm(current: Int, limit: Int, ringtoneUri: String, repeat: Boolean) {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(3001,
-            NotificationCompat.Builder(context, SpectraApp.CHANNEL_ALERTS)
-                .setContentTitle("⚡ Charge Limit Reached — $current%!")
-                .setContentText("Battery at $current%. Unplug now to protect battery health (limit: $limit%)")
-                .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .build()
+        LiveActionManager.show(
+            context = context,
+            featureKey = "charge_limit",
+            channelId = SpectraApp.CHANNEL_ALERTS,
+            title = "Charge Limit Reached — $current%",
+            text = "Battery at $current%. Unplug now to protect battery health (limit: $limit%)",
+            shortCriticalText = "$current%",
         )
         // Vibrate
         try {

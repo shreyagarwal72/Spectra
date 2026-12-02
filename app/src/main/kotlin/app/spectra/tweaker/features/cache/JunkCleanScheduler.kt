@@ -13,6 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.spectra.tweaker.SpectraApp
+import app.spectra.tweaker.utils.LiveActionManager
 import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
@@ -81,13 +82,14 @@ class JunkCleanWorker(context: Context, params: WorkerParameters) : CoroutineWor
     }
 
     private fun notifyFreed(bytes: Long) {
-        val nm = applicationContext.getSystemService(NotificationManager::class.java) ?: return
-        val notif = NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
-            .setContentTitle("Spectra cleaned your device")
-            .setContentText("Freed ${Formatter.formatShortFileSize(applicationContext, bytes)}")
-            .setSmallIcon(android.R.drawable.stat_notify_sdcard)
-            .setAutoCancel(true)
-            .build()
-        nm.notify(0x5C1EA, notif)
+        val freedText = Formatter.formatShortFileSize(applicationContext, bytes)
+        LiveActionManager.show(
+            context = applicationContext,
+            featureKey = "junk_clean",
+            channelId = SpectraApp.CHANNEL_ALERTS,
+            title = "Spectra cleaned your device",
+            text = "Freed $freedText",
+            shortCriticalText = freedText,
+        )
     }
 }
