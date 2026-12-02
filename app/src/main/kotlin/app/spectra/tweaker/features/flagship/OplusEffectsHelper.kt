@@ -26,7 +26,12 @@ data class HiddenAiApp(
     val description: String,
 )
 
+/** [uiRestarted] is null when no restart was requested. */
+data class EffectResult(val applied: Boolean, val uiRestarted: Boolean?)
+
 object OplusEffectsHelper {
+
+    private const val AOD_TWEAK_ID = "oplus_full_screen_aod"
 
     val effects: List<OplusEffect> = listOf(
         OplusEffect(
@@ -68,25 +73,24 @@ object OplusEffectsHelper {
         }
     }
 
-    /** Applies one effect; optionally restarts SystemUI afterwards. Returns true if every command succeeded. */
-    suspend fun setEffect(effect: OplusEffect, enable: Boolean, restartUi: Boolean): Boolean {
+    /** Applies or disables one effect (disable restores the saved original values). */
+    suspend fun setEffect(effect: OplusEffect, enable: Boolean, restartUi: Boolean): EffectResult {
         val tweaks = tweaksFor(effect)
         val ok = FlagshipUnlocksHelper.applyBatch(tweaks, enable) == tweaks.size
-        if (ok) {
-            val desired = desiredIds().toMutableSet()
-            if (enable) desired.add(effect.id) else desired.remove(effect.id)
-            AppPreferences.set(AppPreferences.OPLUS_FX_DESIRED, desired.joinToString(","))
-            if (restartUi) FlagshipUnlocksHelper.reloadSystemUi()
-        }
-        return ok
+        if (!ok) return EffectResult(false, null)
+        val desired = desiredIds().toMutableSet()
+        if (enable) desired.add(effect.id) else desired.remove(effect.id)
+        AppPreferences.set(AppPreferences.OPLUS_FX_DESIRED, desired.joinToString(","))
+        return EffectResult(true, if (restartUi) FlagshipUnlocksHelper.reloadSystemUi() else null)
     }
 
-    suspend fun resetToStock(restartUi: Boolean): Boolean {
-        val tweaks = effects.flatMap { tweaksFor(it) }
+    /** Restores every Oplus effect and the AOD style to the values saved before Spectra changed them. */
+    suspend fun resetToStock(restartUi: Boolean): EffectResult {
+        val tweaks = (effects.flatMap { tweaksFor(it) } +
+            FlagshipUnlocksHelper.allTweaks.filter { it.id == AOD_TWEAK_ID }).distinctBy { it.id }
         val ok = FlagshipUnlocksHelper.applyBatch(tweaks, false) == tweaks.size
         AppPreferences.set(AppPreferences.OPLUS_FX_DESIRED, "")
-        if (restartUi) FlagshipUnlocksHelper.reloadSystemUi()
-        return ok
+        return EffectResult(ok, if (restartUi) FlagshipUnlocksHelper.reloadSystemUi() else null)
     }
 
     suspend fun desiredIds(): Set<String> =

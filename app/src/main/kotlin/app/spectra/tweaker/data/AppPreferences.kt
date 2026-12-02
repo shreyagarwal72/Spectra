@@ -306,6 +306,9 @@ object AppPreferences {
     val OPLUS_FX_RESTORE_ON_BOOT = booleanPreferencesKey("oplus_fx_restore_on_boot")
     val OPLUS_FX_RESTART_UI = booleanPreferencesKey("oplus_fx_restart_ui")
 
+    // Flagship Unlocks: original values saved before a tweak is applied (JSON object), used for exact reset
+    val FLAGSHIP_SNAPSHOT_JSON = stringPreferencesKey("flagship_snapshot_json")
+
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 

@@ -44,7 +44,10 @@ import app.spectra.tweaker.features.flagship.FlagshipUnlocksHelper
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.flagship.OemCategory
 import app.spectra.tweaker.features.flagship.OplusEffectsHelper
+import app.spectra.tweaker.ui.m3e.OplusAodPreview
 import app.spectra.tweaker.ui.m3e.OplusEffectPreview
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.RadioButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import androidx.compose.runtime.collectAsState
@@ -116,6 +119,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         isBusy = true
                         scope.launch {
                             val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = false)
+                            if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
                             refreshStates()
                             isBusy = false
                             Toast.makeText(context, "Reset $count tweaks to stock", Toast.LENGTH_SHORT).show()
@@ -223,6 +227,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         isBusy = true
                         scope.launch {
                             val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
+                            if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
                             refreshStates()
                             isBusy = false
                             Toast.makeText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
@@ -262,9 +267,17 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                         onCheckedChange = { enable ->
                                             scope.launch {
                                                 isBusy = true
-                                                val ok = OplusEffectsHelper.setEffect(fx, enable, restartUiAfterChange)
-                                                if (ok) effectStates[fx.id] = enable
-                                                else Toast.makeText(context, "Failed to apply ${fx.title}", Toast.LENGTH_SHORT).show()
+                                                val res = OplusEffectsHelper.setEffect(fx, enable, restartUiAfterChange)
+                                                if (res.applied) effectStates[fx.id] = enable
+                                                Toast.makeText(
+                                                    context,
+                                                    when {
+                                                        !res.applied -> "Failed to ${if (enable) "apply" else "disable"} ${fx.title}"
+                                                        res.uiRestarted == false -> "${fx.title} saved, but System UI did not restart — use Force Stop System UI"
+                                                        else -> "${fx.title} ${if (enable) "on" else "off"}"
+                                                    },
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
                                                 refreshStates()
                                                 isBusy = false
                                             }
@@ -272,6 +285,59 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+
+                item(key = "oplus_aod") {
+                    val aodTweak = FlagshipUnlocksHelper.allTweaks.first { it.id == "oplus_full_screen_aod" }
+                    val aodFull = tweakStates[aodTweak.id] == true
+                    val aodColor = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                    fun pickAod(full: Boolean) {
+                        if (!shizukuReady || isBusy || full == aodFull) return
+                        scope.launch {
+                            isBusy = true
+                            val ok = FlagshipUnlocksHelper.applyTweak(aodTweak, full)
+                            if (ok) {
+                                tweakStates[aodTweak.id] = full
+                                if (restartUiAfterChange && !FlagshipUnlocksHelper.reloadSystemUi()) {
+                                    Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
+                                }
+                            } else {
+                                Toast.makeText(context, "Failed to change AOD style", Toast.LENGTH_SHORT).show()
+                            }
+                            isBusy = false
+                        }
+                    }
+                    PetalSettingsSection(title = "Always-On Display") {
+                        PetalGroupContainerCard {
+                            Row(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                listOf(true to "Full-screen AOD", false to "Partial screen").forEach { (full, label) ->
+                                    val sel = aodFull == full
+                                    Column(
+                                        Modifier.weight(1f).clickable { pickAod(full) },
+                                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        OplusAodPreview(fullScreen = full, selected = sel, selectedColor = aodColor)
+                                        Text(
+                                            label,
+                                            style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                                            color = if (sel) aodColor else androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        RadioButton(selected = sel, onClick = { pickAod(full) }, enabled = shizukuReady && !isBusy)
+                                    }
+                                }
+                            }
+                            Text(
+                                "Full-screen shows your wallpaper on AOD. Turn Always-On Display on in system Settings first.",
+                                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                            )
                         }
                     }
                 }
@@ -302,7 +368,20 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 onClick = {
                                     scope.launch {
                                         val ok = FlagshipUnlocksHelper.reloadSystemUi()
-                                        if (!ok) Toast.makeText(context, "Failed to restart System UI — check Shizuku", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, if (ok) "System UI restarted" else "Couldn't restart System UI — try Force Stop", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
+                            action(
+                                icon = Icons.Rounded.Warning,
+                                title = "Force Stop System UI",
+                                subtitle = "Stronger restart when Restart UI Now does nothing. The screen flickers",
+                                actionLabel = "Stop",
+                                enabled = shizukuReady && !isBusy,
+                                onClick = {
+                                    scope.launch {
+                                        val ok = FlagshipUnlocksHelper.forceStopSystemUi()
+                                        Toast.makeText(context, if (ok) "System UI restarted" else "Force stop failed — check Shizuku", Toast.LENGTH_SHORT).show()
                                     }
                                 },
                             )
@@ -315,9 +394,18 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 onClick = {
                                     scope.launch {
                                         isBusy = true
-                                        OplusEffectsHelper.resetToStock(restartUiAfterChange)
+                                        val res = OplusEffectsHelper.resetToStock(restartUiAfterChange)
                                         refreshStates()
                                         isBusy = false
+                                        Toast.makeText(
+                                            context,
+                                            when {
+                                                !res.applied -> "Some effects could not be reset"
+                                                res.uiRestarted == false -> "Reset done, but System UI did not restart — use Force Stop"
+                                                else -> "Reset to stock"
+                                            },
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
                                     }
                                 },
                             )
@@ -371,7 +459,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             item(key = "tweaks") {
                 PetalSettingsSection(title = selectedOem.label) {
                     PetalRowGroup {
-                        visibleTweaks.forEach { tweak ->
+                        visibleTweaks.filter { it.id != "oplus_full_screen_aod" }.forEach { tweak ->
                             val checked = tweakStates[tweak.id] == true
                             toggle(
                                 icon = if (tweak.requiresSystemUiReload) Icons.Rounded.AutoAwesome else Icons.Rounded.Tune,
@@ -384,6 +472,11 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                         val ok = FlagshipUnlocksHelper.applyTweak(tweak, enable)
                                         if (ok) {
                                             tweakStates[tweak.id] = enable
+                                            if (restartUiAfterChange && (tweak.requiresSystemUiReload || tweak.oem == OemCategory.OPLUS)) {
+                                                if (!FlagshipUnlocksHelper.reloadSystemUi()) {
+                                                    Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
                                         } else {
                                             Toast.makeText(context, "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
                                         }
