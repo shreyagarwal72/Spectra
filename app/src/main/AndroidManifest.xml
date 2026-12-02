@@ -219,42 +219,52 @@
         </service>
 
         <!-- QS Tiles (Spectra-unique engines) -->
-        <service android:name=".features.tiles.FlipDndTileService" android:exported="true"
+        <service android:name=".features.tiles.FlipDndTileService" android:icon="@drawable/ic_tile_dnd" android:exported="true"
             android:label="@string/tile_flip_dnd" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.VolumeBoostTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.VolumeBoostTileService" android:icon="@drawable/ic_tile_volume" android:exported="true"
             android:label="@string/tile_volume_boost" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.SoundscapesTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.SoundscapesTileService" android:icon="@drawable/ic_tile_soundscapes" android:exported="true"
             android:label="Soundscapes" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.keepon.KeepScreenOnTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.keepon.KeepScreenOnTileService" android:icon="@drawable/ic_tile_bulb" android:exported="true"
             android:label="Keep Screen On" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.ShakeTorchTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.ShakeTorchTileService" android:icon="@drawable/ic_tile_torch" android:exported="true"
             android:label="Shake Torch" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.TwistCameraTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.TwistCameraTileService" android:icon="@drawable/ic_tile_camera" android:exported="true"
             android:label="Twist Camera" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.UniversalPipTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.UniversalPipTileService" android:icon="@drawable/ic_tile_pip" android:exported="true"
             android:label="Universal PiP" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.MonoAudioTileService" android:exported="true"
+        <service android:name=".features.tiles.MonoAudioTileService" android:icon="@drawable/ic_tile_mono" android:exported="true"
             android:label="Mono Audio" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.ShowTapsTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.ShowTapsTileService" android:icon="@drawable/ic_tile_touch" android:exported="true"
             android:label="Show Taps" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.CleanCacheTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.CleanCacheTileService" android:icon="@drawable/ic_tile_clean" android:exported="true"
             android:label="Clean Caches" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.RendererTileService" android:exported="true"
+        <service android:name=".features.tiles.RendererTileService" android:icon="@drawable/ic_tile_gpu" android:exported="true"
             android:label="GPU Renderer" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.tiles.PrivateDnsTileService" android:exported="true"
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
+        <service android:name=".features.tiles.PrivateDnsTileService" android:icon="@drawable/ic_tile_dns" android:exported="true"
             android:label="Private DNS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
 
         <!-- Receivers / Providers -->
         <receiver android:name=".services.BootReceiver" android:exported="true">

@@ -3,17 +3,13 @@ package app.spectra.tweaker.features.keepon
 
 import android.app.AlertDialog
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.PowerManager
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.view.WindowManager
 import androidx.annotation.RequiresApi
+import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
@@ -22,8 +18,9 @@ import kotlinx.coroutines.flow.first
 class KeepScreenOnTileService : TileService() {
 
     companion object {
+        private const val MAX_MINUTES = 120
         val TIMEOUT_OPTIONS = listOf(-1, 5, 15, 30, 60, 120)
-        val TIMEOUT_LABELS  = listOf("∞ Infinite", "5 min", "15 min", "30 min", "1 hour", "2 hours")
+        val TIMEOUT_LABELS  = listOf("Until I turn it off (max 2 h)", "5 min", "15 min", "30 min", "1 hour", "2 hours")
 
         private var wakeLock: PowerManager.WakeLock? = null
         private var autoDisableJob: Job? = null
@@ -87,9 +84,6 @@ class KeepScreenOnTileService : TileService() {
             }
             .create()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
-        }
         showDialog(dialog)
     }
 
@@ -101,9 +95,10 @@ class KeepScreenOnTileService : TileService() {
 
         // Schedule auto-disable
         autoDisableJob?.cancel()
-        if (timeoutMinutes > 0) {
+        run {
+            val minutes = if (timeoutMinutes > 0) minOf(timeoutMinutes, MAX_MINUTES) else MAX_MINUTES
             autoDisableJob = globalScope.launch {
-                delay(timeoutMinutes * 60 * 1000L)
+                delay(minutes * 60 * 1000L)
                 doDisable()
             }
         }
@@ -121,53 +116,13 @@ class KeepScreenOnTileService : TileService() {
             label = "Keep Screen On"
             subtitle = when {
                 !enabled     -> "Tap to enable"
-                timeout <= 0 -> "Active — ∞"
+                timeout <= 0 -> "Active — up to 2h"
                 timeout < 60 -> "Active — ${timeout}m"
                 else         -> "Active — ${timeout / 60}h"
             }
-            icon = Icon.createWithBitmap(createBulbBitmap(enabled))
+            icon = Icon.createWithResource(this@KeepScreenOnTileService, R.drawable.ic_tile_bulb)
             updateTile()
         }
-    }
-
-    private fun createBulbBitmap(lit: Boolean): Bitmap {
-        val size = 96
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        paint.color = if (lit) Color.parseColor("#FFD700") else Color.parseColor("#AAAAAA")
-        canvas.drawCircle(size / 2f, size * 0.40f, size * 0.28f, paint)
-
-        paint.color = if (lit) Color.parseColor("#C8A800") else Color.parseColor("#888888")
-        val rectPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paint.color }
-        canvas.drawRect(size * 0.35f, size * 0.62f, size * 0.65f, size * 0.80f, rectPaint)
-
-        paint.color = Color.parseColor("#555555")
-        paint.strokeWidth = size * 0.04f
-        paint.style = Paint.Style.STROKE
-        for (i in 0..2) {
-            val y = size * (0.64f + i * 0.06f)
-            canvas.drawLine(size * 0.35f, y, size * 0.65f, y, paint)
-        }
-
-        if (lit) {
-            paint.color = Color.parseColor("#80FFD700")
-            paint.strokeWidth = size * 0.03f
-            paint.style = Paint.Style.STROKE
-            val cx = size / 2f; val cy = size * 0.40f
-            listOf(0f, 45f, 90f, 135f, 180f, 225f, 270f, 315f).forEach { angle ->
-                val rad = Math.toRadians(angle.toDouble())
-                canvas.drawLine(
-                    cx + Math.cos(rad).toFloat() * size * 0.32f,
-                    cy + Math.sin(rad).toFloat() * size * 0.32f,
-                    cx + Math.cos(rad).toFloat() * size * 0.42f,
-                    cy + Math.sin(rad).toFloat() * size * 0.42f,
-                    paint
-                )
-            }
-        }
-        return bmp
     }
 
     override fun onStopListening() {
