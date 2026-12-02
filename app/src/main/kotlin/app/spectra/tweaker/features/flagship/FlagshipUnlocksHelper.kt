@@ -18,6 +18,8 @@ enum class OemCategory(val label: String) {
     UNIVERSAL("Universal"),
 }
 
+enum class FlagshipPreviewKind { BLUR, STACK, REFRESH, BRIGHTNESS, CPU, WINDOWS, VULKAN, SPEED, MATTE, HORIZON, CAPSULE }
+
 data class FlagshipTweak(
     val id: String,
     val title: String,
@@ -28,6 +30,7 @@ data class FlagshipTweak(
     val readCmd: String? = null,
     val expectedEnabledValue: String = "1",
     val requiresSystemUiReload: Boolean = false,
+    val preview: FlagshipPreviewKind? = null,
 )
 
 object FlagshipUnlocksHelper {
@@ -67,6 +70,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "oplus_matte_notif",
+            preview = FlagshipPreviewKind.MATTE,
             title = "Matte Notification Shade",
             subtitle = "Enable frosted matte notification cards",
             oem = OemCategory.OPLUS,
@@ -119,6 +123,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "oplus_capsule_stroke",
+            preview = FlagshipPreviewKind.CAPSULE,
             title = "Live Capsule Stroke Animation",
             subtitle = "Enable fluid stroke glow on Live Alerts / Capsule",
             oem = OemCategory.OPLUS,
@@ -130,6 +135,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "oplus_horizon_light",
+            preview = FlagshipPreviewKind.HORIZON,
             title = "Horizon / Edge Notification Light",
             subtitle = "Enable curved edge ambient glow for incoming alerts",
             oem = OemCategory.OPLUS,
@@ -155,6 +161,7 @@ object FlagshipUnlocksHelper {
         // Xiaomi / HyperOS
         FlagshipTweak(
             id = "xiaomi_blur",
+            preview = FlagshipPreviewKind.BLUR,
             title = "HyperOS Advanced Blur",
             subtitle = "Enable Control Center & folder background blur",
             oem = OemCategory.XIAOMI,
@@ -166,6 +173,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "xiaomi_stacked_recents",
+            preview = FlagshipPreviewKind.STACK,
             title = "Stacked Recents Layout",
             subtitle = "Switch recent apps view to flagship card stack style",
             oem = OemCategory.XIAOMI,
@@ -176,6 +184,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "xiaomi_120hz",
+            preview = FlagshipPreviewKind.REFRESH,
             title = "Global 120Hz Refresh Rate",
             subtitle = "Force 120Hz across HyperOS / MIUI apps",
             oem = OemCategory.XIAOMI,
@@ -188,6 +197,7 @@ object FlagshipUnlocksHelper {
         // Samsung One UI
         FlagshipTweak(
             id = "samsung_extra_brightness",
+            preview = FlagshipPreviewKind.BRIGHTNESS,
             title = "Extra Brightness Mode",
             subtitle = "Unlock peak manual outdoor display brightness",
             oem = OemCategory.SAMSUNG,
@@ -198,6 +208,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "samsung_enhanced_cpu",
+            preview = FlagshipPreviewKind.CPU,
             title = "Enhanced CPU Responsiveness",
             subtitle = "Enable One UI high-responsiveness processing profile",
             oem = OemCategory.SAMSUNG,
@@ -208,6 +219,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "samsung_adaptive_120",
+            preview = FlagshipPreviewKind.REFRESH,
             title = "Adaptive High Refresh Rate",
             subtitle = "Force One UI motion smoothness mode to High (2)",
             oem = OemCategory.SAMSUNG,
@@ -220,6 +232,7 @@ object FlagshipUnlocksHelper {
         // Pixel / AOSP
         FlagshipTweak(
             id = "pixel_window_blurs",
+            preview = FlagshipPreviewKind.BLUR,
             title = "System Window Blurs",
             subtitle = "Enable AOSP translucent window blur rendering",
             oem = OemCategory.PIXEL,
@@ -230,6 +243,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "pixel_desktop_mode",
+            preview = FlagshipPreviewKind.WINDOWS,
             title = "External Display Desktop Mode",
             subtitle = "Unlock desktop windowing on secondary HDMI/Miracast screens (pair with Force Resizeable & Freeform)",
             oem = OemCategory.PIXEL,
@@ -242,6 +256,7 @@ object FlagshipUnlocksHelper {
         // Universal Android
         FlagshipTweak(
             id = "univ_force_120hz",
+            preview = FlagshipPreviewKind.REFRESH,
             title = "Force Peak 120Hz Refresh Rate",
             subtitle = "Lock min & peak refresh rate to 120Hz on supported panels",
             oem = OemCategory.UNIVERSAL,
@@ -252,6 +267,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "univ_freeform",
+            preview = FlagshipPreviewKind.WINDOWS,
             title = "Force Resizeable & Freeform Windows",
             subtitle = "Allow any app to open in split-screen or floating windows",
             oem = OemCategory.UNIVERSAL,
@@ -262,6 +278,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "univ_skiavk",
+            preview = FlagshipPreviewKind.VULKAN,
             title = "SkiaVK Vulkan UI Renderer",
             subtitle = "Switch HWUI 2D rendering pipeline to Vulkan",
             oem = OemCategory.UNIVERSAL,
@@ -272,6 +289,7 @@ object FlagshipUnlocksHelper {
         ),
         FlagshipTweak(
             id = "univ_snappy_anim",
+            preview = FlagshipPreviewKind.SPEED,
             title = "0.5× Expressive Animation Speed",
             subtitle = "Snappier window, transition & animator scales",
             oem = OemCategory.UNIVERSAL,
