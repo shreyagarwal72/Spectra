@@ -411,6 +411,33 @@ class AppUpdatesViewModel : ViewModel() {
 
     private fun installApk(context: Context, file: File) {
         _installStatus.value = "Installing..."
+        if (app.spectra.tweaker.shizuku.ShizukuManager.isRunning() &&
+            app.spectra.tweaker.shizuku.ShizukuManager.hasPermission()
+        ) {
+            _installStatus.value = "Installing via Shizuku..."
+            viewModelScope.launch(Dispatchers.IO) {
+                val escapedPath = app.spectra.tweaker.utils.ShellInputValidator.quote(file.absolutePath)
+                val result = app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                    "pm install -r -d $escapedPath"
+                )
+                withContext(Dispatchers.Main) {
+                    if (result.exitCode == 0) {
+                        _installingRepoId.value = null
+                        _installStatus.value = null
+                        Toast.makeText(context, "Installed via Shizuku", Toast.LENGTH_SHORT).show()
+                        refreshAll(context)
+                    } else {
+                        installApkViaPackageInstaller(context, file)
+                    }
+                }
+            }
+            return
+        }
+        installApkViaPackageInstaller(context, file)
+    }
+
+    private fun installApkViaPackageInstaller(context: Context, file: File) {
+        _installStatus.value = "Installing..."
         try {
             val appContext = context.applicationContext
             val apkUri = FileProvider.getUriForFile(

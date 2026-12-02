@@ -185,6 +185,7 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
                     title = title,
                     subtitle = subtitle,
                     position = pos,
+                    onClick = {},
                 )
             }
             Spacer(Modifier.height(20.dp))
