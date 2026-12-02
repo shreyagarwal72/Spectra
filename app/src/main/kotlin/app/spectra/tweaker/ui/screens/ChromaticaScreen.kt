@@ -217,7 +217,7 @@ fun ChromaticaScreen(navController: NavController) {
                                 Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(8.dp))
                                 Text(if (busy) "Applying…" else "Apply theme")
                             }
-                            PetalOutlinedButton(
+                            PetalTonalButton(
                                 enabled = shizukuReady && !busy,
                                 onClick = {
                                     scope.launch {
