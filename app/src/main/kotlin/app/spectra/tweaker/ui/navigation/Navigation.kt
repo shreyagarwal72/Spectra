@@ -27,6 +27,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.ui.m3e.SpectraFloatingNavBar
 import app.spectra.tweaker.ui.m3e.LocalAmoledEnabled
