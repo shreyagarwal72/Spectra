@@ -9,6 +9,29 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.3.0", date: "2026-12-02", url: "https://github.com/" + REPO + "/releases/tag/v1.3.0",
+    body: "### Spectra v1.3.0 (121) - Cache Cleaner & Debloater Update
+
+A rebuilt Cache Cleaner with a new Junk Files tab, and a safer, more capable Debloater.
+
+- **Fixed:** Cache Cleaner now really runs through Shizuku. It used to run as Spectra's own user and call a command that does not exist, so nothing was cleared
+- **New:** per-app cache sizes in one fast pass, \"Clean all caches\" in a single step, and freed-space reporting
+- **New:** Junk Files tab (inspired by LTE Cleaner FOSS): logs, temp files, empty folders, ad/tracker leftovers, installers and orphaned app folders, with review, whitelist, custom regex rules and daily/weekly scheduling
+- **Fixed:** Debloater disable now uses `pm disable-user`, so it works on system apps; restore targets user 0
+- **New:** Debloater confirmations for risky tiers, protected apps (launcher, keyboard, Shizuku, core system), state and source filters, select-all, result summary and one-tap Undo
+
+#### ✨ New Features
+- rebuild Cache Cleaner via Shizuku, add Junk Files tab, upgrade Debloater
+
+#### 🐛 Bug Fixes
+- **services**: stop foreground-service crashes, restore Flows after boot
+
+#### 🎨 UI / Design
+- restore v1.1.0 primary/secondary/tertiary PetalBadgeVariant icon colors in HomeScreen
+- restore v1.1.0 ExpressiveIconButton and PetalGroupIconBadge icon design
+- flat Material 3 Expressive redesign with Petal containment"
+  },
+  {
     version: "1.2.0", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.2.0",
     body: "### Spectra v1.2.0 (120) - Polish & Bug Fixes Update
 
