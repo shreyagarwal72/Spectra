@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -479,22 +478,27 @@ fun PrivateDnsScreen(navController: NavController) {
                 }
             },
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+            Column {
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.Dns,
+                    label = "Name",
                     value = newPresetName,
                     onValueChange = { newPresetName = it },
-                    label = { Text("Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    position = PetalGroupPosition.TOP,
                 )
-                OutlinedTextField(
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.Public,
+                    label = "DoT hostname",
+                    placeholder = "dns.example.com",
                     value = newPresetHost,
                     onValueChange = { newPresetHost = it },
-                    label = { Text("DoT hostname") },
-                    placeholder = { Text("dns.example.com") },
-                    singleLine = true,
-                    isError = cleanHost.isNotEmpty() && (!hostValid || duplicate),
-                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = when {
+                        cleanHost.isEmpty() -> null
+                        !hostValid -> "Not a valid hostname"
+                        duplicate -> "Already in the list"
+                        else -> null
+                    },
+                    position = PetalGroupPosition.BOTTOM,
                 )
             }
         }
