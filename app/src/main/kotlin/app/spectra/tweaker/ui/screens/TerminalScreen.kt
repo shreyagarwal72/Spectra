@@ -144,7 +144,7 @@ fun TerminalScreen(navController: NavController) {
         scope.launch {
             val output = withContext(Dispatchers.IO) {
                 if (shizukuMode && ShizukuManager.isReady()) {
-                    ShizukuProcessHelper.runCommandWithOutput(cmd)
+                    ShizukuProcessHelper.runCommandWithOutput(cmd).second
                 } else {
                     runCatching {
                         val p = ProcessBuilder("sh", "-c", cmd).redirectErrorStream(true).start()
@@ -186,7 +186,7 @@ fun TerminalScreen(navController: NavController) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (bookmarks.isNotEmpty()) {
-                    Text("Bookmarks", style = PetalText.sectionLabel)
+                    Text("Bookmarks", style = PetalText.sectionHeader)
                     PetalGroup(rowCount = bookmarks.size) { idx, pos ->
                         val item = bookmarks[idx]
                         PetalGroupRow(
@@ -206,7 +206,7 @@ fun TerminalScreen(navController: NavController) {
                     }
                 }
                 if (commandHistory.isNotEmpty()) {
-                    Text("Recent", style = PetalText.sectionLabel)
+                    Text("Recent", style = PetalText.sectionHeader)
                     PetalGroup(rowCount = commandHistory.take(6).size) { idx, pos ->
                         val item = commandHistory[idx]
                         PetalGroupRow(
