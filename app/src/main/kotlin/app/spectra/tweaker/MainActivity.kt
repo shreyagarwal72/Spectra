@@ -294,6 +294,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by AppPreferences.get(AppPreferences.DARK_THEME, 0).collectAsState(0)
             val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
             val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
+            val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
             val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
             val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
             val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
@@ -334,6 +335,7 @@ class MainActivity : ComponentActivity() {
                 colorStyle = ColorStyle.fromName(colorStyleName),
                 expressiveShapesEnabled = shapesEnabled,
                 expressiveHeaderEnabled = expressiveHeaderEnabled,
+                iconStyleSolid = iconStyleSolid,
             ) {
                 var showSplash by remember {
                     mutableStateOf(false)
