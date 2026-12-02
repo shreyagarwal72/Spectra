@@ -29,7 +29,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import app.spectra.tweaker.data.AppPreferences
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.m3e.SpectraFloatingNavBar
+import app.spectra.tweaker.ui.m3e.SpectraNavBarInset
+import app.spectra.tweaker.ui.m3e.SpectraSearchState
+import app.spectra.tweaker.ui.m3e.spectraBottomBlur
 import app.spectra.tweaker.ui.m3e.LocalAmoledEnabled
 import app.spectra.tweaker.ui.m3e.PetalMotion
 import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
@@ -126,6 +133,12 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     )
 }
 
+/** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
+private fun spectraRouteTitle(route: String): String {
+    SpectraAllFeatures.firstOrNull { it.route == route }?.let { return it.title }
+    return route.substringBefore('/').replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
 @Composable
 fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
@@ -167,7 +180,17 @@ fun SpectraNavHost(
     val currentRoute = navBackStackEntry?.destination?.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    // Real gaussian blur on the strip of page content that sits behind the floating bar.
+    val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .spectraBottomBlur(
+                enabled = navbarBlur,
+                height = SpectraNavBarInset + navBottomInset + 14.dp,
+                scrim = baseColor.copy(alpha = 0.55f),
+            ),
+    ) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -245,10 +268,14 @@ fun SpectraNavHost(
     }
     }
 
-    if (currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route) {
+    // The bar is shown on every page. Home and Settings get tabs, every other page gets back + title.
+    if (currentRoute != null) {
+        val isTabPage = currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route
+        val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
         SpectraFloatingNavBar(
             currentRoute = currentRoute,
-            blurEnabled = navbarBlur,
+            detailTitle = detailTitle,
+            searchActive = SpectraSearchState.active,
             onNavigateHome = {
                 if (currentRoute != Screen.Home.route) {
                     navController.popBackStack(Screen.Home.route, inclusive = false)
@@ -261,7 +288,17 @@ fun SpectraNavHost(
                     }
                 }
             },
-            onBackCommit = { navController.popBackStack() },
+            onBack = { navController.popBackStack() },
+            onSearch = {
+                if (SpectraSearchState.active) {
+                    SpectraSearchState.close()
+                } else {
+                    if (currentRoute != Screen.Home.route) {
+                        navController.popBackStack(Screen.Home.route, inclusive = false)
+                    }
+                    SpectraSearchState.open()
+                }
+            },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }

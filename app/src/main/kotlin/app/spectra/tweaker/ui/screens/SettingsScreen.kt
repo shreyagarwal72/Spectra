@@ -109,6 +109,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerDialog
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.rememberPetalBlurState
 import app.spectra.tweaker.ui.navigation.Screen
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -352,10 +353,11 @@ fun SettingsScreen(navController: NavController) {
         subtitle = "Material 3 Expressive · v${BuildConfig.VERSION_NAME}",
         pageKey = "spectra_settings",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "sec_theme") {
@@ -509,8 +511,8 @@ fun SettingsScreen(navController: NavController) {
 
                 PetalSettingsSection(title = "Background Blur") {
                     PetalSettingsToggleRow(
-                        title = "Floating Navbar Blur",
-                        subtitle = "Frosted backdrop blur on the bottom navigation pill",
+                        title = "Navbar Backdrop Blur",
+                        subtitle = "Real gaussian blur on the content behind the bottom bar",
                         icon = Icons.Rounded.BlurOn,
                         checked = navbarBlur,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NAVBAR_BLUR_ENABLED, it) } },
