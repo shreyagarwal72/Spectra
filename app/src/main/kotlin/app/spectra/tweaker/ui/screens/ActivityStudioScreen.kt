@@ -266,9 +266,7 @@ private fun ActivityListSheet(
                 position = PetalGroupPosition.SINGLE,
             )
             if (loading) {
-                item(key = "skeleton_activities") {
-                    app.spectra.tweaker.ui.m3e.PetalSkeletonGroup(rowCount = 6)
-                }
+                app.spectra.tweaker.ui.m3e.PetalSkeletonGroup(rowCount = 6)
             } else if (shown.isEmpty()) {
                 Text("No activities found.", style = PetalText.rowSubtitle)
             }
