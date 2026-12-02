@@ -60,8 +60,8 @@ object FlagshipUnlocksHelper {
             title = "System Material Blur",
             subtitle = "Enable translucent material blur across SystemUI",
             oem = OemCategory.OPLUS,
-            enableCmd = "settings put system system_material_blur_enable 1",
-            resetCmd = "settings put system system_material_blur_enable 0",
+            enableCmd = "settings put system system_material_blur_enable 1 && settings put system system_material_blur_changed_by_user 1",
+            resetCmd = "settings put system system_material_blur_enable 0 && settings put system system_material_blur_changed_by_user 0",
             readCmd = "settings get system system_material_blur_enable",
             expectedEnabledValue = "1",
         ),
@@ -231,10 +231,10 @@ object FlagshipUnlocksHelper {
         FlagshipTweak(
             id = "pixel_desktop_mode",
             title = "External Display Desktop Mode",
-            subtitle = "Unlock desktop windowing on secondary HDMI/Miracast screens",
+            subtitle = "Unlock desktop windowing on secondary HDMI/Miracast screens (pair with Force Resizeable & Freeform)",
             oem = OemCategory.PIXEL,
-            enableCmd = "settings put global force_desktop_mode_on_external_displays 1 && settings put global enable_freeform_support 1",
-            resetCmd = "settings put global force_desktop_mode_on_external_displays 0 && settings put global enable_freeform_support 0",
+            enableCmd = "settings put global force_desktop_mode_on_external_displays 1",
+            resetCmd = "settings put global force_desktop_mode_on_external_displays 0",
             readCmd = "settings get global force_desktop_mode_on_external_displays",
             expectedEnabledValue = "1",
         ),
@@ -297,16 +297,16 @@ object FlagshipUnlocksHelper {
     }
 
     // Exact reset: original values are saved before a tweak is first applied and put back on disable.
-    private class Op(val kind: String, val ns: String, val key: String) {
+    private class Op(val kind: String, val ns: String, val key: String, val value: String = "") {
         fun id() = if (kind == "settings") "settings:$ns:$key" else "prop:$key"
     }
 
-    private val settingsRe = Regex("""^settings put (system|secure|global) (\S+) .+$""")
-    private val propRe = Regex("""^setprop (\S+) .+$""")
+    private val settingsRe = Regex("""^settings put (system|secure|global) (\S+) (.+)$""")
+    private val propRe = Regex("""^setprop (\S+) (.+)$""")
 
     private fun parseOps(cmd: String): List<Op> = cmd.split("&&").map { it.trim() }.mapNotNull { part ->
-        settingsRe.matchEntire(part)?.let { Op("settings", it.groupValues[1], it.groupValues[2]) }
-            ?: propRe.matchEntire(part)?.let { Op("prop", "", it.groupValues[1]) }
+        settingsRe.matchEntire(part)?.let { Op("settings", it.groupValues[1], it.groupValues[2], it.groupValues[3].trim().trim('"', '\'')) }
+            ?: propRe.matchEntire(part)?.let { Op("prop", "", it.groupValues[1], it.groupValues[2].trim().trim('"', '\'')) }
     }
 
     private fun quote(v: String) = "'" + v.replace("'", "'\\''") + "'"
@@ -357,12 +357,70 @@ object FlagshipUnlocksHelper {
         return allOk
     }
 
+    /** Human-readable reason for the most recent failed apply/restore, or null. */
+    @Volatile var lastError: String? = null
+
+    /** True when the last failure was ColorOS/OxygenOS refusing WRITE_SETTINGS to the shell (permission monitoring). */
+    @Volatile var permissionBlocked: Boolean = false
+
+    const val PERMISSION_HINT =
+        "Android is blocking settings writes. Turn on \"Disable permission monitoring\" in Developer Options, reboot, then try again."
+
+    private fun isBlocked(text: String) =
+        text.contains("WRITE_SETTINGS") || text.contains("SecurityException") || text.contains("was not granted")
+
+    /** Writes and deletes a throwaway setting. Returns false (and sets [permissionBlocked]) if writes are refused. */
+    suspend fun probeSettingsWrite(): Boolean = withContext(Dispatchers.IO) {
+        val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("settings put system spectra_probe 1")
+        val text = "$out\n$err"
+        val ok = code == 0 && !isBlocked(text)
+        permissionBlocked = !ok && isBlocked(text)
+        if (ok) ShizukuProcessHelper.runCommand("settings delete system spectra_probe")
+        ok
+    }
+
     private suspend fun applyOne(tweak: FlagshipTweak, enable: Boolean): Boolean {
-        if (enable) {
-            snapshot(tweak)
-            return ShizukuProcessHelper.runCommand(tweak.enableCmd)
+        lastError = null
+        if (!enable) return restore(tweak)
+        snapshot(tweak)
+        val (code, out, err) = ShizukuProcessHelper.runCommandDetailed(tweak.enableCmd)
+        val text = "$out\n$err"
+        if (isBlocked(text)) {
+            permissionBlocked = true
+            lastError = PERMISSION_HINT
+            return false
         }
-        return restore(tweak)
+        if (code != 0) {
+            lastError = "${tweak.title}: " + (text.trim().lines().firstOrNull { it.isNotBlank() }?.take(100) ?: "command failed")
+            return false
+        }
+        // Read back: a write that "succeeds" but is ignored by the system must not look like success.
+        val ignored = parseOps(tweak.enableCmd).firstOrNull { readCurrent(it)?.equals(it.value, ignoreCase = true) == false }
+        if (ignored != null) {
+            lastError = "${tweak.title}: the system ignored ${ignored.key}"
+            return false
+        }
+        permissionBlocked = false
+        return true
+    }
+
+    /** Dumps device info and every blur/material/glass/stroke/AOD key the phone knows, for troubleshooting. */
+    suspend fun diagnostics(): String = withContext(Dispatchers.IO) {
+        val pattern = "blur|material|glass|stroke|gauss|aod|capsule|oplus_customize"
+        val cmds = listOf(
+            "getprop ro.product.model", "getprop ro.build.display.id", "getprop ro.build.version.release",
+            "getprop ro.build.version.oplusrom", "getprop ro.build.version.oplusrom.display",
+            "settings list system | grep -iE '$pattern'",
+            "settings list secure | grep -iE '$pattern'",
+            "settings list global | grep -iE '$pattern'",
+            "getprop | grep -iE '$pattern'",
+        )
+        val sb = StringBuilder("Spectra Oplus diagnostics\nwrite access: ${probeSettingsWrite()}\n")
+        for (c in cmds) {
+            sb.append("\n$ ").append(c).append('\n')
+            sb.append(ShizukuProcessHelper.runCommandDetailed(c).let { it.second.ifBlank { it.third.ifBlank { "(none)" } } }).append('\n')
+        }
+        sb.toString()
     }
 
     suspend fun applyTweak(tweak: FlagshipTweak, enable: Boolean): Boolean = withContext(Dispatchers.IO) {

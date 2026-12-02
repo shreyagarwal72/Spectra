@@ -77,6 +77,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var shizukuReady by remember { mutableStateOf(ShizukuManager.isReady()) }
     var isBusy by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
+    var writeBlocked by remember { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
     val tweakStates = remember { mutableStateMapOf<String, Boolean>() }
     val effectStates = remember { mutableStateMapOf<String, Boolean>() }
@@ -93,9 +94,12 @@ fun FlagshipUnlocksScreen(navController: NavController) {
         if (!shizukuReady) return
         scope.launch {
             isRefreshing = true
+            FlagshipUnlocksHelper.probeSettingsWrite()
+            writeBlocked = FlagshipUnlocksHelper.permissionBlocked
             val map = FlagshipUnlocksHelper.readStates(FlagshipUnlocksHelper.allTweaks)
             tweakStates.clear()
             tweakStates.putAll(map)
+            effectStates.clear()
             effectStates.putAll(OplusEffectsHelper.readStates())
             OplusEffectsHelper.hiddenAiApps.forEach { appInstalled[it.packageName] = OplusEffectsHelper.isInstalled(it.packageName) }
             isRefreshing = false
@@ -240,6 +244,28 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             }
 
             if (selectedOem == OemCategory.OPLUS) {
+                if (writeBlocked) {
+                    item(key = "oplus_blocked") {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Warning,
+                            title = "Settings writes are blocked",
+                            subtitle = FlagshipUnlocksHelper.PERMISSION_HINT,
+                            isError = true,
+                            actionLabel = "Open",
+                            onAction = {
+                                try {
+                                    context.startActivity(
+                                        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Open Settings > Developer options manually", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                    }
+                }
+
                 item(key = "oplus_effects") {
                     PetalSettingsSection(title = "Effects") {
                         OplusEffectsHelper.effects.forEach { fx ->
@@ -268,11 +294,13 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                             scope.launch {
                                                 isBusy = true
                                                 val res = OplusEffectsHelper.setEffect(fx, enable, restartUiAfterChange)
+                                                writeBlocked = FlagshipUnlocksHelper.permissionBlocked
                                                 if (res.applied) effectStates[fx.id] = enable
                                                 Toast.makeText(
                                                     context,
                                                     when {
-                                                        !res.applied -> "Failed to ${if (enable) "apply" else "disable"} ${fx.title}"
+                                                        !res.applied -> FlagshipUnlocksHelper.lastError
+                                                            ?: "Failed to ${if (enable) "apply" else "disable"} ${fx.title}"
                                                         res.uiRestarted == false -> "${fx.title} saved, but System UI did not restart — use Force Stop System UI"
                                                         else -> "${fx.title} ${if (enable) "on" else "off"}"
                                                     },
@@ -304,7 +332,8 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                     Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
                                 }
                             } else {
-                                Toast.makeText(context, "Failed to change AOD style", Toast.LENGTH_SHORT).show()
+                                writeBlocked = FlagshipUnlocksHelper.permissionBlocked
+                                Toast.makeText(context, FlagshipUnlocksHelper.lastError ?: "Failed to change AOD style", Toast.LENGTH_SHORT).show()
                             }
                             isBusy = false
                         }
@@ -386,6 +415,21 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 },
                             )
                             action(
+                                icon = Icons.Rounded.Info,
+                                title = "Copy Oplus Diagnostics",
+                                subtitle = "Copies device info and every blur, glass, AOD and material key your phone has, so a tweak that does nothing can be checked",
+                                actionLabel = "Copy",
+                                enabled = shizukuReady && !isBusy,
+                                onClick = {
+                                    scope.launch {
+                                        val text = FlagshipUnlocksHelper.diagnostics()
+                                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra diagnostics", text))
+                                        Toast.makeText(context, "Diagnostics copied (${text.length} chars)", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
+                            action(
                                 icon = Icons.Rounded.RestartAlt,
                                 title = "Reset To Stock",
                                 subtitle = "Turn every effect above off and restore the OEM look",
@@ -459,7 +503,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             item(key = "tweaks") {
                 PetalSettingsSection(title = selectedOem.label) {
                     PetalRowGroup {
-                        visibleTweaks.filter { it.id != "oplus_full_screen_aod" }.forEach { tweak ->
+                        visibleTweaks.filter { it.id !in OplusEffectsHelper.coveredTweakIds }.forEach { tweak ->
                             val checked = tweakStates[tweak.id] == true
                             toggle(
                                 icon = if (tweak.requiresSystemUiReload) Icons.Rounded.AutoAwesome else Icons.Rounded.Tune,
@@ -478,7 +522,8 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                                 }
                                             }
                                         } else {
-                                            Toast.makeText(context, "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
+                                            writeBlocked = FlagshipUnlocksHelper.permissionBlocked
+                                            Toast.makeText(context, FlagshipUnlocksHelper.lastError ?: "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },
@@ -488,7 +533,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 }
             }
 
-            item(key = "systemui") {
+            if (selectedOem != OemCategory.OPLUS) item(key = "systemui") {
                 PetalSettingsSection(title = "SystemUI Service") {
                     PetalRowGroup {
                         action(
