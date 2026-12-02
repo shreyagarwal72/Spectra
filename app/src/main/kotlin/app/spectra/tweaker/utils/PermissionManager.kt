@@ -116,7 +116,6 @@ object PermissionManager {
         "pm grant $packageName android.permission.POST_NOTIFICATIONS",
         "pm grant $packageName android.permission.CAMERA",
         "pm grant $packageName android.permission.RECORD_AUDIO",
-        "pm grant $packageName android.permission.CALL_PHONE",
         "appops set $packageName SYSTEM_ALERT_WINDOW allow",
         "appops set $packageName GET_USAGE_STATS allow",
         "appops set $packageName WRITE_SETTINGS allow",
