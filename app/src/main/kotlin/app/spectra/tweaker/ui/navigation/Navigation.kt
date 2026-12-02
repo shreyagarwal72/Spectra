@@ -66,6 +66,7 @@ sealed class Screen(val route: String) {
     object ImageUpscaler       : Screen("image_upscaler")
     object ScreenOffActions    : Screen("screen_off_actions")
     object Shizuku             : Screen("shizuku")
+    object AccessibilityManager : Screen("accessibility_manager")
     object VisibleFeatures     : Screen("visible_features")
     object FocusSoundscapes    : Screen("focus_soundscapes")
     object FlagshipUnlocks     : Screen("flagship_unlocks")
@@ -199,6 +200,7 @@ fun SpectraNavHost(
         composable(Screen.SecondaryDisplay.route)   { entry -> PredictiveScreen(navController, entry) { SecondaryDisplayScreen(navController) } }
         composable(Screen.ScreenOffActions.route)   { entry -> PredictiveScreen(navController, entry) { ScreenOffActionsScreen(navController) } }
         composable(Screen.Shizuku.route)            { entry -> PredictiveScreen(navController, entry) { ShizukuScreen(navController) } }
+        composable(Screen.AccessibilityManager.route) { entry -> PredictiveScreen(navController, entry) { AccessibilityManagerScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { entry -> PredictiveScreen(navController, entry) { ImageUpscalerScreen(navController) } }
         composable(Screen.VisibleFeatures.route)    { entry -> PredictiveScreen(navController, entry) { VisibleFeaturesScreen(navController) } }
         composable(Screen.FocusSoundscapes.route)   { entry -> PredictiveScreen(navController, entry) { FocusSoundscapesScreen(navController) } }
