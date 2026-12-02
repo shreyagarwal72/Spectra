@@ -2,6 +2,7 @@
 package app.spectra.tweaker.ui.m3e
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -327,7 +328,12 @@ fun ExpressiveButtonGroup(
                     onItemSelected(item.id)
                 },
                 modifier = Modifier
-                    .weight(animatedWeight)
+                    .then(
+                        // Selected segment wraps its content so the full label always shows;
+                        // the remaining segments share the leftover width.
+                        if (isSelected && count > 1) Modifier.animateContentSize(PetalSpring.quick())
+                        else Modifier.weight(animatedWeight)
+                    )
                     .defaultMinSize(minHeight = resolvedMinHeight)
                     .semantics { role = Role.RadioButton },
                 shape = shape,
@@ -339,7 +345,7 @@ fun ExpressiveButtonGroup(
                 val compact = count >= 3
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .then(if (isSelected && count > 1) Modifier else Modifier.fillMaxWidth())
                         .defaultMinSize(minHeight = resolvedMinHeight)
                         .padding(horizontal = if (compact) 6.dp else 10.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -370,7 +376,7 @@ fun ExpressiveButtonGroup(
                         ),
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = if (isSelected && count > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
                         color = contentColor,
                     )
                 }
@@ -436,7 +442,10 @@ fun PetalConnectedButtonGroup(
                     onSelect(index)
                 },
                 modifier = Modifier
-                    .weight(animatedWeight)
+                    .then(
+                        if (selected && items.size > 1) Modifier.animateContentSize(PetalSpring.quick())
+                        else Modifier.weight(animatedWeight)
+                    )
                     .defaultMinSize(minHeight = 48.dp),
                 shape = shape,
                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -463,7 +472,7 @@ fun PetalConnectedButtonGroup(
                         ),
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = if (selected && items.size > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
                     )
                 }
             }
