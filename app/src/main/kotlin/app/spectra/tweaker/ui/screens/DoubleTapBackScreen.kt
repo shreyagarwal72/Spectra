@@ -39,7 +39,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
-import app.spectra.tweaker.ui.components.AppPickerDialog
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -68,7 +67,6 @@ fun DoubleTapBackScreen(navController: NavController) {
     val gateCall by AppPreferences.get(AppPreferences.BACK_TAP_GATE_CALL, true).collectAsState(true)
     val gatePocket by AppPreferences.get(AppPreferences.BACK_TAP_GATE_POCKET, true).collectAsState(true)
 
-    var showAppPicker by remember { mutableStateOf(false) }
     var a11yEnabled by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, event ->
@@ -78,20 +76,6 @@ fun DoubleTapBackScreen(navController: NavController) {
         }
         lifecycleOwner.lifecycle.addObserver(obs)
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
-    }
-
-    if (showAppPicker) {
-        AppPickerDialog(
-            onSelect = { app ->
-                val label = app.loadLabel(context.packageManager).toString()
-                scope.launch {
-                    AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_APP, app.packageName)
-                    AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_APP_NAME, label)
-                }
-                showAppPicker = false
-            },
-            onDismiss = { showAppPicker = false },
-        )
     }
 
     val actionOptions = listOf(
@@ -184,7 +168,6 @@ fun DoubleTapBackScreen(navController: NavController) {
                                     selected = savedAction == key,
                                     onClick = {
                                         scope.launch { AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_ACTION, key) }
-                                        if (key == "app") showAppPicker = true
                                     },
                                     position = pos,
                                     variant = variant,
@@ -216,7 +199,6 @@ fun DoubleTapBackScreen(navController: NavController) {
                                     selected = tripleAction == key,
                                     onClick = {
                                         scope.launch { AppPreferences.set(AppPreferences.TRIPLE_TAP_BACK_ACTION, key) }
-                                        if (key == "app") showAppPicker = true
                                     },
                                     position = pos,
                                     variant = variant,
