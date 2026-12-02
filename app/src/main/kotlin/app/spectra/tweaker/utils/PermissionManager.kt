@@ -122,6 +122,8 @@ object PermissionManager {
         "appops set $packageName MANAGE_EXTERNAL_STORAGE allow",
         "appops set $packageName SCHEDULE_EXACT_ALARM allow",
         "cmd notification allow_listener $packageName/com.aistra.hail.services.AutoFreezeService",
+        "cur=\$(settings get secure enabled_accessibility_services); svc=$packageName/.services.SpectraAccessibilityService; case \"\$cur\" in *\"\$svc\"*) ;; \"\"|null) settings put secure enabled_accessibility_services \"\$svc\" ;; *) settings put secure enabled_accessibility_services \"\$cur:\$svc\" ;; esac",
+        "settings put secure accessibility_enabled 1",
     ).joinToString("; ")
 
     fun buildGrantAllAdbCommand(packageName: String): String =
