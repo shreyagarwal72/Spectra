@@ -142,6 +142,7 @@ fun SettingsScreen(navController: NavController) {
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
     val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
+    val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
     val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
     val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
@@ -505,6 +506,14 @@ fun SettingsScreen(navController: NavController) {
                 }
 
                 PetalSettingsSection(title = "Background Blur") {
+                    PetalSettingsToggleRow(
+                        title = "Floating Navbar Blur",
+                        subtitle = "Frosted backdrop blur on the bottom navigation pill",
+                        icon = Icons.Rounded.BlurOn,
+                        checked = navbarBlur,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NAVBAR_BLUR_ENABLED, it) } },
+                        position = PetalGroupPosition.TOP,
+                    )
                     PetalGroupToggleRow(
                         icon = Icons.Rounded.BlurOn,
                         title = "Blur Effects",
@@ -514,7 +523,7 @@ fun SettingsScreen(navController: NavController) {
                             blurEnabled = enabled
                             blurPrefs.edit().putBoolean(PetalBlurPrefs.KEY_ENABLED, enabled).apply()
                         },
-                        position = if (blurEnabled) PetalGroupPosition.TOP else PetalGroupPosition.SINGLE,
+                        position = PetalGroupPosition.MIDDLE,
                     )
                     if (blurEnabled) {
                         PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {

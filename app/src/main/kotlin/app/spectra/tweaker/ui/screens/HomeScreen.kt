@@ -262,13 +262,6 @@ fun HomeScreen(navController: NavController) {
                 preset = ExpressiveButtonPreset.COOKIE,
                 onClick = { navController.navigate(Screen.VisibleFeatures.route) },
             )
-            HeaderActionIcon(
-                icon = Icons.Rounded.Settings,
-                contentDescription = "Settings",
-                preset = ExpressiveButtonPreset.FLOWER,
-                onClick = { navController.navigate(Screen.Settings.route) },
-                emphasized = true,
-            )
         },
         headerBottomContent = {
             SpectraSearchField(
