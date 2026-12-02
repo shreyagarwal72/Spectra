@@ -201,6 +201,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
 
 @Composable
 fun HomeScreen(navController: NavController) {
+    val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
     val context = LocalContext.current
     val hiddenRoutesStr by AppPreferences.get(AppPreferences.HIDDEN_FEATURE_ROUTES, "").collectAsState("")
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
@@ -391,15 +392,28 @@ fun HomeScreen(navController: NavController) {
                         variant.colors()
                     }
 
-                    PetalGroupRow(
-                        icon = feature.icon,
-                        title = feature.title,
-                        subtitle = feature.subtitle,
-                        position = pos,
-                        iconContainer = container,
-                        iconTint = tint,
-                        onClick = { navController.navigate(feature.route) },
-                    )
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        PetalGroupRow(
+                            icon = feature.icon,
+                            title = feature.title,
+                            subtitle = feature.subtitle,
+                            position = pos,
+                            iconContainer = container,
+                            iconTint = tint,
+                            onClick = { navController.navigate(feature.route) },
+                        )
+                        if (homeWatermarkGlyphs) {
+                            Icon(
+                                imageVector = feature.icon,
+                                contentDescription = null,
+                                tint = container.copy(alpha = 0.22f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .size(72.dp)
+                                    .offset(x = (-8).dp, y = 10.dp),
+                            )
+                        }
+                    }
                 }
             }
 

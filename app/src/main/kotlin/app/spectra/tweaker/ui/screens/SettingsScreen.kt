@@ -136,6 +136,7 @@ fun SettingsScreen(navController: NavController) {
     val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
     val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
+    val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
     val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
     val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
@@ -434,6 +435,15 @@ fun SettingsScreen(navController: NavController) {
                         icon = Icons.Rounded.Palette,
                         checked = expressiveHeaderEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.EXPRESSIVE_HEADER_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Home Card Watermark Glyphs",
+                        subtitle = "Large tinted M3E glyph icons on Home feature cards",
+                        icon = Icons.Rounded.AutoAwesome,
+                        checked = homeWatermarkGlyphs,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
 
