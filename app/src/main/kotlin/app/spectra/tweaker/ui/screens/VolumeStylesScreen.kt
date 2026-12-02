@@ -65,6 +65,8 @@ import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.PetalSettingsSliderRow
+import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerRow
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
@@ -243,27 +245,39 @@ fun VolumeStylesScreen(navController: NavController) {
             item(key = "sec_enable") {
                 PetalSettingsSection(title = "Overlay Service") {
                     PetalRowGroup {
-                        switchRow(
-                            icon = Icons.Rounded.Tune,
-                            title = "Enable M3E Volume Panel",
-                            subtitle = "Replace system volume panel with Android 17 M3E bar",
-                            checked = volumeStylesEnabled,
-                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_STYLES_ENABLED, it) } },
-                        )
-                        switchRow(
-                            icon = Icons.Rounded.Vibration,
-                            title = "Haptic Feedback",
-                            subtitle = "Subtle tick when dragging or tapping controls",
-                            checked = hapticsEnabled,
-                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_HAPTICS, it) } },
-                        )
-                        switchRow(
-                            icon = Icons.Rounded.ClosedCaption,
-                            title = "Show Live Caption Button",
-                            subtitle = "Quick toggle in collapsed bar & expanded sheet",
-                            checked = showLiveCaption,
-                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, it) } },
-                        )
+                        row { pos, variant ->
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.Tune,
+                                title = "Enable M3E Volume Panel",
+                                subtitle = "Replace system volume panel with Android 17 M3E bar",
+                                checked = volumeStylesEnabled,
+                                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_STYLES_ENABLED, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.Vibration,
+                                title = "Haptic Feedback",
+                                subtitle = "Subtle tick when dragging or tapping controls",
+                                checked = hapticsEnabled,
+                                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_HAPTICS, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.ClosedCaption,
+                                title = "Show Live Caption Button",
+                                subtitle = "Quick toggle in collapsed bar & expanded sheet",
+                                checked = showLiveCaption,
+                                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
                     }
                 }
             }
@@ -309,29 +323,41 @@ fun VolumeStylesScreen(navController: NavController) {
             item(key = "sec_style") {
                 PetalSettingsSection(title = "Appearance") {
                     PetalRowGroup {
-                        switchRow(
-                            icon = Icons.Rounded.Palette,
-                            title = "Dynamic Monet Colors",
-                            subtitle = "Match wallpaper & system Material You palette",
-                            checked = useDynamicColor,
-                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, it) } },
-                        )
-                        sliderRow(
-                            icon = Icons.Rounded.RoundedCorner,
-                            title = "Corner Radius",
-                            value = cornerRadius,
-                            valueRange = 12f..36f,
-                            valueLabel = "${cornerRadius.toInt()} dp",
-                            onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_CORNER_RADIUS, it) } },
-                        )
-                        sliderRow(
-                            icon = Icons.Rounded.Opacity,
-                            title = "Panel Opacity",
-                            value = opacity,
-                            valueRange = 0.55f..1f,
-                            valueLabel = "${(opacity * 100).toInt()}%",
-                            onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_OPACITY, it) } },
-                        )
+                        row { pos, variant ->
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.Palette,
+                                title = "Dynamic Monet Colors",
+                                subtitle = "Match wallpaper & system Material You palette",
+                                checked = useDynamicColor,
+                                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalSettingsSliderRow(
+                                icon = Icons.Rounded.RoundedCorner,
+                                title = "Corner Radius",
+                                value = cornerRadius,
+                                valueRange = 12f..36f,
+                                valueLabel = "${cornerRadius.toInt()} dp",
+                                onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_CORNER_RADIUS, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalSettingsSliderRow(
+                                icon = Icons.Rounded.Opacity,
+                                title = "Panel Opacity",
+                                value = opacity,
+                                valueRange = 0.55f..1f,
+                                valueLabel = "${(opacity * 100).toInt()}%",
+                                onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_OPACITY, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
                     }
                 }
             }
@@ -341,8 +367,9 @@ fun VolumeStylesScreen(navController: NavController) {
                     PetalSettingsSection(title = "Custom Accent Color") {
                         PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                             SpectraColorPickerRow(
-                                selectedHex = savedColor,
-                                onSelectHex = { hex -> scope.launch { AppPreferences.set(AppPreferences.VOLUME_COLOR, hex) } },
+                                label = "Accent Color",
+                                colorHex = savedColor,
+                                onColorChange = { hex -> scope.launch { AppPreferences.set(AppPreferences.VOLUME_COLOR, hex) } },
                                 modifier = Modifier.padding(14.dp),
                             )
                         }
