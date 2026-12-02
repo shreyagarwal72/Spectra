@@ -185,6 +185,8 @@
         </service>
         <service android:name=".features.volume.VolumeOverlayService"
             android:exported="false" />
+        <service android:name=".features.volume.PowerMenuOverlayService"
+            android:exported="false" />
         <service android:name=".features.fakecall.FakeCallOverlayService"
             android:exported="false"
             android:foregroundServiceType="phoneCall" />
