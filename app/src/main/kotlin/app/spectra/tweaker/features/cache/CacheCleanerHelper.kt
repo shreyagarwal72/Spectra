@@ -1,23 +1,54 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.cache
 
+import android.app.usage.StorageStatsManager
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.os.Build
+import android.os.Environment
+import android.os.Process
 import android.os.StatFs
 import android.util.Log
+import app.spectra.tweaker.shizuku.ShellInputValidator
 import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 data class CacheEntry(
     val packageName: String,
     val appName: String,
-    val cacheSizeBytes: Long
+    val cacheSizeBytes: Long,
+    val isSystem: Boolean = false,
 )
 
+data class CacheCleanResult(
+    val requested: Int,
+    val succeeded: Int,
+    /** Free-space delta measured on /data around the clean (0 if the system reported no change). */
+    val measuredFreedBytes: Long,
+    /** Sum of the sizes we listed for the apps that were cleaned. */
+    val estimatedFreedBytes: Long,
+    val errors: List<String> = emptyList(),
+) {
+    val freedBytes: Long get() = if (measuredFreedBytes > 0L) measuredFreedBytes else estimatedFreedBytes
+}
+
+/**
+ * App cache cleaner.
+ *
+ * Every shell call goes through [ShizukuProcessHelper] so it really runs with shell privileges.
+ * (The previous implementation used `Runtime.exec`, which runs as Spectra's own UID and could neither
+ * read nor delete other apps' data, and called a `pm clear-cache` command that does not exist.)
+ *
+ * - Sizes:   `dumpsys diskstats` (one call for every app) with a StorageStatsManager fallback.
+ * - Per app: `pm clear --cache-only --user 0 <pkg>` (Android 13+).
+ * - Clean all: `pm trim-caches <huge>` which asks the system to free every app cache.
+ */
 object CacheCleanerHelper {
 
     private const val TAG = "CacheCleanerHelper"
+    private const val TRIM_ALL_ARG = "1024G"
 
     // Shizuku state
     fun isShizukuReady(): Boolean = ShizukuManager.isReady()
@@ -25,134 +56,181 @@ object CacheCleanerHelper {
     fun isShizukuRunningButNotGranted(): Boolean =
         ShizukuManager.isRunning() && !ShizukuManager.hasPermission()
 
-    fun requestShizukuPermissionIfNeeded(requestCode: Int = 1001) =
+    fun requestShizukuPermissionIfNeeded(@Suppress("UNUSED_PARAMETER") requestCode: Int = 1001) =
         ShizukuManager.requestPermission()
 
-    // Cache listing
+    /** Per-package cache clearing needs `pm clear --cache-only`, added in Android 13. */
+    val supportsPerAppClear: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+    // ---------------------------------------------------------------- listing
+
     suspend fun listCacheEntries(context: Context): List<CacheEntry> = withContext(Dispatchers.IO) {
         val pm = context.packageManager
-        val packages = try { pm.getInstalledPackages(0) } catch (_: Exception) { emptyList() }
-        val entries = mutableListOf<CacheEntry>()
+        val apps = try { pm.getInstalledApplications(0) } catch (_: Exception) { emptyList() }
 
-        packages.forEach { pkg ->
-            val name = try {
-                pm.getApplicationLabel(pm.getApplicationInfo(pkg.packageName, 0)).toString()
-            } catch (_: Exception) { pkg.packageName }
+        val sizes: Map<String, Long> = readCacheSizes(context, apps)
 
-            val size = if (isShizukuReady())
-                getCacheSizeViaShell(pkg.packageName)
-            else
-                getCacheSizeFallback(context, pkg.packageName)
-
-            entries.add(CacheEntry(pkg.packageName, name, size))
-        }
-
-        entries.sortedByDescending { it.cacheSizeBytes }
+        apps.map { info ->
+            CacheEntry(
+                packageName = info.packageName,
+                appName = try { pm.getApplicationLabel(info).toString() } catch (_: Exception) { info.packageName },
+                cacheSizeBytes = sizes[info.packageName] ?: 0L,
+                isSystem = info.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+            )
+        }.sortedWith(
+            compareByDescending<CacheEntry> { it.cacheSizeBytes }.thenBy { it.appName.lowercase() }
+        )
     }
 
-    // Cache clearing
-    suspend fun clearCache(context: Context, packageName: String): Boolean =
-        withContext(Dispatchers.IO) {
-            if (isShizukuReady())
-                clearCacheViaShell(packageName)
-            else
-                clearCacheFallback(context, packageName)
-        }
-
-    suspend fun clearAllCache(context: Context): Int = withContext(Dispatchers.IO) {
-        val pm = context.packageManager
-        val packages = try { pm.getInstalledPackages(0) } catch (_: Exception) { emptyList() }
-        var cleared = 0
-        packages.forEach { pkg ->
-            if (clearCache(context, pkg.packageName)) cleared++
-        }
-        cleared
-    }
-
-    // Clear cache for a specific list of package names — used by per-app checkbox selection
-    suspend fun clearCacheForPackages(context: Context, packageNames: List<String>): Int =
-        withContext(Dispatchers.IO) {
-            var cleared = 0
-            packageNames.forEach { pkg ->
-                if (clearCache(context, pkg)) cleared++
+    private fun readCacheSizes(context: Context, apps: List<ApplicationInfo>): Map<String, Long> {
+        if (isShizukuReady()) {
+            val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("dumpsys diskstats")
+            if (code == 0) {
+                val parsed = parseDiskStats(out)
+                if (parsed.isNotEmpty()) return parsed
+            } else {
+                Log.w(TAG, "dumpsys diskstats failed: $err")
             }
-            cleared
         }
+        return readCacheSizesViaStorageStats(context, apps)
+    }
 
-    // Storage info
+    /** Needs Usage Access (already declared); silently returns an empty map when it is not granted. */
+    private fun readCacheSizesViaStorageStats(context: Context, apps: List<ApplicationInfo>): Map<String, Long> {
+        val ssm = context.getSystemService(StorageStatsManager::class.java) ?: return emptyMap()
+        val user = Process.myUserHandle()
+        val out = HashMap<String, Long>()
+        for (app in apps) {
+            try {
+                out[app.packageName] = ssm.queryStatsForPackage(app.storageUuid, app.packageName, user).cacheBytes
+            } catch (_: SecurityException) {
+                return out // usage access missing — stop trying
+            } catch (_: Exception) {
+                // app-specific failure, skip
+            }
+        }
+        return out
+    }
+
+    /**
+     * Parses the machine-readable tail of `dumpsys diskstats`:
+     *
+     *     Package Names: ["com.a","com.b"]
+     *     App Sizes: [123,456]
+     *     App Data Sizes: [...]
+     *     Cache Sizes: [10,20]
+     */
+    internal fun parseDiskStats(text: String): Map<String, Long> {
+        val names = extractList(text, "Package Names") ?: return emptyMap()
+        val caches = extractList(text, "Cache Sizes") ?: return emptyMap()
+        val pkgs = names.map { it.trim().trim('"') }
+        val result = LinkedHashMap<String, Long>(pkgs.size)
+        for (i in pkgs.indices) {
+            val pkg = pkgs[i]
+            if (pkg.isEmpty()) continue
+            result[pkg] = caches.getOrNull(i)?.trim()?.toLongOrNull() ?: 0L
+        }
+        return result
+    }
+
+    private fun extractList(text: String, label: String): List<String>? {
+        val match = Regex("""(?m)^\s*${Regex.escape(label)}:\s*\[(.*)]\s*$""").find(text) ?: return null
+        val body = match.groupValues[1]
+        return if (body.isBlank()) emptyList() else body.split(',')
+    }
+
+    // --------------------------------------------------------------- cleaning
+
+    /** Clears one app's cache. Returns (ok, message). */
+    fun clearCacheForPackage(packageName: String): Pair<Boolean, String> {
+        if (!ShellInputValidator.isValidPackageName(packageName)) {
+            return false to "Invalid package name"
+        }
+        if (!supportsPerAppClear) {
+            return false to "Per-app cache clearing needs Android 13+. Use Clean All instead."
+        }
+        val (code, out, err) = ShizukuProcessHelper.runCommandDetailed(
+            "pm clear --cache-only --user 0 ${ShellInputValidator.quote(packageName)}"
+        )
+        val msg = out.ifBlank { err }
+        return (code == 0 && msg.contains("Success", ignoreCase = true)) to msg
+    }
+
+    /** Clears the caches of the given packages, one by one. */
+    suspend fun clearCacheForPackages(
+        context: Context,
+        entries: List<CacheEntry>,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): CacheCleanResult = withContext(Dispatchers.IO) {
+        val before = freeBytes()
+        var ok = 0
+        var estimated = 0L
+        val errors = mutableListOf<String>()
+        entries.forEachIndexed { i, entry ->
+            val (success, msg) = clearCacheForPackage(entry.packageName)
+            if (success) {
+                ok++
+                estimated += entry.cacheSizeBytes
+            } else {
+                errors += "${entry.appName}: ${msg.ifBlank { "failed" }}"
+            }
+            onProgress(i + 1, entries.size)
+        }
+        CacheCleanResult(
+            requested = entries.size,
+            succeeded = ok,
+            measuredFreedBytes = (freeBytes() - before).coerceAtLeast(0L),
+            estimatedFreedBytes = estimated,
+            errors = errors,
+        )
+    }
+
+    /**
+     * Clears every app cache with a single `pm trim-caches`. This is much faster than looping over
+     * hundreds of packages and also reaches caches `pm clear` cannot (system apps, other users' shared
+     * cache quota). Falls back to the per-app loop if the command is rejected.
+     */
+    suspend fun clearAllCaches(
+        context: Context,
+        knownEntries: List<CacheEntry>,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): CacheCleanResult = withContext(Dispatchers.IO) {
+        val before = freeBytes()
+        val estimated = knownEntries.sumOf { it.cacheSizeBytes }
+        val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("pm trim-caches $TRIM_ALL_ARG")
+        val msg = out.ifBlank { err }
+        val looksFailed = code != 0 || msg.contains("Exception", ignoreCase = true) ||
+            msg.contains("Error", ignoreCase = true)
+        if (!looksFailed) {
+            return@withContext CacheCleanResult(
+                requested = knownEntries.size.coerceAtLeast(1),
+                succeeded = knownEntries.size.coerceAtLeast(1),
+                measuredFreedBytes = (freeBytes() - before).coerceAtLeast(0L),
+                estimatedFreedBytes = estimated,
+            )
+        }
+        Log.w(TAG, "trim-caches failed ($code): $msg")
+        if (!supportsPerAppClear) {
+            return@withContext CacheCleanResult(
+                requested = 1, succeeded = 0, measuredFreedBytes = 0L, estimatedFreedBytes = 0L,
+                errors = listOf(msg.ifBlank { "trim-caches failed" }),
+            )
+        }
+        clearCacheForPackages(context, knownEntries.filter { it.cacheSizeBytes > 0L }, onProgress)
+    }
+
+    // ----------------------------------------------------------------- storage
+
     data class StorageInfo(val totalBytes: Long, val usedBytes: Long, val freeBytes: Long)
 
-    fun getStorageInfo(context: Context): StorageInfo {
-        val stat = StatFs(context.filesDir.absolutePath)
+    fun getStorageInfo(@Suppress("UNUSED_PARAMETER") context: Context): StorageInfo {
+        val stat = StatFs(Environment.getDataDirectory().absolutePath)
         val total = stat.totalBytes
-        val free  = stat.freeBytes
+        val free = stat.availableBytes
         return StorageInfo(total, total - free, free)
     }
 
-    // Shizuku shell via Runtime (Shizuku grants elevated exec)
-    // NOTE: Shizuku.newProcess() was removed in newer API versions.
-    // We use Runtime.getRuntime().exec() which inherits the elevated UID
-    // when called from within a Shizuku-granted context.
-
-    private fun getCacheSizeViaShell(packageName: String): Long {
-        return try {
-            val proc = Runtime.getRuntime().exec(
-                arrayOf("sh", "-c", "du -sk /data/data/$packageName/cache 2>/dev/null | cut -f1")
-            )
-            val output = proc.inputStream.bufferedReader().readText().trim()
-            proc.waitFor()
-            (output.toLongOrNull() ?: 0L) * 1024L
-        } catch (e: Exception) {
-            Log.w(TAG, "getCacheSizeViaShell($packageName): ${e.message}")
-            0L
-        }
-    }
-
-    private fun clearCacheViaShell(packageName: String): Boolean {
-        return try {
-            val proc = Runtime.getRuntime().exec(
-                arrayOf("sh", "-c", "pm clear-cache $packageName")
-            )
-            proc.waitFor()
-            proc.exitValue() == 0
-        } catch (e: Exception) {
-            Log.w(TAG, "clearCacheViaShell($packageName): ${e.message}")
-            // Fallback: rm -rf the cache dir
-            try {
-                val rm = Runtime.getRuntime().exec(
-                    arrayOf("sh", "-c", "rm -rf /data/data/$packageName/cache/*")
-                )
-                rm.waitFor()
-                true
-            } catch (_: Exception) { false }
-        }
-    }
-
-    // No-root fallback (external cache dirs only)
-    private fun getCacheSizeFallback(context: Context, packageName: String): Long {
-        val extBase = context.getExternalFilesDir(null)
-            ?.parentFile?.parentFile?.absolutePath ?: return 0L
-        val dir = File("$extBase/$packageName/cache")
-        return if (dir.exists()) dirSize(dir) else 0L
-    }
-
-    private fun clearCacheFallback(context: Context, packageName: String): Boolean {
-        return try {
-            val extBase = context.getExternalFilesDir(null)
-                ?.parentFile?.parentFile?.absolutePath ?: return false
-            val dir = File("$extBase/$packageName/cache")
-            if (dir.exists()) deleteDir(dir) else false
-        } catch (_: Exception) { false }
-    }
-
-    private fun dirSize(dir: File): Long {
-        var size = 0L
-        dir.walkTopDown().forEach { if (it.isFile) size += it.length() }
-        return size
-    }
-
-    private fun deleteDir(dir: File): Boolean {
-        dir.walkBottomUp().forEach { it.delete() }
-        return !dir.exists()
-    }
+    private fun freeBytes(): Long = try {
+        StatFs(Environment.getDataDirectory().absolutePath).availableBytes
+    } catch (_: Exception) { 0L }
 }

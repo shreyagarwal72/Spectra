@@ -2,8 +2,10 @@
 package app.spectra.tweaker.features.debloater
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.shizuku.ShellInputValidator
 import java.net.HttpURLConnection
@@ -115,14 +117,20 @@ object DebloaterHelper {
         else -> 4
     }
 
+    /**
+     * Enable / disable for the current user. Disabling uses `pm disable-user` (what UAD and Canta use);
+     * plain `pm disable` is rejected for system apps on modern Android and `-k` is not a valid option
+     * for it, which is why the old command failed.
+     */
     fun setPackageEnabled(packageName: String, enable: Boolean): Pair<Boolean, String> {
         if (!ShellInputValidator.isValidPackageName(packageName)) {
             return false to "Invalid package name: $packageName"
         }
-        val verb = if (enable) "enable" else "disable"
-        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package $verb -k --user 0 ${ShellInputValidator.quote(packageName)}")
+        val safePkg = ShellInputValidator.quote(packageName)
+        val cmd = if (enable) "pm enable --user 0 $safePkg" else "pm disable-user --user 0 $safePkg"
+        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed(cmd)
         val msg = out.ifBlank { err }
-        return (msg.contains("Success", ignoreCase = true) || msg.contains("new state", ignoreCase = true)) to msg
+        return (msg.contains("new state", ignoreCase = true) || msg.contains("Success", ignoreCase = true)) to msg
     }
 
     fun uninstallForUser(packageName: String): Pair<Boolean, String> {
@@ -139,7 +147,7 @@ object DebloaterHelper {
             return false to "Invalid package name: $packageName"
         }
         val safePkg = ShellInputValidator.quote(packageName)
-        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package install-existing $safePkg")
+        val (_, out, err) = ShizukuProcessHelper.runCommandDetailed("cmd package install-existing --user 0 $safePkg")
         val msg = out.ifBlank { err }
         return (msg.contains("installed", ignoreCase = true) || msg.contains("Success", ignoreCase = true)) to msg
     }
@@ -165,4 +173,98 @@ object DebloaterHelper {
             pkg to state
         }
     }.getOrDefault(emptyList())
+
+    // ------------------------------------------------------------------ safety & batch
+
+    enum class Action { DISABLE, UNINSTALL }
+
+    data class OpResult(val packageName: String, val ok: Boolean, val message: String)
+
+    private val ALWAYS_PROTECTED = setOf(
+        "android",
+        "com.android.systemui",
+        "com.android.settings",
+        "com.android.phone",
+        "com.android.shell",
+        "com.android.providers.settings",
+        "com.android.providers.contacts",
+        "com.android.providers.telephony",
+        "com.android.packageinstaller",
+        "com.google.android.packageinstaller",
+        "com.android.permissioncontroller",
+        "com.google.android.permissioncontroller",
+        "com.android.inputmethod.latin",
+        "moe.shizuku.privileged.api",
+    )
+
+    /** Packages the Debloater refuses to touch: core system, Spectra, Shizuku, the active launcher and keyboard. */
+    fun protectedPackages(context: Context): Set<String> {
+        val out = HashSet(ALWAYS_PROTECTED)
+        out += context.packageName
+        runCatching {
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            context.packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.packageName?.let { out += it }
+        }
+        runCatching {
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+                ?.substringBefore('/')?.takeIf { it.isNotBlank() }?.let { out += it }
+        }
+        return out
+    }
+
+    private const val UNDO_FILE = "debloat_undo.json"
+
+    fun hasUndo(context: Context): Boolean = File(context.filesDir, UNDO_FILE).let { it.exists() && it.length() > 2 }
+
+    /**
+     * Applies [action] to every package, skipping protected ones. Only packages that were actually
+     * changed are recorded so [undoLastBatch] can revert exactly this batch.
+     */
+    fun applyBatch(
+        context: Context,
+        packages: Collection<String>,
+        action: Action,
+        onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+    ): List<OpResult> {
+        val protectedSet = protectedPackages(context)
+        val results = mutableListOf<OpResult>()
+        val changed = mutableListOf<Map<String, String>>()
+        val list = packages.toList()
+        list.forEachIndexed { i, pkg ->
+            if (pkg in protectedSet) {
+                results += OpResult(pkg, false, "Protected — core system, launcher, keyboard, Shizuku or Spectra")
+            } else {
+                val (ok, msg) = when (action) {
+                    Action.DISABLE -> setPackageEnabled(pkg, enable = false)
+                    Action.UNINSTALL -> uninstallForUser(pkg)
+                }
+                results += OpResult(pkg, ok, msg)
+                if (ok) changed += mapOf("package" to pkg, "action" to action.name)
+            }
+            onProgress(i + 1, list.size)
+        }
+        if (changed.isNotEmpty()) {
+            runCatching { File(context.filesDir, UNDO_FILE).writeText(Gson().toJson(changed)) }
+        }
+        return results
+    }
+
+    fun undoLastBatch(context: Context): List<OpResult> {
+        val file = File(context.filesDir, UNDO_FILE)
+        if (!file.exists()) return emptyList()
+        val type = object : TypeToken<List<Map<String, String>>>() {}.type
+        val entries = runCatching { Gson().fromJson<List<Map<String, String>>>(file.readText(), type) }
+            .getOrNull().orEmpty()
+        val results = entries.mapNotNull { e ->
+            val pkg = e["package"]?.takeIf { ShellInputValidator.isValidPackageName(it) } ?: return@mapNotNull null
+            val (ok, msg) = when (e["action"]) {
+                Action.UNINSTALL.name -> reinstallExisting(pkg)
+                else -> setPackageEnabled(pkg, enable = true)
+            }
+            OpResult(pkg, ok, msg)
+        }
+        file.delete()
+        return results
+    }
 }

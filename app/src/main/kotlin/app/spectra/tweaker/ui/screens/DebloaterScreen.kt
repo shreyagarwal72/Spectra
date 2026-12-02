@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -58,6 +59,7 @@ import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
@@ -86,6 +88,13 @@ fun DebloaterScreen(navController: NavController) {
     var selectedTier by remember { mutableStateOf("Recommended") }
     var activeItem by remember { mutableStateOf<DebloatAppItem?>(null) }
     var selectedPkgs by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var stateFilter by remember { mutableStateOf("any") }
+    var listFilter by remember { mutableStateOf("All") }
+    var pendingAction by remember { mutableStateOf<Pair<DebloaterHelper.Action, List<String>>?>(null) }
+    var running by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var summary by remember { mutableStateOf<String?>(null) }
+    var undoAvailable by remember { mutableStateOf(DebloaterHelper.hasUndo(context)) }
+    val protectedSet = remember { DebloaterHelper.protectedPackages(context) }
 
     fun reload(forceDb: Boolean = false) {
         scope.launch {
@@ -99,6 +108,26 @@ fun DebloaterScreen(navController: NavController) {
             itemsList = apps
             selectedPkgs = emptySet()
             loading = false
+        }
+    }
+
+    fun runBatch(action: DebloaterHelper.Action, pkgs: List<String>) {
+        scope.launch {
+            running = 0 to pkgs.size
+            val res = withContext(Dispatchers.IO) {
+                DebloaterHelper.applyBatch(context, pkgs, action) { d, t -> running = d to t }
+            }
+            running = null
+            val ok = res.count { it.ok }
+            val bad = res.filterNot { it.ok }
+            summary = buildString {
+                append(if (action == DebloaterHelper.Action.DISABLE) "Disabled" else "Uninstalled")
+                append(" $ok of ${res.size}")
+                bad.take(5).forEach { append("\n• ${it.packageName}: ${it.message.take(80).ifBlank { "failed" }}") }
+                if (bad.size > 5) append("\n…and ${bad.size - 5} more")
+            }
+            undoAvailable = DebloaterHelper.hasUndo(context)
+            reload(false)
         }
     }
 
@@ -124,6 +153,7 @@ fun DebloaterScreen(navController: NavController) {
                 val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText().orEmpty()
                 val entries = DebloaterHelper.parseImportedPackages(json)
                 entries.forEach { (pkg, state) ->
+                    if (pkg in protectedSet) return@forEach
                     if (state == "uninstalled") DebloaterHelper.uninstallForUser(pkg)
                     else DebloaterHelper.setPackageEnabled(pkg, enable = false)
                 }
@@ -136,18 +166,57 @@ fun DebloaterScreen(navController: NavController) {
 
     LaunchedEffect(Unit) { reload(false) }
 
-    val filtered = remember(itemsList, query, selectedTier) {
+    val listCategories = remember(uadMap) {
+        listOf("All") + uadMap.values.map { it.list }.filter { it.isNotBlank() }.distinct().sorted()
+    }
+    val filtered = remember(itemsList, query, selectedTier, stateFilter, listFilter) {
         itemsList.filter { item ->
             val tierMatch = when (selectedTier) {
                 "All" -> true
-                "Uninstalled" -> !item.isInstalled
                 else -> item.removalTier.equals(selectedTier, ignoreCase = true)
             }
+            val stateMatch = when (stateFilter) {
+                "enabled" -> item.isInstalled && !item.isDisabled
+                "disabled" -> item.isInstalled && item.isDisabled
+                "removed" -> !item.isInstalled
+                else -> true
+            }
+            val listMatch = listFilter == "All" || item.listCategory.equals(listFilter, ignoreCase = true)
             val queryMatch = query.isBlank() ||
                 item.appName.contains(query, ignoreCase = true) ||
                 item.packageName.contains(query, ignoreCase = true)
-            tierMatch && queryMatch
+            tierMatch && stateMatch && listMatch && queryMatch
         }
+    }
+
+    pendingAction?.let { (action, pkgs) ->
+        val risky = itemsList.filter { it.packageName in pkgs && it.removalTier in setOf("Expert", "Unsafe") }
+        val unsafe = risky.count { it.removalTier == "Unsafe" }
+        PetalDialog(
+            onDismissRequest = { pendingAction = null },
+            title = (if (action == DebloaterHelper.Action.DISABLE) "Disable " else "Uninstall ") + "${pkgs.size} app(s)?",
+            confirmText = if (action == DebloaterHelper.Action.DISABLE) "Disable" else "Uninstall",
+            onConfirm = { pendingAction = null; runBatch(action, pkgs) },
+        ) {
+            Text(
+                buildString {
+                    append("Apps are removed for your user only (pm uninstall -k --user 0) and can be restored with Undo or Restore.")
+                    if (risky.isNotEmpty()) append("\n\n${risky.size} are Expert/Unsafe tier — removing them can break calls, boot or the UI.")
+                    if (unsafe > 0) append(" $unsafe are marked Unsafe; make sure you have a backup/export first.")
+                },
+                style = PetalText.rowSubtitle,
+            )
+        }
+    }
+
+    summary?.let { msg ->
+        PetalDialog(
+            onDismissRequest = { summary = null },
+            title = "Done",
+            confirmText = "OK",
+            onConfirm = { summary = null },
+            dismissText = null,
+        ) { Text(msg, style = PetalText.rowSubtitle) }
     }
 
     activeItem?.let { item ->
@@ -194,7 +263,7 @@ fun DebloaterScreen(navController: NavController) {
                 ) {
                     if (item.isInstalled) {
                         PetalTonalButton(
-                            enabled = shizukuReady,
+                            enabled = shizukuReady && item.packageName !in protectedSet,
                             onClick = {
                                 scope.launch {
                                     val (ok, msg) = withContext(Dispatchers.IO) {
@@ -212,16 +281,10 @@ fun DebloaterScreen(navController: NavController) {
                             Text(if (item.isDisabled) "Enable" else "Disable")
                         }
                         PetalButton(
-                            enabled = shizukuReady,
+                            enabled = shizukuReady && item.packageName !in protectedSet,
                             onClick = {
-                                scope.launch {
-                                    val (ok, msg) = withContext(Dispatchers.IO) {
-                                        DebloaterHelper.uninstallForUser(item.packageName)
-                                    }
-                                    Toast.makeText(context, msg.ifBlank { if (ok) "Uninstalled" else "Failed" }, Toast.LENGTH_SHORT).show()
-                                    activeItem = null
-                                    reload(false)
-                                }
+                                pendingAction = DebloaterHelper.Action.UNINSTALL to listOf(item.packageName)
+                                activeItem = null
                             },
                             modifier = Modifier.weight(1f),
                         ) {
@@ -315,7 +378,7 @@ fun DebloaterScreen(navController: NavController) {
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf("Recommended", "Advanced", "Expert", "Unsafe", "Uninstalled", "All").forEach { tier ->
+                    listOf("Recommended", "Advanced", "Expert", "Unsafe", "Unlisted", "All").forEach { tier ->
                         PetalFilterChip(
                             selected = selectedTier == tier,
                             onClick = { selectedTier = tier },
@@ -325,8 +388,81 @@ fun DebloaterScreen(navController: NavController) {
                 }
             }
 
+            item(key = "state_filters") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("any" to "Any state", "enabled" to "Enabled", "disabled" to "Disabled", "removed" to "Uninstalled")
+                        .forEach { (id, label) ->
+                            PetalFilterChip(selected = stateFilter == id, onClick = { stateFilter = id }, label = { Text(label) })
+                        }
+                }
+            }
+
+            if (listCategories.size > 2) {
+                item(key = "list_filters") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listCategories.forEach { cat ->
+                            PetalFilterChip(selected = listFilter == cat, onClick = { listFilter = cat }, label = { Text(cat) })
+                        }
+                    }
+                }
+            }
+
+            if (undoAvailable) {
+                item(key = "undo") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.RestoreFromTrash,
+                        title = "Last batch can be undone",
+                        subtitle = "Re-enables or restores the apps from your most recent disable/uninstall.",
+                        actionLabel = "Undo",
+                        onAction = {
+                            if (shizukuReady) scope.launch {
+                                val res = withContext(Dispatchers.IO) { DebloaterHelper.undoLastBatch(context) }
+                                undoAvailable = DebloaterHelper.hasUndo(context)
+                                summary = "Restored ${res.count { it.ok }} of ${res.size}"
+                                reload(false)
+                            }
+                        },
+                    )
+                }
+            }
+
+            running?.let { (d, t) ->
+                item(key = "running") {
+                    PetalInfoCard(icon = Icons.Rounded.DeleteSweep, title = "Working…", subtitle = "$d of $t")
+                }
+            }
+
             if (loading) {
                 item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+            }
+
+            item(key = "select_all") {
+                val selectable = filtered.filter { it.isInstalled && it.packageName !in protectedSet && it.removalTier != "Unsafe" }
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                selectedPkgs = if (selectedPkgs.size == selectable.size && selectable.isNotEmpty()) emptySet()
+                                else selectable.map { it.packageName }.toSet()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(Icons.Rounded.SelectAll, null)
+                        Column(Modifier.weight(1f)) {
+                            Text("Select all in view (${selectable.size})", style = PetalText.rowTitle)
+                            Text("Skips protected apps and the Unsafe tier • ${filtered.size} shown", style = PetalText.rowSubtitle)
+                        }
+                    }
+                }
             }
 
             if (selectedPkgs.isNotEmpty()) {
@@ -338,28 +474,12 @@ fun DebloaterScreen(navController: NavController) {
                         ) {
                             PetalTonalButton(
                                 enabled = shizukuReady,
-                                onClick = {
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) {
-                                            selectedPkgs.forEach { DebloaterHelper.setPackageEnabled(it, false) }
-                                        }
-                                        Toast.makeText(context, "Disabled ${selectedPkgs.size} apps", Toast.LENGTH_SHORT).show()
-                                        reload(false)
-                                    }
-                                },
+                                onClick = { pendingAction = DebloaterHelper.Action.DISABLE to selectedPkgs.toList() },
                                 modifier = Modifier.weight(1f),
                             ) { Text("Disable (${selectedPkgs.size})") }
                             PetalButton(
                                 enabled = shizukuReady,
-                                onClick = {
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) {
-                                            selectedPkgs.forEach { DebloaterHelper.uninstallForUser(it) }
-                                        }
-                                        Toast.makeText(context, "Uninstalled ${selectedPkgs.size} apps", Toast.LENGTH_SHORT).show()
-                                        reload(false)
-                                    }
-                                },
+                                onClick = { pendingAction = DebloaterHelper.Action.UNINSTALL to selectedPkgs.toList() },
                                 modifier = Modifier.weight(1f),
                             ) { Text("Uninstall (${selectedPkgs.size})") }
                         }
@@ -370,6 +490,7 @@ fun DebloaterScreen(navController: NavController) {
             itemsIndexed(filtered, key = { _, it -> it.packageName }) { index, item ->
                 val badge = buildString {
                     append(item.removalTier)
+                    if (item.packageName in protectedSet) append(" • Protected")
                     if (!item.isInstalled) append(" • Uninstalled")
                     else if (item.isDisabled) append(" • Disabled")
                 }
@@ -399,6 +520,7 @@ fun DebloaterScreen(navController: NavController) {
                             )
                         }
                         Checkbox(
+                            enabled = item.isInstalled && item.packageName !in protectedSet,
                             checked = item.packageName in selectedPkgs,
                             onCheckedChange = { checked ->
                                 selectedPkgs = if (checked) selectedPkgs + item.packageName else selectedPkgs - item.packageName
