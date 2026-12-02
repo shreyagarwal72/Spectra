@@ -301,6 +301,11 @@ object AppPreferences {
     val RENDERER_RESTORE_ON_BOOT = booleanPreferencesKey("renderer_restore_on_boot")
     val RENDERER_RESTART_SYSTEMUI = booleanPreferencesKey("renderer_restart_systemui")
 
+    // Oplus effects (Flagship Unlocks): comma-separated enabled effect ids
+    val OPLUS_FX_DESIRED = stringPreferencesKey("oplus_fx_desired")
+    val OPLUS_FX_RESTORE_ON_BOOT = booleanPreferencesKey("oplus_fx_restore_on_boot")
+    val OPLUS_FX_RESTART_UI = booleanPreferencesKey("oplus_fx_restart_ui")
+
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 

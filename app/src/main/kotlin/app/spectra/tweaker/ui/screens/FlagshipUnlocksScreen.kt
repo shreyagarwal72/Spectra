@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Power
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
@@ -38,7 +41,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.features.flagship.FlagshipUnlocksHelper
+import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.flagship.OemCategory
+import app.spectra.tweaker.features.flagship.OplusEffectsHelper
+import app.spectra.tweaker.ui.m3e.OplusEffectPreview
+import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
+import app.spectra.tweaker.ui.m3e.PetalSwitch
+import androidx.compose.runtime.collectAsState
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
@@ -67,6 +76,10 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var isRefreshing by remember { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
     val tweakStates = remember { mutableStateMapOf<String, Boolean>() }
+    val effectStates = remember { mutableStateMapOf<String, Boolean>() }
+    val appInstalled = remember { mutableStateMapOf<String, Boolean>() }
+    val restoreOnBoot by AppPreferences.get(AppPreferences.OPLUS_FX_RESTORE_ON_BOOT, true).collectAsState(true)
+    val restartUiAfterChange by AppPreferences.get(AppPreferences.OPLUS_FX_RESTART_UI, true).collectAsState(true)
 
     val visibleTweaks = remember(selectedOem) {
         FlagshipUnlocksHelper.allTweaks.filter { it.oem == selectedOem }
@@ -80,6 +93,8 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             val map = FlagshipUnlocksHelper.readStates(FlagshipUnlocksHelper.allTweaks)
             tweakStates.clear()
             tweakStates.putAll(map)
+            effectStates.putAll(OplusEffectsHelper.readStates())
+            OplusEffectsHelper.hiddenAiApps.forEach { appInstalled[it.packageName] = OplusEffectsHelper.isInstalled(it.packageName) }
             isRefreshing = false
         }
     }
@@ -217,6 +232,140 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     enabled = shizukuReady && !isBusy,
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+
+            if (selectedOem == OemCategory.OPLUS) {
+                item(key = "oplus_effects") {
+                    PetalSettingsSection(title = "Effects") {
+                        OplusEffectsHelper.effects.forEach { fx ->
+                            val on = effectStates[fx.id] == true
+                            PetalGroupContainerCard {
+                                Box(Modifier.padding(12.dp)) {
+                                    OplusEffectPreview(style = fx.style, enabled = on)
+                                }
+                                Row(
+                                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(fx.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            fx.description,
+                                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    PetalSwitch(
+                                        checked = on,
+                                        enabled = shizukuReady && !isBusy,
+                                        onCheckedChange = { enable ->
+                                            scope.launch {
+                                                isBusy = true
+                                                val ok = OplusEffectsHelper.setEffect(fx, enable, restartUiAfterChange)
+                                                if (ok) effectStates[fx.id] = enable
+                                                else Toast.makeText(context, "Failed to apply ${fx.title}", Toast.LENGTH_SHORT).show()
+                                                refreshStates()
+                                                isBusy = false
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item(key = "oplus_behaviour") {
+                    PetalSettingsSection(title = "Behaviour") {
+                        PetalRowGroup {
+                            toggle(
+                                icon = Icons.Rounded.Power,
+                                title = "Turn Back On After Restart",
+                                subtitle = "When Shizuku starts after a reboot, the effects you had on come back by themselves.",
+                                checked = restoreOnBoot,
+                                onCheckedChange = { v -> scope.launch { AppPreferences.set(AppPreferences.OPLUS_FX_RESTORE_ON_BOOT, v) } },
+                            )
+                            toggle(
+                                icon = Icons.Rounded.Refresh,
+                                title = "Restart System UI After A Change",
+                                subtitle = "Needed for changes to show. The screen flickers and your phone locks for a moment.",
+                                checked = restartUiAfterChange,
+                                onCheckedChange = { v -> scope.launch { AppPreferences.set(AppPreferences.OPLUS_FX_RESTART_UI, v) } },
+                            )
+                            action(
+                                icon = Icons.Rounded.Terminal,
+                                title = "Restart UI Now",
+                                subtitle = "Restart System UI so pending effects show immediately",
+                                actionLabel = "Restart",
+                                enabled = shizukuReady && !isBusy,
+                                onClick = {
+                                    scope.launch {
+                                        val ok = FlagshipUnlocksHelper.reloadSystemUi()
+                                        if (!ok) Toast.makeText(context, "Failed to restart System UI — check Shizuku", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
+                            action(
+                                icon = Icons.Rounded.RestartAlt,
+                                title = "Reset To Stock",
+                                subtitle = "Turn every effect above off and restore the OEM look",
+                                actionLabel = "Reset",
+                                enabled = shizukuReady && !isBusy,
+                                onClick = {
+                                    scope.launch {
+                                        isBusy = true
+                                        OplusEffectsHelper.resetToStock(restartUiAfterChange)
+                                        refreshStates()
+                                        isBusy = false
+                                    }
+                                },
+                            )
+                        }
+                    }
+                }
+
+                item(key = "oplus_hidden_ai") {
+                    PetalSettingsSection(title = "Hidden AI Apps") {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Info,
+                            title = "OnePlus AI apps on this phone",
+                            subtitle = "These are built in but not installed for you. If they install as normal apps, features that need system access may not work. You can remove them any time.",
+                            isError = false,
+                        )
+                        PetalRowGroup {
+                            OplusEffectsHelper.hiddenAiApps.forEach { app ->
+                                val installed = appInstalled[app.packageName] == true
+                                action(
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    title = "${app.title} · ${if (installed) "Installed" else "Not installed"}",
+                                    subtitle = app.description,
+                                    actionLabel = "Open",
+                                    enabled = installed,
+                                    onClick = {
+                                        val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
+                                        if (intent != null) context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                        else Toast.makeText(context, "Can't open ${app.title}", Toast.LENGTH_SHORT).show()
+                                    },
+                                )
+                                action(
+                                    icon = Icons.Rounded.DeleteSweep,
+                                    title = "Remove ${app.title}",
+                                    subtitle = "Per-user uninstall; the system copy stays and can be restored",
+                                    actionLabel = "Remove",
+                                    enabled = shizukuReady && installed && !isBusy,
+                                    onClick = {
+                                        scope.launch {
+                                            val ok = OplusEffectsHelper.removeApp(app.packageName)
+                                            appInstalled[app.packageName] = OplusEffectsHelper.isInstalled(app.packageName)
+                                            Toast.makeText(context, if (ok) "${app.title} removed" else "Couldn't remove ${app.title}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             item(key = "tweaks") {
