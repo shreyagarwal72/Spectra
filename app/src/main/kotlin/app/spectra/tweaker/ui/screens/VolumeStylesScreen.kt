@@ -2,13 +2,13 @@
 package app.spectra.tweaker.ui.screens
 
 import android.content.Intent
-import androidx.compose.foundation.background
+import android.media.AudioManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,14 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -35,26 +32,28 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.volume.M3EVolumeBar
 import app.spectra.tweaker.features.volume.PerAppVolumeManager
 import app.spectra.tweaker.features.volume.PowerMenuOverlayService
 import app.spectra.tweaker.features.volume.VolumeOverlayService
@@ -69,6 +68,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerRow
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.launch
 
@@ -109,7 +109,7 @@ fun VolumeStylesScreen(navController: NavController) {
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "hero") {
@@ -162,54 +162,42 @@ fun VolumeStylesScreen(navController: NavController) {
             }
 
             item(key = "preview") {
+                // Interactive preview: same composable as the real panel, local state only.
+                var previewMedia by remember { mutableFloatStateOf(0.65f) }
+                var previewRinger by remember { mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL) }
+                var previewCaption by remember { mutableStateOf(false) }
+
                 PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
-                        // Mini live M3E Volume Bar preview
-                        Surface(
-                            shape = RoundedCornerShape(cornerRadius.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity),
-                            tonalElevation = 4.dp,
-                            modifier = Modifier.width(56.dp),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(Icons.Rounded.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+                        M3EVolumeBar(
+                            mediaFraction = previewMedia,
+                            ringerMode = previewRinger,
+                            liveCaptionOn = previewCaption,
+                            showLiveCaption = showLiveCaption,
+                            cornerRadiusDp = cornerRadius,
+                            opacity = opacity,
+                            hapticsEnabled = hapticsEnabled,
+                            onMediaChange = { previewMedia = it },
+                            onMediaChangeFinished = {},
+                            onInteractionStart = {},
+                            onRingerClick = {
+                                previewRinger = when (previewRinger) {
+                                    AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
+                                    AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+                                    else -> AudioManager.RINGER_MODE_NORMAL
                                 }
-                                Box(
-                                    modifier = Modifier.width(34.dp).height(110.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                                    contentAlignment = Alignment.BottomCenter,
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.MusicNote,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp).size(16.dp),
-                                    )
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().fillMaxHeight(0.65f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary),
-                                    )
-                                }
-                                if (showLiveCaption) {
-                                    Icon(Icons.Rounded.ClosedCaption, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                                }
-                                Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                            }
-                        }
+                            },
+                            onLiveCaptionClick = { previewCaption = !previewCaption },
+                            onExpandClick = {},
+                        )
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Button(
                                 onClick = {
@@ -220,21 +208,25 @@ fun VolumeStylesScreen(navController: NavController) {
                                         context.startService(Intent(context, VolumeOverlayService::class.java))
                                     }
                                 },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).height(52.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp),
                                 enabled = hasOverlay,
                             ) {
                                 Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("  Test Volume", maxLines = 1)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Test volume", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             FilledTonalButton(
                                 onClick = {
                                     context.startService(Intent(context, PowerMenuOverlayService::class.java))
                                 },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).height(52.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp),
                                 enabled = hasOverlay,
                             ) {
                                 Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Text("  Power Menu", maxLines = 1)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Power menu", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -248,7 +240,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.Tune,
                                 title = "Enable M3E Volume Panel",
-                                subtitle = "Replace system volume panel with Android 17 M3E bar",
+                                subtitle = "Android 17 style volume panel",
                                 checked = volumeStylesEnabled,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_STYLES_ENABLED, it) } },
                                 position = pos,
@@ -259,7 +251,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.Vibration,
                                 title = "Haptic Feedback",
-                                subtitle = "Subtle tick when dragging or tapping controls",
+                                subtitle = "Tick when dragging or tapping",
                                 checked = hapticsEnabled,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_HAPTICS, it) } },
                                 position = pos,
@@ -270,7 +262,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.ClosedCaption,
                                 title = "Show Live Caption Button",
-                                subtitle = "Quick toggle in collapsed bar & expanded sheet",
+                                subtitle = "Quick toggle in the bar and sheet",
                                 checked = showLiveCaption,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, it) } },
                                 position = pos,
@@ -326,7 +318,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.Palette,
                                 title = "Dynamic Monet Colors",
-                                subtitle = "Match wallpaper & system Material You palette",
+                                subtitle = "Follow your wallpaper colors",
                                 checked = useDynamicColor,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, it) } },
                                 position = pos,
