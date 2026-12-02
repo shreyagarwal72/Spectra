@@ -2,13 +2,21 @@
 package app.spectra.tweaker.features.volume
 
 import android.app.Service
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.WindowManager
+import android.widget.Toast
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -18,6 +26,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +40,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,11 +66,15 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.services.SpectraAccessibilityService
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -115,6 +135,7 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.CENTER
+            applyBlurBehind(windowManager, (24 * resources.displayMetrics.density).toInt())
         }
 
         try {
@@ -128,71 +149,83 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
 
     @Composable
     private fun Android17PowerMenu(opacity: Float) {
+        // Spring scale-in when it opens, fade-out when it closes.
+        var visible by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { visible = true }
+        val scale by animateFloatAsState(
+            targetValue = if (visible) 1f else 0.85f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+            label = "power_scale",
+        )
+        val fade by animateFloatAsState(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = tween(durationMillis = FADE_MS),
+            label = "power_fade",
+        )
+        val close: () -> Unit = {
+            visible = false
+            scope.launch {
+                delay(FADE_MS.toLong())
+                dismiss()
+            }
+        }
+        val actionClose: (PowerAction) -> Unit = { action ->
+            performAction(action)
+            close()
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
-                .pointerInput(Unit) {
-                    detectTapGestures { dismiss() }
-                },
+                .alpha(fade)
+                .background(Color.Black.copy(alpha = 0.35f))
+                .pointerInput(Unit) { detectTapGestures { close() } },
             contentAlignment = Alignment.Center,
         ) {
             Surface(
-                shape = RoundedCornerShape(32.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity.coerceAtLeast(0.92f)),
+                shape = RoundedCornerShape(36.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity.coerceIn(0.7f, 0.95f)),
                 tonalElevation = 8.dp,
                 shadowElevation = 12.dp,
-                modifier = Modifier.pointerInput(Unit) { detectTapGestures { /* consume */ } },
+                modifier = Modifier
+                    .scale(scale)
+                    .pointerInput(Unit) { detectTapGestures { /* consume */ } },
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier.padding(28.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                         PowerActionTile(
                             label = "Emergency",
                             icon = Icons.Rounded.Emergency,
                             containerColor = Color(0xFFE85D4A),
                             iconTint = Color.White,
-                            onClick = {
-                                val dial = Intent("com.android.phone.EmergencyDialer.DIAL")
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                runCatching { startActivity(dial) }
-                                dismiss()
-                            },
+                            onClick = { actionClose(PowerAction.EMERGENCY) },
                         )
                         PowerActionTile(
                             label = "Lockdown",
                             icon = Icons.Rounded.Lock,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             iconTint = MaterialTheme.colorScheme.onSurface,
-                            onClick = {
-                                runCatching { Runtime.getRuntime().exec(arrayOf("su", "-c", "input keyevent 26")) }
-                                dismiss()
-                            },
+                            onClick = { actionClose(PowerAction.LOCKDOWN) },
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                         PowerActionTile(
                             label = "Power off",
                             icon = Icons.Rounded.PowerSettingsNew,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             iconTint = MaterialTheme.colorScheme.onSurface,
-                            onClick = {
-                                runCatching { Runtime.getRuntime().exec(arrayOf("su", "-c", "svc power shutdown")) }
-                                dismiss()
-                            },
+                            onClick = { actionClose(PowerAction.POWER_OFF) },
                         )
                         PowerActionTile(
                             label = "Restart",
                             icon = Icons.Rounded.Refresh,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             iconTint = MaterialTheme.colorScheme.onSurface,
-                            onClick = {
-                                runCatching { Runtime.getRuntime().exec(arrayOf("su", "-c", "svc power reboot")) }
-                                dismiss()
-                            },
+                            onClick = { actionClose(PowerAction.RESTART) },
                         )
                     }
                 }
@@ -210,8 +243,9 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
     ) {
         val view = LocalView.current
         Column(
+            modifier = Modifier.width(84.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
                 modifier = Modifier
@@ -228,7 +262,7 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                     imageVector = icon,
                     contentDescription = label,
                     tint = iconTint,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(30.dp),
                 )
             }
             Text(
@@ -236,8 +270,77 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
             )
         }
+    }
+
+    private enum class PowerAction { EMERGENCY, LOCKDOWN, POWER_OFF, RESTART }
+
+    /**
+     * Runs on its own scope so the work survives this service stopping right after the tap.
+     * Shizuku first, root only when Shizuku is not available, and a short toast when nothing
+     * can do the job (never a silent failure).
+     */
+    private fun performAction(action: PowerAction) {
+        val appContext = applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            val missing: String? = when (action) {
+                PowerAction.EMERGENCY -> openEmergencyDialer(appContext)
+                PowerAction.LOCKDOWN -> runLockdown()
+                PowerAction.POWER_OFF -> runPrivileged("reboot -p", "Power off needs Shizuku (start it and grant access) or root")
+                PowerAction.RESTART -> runPrivileged("svc power reboot", "Restart needs Shizuku (start it and grant access) or root")
+            }
+            if (missing != null) toast(appContext, missing)
+        }
+    }
+
+    /** Returns null on success, or the text for the toast. */
+    private fun runPrivileged(command: String, missingText: String): String? {
+        if (ShizukuManager.isReady()) {
+            if (ShizukuProcessHelper.runCommand(command)) return null
+        } else if (runRoot(command)) {
+            return null
+        }
+        return missingText
+    }
+
+    private fun runLockdown(): String? {
+        if (ShizukuManager.isReady() && ShizukuProcessHelper.runCommand("input keyevent 26")) return null
+        if (!ShizukuManager.isReady() && runRoot("input keyevent 26")) return null
+        val service = SpectraAccessibilityService.instance
+        if (service != null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
+        ) return null
+        return "Lockdown needs the Spectra accessibility service, Shizuku or root"
+    }
+
+    private fun runRoot(command: String): Boolean = try {
+        val process = Runtime.getRuntime().exec(arrayOf("su", "-c", command))
+        process.waitFor() == 0
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun openEmergencyDialer(context: android.content.Context): String? {
+        val emergency = Intent("com.android.phone.EmergencyDialer.DIAL").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(emergency)
+            return null
+        } catch (_: ActivityNotFoundException) {
+        } catch (_: SecurityException) {
+        }
+        return try {
+            context.startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            null
+        } catch (_: Exception) {
+            "No dialer app found to open the emergency dialer"
+        }
+    }
+
+    private fun toast(context: android.content.Context, text: String) {
+        Handler(Looper.getMainLooper()).post { Toast.makeText(context, text, Toast.LENGTH_LONG).show() }
     }
 
     private fun dismiss() {
@@ -259,4 +362,8 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private companion object {
+        const val FADE_MS = 180
+    }
 }

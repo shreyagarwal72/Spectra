@@ -13,28 +13,28 @@ import android.view.HapticFeedbackConstants
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,11 +45,9 @@ import androidx.compose.material.icons.rounded.ClosedCaptionOff
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -67,10 +65,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -137,11 +134,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        scope.launch { showOrUpdateOverlay() }
+        val fromKey = intent?.getBooleanExtra(EXTRA_FROM_KEY, false) == true
+        scope.launch { showOrUpdateOverlay(fromKey) }
         return START_NOT_STICKY
     }
 
-    private suspend fun showOrUpdateOverlay() {
+    private suspend fun showOrUpdateOverlay(fromKey: Boolean) {
         val enabled = AppPreferences.get(AppPreferences.VOLUME_STYLES_ENABLED, false).first()
         if (!enabled) {
             removeOverlay()
@@ -158,6 +156,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         showLiveCaption = AppPreferences.get(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, true).first()
         timeoutMs = AppPreferences.get(AppPreferences.VOLUME_TIMEOUT_MS, 2500L).first()
 
+        // The system applies the key press after our accessibility callback returns.
+        if (fromKey) delay(80)
         syncStreamsFromAudioManager()
 
         if (composeView == null) {
@@ -191,7 +191,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             audioManager.setStreamVolume(stream, target, 0)
         } catch (_: SecurityException) {
         }
+    }
+
+    /** Called once when the finger lifts, so the sliders land on the real volume step. */
+    private fun onStreamDragFinished() {
         syncStreamsFromAudioManager()
+        scheduleHide()
     }
 
     private fun cycleRingerMode() {
@@ -259,11 +264,14 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             gravity = grav
             x = if (isExpanded) 0 else dpToPx(12)
             y = 0
+            if (isExpanded) applyBlurBehind(windowManager, dpToPx(24))
         }
     }
 
     private fun scheduleHide() {
         hideJob?.cancel()
+        // The expanded sheet stays open until Done or a tap outside.
+        if (isExpanded) return
         hideJob = scope.launch {
             delay(timeoutMs)
             removeOverlay()
@@ -301,221 +309,46 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     @Composable
     private fun CollapsedVolumeBar() {
-        val view = LocalView.current
-        val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity)
-        val ringerIcon = when (ringerMode) {
-            AudioManager.RINGER_MODE_SILENT -> Icons.Rounded.NotificationsOff
-            AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
-            else -> Icons.Rounded.Notifications
-        }
-
-        Surface(
-            shape = RoundedCornerShape(cornerRadiusDp.dp),
-            color = containerColor,
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp,
-            modifier = Modifier.width(64.dp),
-        ) {
-            Column(
-                modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                // Top circular ringer mode button
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .clickable {
-                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            cycleRingerMode()
-                            scheduleHide()
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = ringerIcon,
-                        contentDescription = "Ringer Mode",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-
-                // Vertical M3E Slider
-                VerticalM3ESlider(
-                    fraction = mediaFrac,
-                    icon = if (mediaFrac <= 0f) Icons.Rounded.VolumeOff else Icons.Rounded.MusicNote,
-                    onFractionChange = { f ->
-                        mediaFrac = f
-                        setStreamFraction(AudioManager.STREAM_MUSIC, f)
-                    },
-                    onDragStart = { pauseHide() },
-                    onDragEnd = { scheduleHide() },
-                    hapticsEnabled = hapticsEnabled,
-                )
-
-                // Optional Live Caption quick toggle
-                if (showLiveCaption) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (liveCaptionOn) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceContainerHighest,
-                            )
-                            .clickable {
-                                if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                liveCaptionOn = !liveCaptionOn
-                                scheduleHide()
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = if (liveCaptionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                            contentDescription = "Live Caption",
-                            tint = if (liveCaptionOn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-
-                // Bottom Expand button
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .clickable {
-                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            isExpanded = true
-                            updateWindowParams()
-                            scheduleHide()
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Tune,
-                        contentDescription = "Expand volume panel",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun VerticalM3ESlider(
-        fraction: Float,
-        icon: ImageVector,
-        onFractionChange: (Float) -> Unit,
-        onDragStart: () -> Unit,
-        onDragEnd: () -> Unit,
-        hapticsEnabled: Boolean,
-    ) {
-        val view = LocalView.current
-        var trackHeightPx by mutableIntStateOf(1)
-        var isDragging by mutableStateOf(false)
-        val animatedFrac by animateFloatAsState(
-            targetValue = fraction,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-            label = "vol_frac",
+        M3EVolumeBar(
+            mediaFraction = mediaFrac,
+            ringerMode = ringerMode,
+            liveCaptionOn = liveCaptionOn,
+            showLiveCaption = showLiveCaption,
+            cornerRadiusDp = cornerRadiusDp,
+            opacity = opacity,
+            hapticsEnabled = hapticsEnabled,
+            onMediaChange = { f ->
+                mediaFrac = f
+                setStreamFraction(AudioManager.STREAM_MUSIC, f)
+            },
+            onMediaChangeFinished = { onStreamDragFinished() },
+            onInteractionStart = { pauseHide() },
+            onRingerClick = {
+                cycleRingerMode()
+                scheduleHide()
+            },
+            onLiveCaptionClick = {
+                liveCaptionOn = !liveCaptionOn
+                scheduleHide()
+            },
+            onExpandClick = {
+                isExpanded = true
+                pauseHide()
+                updateWindowParams()
+            },
         )
-        val handleWidth by animateDpAsState(
-            targetValue = if (isDragging) 48.dp else 44.dp,
-            animationSpec = spring(stiffness = Spring.StiffnessMedium),
-            label = "handle_w",
-        )
-
-        Box(
-            modifier = Modifier
-                .width(48.dp)
-                .height(190.dp)
-                .onSizeChanged { trackHeightPx = it.height.coerceAtLeast(1) }
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        val f = (1f - (offset.y / trackHeightPx.toFloat())).coerceIn(0f, 1f)
-                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onFractionChange(f)
-                        onDragEnd()
-                    }
-                }
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = {
-                            isDragging = true
-                            onDragStart()
-                        },
-                        onDragEnd = {
-                            isDragging = false
-                            onDragEnd()
-                        },
-                        onDragCancel = {
-                            isDragging = false
-                            onDragEnd()
-                        },
-                        onDrag = { change, _ ->
-                            change.consume()
-                            val f = (1f - (change.position.y / trackHeightPx.toFloat())).coerceIn(0f, 1f)
-                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onFractionChange(f)
-                        },
-                    )
-                },
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            // Inactive track
-            Box(
-                modifier = Modifier
-                    .width(40.dp)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                // Inset icon at top of inactive track
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 12.dp)
-                        .size(20.dp),
-                )
-            }
-
-            // Active fill from bottom
-            Box(
-                modifier = Modifier
-                    .width(40.dp)
-                    .fillMaxHeight(animatedFrac.coerceIn(0.02f, 1f))
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-
-            // Thin horizontal pill handle at the fill boundary
-            val handleOffsetDp = (186f * animatedFrac).dp
-            Box(
-                modifier = Modifier
-                    .padding(bottom = handleOffsetDp.coerceAtMost(184.dp))
-                    .width(handleWidth)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-        }
     }
 
     @Composable
     private fun ExpandedVolumeSheet() {
         val view = LocalView.current
         val ringMuted = ringerMode != AudioManager.RINGER_MODE_NORMAL
+        val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.35f))
+                .background(Color.Black.copy(alpha = 0.3f))
                 .pointerInput(Unit) {
                     detectTapGestures {
                         removeOverlay()
@@ -524,20 +357,23 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 },
             contentAlignment = Alignment.BottomCenter,
         ) {
+            // Docked to the bottom, full width, only the top corners are large.
             Surface(
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
+                shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity.coerceAtLeast(0.95f)),
                 tonalElevation = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 16.dp)
+                    .heightIn(max = maxSheetHeight)
                     .pointerInput(Unit) { detectTapGestures { /* consume */ } },
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding()
+                        .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    // Header
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -563,24 +399,32 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         )
                     }
 
-                    HorizontalM3EStreamRow("Media", Icons.Rounded.MusicNote, mediaFrac) {
-                        mediaFrac = it; setStreamFraction(AudioManager.STREAM_MUSIC, it)
-                    }
-                    HorizontalM3EStreamRow("Call", Icons.Rounded.Call, callFrac) {
-                        callFrac = it; setStreamFraction(AudioManager.STREAM_VOICE_CALL, it)
-                    }
-                    HorizontalM3EStreamRow("Ring", if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications, ringFrac) {
-                        ringFrac = it; setStreamFraction(AudioManager.STREAM_RING, it)
-                    }
-                    HorizontalM3EStreamRow("Notification", if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications, notifFrac, enabled = !ringMuted) {
-                        notifFrac = it; setStreamFraction(AudioManager.STREAM_NOTIFICATION, it)
-                    }
+                    SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                    SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
+                    SheetRow(
+                        "Ring",
+                        if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
+                        ringFrac,
+                        AudioManager.STREAM_RING,
+                    ) { ringFrac = it }
+                    SheetRow(
+                        "Notification",
+                        if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                        notifFrac,
+                        AudioManager.STREAM_NOTIFICATION,
+                        enabled = !ringMuted,
+                    ) { notifFrac = it }
                     if (ringMuted) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                            Icon(
+                                Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp),
+                            )
                             Text(
                                 text = "Unavailable because ring is muted",
                                 style = MaterialTheme.typography.bodySmall,
@@ -588,9 +432,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             )
                         }
                     }
-                    HorizontalM3EStreamRow("Alarm", Icons.Rounded.Alarm, alarmFrac) {
-                        alarmFrac = it; setStreamFraction(AudioManager.STREAM_ALARM, it)
-                    }
+                    SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
 
                     if (activeApps.isNotEmpty()) {
                         Text(
@@ -600,54 +442,56 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             fontWeight = FontWeight.SemiBold,
                         )
                         activeApps.forEach { app ->
-                            HorizontalM3EStreamRow(
+                            M3EStreamRow(
                                 label = app.appName,
                                 icon = Icons.Rounded.MusicNote,
                                 fraction = app.volume,
-                            ) { v ->
-                                PerAppVolumeManager.setAppVolume(this@VolumeOverlayService, app.packageName, v)
-                                activeApps = PerAppVolumeManager.getActiveAudioApps(this@VolumeOverlayService)
-                            }
-                        }
-                    }
-
-                    // Live Caption pill
-                    if (showLiveCaption) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = if (liveCaptionOn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                modifier = Modifier.clickable {
-                                    if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                    liveCaptionOn = !liveCaptionOn
-                                    scheduleHide()
+                                hapticsEnabled = hapticsEnabled,
+                                onChange = { v -> PerAppVolumeManager.setAppVolume(this@VolumeOverlayService, app.packageName, v) },
+                                onChangeFinished = {
+                                    activeApps = PerAppVolumeManager.getActiveAudioApps(this@VolumeOverlayService)
                                 },
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = if (liveCaptionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                                        contentDescription = null,
-                                        tint = if (liveCaptionOn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                    Text(
-                                        text = "Live Caption",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = if (liveCaptionOn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
+                            )
                         }
                     }
 
-                    // Bottom action row
+                    if (showLiveCaption) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(88.dp)
+                                    .height(48.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (liveCaptionOn) MaterialTheme.colorScheme.primaryContainer
+                                        else MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    )
+                                    .clickable {
+                                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                        liveCaptionOn = !liveCaptionOn
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = if (liveCaptionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                                    contentDescription = "Live Caption",
+                                    tint = if (liveCaptionOn) MaterialTheme.colorScheme.onPrimaryContainer
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                            Text(
+                                text = "Live Caption",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -683,89 +527,28 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         }
     }
 
+    /** One system-stream row: sets only this stream while dragging, syncs once on lift. */
     @Composable
-    private fun HorizontalM3EStreamRow(
+    private fun SheetRow(
         label: String,
-        icon: ImageVector,
+        icon: androidx.compose.ui.graphics.vector.ImageVector,
         fraction: Float,
+        stream: Int,
         enabled: Boolean = true,
-        onFractionChange: (Float) -> Unit,
+        setLocal: (Float) -> Unit,
     ) {
-        val view = LocalView.current
-        var widthPx by mutableIntStateOf(1)
-        val animatedFrac by animateFloatAsState(
-            targetValue = if (enabled) fraction else 0f,
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-            label = "h_frac",
+        M3EStreamRow(
+            label = label,
+            icon = icon,
+            fraction = fraction,
+            enabled = enabled,
+            hapticsEnabled = hapticsEnabled,
+            onChange = { f ->
+                setLocal(f)
+                setStreamFraction(stream, f)
+            },
+            onChangeFinished = { onStreamDragFinished() },
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .onSizeChanged { widthPx = it.width.coerceAtLeast(1) }
-                    .pointerInput(enabled) {
-                        if (!enabled) return@pointerInput
-                        detectTapGestures { offset ->
-                            val f = (offset.x / widthPx.toFloat()).coerceIn(0f, 1f)
-                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            onFractionChange(f)
-                            scheduleHide()
-                        }
-                    }
-                    .pointerInput(enabled) {
-                        if (!enabled) return@pointerInput
-                        detectDragGestures(
-                            onDragStart = { pauseHide() },
-                            onDragEnd = { scheduleHide() },
-                            onDragCancel = { scheduleHide() },
-                            onDrag = { change, _ ->
-                                change.consume()
-                                val f = (change.position.x / widthPx.toFloat()).coerceIn(0f, 1f)
-                                if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                onFractionChange(f)
-                            },
-                        )
-                    },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                // Inactive track
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = 10.dp)
-                            .size(18.dp),
-                    )
-                }
-
-                // Active fill
-                if (animatedFrac > 0.01f) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(animatedFrac)
-                            .height(32.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.primary),
-                    )
-                }
-            }
-        }
     }
 
     private fun dpToPx(dp: Int): Int =
@@ -779,4 +562,9 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        /** Set by the accessibility service when a hardware volume key opened the panel. */
+        const val EXTRA_FROM_KEY = "from_key"
+    }
 }

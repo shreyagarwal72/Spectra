@@ -94,6 +94,9 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var lastPowerTime      = 0L
     private val DOUBLE_POWER_MS    = 600L
 
+    // M3E volume panel opened by hardware volume keys (screen ON)
+    @Volatile private var volumePanelEnabled = false
+
     // Screen-off long press actions
     private var screenOffActionsEnabled  = false
     private var screenOffPowerLongAction = "flashlight"
@@ -319,6 +322,8 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_POWER_ENABLED, false).collect { doublePowerEnabled = it } }
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_POWER_ACTION, "flashlight").collect { doublePowerAction = it } }
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_POWER_APP, "").collect { doublePowerApp = it } }
+        // M3E volume panel switch
+        scope.launch { AppPreferences.get(AppPreferences.VOLUME_STYLES_ENABLED, false).collect { volumePanelEnabled = it } }
         // Screen-off actions
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_ACTIONS_ENABLED, false).collect { screenOffActionsEnabled = it } }
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_POWER_LONG, "flashlight").collect { screenOffPowerLongAction = it } }
@@ -333,6 +338,15 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val code   = event.keyCode
         val action = event.action
+
+        // Hardware volume keys (screen ON): show the M3E panel and let the system change the
+        // volume as normal. Never consume the key, and do nothing when the switch is off.
+        if (volumePanelEnabled && isScreenOn && action == KeyEvent.ACTION_DOWN &&
+            (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
+            showVolumePanelFromKey()
+            return false
+        }
 
         // Double tap back
         if (doubleTapBackEnabled && code == KeyEvent.KEYCODE_BACK && action == KeyEvent.ACTION_UP) {
@@ -414,6 +428,16 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
         return false
+    }
+
+    private fun showVolumePanelFromKey() {
+        if (!android.provider.Settings.canDrawOverlays(this)) return
+        runCatching {
+            startService(
+                Intent(this, VolumeOverlayService::class.java)
+                    .putExtra(VolumeOverlayService.EXTRA_FROM_KEY, true),
+            )
+        }
     }
 
     private fun handleDoubleTapBack() {
