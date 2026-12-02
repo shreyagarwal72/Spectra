@@ -52,8 +52,9 @@ class ThemePatcherService : Service() {
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
-            .setTimeoutAfter(5 * 60 * 1000L)
-            .setWhen(System.currentTimeMillis() + 5 * 60 * 1000L)
+            // shortService FGS is stopped by the system after about 3 minutes (see onTimeout)
+            .setTimeoutAfter(3 * 60 * 1000L)
+            .setWhen(System.currentTimeMillis() + 3 * 60 * 1000L)
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
 

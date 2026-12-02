@@ -182,7 +182,11 @@
         </service>
         <service android:name=".features.musicleveler.MusicLevelerOverlayService"
             android:exported="false"
-            android:foregroundServiceType="microphone" />
+            android:foregroundServiceType="specialUse|microphone">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Draws a music level visualizer overlay on screen" />
+        </service>
         <service android:name=".features.volume.VolumeOverlayService"
             android:exported="false" />
         <service android:name=".features.fakecall.FakeCallOverlayService"
@@ -190,7 +194,11 @@
             android:foregroundServiceType="phoneCall" />
         <service android:name=".features.pixelgrid.PixelGridService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Draws a pixel-grid battery saver overlay on screen" />
+        </service>
         <service android:name=".features.fakecall.FakeCallConnectionService"
             android:exported="true"
             android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
