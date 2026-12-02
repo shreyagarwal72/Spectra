@@ -10,59 +10,15 @@
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
     version: "1.3.0", date: "2026-12-02", url: "https://github.com/" + REPO + "/releases/tag/v1.3.0",
-    body: "### Spectra v1.3.0 (121) - Cache Cleaner & Debloater Update
-
-A rebuilt Cache Cleaner with a new Junk Files tab, and a safer, more capable Debloater.
-
-- **Fixed:** Cache Cleaner now really runs through Shizuku. It used to run as Spectra's own user and call a command that does not exist, so nothing was cleared
-- **New:** per-app cache sizes in one fast pass, \"Clean all caches\" in a single step, and freed-space reporting
-- **New:** Junk Files tab (inspired by LTE Cleaner FOSS): logs, temp files, empty folders, ad/tracker leftovers, installers and orphaned app folders, with review, whitelist, custom regex rules and daily/weekly scheduling
-- **Fixed:** Debloater disable now uses `pm disable-user`, so it works on system apps; restore targets user 0
-- **New:** Debloater confirmations for risky tiers, protected apps (launcher, keyboard, Shizuku, core system), state and source filters, select-all, result summary and one-tap Undo
-
-#### ✨ New Features
-- rebuild Cache Cleaner via Shizuku, add Junk Files tab, upgrade Debloater
-
-#### 🐛 Bug Fixes
-- **services**: stop foreground-service crashes, restore Flows after boot
-
-#### 🎨 UI / Design
-- restore v1.1.0 primary/secondary/tertiary PetalBadgeVariant icon colors in HomeScreen
-- restore v1.1.0 ExpressiveIconButton and PetalGroupIconBadge icon design
-- flat Material 3 Expressive redesign with Petal containment"
+    body: "### Spectra v1.3.0 (121) - Cache Cleaner & Debloater Update\n\nA rebuilt Cache Cleaner with a new Junk Files tab, and a safer, more capable Debloater.\n\n- **Fixed:** Cache Cleaner now really runs through Shizuku. It used to run as Spectra's own user and call a command that does not exist, so nothing was cleared\n- **New:** per-app cache sizes in one fast pass, \"Clean all caches\" in a single step, and freed-space reporting\n- **New:** Junk Files tab (inspired by LTE Cleaner FOSS): logs, temp files, empty folders, ad/tracker leftovers, installers and orphaned app folders, with review, whitelist, custom regex rules and daily/weekly scheduling\n- **Fixed:** Debloater disable now uses `pm disable-user`, so it works on system apps; restore targets user 0\n- **New:** Debloater confirmations for risky tiers, protected apps (launcher, keyboard, Shizuku, core system), state and source filters, select-all, result summary and one-tap Undo\n\n#### ✨ New Features\n- rebuild Cache Cleaner via Shizuku, add Junk Files tab, upgrade Debloater\n\n#### 🐛 Bug Fixes\n- **services**: stop foreground-service crashes, restore Flows after boot\n\n#### 🎨 UI / Design\n- restore v1.1.0 primary/secondary/tertiary PetalBadgeVariant icon colors in HomeScreen\n- restore v1.1.0 ExpressiveIconButton and PetalGroupIconBadge icon design\n- flat Material 3 Expressive redesign with Petal containment"
   },
   {
     version: "1.2.0", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.2.0",
-    body: "### Spectra v1.2.0 (120) - Polish & Bug Fixes Update
-
-Security hardening, crash fixes, a more reliable updater and a new one-tap GPU Renderer tile.
-
-- **New:** GPU Renderer Quick Settings tile - switch Vulkan / OpenGL in one tap, verified by read-back (also listed in Custom QS Tiles)
-- **Better:** GPU renderer restore after reboot now retries with backoff and also handles quick-boot broadcasts
-- **Security:** Flows no longer listen on an exported receiver, Intent Shell has a global brute-force lockout, and Debloater / App Profiles shell arguments are validated and quoted
-- **Fixed:** crashes in the app icon picker, boot-time service start and the Hail unsuspend receiver; battery screens no longer risk a divide-by-zero
-- **Fixed:** app updater now has network timeouts, closes streams and deletes incomplete downloads
-- **Fixed:** Flagship Unlocks \"SkiaVK\" reset now clears the override instead of forcing OpenGL
-- **Dev:** repaired the unit tests, added JUnit, and CI now runs them
-
-#### 📝 Docs
-- **release**: add named update for v1.2.0 and release-notes rule
-
-#### 🗒 Other
-- fix+feat: security hardening, crash fixes, updater timeouts, GPU Renderer QS tile with boot retry, repair unit tests"
+    body: "### Spectra v1.2.0 (120) - Polish & Bug Fixes Update\n\nSecurity hardening, crash fixes, a more reliable updater and a new one-tap GPU Renderer tile.\n\n- **New:** GPU Renderer Quick Settings tile - switch Vulkan / OpenGL in one tap, verified by read-back (also listed in Custom QS Tiles)\n- **Better:** GPU renderer restore after reboot now retries with backoff and also handles quick-boot broadcasts\n- **Security:** Flows no longer listen on an exported receiver, Intent Shell has a global brute-force lockout, and Debloater / App Profiles shell arguments are validated and quoted\n- **Fixed:** crashes in the app icon picker, boot-time service start and the Hail unsuspend receiver; battery screens no longer risk a divide-by-zero\n- **Fixed:** app updater now has network timeouts, closes streams and deletes incomplete downloads\n- **Fixed:** Flagship Unlocks \"SkiaVK\" reset now clears the override instead of forcing OpenGL\n- **Dev:** repaired the unit tests, added JUnit, and CI now runs them\n\n#### 📝 Docs\n- **release**: add named update for v1.2.0 and release-notes rule\n\n#### 🗒 Other\n- fix+feat: security hardening, crash fixes, updater timeouts, GPU Renderer QS tile with boot retry, repair unit tests"
   },
   {
     version: "1.1.0", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.1.0",
-    body: "### Spectra v1.1.0 (110)
-
-#### ✨ New Features
-- **renderer**: GPU Renderer — switch the system graphics API between Vulkan and OpenGL via Shizuku (`debug.hwui.renderer`), verified by read-back, with optional SystemUI soft-restart, reset to system default, and automatic restore after reboot (inspired by GAMA)
-
-#### 🐛 Bug Fixes
-- **ui**: pass the required `onClick` to `PetalGroupRow` in Install Quarantine and Temporary Permissions, fixing the release build
-
-#### 📝 Docs
-- **readme**: add the Get it on Orion Store badge and GPU Renderer feature entry; credit GAMA in THIRD_PARTY.md"
+    body: "### Spectra v1.1.0 (110)\n\n#### ✨ New Features\n- **renderer**: GPU Renderer — switch the system graphics API between Vulkan and OpenGL via Shizuku (`debug.hwui.renderer`), verified by read-back, with optional SystemUI soft-restart, reset to system default, and automatic restore after reboot (inspired by GAMA)\n\n#### 🐛 Bug Fixes\n- **ui**: pass the required `onClick` to `PetalGroupRow` in Install Quarantine and Temporary Permissions, fixing the release build\n\n#### 📝 Docs\n- **readme**: add the Get it on Orion Store badge and GPU Renderer feature entry; credit GAMA in THIRD_PARTY.md"
   },
 {
     version: "1.0.7", date: "2026-12-01", url: "https://github.com/" + REPO + "/releases/tag/v1.0.7",

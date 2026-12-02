@@ -62,14 +62,13 @@ def main():
     # Inject the new entry at the top of the EMBEDDED array
     # Pattern: `var EMBEDDED = [{`  →  insert new entry before the first existing one
     pattern = r'(// EMBEDDED[^\n]*\n\s*var EMBEDDED\s*=\s*\[)'
-    replacement = r'\1' + new_entry + ',\n'
-    updated, n = re.subn(pattern, replacement, js, count=1)
+    # Use a function so backslashes in the entry (\\n, \\") are inserted literally, not expanded by re.sub.
+    updated, n = re.subn(pattern, lambda m: m.group(1) + new_entry + ',\n', js, count=1)
 
     if n == 0:
         # Fallback: match plain `var EMBEDDED = [{`
         pattern2 = r'(var EMBEDDED\s*=\s*\[)\{'
-        replacement2 = r'\1' + new_entry + ',\n  {'
-        updated, n = re.subn(pattern2, replacement2, js, count=1)
+        updated, n = re.subn(pattern2, lambda m: m.group(1) + new_entry + ',\n  {', js, count=1)
 
     if n == 0:
         print("ERROR: Could not locate EMBEDDED array in changelog.js — no changes made")
