@@ -179,6 +179,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Device & System", iconColor = 0xFF00897BL),
     FeatureItem("OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", Icons.Rounded.GridView, Screen.PixelGridSaver.route, "Device & System", iconColor = 0xFF2E7D32L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
+    FeatureItem("Accessibility Manager", "Toggle & keep-alive accessibility services", Icons.Rounded.AccessibilityNew, Screen.AccessibilityManager.route, "Device & System", iconColor = 0xFF3949ABL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
     FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
