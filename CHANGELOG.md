@@ -1,5 +1,41 @@
 # Spectra Changelog
 
+## [v1.4.1] — 2026-12-02
+
+### Spectra v1.4.1 (123) - Stability Update
+
+Fixes a build error introduced with Chromatica.
+
+- Fixed release build failing on missing imports
+- Chromatica tile icon now resolves correctly on the home screen
+
+#### ✨ New Features
+- add Chromatica system Monet theming (root & non-root, boot restore)
+- **flagship**: add visual previews for flagship tweaks
+- AOD style picker, verified SystemUI restart/force-stop, exact reset
+- Oplus effects, AOD picker, verified SystemUI restart and exact reset
+
+#### 🐛 Bug Fixes
+- add missing imports breaking release build
+- **flagship**: detect blocked settings writes, verify writes by read-back, merge duplicate tweaks
+- **site**: repair changelog.js syntax error and escape bug in update_changelog_js.py
+
+#### 🔧 Chores
+- hide website and helper files from GitHub language stats
+
+#### 📝 Docs
+- **readme**: organize buttons/badges and make mockups full-width
+
+#### 🗒 Other
+- Chromatica: use PetalTonalButton for reset (fix CI guardrail)
+- Private DNS: use PetalGroupTextFieldRow in add-provider dialog (fix CI guardrail)
+- Official M3E motion tokens, button morph, wavy progress
+- Private DNS: editable providers, cycle mode, shared switcher
+- Fix segmented button labels and rework QS tile icons/behavior
+
+---
+
+
 ## [v1.3.0] — 2026-12-02
 
 ### Spectra v1.3.0 (121) - Cache Cleaner & Debloater Update
