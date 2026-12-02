@@ -1,5 +1,19 @@
 # Spectra Changelog
 
+## [v1.5.0] — 2026-12-02
+
+### Spectra v1.5.0 (150) - Local ADB, Accessibility Manager & M3E Polish
+- **Expressive Header Toggle**: Restored M3E expressive header UI and added a toggle in Settings.
+- **Accessibility Manager**: Integrated service listing, `WRITE_SECURE_SETTINGS`/Shizuku toggling, and Keep-Alive pinning.
+- **Local ADB**: Upgraded Terminal to Local ADB (inspired by `aShellYou`) with bookmarks, command history, output search, and copy.
+- **Grant All via ADB & Shizuku**: One-tap ADB command copy and Shizuku runner in Settings & Welcome screen (including Notification Listener and Accessibility Service).
+- **Builtin App Updater**: Added silent Shizuku APK installation (`pm install -r -d`) with `PackageInstaller` fallback.
+- **Ever Haptics**: Added download link in Custom Haptics settings.
+- **Play Protect**: Removed unused sensitive permissions (`REQUEST_INSTALL_PACKAGES`, `CALL_PHONE`, `MANAGE_OWN_CALLS`, `GET_TASKS`) from `AndroidManifest.xml`.
+- **Launch Animation**: Fixed Quantum splash flash when normal app launch animation is selected.
+- **UI Cleanup**: Removed `SpectraSignatureFooter` from Home & Settings.
+- **Build & CI**: Enabled Gradle configuration cache and 4 R8 workers.
+
 ## [v1.4.1] — 2026-12-02
 
 ### Spectra v1.4.1 (123) - Stability Update
