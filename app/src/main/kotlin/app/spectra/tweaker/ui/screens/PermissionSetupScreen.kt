@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -108,11 +109,9 @@ fun PermissionSetupScreen(navController: NavController) {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    LinearProgressIndicator(
+                    PetalLinearProgress(
                         progress = { grantedCount.toFloat() / steps.size },
                         modifier = Modifier.fillMaxWidth(),
-                        strokeCap = StrokeCap.Round,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                     Text(
                         "$grantedCount / ${steps.size} permissions granted",

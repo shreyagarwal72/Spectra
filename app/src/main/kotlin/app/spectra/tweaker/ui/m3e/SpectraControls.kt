@@ -44,6 +44,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import app.spectra.tweaker.ui.m3e.sliders.FancySlider
 import app.spectra.tweaker.ui.m3e.sliders.fancyThumbShape
+import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -480,6 +483,29 @@ fun PetalConnectedButtonGroup(
     }
 }
 
+// Official M3E button shape morph: pill at rest, squarer while pressed (animated by the button itself
+// with the theme's fast spatial spec).
+@Composable
+fun petalButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
+    shape = ExpressiveButtonShape,
+    pressedShape = RoundedCornerShape(14.dp),
+)
+
+// Wavy progress (official M3E). Pass progress for determinate, omit for indeterminate.
+@Composable
+fun PetalLinearProgress(
+    modifier: Modifier = Modifier,
+    progress: (() -> Float)? = null,
+    color: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+) {
+    if (progress != null) {
+        LinearWavyProgressIndicator(progress = progress, modifier = modifier, color = color, trackColor = trackColor)
+    } else {
+        LinearWavyProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)
+    }
+}
+
 @Composable
 fun PetalButton(
     onClick: () -> Unit,
@@ -500,7 +526,7 @@ fun PetalButton(
         onClick = onClick,
         modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
-        shape = ExpressiveButtonShape,
+        shapes = petalButtonShapes(),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
@@ -528,7 +554,7 @@ fun PetalTonalButton(
         onClick = onClick,
         modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
-        shape = ExpressiveButtonShape,
+        shapes = petalButtonShapes(),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
@@ -557,7 +583,7 @@ fun PetalOutlinedButton(
         onClick = onClick,
         modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
-        shape = ExpressiveButtonShape,
+        shapes = petalButtonShapes(),
         colors = colors,
         border = border,
         contentPadding = contentPadding,

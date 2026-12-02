@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -151,7 +152,7 @@ fun MixedAudioScreen(navController: NavController) {
             }
 
             if (loading) {
-                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                item(key = "loading") { PetalLinearProgress(modifier = Modifier.fillMaxWidth()) }
             }
 
             itemsIndexed(filtered, key = { _, it -> it.packageName }) { index, item ->
