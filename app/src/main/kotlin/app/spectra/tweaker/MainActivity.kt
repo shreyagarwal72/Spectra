@@ -160,11 +160,80 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
                 style = PetalText.rowSubtitle,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(44.dp))
-            PetalButton(
-                onClick = ::triggerExit,
+            Spacer(Modifier.height(20.dp))
+            PetalGroup(rowCount = 3) { index, pos ->
+                val (icon, title, subtitle) = when (index) {
+                    0 -> Triple(Icons.Rounded.TouchApp, "Gestures & Haptics", "Shake torch, twist camera & custom haptics")
+                    1 -> Triple(Icons.Rounded.GraphicEq, "Audio & Equalizer", "System-wide EQ, leveler & mixed audio")
+                    else -> Triple(Icons.Rounded.Terminal, "System & Shizuku", "Private DNS, Debloater, Chromatica & QS tiles")
+                }
+                PetalGroupRow(
+                    icon = icon,
+                    title = title,
+                    subtitle = subtitle,
+                    position = pos,
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+            var showAdbDialog by remember { mutableStateOf(false) }
+            val context = LocalContext.current
+            val adbCmd = remember(context.packageName) {
+                PermissionManager.buildGrantAllAdbCommand(context.packageName)
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Get Started", style = PetalText.button, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                PetalTonalButton(
+                    onClick = { showAdbDialog = true },
+                ) {
+                    Text("ADB Permissions", style = PetalText.button)
+                }
+                PetalButton(
+                    onClick = ::triggerExit,
+                ) {
+                    Text("Get Started", style = PetalText.button, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                }
+            }
+            if (showAdbDialog) {
+                PetalDialog(
+                    onDismissRequest = { showAdbDialog = false },
+                    title = "Grant All via ADB",
+                    icon = Icons.Rounded.Terminal,
+                    confirmButton = {
+                        PetalTonalButton(
+                            onClick = {
+                                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbCmd))
+                                android.widget.Toast.makeText(context, "ADB command copied", android.widget.Toast.LENGTH_SHORT).show()
+                                showAdbDialog = false
+                            },
+                        ) { Text("Copy Command", style = PetalText.button) }
+                    },
+                    dismissButton = {
+                        PetalTextButton(onClick = { showAdbDialog = false }) {
+                            Text("Close", style = PetalText.button)
+                        }
+                    },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            "Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:",
+                            style = PetalText.rowSubtitle,
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = adbCmd,
+                                style = PetalText.monoText,
+                                modifier = Modifier.padding(12.dp),
+                            )
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(32.dp))
             Column(
