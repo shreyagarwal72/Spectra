@@ -90,7 +90,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
+private fun SpectraOnboardingScreen(isUpdate: Boolean = false, onUnlocked: () -> Unit) {
     val scope = rememberCoroutineScope()
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
     val contentOffset = remember { Animatable(0f) }
@@ -162,14 +162,18 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
             }
             Spacer(Modifier.height(28.dp))
             Text(
-                text = "Welcome to Spectra",
+                text = if (isUpdate) "What's New in v${BuildConfig.VERSION_NAME}" else "Welcome to Spectra",
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Gestures, audio, haptics, quick tiles & system utilities in Material 3 Expressive.",
+                text = if (isUpdate) {
+                    "Local ADB, Accessibility Manager, M3E Expressive Header, Loading Skeletons & Device Info."
+                } else {
+                    "Gestures, audio, haptics, quick tiles & system utilities in Material 3 Expressive."
+                },
                 style = PetalText.rowSubtitle,
                 textAlign = TextAlign.Center,
             )
@@ -297,6 +301,7 @@ class MainActivity : ComponentActivity() {
             val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
             val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
             val firstLaunchDone by AppPreferences.get(AppPreferences.FIRST_LAUNCH_DONE, false).collectAsState(false)
+            val lastSeenVersion by AppPreferences.get(AppPreferences.LAST_SEEN_VERSION_CODE, 0).collectAsState(BuildConfig.VERSION_CODE)
             val launchAnimationState by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(null)
             val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
             val systemDark = isSystemInDarkTheme()
@@ -335,13 +340,14 @@ class MainActivity : ComponentActivity() {
                 }
                 var showOnboarding by remember { mutableStateOf(false) }
 
-                LaunchedEffect(launchAnimationState, firstLaunchDone) {
+                LaunchedEffect(launchAnimationState, firstLaunchDone, lastSeenVersion) {
                     val enabled = launchAnimationState ?: return@LaunchedEffect
+                    val needsOnboarding = !firstLaunchDone || lastSeenVersion < BuildConfig.VERSION_CODE
                     if (enabled && !SpectraSplashState.hasShownThisSession) {
                         showSplash = true
                     } else {
                         showSplash = false
-                        if (!firstLaunchDone) showOnboarding = true
+                        if (needsOnboarding) showOnboarding = true
                     }
                 }
 
@@ -354,9 +360,10 @@ class MainActivity : ComponentActivity() {
                     }
 
                     if (showOnboarding) {
-                        SpectraOnboardingScreen {
+                        SpectraOnboardingScreen(isUpdate = firstLaunchDone) {
                             scope.launch {
                                 AppPreferences.set(AppPreferences.FIRST_LAUNCH_DONE, true)
+                                AppPreferences.set(AppPreferences.LAST_SEEN_VERSION_CODE, BuildConfig.VERSION_CODE)
                                 showOnboarding = false
                             }
                         }
@@ -366,7 +373,7 @@ class MainActivity : ComponentActivity() {
                         SpectraQuantumSplashScreen(
                             onFinished = {
                                 showSplash = false
-                                if (!firstLaunchDone) showOnboarding = true
+                                if (!firstLaunchDone || lastSeenVersion < BuildConfig.VERSION_CODE) showOnboarding = true
                             },
                         )
                     }
