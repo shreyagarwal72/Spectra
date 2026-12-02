@@ -1,5 +1,58 @@
 # Spectra Changelog
 
+## [v1.6.0] — 2026-12-02
+
+### Spectra v1.6.0 (151) - Essentials Navbar Update
+
+A new floating bottom bar with real blur, a ghost-shaped search button and back-swipe animation.
+
+- New liquid sliding pill for Home and Settings tabs
+- Real gaussian blur on the content behind the bar (toggle in Settings)
+- Floating ghost-shaped search button replaces the search bar on Home
+- The bar now shows on every page with a back button and the page title
+- Swiping back shrinks the bar into an arrow that follows your finger
+
+#### ✨ New Features
+- **nav**: import spectra-navbar-changes
+- **backtap**: add accelerometer BackTapDetector, Triple Tap, Sensitivity & Gates
+- **notifications**: add Android 16+ Live Actions with 5s auto-dismiss & deduplication
+- **nav**: add M3E floating 2-tab navbar with blur & predictive back arrow, remove top Settings icon
+- **volume**: add per-app volume control via Shizuku and Quick Settings tile
+- **volume**: Android 17 M3E volume bar, expanded sheet & 2x2 power menu
+- **onboarding**: show welcome/changelog only on first launch or after app update
+- **home**: add Home Card Watermark Glyphs toggle (default off)
+- **device-info**: upgrade DeviceInfoScreen with RvSystem Monitor M3E cards & glyph watermarks
+- **ui**: add M3E PetalSkeletonGroup and wire into ActivityStudioScreen
+
+#### 🐛 Bug Fixes
+- **ui**: replace remaining radioRow in DoubleTapBackScreen
+- **ui**: use PetalGroupRadioRow in DoubleTapBackScreen
+- **build**: resolve duplicate doubleTapBackApp, AppPickerDialog, and SpectraBottomBlur
+- **ui**: tighten home watermark glyph size and offset to prevent overflow
+- **ui**: use PetalSlider in VolumeStylesScreen
+- **build**: use Notifications icon in SettingsScreen and Slider in VolumeStylesScreen
+- **build**: fix Alignment import in Navigation and PetalRowGroup DSL in VolumeStylesScreen
+- **ui**: use FilledTonalButton instead of OutlinedButton in VolumeStylesScreen
+- **ui**: support solid icon badges in PetalSettingsToggleRow across all settings
+- **ui**: add missing Modifier.clip import in HomeScreen
+- **terminal**: use runCommandWithOutput().second and PetalText.sectionHeader
+- **build**: import PetalSkeletonGroup to avoid shadowing by AppEntry 'app' variable
+- **build**: add animateFloat import to SpectraTransientSurfaces
+- **build**: add animateFloat & offset imports and fix Column skeleton in ActivityStudioScreen
+
+#### 🎨 UI / Design
+- app-wide solid icon badges by default, cleaner home glyph cards, M3E changelog icons
+
+#### ♻️ Refactors
+- **local-adb**: recreate TerminalScreen in pure M3E UI and fix header overflow
+
+#### 🗒 Other
+- build: suppress AGP sdk.dir warning in gradle.properties
+- site: use Material Symbols Rounded icons in changelog section headers
+
+---
+
+
 ## [v1.5.0] — 2026-12-02
 
 ### Spectra v1.5.0 (150) - Local ADB, Accessibility Manager & M3E Polish
