@@ -82,6 +82,7 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.BuildConfig
 import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.utils.LiveActionManager
 import app.spectra.tweaker.ui.m3e.AppFont
 import app.spectra.tweaker.ui.m3e.ColorStyle
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
@@ -143,6 +144,7 @@ fun SettingsScreen(navController: NavController) {
     val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
+    val liveActionsEnabled by AppPreferences.get(AppPreferences.LIVE_ACTIONS_ENABLED, true).collectAsState(true)
     val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
     val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
@@ -514,6 +516,16 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NAVBAR_BLUR_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
                     )
+                    if (LiveActionManager.isSupported()) {
+                        PetalSettingsToggleRow(
+                            title = "Live Actions",
+                            subtitle = "Show status bar Live Updates instead of normal notifications",
+                            icon = Icons.Rounded.NotificationsActive,
+                            checked = liveActionsEnabled,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LIVE_ACTIONS_ENABLED, it) } },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                    }
                     PetalGroupToggleRow(
                         icon = Icons.Rounded.BlurOn,
                         title = "Blur Effects",
