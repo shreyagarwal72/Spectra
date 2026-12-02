@@ -109,7 +109,6 @@ import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
-import app.spectra.tweaker.ui.m3e.SpectraSignatureFooter
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
@@ -403,9 +402,6 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
-            item(key = "signature_footer") {
-                SpectraSignatureFooter()
-            }
         }
     }
 }

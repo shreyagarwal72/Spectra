@@ -108,7 +108,6 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerDialog
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
-import app.spectra.tweaker.ui.m3e.SpectraSignatureFooter
 import app.spectra.tweaker.ui.m3e.rememberPetalBlurState
 import app.spectra.tweaker.ui.navigation.Screen
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -916,9 +915,6 @@ fun SettingsScreen(navController: NavController) {
                 }
             }
 
-            item(key = "signature_footer") {
-                SpectraSignatureFooter()
-            }
         }
     }
 
