@@ -52,3 +52,13 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Copyright**: Mahmud0808 (DrDisagree) and contributors
 - **License**: GPL-3.0
 - **Usage**: Chromatica (`features/chromatica/`, `ChromaticaScreen`) re-implements ColorBlendr's theming approach (the `theme_customization_overlay_packages` secure setting and fabricated palette overlays) in Spectra's M3E UI. Chromatica is a separate, renamed feature.
+
+## Accessibility Manager (`shreyagarwal72/Accessibility-Manager`)
+- **Source**: https://github.com/shreyagarwal72/Accessibility-Manager
+- **License**: GPL-3.0-or-later
+- **Usage**: Accessibility Manager (`features/a11ymanager/AccessibilityManager.kt`, `AccessibilityManagerScreen.kt`) integrates service listing, `WRITE_SECURE_SETTINGS`/Shizuku toggling, and Keep-Alive pinning in Spectra's M3E UI.
+
+## aShellYou (`DP-Hridayan/aShellYou`)
+- **Source**: https://github.com/DP-Hridayan/aShellYou
+- **License**: GPL-3.0-or-later
+- **Usage**: Local ADB (`TerminalScreen.kt`) adapts aShellYou's local Shizuku ADB shell concepts (bookmarks, command history, output search, and copy/export) in Spectra's M3E UI.
