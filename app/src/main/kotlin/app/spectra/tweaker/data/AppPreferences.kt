@@ -206,6 +206,17 @@ object AppPreferences {
     val CHARGE_LIMIT_ENABLED = booleanPreferencesKey("charge_limit_enabled")
     val CHARGE_LIMIT_PERCENT = intPreferencesKey("charge_limit_percent")
     val APP_UPDATER_AUTO_CHECK_MINS = intPreferencesKey("app_updater_auto_check_mins")
+    // Junk Cleaner (LTE Cleaner-style rules)
+    val JUNK_CAT_LOGS_TEMP = booleanPreferencesKey("junk_cat_logs_temp")
+    val JUNK_CAT_EMPTY = booleanPreferencesKey("junk_cat_empty")
+    val JUNK_CAT_ADS = booleanPreferencesKey("junk_cat_ads")
+    val JUNK_CAT_APK = booleanPreferencesKey("junk_cat_apk")
+    val JUNK_CAT_ORPHANS = booleanPreferencesKey("junk_cat_orphans")
+    val JUNK_WHITELIST = stringPreferencesKey("junk_whitelist")        // newline separated paths/names
+    val JUNK_CUSTOM_RULES = stringPreferencesKey("junk_custom_rules")  // newline separated regexes
+    val JUNK_CLEAR_CLIPBOARD = booleanPreferencesKey("junk_clear_clipboard")
+    val JUNK_SCHEDULE_HOURS = intPreferencesKey("junk_schedule_hours") // 0 = off
+    val JUNK_SCHEDULE_TRIM_CACHES = booleanPreferencesKey("junk_schedule_trim_caches")
     val NAVBAR_X_POSITION = floatPreferencesKey("navbar_x_position")
     val NAVBAR_Y_POSITION = floatPreferencesKey("navbar_y_position")
     val MUSIC_LEVELER_HEIGHT = floatPreferencesKey("music_leveler_height")

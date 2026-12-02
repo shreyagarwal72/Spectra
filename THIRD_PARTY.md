@@ -41,3 +41,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/palincat/gama (popovicialinc/gama)
 - **License**: MIT
 - **Usage**: The GPU Renderer screen (`features/renderer/`) re-implements GAMA's `debug.hwui.renderer` switching approach (set, read-back verify, SystemUI soft-restart, restore after reboot) on top of Spectra's Shizuku layer and Petal UI. No GAMA source files are copied.
+
+## LTE Cleaner FOSS (`features/cache/JunkCleanerHelper.kt`, `JunkCleanScheduler.kt`)
+- **Source**: https://github.com/mdp43140/LTECleanerFOSS
+- **License**: GPL-3.0-or-later (c) 2020-2023 Hunter J Drum, (c) 2024-2025 MDP43140
+- **Usage**: Junk Cleaner scan rules (log/temp filters, protected folder names, ad/analytics junk folder patterns, empty-folder handling) and the scheduled-cleanup idea, re-implemented in Kotlin coroutines with Spectra's M3E UI.
