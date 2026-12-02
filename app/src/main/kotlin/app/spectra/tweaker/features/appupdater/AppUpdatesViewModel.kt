@@ -416,16 +416,15 @@ class AppUpdatesViewModel : ViewModel() {
         ) {
             _installStatus.value = "Installing via Shizuku..."
             viewModelScope.launch(Dispatchers.IO) {
-                val escapedPath = app.spectra.tweaker.utils.ShellInputValidator.quote(file.absolutePath)
-                val result = app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                val escapedPath = "'${file.absolutePath.replace("'", "'\\''")}'"
+                val ok = app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
                     "pm install -r -d $escapedPath"
                 )
                 withContext(Dispatchers.Main) {
-                    if (result.exitCode == 0) {
+                    if (ok) {
                         _installingRepoId.value = null
                         _installStatus.value = null
-                        Toast.makeText(context, "Installed via Shizuku", Toast.LENGTH_SHORT).show()
-                        refreshAll(context)
+                        android.widget.Toast.makeText(context, "Installed via Shizuku", android.widget.Toast.LENGTH_SHORT).show()
                     } else {
                         installApkViaPackageInstaller(context, file)
                     }
