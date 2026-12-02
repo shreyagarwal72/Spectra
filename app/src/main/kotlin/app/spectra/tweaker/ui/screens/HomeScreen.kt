@@ -107,6 +107,7 @@ import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalSectionLabel
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.m3e.petalGroupShape
+import androidx.compose.ui.draw.clip
 import app.spectra.tweaker.ui.m3e.PetalGroup
 import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
