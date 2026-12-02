@@ -248,6 +248,7 @@ object AppPreferences {
 
     // Onboarding & Launch
     val FIRST_LAUNCH_DONE = booleanPreferencesKey("first_launch_done")
+    val LAST_SEEN_VERSION_CODE = androidx.datastore.preferences.core.intPreferencesKey("last_seen_version_code")
     val LAUNCH_ANIMATION_ENABLED = booleanPreferencesKey("launch_animation_enabled")
 
     // Bluetooth Auto-EQ & Privacy Guard
