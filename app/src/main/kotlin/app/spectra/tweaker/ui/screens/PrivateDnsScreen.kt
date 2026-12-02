@@ -21,11 +21,15 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +48,9 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
 import app.spectra.tweaker.features.privatedns.PrivateDnsMode
+import app.spectra.tweaker.features.privatedns.PrivateDnsPresetStore
 import app.spectra.tweaker.features.privatedns.WifiDnsRule
+import app.spectra.tweaker.shizuku.ShellInputValidator
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
@@ -52,7 +58,9 @@ import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
+import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
+import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
@@ -76,6 +84,12 @@ fun PrivateDnsScreen(navController: NavController) {
     var newSsid by remember { mutableStateOf(PrivateDnsHelper.currentWifiSsid(context)) }
     var newRuleMode by remember { mutableStateOf(PrivateDnsMode.AUTOMATIC) }
     var nextDnsId by remember { mutableStateOf("") }
+    val presets by PrivateDnsPresetStore.flow().collectAsState(PrivateDnsHelper.presets)
+    val cycleMode by AppPreferences.get(AppPreferences.PRIVATE_DNS_CYCLE_MODE, false).collectAsState(false)
+    val toggleOff by AppPreferences.get(AppPreferences.PRIVATE_DNS_TOGGLE_OFF, false).collectAsState(false)
+    var showAddDialog by remember { mutableStateOf(false) }
+    var newPresetName by remember { mutableStateOf("") }
+    var newPresetHost by remember { mutableStateOf("") }
     var hostnameInput by remember(currentState.hostname, savedHostname) {
         mutableStateOf(currentState.hostname.ifBlank { savedHostname })
     }
@@ -195,15 +209,61 @@ fun PrivateDnsScreen(navController: NavController) {
                 }
             }
 
+            item(key = "quick_switch") {
+                PetalSettingsSection(title = "Tile and widget tap") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text("When tapped", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("toggle", "Toggle"),
+                                    ExpressiveSegmentItem("cycle", "Cycle providers"),
+                                ),
+                                selectedId = if (cycleMode) "cycle" else "toggle",
+                                onItemSelected = { id ->
+                                    scope.launch {
+                                        AppPreferences.set(AppPreferences.PRIVATE_DNS_CYCLE_MODE, id == "cycle")
+                                    }
+                                },
+                            )
+                            Text(
+                                if (cycleMode) {
+                                    "Automatic, then each provider below in order, then back to " +
+                                        if (toggleOff) "Off." else "Automatic."
+                                } else {
+                                    "Switches between Automatic and your saved hostname" +
+                                        if (toggleOff) ", with Off in between." else "."
+                                },
+                                style = PetalText.rowSubtitle,
+                            )
+                        }
+                    }
+                    PetalRowGroup {
+                        toggle(
+                            icon = Icons.Rounded.PowerSettingsNew,
+                            title = "Include Off",
+                            subtitle = "Let the tile and widget turn Private DNS fully off",
+                            checked = toggleOff,
+                            onCheckedChange = { on ->
+                                scope.launch { AppPreferences.set(AppPreferences.PRIVATE_DNS_TOGGLE_OFF, on) }
+                            },
+                        )
+                    }
+                }
+            }
+
             item(key = "presets_header") {
                 PetalSettingsSection(title = "Provider Presets") {}
             }
 
-            itemsIndexed(PrivateDnsHelper.presets, key = { _, it -> it.id }) { index, preset ->
+            itemsIndexed(presets, key = { _, it -> it.id }) { index, preset ->
                 val active = currentState.mode == PrivateDnsMode.HOSTNAME &&
                     currentState.hostname.equals(preset.hostname, ignoreCase = true)
                 PetalGroupContainerCard(
-                    position = petalGroupPositionFor(index, PrivateDnsHelper.presets.size)
+                    position = petalGroupPositionFor(index, presets.size)
                 ) {
                     Row(
                         modifier = Modifier
@@ -240,7 +300,35 @@ fun PrivateDnsScreen(navController: NavController) {
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
+                        IconButton(onClick = {
+                            scope.launch { PrivateDnsPresetStore.remove(preset.id) }
+                        }) {
+                            Icon(Icons.Rounded.Delete, "Remove ${preset.name}")
+                        }
                     }
+                }
+            }
+
+            item(key = "presets_manage") {
+                PetalRowGroup {
+                    action(
+                        icon = Icons.Rounded.Add,
+                        title = "Add provider",
+                        subtitle = "Save your own DNS-over-TLS hostname",
+                        actionLabel = "Add",
+                        onClick = {
+                            newPresetName = ""
+                            newPresetHost = ""
+                            showAddDialog = true
+                        },
+                    )
+                    action(
+                        icon = Icons.Rounded.RestartAlt,
+                        title = "Reset providers",
+                        subtitle = "Restore the built-in list",
+                        actionLabel = "Reset",
+                        onClick = { scope.launch { PrivateDnsPresetStore.reset() } },
+                    )
                 }
             }
 
@@ -362,6 +450,52 @@ fun PrivateDnsScreen(navController: NavController) {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        val cleanHost = newPresetHost.trim()
+        val hostValid = ShellInputValidator.isValidHostname(cleanHost)
+        val duplicate = presets.any { it.hostname.equals(cleanHost, ignoreCase = true) }
+        PetalDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = "Add provider",
+            confirmText = "Add",
+            onConfirm = {
+                if (newPresetName.isNotBlank() && hostValid && !duplicate) {
+                    scope.launch { PrivateDnsPresetStore.add(newPresetName, cleanHost) }
+                    showAddDialog = false
+                } else {
+                    Toast.makeText(
+                        context,
+                        when {
+                            newPresetName.isBlank() -> "Enter a name"
+                            !hostValid -> "Enter a valid hostname"
+                            else -> "That hostname is already in the list"
+                        },
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = newPresetName,
+                    onValueChange = { newPresetName = it },
+                    label = { Text("Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = newPresetHost,
+                    onValueChange = { newPresetHost = it },
+                    label = { Text("DoT hostname") },
+                    placeholder = { Text("dns.example.com") },
+                    singleLine = true,
+                    isError = cleanHost.isNotEmpty() && (!hostValid || duplicate),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

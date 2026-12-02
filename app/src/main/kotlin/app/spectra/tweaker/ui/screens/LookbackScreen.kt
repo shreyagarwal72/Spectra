@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -138,7 +139,7 @@ fun LookbackScreen(navController: NavController) {
                                 Text("Pick APK File")
                             }
                             if (busy) {
-                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                PetalLinearProgress(modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
