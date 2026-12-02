@@ -1487,26 +1487,6 @@ fun SpectraSignatureFooter(
             }
 
             Text(
-                text = "DESIGNED BY",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing = androidx.compose.ui.unit.TextUnit(2.2f, androidx.compose.ui.unit.TextUnitType.Sp),
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                ),
-                color = colorScheme.onSurfaceVariant,
-            )
-
-            Text(
-                text = "Vanshu",
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive,
-                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp),
-                ),
-                color = colorScheme.primary,
-            )
-
-            Text(
                 text = "Crafted with Material 3 Expressive",
                 style = PetalText.caption,
                 color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
