@@ -33,6 +33,7 @@ class SoundMasterService : Service() {
 
     private val audioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private var mediaProjection: MediaProjection? = null
+    private var fgsStarted = false
     private val packageThreads = ConcurrentHashMap<String, PlayBackThread>()
     private val serviceScope = CoroutineScope(Dispatchers.IO)
 
@@ -58,10 +59,18 @@ class SoundMasterService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTI_ID, builder.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-        } else {
-            startForeground(NOTI_ID, builder.build())
+        // The mediaProjection FGS type needs the user's screen-capture consent first. After the system
+        // restarts this service (process death) that consent is gone and startForeground throws.
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTI_ID, builder.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+            } else {
+                startForeground(NOTI_ID, builder.build())
+            }
+            fgsStarted = true
+        } catch (_: Exception) {
+            stopSelf()
+            return
         }
 
         audioManager.allowedCapturePolicy = ALLOW_CAPTURE_BY_NONE
@@ -113,6 +122,10 @@ class SoundMasterService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!fgsStarted) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         val data = projectionData
         if (data != null && mediaProjection == null) {
             val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -120,7 +133,8 @@ class SoundMasterService : Service() {
             running = true
             restoreProfiles()
         }
-        return START_STICKY
+        // Not sticky: a restarted service has no projection consent and could not run anyway.
+        return START_NOT_STICKY
     }
 
     private fun persistProfiles() {

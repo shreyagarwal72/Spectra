@@ -58,6 +58,42 @@ class MusicLevelerOverlayService : Service() {
             .setOngoing(true)
             .build()
 
+    // The microphone FGS type needs RECORD_AUDIO and a while-in-use eligible state, so it throws when
+    // this service starts from boot or without the permission. Use it only when valid, else fall back
+    // to specialUse (the manifest declares both), and never let a refusal crash the app.
+    private fun promoteToForeground(): Boolean {
+        val notification = buildNotification()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return try {
+                startForeground(LEVELER_NOTIF_ID, notification)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+        val special = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        val micGranted = ContextCompat.checkSelfPermission(
+            this, android.Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (micGranted) {
+            try {
+                androidx.core.app.ServiceCompat.startForeground(
+                    this, LEVELER_NOTIF_ID, notification,
+                    special or android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                )
+                return true
+            } catch (_: Exception) {
+                // Not eligible for the mic type right now - fall through
+            }
+        }
+        return try {
+            androidx.core.app.ServiceCompat.startForeground(this, LEVELER_NOTIF_ID, notification, special)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private val silenceRunnable = Runnable { handler.post { hideOverlay() } }
 
     override fun onCreate() { super.onCreate(); wm = getSystemService(WINDOW_SERVICE) as WindowManager }
@@ -69,7 +105,10 @@ class MusicLevelerOverlayService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(LEVELER_NOTIF_ID, buildNotification())
+        if (!promoteToForeground()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         levelerJob?.cancel()
         levelerJob = scope.launch { startLeveler() }
         return START_STICKY

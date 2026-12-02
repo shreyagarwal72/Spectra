@@ -95,8 +95,10 @@ class SpectraForegroundService : Service() {
                     special or android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
                 )
                 return
-            } catch (_: SecurityException) {
-                // Not eligible for mic FGS right now (e.g. started from background) - fall through
+            } catch (_: Exception) {
+                // Not eligible for mic FGS right now (started from background, or from a boot
+                // broadcast on Android 15+). That throws SecurityException or
+                // ForegroundServiceStartNotAllowedException - fall through to specialUse only.
             }
         }
         try {
@@ -269,7 +271,11 @@ class BootReceiver : BroadcastReceiver() {
         } catch (_: Exception) {
         }
 
+        val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
+          try {
+            val flowsEnabled = FlowCodec.decode(AppPreferences.get(AppPreferences.FLOWS_JSON, "").first())
+                .any { it.enabled }
             val anyEnabled = listOf(
                 AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED,        false).first(),
                 AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED,       false).first(),
@@ -286,6 +292,7 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED,        false).first(),
                 AppPreferences.get(AppPreferences.QUARANTINE_ENABLED,         false).first(),
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
+                flowsEnabled,
             ).any { it }
 
             if (anyEnabled) {
@@ -295,6 +302,9 @@ class BootReceiver : BroadcastReceiver() {
                     // Background FGS start can be refused on some OEM builds; don't crash the receiver process.
                 }
             }
+          } finally {
+            pending.finish()
+          }
         }
     }
 }
