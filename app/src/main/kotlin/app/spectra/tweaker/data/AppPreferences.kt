@@ -62,6 +62,12 @@ object AppPreferences {
     val VOLUME_COLOR = stringPreferencesKey("volume_color")
     val VOLUME_CORNER_RADIUS = floatPreferencesKey("volume_corner_radius")
     val VOLUME_OPACITY = floatPreferencesKey("volume_opacity")
+    val VOLUME_EDGE = stringPreferencesKey("volume_edge")
+    val VOLUME_TIMEOUT_MS = longPreferencesKey("volume_timeout_ms")
+    val VOLUME_USE_DYNAMIC_COLOR = booleanPreferencesKey("volume_use_dynamic_color")
+    val VOLUME_HAPTICS = booleanPreferencesKey("volume_haptics")
+    val VOLUME_SHOW_LIVE_CAPTION = booleanPreferencesKey("volume_show_live_caption")
+    val POWER_MENU_ENABLED = booleanPreferencesKey("power_menu_enabled")
 
     // Screensaver — extended
     val SCREENSAVER_THEME = stringPreferencesKey("screensaver_theme")
