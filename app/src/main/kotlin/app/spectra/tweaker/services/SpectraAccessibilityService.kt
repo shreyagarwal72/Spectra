@@ -344,8 +344,17 @@ class SpectraAccessibilityService : AccessibilityService() {
         if (volumePanelEnabled && isScreenOn && action == KeyEvent.ACTION_DOWN &&
             (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
         ) {
-            showVolumePanelFromKey()
-            return false
+            if (action == KeyEvent.ACTION_DOWN) {
+                val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager
+                val dir = if (code == KeyEvent.KEYCODE_VOLUME_UP) {
+                    android.media.AudioManager.ADJUST_RAISE
+                } else {
+                    android.media.AudioManager.ADJUST_LOWER
+                }
+                am?.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, dir, 0)
+                showVolumePanelFromKey()
+            }
+            return true
         }
 
         // Double tap back
