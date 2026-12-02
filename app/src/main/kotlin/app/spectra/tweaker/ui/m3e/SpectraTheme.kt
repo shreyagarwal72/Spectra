@@ -231,6 +231,7 @@ fun SpectraExpressiveTheme(
         }
     }
     val reduceMotion = rememberReduceMotion()
+    androidx.compose.runtime.SideEffect { PetalSpring.reduceMotion = reduceMotion }
     val motionScheme = remember(reduceMotion) {
         MotionScheme.expressive()
     }

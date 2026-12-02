@@ -1,348 +1,334 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.tiles
 
+import android.app.PendingIntent
+import android.content.Intent
+import android.graphics.drawable.Icon
+import android.os.Build
+import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
+import androidx.annotation.DrawableRes
+import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
 import app.spectra.tweaker.features.privatedns.PrivateDnsMode
+import app.spectra.tweaker.features.privatedns.PrivateDnsPresetStore
+import app.spectra.tweaker.features.privatedns.PrivateDnsSwitcher
+import app.spectra.tweaker.features.renderer.GpuRenderer
+import app.spectra.tweaker.features.renderer.RendererApplyResult
+import app.spectra.tweaker.features.renderer.RendererHelper
 import app.spectra.tweaker.features.soundscapes.SoundscapesManager
 import app.spectra.tweaker.features.universalpip.PipHelper
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.utils.SpectraLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** What a tile should currently show. */
+data class TileUi(
+    val state: Int,
+    val label: String,
+    val subtitle: String? = null,
+    @DrawableRes val iconRes: Int? = null,
+)
+
+/**
+ * Shared base for Spectra's quick settings tiles.
+ *
+ *  - Always sets the tile icon (tintable vector), label, state and subtitle together.
+ *  - Reads state off the main thread, applies it on the main thread.
+ *  - Shizuku tiles that can't run yet open Spectra instead of doing nothing.
+ *  - Any failure inside a toggle is logged and the tile re-syncs to the real state.
+ */
+abstract class SpectraTileService : TileService() {
+
+    protected val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+
+    @get:DrawableRes
+    protected abstract val iconRes: Int
+    protected open val requiresShizuku: Boolean = false
+
+    /** Compute the current tile content. Runs on a background thread. */
+    protected abstract suspend fun currentUi(): TileUi
+
+    /** Perform the tap action. Runs on a background thread. */
+    protected abstract suspend fun onToggle()
+
+    override fun onTileAdded() { refresh() }
+    override fun onStartListening() { refresh() }
+
+    override fun onClick() {
+        if (requiresShizuku && !ShizukuManager.isReady()) {
+            openSpectra()
+            return
+        }
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { onToggle() }
+            } catch (t: Throwable) {
+                SpectraLog.w(javaClass.simpleName, "Tile action failed", t)
+            }
+            refresh()
+        }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    protected fun refresh() {
+        scope.launch {
+            val ui = try {
+                withContext(Dispatchers.IO) { currentUi() }
+            } catch (t: Throwable) {
+                SpectraLog.w(javaClass.simpleName, "Tile refresh failed", t)
+                return@launch
+            }
+            show(ui)
+        }
+    }
+
+    protected suspend fun show(ui: TileUi) = withContext(Dispatchers.Main.immediate) {
+        val tile = qsTile ?: return@withContext
+        tile.icon = Icon.createWithResource(this@SpectraTileService, ui.iconRes ?: iconRes)
+        tile.label = ui.label
+        tile.state = ui.state
+        tile.subtitle = ui.subtitle
+        tile.updateTile()
+    }
+
+    protected suspend fun toast(text: String) = withContext(Dispatchers.Main) {
+        Toast.makeText(applicationContext, text, Toast.LENGTH_SHORT).show()
+    }
+
+    protected fun toggleState(on: Boolean) = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+
+    protected fun shizukuMissingUi(label: String) =
+        TileUi(Tile.STATE_INACTIVE, label, "Tap to set up Shizuku")
+
+    protected fun openSpectra() {
+        val intent = packageManager.getLaunchIntentForPackage(packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(
+                PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
+    }
+}
+
+/** Tile that mirrors a boolean preference which some manager observes (see Services.kt). */
+abstract class PrefToggleTileService : SpectraTileService() {
+    protected abstract val tileLabel: String
+    protected abstract val prefKey: androidx.datastore.preferences.core.Preferences.Key<Boolean>
+
+    override suspend fun currentUi(): TileUi {
+        val on = AppPreferences.get(prefKey, false).first()
+        return TileUi(toggleState(on), tileLabel, if (on) "On" else "Off")
+    }
+
+    override suspend fun onToggle() {
+        val on = AppPreferences.get(prefKey, false).first()
+        AppPreferences.set(prefKey, !on)
+    }
+}
 
 // FLIP TO DND TILE
-class FlipDndTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        scope.launch {
-            val current = AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first()
-            val next = !current
-            AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, next)
-            qsTile?.apply {
-                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                label = "Flip to DND"
-                updateTile()
-            }
-        }
-    }
-    private fun Tile.refresh() {
-        scope.launch {
-            val on = AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first()
-            label = "Flip to DND"
-            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            updateTile()
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
+class FlipDndTileService : PrefToggleTileService() {
+    override val iconRes = R.drawable.ic_tile_dnd
+    override val tileLabel = "Flip to DND"
+    override val prefKey get() = AppPreferences.FLIP_DND_ENABLED
 }
 
 // VOLUME BOOST TILE
-class VolumeBoostTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        scope.launch {
-            val current = AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).first()
-            val next = !current
-            AppPreferences.set(AppPreferences.VOLUME_BOOST_ENABLED, next)
-            qsTile?.apply {
-                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                label = "Volume Boost"
-                updateTile()
-            }
-        }
-    }
-    private fun Tile.refresh() {
-        scope.launch {
-            val on = AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED, false).first()
-            label = "Volume Boost"
-            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            updateTile()
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
+class VolumeBoostTileService : PrefToggleTileService() {
+    override val iconRes = R.drawable.ic_tile_volume
+    override val tileLabel = "Volume Boost"
+    override val prefKey get() = AppPreferences.VOLUME_BOOST_ENABLED
+}
+
+// SHAKE FOR TORCH TILE
+class ShakeTorchTileService : PrefToggleTileService() {
+    override val iconRes = R.drawable.ic_tile_torch
+    override val tileLabel = "Shake Torch"
+    override val prefKey get() = AppPreferences.SHAKE_TORCH_ENABLED
+}
+
+// TWIST FOR CAMERA TILE
+class TwistCameraTileService : PrefToggleTileService() {
+    override val iconRes = R.drawable.ic_tile_camera
+    override val tileLabel = "Twist Camera"
+    override val prefKey get() = AppPreferences.TWIST_CAMERA_ENABLED
 }
 
 // FOCUS SOUNDSCAPES TILE
-class SoundscapesTileService : TileService() {
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
+class SoundscapesTileService : SpectraTileService() {
+    override val iconRes = R.drawable.ic_tile_soundscapes
+
+    override suspend fun currentUi(): TileUi {
+        val playing = SoundscapesManager.isPlaying.value
+        val mode = SoundscapesManager.currentMode.value.label
+        return TileUi(
+            toggleState(playing),
+            "Soundscapes",
+            if (playing) mode else "Tap to play",
+        )
+    }
+
+    override suspend fun onToggle() {
         if (SoundscapesManager.isPlaying.value) {
             SoundscapesManager.stop()
         } else {
             SoundscapesManager.start(SoundscapesManager.currentMode.value)
         }
-        qsTile?.refresh()
-    }
-    private fun Tile.refresh() {
-        val active = SoundscapesManager.isPlaying.value
-        label = if (active) SoundscapesManager.currentMode.value.label else "Soundscapes"
-        state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        updateTile()
+        delay(120) // let the player flip its state before we re-read it
     }
 }
 
-// SHAKE FOR TORCH TILE
-class ShakeTorchTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        scope.launch {
-            val current = AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first()
-            val next = !current
-            AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, next)
-            qsTile?.apply {
-                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                label = "Shake Torch"
-                updateTile()
-            }
-        }
-    }
-    private fun Tile.refresh() {
-        scope.launch {
-            val on = AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first()
-            label = "Shake Torch"
-            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            updateTile()
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
-}
+/** Tile that flips a Settings.System int through Shizuku and reads the real value back. */
+abstract class ShizukuSystemSettingTile : SpectraTileService() {
+    override val requiresShizuku = true
+    protected abstract val tileLabel: String
+    protected abstract val settingKey: String
 
-// TWIST FOR CAMERA TILE
-class TwistCameraTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    override fun onStartListening() { qsTile?.refresh() }
-    override fun onClick() {
-        scope.launch {
-            val current = AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first()
-            val next = !current
-            AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, next)
-            qsTile?.apply {
-                state = if (next) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                label = "Twist Camera"
-                updateTile()
-            }
-        }
-    }
-    private fun Tile.refresh() {
-        scope.launch {
-            val on = AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first()
-            label = "Twist Camera"
-            state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            updateTile()
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
-}
+    private fun read() = Settings.System.getInt(contentResolver, settingKey, 0) == 1
 
-// UNIVERSAL PIP TILE (SHIZUKU)
-class UniversalPipTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    override fun onStartListening() {
-        scope.launch {
-            val active = ShizukuManager.isReady() && PipHelper.isPipActive()
-            qsTile?.apply {
-                label = "Universal PiP"
-                state = if (!ShizukuManager.isReady()) Tile.STATE_UNAVAILABLE
-                else if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                updateTile()
-            }
-        }
+    override suspend fun currentUi(): TileUi {
+        if (!ShizukuManager.isReady()) return shizukuMissingUi(tileLabel)
+        val on = read()
+        return TileUi(toggleState(on), tileLabel, if (on) "On" else "Off")
     }
-    override fun onClick() {
-        if (!ShizukuManager.isReady()) return
-        scope.launch {
-            PipHelper.toggleOrShowControls(applicationContext)
-        }
+
+    override suspend fun onToggle() {
+        val next = if (read()) 0 else 1
+        val ok = ShizukuProcessHelper.runCommand("settings put system $settingKey $next")
+        if (!ok) toast("Couldn't change $tileLabel")
+        delay(150) // settings provider needs a moment before the new value is readable
     }
-    override fun onDestroy() { scope.cancel() }
 }
 
 // MONO AUDIO TILE (SHIZUKU)
-class MonoAudioTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    override fun onStartListening() {
-        scope.launch {
-            val on = android.provider.Settings.System.getInt(contentResolver, "master_mono", 0) == 1
-            qsTile?.apply {
-                label = "Mono Audio"
-                state = if (!ShizukuManager.isReady()) Tile.STATE_UNAVAILABLE
-                else if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                updateTile()
-            }
-        }
-    }
-    override fun onClick() {
-        if (!ShizukuManager.isReady()) return
-        scope.launch {
-            val next = if (android.provider.Settings.System.getInt(contentResolver, "master_mono", 0) == 1) 0 else 1
-            ShizukuProcessHelper.runCommand("settings put system master_mono $next")
-            qsTile?.apply {
-                label = "Mono Audio"
-                state = if (next == 1) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                updateTile()
-            }
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
+class MonoAudioTileService : ShizukuSystemSettingTile() {
+    override val iconRes = R.drawable.ic_tile_mono
+    override val tileLabel = "Mono Audio"
+    override val settingKey = "master_mono"
 }
 
 // SHOW TAPS TILE (SHIZUKU)
-class ShowTapsTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    override fun onStartListening() {
-        scope.launch {
-            val on = android.provider.Settings.System.getInt(contentResolver, "show_touches", 0) == 1
-            qsTile?.apply {
-                label = "Show Taps"
-                state = if (!ShizukuManager.isReady()) Tile.STATE_UNAVAILABLE
-                else if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                updateTile()
-            }
-        }
+class ShowTapsTileService : ShizukuSystemSettingTile() {
+    override val iconRes = R.drawable.ic_tile_touch
+    override val tileLabel = "Show Taps"
+    override val settingKey = "show_touches"
+}
+
+// UNIVERSAL PIP TILE (SHIZUKU)
+class UniversalPipTileService : SpectraTileService() {
+    override val iconRes = R.drawable.ic_tile_pip
+    override val requiresShizuku = true
+
+    override suspend fun currentUi(): TileUi {
+        if (!ShizukuManager.isReady()) return shizukuMissingUi("Universal PiP")
+        val active = PipHelper.isPipActive()
+        return TileUi(toggleState(active), "Universal PiP", if (active) "Active" else "Tap to enter PiP")
     }
-    override fun onClick() {
-        if (!ShizukuManager.isReady()) return
-        scope.launch {
-            val next = if (android.provider.Settings.System.getInt(contentResolver, "show_touches", 0) == 1) 0 else 1
-            ShizukuProcessHelper.runCommand("settings put system show_touches $next")
-            qsTile?.apply {
-                label = "Show Taps"
-                state = if (next == 1) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                updateTile()
-            }
-        }
+
+    override suspend fun onToggle() {
+        PipHelper.toggleOrShowControls(applicationContext)
+        delay(250)
     }
-    override fun onDestroy() { scope.cancel() }
 }
 
 // CLEAN CACHES TILE (SHIZUKU)
-class CleanCacheTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    override fun onStartListening() {
-        qsTile?.apply {
-            label = "Clean Caches"
-            state = if (ShizukuManager.isReady()) Tile.STATE_INACTIVE else Tile.STATE_UNAVAILABLE
-            updateTile()
-        }
+class CleanCacheTileService : SpectraTileService() {
+    override val iconRes = R.drawable.ic_tile_clean
+    override val requiresShizuku = true
+
+    override suspend fun currentUi(): TileUi =
+        if (!ShizukuManager.isReady()) shizukuMissingUi("Clean Caches")
+        else TileUi(Tile.STATE_INACTIVE, "Clean Caches", "Tap to trim")
+
+    override suspend fun onToggle() {
+        show(TileUi(Tile.STATE_ACTIVE, "Clean Caches", "Trimming…"))
+        val ok = ShizukuProcessHelper.runCommand("pm trim-caches 999G")
+        toast(if (ok) "App caches trimmed" else "Cache trim failed")
     }
-    override fun onClick() {
-        if (!ShizukuManager.isReady()) return
-        scope.launch {
-            val ok = ShizukuProcessHelper.runCommand("pm trim-caches 999G")
-            kotlinx.coroutines.withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    applicationContext,
-                    if (ok) "App caches trimmed" else "Cache trim failed",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
 }
 
+// PRIVATE DNS TILE — toggle or cycle through providers (see PrivateDnsSwitcher)
+class PrivateDnsTileService : SpectraTileService() {
+    override val iconRes = R.drawable.ic_tile_dns
 
-// PRIVATE DNS TILE (ADNS)
-class PrivateDnsTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    override fun onStartListening() {
-        val stateObj = PrivateDnsHelper.readState(applicationContext)
-        qsTile?.apply {
-            label = if (stateObj.mode == PrivateDnsMode.HOSTNAME) stateObj.hostname.ifBlank { "Private DNS" } else "Private DNS"
-            state = if (stateObj.mode == PrivateDnsMode.HOSTNAME) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            updateTile()
+    override suspend fun currentUi(): TileUi {
+        val s = PrivateDnsHelper.readState(applicationContext)
+        val subtitle = when (s.mode) {
+            PrivateDnsMode.OFF -> "Off"
+            PrivateDnsMode.AUTOMATIC -> "Automatic"
+            PrivateDnsMode.HOSTNAME ->
+                PrivateDnsPresetStore.nameFor(PrivateDnsPresetStore.load(), s.hostname)
+                    ?: s.hostname.ifBlank { "Custom" }
+        }
+        return TileUi(
+            state = if (s.mode == PrivateDnsMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE,
+            label = "Private DNS",
+            subtitle = subtitle,
+            iconRes = if (s.mode == PrivateDnsMode.OFF) R.drawable.ic_tile_dns_off else R.drawable.ic_tile_dns,
+        )
+    }
+
+    override suspend fun onToggle() {
+        if (!PrivateDnsSwitcher.advance(applicationContext)) {
+            toast("Private DNS needs WRITE_SECURE_SETTINGS or Shizuku")
+            withContext(Dispatchers.Main) { openSpectra() }
         }
     }
-    override fun onClick() {
-        scope.launch {
-            val cur = PrivateDnsHelper.readState(applicationContext)
-            if (cur.mode == PrivateDnsMode.HOSTNAME) {
-                PrivateDnsHelper.applyMode(applicationContext, PrivateDnsMode.AUTOMATIC)
-            } else {
-                val target = cur.hostname.ifBlank {
-                    AppPreferences.get(AppPreferences.PRIVATE_DNS_HOSTNAME, "dns.adguard-dns.com").first()
-                }
-                PrivateDnsHelper.applyHostname(applicationContext, target)
-            }
-            val next = PrivateDnsHelper.readState(applicationContext)
-            qsTile?.apply {
-                label = if (next.mode == PrivateDnsMode.HOSTNAME) next.hostname.ifBlank { "Private DNS" } else "Private DNS"
-                state = if (next.mode == PrivateDnsMode.HOSTNAME) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                updateTile()
-            }
-        }
-    }
-    override fun onDestroy() { scope.cancel() }
 }
 
 // GPU RENDERER TILE (SHIZUKU) — one-tap Vulkan <-> OpenGL toggle, verified by read-back
-class RendererTileService : TileService() {
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+class RendererTileService : SpectraTileService() {
+    override val iconRes = R.drawable.ic_tile_gpu
+    override val requiresShizuku = true
 
-    override fun onStartListening() {
-        scope.launch {
-            val ready = ShizukuManager.isReady()
-            val active = if (ready) app.spectra.tweaker.features.renderer.RendererHelper.readSnapshot().active else null
-            render(ready, active, busy = false)
-        }
+    private fun ui(active: GpuRenderer?, busy: Boolean = false, failed: Boolean = false) = TileUi(
+        state = if (active == GpuRenderer.VULKAN) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE,
+        label = "GPU Renderer",
+        subtitle = when {
+            busy -> "Switching…"
+            failed -> "Failed – tap to retry"
+            active == GpuRenderer.VULKAN -> "Vulkan · tap for OpenGL"
+            active == GpuRenderer.OPENGL -> "OpenGL · tap for Vulkan"
+            else -> "System default · tap for Vulkan"
+        },
+    )
+
+    override suspend fun currentUi(): TileUi {
+        if (!ShizukuManager.isReady()) return shizukuMissingUi("GPU Renderer")
+        return ui(RendererHelper.readSnapshot().active)
     }
 
-    override fun onClick() {
-        if (!ShizukuManager.isReady()) return
-        scope.launch {
-            val helper = app.spectra.tweaker.features.renderer.RendererHelper
-            val current = helper.readSnapshot().active
-            val target = if (current == app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN)
-                app.spectra.tweaker.features.renderer.GpuRenderer.OPENGL
-            else app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN
-            render(true, current, busy = true)
-            val result = helper.apply(target, restartSystemUi = false)
-            if (result is app.spectra.tweaker.features.renderer.RendererApplyResult.Success) {
-                helper.saveChoice(target)
-                render(true, target, busy = false)
-            } else {
-                render(true, current, busy = false, failed = true)
-            }
+    override suspend fun onToggle() {
+        val current = RendererHelper.readSnapshot().active
+        val target = if (current == GpuRenderer.VULKAN) GpuRenderer.OPENGL else GpuRenderer.VULKAN
+        show(ui(current, busy = true))
+        val result = RendererHelper.apply(target, restartSystemUi = false)
+        if (result is RendererApplyResult.Success) {
+            RendererHelper.saveChoice(target)
+            show(ui(target))
+        } else {
+            show(ui(current, failed = true))
+            delay(2500) // keep the failure visible; refresh() re-syncs afterwards
         }
     }
-
-    private fun render(
-        ready: Boolean,
-        active: app.spectra.tweaker.features.renderer.GpuRenderer?,
-        busy: Boolean,
-        failed: Boolean = false,
-    ) {
-        qsTile?.apply {
-            label = "GPU Renderer"
-            state = when {
-                !ready -> Tile.STATE_UNAVAILABLE
-                active == app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN -> Tile.STATE_ACTIVE
-                else -> Tile.STATE_INACTIVE
-            }
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                subtitle = when {
-                    !ready -> "Shizuku not running"
-                    busy -> "Switching…"
-                    failed -> "Failed – tap to retry"
-                    active == app.spectra.tweaker.features.renderer.GpuRenderer.VULKAN -> "Vulkan · tap for OpenGL"
-                    active == app.spectra.tweaker.features.renderer.GpuRenderer.OPENGL -> "OpenGL · tap for Vulkan"
-                    else -> "System default · tap for Vulkan"
-                }
-            }
-            updateTile()
-        }
-    }
-
-    override fun onDestroy() { scope.cancel() }
 }

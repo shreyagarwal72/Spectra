@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -439,7 +440,7 @@ fun DebloaterScreen(navController: NavController) {
             }
 
             if (loading) {
-                item(key = "loading") { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+                item(key = "loading") { PetalLinearProgress(modifier = Modifier.fillMaxWidth()) }
             }
 
             item(key = "select_all") {

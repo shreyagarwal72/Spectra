@@ -152,6 +152,22 @@ fun CustomQSTilesScreen(navController: NavController) {
     }
     val enabledCount = enabledStates.count { it }
 
+    fun tileIconRes(serviceClassName: String): Int = when (serviceClassName.substringAfterLast('.')) {
+        "KeepScreenOnTileService" -> R.drawable.ic_tile_bulb
+        "FlipDndTileService" -> R.drawable.ic_tile_dnd
+        "VolumeBoostTileService" -> R.drawable.ic_tile_volume
+        "SoundscapesTileService" -> R.drawable.ic_tile_soundscapes
+        "RendererTileService" -> R.drawable.ic_tile_gpu
+        "ShakeTorchTileService" -> R.drawable.ic_tile_torch
+        "TwistCameraTileService" -> R.drawable.ic_tile_camera
+        "UniversalPipTileService" -> R.drawable.ic_tile_pip
+        "MonoAudioTileService" -> R.drawable.ic_tile_mono
+        "ShowTapsTileService" -> R.drawable.ic_tile_touch
+        "CleanCacheTileService" -> R.drawable.ic_tile_clean
+        "PrivateDnsTileService" -> R.drawable.ic_tile_dns
+        else -> R.drawable.ic_round_frozen
+    }
+
     fun requestAddTile(entry: SpectraTileEntry) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val sbm = context.getSystemService(StatusBarManager::class.java)
@@ -159,7 +175,7 @@ fun CustomQSTilesScreen(navController: NavController) {
             sbm?.requestAddTileService(
                 cn,
                 entry.title,
-                Icon.createWithResource(context, R.mipmap.ic_launcher),
+                Icon.createWithResource(context, tileIconRes(entry.serviceClassName)),
                 context.mainExecutor,
             ) { resultCode ->
                 val msg = when (resultCode) {

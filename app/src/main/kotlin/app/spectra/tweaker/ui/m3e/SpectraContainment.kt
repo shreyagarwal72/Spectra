@@ -129,7 +129,7 @@ fun PetalSettingsSection(
         animationSpec = PetalSpring.quick(),
         label = "section_expand_chevron",
     )
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().petalAppear()) {
         val headerModifier = if (collapsible && onToggleExpand != null) {
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggleExpand)
         } else {
@@ -150,7 +150,11 @@ fun PetalSettingsSection(
                 )
             }
         }
-        AnimatedVisibility(visible = !collapsible || expanded) {
+        AnimatedVisibility(
+            visible = !collapsible || expanded,
+            enter = PetalMotion.expandEnter(),
+            exit = PetalMotion.collapseExit(),
+        ) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp), content = content)
         }
     }
@@ -1086,18 +1090,12 @@ fun PetalGroupProgressRow(
             }
             Spacer(Modifier.size(10.dp))
             if (progress != null) {
-                LinearProgressIndicator(
+                PetalLinearProgress(
                     progress = { progress.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
-                    strokeCap = StrokeCap.Round,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 )
             } else {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    strokeCap = StrokeCap.Round,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                )
+                PetalLinearProgress(modifier = Modifier.fillMaxWidth())
             }
         }
     }

@@ -2,6 +2,7 @@
 package app.spectra.tweaker.ui.m3e
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -43,6 +44,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import app.spectra.tweaker.ui.m3e.sliders.FancySlider
 import app.spectra.tweaker.ui.m3e.sliders.fancyThumbShape
+import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -327,7 +331,12 @@ fun ExpressiveButtonGroup(
                     onItemSelected(item.id)
                 },
                 modifier = Modifier
-                    .weight(animatedWeight)
+                    .then(
+                        // Selected segment wraps its content so the full label always shows;
+                        // the remaining segments share the leftover width.
+                        if (isSelected && count > 1) Modifier.animateContentSize(PetalSpring.quick())
+                        else Modifier.weight(animatedWeight)
+                    )
                     .defaultMinSize(minHeight = resolvedMinHeight)
                     .semantics { role = Role.RadioButton },
                 shape = shape,
@@ -339,7 +348,7 @@ fun ExpressiveButtonGroup(
                 val compact = count >= 3
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .then(if (isSelected && count > 1) Modifier else Modifier.fillMaxWidth())
                         .defaultMinSize(minHeight = resolvedMinHeight)
                         .padding(horizontal = if (compact) 6.dp else 10.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -370,7 +379,7 @@ fun ExpressiveButtonGroup(
                         ),
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = if (isSelected && count > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
                         color = contentColor,
                     )
                 }
@@ -436,7 +445,10 @@ fun PetalConnectedButtonGroup(
                     onSelect(index)
                 },
                 modifier = Modifier
-                    .weight(animatedWeight)
+                    .then(
+                        if (selected && items.size > 1) Modifier.animateContentSize(PetalSpring.quick())
+                        else Modifier.weight(animatedWeight)
+                    )
                     .defaultMinSize(minHeight = 48.dp),
                 shape = shape,
                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -463,11 +475,34 @@ fun PetalConnectedButtonGroup(
                         ),
                         maxLines = 1,
                         softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = if (selected && items.size > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
                     )
                 }
             }
         }
+    }
+}
+
+// Official M3E button shape morph: pill at rest, squarer while pressed (animated by the button itself
+// with the theme's fast spatial spec).
+@Composable
+fun petalButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
+    shape = ExpressiveButtonShape,
+    pressedShape = RoundedCornerShape(14.dp),
+)
+
+// Wavy progress (official M3E). Pass progress for determinate, omit for indeterminate.
+@Composable
+fun PetalLinearProgress(
+    modifier: Modifier = Modifier,
+    progress: (() -> Float)? = null,
+    color: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+) {
+    if (progress != null) {
+        LinearWavyProgressIndicator(progress = progress, modifier = modifier, color = color, trackColor = trackColor)
+    } else {
+        LinearWavyProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)
     }
 }
 
@@ -491,7 +526,7 @@ fun PetalButton(
         onClick = onClick,
         modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
-        shape = ExpressiveButtonShape,
+        shapes = petalButtonShapes(),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
@@ -519,7 +554,7 @@ fun PetalTonalButton(
         onClick = onClick,
         modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
-        shape = ExpressiveButtonShape,
+        shapes = petalButtonShapes(),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
@@ -548,7 +583,7 @@ fun PetalOutlinedButton(
         onClick = onClick,
         modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
-        shape = ExpressiveButtonShape,
+        shapes = petalButtonShapes(),
         colors = colors,
         border = border,
         contentPadding = contentPadding,
