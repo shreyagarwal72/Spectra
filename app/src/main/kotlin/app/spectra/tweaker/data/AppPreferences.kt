@@ -50,6 +50,7 @@ object AppPreferences {
     val FONT_PRESET = stringPreferencesKey("spectra_font_preset")
     val COLOR_STYLE = stringPreferencesKey("spectra_color_style")
     val EXPRESSIVE_SHAPES_ENABLED = booleanPreferencesKey("spectra_expressive_shapes_enabled")
+    val EXPRESSIVE_HEADER_ENABLED = booleanPreferencesKey("spectra_expressive_header_enabled")
     val SCREENSHOT_BLOCK_ENABLED = booleanPreferencesKey("screenshot_block_enabled")
     val NAVBAR_OVERLAY_ENABLED = booleanPreferencesKey("navbar_overlay_enabled")
     val NAVBAR_STYLE = stringPreferencesKey("navbar_style")

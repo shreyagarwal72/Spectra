@@ -164,6 +164,7 @@ fun SpectraExpressiveTheme(
     fontPreset: GSFlexPreset = GSFlexPreset.SIGNATURE,
     colorStyle: ColorStyle = ColorStyle.EXPRESSIVE,
     expressiveShapesEnabled: Boolean = true,
+    expressiveHeaderEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -208,6 +209,7 @@ fun SpectraExpressiveTheme(
     }
 
     PetalShapeState.enabled = expressiveShapesEnabled
+    PetalHeaderState.enabled = expressiveHeaderEnabled
     val typography = remember(appFont, fontPreset) {
         VariableFontFactory.createTypography(appFont, fontPreset)
     }
