@@ -337,7 +337,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalGroupContainerCard(position = pos) {
                                 Column(Modifier.padding(16.dp)) {
                                     Text("Corner Radius: ${cornerRadius.toInt()} dp", style = MaterialTheme.typography.labelLarge)
-                                    androidx.compose.material3.Slider(
+                                    app.spectra.tweaker.ui.m3e.PetalSlider(
                                         value = cornerRadius,
                                         onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_CORNER_RADIUS, it) } },
                                         valueRange = 12f..36f,
@@ -349,7 +349,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalGroupContainerCard(position = pos) {
                                 Column(Modifier.padding(16.dp)) {
                                     Text("Panel Opacity: ${(opacity * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
-                                    androidx.compose.material3.Slider(
+                                    app.spectra.tweaker.ui.m3e.PetalSlider(
                                         value = opacity,
                                         onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_OPACITY, it) } },
                                         valueRange = 0.55f..1f,
