@@ -365,11 +365,8 @@ fun PetalSettingsToggleRow(
     modifier: Modifier = Modifier,
     variant: PetalBadgeVariant? = null,
 ) {
-    val variantColors = variant?.colors()
-    val badgeContainer = variantColors?.first
-        ?: if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
-    val badgeTint = variantColors?.second
-        ?: if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    val resolvedVariant = variant ?: if (checked) PetalBadgeVariant.PRIMARY else PetalBadgeVariant.SECONDARY
+    val (badgeContainer, badgeTint) = resolvedVariant.colors()
 
     PetalGroupRow(
         icon = icon,
