@@ -73,6 +73,7 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.FilterChipDefaults
