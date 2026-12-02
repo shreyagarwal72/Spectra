@@ -44,6 +44,8 @@ import app.spectra.tweaker.features.flagship.FlagshipUnlocksHelper
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.flagship.OemCategory
 import app.spectra.tweaker.features.flagship.OplusEffectsHelper
+import app.spectra.tweaker.features.flagship.FlagshipTweak
+import app.spectra.tweaker.ui.m3e.FlagshipTweakPreview
 import app.spectra.tweaker.ui.m3e.OplusAodPreview
 import app.spectra.tweaker.ui.m3e.OplusEffectPreview
 import androidx.compose.foundation.clickable
@@ -103,6 +105,23 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             effectStates.putAll(OplusEffectsHelper.readStates())
             OplusEffectsHelper.hiddenAiApps.forEach { appInstalled[it.packageName] = OplusEffectsHelper.isInstalled(it.packageName) }
             isRefreshing = false
+        }
+    }
+
+    fun toggleTweak(tweak: FlagshipTweak, enable: Boolean) {
+        scope.launch {
+            val ok = FlagshipUnlocksHelper.applyTweak(tweak, enable)
+            if (ok) {
+                tweakStates[tweak.id] = enable
+                if (restartUiAfterChange && (tweak.requiresSystemUiReload || tweak.oem == OemCategory.OPLUS)) {
+                    if (!FlagshipUnlocksHelper.reloadSystemUi()) {
+                        Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                writeBlocked = FlagshipUnlocksHelper.permissionBlocked
+                Toast.makeText(context, FlagshipUnlocksHelper.lastError ?: "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -501,33 +520,49 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             }
 
             item(key = "tweaks") {
+                val shown = visibleTweaks.filter { it.id !in OplusEffectsHelper.coveredTweakIds }
+                val cardTweaks = shown.filter { it.preview != null }
+                val rowTweaks = shown.filter { it.preview == null }
                 PetalSettingsSection(title = selectedOem.label) {
-                    PetalRowGroup {
-                        visibleTweaks.filter { it.id !in OplusEffectsHelper.coveredTweakIds }.forEach { tweak ->
-                            val checked = tweakStates[tweak.id] == true
-                            toggle(
-                                icon = if (tweak.requiresSystemUiReload) Icons.Rounded.AutoAwesome else Icons.Rounded.Tune,
-                                title = tweak.title,
-                                subtitle = tweak.subtitle,
-                                checked = checked,
-                                enabled = shizukuReady && !isBusy,
-                                onCheckedChange = { enable ->
-                                    scope.launch {
-                                        val ok = FlagshipUnlocksHelper.applyTweak(tweak, enable)
-                                        if (ok) {
-                                            tweakStates[tweak.id] = enable
-                                            if (restartUiAfterChange && (tweak.requiresSystemUiReload || tweak.oem == OemCategory.OPLUS)) {
-                                                if (!FlagshipUnlocksHelper.reloadSystemUi()) {
-                                                    Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
-                                                }
-                                            }
-                                        } else {
-                                            writeBlocked = FlagshipUnlocksHelper.permissionBlocked
-                                            Toast.makeText(context, FlagshipUnlocksHelper.lastError ?: "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
-                                        }
-                                    }
-                                },
-                            )
+                    cardTweaks.forEach { tweak ->
+                        val on = tweakStates[tweak.id] == true
+                        PetalGroupContainerCard {
+                            Box(Modifier.padding(12.dp)) {
+                                FlagshipTweakPreview(kind = tweak.preview!!, enabled = on)
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(tweak.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        tweak.subtitle,
+                                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                PetalSwitch(
+                                    checked = on,
+                                    enabled = shizukuReady && !isBusy,
+                                    onCheckedChange = { enable -> toggleTweak(tweak, enable) },
+                                )
+                            }
+                        }
+                    }
+                    if (rowTweaks.isNotEmpty()) {
+                        PetalRowGroup {
+                            rowTweaks.forEach { tweak ->
+                                toggle(
+                                    icon = if (tweak.requiresSystemUiReload) Icons.Rounded.AutoAwesome else Icons.Rounded.Tune,
+                                    title = tweak.title,
+                                    subtitle = tweak.subtitle,
+                                    checked = tweakStates[tweak.id] == true,
+                                    enabled = shizukuReady && !isBusy,
+                                    onCheckedChange = { enable -> toggleTweak(tweak, enable) },
+                                )
+                            }
                         }
                     }
                 }
