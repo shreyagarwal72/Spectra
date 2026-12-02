@@ -30,63 +30,108 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.MotionScheme
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.snap
 
+/**
+ * Spectra's motion tokens, backed by the official Material 3 Expressive [MotionScheme].
+ *
+ *  - Spatial specs move things (position, size, scale, shape) and may overshoot a little.
+ *  - Effects specs change colour / alpha and never overshoot.
+ *
+ * When the system animator scale is 0 every spec collapses to [snap].
+ */
 object PetalSpring {
     val EmphasizedEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
 
-    fun <T> spatial(): FiniteAnimationSpec<T> = spring(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessMediumLow,
-    )
+    @Volatile
+    var reduceMotion: Boolean = false
 
-    fun <T> calm(): FiniteAnimationSpec<T> = spatial()
+    private val scheme: MotionScheme by lazy { MotionScheme.expressive() }
 
-    fun <T> quick(): FiniteAnimationSpec<T> = spring(
-        dampingRatio = 0.78f,
-        stiffness = Spring.StiffnessMedium,
-    )
+    private inline fun <T> pick(spec: () -> FiniteAnimationSpec<T>): FiniteAnimationSpec<T> =
+        if (reduceMotion) snap() else spec()
 
-    fun <T> bouncy(): FiniteAnimationSpec<T> = spring(
-        dampingRatio = Spring.DampingRatioLowBouncy,
-        stiffness = Spring.StiffnessMediumLow,
-    )
+    fun <T> defaultSpatial(): FiniteAnimationSpec<T> = pick { scheme.defaultSpatialSpec() }
+    fun <T> fastSpatial(): FiniteAnimationSpec<T> = pick { scheme.fastSpatialSpec() }
+    fun <T> slowSpatial(): FiniteAnimationSpec<T> = pick { scheme.slowSpatialSpec() }
+    fun <T> defaultEffects(): FiniteAnimationSpec<T> = pick { scheme.defaultEffectsSpec() }
+    fun <T> fastEffects(): FiniteAnimationSpec<T> = pick { scheme.fastEffectsSpec() }
+    fun <T> slowEffects(): FiniteAnimationSpec<T> = pick { scheme.slowEffectsSpec() }
 
-    fun <T> enter(): FiniteAnimationSpec<T> = spring(
-        dampingRatio = 0.85f,
-        stiffness = Spring.StiffnessMediumLow,
-    )
-
-    fun <T> exit(): FiniteAnimationSpec<T> = spring(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessMedium,
-    )
+    // Legacy names kept so existing call sites pick up the official tokens automatically.
+    fun <T> spatial(): FiniteAnimationSpec<T> = defaultSpatial()
+    fun <T> calm(): FiniteAnimationSpec<T> = defaultSpatial()
+    fun <T> quick(): FiniteAnimationSpec<T> = fastSpatial()
+    fun <T> bouncy(): FiniteAnimationSpec<T> = fastSpatial()
+    fun <T> enter(): FiniteAnimationSpec<T> = defaultSpatial()
+    fun <T> exit(): FiniteAnimationSpec<T> = fastEffects()
 }
 
 object PetalMotion {
-    fun <T> spatialFast(): FiniteAnimationSpec<T> = PetalSpring.quick()
-    fun <T> spatialDefault(): FiniteAnimationSpec<T> = PetalSpring.calm()
-    fun <T> effectsFast(): FiniteAnimationSpec<T> = PetalSpring.calm()
-    fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.calm()
+    fun <T> spatialFast(): FiniteAnimationSpec<T> = PetalSpring.fastSpatial()
+    fun <T> spatialDefault(): FiniteAnimationSpec<T> = PetalSpring.defaultSpatial()
+    fun <T> effectsFast(): FiniteAnimationSpec<T> = PetalSpring.fastEffects()
+    fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.defaultEffects()
 
-    // Ported 1:1 from Petal's PetalMotion (ui/containment/PetalMotion.kt)
+    // Shared-axis style page transitions: position/scale use spatial specs, fades use effects specs.
     fun forwardEnter(): EnterTransition =
         fadeIn(effectsDefault()) +
             slideInHorizontally(spatialDefault()) { it / 10 } +
-            scaleIn(spatialFast(), initialScale = 0.96f)
+            scaleIn(spatialDefault(), initialScale = 0.96f)
 
     // Only the TOP layer fades. The layer underneath stays opaque; cross-fading both layers dipped
     // through the transparent window background mid-transition (the "shutter").
     fun forwardExit(): ExitTransition =
-        scaleOut(effectsDefault(), targetScale = 0.985f)
+        scaleOut(spatialDefault(), targetScale = 0.985f)
 
     fun backEnter(): EnterTransition =
         slideInHorizontally(spatialDefault()) { -it / 12 } +
-            scaleIn(spatialFast(), initialScale = 0.96f)
+            scaleIn(spatialDefault(), initialScale = 0.96f)
 
     fun backExit(): ExitTransition =
         fadeOut(effectsFast()) +
             slideOutHorizontally(spatialDefault()) { it / 12 } +
-            scaleOut(effectsDefault(), targetScale = 0.985f)
+            scaleOut(spatialDefault(), targetScale = 0.985f)
+
+    // Expand/collapse used for revealing content in place (sections, disclosure rows, banners).
+    fun expandEnter(): EnterTransition =
+        fadeIn(effectsDefault()) + expandVertically(spatialDefault())
+
+    fun collapseExit(): ExitTransition =
+        fadeOut(effectsFast()) + shrinkVertically(spatialDefault())
+}
+
+/**
+ * One-shot entrance: content fades up into place the first time it is composed. Remembers across
+ * scroll recycling, so list items don't replay when scrolled back into view.
+ */
+@Composable
+fun Modifier.petalAppear(distance: Dp = 20.dp): Modifier {
+    var shown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val alpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = PetalSpring.defaultEffects(),
+        label = "petalAppearAlpha",
+    )
+    val offset by animateFloatAsState(
+        targetValue = if (shown) 0f else 1f,
+        animationSpec = PetalSpring.defaultSpatial(),
+        label = "petalAppearOffset",
+    )
+    return graphicsLayer {
+        this.alpha = alpha.coerceIn(0f, 1f)
+        translationY = offset * distance.toPx()
+    }
 }
 
 @Composable

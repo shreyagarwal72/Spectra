@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.os.Build
 import android.view.Display
 import androidx.compose.foundation.Canvas
@@ -152,7 +153,7 @@ fun BenchmarkScreen(navController: NavController) {
 
                     if (isRunning) {
                         item(key = "progress") {
-                            LinearProgressIndicator(
+                            PetalLinearProgress(
                                 progress = { progress },
                                 modifier = Modifier.fillMaxWidth(),
                             )
