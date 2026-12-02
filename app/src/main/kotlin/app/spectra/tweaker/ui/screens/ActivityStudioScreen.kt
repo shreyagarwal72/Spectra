@@ -63,6 +63,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
+import app.spectra.tweaker.ui.m3e.PetalSkeletonGroup
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +193,7 @@ fun ActivityStudioScreen(navController: NavController) {
 
             if (loading) {
                 item(key = "skeleton") {
-                    app.spectra.tweaker.ui.m3e.PetalSkeletonGroup(rowCount = 6)
+                    PetalSkeletonGroup(rowCount = 6)
                 }
             } else if (filtered.isEmpty()) {
                 item(key = "empty") {
@@ -266,7 +267,7 @@ private fun ActivityListSheet(
                 position = PetalGroupPosition.SINGLE,
             )
             if (loading) {
-                app.spectra.tweaker.ui.m3e.PetalSkeletonGroup(rowCount = 6)
+                PetalSkeletonGroup(rowCount = 6)
             } else if (shown.isEmpty()) {
                 Text("No activities found.", style = PetalText.rowSubtitle)
             }
