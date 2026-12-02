@@ -45,7 +45,9 @@ enum class ExpressiveButtonPreset(val id: String, val label: String) {
     FLOWER("flower", "Flower"),
     CLOVER("clover", "Clover"),
     SUNNY("sunny", "Sunny"),
-    GEM("gem", "Gem");
+    GEM("gem", "Gem"),
+    // Fixed shape for the floating search button only (not in [variety], so it is never a user preset).
+    GHOSTISH("ghostish", "Ghostish");
 
     companion object {
         val variety = listOf(COOKIE, FLOWER, CLOVER, GEM, SUNNY)
@@ -94,6 +96,7 @@ fun buildExpressivePath(
         ExpressiveButtonPreset.CLOVER -> MaterialShapes.Clover4Leaf
         ExpressiveButtonPreset.SUNNY -> MaterialShapes.Sunny
         ExpressiveButtonPreset.GEM -> MaterialShapes.Gem
+        ExpressiveButtonPreset.GHOSTISH -> MaterialShapes.Ghostish
     }
     val unit = android.graphics.Path().also { poly.normalized().toPath(it) }
     val bounds = RectF()
@@ -158,7 +161,11 @@ fun expressiveIconShape(preset: ExpressiveButtonPreset = PetalShapeState.preset)
     ExpressiveButtonPreset.CLOVER -> PetalMaterialShapes.Clover4Leaf.toShape()
     ExpressiveButtonPreset.SUNNY -> PetalMaterialShapes.Sunny.toShape()
     ExpressiveButtonPreset.GEM -> PetalMaterialShapes.Gem.toShape()
+    ExpressiveButtonPreset.GHOSTISH -> GhostishSearchShape
 }
+
+// Always the Ghostish shape, whatever shape preset the user picked (same idea as Petal's GhostishSearchShape).
+val GhostishSearchShape: Shape by lazy { MaterialShapes.Ghostish.toShape() }
 
 fun expressiveBadgeShapeForKey(key: Any?): Shape {
     if (!PetalShapeState.enabled) return RoundedCornerShape(14.dp)

@@ -117,6 +117,8 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
+import app.spectra.tweaker.ui.m3e.SpectraSearchState
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.utils.PermissionManager
 
@@ -212,7 +214,10 @@ fun HomeScreen(navController: NavController) {
         else hiddenRoutesStr.split(",").filter { it.isNotBlank() }.toSet()
     }
 
-    var searchQuery by remember { mutableStateOf("") }
+    // Search lives in the floating nav bar now; its state is shared through SpectraSearchState.
+    val searchQuery = SpectraSearchState.query
+    val searchActive = SpectraSearchState.active
+    androidx.activity.compose.BackHandler(enabled = searchActive) { SpectraSearchState.close() }
     var selectedCategory by remember { mutableStateOf("All") }
 
     var a11yOk by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
@@ -263,19 +268,23 @@ fun HomeScreen(navController: NavController) {
                 onClick = { navController.navigate(Screen.VisibleFeatures.route) },
             )
         },
-        headerBottomContent = {
-            SpectraSearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                placeholder = "Search gestures, audio, system…",
-            )
-        },
+        headerBottomContent = if (searchActive) {
+            {
+                SpectraSearchField(
+                    query = searchQuery,
+                    onQueryChange = { SpectraSearchState.query = it },
+                    placeholder = "Search gestures, audio, system…",
+                    autoFocus = true,
+                )
+            }
+        } else null,
+        contentBehindNavBar = true,
     ) { padding ->
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             item(key = "permissions_status") {

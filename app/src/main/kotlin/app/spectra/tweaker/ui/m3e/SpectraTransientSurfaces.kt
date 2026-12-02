@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,6 +82,9 @@ fun SpectraScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
+    // Home and Settings set this to true: their lists scroll UNDER the floating nav bar (blurred) and add
+    // [SpectraNavBarInset] to their own contentPadding. Every other page keeps its content above the bar.
+    contentBehindNavBar: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -99,7 +104,15 @@ fun SpectraScaffold(
             },
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
-            bottomBar = bottomBar,
+            bottomBar = {
+                Column {
+                    bottomBar()
+                    if (!contentBehindNavBar) {
+                        // Reserve room for the floating nav bar so page content never hides behind it.
+                        Spacer(Modifier.navigationBarsPadding().height(SpectraNavBarInset))
+                    }
+                }
+            },
             content = content,
         )
     }
@@ -216,11 +229,18 @@ fun SpectraSearchField(
     onQueryChange: (String) -> Unit,
     placeholder: String = "Search…",
     modifier: Modifier = Modifier,
+    autoFocus: Boolean = false,
 ) {
+    val focusRequester = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    if (autoFocus) {
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         placeholder = { Text(placeholder, style = PetalText.rowSubtitle) },
         leadingIcon = {
             Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

@@ -296,6 +296,18 @@ fun SpectraPredictiveBackContainer(
     }
     val dimMax = if (blurEnabled) DIM_MAX_WITH_BLUR else DIM_MAX_NO_BLUR
 
+    // Tell the floating nav bar (it lives outside the NavHost) how far this page is swiped back,
+    // so the bar can shrink into a back arrow that follows the finger.
+    if (enabled) {
+        val barProgress = if (gestureActive) backStateHolder.value.progress else 0f
+        androidx.compose.runtime.SideEffect {
+            if (gestureActive || SpectraNavBarBack.progress != 0f) SpectraNavBarBack.progress = barProgress
+        }
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            onDispose { SpectraNavBarBack.progress = 0f }
+        }
+    }
+
     CompositionLocalProvider(
         LocalPredictiveBackState provides backStateHolder,
         LocalPageBloomSettled provides true,
