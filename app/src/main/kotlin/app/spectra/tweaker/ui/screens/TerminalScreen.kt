@@ -38,7 +38,19 @@ import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.ui.platform.LocalContext
 import app.spectra.tweaker.ui.m3e.PetalAssistChip
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +88,34 @@ fun TerminalScreen(navController: NavController) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     var showThemePicker by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val sp = remember { context.getSharedPreferences("spectra_local_adb", Context.MODE_PRIVATE) }
+    var bookmarks by remember {
+        mutableStateOf(sp.getStringSet("bookmarks", setOf("pm list packages -3", "dumpsys battery", "getprop ro.build.version.release"))?.toList()?.sorted() ?: emptyList())
+    }
+    var commandHistory by remember {
+        mutableStateOf(sp.getStringSet("history", emptySet())?.toList() ?: emptyList())
+    }
+    var searchOutputQuery by remember { mutableStateOf("") }
+    var showSearchBar by remember { mutableStateOf(false) }
+    var showBookmarksSheet by remember { mutableStateOf(false) }
+
+    fun toggleBookmark(cmd: String) {
+        val trimmed = cmd.trim()
+        if (trimmed.isEmpty()) return
+        val next = bookmarks.toMutableSet()
+        if (!next.add(trimmed)) next.remove(trimmed)
+        bookmarks = next.toList().sorted()
+        sp.edit().putStringSet("bookmarks", next).apply()
+    }
+
+    fun recordHistory(cmd: String) {
+        val trimmed = cmd.trim()
+        if (trimmed.isEmpty()) return
+        val next = (listOf(trimmed) + commandHistory.filterNot { it == trimmed }).take(25)
+        commandHistory = next
+        sp.edit().putStringSet("history", next.toSet()).apply()
+    }
 
     val savedThemeIndex by AppPreferences.get(AppPreferences.TERMINAL_THEME_INDEX, 0).collectAsState(0)
     val shizukuMode by AppPreferences.get(AppPreferences.TERMINAL_SHIZUKU_MODE, false).collectAsState(false)
@@ -210,11 +250,19 @@ fun TerminalScreen(navController: NavController) {
     }
 
     SpectraScaffold(
-        title = "Terminal",
-        subtitle = "${theme.name} • ${if (shizukuMode) if (shizukuReady) "Shizuku" else "Shizuku (Unavailable)" else "Local sh"}",
-        pageKey = "terminal",
+        title = "Local ADB",
+        subtitle = "${theme.name} • ${if (shizukuMode) if (shizukuReady) "Shizuku ADB" else "Shizuku (Unavailable)" else "Local sh"}",
+        pageKey = "local_adb",
         onBack = { navController.popBackStack() },
         headerActions = {
+            HeaderActionIcon(Icons.Rounded.Search, "Search output", onClick = { showSearchBar = !showSearchBar })
+            HeaderActionIcon(Icons.Rounded.Bookmark, "Bookmarks", onClick = { showBookmarksSheet = true })
+            HeaderActionIcon(Icons.Rounded.ContentCopy, "Copy output", onClick = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val text = lines.joinToString("\n") { it.text }
+                cm.setPrimaryClip(ClipData.newPlainText("Local ADB Output", text))
+                Toast.makeText(context, "Output copied", Toast.LENGTH_SHORT).show()
+            })
             HeaderActionIcon(
                 icon = Icons.Rounded.AdminPanelSettings,
                 contentDescription = if (shizukuMode) "Disable Shizuku Shell" else "Enable Shizuku Shell",
