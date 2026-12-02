@@ -109,4 +109,21 @@ object PermissionManager {
 
     @Suppress("UNUSED_PARAMETER")
     fun requestShizukuPermission(context: Context) = ShizukuManager.requestPermission()
+
+    fun buildGrantAllShellScript(packageName: String): String = listOf(
+        "pm grant $packageName android.permission.WRITE_SECURE_SETTINGS",
+        "pm grant $packageName android.permission.WRITE_SETTINGS",
+        "pm grant $packageName android.permission.POST_NOTIFICATIONS",
+        "pm grant $packageName android.permission.CAMERA",
+        "pm grant $packageName android.permission.RECORD_AUDIO",
+        "pm grant $packageName android.permission.CALL_PHONE",
+        "appops set $packageName SYSTEM_ALERT_WINDOW allow",
+        "appops set $packageName GET_USAGE_STATS allow",
+        "appops set $packageName WRITE_SETTINGS allow",
+        "appops set $packageName MANAGE_EXTERNAL_STORAGE allow",
+        "appops set $packageName SCHEDULE_EXACT_ALARM allow",
+    ).joinToString("; ")
+
+    fun buildGrantAllAdbCommand(packageName: String): String =
+        "adb shell \"${buildGrantAllShellScript(packageName)}\""
 }

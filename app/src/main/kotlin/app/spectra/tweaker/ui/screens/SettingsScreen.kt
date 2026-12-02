@@ -144,6 +144,10 @@ fun SettingsScreen(navController: NavController) {
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
     val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
 
+    var showAdbPermDialog by remember { mutableStateOf(false) }
+    val adbGrantCmd = remember(context.packageName) {
+        PermissionManager.buildGrantAllAdbCommand(context.packageName)
+    }
     var permA11y by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
     var permOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
     var permNotif by remember { mutableStateOf(PermissionManager.isNotificationListenerEnabled(context)) }
@@ -650,6 +654,14 @@ fun SettingsScreen(navController: NavController) {
                             )
                         }
                     }
+
+                    PetalGroupRow(
+                        icon = Icons.Rounded.Terminal,
+                        title = "Grant All via ADB",
+                        subtitle = "Copy one-line adb shell command or run via Shizuku",
+                        position = PetalGroupPosition.SINGLE,
+                        onClick = { showAdbPermDialog = true },
+                    )
                 }
             }
 
@@ -837,6 +849,14 @@ fun SettingsScreen(navController: NavController) {
                             )
                         }
                     }
+
+                    PetalGroupRow(
+                        icon = Icons.Rounded.Terminal,
+                        title = "Grant All via ADB",
+                        subtitle = "Copy one-line adb shell command or run via Shizuku",
+                        position = PetalGroupPosition.SINGLE,
+                        onClick = { showAdbPermDialog = true },
+                    )
                 }
             }
 
@@ -895,6 +915,66 @@ fun SettingsScreen(navController: NavController) {
 
             item(key = "signature_footer") {
                 SpectraSignatureFooter()
+            }
+        }
+    }
+
+    if (showAdbPermDialog) {
+        PetalDialog(
+            onDismissRequest = { showAdbPermDialog = false },
+            title = "Grant All via ADB",
+            icon = Icons.Rounded.Terminal,
+            confirmButton = {
+                PetalTonalButton(
+                    onClick = {
+                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbGrantCmd))
+                        Toast.makeText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
+                        showAdbPermDialog = false
+                    },
+                ) { Text("Copy Command", style = PetalText.button) }
+            },
+            dismissButton = {
+                PetalTextButton(
+                    onClick = {
+                        if (PermissionManager.isShizukuGranted()) {
+                            scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                                    PermissionManager.buildGrantAllShellScript(context.packageName)
+                                )
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    Toast.makeText(context, "Permissions granted via Shizuku", Toast.LENGTH_SHORT).show()
+                                    showAdbPermDialog = false
+                                }
+                            }
+                        } else {
+                            showAdbPermDialog = false
+                        }
+                    },
+                ) {
+                    Text(
+                        if (PermissionManager.isShizukuGranted()) "Run via Shizuku" else "Close",
+                        style = PetalText.button,
+                    )
+                }
+            },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:",
+                    style = PetalText.rowSubtitle,
+                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = adbGrantCmd,
+                        style = PetalText.monoText,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
             }
         }
     }
