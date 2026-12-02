@@ -141,7 +141,7 @@ fun SettingsScreen(navController: NavController) {
     val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
     val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
-    val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
+    val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
     val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
     val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
@@ -605,7 +605,7 @@ fun SettingsScreen(navController: NavController) {
 
                     PetalSettingsToggleRow(
                         title = "Solid Icon Badges",
-                        subtitle = "Fill home feature icons with rich color",
+                        subtitle = "Fill app icon badges with rich color",
                         icon = Icons.Rounded.Palette,
                         checked = iconStyleSolid,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, it) } },

@@ -115,8 +115,7 @@ private fun ChangelogSectionCard(section: ChangelogSection) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (section.emoji.isNotBlank()) "${section.emoji} ${section.title}"
-                           else section.title,
+                    text = section.title,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary

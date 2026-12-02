@@ -41,6 +41,7 @@ enum class ColorStyle(val label: String) {
 val LocalBloomEnabled = compositionLocalOf { false }
 val LocalAmoledEnabled = compositionLocalOf { false }
 val LocalColorStyle = compositionLocalOf { ColorStyle.EXPRESSIVE }
+val LocalIconStyleSolid = compositionLocalOf { true }
 
 private val SpectraDarkFallback = darkColorScheme(
     primary = Color(0xFFD0BCFF),
@@ -165,6 +166,7 @@ fun SpectraExpressiveTheme(
     colorStyle: ColorStyle = ColorStyle.EXPRESSIVE,
     expressiveShapesEnabled: Boolean = true,
     expressiveHeaderEnabled: Boolean = true,
+    iconStyleSolid: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -242,6 +244,7 @@ fun SpectraExpressiveTheme(
         LocalBloomEnabled provides bloomEnabled,
         LocalAmoledEnabled provides (darkTheme && useAmoled),
         LocalColorStyle provides colorStyle,
+        LocalIconStyleSolid provides iconStyleSolid,
         LocalContentColor provides colorScheme.onBackground,
     ) {
         MaterialTheme(

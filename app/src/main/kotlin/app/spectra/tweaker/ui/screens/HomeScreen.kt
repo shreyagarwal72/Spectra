@@ -106,6 +106,7 @@ import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalSectionLabel
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
+import app.spectra.tweaker.ui.m3e.petalGroupShape
 import app.spectra.tweaker.ui.m3e.PetalGroup
 import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
@@ -205,7 +206,6 @@ fun HomeScreen(navController: NavController) {
     val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
     val context = LocalContext.current
     val hiddenRoutesStr by AppPreferences.get(AppPreferences.HIDDEN_FEATURE_ROUTES, "").collectAsState("")
-    val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, false).collectAsState(false)
     val hiddenRoutes = remember(hiddenRoutesStr) {
         if (hiddenRoutesStr.isBlank()) emptySet()
         else hiddenRoutesStr.split(",").filter { it.isNotBlank() }.toSet()
@@ -382,18 +382,15 @@ fun HomeScreen(navController: NavController) {
                 itemsIndexed(features, key = { _, feature -> feature.route }) { idx, feature ->
                     val pos = petalGroupPositionFor(idx, features.size)
                     val variant = hubAccents[idx % hubAccents.size]
-                    val (container, tint) = if (iconStyleSolid) {
-                        when (variant) {
-                            PetalBadgeVariant.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-                            PetalBadgeVariant.SECONDARY -> MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.onSecondary
-                            PetalBadgeVariant.TERTIARY -> MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.onTertiary
-                            else -> MaterialTheme.colorScheme.inverseSurface to MaterialTheme.colorScheme.inverseOnSurface
-                        }
-                    } else {
-                        variant.colors()
-                    }
+                    val (container, tint) = variant.colors()
 
-                    Box(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = if (homeWatermarkGlyphs) {
+                            Modifier.fillMaxWidth().clip(petalGroupShape(pos))
+                        } else {
+                            Modifier.fillMaxWidth()
+                        },
+                    ) {
                         PetalGroupRow(
                             icon = feature.icon,
                             title = feature.title,
@@ -407,11 +404,11 @@ fun HomeScreen(navController: NavController) {
                             Icon(
                                 imageVector = feature.icon,
                                 contentDescription = null,
-                                tint = container.copy(alpha = 0.22f),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
-                                    .size(72.dp)
-                                    .offset(x = (-8).dp, y = 10.dp),
+                                    .size(96.dp)
+                                    .offset(x = 14.dp, y = 18.dp),
                             )
                         }
                     }
