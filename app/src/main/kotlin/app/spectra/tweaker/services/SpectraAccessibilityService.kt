@@ -68,7 +68,6 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var tripleTapBackAction    = "none"
     private var doubleTapBackApp       = ""
     private var backTapDetector: BackTapDetector? = null
-    private var doubleTapBackApp       = ""
     private var lockSoundEnabled       = false
     private var unlockSoundEnabled     = false
     private var lockSoundUri           = ""
