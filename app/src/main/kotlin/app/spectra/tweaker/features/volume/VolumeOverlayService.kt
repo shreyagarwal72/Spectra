@@ -116,6 +116,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var alarmFrac by mutableFloatStateOf(0.5f)
     private var ringerMode by mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL)
     private var liveCaptionOn by mutableStateOf(false)
+    private var activeApps by mutableStateOf<List<ActiveAudioApp>>(emptyList())
 
     private var edge by mutableStateOf("right")
     private var cornerRadiusDp by mutableFloatStateOf(28f)
@@ -174,6 +175,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         notifFrac = streamFraction(AudioManager.STREAM_NOTIFICATION)
         alarmFrac = streamFraction(AudioManager.STREAM_ALARM)
         ringerMode = audioManager.ringerMode
+        activeApps = PerAppVolumeManager.getActiveAudioApps(this)
     }
 
     private fun streamFraction(stream: Int): Float {
@@ -588,6 +590,25 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     }
                     HorizontalM3EStreamRow("Alarm", Icons.Rounded.Alarm, alarmFrac) {
                         alarmFrac = it; setStreamFraction(AudioManager.STREAM_ALARM, it)
+                    }
+
+                    if (activeApps.isNotEmpty()) {
+                        Text(
+                            text = "App Volumes",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        activeApps.forEach { app ->
+                            HorizontalM3EStreamRow(
+                                label = app.appName,
+                                icon = Icons.Rounded.MusicNote,
+                                fraction = app.volume,
+                            ) { v ->
+                                PerAppVolumeManager.setAppVolume(this@VolumeOverlayService, app.packageName, v)
+                                activeApps = PerAppVolumeManager.getActiveAudioApps(this@VolumeOverlayService)
+                            }
+                        }
                     }
 
                     // Live Caption pill

@@ -55,6 +55,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.volume.PerAppVolumeManager
 import app.spectra.tweaker.features.volume.PowerMenuOverlayService
 import app.spectra.tweaker.features.volume.VolumeOverlayService
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
@@ -142,6 +143,19 @@ fun VolumeStylesScreen(navController: NavController) {
                         isError = true,
                         actionLabel = "Enable",
                         onAction = { PermissionManager.openAccessibilitySettings(context) },
+                    )
+                }
+            }
+
+            if (!PerAppVolumeManager.isShizukuReady()) {
+                item(key = "shizuku_perm") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.MusicNote,
+                        title = "Shizuku for Per-App Volume",
+                        subtitle = "Start Shizuku to control individual app volumes in the expanded sheet.",
+                        isError = false,
+                        actionLabel = "Grant",
+                        onAction = { PermissionManager.requestShizukuPermission(context) },
                     )
                 }
             }
