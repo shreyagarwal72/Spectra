@@ -34,7 +34,7 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -225,7 +225,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                 Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Text("  Test Volume", maxLines = 1)
                             }
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = {
                                     context.startService(Intent(context, PowerMenuOverlayService::class.java))
                                 },
