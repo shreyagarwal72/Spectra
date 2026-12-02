@@ -111,6 +111,10 @@ import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.SpectraSignatureFooter
 import app.spectra.tweaker.ui.m3e.rememberPetalBlurState
 import app.spectra.tweaker.ui.navigation.Screen
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import app.spectra.tweaker.ui.m3e.PetalDialog
+import app.spectra.tweaker.ui.m3e.PetalTextButton
 import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
