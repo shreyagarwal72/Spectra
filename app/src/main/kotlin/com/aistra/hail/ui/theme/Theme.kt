@@ -34,6 +34,7 @@ fun AppTheme(content: @Composable () -> Unit) {
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name)
         .collectAsState(ColorStyle.EXPRESSIVE.name)
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
+    val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
 
     val isDark = when (themeMode) {
         1, 4 -> false
@@ -50,6 +51,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         fontPreset = GSFlexPreset.fromName(fontPresetName),
         colorStyle = ColorStyle.fromName(colorStyleName),
         expressiveShapesEnabled = shapesEnabled,
+        expressiveHeaderEnabled = expressiveHeaderEnabled,
         content = content,
     )
 }

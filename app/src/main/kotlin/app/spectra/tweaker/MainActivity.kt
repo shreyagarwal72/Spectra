@@ -219,6 +219,7 @@ class MainActivity : ComponentActivity() {
             val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
             val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
             val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
+            val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
             val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
             val firstLaunchDone by AppPreferences.get(AppPreferences.FIRST_LAUNCH_DONE, false).collectAsState(false)
             val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
@@ -252,6 +253,7 @@ class MainActivity : ComponentActivity() {
                 fontPreset = GSFlexPreset.fromName(fontPresetName),
                 colorStyle = ColorStyle.fromName(colorStyleName),
                 expressiveShapesEnabled = shapesEnabled,
+                expressiveHeaderEnabled = expressiveHeaderEnabled,
             ) {
                 var showSplash by remember {
                     mutableStateOf(launchAnimationEnabled && !SpectraSplashState.hasShownThisSession)

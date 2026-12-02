@@ -133,6 +133,7 @@ fun SettingsScreen(navController: NavController) {
     val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
     val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
+    val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
     val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
     val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
@@ -418,6 +419,15 @@ fun SettingsScreen(navController: NavController) {
                         icon = Icons.Rounded.ShapeLine,
                         checked = shapesEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Expressive Header",
+                        subtitle = "Tinted M3E header with decorative accents",
+                        icon = Icons.Rounded.Palette,
+                        checked = expressiveHeaderEnabled,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.EXPRESSIVE_HEADER_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
 

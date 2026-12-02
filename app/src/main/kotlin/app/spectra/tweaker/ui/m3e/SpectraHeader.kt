@@ -33,13 +33,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
-private val HeaderShape = SmoothRoundedShape(
+object PetalHeaderState {
+    var enabled by mutableStateOf(true)
+}
+
+private val ExpressiveHeaderShape = SmoothRoundedShape(
+    topStart = 0.dp,
+    topEnd = 0.dp,
+    bottomEnd = 36.dp,
+    bottomStart = 36.dp,
+)
+
+private val FlatHeaderShape = SmoothRoundedShape(
     topStart = 0.dp,
     topEnd = 0.dp,
     bottomEnd = 28.dp,
@@ -61,22 +79,39 @@ fun ExpressiveHeader(
 ) {
     val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
-    val headerColor = scheme.surfaceContainer
+    val expressive = PetalHeaderState.enabled
+    val isDarkSurface = scheme.background.luminance() < 0.5f
+    val headerColor = if (expressive) {
+        lerp(
+            scheme.surfaceContainer,
+            scheme.primaryContainer,
+            if (isDarkSurface) 0.30f else 0.42f,
+        )
+    } else {
+        scheme.surfaceContainer
+    }
     val backStateHolder = LocalPredictiveBackState.current
 
     Box(modifier.fillMaxWidth().zIndex(1f)) {
         Surface(
-            shape = HeaderShape,
+            shape = if (expressive) ExpressiveHeaderShape else FlatHeaderShape,
             color = headerColor,
             contentColor = scheme.onSurface,
             tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
+            shadowElevation = if (expressive) 3.dp else 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.fillMaxWidth()) {
                 Column(
                     Modifier
                         .fillMaxWidth()
+                        .then(
+                            if (expressive) {
+                                Modifier.expressiveHeaderDecor(scheme.primary, scheme.tertiary)
+                            } else {
+                                Modifier
+                            }
+                        )
                         .statusBarsPadding()
                         .padding(horizontal = 20.dp)
                         .padding(top = 8.dp, bottom = if (bottomContent != null) 10.dp else 16.dp),
@@ -216,4 +251,29 @@ fun HeaderActionIcon(
         contentColor = if (emphasized) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
         preset = preset,
     )
+}
+
+private fun Modifier.expressiveHeaderDecor(color: Color, accent: Color): Modifier = this.drawWithCache {
+    val preset = PetalShapeState.preset
+    val show = preset != ExpressiveButtonPreset.CIRCLE && preset != ExpressiveButtonPreset.PILL
+    val path = if (show) {
+        buildExpressivePath(
+            ExpressiveButtonPreset.SUNNY,
+            cx = size.width * 0.98f,
+            cy = size.height * 0.02f,
+            radius = size.height * 0.62f,
+        )
+    } else null
+    val path2 = if (show) {
+        buildExpressivePath(
+            ExpressiveButtonPreset.SUNNY,
+            cx = size.width * 0.04f,
+            cy = size.height * 1.02f,
+            radius = size.height * 0.42f,
+        )
+    } else null
+    onDrawBehind {
+        if (path != null) drawPath(path, color.copy(alpha = 0.16f))
+        if (path2 != null) drawPath(path2, accent.copy(alpha = 0.14f))
+    }
 }
