@@ -183,7 +183,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                 PetalSettingsSection(title = "Triple Tap Action") {
                     PetalRowGroup {
                         row { pos, variant ->
-                            radioRow(
+                            PetalGroupRadioRow(
                                 icon = Icons.Rounded.TouchApp,
                                 title = "Disabled",
                                 selected = tripleAction == "none",
