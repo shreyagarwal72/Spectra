@@ -283,6 +283,20 @@ class BootReceiver : BroadcastReceiver() {
         } catch (_: Exception) {
         }
 
+
+        // Re-apply the saved Chromatica theme (waits for Shizuku, so it runs in WorkManager).
+        try {
+            androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(
+                "chromatica_restore_on_boot",
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                androidx.work.OneTimeWorkRequestBuilder<app.spectra.tweaker.features.chromatica.ChromaticaRestoreWorker>()
+                    .setInitialDelay(20, java.util.concurrent.TimeUnit.SECONDS)
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+            )
+        } catch (_: Exception) {
+        }
+
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
           try {

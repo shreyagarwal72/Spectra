@@ -46,3 +46,9 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/mdp43140/LTECleanerFOSS
 - **License**: GPL-3.0-or-later (c) 2020-2023 Hunter J Drum, (c) 2024-2025 MDP43140
 - **Usage**: Junk Cleaner scan rules (log/temp filters, protected folder names, ad/analytics junk folder patterns, empty-folder handling) and the scheduled-cleanup idea, re-implemented in Kotlin coroutines with Spectra's M3E UI.
+
+## ColorBlendr (`Mahmud0808/ColorBlendr`) — basis of Chromatica
+- **Source**: https://github.com/Mahmud0808/ColorBlendr
+- **Copyright**: Mahmud0808 (DrDisagree) and contributors
+- **License**: GPL-3.0
+- **Usage**: Chromatica (`features/chromatica/`, `ChromaticaScreen`) re-implements ColorBlendr's theming approach (the `theme_customization_overlay_packages` secure setting and fabricated palette overlays) in Spectra's M3E UI. Chromatica is a separate, renamed feature.
