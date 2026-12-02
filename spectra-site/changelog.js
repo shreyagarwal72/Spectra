@@ -76,6 +76,19 @@
       .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
   }
   function stripEmoji(s) { return s.replace(/^[^\p{L}\p{N}\[]+/u, "").trim(); }
+  function sectionIconName(title) {
+    var t = (title || "").toLowerCase();
+    if (t.indexOf("feature") !== -1) return "auto_awesome";
+    if (t.indexOf("bug") !== -1) return "bug_report";
+    if (t.indexOf("perf") !== -1) return "speed";
+    if (t.indexOf("ui") !== -1 || t.indexOf("design") !== -1) return "palette";
+    if (t.indexOf("refactor") !== -1) return "recycling";
+    if (t.indexOf("chore") !== -1) return "build";
+    if (t.indexOf("ci") !== -1 || t.indexOf("build") !== -1) return "settings";
+    if (t.indexOf("doc") !== -1) return "description";
+    if (t.indexOf("checksum") !== -1) return "lock";
+    return "new_releases";
+  }
   function parseBody(md) {
     var groups = [], grp = null, stack = [], paras = [];
     (md || "").split(/\r?\n/).forEach(function (line) {
@@ -106,7 +119,7 @@
         (i === 0 ? '<span class="release__latest">Latest</span>' : "") +
         (r.pre ? '<span class="release__latest" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Pre-release</span>' : "") +
         (r.date ? '<time datetime="' + esc(r.date) + '">' + esc(fmt(r.date)) + "</time>" : "") + "</div>" +
-        (groups.length ? groups.map(function (g) { return '<section class="release__group"><h3>' + inline(g.title) + "</h3>" + list(g.items) + "</section>"; }).join("") : "<p>No notes for this release.</p>") +
+        (groups.length ? groups.map(function (g) { return '<section class="release__group"><h3><span class="material-symbols-rounded" aria-hidden="true" style="font-size:18px;vertical-align:-3px;margin-right:6px;">' + sectionIconName(g.title) + '</span>' + inline(g.title) + "</h3>" + list(g.items) + "</section>"; }).join("") : "<p>No notes for this release.</p>") +
         (r.assets ? '<p class="meta">' + r.assets + "</p>" : "") +
         '<p><a class="btn btn--sm btn--tonal" href="' + esc(r.url) + '" rel="noopener">View on GitHub</a></p>' +
         "</article>";
