@@ -520,7 +520,7 @@ fun SettingsScreen(navController: NavController) {
                         PetalSettingsToggleRow(
                             title = "Live Actions",
                             subtitle = "Show status bar Live Updates instead of normal notifications",
-                            icon = Icons.Rounded.NotificationsActive,
+                            icon = Icons.Rounded.Notifications,
                             checked = liveActionsEnabled,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LIVE_ACTIONS_ENABLED, it) } },
                             position = PetalGroupPosition.MIDDLE,
