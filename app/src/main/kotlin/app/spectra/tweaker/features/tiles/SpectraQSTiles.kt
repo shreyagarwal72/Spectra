@@ -14,6 +14,8 @@ import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
 import app.spectra.tweaker.features.privatedns.PrivateDnsMode
+import app.spectra.tweaker.features.privatedns.PrivateDnsPresetStore
+import app.spectra.tweaker.features.privatedns.PrivateDnsSwitcher
 import app.spectra.tweaker.features.renderer.GpuRenderer
 import app.spectra.tweaker.features.renderer.RendererApplyResult
 import app.spectra.tweaker.features.renderer.RendererHelper
@@ -36,6 +38,7 @@ data class TileUi(
     val state: Int,
     val label: String,
     val subtitle: String? = null,
+    @DrawableRes val iconRes: Int? = null,
 )
 
 /**
@@ -97,7 +100,7 @@ abstract class SpectraTileService : TileService() {
 
     protected suspend fun show(ui: TileUi) = withContext(Dispatchers.Main.immediate) {
         val tile = qsTile ?: return@withContext
-        tile.icon = Icon.createWithResource(this@SpectraTileService, iconRes)
+        tile.icon = Icon.createWithResource(this@SpectraTileService, ui.iconRes ?: iconRes)
         tile.label = ui.label
         tile.state = ui.state
         tile.subtitle = ui.subtitle
@@ -264,32 +267,30 @@ class CleanCacheTileService : SpectraTileService() {
     }
 }
 
-// PRIVATE DNS TILE
+// PRIVATE DNS TILE — toggle or cycle through providers (see PrivateDnsSwitcher)
 class PrivateDnsTileService : SpectraTileService() {
     override val iconRes = R.drawable.ic_tile_dns
 
     override suspend fun currentUi(): TileUi {
         val s = PrivateDnsHelper.readState(applicationContext)
-        val on = s.mode == PrivateDnsMode.HOSTNAME
+        val subtitle = when (s.mode) {
+            PrivateDnsMode.OFF -> "Off"
+            PrivateDnsMode.AUTOMATIC -> "Automatic"
+            PrivateDnsMode.HOSTNAME ->
+                PrivateDnsPresetStore.nameFor(PrivateDnsPresetStore.load(), s.hostname)
+                    ?: s.hostname.ifBlank { "Custom" }
+        }
         return TileUi(
-            toggleState(on),
-            "Private DNS",
-            if (on) s.hostname.ifBlank { "On" } else "Off",
+            state = if (s.mode == PrivateDnsMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE,
+            label = "Private DNS",
+            subtitle = subtitle,
+            iconRes = if (s.mode == PrivateDnsMode.OFF) R.drawable.ic_tile_dns_off else R.drawable.ic_tile_dns,
         )
     }
 
     override suspend fun onToggle() {
-        val cur = PrivateDnsHelper.readState(applicationContext)
-        val ok = if (cur.mode == PrivateDnsMode.HOSTNAME) {
-            PrivateDnsHelper.applyMode(applicationContext, PrivateDnsMode.AUTOMATIC)
-        } else {
-            val target = cur.hostname.ifBlank {
-                AppPreferences.get(AppPreferences.PRIVATE_DNS_HOSTNAME, "dns.adguard-dns.com").first()
-            }
-            PrivateDnsHelper.applyHostname(applicationContext, target)
-        }
-        if (!ok) {
-            toast("Private DNS needs WRITE_SECURE_SETTINGS")
+        if (!PrivateDnsSwitcher.advance(applicationContext)) {
+            toast("Private DNS needs WRITE_SECURE_SETTINGS or Shizuku")
             withContext(Dispatchers.Main) { openSpectra() }
         }
     }

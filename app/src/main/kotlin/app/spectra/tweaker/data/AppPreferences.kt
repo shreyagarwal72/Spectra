@@ -295,6 +295,9 @@ object AppPreferences {
     val SOUNDMASTER_PROFILES_JSON = stringPreferencesKey("soundmaster_profiles_json")
     val PRIVATE_DNS_HOSTNAME = stringPreferencesKey("private_dns_hostname")
     val PRIVATE_DNS_WIFI_RULES_JSON = stringPreferencesKey("private_dns_wifi_rules_json")
+    val PRIVATE_DNS_PRESETS_JSON = stringPreferencesKey("private_dns_presets_json")
+    val PRIVATE_DNS_CYCLE_MODE = booleanPreferencesKey("private_dns_cycle_mode")
+    val PRIVATE_DNS_TOGGLE_OFF = booleanPreferencesKey("private_dns_toggle_off")
 
     // GPU Renderer Switcher
     val RENDERER_DESIRED = stringPreferencesKey("renderer_desired")
