@@ -312,6 +312,11 @@ object AppPreferences {
     // Flagship Unlocks: original values saved before a tweak is applied (JSON object), used for exact reset
     val FLAGSHIP_SNAPSHOT_JSON = stringPreferencesKey("flagship_snapshot_json")
 
+    // Chromatica (system Monet theming)
+    val CHROMA_CONFIG_JSON = stringPreferencesKey("chroma_config_json")
+    val CHROMA_ENABLED = booleanPreferencesKey("chroma_enabled")
+    val CHROMA_RESTORE_ON_BOOT = booleanPreferencesKey("chroma_restore_on_boot")
+
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 
