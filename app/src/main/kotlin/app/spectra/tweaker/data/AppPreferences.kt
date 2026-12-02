@@ -193,6 +193,11 @@ object AppPreferences {
     val DOUBLE_TAP_BACK_ACTION = stringPreferencesKey("double_tap_back_action")
     val DOUBLE_TAP_BACK_APP = stringPreferencesKey("double_tap_back_app")
     val DOUBLE_TAP_BACK_APP_NAME = stringPreferencesKey("double_tap_back_app_name")
+    val TRIPLE_TAP_BACK_ACTION = stringPreferencesKey("triple_tap_back_action")
+    val BACK_TAP_SENSITIVITY = floatPreferencesKey("back_tap_sensitivity")
+    val BACK_TAP_GATE_SCREEN_OFF = booleanPreferencesKey("back_tap_gate_screen_off")
+    val BACK_TAP_GATE_CALL = booleanPreferencesKey("back_tap_gate_call")
+    val BACK_TAP_GATE_POCKET = booleanPreferencesKey("back_tap_gate_pocket")
     val CHARGING_SOUND_ENABLED = booleanPreferencesKey("charging_sound_enabled")
     val CHARGING_SOUND_URI = stringPreferencesKey("charging_sound_uri")
 
