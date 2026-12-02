@@ -13,9 +13,9 @@ import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
 import app.spectra.tweaker.features.privatedns.PrivateDnsMode
+import app.spectra.tweaker.features.privatedns.PrivateDnsSwitcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SpectraPrivateDnsWidgetProvider : AppWidgetProvider() {
@@ -31,15 +31,7 @@ class SpectraPrivateDnsWidgetProvider : AppWidgetProvider() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 AppPreferences.init(context)
-                val cur = PrivateDnsHelper.readState(context)
-                if (cur.mode == PrivateDnsMode.HOSTNAME) {
-                    PrivateDnsHelper.applyMode(context, PrivateDnsMode.AUTOMATIC)
-                } else {
-                    val target = cur.hostname.ifBlank {
-                        AppPreferences.get(AppPreferences.PRIVATE_DNS_HOSTNAME, "dns.adguard-dns.com").first()
-                    }
-                    PrivateDnsHelper.applyHostname(context, target)
-                }
+                PrivateDnsSwitcher.advance(context)
                 val mgr = AppWidgetManager.getInstance(context)
                 val ids = mgr.getAppWidgetIds(ComponentName(context, SpectraPrivateDnsWidgetProvider::class.java))
                 ids.forEach { updateWidget(context, mgr, it) }
@@ -58,7 +50,14 @@ class SpectraPrivateDnsWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_spectra_dns).apply {
                 setTextViewText(R.id.dns_widget_host, if (isOn) state.hostname else state.mode.label)
-                setTextViewText(R.id.btn_dns_toggle, if (isOn) "On" else "Auto")
+                setTextViewText(
+                    R.id.btn_dns_toggle,
+                    when (state.mode) {
+                        PrivateDnsMode.HOSTNAME -> "On"
+                        PrivateDnsMode.AUTOMATIC -> "Auto"
+                        PrivateDnsMode.OFF -> "Off"
+                    },
+                )
                 setInt(
                     R.id.btn_dns_toggle,
                     "setBackgroundResource",
