@@ -21,6 +21,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -30,6 +31,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.platform.LocalContext
 import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalGroup
+import app.spectra.tweaker.ui.m3e.PetalGroupRow
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.utils.PermissionManager
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
