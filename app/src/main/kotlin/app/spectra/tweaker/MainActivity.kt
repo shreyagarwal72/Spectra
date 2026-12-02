@@ -21,6 +21,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Terminal
@@ -29,9 +30,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.platform.LocalContext
 import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalGroup
-import app.spectra.tweaker.ui.m3e.PetalGroupRow
-import app.spectra.tweaker.ui.m3e.PetalTextButton
-import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.utils.PermissionManager
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -211,22 +209,14 @@ private fun SpectraOnboardingScreen(onUnlocked: () -> Unit) {
                 PetalDialog(
                     onDismissRequest = { showAdbDialog = false },
                     title = "Grant All via ADB",
-                    icon = Icons.Rounded.Terminal,
-                    confirmButton = {
-                        PetalTonalButton(
-                            onClick = {
-                                val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbCmd))
-                                android.widget.Toast.makeText(context, "ADB command copied", android.widget.Toast.LENGTH_SHORT).show()
-                                showAdbDialog = false
-                            },
-                        ) { Text("Copy Command", style = PetalText.button) }
+                    confirmText = "Copy Command",
+                    onConfirm = {
+                        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbCmd))
+                        android.widget.Toast.makeText(context, "ADB command copied", android.widget.Toast.LENGTH_SHORT).show()
+                        showAdbDialog = false
                     },
-                    dismissButton = {
-                        PetalTextButton(onClick = { showAdbDialog = false }) {
-                            Text("Close", style = PetalText.button)
-                        }
-                    },
+                    dismissText = "Close",
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
