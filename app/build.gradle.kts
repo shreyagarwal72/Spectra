@@ -130,6 +130,8 @@ dependencies {
     // Utilities used by native Spectra features
     implementation(libs.gson)
     implementation(libs.colorpicker.compose)
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 }
