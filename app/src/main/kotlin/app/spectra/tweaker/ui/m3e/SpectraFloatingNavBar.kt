@@ -208,12 +208,28 @@ fun SpectraFloatingNavBar(
     val pillRight = remember { Animatable(0f) }
     var pillPlaced by remember { mutableStateOf(false) }
 
+    val enterProgress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        enterProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .imePadding()
-            .padding(bottom = 8.dp),
+            .padding(bottom = 8.dp)
+            .graphicsLayer {
+                val p = enterProgress.value
+                alpha = p.coerceIn(0f, 1f)
+                translationY = (1f - p) * 28.dp.toPx()
+            },
         contentAlignment = Alignment.Center,
     ) {
         HorizontalFloatingToolbar(
@@ -242,8 +258,14 @@ fun SpectraFloatingNavBar(
                             else -> Icons.Rounded.Search
                         },
                         transitionSpec = {
-                            (fadeIn(tween(160)) + scaleIn(initialScale = 0.6f)) togetherWith
-                                (fadeOut(tween(100)) + scaleOut(targetScale = 0.6f))
+                            (fadeIn(tween(180)) + scaleIn(
+                                initialScale = 0.55f,
+                                animationSpec = spring(
+                                    dampingRatio = 0.65f,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                            )) togetherWith
+                                (fadeOut(tween(110)) + scaleOut(targetScale = 0.65f))
                         },
                         label = "fab_icon",
                     ) { icon ->
@@ -263,8 +285,14 @@ fun SpectraFloatingNavBar(
                     AnimatedContent(
                         targetState = isDetail,
                         transitionSpec = {
-                            (fadeIn() + scaleIn(initialScale = 0.85f)) togetherWith
-                                (fadeOut() + scaleOut(targetScale = 0.85f)) using SizeTransform(clip = false)
+                            (fadeIn(tween(220)) + scaleIn(
+                                initialScale = 0.88f,
+                                animationSpec = spring(
+                                    dampingRatio = 0.78f,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                            )) togetherWith
+                                (fadeOut(tween(140)) + scaleOut(targetScale = 0.88f)) using SizeTransform(clip = false)
                         },
                         contentAlignment = Alignment.Center,
                         label = "toolbar_mode",
