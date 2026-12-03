@@ -75,7 +75,12 @@ fun SignalLockScreen(navController: NavController) {
     val aps = remember(tick, fine, conn?.ssid) { WifiReader.accessPoints(context).filter { it.ssid == conn?.ssid } }
     var target by rememberSaveable { mutableStateOf(TargetBand.FAST.name) }
     var password by remember { mutableStateOf("") }
-    var mode by rememberSaveable { mutableStateOf("") }
+    var mode by remember { mutableStateOf("") }
+    var confirmSa by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(shizukuReady) {
+        mode = withContext(Dispatchers.IO) { CellularController.current() }?.name.orEmpty()
+    }
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
@@ -92,6 +97,35 @@ fun SignalLockScreen(navController: NavController) {
         val ok = listOf("com.android.phone" to "com.android.phone.settings.RadioInfo", "com.android.settings" to "com.android.settings.RadioInfo")
             .any { (pkg, cls) -> runCatching { context.startActivity(Intent(Intent.ACTION_MAIN).setComponent(ComponentName(pkg, cls))) }.isSuccess }
         if (!ok) toast("Radio Info is not available on this phone")
+    }
+
+    fun applyMode(picked: CellularMode) {
+        scope.launch {
+            val (result, actual) = withContext(Dispatchers.IO) {
+                CellularController.apply(picked) to CellularController.current()
+            }
+            mode = actual?.name.orEmpty()
+            if (result.ok) {
+                failure = null
+                toast("${picked.label} set on data SIM")
+            } else {
+                failure = result.output.ifBlank { "No output" }
+            }
+        }
+    }
+
+    if (confirmSa) {
+        PetalDialog(
+            onDismissRequest = { confirmSa = false },
+            title = "Use 5G SA only?",
+            confirmText = "Apply",
+            onConfirm = {
+                confirmSa = false
+                applyMode(CellularMode.NR_ONLY)
+            },
+        ) {
+            Text("Without 5G SA coverage you will have no mobile network. Calls, including emergency calls, may not work if your phone or carrier lacks VoNR. Tap Auto to switch back.")
+        }
     }
 
     SpectraScaffold(
@@ -204,14 +238,18 @@ fun SignalLockScreen(navController: NavController) {
                                 items = CellularMode.entries.map { ExpressiveSegmentItem(it.name, it.label) },
                                 selectedId = mode,
                                 onItemSelected = { id ->
-                                    scope.launch {
-                                        val ok = withContext(Dispatchers.IO) { CellularController.apply(CellularMode.valueOf(id)) }
-                                        if (ok) mode = id
-                                        toast(if (ok) "Applied to data SIM" else "Failed. Check Shizuku or use Radio Info.")
-                                    }
+                                    val picked = CellularMode.valueOf(id)
+                                    if (picked == CellularMode.NR_ONLY) confirmSa = true else applyMode(picked)
                                 },
                             )
                         }
+                    }
+                    failure?.let {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Warning, title = "Mode not confirmed",
+                            subtitle = "$it\nCheck Phone Radio Info below.",
+                            isError = true, actionLabel = "Return to Auto", onAction = { applyMode(CellularMode.AUTO) },
+                        )
                     }
                     PetalRowGroup {
                         nav(icon = Icons.Rounded.SettingsInputAntenna, title = "Phone Radio Info", subtitle = "Android's hidden network test menu", onClick = { openRadioInfo() })
