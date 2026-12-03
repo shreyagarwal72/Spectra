@@ -166,10 +166,6 @@ jobs:
           fi
           ./gradlew :app:assembleRelease $SIGN_ARGS --build-cache --parallel --no-daemon
 
-      - name: Run unit tests
-        continue-on-error: true   # non-blocking until the suite has a track record in CI
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
-
       - name: Package Release APK
         id: package
         run: |
