@@ -118,7 +118,7 @@ private data class NavItem(
 
 // Same metrics as EssentialsFloatingToolbar.
 private val ItemHeight = 48.dp
-private val ItemWidth = 64.dp
+private val ItemWidth = 48.dp
 private val ItemGap = 2.dp
 private val TitleBleedStart = 56.dp
 private val TitleBleedEnd = 4.dp
@@ -282,7 +282,9 @@ fun SpectraFloatingNavBar(
         contentAlignment = Alignment.Center,
     ) {
         HorizontalFloatingToolbar(
-            modifier = Modifier.height(56.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .height(56.dp),
             expanded = true,
             contentPadding = PaddingValues(4.dp),
             colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
