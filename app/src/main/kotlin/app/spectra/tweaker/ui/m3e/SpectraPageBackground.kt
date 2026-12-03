@@ -223,11 +223,6 @@ fun PetalBloomBackground(
                     startY = 0f,
                     endY = with(density) { 130.dp.toPx() },
                 )
-                val bottomScrim = Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, baseBg.copy(alpha = if (isDark) 0.50f else 0.35f)),
-                    startY = (h - with(density) { 130.dp.toPx() }).coerceAtLeast(0f),
-                    endY = h,
-                )
 
                 val cachedMatrix = Matrix()
                 val cachedShapes = shapes.map { shapeDef ->
@@ -277,7 +272,6 @@ fun PetalBloomBackground(
                         }
                     }
                     drawRect(topScrim)
-                    drawRect(bottomScrim)
                 }
             },
     ) {}

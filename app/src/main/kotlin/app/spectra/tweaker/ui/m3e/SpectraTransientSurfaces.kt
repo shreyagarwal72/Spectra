@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.padding
@@ -81,7 +83,7 @@ fun SpectraScaffold(
     headerBottomContent: (@Composable ColumnScope.() -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     // Home and Settings set this to true: their lists scroll UNDER the floating nav bar (blurred) and add
     // [SpectraNavBarInset] to their own contentPadding. Every other page keeps its content above the bar.
     contentBehindNavBar: Boolean = false,
@@ -105,15 +107,34 @@ fun SpectraScaffold(
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
             bottomBar = {
-                Column {
-                    bottomBar()
-                    if (!contentBehindNavBar) {
-                        // Reserve room for the floating nav bar so page content never hides behind it.
-                        Spacer(Modifier.navigationBarsPadding().height(SpectraNavBarInset))
+                // Only pages with their own bottom bar (Terminal input, permission setup) reserve room
+                // under it. Every other page lets its content scroll under the floating nav bar, so no
+                // empty strip is left behind the bar.
+                if (bottomBar != null) {
+                    Column {
+                        bottomBar()
+                        if (!contentBehindNavBar) {
+                            Spacer(Modifier.navigationBarsPadding().height(SpectraNavBarInset))
+                        }
                     }
                 }
             },
-            content = content,
+            content = { inner ->
+                if (bottomBar != null || contentBehindNavBar) {
+                    content(inner)
+                } else {
+                    val dir = androidx.compose.ui.platform.LocalLayoutDirection.current
+                    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    content(
+                        PaddingValues(
+                            start = inner.calculateStartPadding(dir),
+                            top = inner.calculateTopPadding(),
+                            end = inner.calculateEndPadding(dir),
+                            bottom = inner.calculateBottomPadding() + SpectraNavBarInset + navInset,
+                        ),
+                    )
+                }
+            },
         )
     }
 }
