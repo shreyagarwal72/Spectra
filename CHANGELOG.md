@@ -1,5 +1,35 @@
 # Spectra Changelog
 
+## [v1.12.0] — 2026-12-03
+
+### Spectra v1.12.0 (195) - Volume Styles & Live Caption Update
+
+A new Android 15 volume slider, plus fixes for the volume panel.
+
+- New Android 15 style slider, selectable next to Android 17
+- Fixed a crash when opening more options on the volume panel
+- Android 17 slider has a cleaner split track and handle
+- Sliding now follows your finger from the first touch
+- Holding a volume key now keeps changing the volume
+- Always-on background blur on both volume panel styles
+- New offline Live Caption, from its own screen or the volume panel
+- Side slider now controls the sound that is active (media, call, ring or alarm)
+- Volume keys are left to the system during ringing calls and alarms
+- Expanded panel adds media controls, volume boost, Do Not Disturb, output, per-app and sleep timer
+
+#### ✨ New Features
+- import spectra-v1.12.0-full
+- import spectra-v1.12.0-all-changes
+
+#### 🐛 Bug Fixes
+- **volume**: qualify BoxWithConstraints.maxWidth receiver
+- **volume**: qualify BoxWithConstraints.maxWidth receiver
+- **ui**: add calculateStartPadding/calculateEndPadding imports
+- **ui**: import spectra-navbar-files
+
+---
+
+
 ## [v1.11.1] — 2026-12-03
 
 ### Spectra v1.11.1 (194) - Polish & Bug Fixes Update
