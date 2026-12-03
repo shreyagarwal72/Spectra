@@ -107,7 +107,7 @@ fun AppProfilesScreen(navController: NavController) {
         title = "App Profiles",
         subtitle = "Per-app settings that revert when you leave",
         pageKey = "app_profiles",
-        onBack = { navController.popBackStack() },
+        onBack = null,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
