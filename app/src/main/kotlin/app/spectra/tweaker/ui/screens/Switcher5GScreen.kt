@@ -2,8 +2,13 @@
 package app.spectra.tweaker.ui.screens
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.net.MacAddress
 import android.net.Uri
+import android.net.wifi.WifiManager
+import android.net.wifi.WifiNetworkSuggestion
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +28,7 @@ import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +106,57 @@ fun Switcher5GScreen(navController: NavController) {
             if (runCatching { context.startActivity(intent) }.isSuccess) return
         }
         Toast.makeText(context, "Radio Info activity not available on this ROM", Toast.LENGTH_SHORT).show()
+    }
+
+    fun lockWifiBand(minFreqMhz: Int?, maxFreqMhz: Int?, label: String) {
+        scope.launch {
+            val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            if (wifiManager == null) {
+                Toast.makeText(context, "Wi-Fi service unavailable", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            if (minFreqMhz == null || maxFreqMhz == null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    runCatching { wifiManager.removeNetworkSuggestions(emptyList()) }
+                }
+                Toast.makeText(context, "Wi-Fi band lock cleared (Auto)", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                Toast.makeText(context, "Requires Android 10+", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            @Suppress("DEPRECATION")
+            val info = wifiManager.connectionInfo
+            val rawSsid = info?.ssid?.trim('"')
+            if (rawSsid.isNullOrBlank() || rawSsid == "<unknown ssid>") {
+                Toast.makeText(context, "Connect to a Wi-Fi network first", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            @Suppress("DEPRECATION")
+            val matchingBssid = runCatching {
+                wifiManager.scanResults
+                    .filter { it.SSID == rawSsid && it.frequency in minFreqMhz..maxFreqMhz }
+                    .maxByOrNull { it.level }
+                    ?.BSSID
+            }.getOrNull()
+            if (matchingBssid == null) {
+                Toast.makeText(context, "No $label AP found for $rawSsid", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val suggestion = WifiNetworkSuggestion.Builder()
+                .setSsid(rawSsid)
+                .setBssid(MacAddress.fromString(matchingBssid))
+                .setPriority(100)
+                .build()
+            val status = wifiManager.addNetworkSuggestions(listOf(suggestion))
+            Toast.makeText(
+                context,
+                if (status == WifiManager.STATUS_NETWORK_SUGGESTIONS_SUCCESS) "Pinned $rawSsid to $label"
+                else "Band suggestion status: $status",
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
     }
 
     SpectraScaffold(
@@ -208,6 +265,53 @@ fun Switcher5GScreen(navController: NavController) {
                     subtitle = "Launch hidden *#*#4636#*#* network testing menu",
                     position = PetalGroupPosition.SINGLE,
                     onClick = { openRadioInfo() },
+                )
+            }
+
+            item(key = "section_wifi_band") {
+                PetalSectionLabel(
+                    text = "Wi-Fi Band Lock (BandLock)",
+                    modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+                )
+            }
+
+            item(key = "wifi_5ghz") {
+                PetalGroupRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = "5 GHz Only",
+                    subtitle = "Pin current Wi-Fi SSID to 5 GHz BSSID",
+                    position = PetalGroupPosition.TOP,
+                    onClick = { lockWifiBand(5000, 5900, "5 GHz") },
+                )
+            }
+
+            item(key = "wifi_24ghz") {
+                PetalGroupRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = "2.4 GHz Only",
+                    subtitle = "Pin current Wi-Fi SSID to 2.4 GHz BSSID",
+                    position = PetalGroupPosition.MIDDLE,
+                    onClick = { lockWifiBand(2400, 2500, "2.4 GHz") },
+                )
+            }
+
+            item(key = "wifi_6ghz") {
+                PetalGroupRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = "6 GHz Only (Wi-Fi 6E/7)",
+                    subtitle = "Pin current Wi-Fi SSID to 6 GHz BSSID",
+                    position = PetalGroupPosition.MIDDLE,
+                    onClick = { lockWifiBand(5925, 7125, "6 GHz") },
+                )
+            }
+
+            item(key = "wifi_auto") {
+                PetalGroupRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = "Auto (Unlock Band)",
+                    subtitle = "Clear Wi-Fi band suggestion pin",
+                    position = PetalGroupPosition.BOTTOM,
+                    onClick = { lockWifiBand(null, null, "Auto") },
                 )
             }
         }
