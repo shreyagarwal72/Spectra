@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,11 +16,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +43,11 @@ import app.spectra.tweaker.features.mixedaudio.MixedAudioHelper
 import app.spectra.tweaker.features.soundmaster.SoundMasterService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
-import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
+import app.spectra.tweaker.ui.m3e.PetalConnectedButtonGroup
+import app.spectra.tweaker.ui.m3e.PetalConnectedButtonItem
+import app.spectra.tweaker.ui.m3e.PetalGroupIconBadge
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -49,7 +55,6 @@ import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
-import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -156,19 +161,29 @@ fun MixedAudioScreen(navController: NavController) {
             }
 
             itemsIndexed(filtered, key = { _, it -> it.packageName }) { index, item ->
-                PetalGroupContainerCard(position = petalGroupPositionFor(index, filtered.size)) {
+                val variants = listOf(
+                    PetalBadgeVariant.PRIMARY,
+                    PetalBadgeVariant.SECONDARY,
+                    PetalBadgeVariant.TERTIARY,
+                    PetalBadgeVariant.SURFACE_TONAL,
+                )
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            PetalGroupIconBadge(
+                                icon = if (item.isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.Rounded.GraphicEq,
+                                variant = variants[index % variants.size],
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                                 Text(item.appName, style = PetalText.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     item.packageName,
@@ -177,41 +192,42 @@ fun MixedAudioScreen(navController: NavController) {
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Mute", style = PetalText.rowSubtitle)
-                                PetalSwitch(
-                                    checked = item.isMuted,
-                                    enabled = shizukuReady,
-                                    onCheckedChange = { mute ->
-                                        scope.launch {
-                                            withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(item.packageName, mute) }
-                                            states = states.map {
-                                                if (it.packageName == item.packageName) it.copy(isMuted = mute) else it
-                                            }
+                            PetalSwitch(
+                                checked = item.isMuted,
+                                enabled = shizukuReady,
+                                onCheckedChange = { mute ->
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(item.packageName, mute) }
+                                        states = states.map {
+                                            if (it.packageName == item.packageName) it.copy(isMuted = mute) else it
                                         }
-                                    },
-                                )
-                            }
+                                    }
+                                },
+                            )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AudioFocusMode.entries.forEach { mode ->
-                                PetalFilterChip(
-                                    selected = item.focusMode == mode,
-                                    enabled = shizukuReady,
-                                    onClick = {
-                                        scope.launch {
-                                            withContext(Dispatchers.IO) {
-                                                MixedAudioHelper.setFocusMode(item.packageName, mode)
-                                            }
-                                            states = states.map {
-                                                if (it.packageName == item.packageName) it.copy(focusMode = mode) else it
-                                            }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                if (item.isMuted) "Muted" else "Audio focus",
+                                style = PetalText.rowSubtitle,
+                            )
+                            val modes = AudioFocusMode.entries
+                            PetalConnectedButtonGroup(
+                                items = modes.map { PetalConnectedButtonItem(it.label) },
+                                selectedIndex = modes.indexOf(item.focusMode),
+                                onSelect = { i ->
+                                    if (!shizukuReady) return@PetalConnectedButtonGroup
+                                    val mode = modes[i]
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            MixedAudioHelper.setFocusMode(item.packageName, mode)
                                         }
-                                    },
-                                    label = { Text("Focus: ${mode.label}") },
-                                )
-                            }
+                                        states = states.map {
+                                            if (it.packageName == item.packageName) it.copy(focusMode = mode) else it
+                                        }
+                                    }
+                                },
+                            )
                         }
                     }
                 }
