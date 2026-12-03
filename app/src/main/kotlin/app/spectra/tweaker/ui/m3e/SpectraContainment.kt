@@ -625,19 +625,19 @@ fun PetalStatusHeroCard(
             }
             if (showAction) {
                 if (statusActive) {
-                    PetalTonalButton(onClick = onActionClick!!) {
-                        Text(actionLabel!!, style = PetalText.button)
+                    PetalTonalButton(onClick = onActionClick) {
+                        Text(actionLabel, style = PetalText.button)
                     }
                 } else {
                     PetalButton(
-                        onClick = onActionClick!!,
+                        onClick = onActionClick,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = scheme.error,
                             contentColor = scheme.onError,
                         ),
                     ) {
-                        Text(actionLabel!!, style = PetalText.button)
+                        Text(actionLabel, style = PetalText.button)
                     }
                 }
             }

@@ -134,7 +134,7 @@ fun ThemePatcherScreen(navController: NavController) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Rounded.Launch, null)
+                                Icon(Icons.AutoMirrored.Rounded.Launch, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Launch Theme Store & Patch")
                             }

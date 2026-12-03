@@ -128,7 +128,7 @@ fun M3EVolumeBar(
 
             M3EVerticalSlider(
                 fraction = mediaFraction,
-                icon = if (mediaFraction <= 0f) Icons.Rounded.VolumeOff else activeStreamIcon,
+                icon = if (mediaFraction <= 0f) Icons.AutoMirrored.Rounded.VolumeOff else activeStreamIcon,
                 hapticsEnabled = hapticsEnabled,
                 onChange = onMediaChange,
                 onChangeFinished = onMediaChangeFinished,

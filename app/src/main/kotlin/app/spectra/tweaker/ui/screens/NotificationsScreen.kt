@@ -84,7 +84,7 @@ fun NotificationsScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.VolumeUp,
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
                                 label = "Volume & Power Panel",
                                 subtitle = "Android 17 sizing, active stream icon & 3-button power menu",
                                 value = "Try it",

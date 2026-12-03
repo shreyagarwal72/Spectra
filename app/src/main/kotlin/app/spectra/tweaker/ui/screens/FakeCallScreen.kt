@@ -345,7 +345,7 @@ fun FakeCallScreen(navController: NavController) {
                             onValueChange = { config = config.copy(number = it) },
                         )
                         textField(
-                            icon = Icons.Rounded.Label,
+                            icon = Icons.AutoMirrored.Rounded.Label,
                             label = "Call Label",
                             value = config.label,
                             onValueChange = { config = config.copy(label = it) },

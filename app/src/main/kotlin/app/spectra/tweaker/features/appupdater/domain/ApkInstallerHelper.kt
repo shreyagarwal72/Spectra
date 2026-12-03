@@ -176,7 +176,7 @@ object ApkInstallerHelper {
 
         return when {
             userActionIntent != null -> InstallResult.PendingUserConfirmation(userActionIntent)
-            installFailure != null -> InstallResult.Failed(installFailure!!)
+            installFailure != null -> InstallResult.Failed(installFailure)
             else -> InstallResult.Success
         }
     }
