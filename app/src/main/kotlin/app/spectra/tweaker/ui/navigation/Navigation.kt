@@ -48,7 +48,6 @@ import app.spectra.tweaker.ui.screens.ReviewsScreen
 
 sealed class Screen(val route: String) {
     object Home                : Screen("home")
-    object Tweaks              : Screen("tweaks")
     object Settings            : Screen("settings")
     object ShakeTorch          : Screen("shake_torch")
     object TwistCamera         : Screen("twist_camera")
@@ -184,7 +183,7 @@ fun SpectraNavHost(
     val isTabPage = currentRoute == null ||
         currentRoute == Screen.Home.route ||
         currentRoute == Screen.Flows.route ||
-        currentRoute == Screen.Tweaks.route ||
+        currentRoute == Screen.AppProfiles.route ||
         currentRoute == Screen.Settings.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
 
@@ -212,7 +211,6 @@ fun SpectraNavHost(
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
-        composable(Screen.Tweaks.route)             { entry -> PredictiveScreen(navController, entry) { TweaksScreen(navController) } }
         composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry) { SettingsScreen(navController) } }
         composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry) { ShakeTorchScreen(navController) } }
         composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry) { TwistCameraScreen(navController) } }
@@ -283,7 +281,7 @@ fun SpectraNavHost(
     if (currentRoute != null) {
         val isTabPage = currentRoute == Screen.Home.route ||
             currentRoute == Screen.Flows.route ||
-            currentRoute == Screen.Tweaks.route ||
+            currentRoute == Screen.AppProfiles.route ||
             currentRoute == Screen.Settings.route
         val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
         SpectraFloatingNavBar(
@@ -304,9 +302,9 @@ fun SpectraNavHost(
                     }
                 }
             },
-            onNavigateTweaks = {
-                if (currentRoute != Screen.Tweaks.route) {
-                    navController.navigate(Screen.Tweaks.route) {
+            onNavigateProfiles = {
+                if (currentRoute != Screen.AppProfiles.route) {
+                    navController.navigate(Screen.AppProfiles.route) {
                         popUpTo(Screen.Home.route) { saveState = true }
                         launchSingleTop = true
                         restoreState = true
