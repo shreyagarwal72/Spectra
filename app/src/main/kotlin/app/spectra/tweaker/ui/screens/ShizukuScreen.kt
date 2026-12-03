@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
