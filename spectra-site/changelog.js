@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.10.0", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.10.0",
+    body: "### Spectra v1.10.0 (192) - Smart Updater Update\n\nSpectra now updates itself: it finds new releases, downloads them and installs them in the background, with a fresh updater screen and full changelogs.\n\n- New App updates screen in Material 3 Expressive with an update banner, live download progress and expandable \"What's new\" cards\n- Automatic install: new versions download over Wi-Fi and install on their own (silently with Shizuku, or with the Android installer)\n- Changelogs for every version you skipped, plus a \"Spectra updated\" notification after each update\n- Resumable downloads with checksum, package and version checks before anything is installed\n- Choose how often Spectra checks, Wi-Fi only, and whether to include pre-releases\n- Removed the old update checker, tracked-repo updater and its settings\n- Fixed the missing install permission that stopped in-app updates from installing\n\n#### ✨ New Features\n- **updater**: import spectra-smart-updater (v1.10.0)\n\n#### 🐛 Bug Fixes\n- update AutoMirrored icon imports\n\n#### 🔧 Chores\n- fix deprecated AutoMirrored icon and unnecessary !! warnings\n- **changelog**: auto-update changelog for v1.9.1 [skip ci]"
+  },
+  {
     version: "1.9.1", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.9.1",
     body: "### Spectra v1.9.1 (191)"
   },
