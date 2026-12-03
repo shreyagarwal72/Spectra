@@ -48,6 +48,7 @@ import app.spectra.tweaker.ui.screens.ReviewsScreen
 
 sealed class Screen(val route: String) {
     object Home                : Screen("home")
+    object Tweaks              : Screen("tweaks")
     object Settings            : Screen("settings")
     object ShakeTorch          : Screen("shake_torch")
     object TwistCamera         : Screen("twist_camera")
@@ -180,7 +181,11 @@ fun SpectraNavHost(
     Box(Modifier.fillMaxSize().background(baseColor)) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val isTabPage = currentRoute == null || currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route
+    val isTabPage = currentRoute == null ||
+        currentRoute == Screen.Home.route ||
+        currentRoute == Screen.Flows.route ||
+        currentRoute == Screen.Tweaks.route ||
+        currentRoute == Screen.Settings.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
 
     // Real gaussian blur on the strip of page content that sits behind the floating bar.
@@ -207,6 +212,7 @@ fun SpectraNavHost(
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
+        composable(Screen.Tweaks.route)             { entry -> PredictiveScreen(navController, entry) { TweaksScreen(navController) } }
         composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry) { SettingsScreen(navController) } }
         composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry) { ShakeTorchScreen(navController) } }
         composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry) { TwistCameraScreen(navController) } }
@@ -273,9 +279,12 @@ fun SpectraNavHost(
     }
     }
 
-    // The bar is shown on every page. Home and Settings get tabs, every other page gets back + title.
+    // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.
     if (currentRoute != null) {
-        val isTabPage = currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route
+        val isTabPage = currentRoute == Screen.Home.route ||
+            currentRoute == Screen.Flows.route ||
+            currentRoute == Screen.Tweaks.route ||
+            currentRoute == Screen.Settings.route
         val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
         SpectraFloatingNavBar(
             currentRoute = currentRoute,
@@ -286,10 +295,30 @@ fun SpectraNavHost(
                     navController.popBackStack(Screen.Home.route, inclusive = false)
                 }
             },
+            onNavigateFlows = {
+                if (currentRoute != Screen.Flows.route) {
+                    navController.navigate(Screen.Flows.route) {
+                        popUpTo(Screen.Home.route) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            },
+            onNavigateTweaks = {
+                if (currentRoute != Screen.Tweaks.route) {
+                    navController.navigate(Screen.Tweaks.route) {
+                        popUpTo(Screen.Home.route) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            },
             onNavigateSettings = {
                 if (currentRoute != Screen.Settings.route) {
                     navController.navigate(Screen.Settings.route) {
+                        popUpTo(Screen.Home.route) { saveState = true }
                         launchSingleTop = true
+                        restoreState = true
                     }
                 }
             },
