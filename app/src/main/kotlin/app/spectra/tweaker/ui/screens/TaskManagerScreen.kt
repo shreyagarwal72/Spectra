@@ -79,6 +79,9 @@ fun TaskManagerScreen(navController: NavController) {
     var availMb by remember { mutableLongStateOf(0L) }
     val ramHistory = remember { mutableStateListOf<Float>() }
     var intervalSec by remember { mutableIntStateOf(5) }
+    LaunchedEffect(Unit) {
+        AppPreferences.get(AppPreferences.TASK_UPDATE_INTERVAL, 5).collect { intervalSec = it }
+    }
     var showIntervalPicker by remember { mutableStateOf(false) }
     val intervalOptions = listOf(2 to "2s", 5 to "5s", 10 to "10s", 30 to "30s", 60 to "1 min")
     var usingShizuku by remember { mutableStateOf(false) }
