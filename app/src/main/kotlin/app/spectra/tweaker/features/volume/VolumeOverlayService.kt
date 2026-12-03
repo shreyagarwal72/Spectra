@@ -126,6 +126,9 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         blurEnabled = enabled
         updateWindowParams()
     }
+    private var activeStream by mutableIntStateOf(AudioManager.STREAM_MUSIC)
+    private var activeFrac by mutableFloatStateOf(0.5f)
+    private var draggingActive = false
     private var showAllStreams by mutableStateOf(true)
     private var panelStyle by mutableStateOf(VOLUME_STYLE_ANDROID_17)
     private var useDynamicColor by mutableStateOf(true)
@@ -195,12 +198,25 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         notifFrac = streamFraction(AudioManager.STREAM_NOTIFICATION)
         alarmFrac = streamFraction(AudioManager.STREAM_ALARM)
         ringerMode = audioManager.ringerMode
+        // The side slider never switches streams under a finger.
+        if (!draggingActive) activeStream = currentStream()
+        activeFrac = streamFraction(activeStream)
     }
 
-    private fun activeStreamIcon(): androidx.compose.ui.graphics.vector.ImageVector = when {
+    private fun currentStream(): Int = when {
         audioManager.mode == AudioManager.MODE_IN_CALL ||
-            audioManager.mode == AudioManager.MODE_IN_COMMUNICATION -> Icons.Rounded.Call
-        !audioManager.isMusicActive && ringerMode != AudioManager.RINGER_MODE_NORMAL -> Icons.Rounded.Notifications
+            audioManager.mode == AudioManager.MODE_IN_COMMUNICATION -> AudioManager.STREAM_VOICE_CALL
+        audioManager.mode == AudioManager.MODE_RINGTONE -> AudioManager.STREAM_RING
+        audioManager.activePlaybackConfigurations.any {
+            it.audioAttributes.usage == android.media.AudioAttributes.USAGE_ALARM
+        } -> AudioManager.STREAM_ALARM
+        else -> AudioManager.STREAM_MUSIC
+    }
+
+    private fun activeStreamIcon(): androidx.compose.ui.graphics.vector.ImageVector = when (activeStream) {
+        AudioManager.STREAM_VOICE_CALL -> Icons.Rounded.Call
+        AudioManager.STREAM_RING -> Icons.Rounded.Notifications
+        AudioManager.STREAM_ALARM -> Icons.Rounded.Alarm
         else -> Icons.Rounded.MusicNote
     }
 
@@ -399,15 +415,19 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             captionOn = captionOn,
             onCaptionClick = { toggleCaption() },
             style = panelStyle,
-            mediaFraction = mediaFrac,
+            mediaFraction = activeFrac,
             ringerMode = ringerMode,
             hapticsEnabled = hapticsEnabled,
             activeStreamIcon = activeStreamIcon(),
             onMediaChange = { f ->
-                mediaFrac = f
-                setStreamFraction(AudioManager.STREAM_MUSIC, f)
+                draggingActive = true
+                activeFrac = f
+                setStreamFraction(activeStream, f)
             },
-            onMediaChangeFinished = { onStreamDragFinished() },
+            onMediaChangeFinished = {
+                draggingActive = false
+                onStreamDragFinished()
+            },
             onInteractionStart = { pauseHide() },
             onRingerClick = {
                 cycleRingerMode()
@@ -563,6 +583,14 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    VolumePanelExtras(
+                        style = panelStyle,
+                        hapticsEnabled = hapticsEnabled,
+                        onLeave = {
+                            removeOverlay()
+                            stopSelf()
+                        },
+                    )
                     val captionOn by LiveCaptionService.isRunning.collectAsState()
                     Column(
                         modifier = Modifier.align(Alignment.CenterHorizontally),

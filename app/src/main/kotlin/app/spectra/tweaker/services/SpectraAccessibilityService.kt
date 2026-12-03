@@ -348,7 +348,7 @@ class SpectraAccessibilityService : AccessibilityService() {
 
         // Hardware volume keys (screen ON): only intercept if overlay permission is granted
         // so we never swallow keys when the panel cannot be shown.
-        if (volumePanelEnabled && isScreenOn &&
+        if (volumePanelEnabled && isScreenOn && !isRingingOrAlarm() &&
             android.provider.Settings.canDrawOverlays(this) &&
             (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
         ) {
@@ -439,6 +439,13 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
         return false
+    }
+
+    /** While a call or alarm is sounding, volume keys belong to the system (silence or snooze). */
+    private fun isRingingOrAlarm(): Boolean {
+        val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager ?: return false
+        return am.mode == android.media.AudioManager.MODE_RINGTONE ||
+            am.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
     }
 
     private fun stepVolumeFromKey(code: Int) {
