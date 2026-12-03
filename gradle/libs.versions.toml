@@ -23,6 +23,7 @@ appiconloader = "1.5.0"
 commonsText = "1.12.0"
 hiddenapibypass = "6.1"
 gson = "2.11.0"
+glance = "1.2.0"
 colorpickerCompose = "1.1.0"
 desugarJdkLibs = "2.1.2"
 vosk = "0.3.75"
@@ -60,6 +61,8 @@ hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypa
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 colorpicker-compose = { group = "com.github.skydoves", name = "colorpicker-compose", version.ref = "colorpickerCompose" }
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
+
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

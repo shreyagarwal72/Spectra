@@ -9,6 +9,7 @@ import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.appupdater.SelfUpdateNotifications
 import app.spectra.tweaker.features.appupdater.SelfUpdateScheduler
 import app.spectra.tweaker.features.appupdater.SelfUpdater
+import app.spectra.tweaker.features.widgets.WidgetRefresher
 import app.spectra.tweaker.shizuku.ShizukuManager
 
 class SpectraApp : HailApp() {
@@ -23,6 +24,7 @@ class SpectraApp : HailApp() {
         // Built-in updater: keep the background check scheduled, and tell the user once after an update landed
         SelfUpdateScheduler.sync(this)
         if (SelfUpdater.consumeJustUpdated(this)) SelfUpdateNotifications.updated(this)
+        WidgetRefresher.observe(this)
     }
 
     override fun onTerminate() {

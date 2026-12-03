@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.ui.screens.WidgetSettingsContent
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
@@ -114,6 +115,7 @@ sealed class Screen(val route: String) {
     object SettingsTimeMachine : Screen("settings_time_machine")
     object InstallQuarantine : Screen("install_quarantine")
     object TempPermissions : Screen("temp_permissions")
+    object Widgets : Screen("widgets")
 }
 
 @Composable
@@ -270,6 +272,7 @@ fun SpectraNavHost(
         composable(Screen.Compass.route)            { entry -> PredictiveScreen(navController, entry) { CompassScreen(navController) } }
         composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(navController, entry) { FakeCallScreen(navController) } }
         composable(Screen.CustomQSTiles.route)      { entry -> PredictiveScreen(navController, entry) { CustomQSTilesScreen(navController) } }
+        composable(Screen.Widgets.route)                 { entry -> PredictiveScreen(navController, entry) { WidgetSettingsContent(onBack = { navController.popBackStack() }) } }
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry) { ChargeLimitScreen(navController) } }
         composable(Screen.AppFreezer.route)         { entry -> PredictiveScreen(navController, entry) { AppFreezerScreen(navController) } }
         composable(Screen.EyeDropper.route)         { entry -> PredictiveScreen(navController, entry) { EyeDropperScreen(navController) } }

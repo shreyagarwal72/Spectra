@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Torch, Flip DND, soundscapes and DNS toggles</string>
+    <string name="widget_desc_status">Battery, temperature and one-tap cache cleaning</string>
+    <string name="widget_desc_dns">Switch Private DNS with one tap</string>
+    <string name="widget_desc_soundscapes">Play focus sounds and switch modes</string>
+    <string name="widget_desc_battery">Battery ring with temperature and charge limit</string>
+    <string name="widget_desc_freezer">Force-stop chosen apps and launch them again</string>
+    <string name="widget_desc_launcher">Shortcuts to your favourite Spectra tools</string>
+</resources>
