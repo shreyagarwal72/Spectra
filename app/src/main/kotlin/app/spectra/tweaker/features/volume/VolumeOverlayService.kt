@@ -124,6 +124,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var showLiveCaption by mutableStateOf(true)
     private var timeoutMs by mutableStateOf(2500L)
 
+    private val volumeReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: Intent?) {
+            if (overlayView != null) syncStreamsFromAudioManager()
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         savedStateRegistryController.performRestore(null)
@@ -131,6 +137,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        val filter = android.content.IntentFilter().apply {
+            addAction("android.media.VOLUME_CHANGED_ACTION")
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+        }
+        registerReceiver(volumeReceiver, filter, RECEIVER_NOT_EXPORTED)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -179,14 +190,16 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     private fun streamFraction(stream: Int): Float {
-        val max = audioManager.getStreamMaxVolume(stream).coerceAtLeast(1)
+        val min = audioManager.getStreamMinVolume(stream)
+        val max = audioManager.getStreamMaxVolume(stream).coerceAtLeast(min + 1)
         val cur = audioManager.getStreamVolume(stream)
-        return (cur.toFloat() / max).coerceIn(0f, 1f)
+        return ((cur - min).toFloat() / (max - min)).coerceIn(0f, 1f)
     }
 
     private fun setStreamFraction(stream: Int, fraction: Float) {
-        val max = audioManager.getStreamMaxVolume(stream).coerceAtLeast(1)
-        val target = (fraction.coerceIn(0f, 1f) * max).roundToInt()
+        val min = audioManager.getStreamMinVolume(stream)
+        val max = audioManager.getStreamMaxVolume(stream).coerceAtLeast(min + 1)
+        val target = (min + fraction.coerceIn(0f, 1f) * (max - min)).roundToInt().coerceIn(min, max)
         try {
             audioManager.setStreamVolume(stream, target, 0)
         } catch (_: SecurityException) {
@@ -200,9 +213,20 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     private fun cycleRingerMode() {
+        val nm = getSystemService(NOTIFICATION_SERVICE) as? android.app.NotificationManager
+        val dndGranted = nm?.isNotificationPolicyAccessGranted == true
         val next = when (ringerMode) {
             AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
-            AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+            AudioManager.RINGER_MODE_VIBRATE -> if (dndGranted) {
+                AudioManager.RINGER_MODE_SILENT
+            } else {
+                android.widget.Toast.makeText(
+                    this,
+                    "Grant Do Not Disturb access for Silent mode",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+                AudioManager.RINGER_MODE_NORMAL
+            }
             else -> AudioManager.RINGER_MODE_NORMAL
         }
         try {
@@ -555,6 +579,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         (dp * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        try { unregisterReceiver(volumeReceiver) } catch (_: IllegalArgumentException) {}
         removeOverlay()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         scope.cancel()

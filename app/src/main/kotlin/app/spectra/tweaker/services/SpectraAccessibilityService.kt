@@ -339,9 +339,10 @@ class SpectraAccessibilityService : AccessibilityService() {
         val code   = event.keyCode
         val action = event.action
 
-        // Hardware volume keys (screen ON): show the M3E panel and let the system change the
-        // volume as normal. Never consume the key, and do nothing when the switch is off.
-        if (volumePanelEnabled && isScreenOn && action == KeyEvent.ACTION_DOWN &&
+        // Hardware volume keys (screen ON): only intercept if overlay permission is granted
+        // so we never swallow keys when the panel cannot be shown.
+        if (volumePanelEnabled && isScreenOn &&
+            android.provider.Settings.canDrawOverlays(this) &&
             (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
         ) {
             if (action == KeyEvent.ACTION_DOWN) {
@@ -351,7 +352,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                 } else {
                     android.media.AudioManager.ADJUST_LOWER
                 }
-                am?.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, dir, 0)
+                am?.adjustSuggestedStreamVolume(dir, android.media.AudioManager.USE_DEFAULT_STREAM_TYPE, 0)
                 showVolumePanelFromKey()
             }
             return true
