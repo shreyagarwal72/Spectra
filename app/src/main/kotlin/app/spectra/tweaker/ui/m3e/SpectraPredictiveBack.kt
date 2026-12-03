@@ -333,9 +333,7 @@ fun SpectraPredictiveBackContainer(
                             translationX = size.width * dir * (1f - eased)
                             if (blurEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 val radiusPx = DEPTH_BLUR_MAX_DP.dp.toPx() * (1f - eased)
-                                if (radiusPx > 0.5f) {
-                                    renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
-                                }
+                                renderEffect = if (radiusPx > 0.5f) BlurEffect(radiusPx, radiusPx, TileMode.Clamp) else null
                             }
                         }
                 ) {
