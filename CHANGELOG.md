@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v1.11.1] — 2026-12-03
+
+### Spectra v1.11.1 (194) - Polish & Bug Fixes Update
+
+Clearer 5G SA control in Signal Lock.
+
+- 5G SA only now asks for confirmation
+- Mobile network mode is read back after each change
+
+#### ✨ New Features
+- **signallock**: import signal-lock-sa-update (v1.11.1)
+
+---
+
+
 ## [v1.11.0] — 2026-12-03
 
 ### Spectra v1.11.0 (193) - Signal Lock Update
