@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v1.12.1] — 2026-12-03
+
+### Spectra v1.12.1 (196) - Modular Live Caption Add-on Update
+
+Moved offline Live Caption (Vosk + JNA) into an optional signed add-on APK to keep the main Spectra app small.
+
+- Main Spectra APK no longer bundles Vosk or JNA, shrinking the download size back to ~8 MB.
+- Added optional `Spectra Captions` add-on (`arm64-v8a` & `armeabi-v7a`) with signature-verified IPC and in-app installer.
+- Self-updater now filters out add-on APKs when checking for main Spectra updates.
+
+#### ✨ New Features
+- **livecaption**: move offline Live Caption into optional :captionaddon APK
+
+---
+
+
 ## [v1.12.0] — 2026-12-03
 
 ### Spectra v1.12.0 (195) - Volume Styles & Live Caption Update
