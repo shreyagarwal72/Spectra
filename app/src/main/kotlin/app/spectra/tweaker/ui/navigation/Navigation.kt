@@ -135,6 +135,15 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     )
 }
 
+/** Position of a root tab page in the bottom bar, or -1 for any other page. */
+private fun tabIndex(route: String?): Int = when (route) {
+    Screen.Home.route -> 0
+    Screen.Flows.route -> 1
+    Screen.AppProfiles.route -> 2
+    Screen.Settings.route -> 3
+    else -> -1
+}
+
 /** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
 private fun spectraRouteTitle(route: String): String {
     SpectraAllFeatures.firstOrNull { it.route == route }?.let { return it.title }
@@ -186,6 +195,7 @@ fun SpectraNavHost(
         currentRoute == Screen.AppProfiles.route ||
         currentRoute == Screen.Settings.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
+    val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
 
     // Real gaussian blur on the strip of page content that sits behind the floating bar.
     val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -201,13 +211,33 @@ fun SpectraNavHost(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = { PetalMotion.forwardEnter() },
-        exitTransition = { PetalMotion.forwardExit() },
+        enterTransition = {
+            val from = tabIndex(initialState.destination.route)
+            val to = tabIndex(targetState.destination.route)
+            if (from >= 0 && to >= 0) PetalMotion.tabEnter(to > from) else PetalMotion.forwardEnter()
+        },
+        exitTransition = {
+            val from = tabIndex(initialState.destination.route)
+            val to = tabIndex(targetState.destination.route)
+            if (from >= 0 && to >= 0) PetalMotion.tabExit(to > from) else PetalMotion.forwardExit()
+        },
         popEnterTransition = {
-            if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else PetalMotion.backEnter()
+            val from = tabIndex(initialState.destination.route)
+            val to = tabIndex(targetState.destination.route)
+            when {
+                SpectraPredictiveJunction.gestureDismissed -> EnterTransition.None
+                from >= 0 && to >= 0 -> PetalMotion.tabEnter(to > from)
+                else -> PetalMotion.backEnter()
+            }
         },
         popExitTransition = {
-            if (SpectraPredictiveJunction.gestureDismissed) ExitTransition.None else PetalMotion.backExit()
+            val from = tabIndex(initialState.destination.route)
+            val to = tabIndex(targetState.destination.route)
+            when {
+                SpectraPredictiveJunction.gestureDismissed -> ExitTransition.None
+                from >= 0 && to >= 0 -> PetalMotion.tabExit(to > from)
+                else -> PetalMotion.backExit()
+            }
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
@@ -283,11 +313,13 @@ fun SpectraNavHost(
             currentRoute == Screen.Flows.route ||
             currentRoute == Screen.AppProfiles.route ||
             currentRoute == Screen.Settings.route
+        val isDetail = !isTabPage
         val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
         SpectraFloatingNavBar(
             currentRoute = currentRoute,
             detailTitle = detailTitle,
             searchActive = SpectraSearchState.active,
+            showLabels = navbarLabels && !isDetail,
             onNavigateHome = {
                 if (currentRoute != Screen.Home.route) {
                     navController.popBackStack(Screen.Home.route, inclusive = false)
