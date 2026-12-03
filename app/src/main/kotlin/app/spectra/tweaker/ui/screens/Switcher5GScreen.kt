@@ -65,7 +65,13 @@ fun Switcher5GScreen(navController: NavController) {
     fun runShizukuCommand(cmd: String): Boolean {
         if (!ShizukuManager.isReady()) return false
         return runCatching {
-            val process = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+            val method = Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java,
+            ).apply { isAccessible = true }
+            val process = method.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
             process.waitFor() == 0
         }.getOrDefault(false)
     }
