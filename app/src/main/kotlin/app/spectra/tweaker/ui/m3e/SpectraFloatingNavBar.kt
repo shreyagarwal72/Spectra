@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Layout and liquid pill motion inspired by Essentials (EssentialsFloatingToolbar.kt, MIT, sameerasw.com).
+// Layout, liquid pill and back-collapse motion ported from Essentials
+// (EssentialsFloatingToolbar.kt, MIT, sameerasw.com).
 package app.spectra.tweaker.ui.m3e
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -12,27 +19,23 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Home
@@ -41,54 +44,82 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.zIndex
+import kotlin.math.PI
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlinx.coroutines.launch
 
-private enum class BarMode { TABS, ARROW, DETAIL }
+private enum class TabEffect { POP, SPIN }
 
-private val PillHeight = 62.dp
-private val SearchSize = 64.dp
-private val BarGap = 8.dp
-private val TabInset = 4.dp
+private data class NavItem(
+    val label: String,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+    val effect: TabEffect,
+    val onClick: () -> Unit,
+)
+
+// Same metrics as EssentialsFloatingToolbar.
+private val ItemHeight = 48.dp
+private val ItemWidth = 64.dp
+private val ItemGap = 2.dp
+private val TitleBleedStart = 56.dp
+private val TitleBleedEnd = 4.dp
+private val TitleFade = 12.dp
+
+/** Swipe progress (0..1) after which the bar folds into the back button. Same 5% as Essentials. */
+private const val BACK_COLLAPSE_THRESHOLD = 0.05f
 
 /**
- * Floating bottom bar, Essentials style:
- *  - Home / Settings tabs with a liquid sliding pill,
- *  - a separate Ghostish-shaped search button on the right,
- *  - on every other page the pill turns into a back button + page title,
- *  - while the user swipes back, the pill shrinks into a back arrow that follows the swipe.
- *
- * [detailTitle] is null on Home and Settings and the page title everywhere else.
+ * Floating bottom bar, exact Essentials style:
+ *  - primary coloured HorizontalFloatingToolbar with a background coloured liquid pill,
+ *  - search FAB (primaryContainer) on the right, a Home shortcut FAB on detail pages,
+ *  - detail pages morph the tabs into back button + title with a shared-bounds transition,
+ *  - while the user swipes back the title folds away and only the back button remains.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun SpectraFloatingNavBar(
     currentRoute: String?,
@@ -103,332 +134,340 @@ fun SpectraFloatingNavBar(
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val scheme = MaterialTheme.colorScheme
-    val solidIcons = LocalIconStyleSolid.current
+    val amoled = LocalAmoledEnabled.current
+
+    val toolbarContainer = scheme.primary
+    val toolbarContent = if (amoled) Color.Black else scheme.background
+    val pillColor = toolbarContent
+    val selectedContent = scheme.primary
 
     val isDetail = detailTitle != null
     val isSettings = currentRoute == "settings"
     val selectedIndex = if (isSettings) 1 else 0
 
-    // Keep the last title so it does not flash empty while the bar morphs back to tabs.
-    var lastTitle by remember { mutableStateOf("") }
-    if (detailTitle != null) lastTitle = detailTitle
+    var latestTitle by remember { mutableStateOf(detailTitle ?: "") }
+    if (detailTitle != null) latestTitle = detailTitle
 
-    // Back swipe progress from the page being swiped (published by SpectraPredictiveBackContainer).
-    val backProgress by animateFloatAsState(
-        targetValue = SpectraNavBarBack.progress,
-        animationSpec = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium),
-        label = "bar_back_progress",
+    val items = listOf(
+        NavItem("Home", Icons.Rounded.Home, Icons.Outlined.Home, TabEffect.POP) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onNavigateHome()
+        },
+        NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, TabEffect.SPIN) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onNavigateSettings()
+        },
     )
-    val collapse = (backProgress * 1.8f).coerceIn(0f, 1f)
 
-    val detailT = animateFloatAsState(
-        targetValue = if (isDetail) 1f else 0f,
-        animationSpec = spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow),
-        label = "bar_detail",
-    ).value.coerceIn(0f, 1f)
-
-    val screenW = LocalConfiguration.current.screenWidthDp.dp
-    val fullW = screenW - 32.dp
-    val tabsW = minOf(220.dp, fullW - SearchSize - BarGap)
-    val tabWidth = (tabsW - TabInset * 2) / 2
-    val baseW = lerp(tabsW, fullW, detailT)
-    val pillW = lerp(baseW, PillHeight, collapse)
-    val searchSlotW = lerp(SearchSize, 0.dp, detailT)
-    val gapW = lerp(BarGap, 0.dp, detailT)
-
-    // Liquid pill: the edge that moves ahead is fast, the trailing edge lags and catches up.
-    val pillLeft = remember { Animatable(with(density) { (TabInset + tabWidth * selectedIndex).toPx() }) }
-    val pillRight = remember { Animatable(with(density) { (TabInset + tabWidth * (selectedIndex + 1)).toPx() }) }
-    LaunchedEffect(selectedIndex, tabWidth) {
-        val targetLeft = with(density) { (TabInset + tabWidth * selectedIndex).toPx() }
-        val targetRight = with(density) { (TabInset + tabWidth * (selectedIndex + 1)).toPx() }
-        val lead = spring<Float>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
-        val trail = spring<Float>(0.6f, Spring.StiffnessLow)
-        val movingRight = targetLeft > pillLeft.value
-        launch { pillLeft.animateTo(targetLeft, if (movingRight) trail else lead) }
-        launch { pillRight.animateTo(targetRight, if (movingRight) lead else trail) }
+    // The swiped page publishes its progress; the bar folds once the swipe passes the threshold.
+    val backCollapsed by remember(isDetail) {
+        derivedStateOf { isDetail && SpectraNavBarBack.progress >= BACK_COLLAPSE_THRESHOLD }
     }
+    val collapse by animateFloatAsState(
+        targetValue = if (backCollapsed) 1f else 0f,
+        animationSpec = tween(380, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+        label = "back_collapse",
+    )
 
-    val activeContainer = if (solidIcons) scheme.primary else scheme.primaryContainer
-    val activeContent = if (solidIcons) scheme.onPrimary else scheme.onPrimaryContainer
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val tabbedWidth = ItemWidth * items.size + ItemGap * (items.size - 1)
+    // back button + gap + title has to fit next to the FAB
+    val titleWidth = (screenWidth - 32.dp - 8.dp - 48.dp - 8.dp - 56.dp - 16.dp).coerceIn(0.dp, 240.dp)
 
-    Row(
+    val itemBounds = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
+    val pillLeft = remember { Animatable(0f) }
+    val pillRight = remember { Animatable(0f) }
+    var pillPlaced by remember { mutableStateOf(false) }
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .imePadding()
-            .padding(bottom = 14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(bottom = 8.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            shape = CircleShape,
-            color = scheme.surfaceContainerHigh.copy(alpha = 0.9f),
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp,
-            modifier = Modifier.width(pillW).height(PillHeight),
-        ) {
-            val mode = when {
-                isDetail -> BarMode.DETAIL
-                collapse > 0.15f -> BarMode.ARROW
-                else -> BarMode.TABS
-            }
-            AnimatedContent(
-                targetState = mode,
-                transitionSpec = {
-                    (fadeIn(tween(180, delayMillis = 60)) + scaleIn(initialScale = 0.85f)) togetherWith
-                        (fadeOut(tween(110)) + scaleOut(targetScale = 0.85f))
-                },
-                label = "bar_mode",
-            ) { m ->
-                when (m) {
-                    BarMode.TABS -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .drawBehind {
-                                val top = TabInset.toPx()
-                                val h = size.height - top * 2
-                                drawRoundRect(
-                                    color = activeContainer,
-                                    topLeft = Offset(pillLeft.value, top),
-                                    size = Size((pillRight.value - pillLeft.value).coerceAtLeast(0f), h),
-                                    cornerRadius = CornerRadius(h / 2f, h / 2f),
-                                )
+        HorizontalFloatingToolbar(
+            modifier = Modifier.height(56.dp),
+            expanded = true,
+            contentPadding = PaddingValues(4.dp),
+            colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
+                toolbarContentColor = toolbarContent,
+                toolbarContainerColor = toolbarContainer,
+            ),
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        if (isDetail) onNavigateHome() else onSearch()
+                    },
+                    containerColor = scheme.primaryContainer,
+                    contentColor = scheme.onPrimaryContainer,
+                    shape = MaterialTheme.shapes.large,
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+                ) {
+                    AnimatedContent(
+                        targetState = when {
+                            isDetail -> Icons.Rounded.Home
+                            searchActive -> Icons.Rounded.Close
+                            else -> Icons.Rounded.Search
+                        },
+                        transitionSpec = {
+                            (fadeIn(tween(160)) + scaleIn(initialScale = 0.6f)) togetherWith
+                                (fadeOut(tween(100)) + scaleOut(targetScale = 0.6f))
+                        },
+                        label = "fab_icon",
+                    ) { icon ->
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = when {
+                                isDetail -> "Home"
+                                searchActive -> "Close search"
+                                else -> "Search"
                             },
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = TabInset),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            NavTab(
-                                selected = !isSettings,
-                                label = "Home",
-                                selectedIcon = Icons.Rounded.Home,
-                                unselectedIcon = Icons.Outlined.Home,
-                                width = tabWidth,
-                                selectedColor = activeContent,
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onNavigateHome()
-                                },
-                            )
-                            NavTab(
-                                selected = isSettings,
-                                label = "Settings",
-                                selectedIcon = Icons.Rounded.Settings,
-                                unselectedIcon = Icons.Outlined.Settings,
-                                width = tabWidth,
-                                selectedColor = activeContent,
-                                spinWhenSelected = true,
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onNavigateSettings()
-                                },
-                            )
-                        }
-                    }
-
-                    BarMode.ARROW -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        BackArrow(progress = backProgress, tint = scheme.primary)
-                    }
-
-                    BarMode.DETAIL -> Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = TabInset),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(PillHeight - TabInset * 2)
-                                .clip(CircleShape)
-                                .background(scheme.primaryContainer)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    role = Role.Button,
-                                ) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onBack()
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            BackArrow(progress = backProgress, tint = scheme.onPrimaryContainer)
-                        }
-                        Text(
-                            text = lastTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = scheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(start = 14.dp, end = 18.dp)
-                                .graphicsLayer { alpha = (1f - collapse * 2f).coerceIn(0f, 1f) },
                         )
                     }
                 }
-            }
-        }
+            },
+            content = {
+                SharedTransitionLayout {
+                    AnimatedContent(
+                        targetState = isDetail,
+                        transitionSpec = {
+                            (fadeIn() + scaleIn(initialScale = 0.85f)) togetherWith
+                                (fadeOut() + scaleOut(targetScale = 0.85f)) using SizeTransform(clip = false)
+                        },
+                        contentAlignment = Alignment.Center,
+                        label = "toolbar_mode",
+                    ) { isBackMode ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (isBackMode) {
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onBack()
+                                    },
+                                    modifier = Modifier
+                                        .zIndex(1f)
+                                        .sharedBounds(
+                                            rememberSharedContentState(key = "toolbar_pill"),
+                                            this@AnimatedContent,
+                                            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+                                        )
+                                        .height(ItemHeight)
+                                        .width(ItemHeight + (8.dp + titleWidth) * collapse),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        contentColor = selectedContent,
+                                        containerColor = pillColor,
+                                    ),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "Back",
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
 
-        Spacer(Modifier.width(gapW))
+                                Spacer(Modifier.width(8.dp * (1f - collapse)))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                    modifier = Modifier
+                                        .layout { measurable, constraints ->
+                                            val visible = (titleWidth * (1f - collapse)).roundToPx()
+                                            val start = TitleBleedStart.roundToPx()
+                                            val end = TitleBleedEnd.roundToPx()
+                                            val placeable = measurable.measure(
+                                                constraints.copy(
+                                                    minWidth = visible + start + end,
+                                                    maxWidth = visible + start + end,
+                                                ),
+                                            )
+                                            layout(visible, placeable.height) { placeable.place(-start, 0) }
+                                        }
+                                        .graphicsLayer {
+                                            alpha = 1f - collapse
+                                            compositingStrategy = CompositingStrategy.Offscreen
+                                        }
+                                        .drawWithContent {
+                                            drawContent()
+                                            val fade = TitleFade.toPx() / size.width
+                                            drawRect(
+                                                brush = Brush.horizontalGradient(
+                                                    0f to Color.Transparent,
+                                                    fade to Color.Black,
+                                                    1f - fade to Color.Black,
+                                                    1f to Color.Transparent,
+                                                ),
+                                                blendMode = BlendMode.DstIn,
+                                            )
+                                        }
+                                        .align(Alignment.CenterVertically),
+                                ) {
+                                    AnimatedContent(
+                                        targetState = latestTitle,
+                                        transitionSpec = {
+                                            (fadeIn() + slideInVertically { it / 2 }) togetherWith
+                                                (fadeOut() + slideOutVertically { -it / 2 }) using SizeTransform(clip = false)
+                                        },
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        contentAlignment = Alignment.Center,
+                                        label = "toolbar_title",
+                                    ) { shown ->
+                                        androidx.compose.material3.Text(
+                                            text = shown,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = toolbarContent,
+                                            maxLines = 1,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier
+                                                .basicMarquee()
+                                                .padding(start = TitleBleedStart - TitleBleedEnd),
+                                        )
+                                    }
+                                }
+                            } else {
+                                // ── TABS: liquid pill, the leading edge moves fast, the trailing edge lags ──
+                                val selectedBounds = itemBounds[selectedIndex]
+                                val targetLeft = selectedBounds?.first
+                                val targetRight = selectedBounds?.second
+                                LaunchedEffect(targetLeft, targetRight) {
+                                    if (targetLeft == null || targetRight == null) return@LaunchedEffect
+                                    if (!pillPlaced) {
+                                        pillLeft.snapTo(targetLeft)
+                                        pillRight.snapTo(targetRight)
+                                        pillPlaced = true
+                                        return@LaunchedEffect
+                                    }
+                                    val movingRight = targetLeft > pillLeft.value
+                                    val lead = spring<Float>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
+                                    val trail = spring<Float>(0.6f, Spring.StiffnessLow)
+                                    launch { pillLeft.animateTo(targetLeft, if (movingRight) trail else lead) }
+                                    launch { pillRight.animateTo(targetRight, if (movingRight) lead else trail) }
+                                }
 
-        // Search slot shrinks to nothing on detail pages so the pill can use the full width.
-        Box(
-            modifier = Modifier.width(searchSlotW).height(SearchSize),
-            contentAlignment = Alignment.Center,
-        ) {
-            SearchButton(
-                active = searchActive,
-                enabled = !isDetail,
-                hideProgress = detailT,
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSearch()
-                },
-            )
-        }
+                                Box(contentAlignment = Alignment.CenterStart) {
+                                    if (pillPlaced) {
+                                        Box(
+                                            modifier = Modifier
+                                                .offset { IntOffset(pillLeft.value.roundToInt(), 0) }
+                                                .sharedBounds(
+                                                    rememberSharedContentState(key = "toolbar_pill"),
+                                                    this@AnimatedContent,
+                                                    resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+                                                    renderInOverlayDuringTransition = false,
+                                                )
+                                                .width(with(density) { (pillRight.value - pillLeft.value).coerceAtLeast(0f).toDp() })
+                                                .height(ItemHeight)
+                                                .drawBehind {
+                                                    drawRoundRect(
+                                                        color = pillColor,
+                                                        size = Size(size.width, size.height),
+                                                        cornerRadius = CornerRadius(size.height / 2f),
+                                                    )
+                                                },
+                                        )
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        items.forEachIndexed { index, item ->
+                                            val isSelected = selectedIndex == index
+                                            Box(
+                                                modifier = Modifier.onPlaced { coords ->
+                                                    val x = coords.positionInParent().x
+                                                    itemBounds[index] = x to x + coords.size.width
+                                                },
+                                            ) {
+                                                IconButton(
+                                                    onClick = item.onClick,
+                                                    modifier = Modifier.width(ItemWidth).height(ItemHeight),
+                                                    colors = IconButtonDefaults.iconButtonColors(
+                                                        contentColor = toolbarContent,
+                                                        containerColor = Color.Transparent,
+                                                    ),
+                                                ) {
+                                                    val coverage = if (pillPlaced) {
+                                                        pillCoverage(itemBounds[index], pillLeft.value, pillRight.value)
+                                                    } else if (isSelected) 1f else 0f
+                                                    AnimatedNavIcon(
+                                                        icon = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                                        contentDescription = item.label,
+                                                        tint = lerp(toolbarContent, selectedContent, coverage),
+                                                        selected = isSelected,
+                                                        effect = item.effect,
+                                                    )
+                                                }
+                                            }
+                                            if (index < items.size - 1) Spacer(Modifier.width(ItemGap))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        )
     }
 }
 
+/** How much of an item's slot the sliding pill currently covers, used to cross-fade the icon tint. */
+private fun pillCoverage(bounds: Pair<Float, Float>?, pillLeft: Float, pillRight: Float): Float {
+    if (bounds == null) return 0f
+    val width = bounds.second - bounds.first
+    if (width <= 0f) return 0f
+    val overlap = (minOf(bounds.second, pillRight) - maxOf(bounds.first, pillLeft)).coerceAtLeast(0f)
+    return (overlap / width).coerceIn(0f, 1f)
+}
+
+/** Tab icon with the same select effects as Essentials' AnimatedToolbarIcon (POP and SPIN). */
 @Composable
-private fun NavTab(
+private fun AnimatedNavIcon(
+    icon: ImageVector,
+    contentDescription: String,
+    tint: Color,
     selected: Boolean,
-    label: String,
-    selectedIcon: ImageVector,
-    unselectedIcon: ImageVector,
-    width: Dp,
-    selectedColor: Color,
-    onClick: () -> Unit,
-    spinWhenSelected: Boolean = false,
+    effect: TabEffect,
 ) {
-    val tint by animateColorAsState(
-        targetValue = if (selected) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(220),
-        label = "tab_tint",
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1.12f else 1f,
-        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
-        label = "tab_scale",
-    )
-    val rotation by animateFloatAsState(
-        targetValue = if (selected && spinWhenSelected) 90f else 0f,
-        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
-        label = "tab_rotation",
-    )
-    Row(
-        modifier = Modifier
-            .width(width)
-            .fillMaxHeight()
-            .clip(CircleShape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Tab,
-                onClick = onClick,
-            ),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = if (selected) selectedIcon else unselectedIcon,
-            contentDescription = label,
-            tint = tint,
-            modifier = Modifier
-                .size(22.dp)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    rotationZ = rotation
-                },
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = tint,
-            maxLines = 1,
-            modifier = Modifier.padding(start = 6.dp),
-        )
+    val progress = remember { Animatable(1f) }
+    var initialized by remember { mutableStateOf(false) }
+    LaunchedEffect(selected) {
+        if (!initialized) {
+            initialized = true
+            return@LaunchedEffect
+        }
+        if (selected) {
+            progress.snapTo(0f)
+            val spec = when (effect) {
+                TabEffect.POP -> tween<Float>(450, easing = androidx.compose.animation.core.LinearEasing)
+                TabEffect.SPIN -> tween<Float>(650, easing = FastOutSlowInEasing)
+            }
+            progress.animateTo(1f, spec)
+        } else if (progress.value < 1f) {
+            progress.animateTo(1f, tween(((1f - progress.value) * 250).toInt(), easing = androidx.compose.animation.core.LinearEasing))
+        }
     }
-}
-
-/** Back arrow that slides left and grows while the swipe progresses. */
-@Composable
-private fun BackArrow(progress: Float, tint: Color) {
     Icon(
-        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-        contentDescription = "Back",
+        imageVector = icon,
+        contentDescription = contentDescription,
         tint = tint,
         modifier = Modifier
             .size(24.dp)
             .graphicsLayer {
-                val s = 1f + 0.35f * progress
-                scaleX = s
-                scaleY = s
-                translationX = -10.dp.toPx() * progress
+                val p = progress.value
+                val bell = sin(PI * p).toFloat()
+                when (effect) {
+                    TabEffect.POP -> {
+                        val s = 1f + 0.22f * bell
+                        scaleX = s
+                        scaleY = s
+                    }
+                    TabEffect.SPIN -> {
+                        rotationZ = 180f * p
+                        val s = 1f + 0.1f * bell
+                        scaleX = s
+                        scaleY = s
+                    }
+                }
             },
     )
-}
-
-@Composable
-private fun SearchButton(
-    active: Boolean,
-    enabled: Boolean,
-    hideProgress: Float,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.86f else 1f,
-        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
-        label = "search_press",
-    )
-    val iconRotation by animateFloatAsState(
-        targetValue = if (active) 90f else 0f,
-        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
-        label = "search_rot",
-    )
-    Surface(
-        shape = GhostishSearchShape,
-        color = scheme.primaryContainer,
-        contentColor = scheme.onPrimaryContainer,
-        tonalElevation = 2.dp,
-        shadowElevation = 6.dp,
-        modifier = Modifier
-            .requiredSize(SearchSize)
-            .graphicsLayer {
-                val s = pressScale * (1f - hideProgress)
-                scaleX = s
-                scaleY = s
-                alpha = 1f - hideProgress
-            }
-            .clip(GhostishSearchShape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            AnimatedContent(
-                targetState = active,
-                transitionSpec = { (fadeIn(tween(160)) + scaleIn(initialScale = 0.6f)) togetherWith fadeOut(tween(100)) },
-                label = "search_icon",
-            ) { isActive ->
-                Icon(
-                    imageVector = if (isActive) Icons.Rounded.Close else Icons.Rounded.Search,
-                    contentDescription = if (isActive) "Close search" else "Search",
-                    tint = scheme.primary,
-                    modifier = Modifier
-                        .size(26.dp)
-                        .graphicsLayer { rotationZ = if (isActive) 0f else iconRotation },
-                )
-            }
-        }
-    }
 }
