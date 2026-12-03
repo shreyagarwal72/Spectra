@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.spectra.tweaker.features.livecaption
+package app.spectra.tweaker.captions
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers

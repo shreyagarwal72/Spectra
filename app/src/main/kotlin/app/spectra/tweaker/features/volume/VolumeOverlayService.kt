@@ -94,7 +94,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import app.spectra.tweaker.features.livecaption.LiveCaptionService
+import app.spectra.tweaker.features.livecaption.AddonStatus
+import app.spectra.tweaker.features.livecaption.CaptionAddonClient
 import androidx.compose.runtime.collectAsState
 
 class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
@@ -410,7 +411,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     @Composable
     private fun CollapsedVolumeBar() {
-        val captionOn by LiveCaptionService.isRunning.collectAsState()
+        val captionOn by CaptionAddonClient.isRunning.collectAsState()
         M3EVolumeBar(
             captionOn = captionOn,
             onCaptionClick = { toggleCaption() },
@@ -591,7 +592,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             stopSelf()
                         },
                     )
-                    val captionOn by LiveCaptionService.isRunning.collectAsState()
+                    val captionOn by CaptionAddonClient.isRunning.collectAsState()
                     Column(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -680,7 +681,17 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private fun toggleCaption() {
         val context = this
         removeOverlay()
-        LiveCaptionService.toggle(context)
+        if (CaptionAddonClient.verifyAddon(context) is AddonStatus.Ready) {
+            CaptionAddonClient.toggle(context)
+        } else {
+            runCatching {
+                context.startActivity(
+                    Intent(context, app.spectra.tweaker.MainActivity::class.java)
+                        .putExtra("route", "live_caption")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
         stopSelf()
     }
 

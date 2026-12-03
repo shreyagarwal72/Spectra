@@ -18,8 +18,8 @@ android {
         applicationId = "app.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 195
-        versionName = "1.12.0"
+        versionCode = 196
+        versionName = "1.12.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Rate & Review backend (Firebase, free Spark plan). Public web values; Firestore rules protect data.
@@ -126,9 +126,6 @@ dependencies {
     implementation(libs.appiconloader)
     implementation(libs.commons.text)
     implementation(libs.hiddenapibypass)
-
-    // Offline speech recognition for Live Caption (brings JNA)
-    implementation(libs.vosk.android)
 
     // Utilities used by native Spectra features
     implementation(libs.gson)

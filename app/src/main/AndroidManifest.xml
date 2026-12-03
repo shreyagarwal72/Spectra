@@ -2,6 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission
+        android:name="app.spectra.tweaker.permission.CAPTION_CONTROL"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="app.spectra.tweaker.permission.CAPTION_CONTROL" />
+
+    <queries>
+        <package android:name="app.spectra.tweaker.captions" />
+    </queries>
+
     <!-- ═══════════════════════════════════════════════════════════════════════
          SPECTRA CORE PERMISSIONS
     ════════════════════════════════════════════════════════════════════════ -->
@@ -414,16 +423,17 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
 
-        <service
-            android:name=".features.livecaption.LiveCaptionService"
-            android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
-        <activity
-            android:name=".features.livecaption.LiveCaptionConsentActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver
+            android:name=".features.livecaption.CaptionStateReceiver"
+            android:exported="true"
+            android:permission="app.spectra.tweaker.permission.CAPTION_CONTROL">
+            <intent-filter>
+                <action android:name="app.spectra.tweaker.captions.ACTION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".features.livecaption.CaptionAddonInstallReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".features.intentshell.IntentShellReceiver"
