@@ -191,7 +191,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", Icons.Rounded.DeveloperBoard, Screen.GpuRenderer.route, "Device & System", iconColor = 0xFF6A1B9AL),
     FeatureItem("Chromatica", "System-wide Monet colours, root & non-root, auto-applied on boot", Icons.Rounded.Palette, Screen.Chromatica.route, "Device & System", iconColor = 0xFFD81B60L),
     FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Switcher 5G", "Force 5G/LTE network mode & radio info", Icons.Rounded.SignalCellularAlt, Screen.Switcher5G.route, "Device & System", iconColor = 0xFF00BCD4L, badge = "Dedicated App"),
+    FeatureItem("Signal Lock", "Lock Wi-Fi band and mobile network mode", Icons.Rounded.SignalCellularAlt, Screen.SignalLock.route, "Device & System", iconColor = 0xFF00BCD4L),
     FeatureItem("OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", Icons.Rounded.GridView, Screen.PixelGridSaver.route, "Device & System", iconColor = 0xFF2E7D32L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     FeatureItem("Accessibility Manager", "Toggle & keep-alive accessibility services", Icons.Rounded.AccessibilityNew, Screen.AccessibilityManager.route, "Device & System", iconColor = 0xFF3949ABL),
