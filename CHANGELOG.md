@@ -1,5 +1,32 @@
 # Spectra Changelog
 
+## [v1.10.0] — 2026-12-03
+
+### Spectra v1.10.0 (192) - Smart Updater Update
+
+Spectra now updates itself: it finds new releases, downloads them and installs them in the background, with a fresh updater screen and full changelogs.
+
+- New App updates screen in Material 3 Expressive with an update banner, live download progress and expandable "What's new" cards
+- Automatic install: new versions download over Wi-Fi and install on their own (silently with Shizuku, or with the Android installer)
+- Changelogs for every version you skipped, plus a "Spectra updated" notification after each update
+- Resumable downloads with checksum, package and version checks before anything is installed
+- Choose how often Spectra checks, Wi-Fi only, and whether to include pre-releases
+- Removed the old update checker, tracked-repo updater and its settings
+- Fixed the missing install permission that stopped in-app updates from installing
+
+#### ✨ New Features
+- **updater**: import spectra-smart-updater (v1.10.0)
+
+#### 🐛 Bug Fixes
+- update AutoMirrored icon imports
+
+#### 🔧 Chores
+- fix deprecated AutoMirrored icon and unnecessary !! warnings
+- **changelog**: auto-update changelog for v1.9.1 [skip ci]
+
+---
+
+
 ## [v1.9.1] — 2026-12-03
 
 ### Spectra v1.9.1 (191)
