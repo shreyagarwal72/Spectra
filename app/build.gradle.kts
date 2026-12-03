@@ -11,13 +11,15 @@ val releaseKeyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").orNull
 android {
     namespace = "app.spectra.tweaker"
     compileSdk = 37
+    // Compose UI 1.13 (needed for the native gradient blur) requires compileSdk 37.1+.
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "app.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 154
-        versionName = "1.7.2"
+        versionCode = 155
+        versionName = "1.7.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Rate & Review backend (Firebase, free Spark plan). Public web values; Firestore rules protect data.
