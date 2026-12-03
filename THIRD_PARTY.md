@@ -36,7 +36,12 @@ The following upstream and third-party projects, libraries, and assets are used 
 - **Source**: https://github.com/eyalm2000/adns
 - **Usage**: Private DNS (`private_dns_mode` / `private_dns_specifier`) controller concepts, DoT provider presets, and Quick Settings toggle adapted into Spectra's M3E `PrivateDnsScreen`.
 
-## 7. Libraries
+## 7. Zenith (`1372Slash/Zenith`)
+- **Source**: https://github.com/1372Slash/Zenith
+- **License**: GPL-3.0
+- **Usage**: The featured carousel on the home screen (`SpectraFeaturedCarousel.kt`) is adapted from Zenith's `FeaturedCarousel`: weighted focus cards, pager gestures, auto-advance and the progress page indicator.
+
+## 8. Libraries
 See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Shizuku, Dhizuku, Coil, Gson, and Material dependencies.
 
 ## GAMA — Graphics API Manager for Android
