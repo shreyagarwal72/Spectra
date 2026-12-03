@@ -104,6 +104,7 @@ sealed class Screen(val route: String) {
     object GpuRenderer         : Screen("gpu_renderer")
     object Chromatica          : Screen("chromatica")
     object HotspotManager      : Screen("hotspot_manager")
+    object ExtraDim            : Screen("extra_dim")
     object SignalLock          : Screen("signal_lock")
     object PixelGridSaver      : Screen("pixel_grid_saver")
     object AppUpdates          : Screen("app_updates")
@@ -308,6 +309,7 @@ fun SpectraNavHost(
         composable(Screen.GpuRenderer.route)        { entry -> PredictiveScreen(navController, entry) { GpuRendererScreen(navController) } }
         composable(Screen.Chromatica.route)         { entry -> PredictiveScreen(navController, entry) { ChromaticaScreen(navController) } }
         composable(Screen.HotspotManager.route)     { entry -> PredictiveScreen(navController, entry) { HotspotManagerScreen(navController) } }
+        composable(Screen.ExtraDim.route)           { entry -> PredictiveScreen(navController, entry) { ExtraDimScreen(navController) } }
         composable(Screen.SignalLock.route)         { entry -> PredictiveScreen(navController, entry) { SignalLockScreen(navController) } }
         composable(Screen.PixelGridSaver.route)     { entry -> PredictiveScreen(navController, entry) { PixelGridSaverScreen(navController) } }
         composable(Screen.AppUpdates.route)         { entry -> PredictiveScreen(navController, entry) { AppUpdatesScreen(navController) } }

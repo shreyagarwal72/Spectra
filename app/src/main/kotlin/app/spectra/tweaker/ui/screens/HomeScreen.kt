@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -188,6 +189,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Screensaver", "Beautiful screensaver themes", Icons.Rounded.Slideshow, Screen.Screensaver.route, "Visuals", iconColor = 0xFF1565C0L),
     FeatureItem("Media Lab", "Upscale, strip EXIF & compress WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
     FeatureItem("Universal PiP", "Force Picture-in-Picture for any app", Icons.Rounded.PictureInPictureAlt, Screen.UniversalPip.route, "Visuals", iconColor = 0xFF009688L),
+    FeatureItem("Extra Dim", "Dim screen beyond minimum brightness", Icons.Rounded.BrightnessLow, Screen.ExtraDim.route, "Visuals", iconColor = 0xFF5C6BC0L),
     // Productivity
     FeatureItem("Activity Studio", "Launch any activity, pin shortcuts & run with extras", Icons.Rounded.RocketLaunch, Screen.ActivityStudio.route, "Developer & Power", iconColor = 0xFF5E35B1L),
     FeatureItem("Notification Hub", "History log, auto-dismiss & snooze rules", Icons.Rounded.Notifications, Screen.NotificationHub.route, "Productivity", iconColor = 0xFFFF6D00L),
