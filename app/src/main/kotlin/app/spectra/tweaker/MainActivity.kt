@@ -307,6 +307,8 @@ class MainActivity : ComponentActivity() {
                 "com.aistra.hail.services.QSTileService" -> Screen.AppFreezer.route
                 else -> Screen.CustomQSTiles.route
             }
+        } else if (intent?.getStringExtra("route") == "notifications") {
+            Screen.Notifications.route
         } else {
             Screen.Home.route
         }
