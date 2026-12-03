@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.11.1", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.11.1",
+    body: "### Spectra v1.11.1 (194) - Polish & Bug Fixes Update\n\nClearer 5G SA control in Signal Lock.\n\n- 5G SA only now asks for confirmation\n- Mobile network mode is read back after each change\n\n#### ✨ New Features\n- **signallock**: import signal-lock-sa-update (v1.11.1)"
+  },
+  {
     version: "1.11.0", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.11.0",
     body: "### Spectra v1.11.0 (193) - Signal Lock Update\n\nSwitcher 5G is now Signal Lock, with a working Wi-Fi band lock.\n\n- Lock a network to 5/6 GHz or 2.4 GHz, with automatic fallback\n- Background watcher that re-arms after reboot\n- Mobile network mode now uses Android's phone service (Shizuku)\n- Redesigned Material 3 Expressive page\n\n#### ✨ New Features\n- **signallock**: import spectra-signal-lock-changes (v1.11.0)"
   },
