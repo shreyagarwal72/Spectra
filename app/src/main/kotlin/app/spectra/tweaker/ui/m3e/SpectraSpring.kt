@@ -103,6 +103,16 @@ object PetalMotion {
             slideOutHorizontally(spatialDefault()) { it / 12 } +
             scaleOut(spatialDefault(), targetScale = 0.985f)
 
+    // Sibling tab switch (bottom bar): the page slides in the direction of the tab that was tapped,
+    // in step with the liquid pill, instead of looking like a pushed page.
+    fun tabEnter(forward: Boolean): EnterTransition =
+        fadeIn(effectsDefault()) +
+            slideInHorizontally(spatialDefault()) { if (forward) it / 5 else -it / 5 }
+
+    fun tabExit(forward: Boolean): ExitTransition =
+        fadeOut(effectsFast()) +
+            slideOutHorizontally(spatialDefault()) { if (forward) -it / 5 else it / 5 }
+
     // Expand/collapse used for revealing content in place (sections, disclosure rows, banners).
     fun expandEnter(): EnterTransition =
         fadeIn(effectsDefault()) + expandVertically(spatialDefault())

@@ -70,7 +70,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -78,13 +77,25 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import android.view.HapticFeedbackConstants
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -95,13 +106,11 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class TabEffect { POP, SPIN }
-
 private data class NavItem(
     val label: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
-    val effect: TabEffect,
+    val effect: NavIconEffect,
     val onClick: () -> Unit,
 )
 
@@ -112,6 +121,9 @@ private val ItemGap = 2.dp
 private val TitleBleedStart = 56.dp
 private val TitleBleedEnd = 4.dp
 private val TitleFade = 12.dp
+private val LabelStart = 12.dp
+private val LabelEnd = 4.dp
+private val LabelFade = 8.dp
 
 /** Swipe progress (0..1) after which the bar folds into the back button. Same 5% as Essentials. */
 private const val BACK_COLLAPSE_THRESHOLD = 0.05f
@@ -132,6 +144,7 @@ fun SpectraFloatingNavBar(
     currentRoute: String?,
     detailTitle: String?,
     searchActive: Boolean,
+    showLabels: Boolean,
     onNavigateHome: () -> Unit,
     onNavigateFlows: () -> Unit,
     onNavigateProfiles: () -> Unit,
@@ -140,7 +153,8 @@ fun SpectraFloatingNavBar(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val haptic = LocalHapticFeedback.current
+    val view = LocalView.current
+    val tick: () -> Unit = { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
     val density = LocalDensity.current
     val scheme = MaterialTheme.colorScheme
     val amoled = LocalAmoledEnabled.current
@@ -162,20 +176,20 @@ fun SpectraFloatingNavBar(
     if (detailTitle != null) latestTitle = detailTitle
 
     val items = listOf(
-        NavItem("Home", Icons.Rounded.Home, Icons.Outlined.Home, TabEffect.POP) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        NavItem("Home", Icons.Rounded.Home, Icons.Outlined.Home, NavIconEffect.REVEAL) {
+            tick()
             onNavigateHome()
         },
-        NavItem("Flows", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, TabEffect.POP) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        NavItem("Flows", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, NavIconEffect.SHINE) {
+            tick()
             onNavigateFlows()
         },
-        NavItem("Profiles", Icons.Rounded.Apps, Icons.Outlined.Apps, TabEffect.POP) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        NavItem("Profiles", Icons.Rounded.Apps, Icons.Outlined.Apps, NavIconEffect.SHAKE) {
+            tick()
             onNavigateProfiles()
         },
-        NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, TabEffect.SPIN) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, NavIconEffect.SPIN) {
+            tick()
             onNavigateSettings()
         },
     )
@@ -217,7 +231,16 @@ fun SpectraFloatingNavBar(
     val collapseValue = collapse.value
 
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val tabbedWidth = ItemWidth * items.size + ItemGap * (items.size - 1)
+    val textMeasurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val selectedLabel = items[selectedIndex].label
+    val labelTextWidth = remember(selectedLabel, labelStyle) {
+        with(density) { textMeasurer.measure(selectedLabel, labelStyle, maxLines = 1, softWrap = false).size.width.toDp() }
+    }
+    val maxTabbedWidth = (screenWidth - 32.dp - 8.dp - 64.dp).coerceAtLeast(ItemHeight)
+    val iconSlotsWidth = (ItemHeight + ItemGap) * (items.size - 1)
+    val selectedLabeledWidth = (LabelStart + 24.dp + LabelFade * 2 + labelTextWidth + LabelEnd)
+        .coerceIn(ItemHeight, (maxTabbedWidth - iconSlotsWidth).coerceAtLeast(ItemHeight))
     // back button + gap + title has to fit next to the FAB
     val titleWidth = (screenWidth - 32.dp - 8.dp - 48.dp - 8.dp - 56.dp - 16.dp).coerceIn(0.dp, 240.dp)
 
@@ -261,7 +284,7 @@ fun SpectraFloatingNavBar(
             floatingActionButton = {
                 FloatingActionButton(
                     onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        tick()
                         if (isDetail) onNavigateHome() else onSearch()
                     },
                     containerColor = scheme.primaryContainer,
@@ -319,7 +342,7 @@ fun SpectraFloatingNavBar(
                             if (isBackMode) {
                                 IconButton(
                                     onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        tick()
                                         onBack()
                                     },
                                     modifier = Modifier
@@ -406,9 +429,10 @@ fun SpectraFloatingNavBar(
                                 val selectedBounds = itemBounds[selectedIndex]
                                 val targetLeft = selectedBounds?.first
                                 val targetRight = selectedBounds?.second
-                                LaunchedEffect(targetLeft, targetRight) {
+                                LaunchedEffect(targetLeft, targetRight, showLabels) {
                                     if (targetLeft == null || targetRight == null) return@LaunchedEffect
-                                    if (!pillPlaced) {
+                                    // While tabs are resizing for labels the pill just follows the layout.
+                                    if (!pillPlaced || showLabels) {
                                         pillLeft.snapTo(targetLeft)
                                         pillRight.snapTo(targetRight)
                                         pillPlaced = true
@@ -421,7 +445,12 @@ fun SpectraFloatingNavBar(
                                     launch { pillRight.animateTo(targetRight, if (movingRight) lead else trail) }
                                 }
 
-                                Box(contentAlignment = Alignment.CenterStart) {
+                                var rowSize by remember { mutableStateOf(IntSize.Zero) }
+                                var pillPosition by remember { mutableStateOf(Offset.Zero) }
+                                Box(
+                                    contentAlignment = Alignment.CenterStart,
+                                    modifier = Modifier.onSizeChanged { rowSize = it },
+                                ) {
                                     if (pillPlaced) {
                                         Box(
                                             modifier = Modifier
@@ -434,18 +463,40 @@ fun SpectraFloatingNavBar(
                                                 )
                                                 .width(with(density) { (pillRight.value - pillLeft.value).coerceAtLeast(0f).toDp() })
                                                 .height(ItemHeight)
+                                                .onPlaced { pillPosition = it.positionInParent() }
                                                 .drawBehind {
-                                                    drawRoundRect(
-                                                        color = pillColor,
-                                                        size = Size(size.width, size.height),
-                                                        cornerRadius = CornerRadius(size.height / 2f),
+                                                    // The bouncy trailing edge may overshoot: clip the pill to the bar's shape.
+                                                    val pill = Path().apply {
+                                                        addRoundRect(RoundRect(size.toRect(), CornerRadius(size.height / 2f)))
+                                                    }
+                                                    val rowRect = Rect(
+                                                        -pillPosition.x,
+                                                        -pillPosition.y,
+                                                        rowSize.width - pillPosition.x,
+                                                        rowSize.height - pillPosition.y,
                                                     )
+                                                    val row = Path().apply {
+                                                        addRoundRect(RoundRect(rowRect, CornerRadius(rowRect.height / 2f)))
+                                                    }
+                                                    drawPath(Path.combine(PathOperation.Intersect, pill, row), pillColor)
                                                 },
                                         )
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         items.forEachIndexed { index, item ->
                                             val isSelected = selectedIndex == index
+                                            val itemWidth by animateDpAsState(
+                                                targetValue = when {
+                                                    showLabels -> if (isSelected) selectedLabeledWidth else ItemHeight
+                                                    else -> ItemWidth
+                                                },
+                                                animationSpec = if (showLabels) {
+                                                    tween(durationMillis = 300, easing = LinearOutSlowInEasing)
+                                                } else {
+                                                    spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+                                                },
+                                                label = "item_width_$index",
+                                            )
                                             Box(
                                                 modifier = Modifier.onPlaced { coords ->
                                                     val x = coords.positionInParent().x
@@ -454,7 +505,7 @@ fun SpectraFloatingNavBar(
                                             ) {
                                                 IconButton(
                                                     onClick = item.onClick,
-                                                    modifier = Modifier.width(ItemWidth).height(ItemHeight),
+                                                    modifier = Modifier.width(itemWidth).height(ItemHeight),
                                                     colors = IconButtonDefaults.iconButtonColors(
                                                         contentColor = toolbarContent,
                                                         containerColor = Color.Transparent,
@@ -463,13 +514,53 @@ fun SpectraFloatingNavBar(
                                                     val coverage = if (pillPlaced) {
                                                         pillCoverage(itemBounds[index], pillLeft.value, pillRight.value)
                                                     } else if (isSelected) 1f else 0f
-                                                    AnimatedNavIcon(
-                                                        icon = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                                        contentDescription = item.label,
-                                                        tint = lerp(toolbarContent, selectedContent, coverage),
-                                                        selected = isSelected,
-                                                        effect = item.effect,
-                                                    )
+                                                    val tint = lerp(toolbarContent, selectedContent, coverage)
+                                                    val labelShown = showLabels && isSelected
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.Center,
+                                                        modifier = if (labelShown) Modifier.padding(start = LabelStart, end = LabelEnd) else Modifier,
+                                                    ) {
+                                                        AnimatedNavIcon(
+                                                            icon = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                                            contentDescription = item.label,
+                                                            tint = tint,
+                                                            selected = isSelected,
+                                                            effect = item.effect,
+                                                            modifier = Modifier.size(24.dp),
+                                                        )
+                                                        if (labelShown) {
+                                                            Box(
+                                                                modifier = Modifier
+                                                                    .weight(1f, fill = false)
+                                                                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                                                                    .drawWithContent {
+                                                                        drawContent()
+                                                                        val fade = LabelFade.toPx() / size.width
+                                                                        drawRect(
+                                                                            brush = Brush.horizontalGradient(
+                                                                                0f to Color.Transparent,
+                                                                                fade to Color.Black,
+                                                                                1f - fade to Color.Black,
+                                                                                1f to Color.Transparent,
+                                                                            ),
+                                                                            blendMode = BlendMode.DstIn,
+                                                                        )
+                                                                    },
+                                                            ) {
+                                                                Text(
+                                                                    text = item.label,
+                                                                    style = labelStyle,
+                                                                    color = tint,
+                                                                    maxLines = 1,
+                                                                    softWrap = false,
+                                                                    modifier = Modifier
+                                                                        .basicMarquee(iterations = Int.MAX_VALUE)
+                                                                        .padding(horizontal = LabelFade),
+                                                                )
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
                                             if (index < items.size - 1) Spacer(Modifier.width(ItemGap))
@@ -492,57 +583,4 @@ private fun pillCoverage(bounds: Pair<Float, Float>?, pillLeft: Float, pillRight
     if (width <= 0f) return 0f
     val overlap = (minOf(bounds.second, pillRight) - maxOf(bounds.first, pillLeft)).coerceAtLeast(0f)
     return (overlap / width).coerceIn(0f, 1f)
-}
-
-/** Tab icon with the same select effects as Essentials' AnimatedToolbarIcon (POP and SPIN). */
-@Composable
-private fun AnimatedNavIcon(
-    icon: ImageVector,
-    contentDescription: String,
-    tint: Color,
-    selected: Boolean,
-    effect: TabEffect,
-) {
-    val progress = remember { Animatable(1f) }
-    var initialized by remember { mutableStateOf(false) }
-    LaunchedEffect(selected) {
-        if (!initialized) {
-            initialized = true
-            return@LaunchedEffect
-        }
-        if (selected) {
-            progress.snapTo(0f)
-            val spec = when (effect) {
-                TabEffect.POP -> tween<Float>(450, easing = androidx.compose.animation.core.LinearEasing)
-                TabEffect.SPIN -> tween<Float>(650, easing = FastOutSlowInEasing)
-            }
-            progress.animateTo(1f, spec)
-        } else if (progress.value < 1f) {
-            progress.animateTo(1f, tween(((1f - progress.value) * 250).toInt(), easing = androidx.compose.animation.core.LinearEasing))
-        }
-    }
-    Icon(
-        imageVector = icon,
-        contentDescription = contentDescription,
-        tint = tint,
-        modifier = Modifier
-            .size(24.dp)
-            .graphicsLayer {
-                val p = progress.value
-                val bell = sin(PI * p).toFloat()
-                when (effect) {
-                    TabEffect.POP -> {
-                        val s = 1f + 0.22f * bell
-                        scaleX = s
-                        scaleY = s
-                    }
-                    TabEffect.SPIN -> {
-                        rotationZ = 180f * p
-                        val s = 1f + 0.1f * bell
-                        scaleX = s
-                        scaleY = s
-                    }
-                }
-            },
-    )
 }
