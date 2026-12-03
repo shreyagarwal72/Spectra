@@ -37,13 +37,7 @@ fun Modifier.spectraBottomBlur(
     }
     val heightPx = with(density) { height.toPx() }
 
-    val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        this.blur(radius = maxRadius, edgeTreatment = BlurredEdgeTreatment.Rectangle)
-    } else {
-        this
-    }
-
-    base.drawWithContent {
+    return@composed drawWithContent {
         drawContent()
         drawRect(
             brush = Brush.verticalGradient(
