@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 
 /**
  * AppFreezerHelper — manages force-stopping apps via Shizuku shell.
@@ -31,21 +32,12 @@ class AppFreezerHelper {
          * Requires Shizuku (shell-level adb permission).
          * Returns true if the command exited successfully.
          */
-        fun forceStopApp(packageName: String): Boolean = try {
-            val proc = Runtime.getRuntime()
-                .exec(arrayOf("sh", "-c", "am force-stop $packageName"))
-            // drain stderr
-            proc.errorStream.readBytes()
-            proc.waitFor() == 0
-        } catch (_: Exception) { false }
+        fun forceStopApp(packageName: String): Boolean =
+            ShizukuProcessHelper.runCommand("am force-stop $packageName")
 
         // Kill all background processes for [packageName]. Secondary method used as fallback after force-stop.
-        fun killBackgroundProcesses(packageName: String): Boolean = try {
-            val proc = Runtime.getRuntime()
-                .exec(arrayOf("sh", "-c", "am kill $packageName"))
-            proc.errorStream.readBytes()
-            proc.waitFor() == 0
-        } catch (_: Exception) { false }
+        fun killBackgroundProcesses(packageName: String): Boolean =
+            ShizukuProcessHelper.runCommand("am kill $packageName")
 
         /**
          * Force-stop using both am force-stop AND am kill for thoroughness.
@@ -71,12 +63,10 @@ class AppFreezerHelper {
                 .filter { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
                 .sortedBy { context.packageManager.getApplicationLabel(it).toString() }
 
-        // Returns all currently running packages via `am dump-stack`. Used to show a "running" badge in the app list.
+        // Returns all currently running packages via `am stack list`. Used to show a "running" badge in the app list.
         fun getRunningPackages(): Set<String> = try {
-            val proc = Runtime.getRuntime()
-                .exec(arrayOf("sh", "-c", "am stack list 2>/dev/null | grep 'packageName'"))
-            val out = proc.inputStream.bufferedReader().readText()
-            proc.waitFor()
+            val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("am stack list 2>/dev/null | grep 'packageName'")
+            if (!ok) return emptySet()
             // grab package names from output
             Regex("packageName=([\\w.]+)").findAll(out)
                 .map { it.groupValues[1] }.toSet()

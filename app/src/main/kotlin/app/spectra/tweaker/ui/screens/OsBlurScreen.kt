@@ -12,8 +12,6 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.features.osblur.OsBlurHelper
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
-import app.spectra.tweaker.ui.m3e.PetalGroupSwitchRow
+import app.spectra.tweaker.ui.m3e.PetalGroupToggleRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
@@ -81,18 +79,23 @@ fun OsBlurScreen(navController: NavController) {
                         active -> "Cross-window and system UI blurs are active"
                         else -> "Window blurs are currently turned off"
                     },
+                    statusText = when {
+                        current == null -> "Checking"
+                        !supported -> "Unsupported"
+                        active -> "Enabled"
+                        else -> "Disabled"
+                    },
                     icon = if (active) Icons.Rounded.BlurOn else Icons.Rounded.BlurOff,
-                    isActive = active,
-                    accentColor = if (supported) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    statusActive = supported && active,
                 )
             }
 
             if (message != null) {
                 item {
                     PetalInfoCard(
-                        title = "Status",
-                        body = message!!,
                         icon = Icons.Rounded.Info,
+                        title = "Status",
+                        subtitle = message!!,
                     )
                 }
             }
@@ -100,24 +103,23 @@ fun OsBlurScreen(navController: NavController) {
             if (current != null && !current.canToggle && current.isSupported) {
                 item {
                     PetalInfoCard(
-                        title = "Privilege Required",
-                        body = "Grant Shizuku, Root, or WRITE_SECURE_SETTINGS to toggle global window blurs.",
                         icon = Icons.Rounded.Warning,
+                        title = "Privilege Required",
+                        subtitle = "Grant Shizuku or WRITE_SECURE_SETTINGS to toggle global window blurs.",
+                        isError = true,
                     )
                 }
             }
 
             item {
                 PetalSettingsSection(title = "Controls") {
-                    PetalGroupSwitchRow(
+                    PetalGroupToggleRow(
+                        icon = Icons.Rounded.BlurOn,
                         title = "Enable OS Level Blur",
                         subtitle = "Toggles global disable_window_blurs setting",
                         checked = current?.settingEnabled == true,
                         enabled = !busy && current?.isSupported == true && current.canToggle,
                         position = petalGroupPositionFor(0, 2),
-                        leadingContent = {
-                            Icon(Icons.Rounded.BlurOn, contentDescription = null)
-                        },
                         onCheckedChange = { enable ->
                             busy = true
                             message = null
@@ -134,12 +136,10 @@ fun OsBlurScreen(navController: NavController) {
                         },
                     )
                     PetalGroupRow(
+                        icon = Icons.Rounded.Refresh,
                         title = "Refresh Status",
                         subtitle = "Re-check WindowManager & SurfaceFlinger state",
                         position = petalGroupPositionFor(1, 2),
-                        leadingContent = {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null)
-                        },
                         onClick = { refresh() },
                     )
                 }
@@ -158,9 +158,9 @@ fun OsBlurScreen(navController: NavController) {
                         null -> "Unavailable"
                     }
                     PetalInfoCard(
-                        title = "Diagnostics",
-                        body = "SurfaceFlinger: $sfText • WindowManager: $wmText • Global setting: ${if (current.settingEnabled) "Enabled (0)" else "Disabled (1)"}",
                         icon = Icons.Rounded.Info,
+                        title = "Diagnostics",
+                        subtitle = "SurfaceFlinger: $sfText • WindowManager: $wmText • Global setting: ${if (current.settingEnabled) "Enabled (0)" else "Disabled (1)"}",
                     )
                 }
             }

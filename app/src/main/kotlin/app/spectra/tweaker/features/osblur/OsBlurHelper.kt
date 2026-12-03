@@ -5,7 +5,8 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
-import app.spectra.tweaker.utils.ShellExecutor
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -29,8 +30,8 @@ object OsBlurHelper {
         val apiSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
         val sfProp = runCatching {
-            val res = ShellExecutor.exec("getprop ro.surface_flinger.supports_background_blur")
-            res.output.trim().takeIf { it.isNotEmpty() }
+            val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("getprop ro.surface_flinger.supports_background_blur")
+            if (ok) out.trim().takeIf { it.isNotEmpty() } else null
         }.getOrNull()
         val sfSupported = when (sfProp) {
             "1", "true" -> true
@@ -50,7 +51,7 @@ object OsBlurHelper {
             Settings.Global.getInt(context.contentResolver, "disable_window_blurs", 0)
         }.getOrDefault(0)
 
-        val canToggle = apiSupported && (ShellExecutor.hasPrivilegedShell() || hasWriteSecureSettings(context))
+        val canToggle = apiSupported && (ShizukuManager.isReady() || hasWriteSecureSettings(context))
 
         Status(
             apiSupported = apiSupported,
@@ -71,11 +72,11 @@ object OsBlurHelper {
             if (ok) return@withContext Result.success(Unit)
         }
 
-        val res = ShellExecutor.exec("settings put global disable_window_blurs $value")
-        if (res.success) {
+        val (code, _, err) = ShizukuProcessHelper.runCommandDetailed("settings put global disable_window_blurs $value")
+        if (code == 0) {
             Result.success(Unit)
         } else {
-            Result.failure(IllegalStateException(res.error.ifBlank { "Failed to update disable_window_blurs" }))
+            Result.failure(IllegalStateException(err.ifBlank { "Failed to update disable_window_blurs" }))
         }
     }
 
