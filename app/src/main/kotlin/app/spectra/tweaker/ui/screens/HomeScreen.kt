@@ -4,6 +4,7 @@ package app.spectra.tweaker.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -387,13 +388,9 @@ fun HomeScreen(navController: NavController) {
                     val variant = hubAccents[idx % hubAccents.size]
                     val (container, tint) = variant.colors()
 
-                    Box(
-                        modifier = if (homeWatermarkGlyphs) {
-                            Modifier.fillMaxWidth().clip(petalGroupShape(pos))
-                        } else {
-                            Modifier.fillMaxWidth()
-                        },
-                    ) {
+                    // The wrapper is sized by the card only. The glyph overlay uses matchParentSize + its own
+                    // clip, so a glyph taller than the card can no longer stretch the wrapper and spill out.
+                    Box(Modifier.fillMaxWidth()) {
                         PetalGroupRow(
                             icon = feature.icon,
                             title = feature.title,
@@ -404,15 +401,17 @@ fun HomeScreen(navController: NavController) {
                             onClick = { navController.navigate(feature.route) },
                         )
                         if (homeWatermarkGlyphs) {
-                            Icon(
-                                imageVector = feature.icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(84.dp)
-                                    .offset(x = 10.dp, y = 12.dp),
-                            )
+                            Box(Modifier.matchParentSize().clip(petalGroupShape(pos))) {
+                                Icon(
+                                    imageVector = feature.icon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .requiredSize(84.dp)
+                                        .offset(x = 10.dp, y = 12.dp),
+                                )
+                            }
                         }
                     }
                 }
