@@ -305,7 +305,7 @@ class MainActivity : ComponentActivity() {
                 "app.spectra.tweaker.features.volume.VolumePanelTileService" -> Screen.VolumeStyles.route
                 "app.spectra.tweaker.features.keepon.KeepScreenOnTileService" -> Screen.CustomQSTiles.route
                 "com.aistra.hail.services.QSTileService" -> Screen.AppFreezer.route
-                else -> Screen.Tweaks.route
+                else -> Screen.CustomQSTiles.route
             }
         } else {
             Screen.Home.route

@@ -37,16 +37,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -134,7 +134,7 @@ fun SpectraFloatingNavBar(
     searchActive: Boolean,
     onNavigateHome: () -> Unit,
     onNavigateFlows: () -> Unit,
-    onNavigateTweaks: () -> Unit,
+    onNavigateProfiles: () -> Unit,
     onNavigateSettings: () -> Unit,
     onBack: () -> Unit,
     onSearch: () -> Unit,
@@ -153,7 +153,7 @@ fun SpectraFloatingNavBar(
     val isDetail = detailTitle != null
     val selectedIndex = when (currentRoute) {
         "flows" -> 1
-        "tweaks" -> 2
+        "app_profiles" -> 2
         "settings" -> 3
         else -> 0
     }
@@ -170,9 +170,9 @@ fun SpectraFloatingNavBar(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onNavigateFlows()
         },
-        NavItem("Tweaks", Icons.Rounded.Tune, Icons.Outlined.Tune, TabEffect.POP) {
+        NavItem("Profiles", Icons.Rounded.Apps, Icons.Outlined.Apps, TabEffect.POP) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onNavigateTweaks()
+            onNavigateProfiles()
         },
         NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, TabEffect.SPIN) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
