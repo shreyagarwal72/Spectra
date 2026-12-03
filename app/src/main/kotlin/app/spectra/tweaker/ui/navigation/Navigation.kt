@@ -179,6 +179,7 @@ fun SpectraNavHost(
     Box(Modifier.fillMaxSize().background(baseColor)) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val isTabPage = currentRoute == null || currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
 
     // Real gaussian blur on the strip of page content that sits behind the floating bar.
@@ -187,7 +188,7 @@ fun SpectraNavHost(
         modifier = Modifier
             .fillMaxSize()
             .spectraBottomBlur(
-                enabled = navbarBlur,
+                enabled = navbarBlur && isTabPage,
                 height = SpectraNavBarInset + navBottomInset + 40.dp,
                 scrim = baseColor.copy(alpha = 0.6f),
             ),
