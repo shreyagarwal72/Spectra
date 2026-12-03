@@ -150,7 +150,8 @@ private const val COMMIT_MIN_MS = 120f
  * - Layer 1 (underlay): previous page snapshot with depth blur, parallax slide-in.
  * - Layer 2 (dim): static dark scrim over the underlay.
  * - Layer 3 (foreground card): M3 emphasized scale (1.0 -> 0.85), cubic slide, corner rounding, shadow.
- * - Layer 4 (edge indicator): floating M3E back pill tracking the finger with haptic feedback.
+ * The edge arrow is drawn by the system (like in Essentials); the floating nav bar folds into its back
+ * button while this container publishes the swipe progress, so there is exactly one arrow.
  *
  * All per-frame values are read inside graphicsLayer / offset lambdas (draw/layout phase), so a drag
  * no longer recomposes the container every frame.
@@ -393,53 +394,6 @@ fun SpectraPredictiveBackContainer(
                     }
             ) {
                 content()
-            }
-
-            // Layer 4: floating Petal predictive back edge pill (hidden once the gesture commits)
-            if (gestureActive && !isDismissed) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    tonalElevation = 8.dp,
-                    shadowElevation = 10.dp,
-                    modifier = Modifier
-                        .offset {
-                            val p = progressAnim.value.coerceIn(0f, 1f)
-                            val pillSizePx = 48.dp.toPx()
-                            val minTop = 64.dp.toPx()
-                            val maxBottom = (containerSize.height - 110.dp.toPx()).coerceAtLeast(minTop)
-                            val y = (touchY - pillSizePx / 2f).coerceIn(minTop, maxBottom)
-                            val edgePad = 14.dp.toPx()
-                            val travel = 28.dp.toPx() * p
-                            val x = if (swipeEdge == BackEventCompat.EDGE_LEFT) {
-                                edgePad + travel
-                            } else {
-                                containerSize.width - pillSizePx - edgePad - travel
-                            }
-                            IntOffset(x.roundToInt(), y.roundToInt())
-                        }
-                        .size(48.dp)
-                        .graphicsLayer {
-                            val p = progressAnim.value.coerceIn(0f, 1f)
-                            val bs = backStateHolder.value
-                            val settle = if (bs.committing) bs.settleTime else 0f
-                            val s = 0.65f + 0.35f * p
-                            scaleX = s
-                            scaleY = s
-                            alpha = ((p * 3.5f).coerceIn(0f, 1f) * (1f - settle)).coerceIn(0f, 1f)
-                        },
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.graphicsLayer {
-                                rotationZ = if (swipeEdge == BackEventCompat.EDGE_RIGHT) 180f else 0f
-                            },
-                        )
-                    }
-                }
             }
         }
     }
