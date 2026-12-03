@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Native progressive blur ported from Essentials (ProgressiveBlurModifier.kt, MIT, sameerasw.com).
 package app.spectra.tweaker.ui.m3e
 
 import android.content.Context
-import android.os.Build
 import android.os.PowerManager
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -12,19 +12,25 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * In-app Gaussian blur + soft [scrim] gradient for the bottom navigation bar, sheets, and
- * floating surfaces. Works independently of OS-level window blur on Android 12+.
+ * Real progressive Gaussian blur on the bottom [height] of the element (0 at the top of the strip,
+ * [maxRadius] at the very bottom), plus a soft [scrim] gradient on top of it. This is the same
+ * native gradient blur Essentials uses behind its floating toolbar. The old version only drew the
+ * scrim and never blurred anything.
+ *
+ * Apply it to the page content, NOT to the nav bar, so only what scrolls behind the bar is blurred.
  */
 fun Modifier.spectraBottomBlur(
     enabled: Boolean,
     height: Dp,
-    maxRadius: Dp = 18.dp,
+    maxRadius: Dp = 15.dp,
     scrim: Color = Color.Transparent,
 ): Modifier = composed {
     val context = LocalContext.current
@@ -37,14 +43,37 @@ fun Modifier.spectraBottomBlur(
     }
     val heightPx = with(density) { height.toPx() }
 
-    return@composed drawWithContent {
-        drawContent()
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, scrim),
-                startY = (size.height - heightPx).coerceAtLeast(0f),
-                endY = size.height,
-            ),
-        )
+    val blurModifier = if (maxRadius > 0.dp) {
+        Modifier.blur {
+            edgeTreatment = BlurredEdgeTreatment.Rectangle
+            val sizeHeightPx = size.height.toPx()
+            radius = if (sizeHeightPx > 0f) {
+                val fraction = (heightPx / sizeHeightPx).coerceIn(0f, 1f)
+                BlurRadiusSpec.verticalGradient(
+                    listOf(
+                        BlurStop(0.0f, 0.dp),
+                        BlurStop(1.0f - fraction, 0.dp),
+                        BlurStop(1.0f, maxRadius),
+                    ),
+                )
+            } else {
+                BlurRadiusSpec.verticalGradient(startRadius = 0.dp, endRadius = maxRadius)
+            }
+        }
+    } else {
+        Modifier
     }
+
+    this
+        .then(blurModifier)
+        .drawWithContent {
+            drawContent()
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, scrim),
+                    startY = (size.height - heightPx).coerceAtLeast(0f),
+                    endY = size.height,
+                ),
+            )
+        }
 }

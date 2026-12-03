@@ -12,7 +12,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -55,10 +54,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,6 +88,7 @@ import androidx.compose.ui.zIndex
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private enum class TabEffect { POP, SPIN }
@@ -111,6 +111,9 @@ private val TitleFade = 12.dp
 
 /** Swipe progress (0..1) after which the bar folds into the back button. Same 5% as Essentials. */
 private const val BACK_COLLAPSE_THRESHOLD = 0.05f
+private const val BACK_EXPAND_THRESHOLD = 0.02f
+/** How long the folded back button is kept as-is while it fades out into the tabs. */
+private const val BACK_MODE_EXIT_HOLD_MS = 500L
 
 /**
  * Floating bottom bar, exact Essentials style:
@@ -160,14 +163,40 @@ fun SpectraFloatingNavBar(
     )
 
     // The swiped page publishes its progress; the bar folds once the swipe passes the threshold.
-    val backCollapsed by remember(isDetail) {
-        derivedStateOf { isDetail && SpectraNavBarBack.progress >= BACK_COLLAPSE_THRESHOLD }
+    // Hysteresis stops the fold flickering when the cancel spring bounces around the threshold.
+    var backCollapsed by remember { mutableStateOf(false) }
+    LaunchedEffect(isDetail) {
+        if (!isDetail) {
+            backCollapsed = false
+            return@LaunchedEffect
+        }
+        var last = 0f
+        snapshotFlow { SpectraNavBarBack.progress }.collect { p ->
+            // A jump from a committed swipe (~1) straight to 0 is the page being disposed, not a
+            // cancelled gesture (that one springs back smoothly): keep the fold.
+            val disposedAfterCommit = p == 0f && last > 0.9f
+            last = p
+            if (disposedAfterCommit) return@collect
+            backCollapsed = if (backCollapsed) p > BACK_EXPAND_THRESHOLD else p >= BACK_COLLAPSE_THRESHOLD
+        }
     }
-    val collapse by animateFloatAsState(
-        targetValue = if (backCollapsed) 1f else 0f,
-        animationSpec = tween(380, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
-        label = "back_collapse",
-    )
+
+    // Only drives the fold while a detail page is showing. When the swipe commits and the bar
+    // switches to the tabs, the value is HELD while the back button fades out (it used to animate
+    // back to 0 and re-widen the arrow and bring the title back mid-transition), then reset.
+    val collapse = remember { Animatable(0f) }
+    LaunchedEffect(backCollapsed, isDetail) {
+        if (isDetail) {
+            collapse.animateTo(
+                targetValue = if (backCollapsed) 1f else 0f,
+                animationSpec = tween(380, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+            )
+        } else {
+            delay(BACK_MODE_EXIT_HOLD_MS)
+            collapse.snapTo(0f)
+        }
+    }
+    val collapseValue = collapse.value
 
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val tabbedWidth = ItemWidth * items.size + ItemGap * (items.size - 1)
@@ -255,7 +284,7 @@ fun SpectraFloatingNavBar(
                                             resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                                         )
                                         .height(ItemHeight)
-                                        .width(ItemHeight + (8.dp + titleWidth) * collapse),
+                                        .width(ItemHeight + (8.dp + titleWidth) * collapseValue),
                                     colors = IconButtonDefaults.filledIconButtonColors(
                                         contentColor = selectedContent,
                                         containerColor = pillColor,
@@ -268,13 +297,13 @@ fun SpectraFloatingNavBar(
                                     )
                                 }
 
-                                Spacer(Modifier.width(8.dp * (1f - collapse)))
+                                Spacer(Modifier.width(8.dp * (1f - collapseValue)))
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                     modifier = Modifier
                                         .layout { measurable, constraints ->
-                                            val visible = (titleWidth * (1f - collapse)).roundToPx()
+                                            val visible = (titleWidth * (1f - collapseValue)).roundToPx()
                                             val start = TitleBleedStart.roundToPx()
                                             val end = TitleBleedEnd.roundToPx()
                                             val placeable = measurable.measure(
@@ -286,7 +315,7 @@ fun SpectraFloatingNavBar(
                                             layout(visible, placeable.height) { placeable.place(-start, 0) }
                                         }
                                         .graphicsLayer {
-                                            alpha = 1f - collapse
+                                            alpha = 1f - collapseValue
                                             compositingStrategy = CompositingStrategy.Offscreen
                                         }
                                         .drawWithContent {
