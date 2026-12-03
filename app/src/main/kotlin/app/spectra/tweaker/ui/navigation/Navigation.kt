@@ -188,9 +188,9 @@ fun SpectraNavHost(
         modifier = Modifier
             .fillMaxSize()
             .spectraBottomBlur(
-                enabled = navbarBlur && isTabPage,
+                enabled = navbarBlur,
                 height = SpectraNavBarInset + navBottomInset + 40.dp,
-                scrim = baseColor.copy(alpha = 0.6f),
+                scrim = if (isTabPage) baseColor.copy(alpha = 0.6f) else Color.Transparent,
             ),
     ) {
     NavHost(
