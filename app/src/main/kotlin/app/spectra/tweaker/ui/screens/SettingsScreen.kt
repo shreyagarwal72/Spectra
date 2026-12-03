@@ -352,7 +352,7 @@ fun SettingsScreen(navController: NavController) {
         title = "Settings",
         subtitle = "Material 3 Expressive · v${BuildConfig.VERSION_NAME}",
         pageKey = "spectra_settings",
-        onBack = { navController.popBackStack() },
+        onBack = null,
         contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
