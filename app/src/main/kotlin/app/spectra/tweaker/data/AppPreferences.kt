@@ -304,6 +304,8 @@ object AppPreferences {
     // Home screen feature visibility
     // Comma-separated route strings of features hidden from the home screen.
     val HIDDEN_FEATURE_ROUTES = stringPreferencesKey("hidden_feature_routes")
+    // "|"-separated home-screen category names the user has collapsed.
+    val HOME_COLLAPSED_SECTIONS = stringPreferencesKey("home_collapsed_sections")
     // Toggle switch animation enabled app-wide. Default true.
 
     // ShizuTools integrations

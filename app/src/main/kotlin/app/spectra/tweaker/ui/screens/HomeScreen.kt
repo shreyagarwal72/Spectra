@@ -88,7 +88,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.core.net.toUri
+import app.spectra.tweaker.features.appupdater.SelfUpdater
+import app.spectra.tweaker.features.appupdater.UpdateState
+import app.spectra.tweaker.ui.m3e.FeaturedCardVariant
+import app.spectra.tweaker.ui.m3e.PetalMotion
+import app.spectra.tweaker.ui.m3e.SpectraFeaturedCard
+import app.spectra.tweaker.ui.m3e.SpectraFeaturedCarousel
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -142,7 +157,7 @@ data class FeatureItem(
 
 val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Flagship Unlocks
-    FeatureItem("Flagship Unlocks", "Z Tweaks blur, glow, 120Hz & OEM overrides", Icons.Rounded.AutoAwesome, Screen.FlagshipUnlocks.route, "Flagship Unlocks", iconColor = 0xFF7C4DFFL),
+    FeatureItem("Flagship Unlocks", "Z Tweaks blur, glow, 120Hz & OEM overrides", Icons.Rounded.AutoAwesome, Screen.FlagshipUnlocks.route, "Customization", iconColor = 0xFF7C4DFFL),
     // Gestures
     FeatureItem("Shake for Torch", "Shake phone to toggle flashlight", Icons.Rounded.FlashOn, Screen.ShakeTorch.route, "Gestures", iconColor = 0xFFFF9800L),
     FeatureItem("Twist for Camera", "Twist wrist to open camera", Icons.Rounded.CameraAlt, Screen.TwistCamera.route, "Gestures", iconColor = 0xFF009688L),
@@ -150,7 +165,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Flip to DND", "Flip face-down to enable Do Not Disturb", Icons.Rounded.DoNotDisturb, Screen.FlipToDnd.route, "Gestures", iconColor = 0xFF3F51B5L),
     FeatureItem("Charging Animation", "Expressive M3E animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
     // Power & Buttons
-    FeatureItem("Screen-Off Actions", "Long-press buttons while screen is off", Icons.Rounded.ScreenLockPortrait, Screen.ScreenOffActions.route, "Power & Buttons", iconColor = 0xFF607D8BL),
+    FeatureItem("Screen-Off Actions", "Long-press buttons while screen is off", Icons.Rounded.ScreenLockPortrait, Screen.ScreenOffActions.route, "Gestures", iconColor = 0xFF607D8BL),
     // Audio & Haptics
     FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),
     FeatureItem("Volume Booster", "Amplify audio beyond system limits", Icons.AutoMirrored.Rounded.VolumeUp, Screen.VolumeBooster.route, "Audio & Haptics", iconColor = 0xFFF44336L),
@@ -173,30 +188,30 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Media Lab", "Upscale, strip EXIF & compress WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
     FeatureItem("Universal PiP", "Force Picture-in-Picture for any app", Icons.Rounded.PictureInPictureAlt, Screen.UniversalPip.route, "Visuals", iconColor = 0xFF009688L),
     // Productivity
-    FeatureItem("Activity Studio", "Launch any activity, pin shortcuts & run with extras", Icons.Rounded.RocketLaunch, Screen.ActivityStudio.route, "Device & System", iconColor = 0xFF5E35B1L),
+    FeatureItem("Activity Studio", "Launch any activity, pin shortcuts & run with extras", Icons.Rounded.RocketLaunch, Screen.ActivityStudio.route, "Developer & Power", iconColor = 0xFF5E35B1L),
     FeatureItem("Notification Hub", "History log, auto-dismiss & snooze rules", Icons.Rounded.Notifications, Screen.NotificationHub.route, "Productivity", iconColor = 0xFFFF6D00L),
     FeatureItem("App Profiles", "Per-app refresh rate, volume, brightness & DND", Icons.Rounded.Tune, Screen.AppProfiles.route, "Productivity", iconColor = 0xFF00B8D4L),
     FeatureItem("Spectra Flows", "Automate any trigger → action rule", Icons.Rounded.AutoAwesome, Screen.Flows.route, "Productivity", iconColor = 0xFF6200EAL),
     FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
     FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
     // Device & System
-    FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Device & System", iconColor = 0xFF2196F3L),
-    FeatureItem("Terminal", "Run local or Shizuku shell commands", Icons.Rounded.Terminal, Screen.Terminal.route, "Device & System", iconColor = 0xFF1B5E20L),
-    FeatureItem("Intent Shell", "Run Shizuku commands from Tasker & MacroDroid", Icons.Rounded.Code, Screen.IntentShell.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Debloater", "UAD-backed disabler & remover with undo", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Device & System", iconColor = 0xFFF44336L),
-    FeatureItem("LookBack", "Downgrade installed apps without losing data", Icons.Rounded.History, Screen.Lookback.route, "Device & System", iconColor = 0xFF3F51B5L),
-    FeatureItem("Cache Cleaner", "App cache, junk files & scheduled cleaning", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "Device & System", iconColor = 0xFFFF9800L),
-    FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "Device & System", iconColor = 0xFF1565C0L),
-    FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "Device & System", iconColor = 0xFF7C4DFFL),
-    FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Private DNS", "No-VPN system DNS-over-TLS controller (ADNS)", Icons.Rounded.Dns, Screen.PrivateDns.route, "Device & System", iconColor = 0xFF1565C0L),
-    FeatureItem("GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", Icons.Rounded.DeveloperBoard, Screen.GpuRenderer.route, "Device & System", iconColor = 0xFF6A1B9AL),
-    FeatureItem("Chromatica", "System-wide Monet colours, root & non-root, auto-applied on boot", Icons.Rounded.Palette, Screen.Chromatica.route, "Device & System", iconColor = 0xFFD81B60L),
-    FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Signal Lock", "Lock Wi-Fi band and mobile network mode", Icons.Rounded.SignalCellularAlt, Screen.SignalLock.route, "Device & System", iconColor = 0xFF00BCD4L),
-    FeatureItem("OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", Icons.Rounded.GridView, Screen.PixelGridSaver.route, "Device & System", iconColor = 0xFF2E7D32L),
-    FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
-    FeatureItem("Accessibility Manager", "Toggle & keep-alive accessibility services", Icons.Rounded.AccessibilityNew, Screen.AccessibilityManager.route, "Device & System", iconColor = 0xFF3949ABL),
+    FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Developer & Power", iconColor = 0xFF2196F3L),
+    FeatureItem("Terminal", "Run local or Shizuku shell commands", Icons.Rounded.Terminal, Screen.Terminal.route, "Developer & Power", iconColor = 0xFF1B5E20L),
+    FeatureItem("Intent Shell", "Run Shizuku commands from Tasker & MacroDroid", Icons.Rounded.Code, Screen.IntentShell.route, "Developer & Power", iconColor = 0xFF00897BL),
+    FeatureItem("Debloater", "UAD-backed disabler & remover with undo", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Developer & Power", iconColor = 0xFFF44336L),
+    FeatureItem("LookBack", "Downgrade installed apps without losing data", Icons.Rounded.History, Screen.Lookback.route, "Developer & Power", iconColor = 0xFF3F51B5L),
+    FeatureItem("Cache Cleaner", "App cache, junk files & scheduled cleaning", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "System controls", iconColor = 0xFFFF9800L),
+    FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "System controls", iconColor = 0xFF1565C0L),
+    FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "System controls", iconColor = 0xFF7C4DFFL),
+    FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Network", iconColor = 0xFF00897BL),
+    FeatureItem("Private DNS", "No-VPN system DNS-over-TLS controller (ADNS)", Icons.Rounded.Dns, Screen.PrivateDns.route, "Network", iconColor = 0xFF1565C0L),
+    FeatureItem("GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", Icons.Rounded.DeveloperBoard, Screen.GpuRenderer.route, "System controls", iconColor = 0xFF6A1B9AL),
+    FeatureItem("Chromatica", "System-wide Monet colours, root & non-root, auto-applied on boot", Icons.Rounded.Palette, Screen.Chromatica.route, "System controls", iconColor = 0xFFD81B60L),
+    FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Network", iconColor = 0xFF00897BL),
+    FeatureItem("Signal Lock", "Lock Wi-Fi band and mobile network mode", Icons.Rounded.SignalCellularAlt, Screen.SignalLock.route, "Network", iconColor = 0xFF00BCD4L),
+    FeatureItem("OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", Icons.Rounded.GridView, Screen.PixelGridSaver.route, "System controls", iconColor = 0xFF2E7D32L),
+    FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Developer & Power", iconColor = 0xFF00897BL),
+    FeatureItem("Accessibility Manager", "Toggle & keep-alive accessibility services", Icons.Rounded.AccessibilityNew, Screen.AccessibilityManager.route, "System controls", iconColor = 0xFF3949ABL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
     FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
@@ -213,8 +228,18 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
     FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
-    FeatureItem("Settings Time Machine", "Snapshot, diff & revert every system setting", Icons.Rounded.History, Screen.SettingsTimeMachine.route, "Device & System", iconColor = 0xFF5E35B1L),
+    FeatureItem("Settings Time Machine", "Snapshot, diff & revert every system setting", Icons.Rounded.History, Screen.SettingsTimeMachine.route, "System controls", iconColor = 0xFF5E35B1L),
 )
+
+/** Section order on the home screen. Categories not listed here are appended after these. */
+val SpectraCategoryOrder: List<String> = listOf(
+    "Gestures", "Audio & Haptics", "Customization", "Visuals", "Productivity",
+    "System controls", "Network", "Developer & Power", "Security",
+    "Communication", "Sensors", "Music & Light",
+)
+
+private fun List<String>.inSpectraOrder(): List<String> =
+    sortedBy { SpectraCategoryOrder.indexOf(it).let { i -> if (i < 0) Int.MAX_VALUE else i } }
 
 @Composable
 fun HomeScreen(navController: NavController) {
@@ -225,6 +250,12 @@ fun HomeScreen(navController: NavController) {
         if (hiddenRoutesStr.isBlank()) emptySet()
         else hiddenRoutesStr.split(",").filter { it.isNotBlank() }.toSet()
     }
+
+    val scope = rememberCoroutineScope()
+    val collapsedStr by AppPreferences.get(AppPreferences.HOME_COLLAPSED_SECTIONS, "").collectAsState("")
+    val collapsedSections = remember(collapsedStr) { collapsedStr.split("|").filter { it.isNotBlank() }.toSet() }
+    val updateState by SelfUpdater.state.collectAsState()
+    val availableUpdate = (updateState as? UpdateState.Available)?.info
 
     // Search lives in the floating nav bar now; its state is shared through SpectraSearchState.
     val searchQuery = SpectraSearchState.query
@@ -252,7 +283,7 @@ fun HomeScreen(navController: NavController) {
         SpectraAllFeatures.filter { it.route !in hiddenRoutes }
     }
     val categories = remember(visibleFeatures) {
-        listOf("All") + visibleFeatures.map { it.category }.distinct()
+        listOf("All") + visibleFeatures.map { it.category }.distinct().inSpectraOrder()
     }
     val filteredFeatures = remember(visibleFeatures, selectedCategory, searchQuery) {
         visibleFeatures.filter { item ->
@@ -264,8 +295,10 @@ fun HomeScreen(navController: NavController) {
             matchesCat && matchesQuery
         }
     }
+    val filtering = searchQuery.isNotBlank() || selectedCategory != "All"
     val groupedFeatures = remember(filteredFeatures) {
-        filteredFeatures.groupBy { it.category }
+        val grouped = filteredFeatures.groupBy { it.category }
+        grouped.keys.inSpectraOrder().associateWith { grouped.getValue(it) }
     }
 
     SpectraScaffold(
@@ -299,8 +332,97 @@ fun HomeScreen(navController: NavController) {
             contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
+            if (!filtering) {
+                item(key = "featured_carousel") {
+                    val featured = remember(visibleFeatures, availableUpdate) {
+                        buildList {
+                            if (availableUpdate != null) {
+                                add(
+                                    SpectraFeaturedCard(
+                                        key = "update",
+                                        title = "Update available",
+                                        subtitle = "Version ${availableUpdate.version} is ready",
+                                        icon = Icons.Rounded.SystemUpdateAlt,
+                                        variant = FeaturedCardVariant.TERTIARY,
+                                        onClick = { navController.navigate(Screen.AppUpdates.route) },
+                                    ),
+                                )
+                            }
+                            listOf(
+                                Screen.FlagshipUnlocks.route to FeaturedCardVariant.PRIMARY,
+                                Screen.Chromatica.route to FeaturedCardVariant.TERTIARY,
+                                Screen.SettingsTimeMachine.route to FeaturedCardVariant.SECONDARY,
+                                Screen.Debloater.route to FeaturedCardVariant.PRIMARY,
+                            ).forEach { (route, variant) ->
+                                visibleFeatures.firstOrNull { it.route == route }?.let { f ->
+                                    add(
+                                        SpectraFeaturedCard(
+                                            key = route,
+                                            title = f.title,
+                                            subtitle = f.subtitle,
+                                            icon = f.icon,
+                                            variant = variant,
+                                            onClick = { navController.navigate(route) },
+                                        ),
+                                    )
+                                }
+                            }
+                            add(
+                                SpectraFeaturedCard(
+                                    key = "github",
+                                    title = "Star on GitHub",
+                                    subtitle = "Follow Spectra's development",
+                                    icon = Icons.Rounded.Star,
+                                    variant = FeaturedCardVariant.SECONDARY,
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Intent.ACTION_VIEW, "https://github.com/shreyagarwal72/Spectra".toUri()),
+                                            )
+                                        }
+                                    },
+                                ),
+                            )
+                        }
+                    }
+                    SpectraFeaturedCarousel(items = featured, modifier = Modifier.padding(bottom = 12.dp))
+                }
+            }
+
             item(key = "permissions_status") {
-                if (readyCount < 3) {
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                val allOk = readyCount == 3
+                Surface(
+                    shape = CircleShape,
+                    color = if (allOk) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+                    contentColor = if (allOk) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable {
+                            if (allOk) navController.navigate(Screen.Settings.route) else expanded = !expanded
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (allOk) Icons.Rounded.VerifiedUser else Icons.Rounded.Warning,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = if (allOk) "All permissions on" else "$readyCount of 3 permissions",
+                            style = PetalText.chip,
+                        )
+                    }
+                }
+                AnimatedVisibility(
+                    visible = expanded && !allOk,
+                    enter = PetalMotion.expandEnter(),
+                    exit = PetalMotion.collapseExit(),
+                ) {
                     val pending = listOf(
                         Triple("Accessibility", a11yOk, "Needed for gestures and screen-off actions"),
                         Triple("Display over apps", overlayOk, "Needed for overlays and floating tools"),
@@ -311,11 +433,7 @@ fun HomeScreen(navController: NavController) {
                         { PermissionManager.openOverlaySettings(context) },
                         { navController.navigate(Screen.Shizuku.route) },
                     )
-                    Column {
-                        PetalSectionLabel(
-                            text = "$readyCount of 3 permissions",
-                            modifier = Modifier.padding(bottom = 6.dp),
-                        )
+                    Column(Modifier.padding(top = 8.dp)) {
                         PetalGroup(rowCount = pending.size) { index, pos ->
                             val (name, granted, hint) = pending[index]
                             PetalGroupRow(
@@ -337,13 +455,6 @@ fun HomeScreen(navController: NavController) {
                             )
                         }
                     }
-                } else {
-                    PetalGroupRow(
-                        icon = Icons.Rounded.VerifiedUser,
-                        title = "All permissions on",
-                        position = PetalGroupPosition.SINGLE,
-                        onClick = { navController.navigate(Screen.Settings.route) },
-                    )
                 }
                 Spacer(Modifier.height(11.dp))
             }
@@ -389,55 +500,62 @@ fun HomeScreen(navController: NavController) {
             )
             groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
-                    PetalSectionLabel(
-                        text = category,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
-                    )
-                }
-                itemsIndexed(features, key = { _, feature -> feature.route }) { idx, feature ->
-                    val pos = petalGroupPositionFor(idx, features.size)
-                    val variant = hubAccents[idx % hubAccents.size]
-                    val (container, tint) = variant.colors()
+                    PetalSettingsSection(
+                        title = category,
+                        modifier = Modifier.padding(top = 12.dp),
+                        collapsible = !filtering,
+                        expanded = filtering || category !in collapsedSections,
+                        onToggleExpand = {
+                            val next = if (category in collapsedSections) collapsedSections - category else collapsedSections + category
+                            scope.launch { AppPreferences.set(AppPreferences.HOME_COLLAPSED_SECTIONS, next.joinToString("|")) }
+                        },
+                    ) {
+                        features.forEachIndexed { idx, feature ->
+                            val pos = petalGroupPositionFor(idx, features.size)
+                            val variant = hubAccents[idx % hubAccents.size]
+                            val (container, tint) = variant.colors()
 
-                    // The wrapper is sized by the card only. The glyph overlay uses matchParentSize + its own
-                    // clip, so a glyph taller than the card can no longer stretch the wrapper and spill out.
-                    Box(Modifier.fillMaxWidth()) {
-                        PetalGroupRow(
-                            icon = feature.icon,
-                            title = feature.title,
-                            subtitle = feature.subtitle,
-                            position = pos,
-                            iconContainer = container,
-                            iconTint = tint,
-                            onClick = { navController.navigate(feature.route) },
-                        )
-                        if (feature.badge != null) {
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 10.dp, end = 12.dp),
-                            ) {
-                                Text(
-                                    text = feature.badge,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            // The wrapper is sized by the card only. The glyph overlay uses matchParentSize + its own
+                            // clip, so a glyph taller than the card can no longer stretch the wrapper and spill out.
+                            Box(Modifier.fillMaxWidth()) {
+                                PetalGroupRow(
+                                    icon = feature.icon,
+                                    title = feature.title,
+                                    subtitle = feature.subtitle,
+                                    position = pos,
+                                    iconContainer = container,
+                                    iconTint = tint,
+                                    onClick = { navController.navigate(feature.route) },
                                 )
-                            }
-                        }
-                        if (homeWatermarkGlyphs) {
-                            Box(Modifier.matchParentSize().clip(petalGroupShape(pos))) {
-                                Icon(
-                                    imageVector = feature.icon,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .requiredSize(84.dp)
-                                        .offset(x = 10.dp, y = 12.dp),
-                                )
+                                if (feature.badge != null) {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(top = 10.dp, end = 12.dp),
+                                    ) {
+                                        Text(
+                                            text = feature.badge,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
+                                if (homeWatermarkGlyphs) {
+                                    Box(Modifier.matchParentSize().clip(petalGroupShape(pos))) {
+                                        Icon(
+                                            imageVector = feature.icon,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                                            modifier = Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .requiredSize(84.dp)
+                                                .offset(x = 10.dp, y = 12.dp),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
