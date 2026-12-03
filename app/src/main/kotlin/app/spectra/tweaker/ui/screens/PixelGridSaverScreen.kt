@@ -141,7 +141,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                     PetalSettingsSection(title = "Permission Setup") {
                         PetalRowGroup {
                             action(
-                                icon = Icons.Rounded.OpenInNew,
+                                icon = Icons.AutoMirrored.Rounded.OpenInNew,
                                 title = "Grant Overlay Permission",
                                 subtitle = "Open system settings to allow drawing over apps",
                                 actionLabel = "Grant",

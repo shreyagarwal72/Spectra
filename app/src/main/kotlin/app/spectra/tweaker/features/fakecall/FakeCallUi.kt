@@ -531,7 +531,7 @@ private fun ActiveScreen(
 
         val routeIcon = when {
             state.bluetooth -> Icons.Rounded.BluetoothAudio
-            state.speaker || !state.bluetoothAvailable -> Icons.Rounded.VolumeUp
+            state.speaker || !state.bluetoothAvailable -> Icons.AutoMirrored.Rounded.VolumeUp
             else -> Icons.Rounded.PhoneInTalk
         }
         val routeLabel = when {

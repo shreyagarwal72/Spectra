@@ -126,7 +126,7 @@ fun ScreenOffActionsScreen(navController: NavController) {
                     val icon = when (key) {
                         "flashlight" -> Icons.Rounded.FlashOn
                         "dnd" -> Icons.Rounded.DoNotDisturb
-                        "app" -> Icons.Rounded.Launch
+                        "app" -> Icons.AutoMirrored.Rounded.Launch
                         else -> Icons.Rounded.Block
                     }
                     radio(

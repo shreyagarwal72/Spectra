@@ -248,7 +248,7 @@ fun DebloaterScreen(navController: NavController) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
                         Text(
                             text = url,
                             maxLines = 1,
