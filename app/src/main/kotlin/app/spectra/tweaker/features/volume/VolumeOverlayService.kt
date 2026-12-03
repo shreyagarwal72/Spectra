@@ -112,16 +112,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var notifFrac by mutableFloatStateOf(0.5f)
     private var alarmFrac by mutableFloatStateOf(0.5f)
     private var ringerMode by mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL)
-    private var liveCaptionOn by mutableStateOf(false)
-    private var activeApps by mutableStateOf<List<ActiveAudioApp>>(emptyList())
 
     private var edge by mutableStateOf("right")
-    private var cornerRadiusDp by mutableFloatStateOf(28f)
-    private var opacity by mutableFloatStateOf(0.92f)
     private var useDynamicColor by mutableStateOf(true)
     private var customColorHex by mutableStateOf("")
     private var hapticsEnabled by mutableStateOf(true)
-    private var showLiveCaption by mutableStateOf(true)
     private var timeoutMs by mutableStateOf(2500L)
 
     private val volumeReceiver = object : android.content.BroadcastReceiver() {
@@ -159,12 +154,9 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         }
 
         edge = AppPreferences.get(AppPreferences.VOLUME_EDGE, "right").first()
-        cornerRadiusDp = AppPreferences.get(AppPreferences.VOLUME_CORNER_RADIUS, 28f).first()
-        opacity = AppPreferences.get(AppPreferences.VOLUME_OPACITY, 0.92f).first()
         useDynamicColor = AppPreferences.get(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, true).first()
         customColorHex = AppPreferences.get(AppPreferences.VOLUME_COLOR, "#D0BCFF").first()
         hapticsEnabled = AppPreferences.get(AppPreferences.VOLUME_HAPTICS, true).first()
-        showLiveCaption = AppPreferences.get(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, true).first()
         timeoutMs = AppPreferences.get(AppPreferences.VOLUME_TIMEOUT_MS, 2500L).first()
 
         // The system applies the key press after our accessibility callback returns.
@@ -186,7 +178,31 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         notifFrac = streamFraction(AudioManager.STREAM_NOTIFICATION)
         alarmFrac = streamFraction(AudioManager.STREAM_ALARM)
         ringerMode = audioManager.ringerMode
-        activeApps = PerAppVolumeManager.getActiveAudioApps(this)
+    }
+
+    private fun activeStreamIcon(): androidx.compose.ui.graphics.vector.ImageVector = when {
+        audioManager.mode == AudioManager.MODE_IN_CALL ||
+            audioManager.mode == AudioManager.MODE_IN_COMMUNICATION -> Icons.Rounded.Call
+        !audioManager.isMusicActive && ringerMode != AudioManager.RINGER_MODE_NORMAL -> Icons.Rounded.Notifications
+        else -> Icons.Rounded.MusicNote
+    }
+
+    private fun outputDeviceName(): String {
+        val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val bt = devices.firstOrNull {
+            it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                it.type == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                it.type == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                it.type == android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER
+        }
+        if (bt != null) return bt.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Bluetooth"
+        val wired = devices.firstOrNull {
+            it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+                it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET
+        }
+        if (wired != null) return "Wired headphones"
+        return "Phone speaker"
     }
 
     private fun streamFraction(stream: Int): Float {
@@ -336,11 +352,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         M3EVolumeBar(
             mediaFraction = mediaFrac,
             ringerMode = ringerMode,
-            liveCaptionOn = liveCaptionOn,
-            showLiveCaption = showLiveCaption,
-            cornerRadiusDp = cornerRadiusDp,
-            opacity = opacity,
             hapticsEnabled = hapticsEnabled,
+            activeStreamIcon = activeStreamIcon(),
             onMediaChange = { f ->
                 mediaFrac = f
                 setStreamFraction(AudioManager.STREAM_MUSIC, f)
@@ -349,10 +362,6 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             onInteractionStart = { pauseHide() },
             onRingerClick = {
                 cycleRingerMode()
-                scheduleHide()
-            },
-            onLiveCaptionClick = {
-                liveCaptionOn = !liveCaptionOn
                 scheduleHide()
             },
             onExpandClick = {
@@ -458,63 +467,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     }
                     SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
 
-                    if (activeApps.isNotEmpty()) {
-                        Text(
-                            text = "App Volumes",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        activeApps.forEach { app ->
-                            M3EStreamRow(
-                                label = app.appName,
-                                icon = Icons.Rounded.MusicNote,
-                                fraction = app.volume,
-                                hapticsEnabled = hapticsEnabled,
-                                onChange = { v -> PerAppVolumeManager.setAppVolume(this@VolumeOverlayService, app.packageName, v) },
-                                onChangeFinished = {
-                                    activeApps = PerAppVolumeManager.getActiveAudioApps(this@VolumeOverlayService)
-                                },
-                            )
-                        }
-                    }
-
-                    if (showLiveCaption) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(88.dp)
-                                    .height(48.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (liveCaptionOn) MaterialTheme.colorScheme.primaryContainer
-                                        else MaterialTheme.colorScheme.surfaceContainerLowest,
-                                    )
-                                    .clickable {
-                                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                                        liveCaptionOn = !liveCaptionOn
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = if (liveCaptionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                                    contentDescription = "Live Caption",
-                                    tint = if (liveCaptionOn) MaterialTheme.colorScheme.onPrimaryContainer
-                                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            }
-                            Text(
-                                text = "Live Caption",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    Text(
+                        text = outputDeviceName(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
