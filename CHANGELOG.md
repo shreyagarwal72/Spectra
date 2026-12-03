@@ -1,5 +1,41 @@
 # Spectra Changelog
 
+## [v1.9.0] — 2026-12-03
+
+### Spectra v1.9.0 (159) - Fake Call Redesign Update
+
+Fake Call now has a full Android 17 style call screen, built with Material 3 Expressive.
+
+- New incoming and in-call screens with an expressive avatar, pill action buttons and a swipe-to-answer option
+- In-call tools: speaker and Bluetooth routing, mute, hold, keypad with tones, add call and a recording indicator
+- Reply with a message, remind me later, silence the ringer and spam-caller warning
+- Shows over the lock screen and wakes the display; minimizing leaves the status bar call chip
+- New "System call" engine registers a real self-managed Telecom call
+- Caller photo, custom ringtone, voice audio, auto-end timer and a live preview
+- Scheduled calls now fire even after the app is closed
+- Fixed the call service permissions required on Android 14+
+
+#### ✨ New Features
+- **fakecall**: import M3E Fake Call overhaul (v1.9.0)
+- **osblur**: add OS Level Blur toggle for supported devices
+
+#### 🐛 Bug Fixes
+- **ui**: wire onBack in PermissionSetupScreen and persist TaskManager interval
+- resolve Fake Call FGS crash, guard startActivity calls, offload PipHelper
+- **osblur,freezer**: fix OsBlur build and route AppFreezer through Shizuku
+
+#### 🎨 UI / Design
+- **nav**: add springy entrance and mode/FAB transitions to floating navbar
+- **nav**: use transparent scrim for progressive bottom blur on all pages
+- **nav**: keep bottom blur on subpages, remove dark scrim
+- **nav**: disable bottom blur scrim on subpages
+
+#### ⚙️ CI / Build
+- remove unit test step from release build workflow
+
+---
+
+
 ## [v1.8.1] — 2026-12-03
 
 ### Spectra v1.8.1 (158) - Polish & Bug Fixes Update
