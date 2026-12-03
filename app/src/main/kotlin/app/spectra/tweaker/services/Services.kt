@@ -230,6 +230,14 @@ class BootReceiver : BroadcastReceiver() {
         )
         if (intent.action !in bootActions) return
 
+        // Re-arm Signal Lock if it was on. Fails quietly before first unlock.
+        try {
+            if (app.spectra.tweaker.features.signallock.Store.get(context).now.lockOn) {
+                app.spectra.tweaker.features.signallock.Lock.setEnabled(context, true)
+            }
+        } catch (_: Exception) {
+        }
+
         // Re-apply the saved GPU renderer: debug.hwui.renderer is runtime-only and resets on reboot.
         // Done via WorkManager because waiting for Shizuku can outlive a broadcast's time limit.
         try {
