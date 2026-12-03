@@ -142,6 +142,22 @@ Spectra brings the complete **Petal Material 3 Expressive** visual language to A
 </picture>
 </div>
 
+## Installation
+
+When you install Spectra you may see a warning saying the app is **blocked by Google Play Protect**, with no option to continue.
+
+This is an Android restriction on apps installed outside the Play Store that can use sensitive permissions such as **Accessibility** or **Notification Listener**. Spectra uses both for some features. The APK is not harmful. You can read and build the source yourself.
+
+To install anyway:
+
+1. On the blocked screen, tap **More details**, then **Install anyway** (if the option shows up).
+2. If it does not, open the **Play Store**, tap your profile picture, then **Play Protect**, then the **settings** icon, and turn off **Scan apps with Play Protect** for the install. Turn it back on afterwards.
+3. If the Play Protect toggle is greyed out, **Advanced Protection** (Pixel and some other phones) is blocking sideloading. Turn it off in **Settings > Security**, then try again.
+
+Only download Spectra from the [official GitHub Releases](https://github.com/shreyagarwal72/Spectra/releases).
+
+<br/>
+
 ## Screenshots
 
 <div align="center">
