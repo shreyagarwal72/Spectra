@@ -1,5 +1,26 @@
 # Spectra Changelog
 
+## [v1.7.1] — 2026-12-03
+
+### Spectra v1.7.1 (153) - Essentials Navbar & Polish Update
+
+The bottom bar now looks and moves exactly like Essentials, and the back swipe finally behaves.
+
+- New primary coloured floating toolbar with a liquid sliding pill and animated tab icons
+- Pages morph the tabs into a back button with the page title, with a shared-bounds transition
+- Swiping back folds the title away and keeps a single back arrow, no more doubled or broken arrows
+- Search and Home shortcut buttons share the same Essentials style
+
+#### ✨ New Features
+- **nav**: import SpectraFloatingNavBar and apply essentials navbar patch
+- **ui**: enable in-app Gaussian blur in spectraBottomBlur independent of OS blur
+
+#### 🐛 Bug Fixes
+- **volume**: consume volume key events and adjust stream silently to hide system panel
+
+---
+
+
 ## [v1.7.0] — 2026-12-02
 
 ### Spectra v1.7.0 (152) - M3E Volume & Power Update

@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.7.1", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.7.1",
+    body: "### Spectra v1.7.1 (153) - Essentials Navbar & Polish Update\n\nThe bottom bar now looks and moves exactly like Essentials, and the back swipe finally behaves.\n\n- New primary coloured floating toolbar with a liquid sliding pill and animated tab icons\n- Pages morph the tabs into a back button with the page title, with a shared-bounds transition\n- Swiping back folds the title away and keeps a single back arrow, no more doubled or broken arrows\n- Search and Home shortcut buttons share the same Essentials style\n\n#### ✨ New Features\n- **nav**: import SpectraFloatingNavBar and apply essentials navbar patch\n- **ui**: enable in-app Gaussian blur in spectraBottomBlur independent of OS blur\n\n#### 🐛 Bug Fixes\n- **volume**: consume volume key events and adjust stream silently to hide system panel"
+  },
+  {
     version: "1.7.0", date: "2026-12-02", url: "https://github.com/" + REPO + "/releases/tag/v1.7.0",
     body: "### Spectra v1.7.0 (152) - M3E Volume & Power Update\n\nThe volume panel and power menu now match Android 17, and they finally work the way they should.\n\n- New side volume bar and bottom sheet with docked layout, real blur and a fixed icon slot on every slider\n- The expanded sheet stays open until you tap Done or outside it\n- Smoother dragging, no more jumping between volume steps\n- Hardware volume keys open the panel when the switch is on\n- Power off, Restart and Lockdown now work with Shizuku, root or the accessibility service\n- Fresh 2x2 power menu with a spring animation, and a live preview in Volume & Power\n\n#### ✨ New Features\n- **volume**: import spectra-volume-power"
   },
