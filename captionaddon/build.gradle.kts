@@ -17,8 +17,8 @@ android {
         applicationId = "app.spectra.tweaker.captions"
         minSdk = 31
         targetSdk = 36
-        versionCode = 196
-        versionName = "1.12.1"
+        versionCode = 197
+        versionName = "1.13.0"
     }
 
     splits {
