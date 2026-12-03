@@ -61,6 +61,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
@@ -131,7 +132,7 @@ private val LabelFade = 8.dp
 private const val BACK_COLLAPSE_THRESHOLD = 0.05f
 private const val BACK_EXPAND_THRESHOLD = 0.02f
 /** How long the folded back button is kept as-is while it fades out into the tabs. */
-private const val BACK_MODE_EXIT_HOLD_MS = 500L
+private const val BACK_MODE_EXIT_HOLD_MS = 260L
 
 /**
  * Floating bottom bar, exact Essentials style:
@@ -168,13 +169,18 @@ fun SpectraFloatingNavBar(
     val selectedContent = scheme.primary
 
     val isDetail = detailTitle != null
-    val selectedIndex = when (currentRoute) {
+    val routeIndex = when (currentRoute) {
         "flows" -> 1
         "app_profiles" -> 2
         "notifications" -> 3
         "settings" -> 4
         else -> 0
     }
+    // On detail pages keep the last tab selected, so the tabs fading out do not jump to "Home" and the
+    // bar width (label of the selected tab) stays identical in both modes, like Essentials.
+    var heldIndex by remember { mutableIntStateOf(routeIndex) }
+    if (!isDetail) heldIndex = routeIndex
+    val selectedIndex = heldIndex
 
     var latestTitle by remember { mutableStateOf(detailTitle ?: "") }
     if (detailTitle != null) latestTitle = detailTitle
@@ -247,10 +253,20 @@ fun SpectraFloatingNavBar(
     }
     val maxTabbedWidth = (screenWidth - 32.dp - 8.dp - 64.dp).coerceAtLeast(ItemHeight)
     val iconSlotsWidth = (ItemHeight + ItemGap) * (items.size - 1)
-    val selectedLabeledWidth = (LabelStart + 24.dp + LabelFade * 2 + labelTextWidth + LabelEnd)
-        .coerceIn(ItemHeight, (maxTabbedWidth - iconSlotsWidth).coerceAtLeast(ItemHeight))
-    // back button + gap + title has to fit next to the FAB
-    val titleWidth = (screenWidth - 32.dp - 8.dp - 48.dp - 8.dp - 56.dp - 16.dp).coerceIn(0.dp, 240.dp)
+    val selectedLabeledWidth = if (showLabels) {
+        (LabelStart + 24.dp + LabelFade * 2 + labelTextWidth + LabelEnd)
+            .coerceIn(ItemHeight, (maxTabbedWidth - iconSlotsWidth).coerceAtLeast(ItemHeight))
+    } else {
+        ItemHeight
+    }
+    val tabbedWidth = if (showLabels) {
+        iconSlotsWidth + selectedLabeledWidth
+    } else {
+        (ItemWidth * items.size + ItemGap * (items.size - 1)).coerceAtMost(maxTabbedWidth)
+    }
+    // Same as Essentials: back button + gap + title is exactly as wide as the tabs, so the bar keeps its
+    // size while the tabs morph into the back button and the title (no width jump mid-transition).
+    val titleWidth = (tabbedWidth - ItemHeight - 8.dp).coerceAtLeast(0.dp)
 
     val itemBounds = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
     val pillLeft = remember { Animatable(0f) }

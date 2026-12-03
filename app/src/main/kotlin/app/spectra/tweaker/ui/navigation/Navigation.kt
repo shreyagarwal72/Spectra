@@ -142,7 +142,8 @@ private fun tabIndex(route: String?): Int = when (route) {
     Screen.Home.route -> 0
     Screen.Flows.route -> 1
     Screen.AppProfiles.route -> 2
-    Screen.Settings.route -> 3
+    Screen.Notifications.route -> 3
+    Screen.Settings.route -> 4
     else -> -1
 }
 
@@ -325,7 +326,7 @@ fun SpectraNavHost(
             currentRoute = currentRoute,
             detailTitle = detailTitle,
             searchActive = SpectraSearchState.active,
-            showLabels = navbarLabels && !isDetail,
+            showLabels = navbarLabels,
             onNavigateHome = {
                 if (currentRoute != Screen.Home.route) {
                     navController.popBackStack(Screen.Home.route, inclusive = false)
