@@ -187,8 +187,8 @@ fun SpectraNavHost(
             .fillMaxSize()
             .spectraBottomBlur(
                 enabled = navbarBlur,
-                height = SpectraNavBarInset + navBottomInset + 14.dp,
-                scrim = baseColor.copy(alpha = 0.55f),
+                height = SpectraNavBarInset + navBottomInset + 40.dp,
+                scrim = baseColor.copy(alpha = 0.6f),
             ),
     ) {
     NavHost(
