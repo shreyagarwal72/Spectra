@@ -54,7 +54,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.volume.M3EVolumeBar
-import app.spectra.tweaker.features.volume.PerAppVolumeManager
 import app.spectra.tweaker.features.volume.PowerMenuOverlayService
 import app.spectra.tweaker.features.volume.VolumeOverlayService
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
@@ -83,10 +82,7 @@ fun VolumeStylesScreen(navController: NavController) {
     val timeoutMs by AppPreferences.get(AppPreferences.VOLUME_TIMEOUT_MS, 2500L).collectAsState(2500L)
     val useDynamicColor by AppPreferences.get(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, true).collectAsState(true)
     val savedColor by AppPreferences.get(AppPreferences.VOLUME_COLOR, "#D0BCFF").collectAsState("#D0BCFF")
-    val cornerRadius by AppPreferences.get(AppPreferences.VOLUME_CORNER_RADIUS, 28f).collectAsState(28f)
-    val opacity by AppPreferences.get(AppPreferences.VOLUME_OPACITY, 0.92f).collectAsState(0.92f)
     val hapticsEnabled by AppPreferences.get(AppPreferences.VOLUME_HAPTICS, true).collectAsState(true)
-    val showLiveCaption by AppPreferences.get(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, true).collectAsState(true)
 
     var hasOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
     var accessibilityEnabled by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
@@ -148,24 +144,10 @@ fun VolumeStylesScreen(navController: NavController) {
                 }
             }
 
-            if (!PerAppVolumeManager.isShizukuReady()) {
-                item(key = "shizuku_perm") {
-                    PetalInfoCard(
-                        icon = Icons.Rounded.MusicNote,
-                        title = "Shizuku for Per-App Volume",
-                        subtitle = "Start Shizuku to control individual app volumes in the expanded sheet.",
-                        isError = false,
-                        actionLabel = "Grant",
-                        onAction = { PermissionManager.requestShizukuPermission(context) },
-                    )
-                }
-            }
-
             item(key = "preview") {
                 // Interactive preview: same composable as the real panel, local state only.
                 var previewMedia by remember { mutableFloatStateOf(0.65f) }
                 var previewRinger by remember { mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL) }
-                var previewCaption by remember { mutableStateOf(false) }
 
                 PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                     Column(
@@ -176,10 +158,6 @@ fun VolumeStylesScreen(navController: NavController) {
                         M3EVolumeBar(
                             mediaFraction = previewMedia,
                             ringerMode = previewRinger,
-                            liveCaptionOn = previewCaption,
-                            showLiveCaption = showLiveCaption,
-                            cornerRadiusDp = cornerRadius,
-                            opacity = opacity,
                             hapticsEnabled = hapticsEnabled,
                             onMediaChange = { previewMedia = it },
                             onMediaChangeFinished = {},
@@ -191,7 +169,6 @@ fun VolumeStylesScreen(navController: NavController) {
                                     else -> AudioManager.RINGER_MODE_NORMAL
                                 }
                             },
-                            onLiveCaptionClick = { previewCaption = !previewCaption },
                             onExpandClick = {},
                         )
 
@@ -258,17 +235,6 @@ fun VolumeStylesScreen(navController: NavController) {
                                 variant = variant,
                             )
                         }
-                        row { pos, variant ->
-                            PetalSettingsToggleRow(
-                                icon = Icons.Rounded.ClosedCaption,
-                                title = "Show Live Caption Button",
-                                subtitle = "Quick toggle in the bar and sheet",
-                                checked = showLiveCaption,
-                                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_SHOW_LIVE_CAPTION, it) } },
-                                position = pos,
-                                variant = variant,
-                            )
-                        }
                     }
                 }
             }
@@ -324,30 +290,6 @@ fun VolumeStylesScreen(navController: NavController) {
                                 position = pos,
                                 variant = variant,
                             )
-                        }
-                        row { pos, _ ->
-                            PetalGroupContainerCard(position = pos) {
-                                Column(Modifier.padding(16.dp)) {
-                                    Text("Corner Radius: ${cornerRadius.toInt()} dp", style = MaterialTheme.typography.labelLarge)
-                                    app.spectra.tweaker.ui.m3e.PetalSlider(
-                                        value = cornerRadius,
-                                        onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_CORNER_RADIUS, it) } },
-                                        valueRange = 12f..36f,
-                                    )
-                                }
-                            }
-                        }
-                        row { pos, _ ->
-                            PetalGroupContainerCard(position = pos) {
-                                Column(Modifier.padding(16.dp)) {
-                                    Text("Panel Opacity: ${(opacity * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
-                                    app.spectra.tweaker.ui.m3e.PetalSlider(
-                                        value = opacity,
-                                        onValueChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_OPACITY, it) } },
-                                        valueRange = 0.55f..1f,
-                                    )
-                                }
-                            }
                         }
                     }
                 }

@@ -58,9 +58,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Pill width of the collapsed side bar. The slider fills the pill minus its padding. */
-private val BarWidth = 72.dp
+private val BarWidth = 58.dp
 private val BarPadding = 8.dp
-private val BarSliderHeight = 200.dp
+private val BarSliderHeight = 250.dp
 private val HandleGap = 4.dp
 
 /**
@@ -71,17 +71,13 @@ private val HandleGap = 4.dp
 fun M3EVolumeBar(
     mediaFraction: Float,
     ringerMode: Int,
-    liveCaptionOn: Boolean,
-    showLiveCaption: Boolean,
-    cornerRadiusDp: Float,
-    opacity: Float,
     hapticsEnabled: Boolean,
     onMediaChange: (Float) -> Unit,
     onMediaChangeFinished: () -> Unit,
     onInteractionStart: () -> Unit,
     onRingerClick: () -> Unit,
-    onLiveCaptionClick: () -> Unit,
     onExpandClick: () -> Unit,
+    activeStreamIcon: ImageVector = Icons.Rounded.MusicNote,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -90,10 +86,15 @@ fun M3EVolumeBar(
         AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
         else -> Icons.Rounded.Notifications
     }
+    val ringerLabel = when (ringerMode) {
+        AudioManager.RINGER_MODE_SILENT -> "Ringer silent"
+        AudioManager.RINGER_MODE_VIBRATE -> "Ringer vibrate"
+        else -> "Ringer normal"
+    }
 
     Surface(
-        shape = RoundedCornerShape(cornerRadiusDp.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 6.dp,
         shadowElevation = 8.dp,
         modifier = modifier.width(BarWidth),
@@ -103,7 +104,7 @@ fun M3EVolumeBar(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Big round ringer button
+            // Round ringer button (~42dp)
             Box(
                 modifier = Modifier
                     .size(BarWidth - BarPadding * 2)
@@ -118,15 +119,15 @@ fun M3EVolumeBar(
             ) {
                 Icon(
                     imageVector = ringerIcon,
-                    contentDescription = "Ringer mode",
+                    contentDescription = ringerLabel,
                     tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
 
             M3EVerticalSlider(
                 fraction = mediaFraction,
-                icon = if (mediaFraction <= 0f) Icons.Rounded.VolumeOff else Icons.Rounded.MusicNote,
+                icon = if (mediaFraction <= 0f) Icons.Rounded.VolumeOff else activeStreamIcon,
                 hapticsEnabled = hapticsEnabled,
                 onChange = onMediaChange,
                 onChangeFinished = onMediaChangeFinished,
@@ -134,35 +135,9 @@ fun M3EVolumeBar(
                 modifier = Modifier.fillMaxWidth().height(BarSliderHeight),
             )
 
-            if (showLiveCaption) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            if (liveCaptionOn) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        )
-                        .clickable {
-                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                            onInteractionStart()
-                            onLiveCaptionClick()
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (liveCaptionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                        contentDescription = "Live Caption",
-                        tint = if (liveCaptionOn) MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-            }
-
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .clickable {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -174,7 +149,7 @@ fun M3EVolumeBar(
                     imageVector = Icons.Rounded.Tune,
                     contentDescription = "Open volume panel",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
@@ -225,8 +200,6 @@ fun M3EVerticalSlider(
 
     BoxWithConstraints(
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .pointerInput(Unit) {
                 heightPx = size.height.toFloat().coerceAtLeast(1f)
                 detectTapGestures { offset ->
@@ -265,31 +238,39 @@ fun M3EVerticalSlider(
         val trackHeight = maxHeight
         val handleHeight = 4.dp
         val half = handleHeight / 2
-        // Handle centre sits on the fill edge, but never leaves the track.
         val edge = (trackHeight * shown).coerceIn(half, trackHeight - half)
-        val fillHeight = (edge - half - HandleGap).coerceAtLeast(0.dp)
+        val fillHeight = if (shown >= 0.99f) trackHeight else (edge - half - HandleGap).coerceAtLeast(0.dp)
         val iconOnFill = shown > 0.9f
 
-        if (fillHeight > 0.dp) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 3.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+        ) {
+            if (fillHeight > 0.dp) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(fillHeight)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+            }
+        }
+        if (shown < 0.99f) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .offset(y = -(edge - half))
                     .fillMaxWidth()
-                    .height(fillHeight)
-                    .clip(RoundedCornerShape(20.dp))
+                    .height(handleHeight)
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary),
             )
         }
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .offset(y = -(edge - half))
-                .padding(horizontal = 10.dp)
-                .fillMaxWidth()
-                .height(handleHeight)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary),
-        )
         Icon(
             imageVector = icon,
             contentDescription = null,

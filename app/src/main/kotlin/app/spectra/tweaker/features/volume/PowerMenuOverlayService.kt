@@ -198,22 +198,6 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                         PowerActionTile(
-                            label = "Emergency",
-                            icon = Icons.Rounded.Emergency,
-                            containerColor = Color(0xFFE85D4A),
-                            iconTint = Color.White,
-                            onClick = { actionClose(PowerAction.EMERGENCY) },
-                        )
-                        PowerActionTile(
-                            label = "Lockdown",
-                            icon = Icons.Rounded.Lock,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            iconTint = MaterialTheme.colorScheme.onSurface,
-                            onClick = { actionClose(PowerAction.LOCKDOWN) },
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                        PowerActionTile(
                             label = "Power off",
                             icon = Icons.Rounded.PowerSettingsNew,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -228,6 +212,13 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
                             onClick = { actionClose(PowerAction.RESTART) },
                         )
                     }
+                    PowerActionTile(
+                        label = "Emergency",
+                        icon = Icons.Rounded.Emergency,
+                        containerColor = Color(0xFFE85D4A),
+                        iconTint = Color.White,
+                        onClick = { actionClose(PowerAction.EMERGENCY) },
+                    )
                 }
             }
         }
@@ -287,7 +278,6 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         CoroutineScope(Dispatchers.IO).launch {
             val missing: String? = when (action) {
                 PowerAction.EMERGENCY -> openEmergencyDialer(appContext)
-                PowerAction.LOCKDOWN -> runLockdown()
                 PowerAction.POWER_OFF -> runPrivileged("reboot -p", "Power off needs Shizuku (start it and grant access) or root")
                 PowerAction.RESTART -> runPrivileged("svc power reboot", "Restart needs Shizuku (start it and grant access) or root")
             }
@@ -303,17 +293,6 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
             return null
         }
         return missingText
-    }
-
-    private fun runLockdown(): String? {
-        if (ShizukuManager.isReady() && ShizukuProcessHelper.runCommand("input keyevent 26")) return null
-        if (!ShizukuManager.isReady() && runRoot("input keyevent 26")) return null
-        val service = SpectraAccessibilityService.instance
-        if (service != null &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-            service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
-        ) return null
-        return "Lockdown needs the Spectra accessibility service, Shizuku or root"
     }
 
     private fun runRoot(command: String): Boolean = try {
