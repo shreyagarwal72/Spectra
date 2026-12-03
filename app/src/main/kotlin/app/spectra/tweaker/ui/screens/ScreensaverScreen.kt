@@ -1089,7 +1089,11 @@ fun ScreensaverScreen(navController: NavController) {
                 }
                 Spacer(Modifier.height(8.dp))
                 PetalTonalButton(
-                    onClick  = { context.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+                    onClick  = {
+                        runCatching {
+                            context.startActivity(Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(16.dp))

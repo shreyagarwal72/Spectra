@@ -53,16 +53,20 @@ object PipHelper {
     }
 
     fun disablePip() {
-        ShizukuProcessHelper.runCommand("settings put global overlay_display_devices null")
-        Thread.sleep(500)
-        ShizukuProcessHelper.runCommand("input keyevent ${KeyEvent.KEYCODE_MEDIA_PLAY}")
+        Thread {
+            ShizukuProcessHelper.runCommand("settings put global overlay_display_devices null")
+            Thread.sleep(500)
+            ShizukuProcessHelper.runCommand("input keyevent ${KeyEvent.KEYCODE_MEDIA_PLAY}")
+        }.start()
     }
 
     fun toggleOrShowControls(context: Context) {
         if (isPipActive()) {
-            ShizukuProcessHelper.runCommand(
-                "am start -n ${context.packageName}/${PipControlActivity::class.java.name} --display 0"
-            )
+            Thread {
+                ShizukuProcessHelper.runCommand(
+                    "am start -n ${context.packageName}/${PipControlActivity::class.java.name} --display 0"
+                )
+            }.start()
         } else {
             Thread {
                 Thread.sleep(1500)

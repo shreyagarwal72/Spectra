@@ -495,8 +495,12 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                     enabled = installed,
                                     onClick = {
                                         val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
-                                        if (intent != null) context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                                        else Toast.makeText(context, "Can't open ${app.title}", Toast.LENGTH_SHORT).show()
+                                        val launched = intent != null && runCatching {
+                                            context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                        }.isSuccess
+                                        if (!launched) {
+                                            Toast.makeText(context, "Can't open ${app.title}", Toast.LENGTH_SHORT).show()
+                                        }
                                     },
                                 )
                                 action(

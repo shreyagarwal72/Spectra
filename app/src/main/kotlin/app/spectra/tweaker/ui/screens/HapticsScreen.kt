@@ -224,12 +224,14 @@ fun HapticsScreen(navController: NavController) {
                     subtitle = "Get the full system-wide haptics engine (github.com/hari161008/Ever-Haptics)",
                     position = app.spectra.tweaker.ui.m3e.PetalGroupPosition.SINGLE,
                     onClick = {
-                        context.startActivity(
-                            android.content.Intent(
-                                android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://github.com/hari161008/Ever-Haptics"),
-                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://github.com/hari161008/Ever-Haptics"),
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
                     },
                 )
             }

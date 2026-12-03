@@ -146,11 +146,13 @@ fun PixelGridSaverScreen(navController: NavController) {
                                 subtitle = "Open system settings to allow drawing over apps",
                                 actionLabel = "Grant",
                                 onClick = {
-                                    val intent = Intent(
-                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                        Uri.parse("package:${context.packageName}")
-                                    )
-                                    context.startActivity(intent)
+                                    runCatching {
+                                        val intent = Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:${context.packageName}")
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        context.startActivity(intent)
+                                    }
                                 }
                             )
                         }
