@@ -76,7 +76,7 @@ fun FlowsScreen(navController: NavController) {
         title = "Spectra Flows",
         subtitle = "Trigger → action automations",
         pageKey = "flows",
-        onBack = { navController.popBackStack() },
+        onBack = null,
     ) { padding ->
         LazyColumn(
             modifier = Modifier

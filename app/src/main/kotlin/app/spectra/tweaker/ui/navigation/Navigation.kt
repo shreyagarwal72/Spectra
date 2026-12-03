@@ -211,7 +211,7 @@ fun SpectraNavHost(
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
-        composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry) { SettingsScreen(navController) } }
+        composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry, isHome = true) { SettingsScreen(navController) } }
         composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry) { ShakeTorchScreen(navController) } }
         composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry) { TwistCameraScreen(navController) } }
         composable(Screen.TaskManager.route)        { entry -> PredictiveScreen(navController, entry) { TaskManagerScreen(navController) } }
@@ -261,8 +261,8 @@ fun SpectraNavHost(
         composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(navController, entry) { UniversalPipScreen(navController) } }
         composable(Screen.IntentShell.route)        { entry -> PredictiveScreen(navController, entry) { IntentShellScreen(navController) } }
         composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(navController, entry) { PrivateDnsScreen(navController) } }
-        composable(Screen.Flows.route)              { entry -> PredictiveScreen(navController, entry) { FlowsScreen(navController) } }
-        composable(Screen.AppProfiles.route)        { entry -> PredictiveScreen(navController, entry) { AppProfilesScreen(navController) } }
+        composable(Screen.Flows.route)              { entry -> PredictiveScreen(navController, entry, isHome = true) { FlowsScreen(navController) } }
+        composable(Screen.AppProfiles.route)        { entry -> PredictiveScreen(navController, entry, isHome = true) { AppProfilesScreen(navController) } }
         composable(Screen.NotificationHub.route)    { entry -> PredictiveScreen(navController, entry) { NotificationHubScreen(navController) } }
         composable(Screen.ActivityStudio.route)     { entry -> PredictiveScreen(navController, entry) { ActivityStudioScreen(navController) } }
         composable(Screen.GpuRenderer.route)        { entry -> PredictiveScreen(navController, entry) { GpuRendererScreen(navController) } }
