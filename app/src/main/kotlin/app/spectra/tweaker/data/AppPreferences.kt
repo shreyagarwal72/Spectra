@@ -289,6 +289,9 @@ object AppPreferences {
     val DOUBLE_POWER_ACTION = stringPreferencesKey("double_power_action") // "flashlight"|"dnd"|"app"
     val DOUBLE_POWER_APP = stringPreferencesKey("double_power_app")
 
+    // Fake Call: the whole call setup, stored as one JSON string (see FakeCallConfig)
+    val FAKE_CALL_CONFIG = stringPreferencesKey("fake_call_config")
+
     // Fake Power Off
     // NavBar accessibility mode
     val NAVBAR_USE_ACCESSIBILITY = booleanPreferencesKey("navbar_use_accessibility")

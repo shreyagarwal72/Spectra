@@ -9,60 +9,52 @@ import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 
+/**
+ * Registers Spectra as a self-managed calling app (CAPABILITY_SELF_MANAGED). Unlike the old
+ * call-provider account, this needs no manual enabling in system settings: Telecom owns audio
+ * focus, routing and Bluetooth, while Spectra draws the call screen itself.
+ */
 class TelecomHelper(private val context: Context) {
 
     private val telecomManager: TelecomManager =
         context.getSystemService(TelecomManager::class.java)
 
-    fun accountHandle(): PhoneAccountHandle {
-        return PhoneAccountHandle(
-            ComponentName(context, FakeCallConnectionService::class.java),
-            ACCOUNT_ID
-        )
-    }
+    fun accountHandle(): PhoneAccountHandle = handleFor(ACCOUNT_ID)
 
-    fun registerOrUpdatePhoneAccount(label: String): Boolean {
-        return runCatching {
-            val phoneAccount = PhoneAccount.Builder(accountHandle(), label)
-                .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
-                .addSupportedUriScheme(PhoneAccount.SCHEME_TEL)
-                .build()
+    private fun handleFor(id: String) =
+        PhoneAccountHandle(ComponentName(context, FakeCallConnectionService::class.java), id)
 
-            telecomManager.registerPhoneAccount(phoneAccount)
-            true
-        }.getOrDefault(false)
-    }
+    fun registerOrUpdatePhoneAccount(label: String): Boolean = runCatching {
+        // The previous call-provider account used a different id and needed manual enabling.
+        runCatching { telecomManager.unregisterPhoneAccount(handleFor(LEGACY_ACCOUNT_ID)) }
+        val account = PhoneAccount.Builder(accountHandle(), label)
+            .setCapabilities(PhoneAccount.CAPABILITY_SELF_MANAGED)
+            .addSupportedUriScheme(PhoneAccount.SCHEME_TEL)
+            .build()
+        telecomManager.registerPhoneAccount(account)
+        true
+    }.getOrDefault(false)
 
-    fun isAccountEnabled(): Boolean {
-        return runCatching {
-            telecomManager.getPhoneAccount(accountHandle())?.isEnabled == true
-        }.getOrDefault(false)
-    }
+    fun isAccountEnabled(): Boolean = runCatching {
+        telecomManager.getPhoneAccount(accountHandle()) != null
+    }.getOrDefault(false)
 
-    fun triggerIncomingCall(callerName: String, callerNumber: String): Boolean {
-        return runCatching {
-            val normalizedNumber = callerNumber.trim()
-            val incomingExtras = Bundle().apply {
-                putString(EXTRA_FAKE_CALLER_NAME, callerName.trim())
-                putString(EXTRA_FAKE_CALLER_NUMBER, normalizedNumber)
-            }
-
-            val extras = Bundle().apply {
-                putParcelable(
-                    TelecomManager.EXTRA_INCOMING_CALL_ADDRESS,
-                    Uri.fromParts(PhoneAccount.SCHEME_TEL, normalizedNumber, null)
-                )
-                putBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS, incomingExtras)
-            }
-
-            telecomManager.addNewIncomingCall(accountHandle(), extras)
-            true
-        }.getOrDefault(false)
-    }
+    fun triggerIncomingCall(config: FakeCallConfig): Boolean = runCatching {
+        val number = config.number.trim().ifBlank { "Unknown" }
+        val extras = Bundle().apply {
+            putParcelable(
+                TelecomManager.EXTRA_INCOMING_CALL_ADDRESS,
+                Uri.fromParts(PhoneAccount.SCHEME_TEL, number, null),
+            )
+            putBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS, config.toBundle())
+        }
+        telecomManager.addNewIncomingCall(accountHandle(), extras)
+        true
+    }.getOrDefault(false)
 
     companion object {
-        const val ACCOUNT_ID = "fake_call_provider_account"
-        const val EXTRA_FAKE_CALLER_NAME = "extra_fake_caller_name"
-        const val EXTRA_FAKE_CALLER_NUMBER = "extra_fake_caller_number"
+        const val ACCOUNT_ID = "fake_call_self_managed"
+        const val LEGACY_ACCOUNT_ID = "fake_call_provider_account"
+        const val ACCOUNT_LABEL = "Spectra Fake Call"
     }
 }

@@ -10,19 +10,25 @@ import android.telecom.TelecomManager
 class FakeCallConnectionService : ConnectionService() {
 
     override fun onCreateIncomingConnection(
-        connectionManagerPhoneAccount: PhoneAccountHandle,
-        request: ConnectionRequest
+        connectionManagerPhoneAccount: PhoneAccountHandle?,
+        request: ConnectionRequest?,
     ): Connection {
-        val extras = request.extras?.getBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS)
-        val number = request.address?.schemeSpecificPart
-            ?: extras?.getString(TelecomHelper.EXTRA_FAKE_CALLER_NUMBER)
-            ?: "Unknown"
-        val name = extras?.getString(TelecomHelper.EXTRA_FAKE_CALLER_NAME).orEmpty()
+        val extras = request?.extras?.getBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS)
+        val base = FakeCallConfig.fromBundle(extras)
+        val number = request?.address?.schemeSpecificPart ?: base.number
+        val config = base.copy(number = number, engine = CallEngine.TELECOM)
 
-        return FakeConnection(
-            context = this,
-            callerName = name,
-            callerNumber = number
-        )
+        val connection = FakeConnection(this, config)
+        FakeCallController.begin(this, config, connection)
+        return connection
+    }
+
+    override fun onCreateIncomingConnectionFailed(
+        connectionManagerPhoneAccount: PhoneAccountHandle?,
+        request: ConnectionRequest?,
+    ) {
+        // Telecom rejected the call (e.g. a real call is in progress): ring with the standalone engine.
+        val extras = request?.extras?.getBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS)
+        FakeCallService.startStandalone(this, FakeCallConfig.fromBundle(extras).copy(engine = CallEngine.STANDALONE))
     }
 }

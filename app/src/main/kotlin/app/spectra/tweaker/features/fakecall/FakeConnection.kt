@@ -2,113 +2,89 @@
 package app.spectra.tweaker.features.fakecall
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
-import android.media.MediaPlayer
 import android.net.Uri
-import android.os.Build
 import android.telecom.CallAudioState
 import android.telecom.Connection
 import android.telecom.DisconnectCause
 import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 
+/**
+ * Self-managed Telecom connection for a fake call. It holds no UI or audio of its own: every
+ * callback is forwarded to [FakeCallController], which is what the call screen also drives.
+ */
 class FakeConnection(
     private val context: Context,
-    private val callerName: String,
-    private val callerNumber: String
+    val config: FakeCallConfig,
 ) : Connection() {
 
-    private var mediaPlayer: MediaPlayer? = null
-    private var audioFocusRequest: AudioFocusRequest? = null
-    private val audioManager: AudioManager = context.getSystemService(AudioManager::class.java)
-
     init {
-        val displayName = callerName.ifBlank { callerNumber }
-        setAddress(Uri.fromParts(PhoneAccount.SCHEME_TEL, callerNumber, null), TelecomManager.PRESENTATION_ALLOWED)
-        setCallerDisplayName(displayName, TelecomManager.PRESENTATION_ALLOWED)
-        setConnectionCapabilities(CAPABILITY_MUTE)
+        setConnectionProperties(PROPERTY_SELF_MANAGED)
+        setAddress(
+            Uri.fromParts(PhoneAccount.SCHEME_TEL, config.number, null),
+            TelecomManager.PRESENTATION_ALLOWED,
+        )
+        setCallerDisplayName(config.displayName, TelecomManager.PRESENTATION_ALLOWED)
+        setConnectionCapabilities(CAPABILITY_MUTE or CAPABILITY_HOLD or CAPABILITY_SUPPORT_HOLD)
         setAudioModeIsVoip(true)
-        setInitializing()
         setRinging()
     }
 
-    override fun onAnswer() {
-        setActive()
-        runCatching { audioManager.mode = AudioManager.MODE_IN_COMMUNICATION }
-        runCatching {
-            setAudioRoute(CallAudioState.ROUTE_EARPIECE)
-            audioManager.isSpeakerphoneOn = false
-        }
-        startVoicePlayback()
+    /** Telecom asks a self-managed app to show its own incoming-call UI. */
+    override fun onShowIncomingCallUi() {
+        FakeCallService.show(context)
     }
 
-    override fun onReject()     { disconnectWithCause(DisconnectCause.REJECTED) }
-    override fun onDisconnect() { disconnectWithCause(DisconnectCause.LOCAL) }
-    override fun onAbort()      { disconnectWithCause(DisconnectCause.CANCELED) }
+    override fun onAnswer() = FakeCallController.answerFrom(this)
+    override fun onReject() = FakeCallController.declineFrom(this)
+    override fun onReject(replyMessage: String?) = FakeCallController.declineFrom(this)
+    override fun onDisconnect() = FakeCallController.disconnectFrom(this)
+    override fun onAbort() = FakeCallController.disconnectFrom(this)
+    override fun onSilence() = FakeCallController.silenceFrom(this)
 
+    override fun onHold() {
+        setOnHold()
+        FakeCallController.onSystemHold(this, true)
+    }
+
+    override fun onUnhold() {
+        setActive()
+        FakeCallController.onSystemHold(this, false)
+    }
+
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onCallAudioStateChanged(state: CallAudioState) {
         super.onCallAudioStateChanged(state)
-        runCatching { audioManager.isMicrophoneMute = state.isMuted }
-        runCatching {
-            audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
-            when {
-                state.route and CallAudioState.ROUTE_SPEAKER != 0 -> audioManager.isSpeakerphoneOn = true
-                else -> audioManager.isSpeakerphoneOn = false
-            }
-        }
+        FakeCallController.onRouteChanged(
+            conn = this,
+            speaker = state.route and CallAudioState.ROUTE_SPEAKER != 0,
+            bluetooth = state.route and CallAudioState.ROUTE_BLUETOOTH != 0,
+            bluetoothAvailable = state.supportedRouteMask and CallAudioState.ROUTE_BLUETOOTH != 0,
+        )
     }
 
-    private fun startVoicePlayback() {
-        stopAndReleasePlayer()
-        requestAudioFocus()
-
-        // Try to load a custom audio URI from prefs
-        val prefs = context.getSharedPreferences("fake_call_prefs", Context.MODE_PRIVATE)
-        val uriStr = prefs.getString("audio_uri", "").orEmpty()
-        if (uriStr.isBlank()) return
-
-        runCatching {
-            val uri = Uri.parse(uriStr)
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-            mediaPlayer = MediaPlayer().apply {
-                setAudioAttributes(attrs)
-                setDataSource(context, uri)
-                isLooping = true
-                prepare(); start()
-            }
-        }
+    /** Cycles earpiece -> Bluetooth -> speaker -> wired headset, skipping unavailable routes. */
+    @Suppress("DEPRECATION")
+    fun cycleAudioRoute() {
+        val st = callAudioState ?: return
+        val order = intArrayOf(
+            CallAudioState.ROUTE_EARPIECE,
+            CallAudioState.ROUTE_WIRED_HEADSET,
+            CallAudioState.ROUTE_BLUETOOTH,
+            CallAudioState.ROUTE_SPEAKER,
+        ).filter { st.supportedRouteMask and it != 0 }
+        if (order.size < 2) return
+        val current = order.indexOfFirst { st.route and it != 0 }
+        setAudioRoute(order[(current + 1).mod(order.size)])
     }
 
-    private fun disconnectWithCause(code: Int) {
-        stopAndReleasePlayer()
-        runCatching { audioManager.mode = AudioManager.MODE_NORMAL }
+    fun finish(reason: EndReason) {
+        val code = when (reason) {
+            EndReason.DECLINED -> DisconnectCause.REJECTED
+            EndReason.MISSED -> DisconnectCause.MISSED
+            else -> DisconnectCause.LOCAL
+        }
         setDisconnected(DisconnectCause(code))
         destroy()
-    }
-
-    private fun requestAudioFocus() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setAudioAttributes(AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build())
-                .setOnAudioFocusChangeListener { }
-                .build()
-            audioFocusRequest = req
-            runCatching { audioManager.requestAudioFocus(req) }
-        }
-    }
-
-    private fun stopAndReleasePlayer() {
-        mediaPlayer?.run { runCatching { if (isPlaying) stop() }; reset(); release() }
-        mediaPlayer = null
-        audioFocusRequest?.let { runCatching { audioManager.abandonAudioFocusRequest(it) } }
-        audioFocusRequest = null
     }
 }
