@@ -84,6 +84,7 @@ sealed class Screen(val route: String) {
     object FocusSoundscapes    : Screen("focus_soundscapes")
     object FlagshipUnlocks     : Screen("flagship_unlocks")
     object ArEnabler           : Screen("ar_enabler")
+    object OsBlur              : Screen("os_blur")
     object ApkAuditor          : Screen("apk_auditor")
     object DisplayScaling      : Screen("display_scaling")
     object LanInspector        : Screen("lan_inspector")
@@ -242,6 +243,7 @@ fun SpectraNavHost(
         composable(Screen.FocusSoundscapes.route)   { entry -> PredictiveScreen(navController, entry) { FocusSoundscapesScreen(navController) } }
         composable(Screen.FlagshipUnlocks.route)    { entry -> PredictiveScreen(navController, entry) { FlagshipUnlocksScreen(navController) } }
         composable(Screen.ArEnabler.route)          { entry -> PredictiveScreen(navController, entry) { ArEnablerScreen(navController) } }
+        composable(Screen.OsBlur.route)             { entry -> PredictiveScreen(navController, entry) { OsBlurScreen(navController) } }
         composable(Screen.ApkAuditor.route)         { entry -> PredictiveScreen(navController, entry) { ApkAuditorScreen(navController) } }
         composable(Screen.DisplayScaling.route)     { entry -> PredictiveScreen(navController, entry) { DisplayScalingScreen(navController) } }
         composable(Screen.LanInspector.route)       { entry -> PredictiveScreen(navController, entry) { LanInspectorScreen(navController) } }
