@@ -37,12 +37,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -129,6 +133,8 @@ fun SpectraFloatingNavBar(
     detailTitle: String?,
     searchActive: Boolean,
     onNavigateHome: () -> Unit,
+    onNavigateFlows: () -> Unit,
+    onNavigateTweaks: () -> Unit,
     onNavigateSettings: () -> Unit,
     onBack: () -> Unit,
     onSearch: () -> Unit,
@@ -145,8 +151,12 @@ fun SpectraFloatingNavBar(
     val selectedContent = scheme.primary
 
     val isDetail = detailTitle != null
-    val isSettings = currentRoute == "settings"
-    val selectedIndex = if (isSettings) 1 else 0
+    val selectedIndex = when (currentRoute) {
+        "flows" -> 1
+        "tweaks" -> 2
+        "settings" -> 3
+        else -> 0
+    }
 
     var latestTitle by remember { mutableStateOf(detailTitle ?: "") }
     if (detailTitle != null) latestTitle = detailTitle
@@ -155,6 +165,14 @@ fun SpectraFloatingNavBar(
         NavItem("Home", Icons.Rounded.Home, Icons.Outlined.Home, TabEffect.POP) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onNavigateHome()
+        },
+        NavItem("Flows", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, TabEffect.POP) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onNavigateFlows()
+        },
+        NavItem("Tweaks", Icons.Rounded.Tune, Icons.Outlined.Tune, TabEffect.POP) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onNavigateTweaks()
         },
         NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, TabEffect.SPIN) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
