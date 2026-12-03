@@ -62,3 +62,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/DP-Hridayan/aShellYou
 - **License**: GPL-3.0-or-later
 - **Usage**: Local ADB (`TerminalScreen.kt`) adapts aShellYou's local Shizuku ADB shell concepts (bookmarks, command history, output search, and copy/export) in Spectra's M3E UI.
+
+## BandLock (`features/signallock/`)
+- **Source**: https://github.com/nourddinak/BandLock (1.x source)
+- **License**: MIT (see `docs/LICENSE.BandLock`)
+- **Usage**: Wi-Fi band lock engine behind Signal Lock.
