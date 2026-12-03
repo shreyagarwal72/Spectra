@@ -380,7 +380,18 @@ class MainActivity : ComponentActivity() {
                         visible = !showSplash && !showOnboarding,
                         enter = fadeIn(tween(300)),
                     ) {
-                        SpectraNavHost(startDestination = startRoute)
+                        val navController = androidx.navigation.compose.rememberNavController()
+                        LaunchedEffect(startRoute) {
+                            if (startRoute != Screen.Home.route) {
+                                navController.navigate(startRoute) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        }
+                        SpectraNavHost(
+                            navController = navController,
+                            startDestination = Screen.Home.route,
+                        )
                     }
 
                     if (showOnboarding) {
