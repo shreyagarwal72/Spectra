@@ -158,6 +158,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Custom QS Tiles", "Add Spectra Quick Settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
     FeatureItem("Eye Dropper", "Pick any color from your screen", Icons.Rounded.Colorize, Screen.EyeDropper.route, "Customization", iconColor = 0xFF2196F3L),
     FeatureItem("AR Enabler", "Check ARCore support & install it on unlisted phones", Icons.Rounded.ViewInAr, Screen.ArEnabler.route, "Customization", iconColor = 0xFF00BCD4L),
+    FeatureItem("OS Level Blur", "Toggle system-wide window & compositor blur", Icons.Rounded.BlurOn, Screen.OsBlur.route, "Customization", iconColor = 0xFF7E57C2L),
     FeatureItem("Theme Patcher", "Unlock Oppo/Realme/OnePlus Theme Store trials", Icons.Rounded.ColorLens, Screen.ThemePatcher.route, "Customization", iconColor = 0xFFE91E63L),
     FeatureItem("Sensor Lab", "Compass, magnetometer, level & lux meter", Icons.Rounded.Explore, Screen.Compass.route, "Sensors", iconColor = 0xFFF44336L),
     // Visuals
