@@ -155,7 +155,10 @@ object SelfUpdater {
             val latest = releases.first()
             val apk = latest.optJSONArray("assets")?.let { assets ->
                 (0 until assets.length()).map { assets.getJSONObject(it) }
-                    .firstOrNull { it.optString("name").endsWith(".apk", true) }
+                    .firstOrNull {
+                        val name = it.optString("name")
+                        name.endsWith(".apk", true) && !name.contains("Captions", ignoreCase = true)
+                    }
             } ?: return@withContext Fetch.Fail("The latest release has no APK attached")
 
             val tag = latest.optString("tag_name")

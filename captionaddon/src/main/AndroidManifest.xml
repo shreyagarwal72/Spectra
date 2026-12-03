@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="app.spectra.tweaker.permission.CAPTION_CONTROL"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="app.spectra.tweaker.permission.CAPTION_CONTROL" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
+    <queries>
+        <package android:name="app.spectra.tweaker" />
+    </queries>
+
+    <application
+        android:name=".CaptionAddonApp"
+        android:allowBackup="false"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="Spectra Captions"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".LiveCaptionConsentActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="app.spectra.tweaker.permission.CAPTION_CONTROL"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".LiveCaptionService"
+            android:exported="true"
+            android:foregroundServiceType="mediaProjection"
+            android:permission="app.spectra.tweaker.permission.CAPTION_CONTROL" />
+
+        <receiver
+            android:name=".CaptionControlReceiver"
+            android:exported="true"
+            android:permission="app.spectra.tweaker.permission.CAPTION_CONTROL">
+            <intent-filter>
+                <action android:name="app.spectra.tweaker.captions.ACTION_START" />
+                <action android:name="app.spectra.tweaker.captions.ACTION_STOP" />
+                <action android:name="app.spectra.tweaker.captions.ACTION_QUERY_STATE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

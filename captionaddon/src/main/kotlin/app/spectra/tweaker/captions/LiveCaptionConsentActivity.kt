@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.spectra.tweaker.features.livecaption
+package app.spectra.tweaker.captions
 
 import android.Manifest
 import android.content.Intent
@@ -12,9 +12,8 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import app.spectra.tweaker.MainActivity
 
-/** Invisible helper that collects the microphone permission and the capture consent. */
+/** Invisible helper that collects the microphone permission and the MediaProjection capture consent. */
 class LiveCaptionConsentActivity : ComponentActivity() {
 
     private val capture = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -37,7 +36,7 @@ class LiveCaptionConsentActivity : ComponentActivity() {
         if (savedInstanceState != null) return
         if (!CaptionModelStore.isReady(this) || !Settings.canDrawOverlays(this)) {
             toast("Finish Live Caption setup first")
-            startActivity(Intent(this, MainActivity::class.java).putExtra("route", "live_caption"))
+            startActivity(Intent(this, MainActivity::class.java))
             finish()
         } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             askCapture()

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.spectra.tweaker.features.livecaption
+package app.spectra.tweaker.captions
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -29,8 +29,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
-import app.spectra.tweaker.R
-import app.spectra.tweaker.SpectraApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
@@ -79,6 +77,7 @@ class LiveCaptionService : Service() {
             record = audio
             active = true
             running.value = true
+            broadcastState(this, true)
             recognize(audio)
         } catch (e: Exception) {
             fail(e)
@@ -86,7 +85,7 @@ class LiveCaptionService : Service() {
         return START_NOT_STICKY
     }
 
-    @SuppressLint("MissingPermission") // The consent activity requests RECORD_AUDIO first.
+    @SuppressLint("MissingPermission")
     private fun createRecord(granted: MediaProjection): AudioRecord {
         val capture = AudioPlaybackCaptureConfiguration.Builder(granted)
             .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -106,7 +105,6 @@ class LiveCaptionService : Service() {
             .build()
     }
 
-    /** The worker owns the model, recognizer and recorder, and releases all three itself. */
     private fun recognize(audio: AudioRecord) {
         val path = CaptionModelStore.modelDir(this).absolutePath
         thread(name = "live-caption") {
@@ -212,10 +210,10 @@ class LiveCaptionService : Service() {
         captionView = text
     }
 
-    private fun notification() = NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
+    private fun notification() = NotificationCompat.Builder(this, CaptionAddonApp.CHANNEL_ID)
         .setContentTitle("Live Caption is on")
         .setContentText("Captions are made on this phone")
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(android.R.drawable.ic_btn_speak_now)
         .setOngoing(true)
         .addAction(
             0,
@@ -232,7 +230,7 @@ class LiveCaptionService : Service() {
     override fun onDestroy() {
         active = false
         running.value = false
-        // Unblocks a pending read so the worker can finish and release.
+        broadcastState(this, false)
         runCatching { record?.stop() }
         record = null
         projection?.stop()
@@ -244,7 +242,7 @@ class LiveCaptionService : Service() {
     }
 
     companion object {
-        private const val ACTION_STOP = "app.spectra.tweaker.action.STOP_CAPTION"
+        private const val ACTION_STOP = "app.spectra.tweaker.captions.action.STOP_CAPTION"
         private const val EXTRA_DATA = "projection_data"
         private const val NOTIFICATION_ID = 7421
         private const val SAMPLE_RATE = 16_000
@@ -252,6 +250,13 @@ class LiveCaptionService : Service() {
 
         private val running = MutableStateFlow(false)
         val isRunning = running.asStateFlow()
+
+        fun broadcastState(context: Context, isRunning: Boolean) {
+            val intent = Intent(CaptionControlReceiver.ACTION_STATE_CHANGED)
+                .setPackage(CaptionControlReceiver.MAIN_APP_PACKAGE)
+                .putExtra(CaptionControlReceiver.EXTRA_RUNNING, isRunning)
+            context.sendBroadcast(intent, CaptionControlReceiver.PERMISSION_CAPTION_CONTROL)
+        }
 
         fun start(context: Context, data: Intent) {
             context.startForegroundService(
@@ -263,7 +268,6 @@ class LiveCaptionService : Service() {
             context.stopService(Intent(context, LiveCaptionService::class.java))
         }
 
-        /** Used by the volume panel and the app screen: stops if running, otherwise asks consent. */
         fun toggle(context: Context) {
             if (running.value) {
                 stop(context)

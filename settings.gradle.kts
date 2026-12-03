@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Spectra"
 include(":app")
+include(":captionaddon")
