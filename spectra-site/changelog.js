@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.9.1", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.9.1",
+    body: "### Spectra v1.9.1 (191)"
+  },
+  {
     version: "1.9.0", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.9.0",
     body: "### Spectra v1.9.0 (159) - Fake Call Redesign Update\n\nFake Call now has a full Android 17 style call screen, built with Material 3 Expressive.\n\n- New incoming and in-call screens with an expressive avatar, pill action buttons and a swipe-to-answer option\n- In-call tools: speaker and Bluetooth routing, mute, hold, keypad with tones, add call and a recording indicator\n- Reply with a message, remind me later, silence the ringer and spam-caller warning\n- Shows over the lock screen and wakes the display; minimizing leaves the status bar call chip\n- New \"System call\" engine registers a real self-managed Telecom call\n- Caller photo, custom ringtone, voice audio, auto-end timer and a live preview\n- Scheduled calls now fire even after the app is closed\n- Fixed the call service permissions required on Android 14+\n\n#### ✨ New Features\n- **fakecall**: import M3E Fake Call overhaul (v1.9.0)\n- **osblur**: add OS Level Blur toggle for supported devices\n\n#### 🐛 Bug Fixes\n- **ui**: wire onBack in PermissionSetupScreen and persist TaskManager interval\n- resolve Fake Call FGS crash, guard startActivity calls, offload PipHelper\n- **osblur,freezer**: fix OsBlur build and route AppFreezer through Shizuku\n\n#### 🎨 UI / Design\n- **nav**: add springy entrance and mode/FAB transitions to floating navbar\n- **nav**: use transparent scrim for progressive bottom blur on all pages\n- **nav**: keep bottom blur on subpages, remove dark scrim\n- **nav**: disable bottom blur scrim on subpages\n\n#### ⚙️ CI / Build\n- remove unit test step from release build workflow"
   },

@@ -1,5 +1,12 @@
 # Spectra Changelog
 
+## [v1.9.1] — 2026-12-03
+
+### Spectra v1.9.1 (191)
+
+---
+
+
 ## [v1.9.0] — 2026-12-03
 
 ### Spectra v1.9.0 (159) - Fake Call Redesign Update
