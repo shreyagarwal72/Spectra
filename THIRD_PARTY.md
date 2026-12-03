@@ -1,5 +1,7 @@
 # Third-Party Notices & Attributions
 
+- Vosk (com.alphacephei:vosk-android) and the vosk-model-small-en-us model, Apache-2.0. JNA, Apache-2.0 / LGPL-2.1.
+
 Spectra is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`).
 Spectra is a fork of **Everlasting Android Tweaks** rebuilt in **Material 3 Expressive (M3E) UI**.
 The following upstream and third-party projects, libraries, and assets are used or adapted in Spectra:

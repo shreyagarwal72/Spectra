@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import android.graphics.drawable.Drawable
 import android.media.AudioManager
 import android.os.Build
 import android.view.HapticFeedbackConstants
+import android.view.View
 import android.view.WindowManager
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,17 +30,19 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ClosedCaptionOff
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,9 +54,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -57,12 +66,31 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /** Pill width of the collapsed side bar. The slider fills the pill minus its padding. */
-private val BarWidth = 58.dp
+internal val BarWidth = 58.dp
 private val BarPadding = 8.dp
 private val BarSliderHeight = 250.dp
 private val HandleGap = 4.dp
+
+/** True while real system blur is drawn behind the panel, so its surfaces turn frosted. */
+val LocalVolumeBlur = staticCompositionLocalOf { false }
+
+/** Panel background: see-through over blur, solid when the system cannot blur. */
+@Composable
+fun volumePanelColor(): Color =
+    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (LocalVolumeBlur.current) 0.55f else 1f)
+
+@Composable
+private fun volumeTrackColor(): Color =
+    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (LocalVolumeBlur.current) 0.5f else 1f)
+internal val ClassicBarWidth = 58.dp
+private val ClassicSliderHeight = 236.dp
+
+/** Look of the volume panel, stored in [app.spectra.tweaker.data.AppPreferences.VOLUME_STYLE]. */
+const val VOLUME_STYLE_ANDROID_17 = "android17"
+const val VOLUME_STYLE_ANDROID_15 = "android15"
 
 /**
  * The collapsed side bar. Takes plain values and callbacks so the real overlay and the
@@ -80,8 +108,13 @@ fun M3EVolumeBar(
     onExpandClick: () -> Unit,
     activeStreamIcon: ImageVector = Icons.Rounded.MusicNote,
     modifier: Modifier = Modifier,
+    style: String = VOLUME_STYLE_ANDROID_17,
+    captionOn: Boolean = false,
+    onCaptionClick: () -> Unit = {},
 ) {
     val view = LocalView.current
+    val classic = style == VOLUME_STYLE_ANDROID_15
+    val barWidth = if (classic) ClassicBarWidth else BarWidth
     val ringerIcon = when (ringerMode) {
         AudioManager.RINGER_MODE_SILENT -> Icons.Rounded.NotificationsOff
         AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
@@ -94,11 +127,12 @@ fun M3EVolumeBar(
     }
 
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(barWidth / 2),
+        color = volumePanelColor(),
         tonalElevation = 6.dp,
-        shadowElevation = 8.dp,
-        modifier = modifier.width(BarWidth),
+        // A shadow would show through a see-through surface.
+        shadowElevation = if (LocalVolumeBlur.current) 0.dp else 8.dp,
+        modifier = modifier.width(barWidth),
     ) {
         Column(
             modifier = Modifier.padding(BarPadding),
@@ -108,7 +142,7 @@ fun M3EVolumeBar(
             // Round ringer button (~42dp)
             Box(
                 modifier = Modifier
-                    .size(BarWidth - BarPadding * 2)
+                    .size(barWidth - BarPadding * 2)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable {
@@ -133,8 +167,27 @@ fun M3EVolumeBar(
                 onChange = onMediaChange,
                 onChangeFinished = onMediaChangeFinished,
                 onInteractionStart = onInteractionStart,
-                modifier = Modifier.fillMaxWidth().height(BarSliderHeight),
+                style = style,
+                modifier = Modifier.fillMaxWidth().height(if (classic) ClassicSliderHeight else BarSliderHeight),
             )
+
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable {
+                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        onCaptionClick()
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                    contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                    tint = if (captionOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -147,10 +200,10 @@ fun M3EVolumeBar(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Tune,
+                    imageVector = if (classic) Icons.Rounded.MoreHoriz else Icons.Rounded.Tune,
                     contentDescription = "Open volume panel",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
+                    tint = if (classic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(if (classic) 24.dp else 20.dp),
                 )
             }
         }
@@ -158,11 +211,11 @@ fun M3EVolumeBar(
 }
 
 /**
- * Tall slider: dark track, icon at the top, light fill from the bottom and a thin horizontal
- * handle line centered on the fill edge with a small gap above the fill.
+ * Tall slider. Android 17: split track with a gap on both sides of a thin handle line.
+ * Android 15: one thick pill with a solid fill. The icon sits at the bottom in both.
  *
- * While the finger is down the slider shows the finger position and does not wait for the
- * audio system, so it never jumps between volume steps.
+ * The value follows the finger from the first touch. While the finger is down the slider shows
+ * the finger position and does not wait for the audio system, so it never jumps between steps.
  */
 @Composable
 fun M3EVerticalSlider(
@@ -173,14 +226,14 @@ fun M3EVerticalSlider(
     onChangeFinished: () -> Unit,
     onInteractionStart: () -> Unit,
     modifier: Modifier = Modifier,
+    style: String = VOLUME_STYLE_ANDROID_17,
 ) {
     val view = LocalView.current
-    val density = LocalDensity.current
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnFinished by rememberUpdatedState(onChangeFinished)
     val currentOnStart by rememberUpdatedState(onInteractionStart)
+    val currentHaptics by rememberUpdatedState(hapticsEnabled)
 
-    var heightPx by remember { mutableFloatStateOf(1f) }
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     var lastTick by remember { mutableFloatStateOf(-1f) }
     val animated by animateFloatAsState(
@@ -188,80 +241,96 @@ fun M3EVerticalSlider(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "m3e_vertical_fraction",
     )
-    val shown = dragFraction ?: animated
-
-    fun fractionAt(y: Float): Float = (1f - y / heightPx).coerceIn(0f, 1f)
-    fun tick(f: Float) {
-        val step = (f * 20f).toInt().toFloat()
-        if (hapticsEnabled && step != lastTick) {
-            lastTick = step
-            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        }
-    }
+    val shown = (dragFraction ?: animated).coerceIn(0f, 1f)
 
     BoxWithConstraints(
-        modifier = modifier
-            .pointerInput(Unit) {
-                heightPx = size.height.toFloat().coerceAtLeast(1f)
-                detectTapGestures { offset ->
-                    currentOnStart()
-                    val f = fractionAt(offset.y)
-                    tick(f)
+        modifier = modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                fun update(y: Float) {
+                    val f = (1f - y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    val step = (f * 20f).toInt().toFloat()
+                    if (currentHaptics && step != lastTick) {
+                        lastTick = step
+                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    }
+                    dragFraction = f
                     currentOnChange(f)
+                }
+                val down = awaitFirstDown()
+                down.consume()
+                currentOnStart()
+                try {
+                    update(down.position.y)
+                    drag(down.id) { change ->
+                        change.consume()
+                        update(change.position.y)
+                    }
+                } finally {
+                    dragFraction = null
                     currentOnFinished()
                 }
             }
-            .pointerInput(Unit) {
-                heightPx = size.height.toFloat().coerceAtLeast(1f)
-                detectDragGestures(
-                    onDragStart = { offset ->
-                        currentOnStart()
-                        dragFraction = fractionAt(offset.y)
-                    },
-                    onDragEnd = {
-                        dragFraction = null
-                        currentOnFinished()
-                    },
-                    onDragCancel = {
-                        dragFraction = null
-                        currentOnFinished()
-                    },
-                    onDrag = { change, _ ->
-                        change.consume()
-                        val f = fractionAt(change.position.y)
-                        dragFraction = f
-                        tick(f)
-                        currentOnChange(f)
-                    },
-                )
-            },
+        },
     ) {
         val trackHeight = maxHeight
-        val handleHeight = 4.dp
-        val half = handleHeight / 2
-        val edge = (trackHeight * shown).coerceIn(half, trackHeight - half)
-        val fillHeight = if (shown >= 0.99f) trackHeight else (edge - half - HandleGap).coerceAtLeast(0.dp)
-        val iconOnFill = shown > 0.9f
+        var iconOnFill = false
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 3.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest),
-        ) {
-            if (fillHeight > 0.dp) {
+        if (style == VOLUME_STYLE_ANDROID_15) {
+            // The fill is its own pill, never shorter than a circle, with the icon riding its top.
+            val fillHeight = maxWidth + (trackHeight - maxWidth).coerceAtLeast(0.dp) * shown
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .background(volumeTrackColor()),
+            ) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(fillHeight)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(top = (maxWidth - 22.dp) / 2).size(22.dp),
+                    )
+                }
+            }
+        } else {
+            val handleHeight = 4.dp
+            val half = handleHeight / 2
+            val edge = (trackHeight * shown).coerceWithin(half, trackHeight - half)
+            val fillHeight = (edge - half - HandleGap).coerceAtLeast(0.dp)
+            val restHeight = (trackHeight - edge - half - HandleGap).coerceAtLeast(0.dp)
+            iconOnFill = fillHeight > 40.dp
+
+            if (restHeight > 0.dp) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 3.dp)
+                        .height(restHeight)
+                        .clip(RoundedCornerShape(14.dp, 14.dp, 4.dp, 4.dp))
+                        .background(volumeTrackColor()),
+                )
+            }
+            if (fillHeight > 0.dp) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 3.dp)
+                        .height(fillHeight)
+                        .clip(RoundedCornerShape(4.dp, 4.dp, 14.dp, 14.dp))
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }
-        }
-        if (shown < 0.99f) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -272,17 +341,22 @@ fun M3EVerticalSlider(
                     .background(MaterialTheme.colorScheme.primary),
             )
         }
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (iconOnFill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 14.dp)
-                .size(22.dp),
-        )
+        if (style != VOLUME_STYLE_ANDROID_15) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (iconOnFill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 12.dp)
+                    .size(22.dp),
+            )
+        }
     }
 }
+
+/** Like coerceIn, but never throws when the space is too small and the range would be empty. */
+private fun Dp.coerceWithin(min: Dp, max: Dp): Dp = coerceIn(min, maxOf(min, max))
 
 /**
  * One row of the bottom sheet: label above, dark track with a fixed round icon slot at the
@@ -300,7 +374,12 @@ fun M3EStreamRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onInteractionStart: () -> Unit = {},
+    style: String = VOLUME_STYLE_ANDROID_17,
 ) {
+    if (style == VOLUME_STYLE_ANDROID_15) {
+        ClassicStreamRow(label, icon, fraction, hapticsEnabled, onChange, onChangeFinished, modifier, enabled, onInteractionStart)
+        return
+    }
     val view = LocalView.current
     val density = LocalDensity.current
     val currentOnChange by rememberUpdatedState(onChange)
@@ -383,17 +462,20 @@ fun M3EStreamRow(
         ) {
             val usable: Dp = (maxWidth - iconSlot).coerceAtLeast(1.dp)
             val halfHandle = handleWidth / 2
-            val edge = (usable * shown).coerceIn(halfHandle, usable - halfHandle)
+            // The first frame after expanding can still be as narrow as the collapsed bar.
+            val edge = (usable * shown).coerceWithin(halfHandle, usable - halfHandle)
             val fillWidth = (edge - halfHandle - HandleGap).coerceAtLeast(0.dp)
+            val restStart = edge + halfHandle + HandleGap
 
             // Dark track
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
+                    .padding(start = restStart.coerceWithin(0.dp, maxWidth))
                     .fillMaxWidth()
                     .height(trackHeight)
                     .clip(RoundedCornerShape(trackHeight / 2))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                    .background(volumeTrackColor()),
             )
             // Fill, left of the handle
             if (fillWidth > 0.dp) {
@@ -449,4 +531,166 @@ fun WindowManager.LayoutParams.applyBlurBehind(windowManager: WindowManager?, ra
     if (!allowed) return
     flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
     blurBehindRadius = radiusPx
+}
+
+/**
+ * Blur limited to a rounded area of an overlay window. The platform only exposes this to its own
+ * windows, so it is reached through HiddenApiBypass. Returns null if this ROM does not offer it.
+ */
+fun createPillBlur(view: View, radiusPx: Int, cornerPx: Float): Drawable? = runCatching {
+    val root = requireNotNull(HiddenApiBypass.invoke(View::class.java, view, "getViewRootImpl"))
+    val drawable = HiddenApiBypass.invoke(root.javaClass, root, "createBackgroundBlurDrawable") as Drawable
+    HiddenApiBypass.invoke(drawable.javaClass, drawable, "setBlurRadius", radiusPx)
+    HiddenApiBypass.invoke(drawable.javaClass, drawable, "setCornerRadius", cornerPx)
+    drawable
+}.getOrNull()
+
+private val ClassicRowHeight = 56.dp
+
+/**
+ * Android 15 sheet row: a thick pill with the icon and label inside. The label is drawn twice so
+ * it stays readable both on the fill and on the bare track.
+ */
+@Composable
+private fun ClassicStreamRow(
+    label: String,
+    icon: ImageVector,
+    fraction: Float,
+    hapticsEnabled: Boolean,
+    onChange: (Float) -> Unit,
+    onChangeFinished: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    onInteractionStart: () -> Unit,
+) {
+    val view = LocalView.current
+    val currentOnChange by rememberUpdatedState(onChange)
+    val currentOnFinished by rememberUpdatedState(onChangeFinished)
+    val currentOnStart by rememberUpdatedState(onInteractionStart)
+    val currentHaptics by rememberUpdatedState(hapticsEnabled)
+    var dragFraction by remember { mutableStateOf<Float?>(null) }
+    var lastTick by remember { mutableFloatStateOf(-1f) }
+    val animated by animateFloatAsState(
+        targetValue = fraction.coerceIn(0f, 1f),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "m3e_classic_row_fraction",
+    )
+    val shown = (dragFraction ?: animated).coerceIn(0f, 1f)
+
+    fun fractionAt(x: Float, width: Int, height: Int): Float =
+        ((x - height / 2f) / (width - height).coerceAtLeast(1)).coerceIn(0f, 1f)
+    fun apply(f: Float) {
+        val step = (f * 20f).toInt().toFloat()
+        if (currentHaptics && step != lastTick) {
+            lastTick = step
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+        currentOnChange(f)
+    }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(ClassicRowHeight)
+            .clip(CircleShape)
+            .background(
+                if (enabled) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                detectTapGestures { offset ->
+                    currentOnStart()
+                    apply(fractionAt(offset.x, size.width, size.height))
+                    currentOnFinished()
+                }
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                fun finish() {
+                    dragFraction = null
+                    currentOnFinished()
+                }
+                detectHorizontalDragGestures(
+                    onDragStart = { currentOnStart() },
+                    onDragEnd = { finish() },
+                    onDragCancel = { finish() },
+                    onHorizontalDrag = { change, _ ->
+                        change.consume()
+                        val f = fractionAt(change.position.x, size.width, size.height)
+                        dragFraction = f
+                        apply(f)
+                    },
+                )
+            },
+    ) {
+        val total = maxWidth
+        if (enabled) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 14.dp)
+                    .size(4.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
+        ClassicRowContent(
+            label = label,
+            icon = icon,
+            enabled = enabled,
+            color = if (enabled) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(total),
+        )
+        if (enabled) {
+            val fillWidth = ClassicRowHeight + (total - ClassicRowHeight).coerceAtLeast(0.dp) * shown
+            Box(
+                modifier = Modifier
+                    .width(fillWidth)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+            ) {
+                ClassicRowContent(
+                    label = label,
+                    icon = icon,
+                    enabled = true,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier
+                        .wrapContentWidth(Alignment.Start, unbounded = true)
+                        .width(total),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClassicRowContent(
+    label: String,
+    icon: ImageVector,
+    enabled: Boolean,
+    color: Color,
+    modifier: Modifier,
+) {
+    Row(
+        modifier = modifier.height(ClassicRowHeight).padding(horizontal = 17.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(19.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
+            if (!enabled) {
+                Text(
+                    "Unavailable because ring is muted",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = color,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }

@@ -96,6 +96,7 @@ class SpectraAccessibilityService : AccessibilityService() {
 
     // M3E volume panel opened by hardware volume keys (screen ON)
     @Volatile private var volumePanelEnabled = false
+    private var volumeRepeatJob: kotlinx.coroutines.Job? = null
 
     // Screen-off long press actions
     private var screenOffActionsEnabled  = false
@@ -110,12 +111,15 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var volUpKeyDownTime         = 0L
     private var volDownKeyDownTime       = 0L
     private val LONG_PRESS_MS            = 800L
+    private val VOLUME_REPEAT_MS         = 80L
+    private val MAX_VOLUME_REPEATS       = 160
 
     // Screen receiver
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    volumeRepeatJob?.cancel()
                     isScreenOn = false
                     if (lockSoundEnabled) playLockSound(lockSoundUri)
                 }
@@ -339,21 +343,18 @@ class SpectraAccessibilityService : AccessibilityService() {
         val code   = event.keyCode
         val action = event.action
 
+        val isVolumeKey = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
+        if (isVolumeKey && action == KeyEvent.ACTION_UP) volumeRepeatJob?.cancel()
+
         // Hardware volume keys (screen ON): only intercept if overlay permission is granted
         // so we never swallow keys when the panel cannot be shown.
         if (volumePanelEnabled && isScreenOn &&
             android.provider.Settings.canDrawOverlays(this) &&
             (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
         ) {
-            if (action == KeyEvent.ACTION_DOWN) {
-                val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager
-                val dir = if (code == KeyEvent.KEYCODE_VOLUME_UP) {
-                    android.media.AudioManager.ADJUST_RAISE
-                } else {
-                    android.media.AudioManager.ADJUST_LOWER
-                }
-                am?.adjustSuggestedStreamVolume(dir, android.media.AudioManager.USE_DEFAULT_STREAM_TYPE, 0)
-                showVolumePanelFromKey()
+            if (action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                stepVolumeFromKey(code)
+                startVolumeKeyRepeat(code)
             }
             return true
         }
@@ -438,6 +439,32 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
         return false
+    }
+
+    private fun stepVolumeFromKey(code: Int) {
+        val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager
+        val dir = if (code == KeyEvent.KEYCODE_VOLUME_UP) {
+            android.media.AudioManager.ADJUST_RAISE
+        } else {
+            android.media.AudioManager.ADJUST_LOWER
+        }
+        runCatching {
+            am?.adjustSuggestedStreamVolume(dir, android.media.AudioManager.USE_DEFAULT_STREAM_TYPE, 0)
+        }
+        showVolumePanelFromKey()
+    }
+
+    /** Keys we consume get no system auto-repeat, so a held key is repeated here until key up. */
+    private fun startVolumeKeyRepeat(code: Int) {
+        volumeRepeatJob?.cancel()
+        volumeRepeatJob = mainScope.launch {
+            delay(android.view.ViewConfiguration.getLongPressTimeout().toLong())
+            // Bounded, in case the key up event is ever lost.
+            repeat(MAX_VOLUME_REPEATS) {
+                stepVolumeFromKey(code)
+                delay(VOLUME_REPEAT_MS)
+            }
+        }
     }
 
     private fun showVolumePanelFromKey() {

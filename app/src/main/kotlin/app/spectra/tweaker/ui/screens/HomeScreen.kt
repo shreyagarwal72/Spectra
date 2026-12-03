@@ -127,6 +127,7 @@ import app.spectra.tweaker.ui.m3e.SpectraSearchState
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.utils.PermissionManager
+import androidx.compose.material.icons.rounded.ClosedCaption
 
 data class FeatureItem(
     val title: String,
@@ -154,6 +155,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),
     FeatureItem("Volume Booster", "Amplify audio beyond system limits", Icons.AutoMirrored.Rounded.VolumeUp, Screen.VolumeBooster.route, "Audio & Haptics", iconColor = 0xFFF44336L),
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
+    FeatureItem("Live Caption", "Offline, private captions for phone audio", Icons.Rounded.ClosedCaption, Screen.LiveCaption.route, "Audio & Haptics", iconColor = 0xFF3F51B5L),
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
     FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
     FeatureItem("Focus Soundscapes", "Offline noise & binaural beats", Icons.Rounded.GraphicEq, Screen.FocusSoundscapes.route, "Audio & Haptics", iconColor = 0xFF00897BL),
