@@ -85,9 +85,7 @@ class FakeCallOverlayService : Service() {
         }
 
         fun stop(ctx: Context) {
-            ctx.startService(Intent(ctx, FakeCallOverlayService::class.java).apply {
-                action = ACTION_STOP
-            })
+            ctx.stopService(Intent(ctx, FakeCallOverlayService::class.java))
         }
     }
 
@@ -109,7 +107,22 @@ class FakeCallOverlayService : Service() {
         val ringtone    = intent?.getStringExtra(EXTRA_RINGTONE)  ?: "Default"
         val dialerStyle = intent?.getStringExtra(EXTRA_DIALER_UI) ?: detectDefaultDialerStyle()
 
-        startForeground(NOTIF_ID, buildNotif(name, number))
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    NOTIF_ID,
+                    buildNotif(name, number),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                )
+            } else {
+                startForeground(NOTIF_ID, buildNotif(name, number))
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            cleanup()
+            stopSelf()
+            return START_NOT_STICKY
+        }
         showCallScreen(name, number, avatar, ringtone, dialerStyle)
         return START_NOT_STICKY
     }
@@ -184,7 +197,13 @@ class FakeCallOverlayService : Service() {
         val view = buildCallView(name, number, avatar, dialerStyle)
         overlayView = view
 
-        try { wm?.addView(view, buildFullscreenParams()) } catch (e: Exception) { e.printStackTrace() }
+        try {
+            wm?.addView(view, buildFullscreenParams())
+        } catch (e: Exception) {
+            e.printStackTrace()
+            cleanup()
+            stopSelf()
+        }
     }
 
     private fun buildCallView(name: String, number: String, avatar: String, dialerStyle: String): View {

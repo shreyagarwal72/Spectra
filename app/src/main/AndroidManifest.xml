@@ -200,7 +200,11 @@
         </service>
         <service android:name=".features.fakecall.FakeCallOverlayService"
             android:exported="false"
-            android:foregroundServiceType="phoneCall" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Simulated incoming call overlay" />
+        </service>
         <service android:name=".features.pixelgrid.PixelGridService"
             android:exported="false"
             android:foregroundServiceType="specialUse">

@@ -124,10 +124,11 @@ fun ThemePatcherScreen(navController: NavController) {
                                     val launch = detectedStorePkg?.let {
                                         context.packageManager.getLaunchIntentForPackage(it)
                                     }
-                                    if (launch != null) {
+                                    val launched = launch != null && runCatching {
                                         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         context.startActivity(launch)
-                                    } else {
+                                    }.isSuccess
+                                    if (!launched) {
                                         Toast.makeText(context, "Unable to launch Theme Store", Toast.LENGTH_SHORT).show()
                                     }
                                 },

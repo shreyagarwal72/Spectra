@@ -292,10 +292,12 @@ private fun openShizukuPlayStore(context: Context) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     } catch (_: Exception) {
-        context.startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        runCatching {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 }
 
@@ -303,6 +305,6 @@ private fun openShizukuApp(context: Context) {
     val pkg = "moe.shizuku.privileged.api"
     context.packageManager.getLaunchIntentForPackage(pkg)
         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        ?.let { context.startActivity(it) }
+        ?.let { runCatching { context.startActivity(it) } }
         ?: openShizukuPlayStore(context)
 }
