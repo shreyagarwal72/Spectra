@@ -285,10 +285,10 @@ class MainActivity : ComponentActivity() {
         SpectraForegroundService.start(this)
         val startRoute = if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
             val comp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName::class.java)
+                intent.getParcelableExtra(android.content.Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName::class.java)
             } else {
                 @Suppress("DEPRECATION")
-                intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME)
+                intent.getParcelableExtra(android.content.Intent.EXTRA_COMPONENT_NAME)
             }
             when (comp?.className) {
                 "app.spectra.tweaker.features.tiles.FlipDndTileService" -> Screen.FlipToDnd.route
