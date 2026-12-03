@@ -35,13 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
+import rikka.shizuku.Shizuku
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalSectionLabel
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
-import app.spectra.tweaker.utils.ShizukuHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,11 +62,19 @@ fun Switcher5GScreen(navController: NavController) {
         }
     }
 
+    fun runShizukuCommand(cmd: String): Boolean {
+        if (!ShizukuManager.isReady()) return false
+        return runCatching {
+            val process = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+            process.waitFor() == 0
+        }.getOrDefault(false)
+    }
+
     fun applyNetworkMode(mode: Int, label: String) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
-                ShizukuHelper.runCommand("settings put global preferred_network_mode $mode") ||
-                    ShizukuHelper.runCommand("settings put global preferred_network_mode1 $mode")
+                runShizukuCommand("settings put global preferred_network_mode $mode") ||
+                    runShizukuCommand("settings put global preferred_network_mode1 $mode")
             }
             Toast.makeText(
                 context,
