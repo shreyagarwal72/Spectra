@@ -1,5 +1,27 @@
 # Spectra Changelog
 
+## [v1.14.0] — 2026-12-03
+
+### Spectra v1.14.0 (198) - Expressive Widgets Update
+
+Spectra's home screen widgets have been rebuilt with Jetpack Glance and can now be customised.
+
+- Redesigned Quick Toggles, Status & Cache and Private DNS widgets
+- New Soundscapes, Battery Ring, App Freezer and Tool Launcher widgets
+- Customise colors, shapes, layout and content in Settings, or per widget
+- Previews in the system widget picker
+
+#### ✨ New Features
+- **widgets**: import spectra-widgets-v1.14.0 with M3E & HomeScreen fixes
+- featured carousel and reorganised sections on the home screen
+
+#### 🐛 Bug Fixes
+- **widgets,ci**: add Glance deps and only build :captionaddon when changed
+- **ui,ci**: fix HomeScreen toList() and label main/optional-captions APKs
+
+---
+
+
 ## [v1.12.1] — 2026-12-03
 
 ### Spectra v1.12.1 (196) - Modular Live Caption Add-on Update
