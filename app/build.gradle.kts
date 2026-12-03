@@ -18,8 +18,8 @@ android {
         applicationId = "app.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 191
-        versionName = "1.9.1"
+        versionCode = 192
+        versionName = "1.10.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Rate & Review backend (Firebase, free Spark plan). Public web values; Firestore rules protect data.

@@ -221,7 +221,6 @@ object AppPreferences {
     val NOTIF_VIBRATION_PATTERN = stringPreferencesKey("notif_vibration_pattern")
     val CHARGE_LIMIT_ENABLED = booleanPreferencesKey("charge_limit_enabled")
     val CHARGE_LIMIT_PERCENT = intPreferencesKey("charge_limit_percent")
-    val APP_UPDATER_AUTO_CHECK_MINS = intPreferencesKey("app_updater_auto_check_mins")
     // Junk Cleaner (LTE Cleaner-style rules)
     val JUNK_CAT_LOGS_TEMP = booleanPreferencesKey("junk_cat_logs_temp")
     val JUNK_CAT_EMPTY = booleanPreferencesKey("junk_cat_empty")
@@ -247,8 +246,12 @@ object AppPreferences {
     val ALARM_VIBRATION_ENABLED = booleanPreferencesKey("alarm_vibration_enabled")
     val NOTIF_VIBRATION_ENABLED = booleanPreferencesKey("notif_vibration_enabled")
     val VOLUME_STYLES_ENABLED = booleanPreferencesKey("volume_styles_enabled")
-    val AUTO_UPDATE_ENABLED = booleanPreferencesKey("auto_update_enabled")
-    val AUTO_UPDATE_INTERVAL_HOURS = intPreferencesKey("auto_update_interval_hours")
+    // Built-in updater: background check, download and install of new Spectra releases
+    val UPDATER_AUTO_CHECK = booleanPreferencesKey("updater_auto_check")
+    val UPDATER_AUTO_INSTALL = booleanPreferencesKey("updater_auto_install")
+    val UPDATER_INTERVAL_HOURS = intPreferencesKey("updater_interval_hours")
+    val UPDATER_WIFI_ONLY = booleanPreferencesKey("updater_wifi_only")
+    val UPDATER_INCLUDE_PRE = booleanPreferencesKey("updater_include_pre")
     val ALLOW_EXTERNAL_AUTOMATION = booleanPreferencesKey("allow_external_automation")
     val ICON_STYLE_SOLID = booleanPreferencesKey("icon_style_solid")  // true=solid, false=translucent
     // App-Freeze tab pills: true = solid surface, false = frosted-glass (semi-transparent + blur)

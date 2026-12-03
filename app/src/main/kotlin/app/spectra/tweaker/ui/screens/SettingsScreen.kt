@@ -147,8 +147,6 @@ fun SettingsScreen(navController: NavController) {
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
     val liveActionsEnabled by AppPreferences.get(AppPreferences.LIVE_ACTIONS_ENABLED, true).collectAsState(true)
-    val autoUpdate by AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collectAsState(false)
-    val autoUpdateHours by AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).collectAsState(24)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
     val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
 
@@ -712,20 +710,12 @@ fun SettingsScreen(navController: NavController) {
             item(key = "sec_data") {
                 PetalSettingsSection(title = "Backup & Updates") {
                     PetalSettingsToggleRow(
-                        title = "Auto Check Updates",
-                        subtitle = "Periodically check shreyagarwal72/Spectra releases",
-                        icon = Icons.Rounded.SystemUpdateAlt,
-                        checked = autoUpdate,
-                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AUTO_UPDATE_ENABLED, it) } },
-                        position = PetalGroupPosition.TOP,
-                    )
-                    PetalSettingsToggleRow(
                         title = "Allow External Automation",
                         subtitle = "Allow Tasker / third-party apps to trigger freeze & lock intents",
                         icon = Icons.Rounded.Security,
                         checked = allowExternalAutomation,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, it) } },
-                        position = PetalGroupPosition.MIDDLE,
+                        position = PetalGroupPosition.TOP,
                     )
                     PetalSettingsToggleRow(
                         title = "Block Screenshots in Spectra",
@@ -736,8 +726,8 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
                     PetalGroupNavigationRow(
-                        title = "Check for Spectra Updates",
-                        subtitle = "Open App Updates center",
+                        title = "App updates",
+                        subtitle = "Check for updates, changelogs and auto-install",
                         position = PetalGroupPosition.MIDDLE,
                         icon = Icons.Rounded.SystemUpdateAlt,
                         variant = PetalBadgeVariant.PRIMARY,
@@ -751,19 +741,6 @@ fun SettingsScreen(navController: NavController) {
                         variant = PetalBadgeVariant.TERTIARY,
                         onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.Reviews.route) },
                     )
-                    if (autoUpdate) {
-                        app.spectra.tweaker.ui.m3e.PetalGroupSliderRow(
-                            icon = Icons.Rounded.Schedule,
-                            title = "Update Check Interval",
-                            subtitle = "Hours between background checks",
-                            valueLabel = "${autoUpdateHours}h",
-                            value = autoUpdateHours.toFloat(),
-                            onValueChange = { scope.launch { AppPreferences.set(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, it.toInt()) } },
-                            valueRange = 12f..72f,
-                            steps = 4,
-                            position = PetalGroupPosition.MIDDLE,
-                        )
-                    }
                     PetalGroupNavigationRow(
                         title = "Backup Settings",
                         subtitle = "Export Spectra configuration to JSON",

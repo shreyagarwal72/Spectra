@@ -309,6 +309,8 @@ class MainActivity : ComponentActivity() {
             }
         } else if (intent?.getStringExtra("route") == "notifications") {
             Screen.Notifications.route
+        } else if (intent?.getStringExtra("route") == "app_updates") {
+            Screen.AppUpdates.route
         } else {
             Screen.Home.route
         }

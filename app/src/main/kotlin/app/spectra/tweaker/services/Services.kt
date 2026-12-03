@@ -46,10 +46,6 @@ class SpectraForegroundService : Service() {
     // Tracks observation job to prevent stacking duplicate collectors on multiple onStartCommand calls
     private var observeJob: Job? = null
 
-    // BUG FIX: auto-update used delay() inside collect{} stacking on every emit.
-    // Use a dedicated cancellable Job instead.
-    private var autoUpdateJob: Job? = null
-
     override fun onCreate() {
         super.onCreate()
         shakeTorchManager     = ShakeTorchManager(this)
@@ -186,28 +182,6 @@ class SpectraForegroundService : Service() {
             launch { AppPreferences.get(AppPreferences.QUARANTINE_ENABLED, false).collect { if (it) quarantineManager.start() else quarantineManager.stop() } }
             launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
             launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
-            // BUG FIX: use dedicated cancellable Job for auto-update delay
-            launch {
-                AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED, false).collect { enabled ->
-                    autoUpdateJob?.cancel()
-                    if (!enabled) return@collect
-                    val intervalHours = AppPreferences.get(AppPreferences.AUTO_UPDATE_INTERVAL_HOURS, 24).first()
-                    autoUpdateJob = scope.launch {
-                        delay(intervalHours * 60 * 60 * 1000L)
-                        try {
-                            val result = app.spectra.tweaker.features.appupdater.AppUpdaterHelper.checkSelfUpdate(applicationContext)
-                            if (result?.hasUpdate == true) {
-                                val nm = getSystemService(NotificationManager::class.java)
-                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(result.downloadUrl)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                val pi = android.app.PendingIntent.getActivity(applicationContext, 0, intent, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-                                nm?.notify(UPDATE_NOTIF_ID, NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
-                                    .setContentTitle("🔄 Update Available!").setContentText("Spectra v${result.latestVersion} is ready")
-                                    .setSmallIcon(android.R.drawable.stat_sys_download).setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true).setContentIntent(pi).build())
-                            }
-                        } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("Services", "Handled Exception", e) }
-                    }
-                }
-            }
         }
     }
 
@@ -231,7 +205,6 @@ class SpectraForegroundService : Service() {
     companion object {
         private const val NOTIF_ID          = 1001
         private const val SECURITY_NOTIF_ID = 1002
-        private const val UPDATE_NOTIF_ID   = 1003
 
         fun start(context: Context) {
             val intent = Intent(context, SpectraForegroundService::class.java)
@@ -315,7 +288,6 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED,       false).first(),
                 AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED,      false).first(),
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
-                AppPreferences.get(AppPreferences.AUTO_UPDATE_ENABLED,        false).first(),
                 AppPreferences.get(AppPreferences.QUARANTINE_ENABLED,         false).first(),
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
                 flowsEnabled,
