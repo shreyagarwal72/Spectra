@@ -48,6 +48,7 @@ import app.spectra.tweaker.ui.screens.ReviewsScreen
 
 sealed class Screen(val route: String) {
     object Home                : Screen("home")
+    object Notifications       : Screen("notifications")
     object Settings            : Screen("settings")
     object ShakeTorch          : Screen("shake_torch")
     object TwistCamera         : Screen("twist_camera")
@@ -193,6 +194,7 @@ fun SpectraNavHost(
         currentRoute == Screen.Home.route ||
         currentRoute == Screen.Flows.route ||
         currentRoute == Screen.AppProfiles.route ||
+        currentRoute == Screen.Notifications.route ||
         currentRoute == Screen.Settings.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
@@ -241,6 +243,7 @@ fun SpectraNavHost(
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
+        composable(Screen.Notifications.route)      { entry -> PredictiveScreen(navController, entry, isHome = true) { NotificationsScreen(navController) } }
         composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry, isHome = true) { SettingsScreen(navController) } }
         composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry) { ShakeTorchScreen(navController) } }
         composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry) { TwistCameraScreen(navController) } }
@@ -312,6 +315,7 @@ fun SpectraNavHost(
         val isTabPage = currentRoute == Screen.Home.route ||
             currentRoute == Screen.Flows.route ||
             currentRoute == Screen.AppProfiles.route ||
+            currentRoute == Screen.Notifications.route ||
             currentRoute == Screen.Settings.route
         val isDetail = !isTabPage
         val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
@@ -337,6 +341,15 @@ fun SpectraNavHost(
             onNavigateProfiles = {
                 if (currentRoute != Screen.AppProfiles.route) {
                     navController.navigate(Screen.AppProfiles.route) {
+                        popUpTo(Screen.Home.route) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            },
+            onNavigateNotifications = {
+                if (currentRoute != Screen.Notifications.route) {
+                    navController.navigate(Screen.Notifications.route) {
                         popUpTo(Screen.Home.route) { saveState = true }
                         launchSingleTop = true
                         restoreState = true

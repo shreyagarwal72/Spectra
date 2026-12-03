@@ -40,11 +40,13 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -148,6 +150,7 @@ fun SpectraFloatingNavBar(
     onNavigateHome: () -> Unit,
     onNavigateFlows: () -> Unit,
     onNavigateProfiles: () -> Unit,
+    onNavigateNotifications: () -> Unit,
     onNavigateSettings: () -> Unit,
     onBack: () -> Unit,
     onSearch: () -> Unit,
@@ -168,7 +171,8 @@ fun SpectraFloatingNavBar(
     val selectedIndex = when (currentRoute) {
         "flows" -> 1
         "app_profiles" -> 2
-        "settings" -> 3
+        "notifications" -> 3
+        "settings" -> 4
         else -> 0
     }
 
@@ -187,6 +191,10 @@ fun SpectraFloatingNavBar(
         NavItem("Profiles", Icons.Rounded.Apps, Icons.Outlined.Apps, NavIconEffect.SHAKE) {
             tick()
             onNavigateProfiles()
+        },
+        NavItem("Updates", Icons.Rounded.Notifications, Icons.Outlined.Notifications, NavIconEffect.SHAKE) {
+            tick()
+            onNavigateNotifications()
         },
         NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, NavIconEffect.SPIN) {
             tick()
