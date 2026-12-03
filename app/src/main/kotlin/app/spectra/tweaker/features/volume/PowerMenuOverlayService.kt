@@ -266,7 +266,7 @@ class PowerMenuOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwn
         }
     }
 
-    private enum class PowerAction { EMERGENCY, LOCKDOWN, POWER_OFF, RESTART }
+    private enum class PowerAction { EMERGENCY, POWER_OFF, RESTART }
 
     /**
      * Runs on its own scope so the work survives this service stopping right after the tap.

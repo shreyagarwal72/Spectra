@@ -393,7 +393,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             // Docked to the bottom, full width, only the top corners are large.
             Surface(
                 shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = opacity.coerceAtLeast(0.95f)),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
