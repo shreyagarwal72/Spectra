@@ -126,7 +126,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     private val volumeReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: Intent?) {
-            if (overlayView != null) syncStreamsFromAudioManager()
+            if (composeView != null) syncStreamsFromAudioManager()
         }
     }
 
