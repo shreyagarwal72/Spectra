@@ -95,6 +95,7 @@ fun PermissionSetupScreen(navController: NavController) {
     val grantedCount = checkedStates.count { it }
 
     SpectraScaffold(
+        onBack = { navController.popBackStack() },
         title = "Permission Setup",
         subtitle = "Required for features to work",
         pageKey = "permission_setup",
