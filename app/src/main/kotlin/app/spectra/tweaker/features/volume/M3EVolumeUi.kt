@@ -297,7 +297,7 @@ fun M3EVerticalSlider(
                         imageVector = icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(top = (this@BoxWithConstraints.maxWidth - 22.dp) / 2).size(22.dp),
+                        modifier = Modifier.padding(top = (maxWidth - 22.dp) / 2).size(22.dp),
                     )
                 }
             }
