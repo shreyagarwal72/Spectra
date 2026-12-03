@@ -37,3 +37,9 @@
 -keepnames class app.spectra.tweaker.** extends android.content.BroadcastReceiver
 -keepnames class app.spectra.tweaker.** extends android.app.Activity
 -keep class com.aistra.hail.** { *; }
+
+# Live Caption: Vosk binds to native code through JNA by name
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-dontwarn java.awt.**

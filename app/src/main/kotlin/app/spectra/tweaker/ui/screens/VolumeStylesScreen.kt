@@ -55,6 +55,8 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.volume.M3EVolumeBar
 import app.spectra.tweaker.features.volume.PowerMenuOverlayService
+import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_15
+import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_17
 import app.spectra.tweaker.features.volume.VolumeOverlayService
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
@@ -78,6 +80,7 @@ fun VolumeStylesScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     val volumeStylesEnabled by AppPreferences.get(AppPreferences.VOLUME_STYLES_ENABLED, false).collectAsState(false)
+    val panelStyle by AppPreferences.get(AppPreferences.VOLUME_STYLE, VOLUME_STYLE_ANDROID_17).collectAsState(VOLUME_STYLE_ANDROID_17)
     val edge by AppPreferences.get(AppPreferences.VOLUME_EDGE, "right").collectAsState("right")
     val timeoutMs by AppPreferences.get(AppPreferences.VOLUME_TIMEOUT_MS, 2500L).collectAsState(2500L)
     val useDynamicColor by AppPreferences.get(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, true).collectAsState(true)
@@ -99,7 +102,7 @@ fun VolumeStylesScreen(navController: NavController) {
 
     SpectraScaffold(
         title = "Volume & Power",
-        subtitle = "Android 17 Material 3 Expressive",
+        subtitle = "Material 3 Expressive",
         pageKey = "volume_styles",
         onBack = { navController.popBackStack() },
     ) { padding ->
@@ -110,7 +113,7 @@ fun VolumeStylesScreen(navController: NavController) {
         ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
-                    title = "Android 17 M3E Panel",
+                    title = if (panelStyle == VOLUME_STYLE_ANDROID_15) "Android 15 M3E Panel" else "Android 17 M3E Panel",
                     subtitle = "Interactive expressive volume bar, multi-stream sheet & 2x2 power menu",
                     statusText = if (volumeStylesEnabled) "Active" else "Disabled",
                     icon = Icons.Rounded.Tune,
@@ -156,6 +159,7 @@ fun VolumeStylesScreen(navController: NavController) {
                         verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
                         M3EVolumeBar(
+                            style = panelStyle,
                             mediaFraction = previewMedia,
                             ringerMode = previewRinger,
                             hapticsEnabled = hapticsEnabled,
@@ -217,7 +221,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.Tune,
                                 title = "Enable M3E Volume Panel",
-                                subtitle = "Android 17 style volume panel",
+                                subtitle = "Replaces the system volume panel",
                                 checked = volumeStylesEnabled,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_STYLES_ENABLED, it) } },
                                 position = pos,
@@ -233,6 +237,23 @@ fun VolumeStylesScreen(navController: NavController) {
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_HAPTICS, it) } },
                                 position = pos,
                                 variant = variant,
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "sec_panel_style") {
+                PetalSettingsSection(title = "Slider Style") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem(VOLUME_STYLE_ANDROID_17, "Android 17"),
+                                    ExpressiveSegmentItem(VOLUME_STYLE_ANDROID_15, "Android 15"),
+                                ),
+                                selectedId = if (panelStyle == VOLUME_STYLE_ANDROID_15) VOLUME_STYLE_ANDROID_15 else VOLUME_STYLE_ANDROID_17,
+                                onItemSelected = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_STYLE, it) } },
                             )
                         }
                     }

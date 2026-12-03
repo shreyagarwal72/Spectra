@@ -27,18 +27,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.ArrowDropUp
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ClosedCaptionOff
@@ -48,6 +50,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -56,6 +59,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -81,6 +85,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -89,7 +94,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
+import app.spectra.tweaker.features.livecaption.LiveCaptionService
+import androidx.compose.runtime.collectAsState
 
 class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
@@ -114,6 +120,14 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var ringerMode by mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL)
 
     private var edge by mutableStateOf("right")
+    private var blurEnabled by mutableStateOf(false)
+    private var barBlurActive by mutableStateOf(false)
+    private val blurListener = java.util.function.Consumer<Boolean> { enabled ->
+        blurEnabled = enabled
+        updateWindowParams()
+    }
+    private var showAllStreams by mutableStateOf(true)
+    private var panelStyle by mutableStateOf(VOLUME_STYLE_ANDROID_17)
     private var useDynamicColor by mutableStateOf(true)
     private var customColorHex by mutableStateOf("")
     private var hapticsEnabled by mutableStateOf(true)
@@ -137,6 +151,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         registerReceiver(volumeReceiver, filter, RECEIVER_NOT_EXPORTED)
+        blurEnabled = windowManager?.isCrossWindowBlurEnabled == true
+        windowManager?.addCrossWindowBlurEnabledListener(mainExecutor, blurListener)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -153,6 +169,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             return
         }
 
+        panelStyle = AppPreferences.get(AppPreferences.VOLUME_STYLE, VOLUME_STYLE_ANDROID_17).first()
         edge = AppPreferences.get(AppPreferences.VOLUME_EDGE, "right").first()
         useDynamicColor = AppPreferences.get(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, true).first()
         customColorHex = AppPreferences.get(AppPreferences.VOLUME_COLOR, "#D0BCFF").first()
@@ -261,13 +278,18 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     dynamicColor = useDynamicColor,
                     customPrimaryHex = if (useDynamicColor) "" else customColorHex,
                 ) {
-                    M3EVolumeOverlayRoot()
+                    CompositionLocalProvider(
+                        LocalVolumeBlur provides if (isExpanded) blurEnabled else barBlurActive,
+                    ) {
+                        M3EVolumeOverlayRoot()
+                    }
                 }
             }
         }
         composeView = view
         try {
             windowManager?.addView(view, buildLayoutParams())
+            updateBarBlur()
         } catch (e: Exception) {
             e.printStackTrace()
             composeView = null
@@ -279,8 +301,31 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val view = composeView ?: return
         try {
             windowManager?.updateViewLayout(view, buildLayoutParams())
+            updateBarBlur()
         } catch (_: Exception) {
         }
+    }
+
+    /**
+     * The collapsed bar blurs only the area under its pill, like the system panel. The expanded
+     * sheet blurs the whole screen through its window flags instead.
+     */
+    private fun updateBarBlur() {
+        val view = composeView ?: return
+        if (isExpanded || !blurEnabled) {
+            view.background = null
+            barBlurActive = false
+            return
+        }
+        if (view.background == null) {
+            val barWidth = if (panelStyle == VOLUME_STYLE_ANDROID_15) ClassicBarWidth else BarWidth
+            view.background = createPillBlur(
+                view,
+                radiusPx = dpToPx(BLUR_RADIUS_DP),
+                cornerPx = barWidth.value * resources.displayMetrics.density / 2f,
+            )
+        }
+        barBlurActive = view.background != null
     }
 
     private fun buildLayoutParams(): WindowManager.LayoutParams {
@@ -304,7 +349,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             gravity = grav
             x = if (isExpanded) 0 else dpToPx(12)
             y = 0
-            if (isExpanded) applyBlurBehind(windowManager, dpToPx(24))
+            if (isExpanded) applyBlurBehind(windowManager, dpToPx(BLUR_RADIUS_DP))
         }
     }
 
@@ -349,7 +394,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     @Composable
     private fun CollapsedVolumeBar() {
+        val captionOn by LiveCaptionService.isRunning.collectAsState()
         M3EVolumeBar(
+            captionOn = captionOn,
+            onCaptionClick = { toggleCaption() },
+            style = panelStyle,
             mediaFraction = mediaFrac,
             ringerMode = ringerMode,
             hapticsEnabled = hapticsEnabled,
@@ -375,6 +424,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     @Composable
     private fun ExpandedVolumeSheet() {
         val view = LocalView.current
+        val classic = panelStyle == VOLUME_STYLE_ANDROID_15
         val ringMuted = ringerMode != AudioManager.RINGER_MODE_NORMAL
         val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
 
@@ -393,8 +443,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             // Docked to the bottom, full width, only the top corners are large.
             Surface(
                 shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 8.dp,
+                color = volumePanelColor(),
+                tonalElevation = if (LocalVolumeBlur.current) 0.dp else 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
@@ -408,7 +458,15 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (classic) Modifier
+                                    .clip(RoundedCornerShape(28.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                                else Modifier,
+                            ),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -419,7 +477,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = "This phone",
+                                text = outputDeviceName().let { if (it == "Phone speaker") "This phone" else it },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -432,11 +490,41 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         )
                     }
 
-                    SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                    if (classic) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary)
+                                    .clickable { showAllStreams = !showAllStreams },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    if (showAllStreams) Icons.Rounded.ArrowDropDown else Icons.Rounded.ArrowDropUp,
+                                    contentDescription = if (showAllStreams) "Show media only" else "Show all volumes",
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
+                        }
+                    } else {
+                        SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                    }
+                    if (!classic || showAllStreams) {
                     SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
                     SheetRow(
                         "Ring",
-                        if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
+                        when {
+                            ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
+                            ringMuted -> Icons.Rounded.NotificationsOff
+                            else -> Icons.Rounded.NotificationsActive
+                        },
                         ringFrac,
                         AudioManager.STREAM_RING,
                     ) { ringFrac = it }
@@ -447,7 +535,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         AudioManager.STREAM_NOTIFICATION,
                         enabled = !ringMuted,
                     ) { notifFrac = it }
-                    if (ringMuted) {
+                    if (ringMuted && !classic) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -466,12 +554,40 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         }
                     }
                     SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
+                    }
 
-                    Text(
-                        text = outputDeviceName(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (!classic) {
+                        Text(
+                            text = outputDeviceName(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    val captionOn by LiveCaptionService.isRunning.collectAsState()
+                    Column(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 148.dp, height = 56.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(
+                                    if (captionOn) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceContainerLowest,
+                                )
+                                .clickable { toggleCaption() },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                                contentDescription = "Live Caption",
+                                tint = if (captionOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Text("Live Caption", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -519,6 +635,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         setLocal: (Float) -> Unit,
     ) {
         M3EStreamRow(
+            style = panelStyle,
             label = label,
             icon = icon,
             fraction = fraction,
@@ -532,11 +649,19 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         )
     }
 
+    private fun toggleCaption() {
+        val context = this
+        removeOverlay()
+        LiveCaptionService.toggle(context)
+        stopSelf()
+    }
+
     private fun dpToPx(dp: Int): Int =
         (dp * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
         try { unregisterReceiver(volumeReceiver) } catch (_: IllegalArgumentException) {}
+        windowManager?.removeCrossWindowBlurEnabledListener(blurListener)
         removeOverlay()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         scope.cancel()
@@ -546,6 +671,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        private const val BLUR_RADIUS_DP = 32
+
         /** Set by the accessibility service when a hardware volume key opened the panel. */
         const val EXTRA_FROM_KEY = "from_key"
     }
