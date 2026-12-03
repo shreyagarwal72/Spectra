@@ -6,6 +6,9 @@ import android.app.NotificationManager
 import android.content.Context
 import com.aistra.hail.HailApp
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.appupdater.SelfUpdateNotifications
+import app.spectra.tweaker.features.appupdater.SelfUpdateScheduler
+import app.spectra.tweaker.features.appupdater.SelfUpdater
 import app.spectra.tweaker.shizuku.ShizukuManager
 
 class SpectraApp : HailApp() {
@@ -16,6 +19,10 @@ class SpectraApp : HailApp() {
         ShizukuManager.initialize()
         createNotificationChannels()
         AppPreferences.init(this)
+
+        // Built-in updater: keep the background check scheduled, and tell the user once after an update landed
+        SelfUpdateScheduler.sync(this)
+        if (SelfUpdater.consumeJustUpdated(this)) SelfUpdateNotifications.updated(this)
     }
 
     override fun onTerminate() {
@@ -41,9 +48,18 @@ class SpectraApp : HailApp() {
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply { description = "App alerts and notifications" }
         )
+
+        nm.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_UPDATES,
+                "App updates",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply { description = "New Spectra versions, update progress and what's new" }
+        )
     }
 
     companion object {
+        const val CHANNEL_UPDATES = "app_updates"
         const val CHANNEL_FOREGROUND = "foreground_service"
         const val CHANNEL_ALERTS = "alerts"
     }

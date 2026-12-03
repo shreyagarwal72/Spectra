@@ -24,7 +24,9 @@
     <!-- Exact alarm scheduling -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- Play-restricted: AppUpdater sideloaded APK installation -->
+    <!-- Built-in updater: install the downloaded Spectra release over the running app -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -299,6 +301,10 @@
         </receiver>
         <receiver android:name=".features.fakecall.FakeCallAlarmReceiver" android:exported="false" />
         <receiver android:name=".features.temppermissions.TempPermissionReceiver" android:exported="false" />
+
+        <receiver
+            android:name=".features.appupdater.SelfUpdateInstallReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

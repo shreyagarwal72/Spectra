@@ -1,447 +1,518 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
-import android.widget.Toast
-import androidx.compose.animation.*
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
-import app.spectra.tweaker.features.appupdater.AppUpdaterHelper
-import app.spectra.tweaker.features.appupdater.AppUpdatesViewModel
-import app.spectra.tweaker.features.appupdater.UpdateResult
-import app.spectra.tweaker.features.appupdater.domain.ApkInstallerHelper
-import app.spectra.tweaker.features.appupdater.domain.InstallResult
-import app.spectra.tweaker.ui.m3e.*
-import kotlinx.coroutines.Dispatchers
+import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.appupdater.ReleaseNote
+import app.spectra.tweaker.features.appupdater.SelfUpdateInstaller
+import app.spectra.tweaker.features.appupdater.SelfUpdateScheduler
+import app.spectra.tweaker.features.appupdater.SelfUpdater
+import app.spectra.tweaker.features.appupdater.UpdateInfo
+import app.spectra.tweaker.features.appupdater.UpdateState
+import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalLinearProgress
+import app.spectra.tweaker.ui.m3e.PetalLoadingIndicator
+import app.spectra.tweaker.ui.m3e.PetalRowGroup
+import app.spectra.tweaker.ui.m3e.PetalSectionLabel
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
+import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
+import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------------------
-// Changelog markdown parser — converts GitHub release body into typed sections
+// Release notes parsing: GitHub body → summary, highlights and grouped sections
 // ---------------------------------------------------------------------------
 
-private data class ChangelogSection(val emoji: String, val title: String, val items: List<String>)
+private data class NoteSection(val title: String, val items: List<String>)
+private data class ParsedNote(val summary: String, val highlights: List<String>, val sections: List<NoteSection>)
 
-private fun parseReleaseBody(body: String): List<ChangelogSection> {
-    if (body.isBlank()) return emptyList()
-    val sections = mutableListOf<ChangelogSection>()
-    var currentEmoji = ""
-    var currentTitle = ""
-    var currentItems = mutableListOf<String>()
+private val BOLD = Regex("""\*\*([^*]+)\*\*""")
+private val CODE = Regex("""`([^`]+)`""")
 
+private fun clean(s: String) = s.replace(BOLD, "$1").replace(CODE, "$1").trim()
+
+private fun parseNote(body: String): ParsedNote {
+    val summary = StringBuilder()
+    val highlights = mutableListOf<String>()
+    val sections = mutableListOf<NoteSection>()
+    var title: String? = null
+    var items = mutableListOf<String>()
     fun flush() {
-        if (currentTitle.isNotBlank() && currentItems.isNotEmpty()) {
-            sections += ChangelogSection(currentEmoji, currentTitle, currentItems.toList())
-        }
+        val t = title
+        if (t != null && items.isNotEmpty()) sections += NoteSection(t, items.toList())
+        items = mutableListOf()
     }
-
-    for (rawLine in body.lines()) {
-        val line = rawLine.trim()
+    for (raw in body.lines()) {
+        val line = raw.trim()
         when {
-            // H3/H4 heading → new section
-            line.matches(Regex("#{1,4}\\s+.*")) -> {
-                flush()
-                val heading = line.replace(Regex("^#{1,4}\\s+"), "")
-                // Split leading emoji from title
-                val emojiMatch = Regex("^([\\p{So}\\p{Sk}\\p{Sm}✨🐛⚡🎨♻️🔧⚙️📝🧪🗒🔐]+)\\s*(.*)").find(heading)
-                currentEmoji = emojiMatch?.groupValues?.get(1)?.trim() ?: ""
-                currentTitle  = emojiMatch?.groupValues?.get(2)?.trim() ?: heading
-                currentItems  = mutableListOf()
+            line.isEmpty() || line == "---" -> Unit
+            line.startsWith("####") -> { flush(); title = line.trimStart('#').trim() }
+            line.startsWith("#") -> Unit // "### Spectra vX (N) - Name": already shown as the card title
+            line.startsWith("- ") || line.startsWith("* ") -> {
+                val text = clean(line.drop(2))
+                if (title == null) highlights += text else items += text
             }
-            // Bullet item
-            line.matches(Regex("[*\\-]\\s+.*")) -> {
-                val text = line.replace(Regex("^[*\\-]\\s+"), "")
-                    .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")  // strip bold markers
-                    .replace(Regex("`([^`]+)`"), "$1")             // strip code ticks
-                currentItems += text
-            }
-            // Plain non-empty lines (e.g. checksums) — skip
-            else -> { /* ignore */ }
+            title == null -> { if (summary.isNotEmpty()) summary.append(' '); summary.append(clean(line)) }
+            else -> Unit
         }
     }
     flush()
-    // Drop the top-level version heading (usually "### Spectra vX.Y.Z (N)")
-    return sections.filter { s ->
-        !s.title.matches(Regex("Spectra v[0-9].*"))
-    }
+    return ParsedNote(summary.toString(), highlights, sections)
 }
 
-private fun sectionIcon(emoji: String, title: String): ImageVector = when {
-    emoji.contains("✨") || title.contains("feature", true)  -> Icons.Rounded.AutoAwesome
-    emoji.contains("🐛") || title.contains("bug", true)      -> Icons.Rounded.BugReport
-    emoji.contains("⚡") || title.contains("perf", true)     -> Icons.Rounded.Speed
-    emoji.contains("🎨") || title.contains("ui", true) ||
-            title.contains("design", true)                    -> Icons.Rounded.Palette
-    emoji.contains("🔧") || title.contains("chore", true)    -> Icons.Rounded.Build
-    emoji.contains("⚙️") || title.contains("ci", true) ||
-            title.contains("build", true)                     -> Icons.Rounded.Settings
-    emoji.contains("📝") || title.contains("doc", true)      -> Icons.Rounded.Description
-    emoji.contains("🔐") || title.contains("checksum", true) -> Icons.Rounded.Lock
-    else                                                      -> Icons.Rounded.NewReleases
-}
+private fun mb(bytes: Long) = "%.1f MB".format(bytes / 1_048_576.0)
 
 // ---------------------------------------------------------------------------
-// Composables
+// Building blocks
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ChangelogSectionCard(section: ChangelogSection) {
-    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            // Section header
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = sectionIcon(section.emoji, section.title),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
+private fun IconBox(icon: ImageVector, container: Color, tint: Color) {
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(container),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp)) }
+}
+
+@Composable
+private fun Bullet(text: String, color: Color, style: androidx.compose.ui.text.TextStyle) {
+    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.padding(top = 8.dp).size(5.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.55f)))
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = style, color = color)
+    }
+}
+
+/** Rounded status banner. Update = secondary container, problems = error container, like Orion's update strip. */
+@Composable
+private fun Banner(container: Color, onContainer: Color, body: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(28.dp),
+        color = container,
+        contentColor = onContainer,
+    ) { Column(Modifier.padding(20.dp), content = body) }
+}
+
+@Composable
+private fun WhatsNewCard(note: ReleaseNote, isUpdate: Boolean, startOpen: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    var open by rememberSaveable(note.tag) { mutableStateOf(startOpen) }
+    val turn by animateFloatAsState(if (open) 180f else 0f, label = "chevron")
+    val container = if (isUpdate) cs.secondaryContainer else cs.surfaceContainer
+    val onContainer = if (isUpdate) cs.onSecondaryContainer else cs.onSurface
+    val sub = if (isUpdate) cs.onSecondaryContainer.copy(alpha = 0.8f) else cs.onSurfaceVariant
+    val parsed = remember(note.body) { parseNote(note.body) }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(24.dp),
+        color = container,
+        contentColor = onContainer,
+    ) {
+        Column {
+            Row(
+                Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconBox(
+                    Icons.Rounded.NewReleases,
+                    container = if (isUpdate) cs.secondary.copy(alpha = 0.18f) else cs.primaryContainer,
+                    tint = if (isUpdate) cs.onSecondaryContainer else cs.onPrimaryContainer,
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = section.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            // Bullet items
-            section.items.forEach { item ->
-                Row(
-                    modifier = Modifier.padding(vertical = 3.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 7.dp)
-                            .size(5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
-                    )
-                    Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
                     Text(
-                        text = item,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        note.title.ifBlank { "Spectra v${note.version}" },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
                     )
+                    Text(
+                        listOfNotNull("v${note.version}", note.date.ifBlank { null }, if (note.isPre) "Pre-release" else null).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = sub,
+                        maxLines = 1,
+                    )
+                }
+                Icon(Icons.Rounded.ExpandMore, contentDescription = if (open) "Hide changelog" else "Show changelog", modifier = Modifier.graphicsLayer { rotationZ = turn })
+            }
+            if (open) {
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
+                    if (parsed.summary.isBlank() && parsed.highlights.isEmpty() && parsed.sections.isEmpty()) {
+                        Text("This release came without notes.", style = MaterialTheme.typography.bodyMedium, color = sub)
+                    }
+                    if (parsed.summary.isNotBlank()) {
+                        Text(parsed.summary, style = MaterialTheme.typography.bodyMedium, color = onContainer)
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    parsed.highlights.forEach { Bullet(it, onContainer, MaterialTheme.typography.bodyMedium) }
+                    parsed.sections.forEach { sec ->
+                        Spacer(Modifier.height(12.dp))
+                        Text(sec.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = if (isUpdate) onContainer else cs.primary)
+                        Spacer(Modifier.height(4.dp))
+                        sec.items.forEach { Bullet(it, sub.copy(alpha = 1f), MaterialTheme.typography.bodySmall) }
+                    }
                 }
             }
         }
     }
 }
 
-@Composable
-private fun ReleaseNotesBlock(body: String, versionLabel: String) {
-    val sections = remember(body) { parseReleaseBody(body) }
-    if (sections.isEmpty()) return
-
-    PetalSectionLabel(text = "What's new in $versionLabel")
-    Spacer(Modifier.height(6.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        sections.forEach { section ->
-            ChangelogSectionCard(section)
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------
-// Main screen
+// Screen
 // ---------------------------------------------------------------------------
 
 @Composable
-fun AppUpdatesScreen(
-    navController: NavController,
-    viewModel: AppUpdatesViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-) {
+fun AppUpdatesScreen(navController: NavController) {
     val context = LocalContext.current
-    val scope   = rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
+    val cs = MaterialTheme.colorScheme
+    val state by SelfUpdater.state.collectAsState()
 
-    var isChecking      by remember { mutableStateOf(false) }
-    var selfUpdate      by remember { mutableStateOf<UpdateResult?>(null) }
-    var downloadProgress by remember { mutableStateOf(0f) }
-    var isDownloading   by remember { mutableStateOf(false) }
-    var statusText      by remember { mutableStateOf<String?>(null) }
-    var stableOnly      by remember { mutableStateOf(true) }
-    var ignoredApps     by remember { mutableStateOf(setOf<String>()) }
+    val autoCheck by AppPreferences.get(AppPreferences.UPDATER_AUTO_CHECK, true).collectAsState(true)
+    val autoInstall by AppPreferences.get(AppPreferences.UPDATER_AUTO_INSTALL, true).collectAsState(true)
+    val wifiOnly by AppPreferences.get(AppPreferences.UPDATER_WIFI_ONLY, true).collectAsState(true)
+    val includePre by AppPreferences.get(AppPreferences.UPDATER_INCLUDE_PRE, false).collectAsState(false)
+    val hours by AppPreferences.get(AppPreferences.UPDATER_INTERVAL_HOURS, 12).collectAsState(12)
 
-    fun checkUpdates() {
-        isChecking = true
-        statusText = "Checking latest releases…"
+    var canInstall by remember { mutableStateOf(context.packageManager.canRequestPackageInstalls()) }
+    val silent = SelfUpdateInstaller.hasSilentRoute()
+
+    LaunchedEffect(includePre) { SelfUpdater.check(context, includePre) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        canInstall = context.packageManager.canRequestPackageInstalls()
+        val s = SelfUpdater.state.value
+        // Back from the "install unknown apps" screen with the permission granted: finish what was started
+        if (s is UpdateState.NeedsPermission && canInstall) SelfUpdater.update(context, s.info, interactive = true)
+    }
+
+    fun openInstallPermission() {
+        context.startActivity(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    fun setPref(block: suspend () -> Unit) {
         scope.launch {
-            val res = AppUpdaterHelper.checkSelfUpdate(context, stableOnly = stableOnly)
-            selfUpdate = res
-            isChecking = false
-            statusText = when {
-                res == null       -> "Could not reach GitHub"
-                res.hasUpdate     -> "v${res.latestVersion} available"
-                else              -> "Up to date · v${res.installedVersion}"
-            }
+            block()
+            SelfUpdateScheduler.sync(context)
         }
     }
 
-    LaunchedEffect(Unit) { checkUpdates() }
+    val info: UpdateInfo? = when (val s = state) {
+        is UpdateState.UpToDate -> s.info
+        is UpdateState.Available -> s.info
+        is UpdateState.Downloading -> s.info
+        is UpdateState.Installing -> s.info
+        is UpdateState.NeedsPermission -> s.info
+        is UpdateState.Failed -> s.info
+        else -> null
+    }
+    val installed = SelfUpdater.installedVersionName(context)
+    val checking = state is UpdateState.Checking || state is UpdateState.Idle
 
     SpectraScaffold(
-        title    = "App Updates",
-        pageKey  = "app_updates",
-        onBack   = { navController.popBackStack() },
+        title = "App updates",
+        pageKey = "app_updates",
+        onBack = { navController.popBackStack() },
         headerActions = {
-            IconButton(onClick = { if (!isChecking) checkUpdates() }) {
-                if (isChecking) {
-                    CircularProgressIndicator(
-                        modifier  = Modifier.size(20.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Icon(
-                        imageVector      = Icons.Rounded.Refresh,
-                        contentDescription = "Refresh",
-                        tint             = MaterialTheme.colorScheme.primary
-                    )
-                }
+            IconButton(onClick = { SelfUpdater.check(context, includePre) }, enabled = !checking) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Check for updates", tint = cs.primary)
             }
-        }
+        },
     ) { padding ->
         LazyColumn(
-            modifier       = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-
-            // ── Status hero card ──────────────────────────────────────────
-            item(key = "hero") {
-                val hasUpdate = selfUpdate?.hasUpdate == true
-                PetalStatusHeroCard(
-                    title        = "Spectra Update Center",
-                    subtitle     = statusText ?: "Checking…",
-                    statusText   = if (hasUpdate) "Update available" else "All apps up to date",
-                    icon         = Icons.Rounded.SystemUpdateAlt,
-                    statusActive = !hasUpdate,
-                )
-            }
-
-            // ── Download progress (shown while downloading) ───────────────
-            if (isDownloading) {
-                item(key = "progress") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    "Downloading update…",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    "${(downloadProgress * 100).toInt()}%",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            LinearProgressIndicator(
-                                progress = { downloadProgress },
-                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+            // ── Current version ───────────────────────────────────────────
+            item(key = "current") {
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconBox(Icons.Rounded.SystemUpdateAlt, cs.primaryContainer, cs.onPrimaryContainer)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Spectra", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                when (state) {
+                                    is UpdateState.Available -> "v$installed · update available"
+                                    is UpdateState.UpToDate -> "v$installed · up to date"
+                                    is UpdateState.Downloading -> "v$installed · downloading"
+                                    is UpdateState.Installing -> "v$installed · installing"
+                                    is UpdateState.NeedsPermission -> "v$installed · permission needed"
+                                    is UpdateState.Failed -> "v$installed · couldn't update"
+                                    else -> "v$installed · checking…"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = cs.onSurfaceVariant,
                             )
                         }
+                        if (checking) PetalLoadingIndicator(Modifier.size(40.dp))
                     }
                 }
             }
 
-            // ── Stable releases toggle ────────────────────────────────────
-            item(key = "stable_toggle") {
-                PetalRowGroup {
-                    toggle(
-                        title     = "Stable Releases Only",
-                        subtitle  = "Hide alpha, beta, and nightly pre-releases",
-                        icon      = Icons.Rounded.Verified,
-                        checked   = stableOnly,
-                        onCheckedChange = {
-                            stableOnly = it
-                            checkUpdates()
-                        }
-                    )
-                }
-            }
-
-            // ── UPDATE AVAILABLE path ─────────────────────────────────────
-            val update = selfUpdate
-            if (update != null && update.hasUpdate && !ignoredApps.contains(update.packageName)) {
-
-                item(key = "update_banner") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text  = "${update.appName} v${update.latestVersion}",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text  = "Installed: v${update.installedVersion}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                ) {
-                                    Text(
-                                        text     = "UPDATE",
-                                        style    = MaterialTheme.typography.labelSmall,
-                                        color    = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.height(16.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                PetalButton(
-                                    onClick = {
-                                        if (isDownloading) return@PetalButton
-                                        isDownloading    = true
-                                        downloadProgress = 0f
-                                        statusText       = "Downloading update…"
-                                        scope.launch(Dispatchers.IO) {
-                                            try {
-                                                val cacheDir = context.externalCacheDir ?: context.cacheDir
-                                                val file     = File(cacheDir, "Spectra-update.apk")
-                                                val conn = (URL(update.downloadUrl).openConnection() as HttpURLConnection).apply {
-                                                    connectTimeout = 15_000
-                                                    readTimeout    = 20_000
-                                                    setRequestProperty("User-Agent", "Spectra-App/1.0")
-                                                }
-                                                val total = conn.contentLength
-                                                conn.inputStream.use { input ->
-                                                    FileOutputStream(file).use { output ->
-                                                        val buf = ByteArray(4096)
-                                                        var downloaded = 0L
-                                                        var count: Int
-                                                        while (input.read(buf).also { count = it } != -1) {
-                                                            downloaded += count
-                                                            if (total > 0) withContext(Dispatchers.Main) {
-                                                                downloadProgress = downloaded.toFloat() / total
-                                                            }
-                                                            output.write(buf, 0, count)
-                                                        }
-                                                    }
-                                                }
-                                                // Verify checksum via GitHub asset digest if available
-                                                if (!update.sha256Digest.isNullOrBlank()) {
-                                                    val valid = AppUpdaterHelper.verifySha256(file, update.sha256Digest)
-                                                    if (!valid) {
-                                                        file.delete()
-                                                        withContext(Dispatchers.Main) {
-                                                            Toast.makeText(context, "SHA-256 mismatch — download may be corrupt", Toast.LENGTH_LONG).show()
-                                                            isDownloading = false
-                                                            statusText    = "Download verification failed"
-                                                        }
-                                                        return@launch
-                                                    }
-                                                }
-                                                withContext(Dispatchers.Main) { statusText = "Installing…" }
-                                                val res = ApkInstallerHelper.install(context, file)
-                                                withContext(Dispatchers.Main) {
-                                                    isDownloading = false
-                                                    statusText    = when (res) {
-                                                        is InstallResult.Success                -> "Installation successful!"
-                                                        is InstallResult.Failed                 -> "Install failed: ${res.reason}"
-                                                        is InstallResult.PendingUserConfirmation -> "Confirm in system prompt"
-                                                    }
-                                                }
-                                            } catch (e: Exception) {
-                                                withContext(Dispatchers.Main) {
-                                                    isDownloading = false
-                                                    statusText    = "Error: ${e.message}"
-                                                }
-                                            }
-                                        }
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("Download & Install") }
-
-                                PetalTonalButton(
-                                    onClick = { ignoredApps = ignoredApps + update.packageName }
-                                ) { Text("Ignore") }
-                            }
+            // ── State banner ──────────────────────────────────────────────
+            when (val s = state) {
+                is UpdateState.Available -> item(key = "banner") {
+                    Banner(cs.secondaryContainer, cs.onSecondaryContainer) {
+                        Text("Update to v${s.info.version}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        if (s.info.title.isNotBlank()) Text(s.info.title, style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            listOfNotNull(if (s.info.apkSize > 0) mb(s.info.apkSize) else null, s.info.date.ifBlank { null }).joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = cs.onSecondaryContainer.copy(alpha = 0.8f),
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        PetalButton(onClick = { SelfUpdater.update(context, s.info, interactive = true) }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Update now")
                         }
                     }
                 }
 
-                // Changelog for the new version
-                if (!update.releaseBody.isNullOrBlank()) {
-                    item(key = "update_changelog") {
-                        ReleaseNotesBlock(
-                            body         = update.releaseBody,
-                            versionLabel = "v${update.latestVersion}"
+                is UpdateState.Downloading -> item(key = "banner") {
+                    val frac = if (s.total > 0) (s.downloaded.toFloat() / s.total).coerceIn(0f, 1f) else 0f
+                    Banner(cs.secondaryContainer, cs.onSecondaryContainer) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Downloading v${s.info.version}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text("${(frac * 100).roundToInt()}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        PetalLinearProgress(
+                            modifier = Modifier.fillMaxWidth(),
+                            progress = { frac },
+                            color = cs.primary,
+                            trackColor = cs.surfaceContainerHighest,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            listOfNotNull(
+                                if (s.total > 0) "${mb(s.downloaded)} of ${mb(s.total)}" else mb(s.downloaded),
+                                if (s.bytesPerSec > 0) "${mb(s.bytesPerSec)}/s" else null,
+                            ).joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = cs.onSecondaryContainer.copy(alpha = 0.8f),
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        PetalTonalButton(onClick = { SelfUpdater.cancel() }) { Text("Cancel") }
+                    }
+                }
+
+                is UpdateState.Installing -> item(key = "banner") {
+                    Banner(cs.secondaryContainer, cs.onSecondaryContainer) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PetalLoadingIndicator(Modifier.size(44.dp))
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                Text("Installing v${s.info.version}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(s.message, style = MaterialTheme.typography.bodyMedium, color = cs.onSecondaryContainer.copy(alpha = 0.8f))
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Spectra will close and reopen when the update is done.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSecondaryContainer.copy(alpha = 0.8f),
                         )
                     }
                 }
 
-            } else if (!isChecking) {
-                // ── UP TO DATE path ───────────────────────────────────────
-                item(key = "up_to_date") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector        = Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                tint               = MaterialTheme.colorScheme.primary,
-                                modifier           = Modifier.size(48.dp)
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                text       = "Everything is up to date",
-                                style      = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text  = "Spectra v${selfUpdate?.installedVersion ?: "?"} is the latest release",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                is UpdateState.NeedsPermission -> item(key = "banner") {
+                    Banner(cs.tertiaryContainer, cs.onTertiaryContainer) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Text("Allow Spectra to install updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "v${s.info.version} is downloaded and checked. Android needs your OK once before an app can install its own updates.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        PetalButton(onClick = ::openInstallPermission, modifier = Modifier.fillMaxWidth()) { Text("Open settings") }
+                    }
+                }
+
+                is UpdateState.Failed -> item(key = "banner") {
+                    Banner(cs.errorContainer, cs.onErrorContainer) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Error, contentDescription = null, modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Text("Update didn't finish", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(s.message, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(14.dp))
+                        PetalButton(
+                            onClick = {
+                                val i = s.info
+                                if (i != null && i.hasUpdate) SelfUpdater.update(context, i, interactive = true)
+                                else SelfUpdater.check(context, includePre)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Try again") }
+                    }
+                }
+
+                is UpdateState.UpToDate -> item(key = "banner") {
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer) {
+                        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = cs.primary, modifier = Modifier.size(32.dp))
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                Text("You're on the latest version", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text("Spectra v$installed", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                            }
                         }
                     }
                 }
 
-                // Show what was in this version anyway
-                val body = selfUpdate?.releaseBody
-                if (!body.isNullOrBlank()) {
-                    item(key = "current_changelog") {
-                        val ver = selfUpdate?.installedVersion ?: ""
-                        ReleaseNotesBlock(body = body, versionLabel = "v$ver")
+                else -> Unit
+            }
+
+            // ── What's new ────────────────────────────────────────────────
+            val notes = info?.notes.orEmpty()
+            if (notes.isNotEmpty()) {
+                item(key = "notes_label") {
+                    PetalSectionLabel(text = if (info?.hasUpdate == true) "What's new" else "What's in this version")
+                }
+                itemsIndexed(notes, key = { _, n -> n.tag }) { index, note ->
+                    WhatsNewCard(note, isUpdate = info?.hasUpdate == true && index == 0, startOpen = index == 0)
+                }
+            }
+
+            // ── Settings ──────────────────────────────────────────────────
+            item(key = "settings_label") { PetalSectionLabel(text = "Automatic updates") }
+            item(key = "settings") {
+                PetalRowGroup {
+                    toggle(
+                        icon = Icons.Rounded.Autorenew,
+                        title = "Check automatically",
+                        subtitle = "Look for new Spectra releases in the background",
+                        checked = autoCheck,
+                        onCheckedChange = { v -> setPref { AppPreferences.set(AppPreferences.UPDATER_AUTO_CHECK, v) } },
+                    )
+                    toggle(
+                        icon = Icons.Rounded.Download,
+                        title = "Install automatically",
+                        subtitle = if (silent) "Downloads and installs new versions silently with Shizuku"
+                        else "Downloads new versions and installs them without opening a page",
+                        checked = autoInstall,
+                        enabled = autoCheck,
+                        onCheckedChange = { v ->
+                            setPref { AppPreferences.set(AppPreferences.UPDATER_AUTO_INSTALL, v) }
+                            if (v) SelfUpdateScheduler.runOnce(context)
+                        },
+                    )
+                    toggle(
+                        icon = Icons.Rounded.Wifi,
+                        title = "Wi-Fi only",
+                        subtitle = "Don't download updates on mobile data",
+                        checked = wifiOnly,
+                        enabled = autoCheck,
+                        onCheckedChange = { v -> setPref { AppPreferences.set(AppPreferences.UPDATER_WIFI_ONLY, v) } },
+                    )
+                    toggle(
+                        icon = Icons.Rounded.Science,
+                        title = "Include pre-releases",
+                        subtitle = "Get alpha and beta builds too",
+                        checked = includePre,
+                        onCheckedChange = { v ->
+                            scope.launch { AppPreferences.set(AppPreferences.UPDATER_INCLUDE_PRE, v) }
+                            SelfUpdater.check(context, v)
+                        },
+                    )
+                    slider(
+                        icon = Icons.Rounded.Schedule,
+                        title = "Check every",
+                        subtitle = "How often Spectra looks for updates",
+                        valueLabel = "${hours}h",
+                        value = hours.toFloat(),
+                        valueRange = 6f..48f,
+                        steps = 6,
+                        enabled = autoCheck,
+                        onValueChange = { v ->
+                            val snapped = ((v / 6f).roundToInt() * 6).coerceIn(6, 48)
+                            scope.launch { AppPreferences.set(AppPreferences.UPDATER_INTERVAL_HOURS, snapped) }
+                        },
+                        onValueChangeFinished = { SelfUpdateScheduler.sync(context) },
+                    )
+                    if (!silent && !canInstall) {
+                        action(
+                            icon = Icons.Rounded.Lock,
+                            title = "Allow installing updates",
+                            subtitle = "Needed once so Spectra can replace itself",
+                            actionLabel = "Allow",
+                            onClick = ::openInstallPermission,
+                        )
                     }
                 }
             }
