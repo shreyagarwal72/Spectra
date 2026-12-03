@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v1.11.0] — 2026-12-03
+
+### Spectra v1.11.0 (193) - Signal Lock Update
+
+Switcher 5G is now Signal Lock, with a working Wi-Fi band lock.
+
+- Lock a network to 5/6 GHz or 2.4 GHz, with automatic fallback
+- Background watcher that re-arms after reboot
+- Mobile network mode now uses Android's phone service (Shizuku)
+- Redesigned Material 3 Expressive page
+
+#### ✨ New Features
+- **signallock**: import spectra-signal-lock-changes (v1.11.0)
+
+---
+
+
 ## [v1.10.0] — 2026-12-03
 
 ### Spectra v1.10.0 (192) - Smart Updater Update
