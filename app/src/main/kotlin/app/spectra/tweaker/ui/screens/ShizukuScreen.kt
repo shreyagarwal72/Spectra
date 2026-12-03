@@ -31,7 +31,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.runtime.rememberCoroutineScope
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,6 +77,7 @@ private val SHIZUKU_POWERED_FEATURES = listOf(
 fun ShizukuScreen(navController: NavController) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
 
     var isRunning by remember { mutableStateOf(ShizukuManager.isRunning()) }
     var hasPermission by remember { mutableStateOf(ShizukuManager.hasPermission()) }
@@ -268,6 +277,99 @@ fun ShizukuScreen(navController: NavController) {
                                     variant = variant,
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            item(key = "quick_tools") {
+                PetalSettingsSection(title = "Quick Shizuku Tools") {
+                    PetalRowGroup {
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.BatterySaver,
+                                label = "Force Deep Doze",
+                                subtitle = "Put device into idle mode immediately",
+                                value = if (isReady) "Run" else "Locked",
+                                valueColor = if (isReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                position = pos,
+                                variant = variant,
+                                onClick = if (isReady) {
+                                    {
+                                        scope.launch {
+                                            val ok = withContext(Dispatchers.IO) { ShizukuProcessHelper.runCommand("dumpsys deviceidle force-idle") }
+                                            android.widget.Toast.makeText(context, if (ok) "Deep Doze enabled" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                } else null,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.Speed,
+                                label = "0.5x Animation Scales",
+                                subtitle = "Set window, transition & animator to 0.5x",
+                                value = if (isReady) "Apply" else "Locked",
+                                valueColor = if (isReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                position = pos,
+                                variant = variant,
+                                onClick = if (isReady) {
+                                    {
+                                        scope.launch {
+                                            val ok = withContext(Dispatchers.IO) {
+                                                ShizukuProcessHelper.runCommand(
+                                                    "settings put global window_animation_scale 0.5 && " +
+                                                        "settings put global transition_animation_scale 0.5 && " +
+                                                        "settings put global animator_duration_scale 0.5",
+                                                )
+                                            }
+                                            android.widget.Toast.makeText(context, if (ok) "Animations set to 0.5x" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                } else null,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.Wifi,
+                                label = "Disable Captive Portal",
+                                subtitle = "Bypass restrictive Wi-Fi login checks",
+                                value = if (isReady) "Apply" else "Locked",
+                                valueColor = if (isReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                position = pos,
+                                variant = variant,
+                                onClick = if (isReady) {
+                                    {
+                                        scope.launch {
+                                            val ok = withContext(Dispatchers.IO) { ShizukuProcessHelper.runCommand("settings put global captive_portal_mode 0") }
+                                            android.widget.Toast.makeText(context, if (ok) "Captive portal disabled" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                } else null,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.TouchApp,
+                                label = "Toggle Show Touches",
+                                subtitle = "Show visual feedback for taps",
+                                value = if (isReady) "Toggle" else "Locked",
+                                valueColor = if (isReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                position = pos,
+                                variant = variant,
+                                onClick = if (isReady) {
+                                    {
+                                        scope.launch {
+                                            val ok = withContext(Dispatchers.IO) {
+                                                ShizukuProcessHelper.runCommand(
+                                                    "cur=\$(settings get system show_touches); [ \"\$cur\" = \"1\" ] && settings put system show_touches 0 || settings put system show_touches 1",
+                                                )
+                                            }
+                                            android.widget.Toast.makeText(context, if (ok) "Toggled show touches" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                } else null,
+                            )
                         }
                     }
                 }
