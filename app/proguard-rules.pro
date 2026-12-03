@@ -43,3 +43,7 @@
 -keep class com.sun.jna.** { *; }
 -keepclassmembers class * extends com.sun.jna.** { public *; }
 -dontwarn java.awt.**
+
+# Widget settings are stored as JSON by Gson, so field and enum names must stay stable.
+-keep class app.spectra.tweaker.features.widgets.WidgetConfig { *; }
+-keep enum app.spectra.tweaker.features.widgets.Widget** { *; }

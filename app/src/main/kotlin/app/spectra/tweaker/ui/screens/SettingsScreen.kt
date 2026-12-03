@@ -742,6 +742,13 @@ fun SettingsScreen(navController: NavController) {
                         onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.Reviews.route) },
                     )
                     PetalGroupNavigationRow(
+                        title = "Widgets",
+                        subtitle = "Customise and add home screen widgets",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Layers,
+                        onClick = { navController.navigate(Screen.Widgets.route) },
+                    )
+                    PetalGroupNavigationRow(
                         title = "Backup Settings",
                         subtitle = "Export Spectra configuration to JSON",
                         position = PetalGroupPosition.MIDDLE,

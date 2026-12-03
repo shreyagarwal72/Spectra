@@ -458,7 +458,7 @@
             android:label=""
             android:theme="@style/Theme.Hail.Translucent" />
 
-        <!-- M3E Home Screen Widgets -->
+        <!-- M3E Home Screen Widgets (Jetpack Glance) -->
         <receiver
             android:name=".features.widgets.SpectraQuickTogglesWidgetProvider"
             android:exported="true"
@@ -494,6 +494,63 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_spectra_dns_info" />
         </receiver>
+
+        <receiver
+            android:name=".features.widgets.SpectraSoundscapesWidgetProvider"
+            android:exported="true"
+            android:label="Spectra Soundscapes">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spectra_soundscapes_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.widgets.SpectraBatteryWidgetProvider"
+            android:exported="true"
+            android:label="Spectra Battery Ring">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spectra_battery_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.widgets.SpectraFreezerWidgetProvider"
+            android:exported="true"
+            android:label="Spectra App Freezer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spectra_freezer_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.widgets.SpectraLauncherWidgetProvider"
+            android:exported="true"
+            android:label="Spectra Tool Launcher">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spectra_launcher_info" />
+        </receiver>
+
+        <activity
+            android:name=".features.widgets.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Spectra">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
     </application>
 </manifest>

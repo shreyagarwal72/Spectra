@@ -2,7 +2,6 @@
 package app.spectra.tweaker.ui.screens
 
 import android.app.StatusBarManager
-import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -19,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Dns
@@ -270,59 +268,14 @@ fun CustomQSTilesScreen(navController: NavController) {
             }
 
             item(key = "m3e_widgets") {
-                val appWidgetManager = remember { AppWidgetManager.getInstance(context) }
                 PetalSettingsSection(title = "M3E Home Widgets") {
                     PetalRowGroup {
                         action(
                             icon = Icons.Rounded.Widgets,
-                            title = "Spectra Quick Toggles (4×2)",
-                            subtitle = "Dynamic Monet pills for Torch, DND & Soundscapes",
-                            actionLabel = "Pin",
-                            onClick = {
-                                val cn = ComponentName(
-                                    context.packageName,
-                                    "app.spectra.tweaker.features.widgets.SpectraQuickTogglesWidgetProvider"
-                                )
-                                if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                                    appWidgetManager.requestPinAppWidget(cn, null, null)
-                                } else {
-                                    Toast.makeText(context, "Add from launcher widget picker", Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                        )
-                        action(
-                            icon = Icons.Rounded.BatteryChargingFull,
-                            title = "Spectra Status & Cache (4×1)",
-                            subtitle = "Live battery, temperature, Shizuku status & Clean Cache",
-                            actionLabel = "Pin",
-                            onClick = {
-                                val cn = ComponentName(
-                                    context.packageName,
-                                    "app.spectra.tweaker.features.widgets.SpectraStatusWidgetProvider"
-                                )
-                                if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                                    appWidgetManager.requestPinAppWidget(cn, null, null)
-                                } else {
-                                    Toast.makeText(context, "Add from launcher widget picker", Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                        )
-                        action(
-                            icon = Icons.Rounded.Dns,
-                            title = "Spectra Private DNS (2×1)",
-                            subtitle = "One-tap DNS-over-TLS toggle pill",
-                            actionLabel = "Pin",
-                            onClick = {
-                                val cn = ComponentName(
-                                    context.packageName,
-                                    "app.spectra.tweaker.features.widgets.SpectraPrivateDnsWidgetProvider"
-                                )
-                                if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                                    appWidgetManager.requestPinAppWidget(cn, null, null)
-                                } else {
-                                    Toast.makeText(context, "Add from launcher widget picker", Toast.LENGTH_SHORT).show()
-                                }
-                            },
+                            title = "Spectra Widgets",
+                            subtitle = "Add and customise home screen widgets",
+                            actionLabel = "Open",
+                            onClick = { navController.navigate("widgets") },
                         )
                     }
                 }

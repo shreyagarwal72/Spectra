@@ -86,6 +86,8 @@ import app.spectra.tweaker.ui.m3e.SpectraQuantumSplashScreen
 import app.spectra.tweaker.ui.m3e.SpectraSplashState
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.ui.navigation.SpectraNavHost
+import app.spectra.tweaker.features.widgets.EXTRA_WIDGET_ROUTE
+import app.spectra.tweaker.features.widgets.LauncherTools
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -316,7 +318,10 @@ class MainActivity : ComponentActivity() {
         } else if (intent?.getStringExtra("route") == "app_updates") {
             Screen.AppUpdates.route
         } else {
-            Screen.Home.route
+            // Widget shortcuts: only known launcher routes are honoured, since this activity is exported.
+            intent?.getStringExtra(EXTRA_WIDGET_ROUTE)
+                ?.takeIf { route -> LauncherTools.any { it.route == route } }
+                ?: Screen.Home.route
         }
 
         setContent {
