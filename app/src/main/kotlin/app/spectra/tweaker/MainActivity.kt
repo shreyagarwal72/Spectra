@@ -284,7 +284,29 @@ class MainActivity : ComponentActivity() {
         enableHighestRefreshRate()
         SpectraForegroundService.start(this)
         val startRoute = if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
-            Screen.AppFreezer.route
+            val comp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME)
+            }
+            when (comp?.className) {
+                "app.spectra.tweaker.features.tiles.FlipDndTileService" -> Screen.FlipToDnd.route
+                "app.spectra.tweaker.features.tiles.VolumeBoostTileService" -> Screen.VolumeBooster.route
+                "app.spectra.tweaker.features.tiles.ShakeTorchTileService" -> Screen.ShakeTorch.route
+                "app.spectra.tweaker.features.tiles.TwistCameraTileService" -> Screen.TwistCamera.route
+                "app.spectra.tweaker.features.tiles.SoundscapesTileService" -> Screen.FocusSoundscapes.route
+                "app.spectra.tweaker.features.tiles.MonoAudioTileService" -> Screen.SoundMaster.route
+                "app.spectra.tweaker.features.tiles.ShowTapsTileService" -> Screen.Shizuku.route
+                "app.spectra.tweaker.features.tiles.UniversalPipTileService" -> Screen.UniversalPip.route
+                "app.spectra.tweaker.features.tiles.CleanCacheTileService" -> Screen.CacheCleaner.route
+                "app.spectra.tweaker.features.tiles.PrivateDnsTileService" -> Screen.PrivateDns.route
+                "app.spectra.tweaker.features.tiles.RendererTileService" -> Screen.GpuRenderer.route
+                "app.spectra.tweaker.features.volume.VolumePanelTileService" -> Screen.VolumeStyles.route
+                "app.spectra.tweaker.features.keepon.KeepScreenOnTileService" -> Screen.CustomQSTiles.route
+                "com.aistra.hail.services.QSTileService" -> Screen.AppFreezer.route
+                else -> Screen.CustomQSTiles.route
+            }
         } else {
             Screen.Home.route
         }
