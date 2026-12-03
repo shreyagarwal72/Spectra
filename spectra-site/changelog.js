@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.8.1", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.8.1",
+    body: "### Spectra v1.8.1 (158) - Polish & Bug Fixes Update\n\nMixed Audio now uses the Spectra card style and fits on one row.\n\n- Fixed the \"Focus: Deny\" button squeezing into a tall narrow column\n- App cards use Spectra icon badges, a mute switch and a connected focus button group\n\n#### ✨ New Features\n- add AR Enabler page for ARCore checks and install\n\n#### 🐛 Bug Fixes\n- clip Home card watermark glyphs to the card\n- set compileSdkMinor 1 for Compose UI 1.13 build\n- seamless nav bar back-swipe fold and real progressive navbar blur\n- **ui**: remove full-screen Modifier.blur in spectraBottomBlur\n\n#### 🎨 UI / Design\n- rebuild Mixed Audio app cards with Spectra components and fix focus button layout\n- **settings**: remove back arrow from Settings header\n\n#### 📝 Docs\n- add Play Protect installation notes"
+  },
+  {
     version: "1.7.1", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.7.1",
     body: "### Spectra v1.7.1 (153) - Essentials Navbar & Polish Update\n\nThe bottom bar now looks and moves exactly like Essentials, and the back swipe finally behaves.\n\n- New primary coloured floating toolbar with a liquid sliding pill and animated tab icons\n- Pages morph the tabs into a back button with the page title, with a shared-bounds transition\n- Swiping back folds the title away and keeps a single back arrow, no more doubled or broken arrows\n- Search and Home shortcut buttons share the same Essentials style\n\n#### ✨ New Features\n- **nav**: import SpectraFloatingNavBar and apply essentials navbar patch\n- **ui**: enable in-app Gaussian blur in spectraBottomBlur independent of OS blur\n\n#### 🐛 Bug Fixes\n- **volume**: consume volume key events and adjust stream silently to hide system panel"
   },

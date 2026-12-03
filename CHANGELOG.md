@@ -1,5 +1,33 @@
 # Spectra Changelog
 
+## [v1.8.1] — 2026-12-03
+
+### Spectra v1.8.1 (158) - Polish & Bug Fixes Update
+
+Mixed Audio now uses the Spectra card style and fits on one row.
+
+- Fixed the "Focus: Deny" button squeezing into a tall narrow column
+- App cards use Spectra icon badges, a mute switch and a connected focus button group
+
+#### ✨ New Features
+- add AR Enabler page for ARCore checks and install
+
+#### 🐛 Bug Fixes
+- clip Home card watermark glyphs to the card
+- set compileSdkMinor 1 for Compose UI 1.13 build
+- seamless nav bar back-swipe fold and real progressive navbar blur
+- **ui**: remove full-screen Modifier.blur in spectraBottomBlur
+
+#### 🎨 UI / Design
+- rebuild Mixed Audio app cards with Spectra components and fix focus button layout
+- **settings**: remove back arrow from Settings header
+
+#### 📝 Docs
+- add Play Protect installation notes
+
+---
+
+
 ## [v1.7.1] — 2026-12-03
 
 ### Spectra v1.7.1 (153) - Essentials Navbar & Polish Update
