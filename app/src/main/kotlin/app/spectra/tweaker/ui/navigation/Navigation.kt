@@ -190,7 +190,7 @@ fun SpectraNavHost(
             .spectraBottomBlur(
                 enabled = navbarBlur,
                 height = SpectraNavBarInset + navBottomInset + 40.dp,
-                scrim = if (isTabPage) baseColor.copy(alpha = 0.6f) else Color.Transparent,
+                scrim = Color.Transparent,
             ),
     ) {
     NavHost(
