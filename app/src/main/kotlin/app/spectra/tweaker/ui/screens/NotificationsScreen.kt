@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.BuildConfig
-import app.spectra.tweaker.permissions.PermissionManager
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalGroupStatRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -42,8 +41,7 @@ fun NotificationsScreen(navController: NavController) {
     val statusColors = MaterialTheme.colorScheme.statusColors
 
     val shizukuReady = ShizukuManager.isReady()
-    val hasOverlay = PermissionManager.hasOverlayPermission(context)
-    val accessibilityOn = PermissionManager.isAccessibilityEnabled(context)
+    val hasOverlay = android.provider.Settings.canDrawOverlays(context)
 
     SpectraScaffold(
         title = "Updates",
@@ -141,14 +139,14 @@ fun NotificationsScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = if (hasOverlay && accessibilityOn) Icons.Rounded.Security else Icons.Rounded.Build,
-                                label = "Overlay & Accessibility",
-                                subtitle = if (hasOverlay && accessibilityOn) "All permissions granted" else "Required for Volume Panel & gestures",
-                                value = if (hasOverlay && accessibilityOn) "OK" else "Fix",
-                                valueColor = if (hasOverlay && accessibilityOn) statusColors.success else MaterialTheme.colorScheme.error,
+                                icon = if (hasOverlay) Icons.Rounded.Security else Icons.Rounded.Build,
+                                label = "Overlay Permission",
+                                subtitle = if (hasOverlay) "Granted for Volume & Power overlays" else "Required for Volume Panel & overlays",
+                                value = if (hasOverlay) "OK" else "Fix",
+                                valueColor = if (hasOverlay) statusColors.success else MaterialTheme.colorScheme.error,
                                 position = pos,
                                 variant = variant,
-                                onClick = { navController.navigate(Screen.PermissionSetup.route) },
+                                onClick = { navController.navigate(Screen.Settings.route) },
                             )
                         }
                     }
