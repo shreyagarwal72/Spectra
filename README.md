@@ -40,6 +40,10 @@
   <a href="https://rookieenough.github.io/Orion-Data/app/?id=spectra">
     <img alt="Get it on Orion Store" src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" width="44%">
   </a>
+  <br><br>
+  <a href="https://buymeacoffee.com/hereyourchampion" target="_blank">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48">
+  </a>
 </p>
 
 <br/>
