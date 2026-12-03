@@ -61,6 +61,7 @@ import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Sensors
@@ -133,6 +134,7 @@ data class FeatureItem(
     val category: String,
     val emoji: String = "",
     val iconColor: Long = 0xFF2196F3L,
+    val badge: String? = null,
 )
 
 val SpectraAllFeatures: List<FeatureItem> = listOf(
@@ -187,6 +189,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", Icons.Rounded.DeveloperBoard, Screen.GpuRenderer.route, "Device & System", iconColor = 0xFF6A1B9AL),
     FeatureItem("Chromatica", "System-wide Monet colours, root & non-root, auto-applied on boot", Icons.Rounded.Palette, Screen.Chromatica.route, "Device & System", iconColor = 0xFFD81B60L),
     FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Device & System", iconColor = 0xFF00897BL),
+    FeatureItem("Switcher 5G", "Force 5G/LTE network mode & radio info", Icons.Rounded.SignalCellularAlt, Screen.Switcher5G.route, "Device & System", iconColor = 0xFF00BCD4L, badge = "Dedicated App"),
     FeatureItem("OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", Icons.Rounded.GridView, Screen.PixelGridSaver.route, "Device & System", iconColor = 0xFF2E7D32L),
     FeatureItem("Shizuku Bridge", "Manage privileged shell access", Icons.Rounded.Terminal, Screen.Shizuku.route, "Device & System", iconColor = 0xFF00897BL),
     FeatureItem("Accessibility Manager", "Toggle & keep-alive accessibility services", Icons.Rounded.AccessibilityNew, Screen.AccessibilityManager.route, "Device & System", iconColor = 0xFF3949ABL),
@@ -404,6 +407,22 @@ fun HomeScreen(navController: NavController) {
                             iconTint = tint,
                             onClick = { navController.navigate(feature.route) },
                         )
+                        if (feature.badge != null) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 10.dp, end = 12.dp),
+                            ) {
+                                Text(
+                                    text = feature.badge,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
                         if (homeWatermarkGlyphs) {
                             Box(Modifier.matchParentSize().clip(petalGroupShape(pos))) {
                                 Icon(
