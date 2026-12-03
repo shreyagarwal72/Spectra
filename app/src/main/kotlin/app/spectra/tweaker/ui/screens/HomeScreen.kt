@@ -298,7 +298,7 @@ fun HomeScreen(navController: NavController) {
     val filtering = searchQuery.isNotBlank() || selectedCategory != "All"
     val groupedFeatures = remember(filteredFeatures) {
         val grouped = filteredFeatures.groupBy { it.category }
-        grouped.keys.inSpectraOrder().associateWith { grouped.getValue(it) }
+        grouped.keys.toList().inSpectraOrder().associateWith { grouped.getValue(it) }
     }
 
     SpectraScaffold(
