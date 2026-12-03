@@ -49,7 +49,25 @@ class AppUpdaterWorker(
             // Check self update for Spectra
             val selfResult = AppUpdaterHelper.checkSelfUpdate(applicationContext, stableOnly = true)
             if (selfResult != null && selfResult.hasUpdate) {
-                notifyUpdateAvailable("Spectra", selfResult.latestVersion, "New version ready to install")
+                val apkUrl = selfResult.downloadUrl
+                val installedSilently = if (!apkUrl.isNullOrBlank() && app.spectra.tweaker.shizuku.ShizukuManager.isReady()) {
+                    try {
+                        val apkFile = java.io.File(applicationContext.cacheDir, "spectra-update.apk")
+                        java.net.URL(apkUrl).openStream().use { input ->
+                            apkFile.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                            "pm install -r -d \"${apkFile.absolutePath}\"",
+                        )
+                    } catch (_: Exception) {
+                        false
+                    }
+                } else {
+                    false
+                }
+                if (!installedSilently) {
+                    notifyUpdateAvailable("Spectra", selfResult.latestVersion, "New version ready to install")
+                }
             }
 
             // Check tracked repos
