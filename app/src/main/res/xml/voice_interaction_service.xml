@@ -2,5 +2,4 @@
 <voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:recognitionService="app.spectra.tweaker.features.powermenu.SpectraRecognitionService"
     android:sessionService="app.spectra.tweaker.features.powermenu.SpectraVoiceSessionService"
-    android:supportsAssist="true"
-    android:supportsLaunchFromKeyguard="true" />
+    android:supportsAssist="true" />
