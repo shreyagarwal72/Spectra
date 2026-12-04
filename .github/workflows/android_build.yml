@@ -171,7 +171,7 @@ jobs:
           BUILD_CAPTIONS="false"
           echo "BUILD_APP=$BUILD_APP" >> $GITHUB_ENV
           echo "BUILD_CAPTIONS=$BUILD_CAPTIONS" >> $GITHUB_ENV
-          TASKS=":app:bundlePlaystoreRelease"
+          TASKS=":app:assembleGithubRelease"
           ./gradlew $TASKS $SIGN_ARGS --build-cache --parallel --no-daemon
 
       - name: Package Release APK
@@ -180,7 +180,7 @@ jobs:
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
           if [ "$BUILD_APP" = "true" ]; then
-            cp app/build/outputs/bundle/playstoreRelease/*.aab "build/release/Spectra-PlayStore-v${VERSION}.aab"
+            cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
           fi
           if [ "$BUILD_CAPTIONS" = "true" ]; then
             cp captionaddon/build/outputs/apk/release/*arm64-v8a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-arm64-v8a-release.apk"
