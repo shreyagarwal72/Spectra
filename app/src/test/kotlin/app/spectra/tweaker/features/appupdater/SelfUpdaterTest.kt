@@ -38,4 +38,33 @@ class SelfUpdaterTest {
         assertTrue(SelfUpdater.compareVersions("1.10.0", "1.9.1") > 0)
         assertTrue(SelfUpdater.compareVersions("v1.9.1", "1.10.0") < 0)
     }
+
+    @Test
+    fun `beta detection follows 2-part stable vs 3-part beta from 2_0 onward`() {
+        assertFalse(SelfUpdater.isBetaVersion("1.14.1"))
+        assertFalse(SelfUpdater.isBetaVersion("2.0"))
+        assertFalse(SelfUpdater.isBetaVersion("2.1"))
+        assertFalse(SelfUpdater.isBetaVersion("3.0"))
+        assertTrue(SelfUpdater.isBetaVersion("2.0.1"))
+        assertTrue(SelfUpdater.isBetaVersion("2.0.8"))
+        assertTrue(SelfUpdater.isBetaVersion("2.1.0"))
+        assertTrue(SelfUpdater.isBetaVersion("v2.1.3"))
+        assertTrue(SelfUpdater.isBetaVersion("2.1-beta1"))
+    }
+
+    @Test
+    fun `versionCode formula matches major*100 + minor*10 + patch`() {
+        fun computeCode(v: String): Int {
+            val parts = v.split(".").map { it.toInt() }
+            val major = parts[0]
+            val minor = parts[1]
+            val patch = if (parts.size == 3) parts[2] else 0
+            return major * 100 + minor * 10 + patch
+        }
+        assertEquals(200, computeCode("2.0"))
+        assertEquals(201, computeCode("2.0.1"))
+        assertEquals(208, computeCode("2.0.8"))
+        assertEquals(210, computeCode("2.1"))
+        assertEquals(300, computeCode("3.0"))
+    }
 }

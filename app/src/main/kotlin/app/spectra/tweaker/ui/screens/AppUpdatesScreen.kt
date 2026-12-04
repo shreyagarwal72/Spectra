@@ -189,7 +189,7 @@ private fun WhatsNewCard(note: ReleaseNote, isUpdate: Boolean, startOpen: Boolea
                         maxLines = 2,
                     )
                     Text(
-                        listOfNotNull("v${note.version}", note.date.ifBlank { null }, if (note.isPre) "Pre-release" else null).joinToString(" · "),
+                        listOfNotNull("v${note.version}", note.date.ifBlank { null }, if (note.isPre) "Beta" else null).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = sub,
                         maxLines = 1,
@@ -234,6 +234,7 @@ fun AppUpdatesScreen(navController: NavController) {
     val autoInstall by AppPreferences.get(AppPreferences.UPDATER_AUTO_INSTALL, true).collectAsState(true)
     val wifiOnly by AppPreferences.get(AppPreferences.UPDATER_WIFI_ONLY, true).collectAsState(true)
     val includePre by AppPreferences.get(AppPreferences.UPDATER_INCLUDE_PRE, false).collectAsState(false)
+    var showBetaConfirm by remember { mutableStateOf(false) }
     val hours by AppPreferences.get(AppPreferences.UPDATER_INTERVAL_HOURS, 12).collectAsState(12)
 
     var canInstall by remember { mutableStateOf(context.packageManager.canRequestPackageInstalls()) }
@@ -480,16 +481,22 @@ fun AppUpdatesScreen(navController: NavController) {
                         enabled = autoCheck,
                         onCheckedChange = { v -> setPref { AppPreferences.set(AppPreferences.UPDATER_WIFI_ONLY, v) } },
                     )
-                    toggle(
-                        icon = Icons.Rounded.Science,
-                        title = "Include pre-releases",
-                        subtitle = "Get alpha and beta builds too",
-                        checked = includePre,
-                        onCheckedChange = { v ->
-                            scope.launch { AppPreferences.set(AppPreferences.UPDATER_INCLUDE_PRE, v) }
-                            SelfUpdater.check(context, v)
-                        },
-                    )
+                    if (app.spectra.tweaker.BuildConfig.ALLOW_SELF_UPDATE) {
+                        toggle(
+                            icon = Icons.Rounded.Science,
+                            title = "Join beta program",
+                            subtitle = "Receive early beta builds before stable release",
+                            checked = includePre,
+                            onCheckedChange = { v ->
+                                if (v) {
+                                    showBetaConfirm = true
+                                } else {
+                                    scope.launch { AppPreferences.set(AppPreferences.UPDATER_INCLUDE_PRE, false) }
+                                    SelfUpdater.check(context, false)
+                                }
+                            },
+                        )
+                    }
                     slider(
                         icon = Icons.Rounded.Schedule,
                         title = "Check every",
@@ -513,6 +520,46 @@ fun AppUpdatesScreen(navController: NavController) {
                             actionLabel = "Allow",
                             onClick = ::openInstallPermission,
                         )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showBetaConfirm) {
+        ModalBottomSheet(onDismissRequest = { showBetaConfirm = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Join beta program?",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "Beta builds include unfinished features and may be unstable. " +
+                        "If you leave the beta program later, Android cannot downgrade to an older stable version without uninstalling Spectra and losing your data.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                ) {
+                    TextButton(onClick = { showBetaConfirm = false }) {
+                        Text("Cancel")
+                    }
+                    Button(
+                        onClick = {
+                            showBetaConfirm = false
+                            scope.launch { AppPreferences.set(AppPreferences.UPDATER_INCLUDE_PRE, true) }
+                            SelfUpdater.check(context, true)
+                        },
+                    ) {
+                        Text("Join beta")
                     }
                 }
             }

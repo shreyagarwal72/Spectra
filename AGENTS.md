@@ -4,14 +4,17 @@
 
 After importing or pushing any code change to the Spectra repo, **always bump the version** in `app/build.gradle.kts`:
 
-- **Bug fix / patch**: increment the patch digit → `1.0.0` → `1.0.1`, versionCode +1
-- **New feature / minor**: increment the minor digit → `1.0.x` → `1.1.0`, versionCode +1
-- **Breaking change / major**: increment the major digit → `1.x.x` → `2.0.0`, versionCode +1
+- **Stable release (`X.Y`)**: two-part version (e.g., `2.0`, `2.1`, `3.0`).
+- **Beta / Pre-release (`X.Y.Z`)**: three-part version (e.g., `2.0.1`, `2.0.8`). This applies from `2.0` onward (older releases like `1.14.1` remain stable).
+- **`versionCode` formula**: `major * 100 + minor * 10 + patch` (with `minor` and `patch` limited to `0..9`).
+  - Examples: `2.0` → `200`, `2.0.1` → `201`, `2.0.8` → `208`, `2.1` → `210`, `3.0` → `300`.
+  - The Gradle build will fail if `versionName` and `versionCode` do not match this formula.
+  - All flavors (`github`, `playstore`, `fdroid`) share the same `versionCode`.
 
 The two fields to update:
 ```kotlin
-versionCode = <previous + 1>
-versionName = "<major>.<minor>.<patch>"
+versionCode = <major * 100 + minor * 10 + patch>
+versionName = "<major>.<minor>" // or "<major>.<minor>.<patch>" for beta
 ```
 
 Commit the bump separately with the message format:
@@ -36,6 +39,7 @@ Every version gets a **name** and a **hand-written changelog entry**, in additio
 4. Do **not** edit `CHANGELOG.md` by hand. CI prepends the named entry and the commit-based list to it, uses
    `# <Update name>` in the GitHub release title (`Spectra v<versionName> (<versionCode>) - <Update name>`), and
    copies it to the website changelog. CI prints a warning if the notes file for the current version is missing.
+   For **stable** releases, CI also combines all changelogs of preceding **beta** releases since the last stable release.
 5. Use conventional commit prefixes (`feat:`, `fix:`, `ui:`, `chore:`, `docs:` ...) so the auto-generated list is grouped correctly.
 
 Format example (`release-notes/v1.2.0.md`):

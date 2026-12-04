@@ -139,7 +139,7 @@ object SelfUpdater {
     }
 
     suspend fun fetch(context: Context, includePre: Boolean): Fetch = withContext(Dispatchers.IO) {
-        val url = "https://api.github.com/repos/$REPO/releases?per_page=15"
+        val url = "https://api.github.com/repos/$REPO/releases?per_page=100"
         try {
             val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15_000
@@ -153,11 +153,13 @@ object SelfUpdater {
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             val arr = JSONArray(text)
             val releases = (0 until arr.length()).map { arr.getJSONObject(it) }
-                .filter { !it.optBoolean("draft", false) && (includePre || !it.optBoolean("prerelease", false)) }
+                .filter { !it.optBoolean("draft", false) && (includePre || !isBetaRelease(it)) }
             if (releases.isEmpty()) return@withContext Fetch.Fail("No releases published yet")
 
             val installed = installedVersionName(context)
-            val latest = releases.first()
+            val latest = releases.maxWithOrNull { a, b ->
+                compareVersions(a.optString("tag_name"), b.optString("tag_name"))
+            } ?: return@withContext Fetch.Fail("No releases published yet")
             val apk = latest.optJSONArray("assets")?.let { assets ->
                 (0 until assets.length()).map { assets.getJSONObject(it) }
                     .firstOrNull {
@@ -190,7 +192,7 @@ object SelfUpdater {
                     sha256 = digest,
                     htmlUrl = latest.optString("html_url"),
                     date = latest.optString("published_at").take(10),
-                    isPre = latest.optBoolean("prerelease", false),
+                    isPre = isBetaRelease(latest),
                     installed = installed,
                     hasUpdate = hasUpdate,
                     notes = notes,
@@ -382,6 +384,17 @@ object SelfUpdater {
         return mine.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
+    /** True if [version] is a 3-part beta (X.Y.Z with major >= 2) or has a pre-release suffix. */
+    fun isBetaVersion(version: String): Boolean {
+        val clean = version.trim().trimStart('v', 'V')
+        if (clean.contains("-")) return true
+        val parts = clean.split(".").mapNotNull { it.toIntOrNull() }
+        return parts.size == 3 && parts[0] >= 2
+    }
+
+    private fun isBetaRelease(release: JSONObject): Boolean =
+        release.optBoolean("prerelease", false) || isBetaVersion(release.optString("tag_name"))
+
     /** Semver-ish comparison: 1.10.0 > 1.9.1, and a release beats its own pre-release (1.0.0 > 1.0.0-beta). */
     fun compareVersions(a: String, b: String): Int {
         fun clean(v: String) = v.trim().trimStart('v', 'V')
@@ -418,7 +431,7 @@ object SelfUpdater {
             title = title,
             body = body,
             date = r.optString("published_at").take(10),
-            isPre = r.optBoolean("prerelease", false),
+            isPre = isBetaRelease(r),
         )
     }
 

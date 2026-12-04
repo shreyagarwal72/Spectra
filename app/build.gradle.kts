@@ -18,9 +18,27 @@ android {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 200
-        versionName = "2.0"
+        versionCode = 210
+        versionName = "2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
+        // and versionCode == major * 100 + minor * 10 + patch.
+        val vName = versionName ?: error("versionName must be set")
+        val vParts = vName.split(".")
+        require(vParts.size in 2..3 && vParts.all { it.toIntOrNull() != null }) {
+            "versionName '$vName' must be in X.Y (stable) or X.Y.Z (beta) format"
+        }
+        val vMajor = vParts[0].toInt()
+        val vMinor = vParts[1].toInt()
+        val vPatch = if (vParts.size == 3) vParts[2].toInt() else 0
+        require(vMinor in 0..9 && vPatch in 0..9) {
+            "versionName '$vName' minor ($vMinor) and patch ($vPatch) must be in 0..9"
+        }
+        val expectedCode = vMajor * 100 + vMinor * 10 + vPatch
+        require(versionCode == expectedCode) {
+            "versionCode ($versionCode) must equal major*100 + minor*10 + patch ($expectedCode) for versionName '$vName'"
+        }
 
         // Rate & Review backend (Firebase, free Spark plan). Public web values; Firestore rules protect data.
         buildConfigField("String", "FIREBASE_API_KEY", "\"${providers.gradleProperty("SPECTRA_FIREBASE_API_KEY").getOrElse("")}\"")
@@ -37,7 +55,6 @@ android {
         }
         create("playstore") {
             dimension = "distribution"
-            versionCode = 202
             buildConfigField("boolean", "ALLOW_SELF_UPDATE", "false")
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"playstore\"")
         }

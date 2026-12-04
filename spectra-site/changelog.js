@@ -177,7 +177,7 @@
       return '<article class="release" aria-labelledby="' + id + '"><div class="release__head">' +
         '<h2 class="release__ver" id="' + id + '">' + (/^\d/.test(r.version) ? "v" : "") + esc(r.version) + "</h2>" +
         (i === 0 ? '<span class="release__latest">Latest</span>' : "") +
-        (r.pre ? '<span class="release__latest" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Pre-release</span>' : "") +
+        (r.pre ? '<span class="release__latest" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Beta</span>' : "") +
         (r.date ? '<time datetime="' + esc(r.date) + '">' + esc(fmt(r.date)) + "</time>" : "") + "</div>" +
         (groups.length ? groups.map(function (g) { return '<section class="release__group"><h3><span class="material-symbols-rounded" aria-hidden="true" style="font-size:18px;vertical-align:-3px;margin-right:6px;">' + sectionIconName(g.title) + '</span>' + inline(g.title) + "</h3>" + list(g.items) + "</section>"; }).join("") : "<p>No notes for this release.</p>") +
         (r.assets ? '<p class="meta">' + r.assets + "</p>" : "") +
@@ -196,7 +196,10 @@
       var rels = (j || []).filter(function (r) { return !r.draft; }).map(function (r) {
         var apks = (r.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
         var dl = apks.reduce(function (s, a) { return s + (a.download_count || 0); }, 0);
-        return { version: String(r.tag_name || r.name || "").replace(/^v/i, ""), date: r.published_at, url: r.html_url, body: r.body, pre: r.prerelease,
+        var ver = String(r.tag_name || r.name || "").replace(/^v/i, "");
+        var vParts = ver.split("-")[0].split(".");
+        var isBetaVer = ver.indexOf("-") !== -1 || (vParts.length === 3 && parseInt(vParts[0], 10) >= 2);
+        return { version: ver, date: r.published_at, url: r.html_url, body: r.body, pre: Boolean(r.prerelease || isBetaVer),
           assets: apks.length ? apks.length + " APK" + (apks.length > 1 ? "s" : "") + " · " + dl.toLocaleString() + " downloads" : "" };
       });
       if (rels.length) render(rels, true); else if (status) status.textContent = "No published releases on GitHub yet, so this is the bundled copy.";
