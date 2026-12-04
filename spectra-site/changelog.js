@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.0", date: "2026-12-04", url: "https://github.com/" + REPO + "/releases/tag/v2.0",
+    body: "### Spectra v2.0 (200)\n\n#### ✨ New Features\n- **support**: add Telegram channel and group to README, Settings and Updates\n- **updates**: real changelogs with search and filters, live alerts, M3E cards\n- **welcome**: M3E welcome screen with animated changelogs from release notes\n\n#### 🐛 Bug Fixes\n- **welcome**: show once per update and not again after Reset all"
+  },
+  {
     version: "1.15.0", date: "2026-12-04", url: "https://github.com/" + REPO + "/releases/tag/v1.15.0",
     body: "### Spectra v1.15.0 (200) - Volume Panel Refresh Update\n\nA cleaner, calmer volume panel with proper Android 17 and Android 15 layouts.\n\n- The panel now hides by itself like the system one and stays open while you touch it\n- More options (media keys, boost, DND, output, per-app, sleep) start closed; open them from the panel or turn on \"Open More Options by Default\"\n- Settings and Done are now an M3E connected button group, with Live Caption as a toggle in the middle\n- Fixed the sheet being cut off by the status bar and navigation bar\n- Fixed the faint square edge around the side bar when blur is on\n- Sheet sliders now share the side bar's split-track look\n\n#### ✨ New Features\n- **powermenu**: real Spectra power menu with Assistant and Cover triggers\n- **navbar**: pill follows back swipe from tab pages to Home\n\n#### 🐛 Bug Fixes\n- **powermenu**: remove unsupported supportsLaunchFromKeyguard attribute\n- **powermenu**: use PetalTonalButton instead of OutlinedButton\n- **volume**: use Icons.Rounded.SettingsIcon\n- **volume**: clean up SettingsIcon import\n- **volume**: alias Icons.Rounded.Settings as SettingsIcon\n- **volume**: add Icons.Rounded.Settings import\n- **volume**: restore ClosedCaptionOff import\n- **volume**: add missing Icons.Rounded.Settings import\n- **volume**: import spectra-volume-panel-fix"
   },
