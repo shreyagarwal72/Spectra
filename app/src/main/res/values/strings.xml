@@ -6,6 +6,7 @@
     <string name="tile_action">Freeze Apps</string>
     <string name="label_default">Default</string>
     <string name="auto_freeze_notification_title">Auto-freezing apps</string>
+    <string name="auto_freeze">Auto-freeze</string>
     <string name="accessibility_service_label">Spectra Accessibility</string>
     <string name="notification_listener_label">Spectra Music Listener</string>
     <string name="screensaver_label">Spectra Screensaver</string>
