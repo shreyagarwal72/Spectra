@@ -44,6 +44,13 @@ android {
         }
     }
 
+    // Ship release-notes/v<version>.md as assets for the in-app Welcome screen.
+    sourceSets {
+        getByName("main") {
+            assets.srcDir(rootProject.file("release-notes"))
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
