@@ -164,23 +164,32 @@ jobs:
             echo "$SIGNING_KEY" | base64 -d > /tmp/signing.keystore
             SIGN_ARGS="-PRELEASE_STORE_FILE=/tmp/signing.keystore -PRELEASE_STORE_PASSWORD=$KEY_STORE_PASSWORD -PRELEASE_KEY_ALIAS=$KEY_ALIAS -PRELEASE_KEY_PASSWORD=$KEY_PASSWORD"
           fi
+          BUILD_APP="false"
           BUILD_CAPTIONS="false"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git diff --quiet HEAD~1 HEAD -- app/; then
+            BUILD_APP="true"
+          fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git diff --quiet HEAD~1 HEAD -- captionaddon/; then
             BUILD_CAPTIONS="true"
           fi
-          echo "BUILD_CAPTIONS=$BUILD_CAPTIONS" >> $GITHUB_ENV
-          if [ "$BUILD_CAPTIONS" = "true" ]; then
-            ./gradlew :app:assembleRelease :captionaddon:assembleRelease $SIGN_ARGS --build-cache --parallel --no-daemon
-          else
-            ./gradlew :app:assembleRelease $SIGN_ARGS --build-cache --parallel --no-daemon
+          if [ "$BUILD_APP" = "false" ] && [ "$BUILD_CAPTIONS" = "false" ]; then
+            BUILD_APP="true"
           fi
+          echo "BUILD_APP=$BUILD_APP" >> $GITHUB_ENV
+          echo "BUILD_CAPTIONS=$BUILD_CAPTIONS" >> $GITHUB_ENV
+          TASKS=""
+          [ "$BUILD_APP" = "true" ] && TASKS="$TASKS :app:assembleRelease"
+          [ "$BUILD_CAPTIONS" = "true" ] && TASKS="$TASKS :captionaddon:assembleRelease"
+          ./gradlew $TASKS $SIGN_ARGS --build-cache --parallel --no-daemon
 
       - name: Package Release APK
         id: package
         run: |
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
-          cp app/build/outputs/apk/release/*.apk "build/release/Spectra-Main-App-v${VERSION}-release.apk"
+          if [ "$BUILD_APP" = "true" ]; then
+            cp app/build/outputs/apk/release/*.apk "build/release/Spectra-Main-App-v${VERSION}-release.apk"
+          fi
           if [ "$BUILD_CAPTIONS" = "true" ]; then
             cp captionaddon/build/outputs/apk/release/*arm64-v8a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-arm64-v8a-release.apk"
             cp captionaddon/build/outputs/apk/release/*armeabi-v7a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-armeabi-v7a-release.apk"
