@@ -27,6 +27,26 @@ android {
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${providers.gradleProperty("SPECTRA_FIREBASE_PROJECT_ID").getOrElse("")}\"")
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "ALLOW_SELF_UPDATE", "true")
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"github\"")
+        }
+        create("playstore") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ALLOW_SELF_UPDATE", "false")
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"playstore\"")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ALLOW_SELF_UPDATE", "false")
+            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"fdroid\"")
+        }
+    }
+
     signingConfigs {
         if (!releaseStoreFile.isNullOrBlank() &&
             !releaseStorePassword.isNullOrBlank() &&

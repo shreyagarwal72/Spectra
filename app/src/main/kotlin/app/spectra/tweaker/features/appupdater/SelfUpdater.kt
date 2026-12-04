@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.appupdater
 
+import app.spectra.tweaker.BuildConfig
 import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -103,6 +104,10 @@ object SelfUpdater {
 
     /** Download (if needed), verify and install. [interactive] is true when the user tapped the button. */
     fun update(context: Context, info: UpdateInfo, interactive: Boolean) {
+        if (!BuildConfig.ALLOW_SELF_UPDATE) {
+            _state.value = UpdateState.Failed("In-app updates are disabled in this build (${BuildConfig.DISTRIBUTION_CHANNEL})", info)
+            return
+        }
         if (busy()) return
         val app = context.applicationContext
         job = scope.launch { runUpdate(app, info, interactive) }
@@ -208,6 +213,9 @@ object SelfUpdater {
 
     /** Download + verify + hand over to the installer. Safe to call from the worker (suspends until the install is committed). */
     suspend fun runUpdate(context: Context, info: UpdateInfo, interactive: Boolean): Outcome {
+        if (!BuildConfig.ALLOW_SELF_UPDATE) {
+            return Outcome.Failed("In-app updates are disabled in this build (${BuildConfig.DISTRIBUTION_CHANNEL})")
+        }
         if (!mutex.tryLock()) return Outcome.Failed("Another update is already running")
         try {
             val file = download(context, info) ?: return Outcome.Failed(failureMessage())
