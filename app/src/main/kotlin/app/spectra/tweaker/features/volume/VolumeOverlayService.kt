@@ -343,6 +343,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             }
         }
         view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.invalidateOutline() }
+        // The compact bar only covers its own pill, so a tap anywhere else arrives as ACTION_OUTSIDE.
+        view.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE && !isExpanded) dismiss()
+            false
+        }
         composeView = view
         try {
             windowManager?.addView(view, buildLayoutParams())
@@ -408,7 +413,13 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             width,
             height,
             type,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                // Without these the small window swallows every touch on the screen and never
+                // learns about the ones outside it.
+                (if (isExpanded) 0 else
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                        WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH),
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = grav
@@ -419,6 +430,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     private fun scheduleHide() {
+        userTouching = false
+        if (dismissing) return
         hideJob?.cancel()
         // Like the system panel: the compact bar leaves quickly, the open sheet waits a bit longer.
         val wait = if (isExpanded) (timeoutMs + 2000L).coerceAtLeast(4500L) else timeoutMs
@@ -429,6 +442,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     private fun pauseHide() {
+        userTouching = true
+        if (dismissing) return
         hideJob?.cancel()
     }
 
@@ -438,9 +453,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             stopSelf()
             return
         }
+        if (dismissing) return
+        dismissing = true
         shown = false
         hideJob?.cancel()
-        hideJob = scope.launch {
+        dismissJob = scope.launch {
             delay(EXIT_ANIMATION_MS)
             removeOverlay()
             stopSelf()
@@ -449,6 +466,9 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     private fun removeOverlay() {
         hideJob?.cancel()
+        dismissJob?.cancel()
+        dismissing = false
+        userTouching = false
         composeView?.let {
             try { windowManager?.removeView(it) } catch (_: Exception) {}
         }
@@ -771,6 +791,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 setStreamFraction(stream, f)
             },
             onChangeFinished = { onStreamDragFinished() },
+            onInteractionStart = { pauseHide() },
         )
     }
 
