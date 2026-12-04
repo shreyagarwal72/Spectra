@@ -29,12 +29,21 @@ object ReleaseNotes {
     fun load(context: Context, lastSeenName: String?, currentName: String, max: Int = 4): List<ReleaseNote> {
         val available = runCatching { context.assets.list("") }.getOrNull().orEmpty()
             .mapNotNull { FILE_NAME.matchEntire(it)?.groupValues?.get(1) }
-        return selectVersions(available, lastSeenName, currentName, max).map { version ->
-            runCatching {
-                context.assets.open("v$version.md").bufferedReader().use { parse(version, it.readText()) }
-            }.getOrElse { fallback(version) }
-        }
+        return selectVersions(available, lastSeenName, currentName, max).map { read(context, it) }
     }
+
+    /** Every version that has notes, up to [currentName], newest first. Does file IO. */
+    fun loadAll(context: Context, currentName: String): List<ReleaseNote> =
+        runCatching { context.assets.list("") }.getOrNull().orEmpty()
+            .mapNotNull { FILE_NAME.matchEntire(it)?.groupValues?.get(1) }
+            .filter { compareVersions(it, currentName) <= 0 }
+            .sortedWith { a, b -> compareVersions(b, a) }
+            .map { read(context, it) }
+
+    private fun read(context: Context, version: String): ReleaseNote =
+        runCatching {
+            context.assets.open("v$version.md").bufferedReader().use { parse(version, it.readText()) }
+        }.getOrElse { fallback(version) }
 
     internal fun selectVersions(
         available: List<String>,

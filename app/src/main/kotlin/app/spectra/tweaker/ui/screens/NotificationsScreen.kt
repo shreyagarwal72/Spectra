@@ -1,47 +1,90 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import app.spectra.tweaker.BuildConfig
+import app.spectra.tweaker.features.welcome.ChangeType
+import app.spectra.tweaker.features.welcome.ReleaseNote
+import app.spectra.tweaker.features.welcome.ReleaseNotes
 import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalGroupStatRow
-import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.SpectraSearchField
 import app.spectra.tweaker.ui.m3e.statusColors
 import app.spectra.tweaker.ui.navigation.Screen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val FILTERS: List<Pair<String, ChangeType?>> = listOf(
+    "All" to null,
+    "New" to ChangeType.NEW,
+    "Fixed" to ChangeType.FIXED,
+    "Improved" to ChangeType.IMPROVED,
+    "Other" to ChangeType.OTHER,
+)
 
 @Composable
 fun NotificationsScreen(navController: NavController) {
     val context = LocalContext.current
     val statusColors = MaterialTheme.colorScheme.statusColors
 
-    val shizukuReady = ShizukuManager.isReady()
-    val hasOverlay = android.provider.Settings.canDrawOverlays(context)
+    var shizukuReady by remember { mutableStateOf(ShizukuManager.isReady()) }
+    var hasOverlay by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    // Re-check after the user comes back from Shizuku or system settings.
+    LifecycleResumeEffect(Unit) {
+        shizukuReady = ShizukuManager.isReady()
+        hasOverlay = Settings.canDrawOverlays(context)
+        onPauseOrDispose {}
+    }
+
+    val notes by produceState<List<ReleaseNote>?>(null) {
+        value = withContext(Dispatchers.IO) { ReleaseNotes.loadAll(context, BuildConfig.VERSION_NAME) }
+    }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filterIndex by rememberSaveable { mutableStateOf(0) }
+    val filter = FILTERS[filterIndex].second
+    val filtering = query.isNotBlank() || filter != null
+    val visibleNotes = remember(notes, query, filter) { filterNotes(notes.orEmpty(), query.trim(), filter) }
+    // Versions the user opened or closed by hand; otherwise only the newest is open.
+    val toggled = remember { mutableStateMapOf<String, Boolean>() }
 
     SpectraScaffold(
         title = "Updates",
@@ -59,69 +102,6 @@ fun NotificationsScreen(navController: NavController) {
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "whats_new_hero") {
-                PetalInfoCard(
-                    icon = Icons.Rounded.NewReleases,
-                    title = "Spectra v${BuildConfig.VERSION_NAME} is active",
-                    subtitle = "M3E Fake Call overhaul, 3-button Power Menu, Quick Shizuku Tools, and 4-tab floating navigation.",
-                )
-            }
-
-            item(key = "featured") {
-                PetalSettingsSection(title = "What's New — Try It") {
-                    PetalRowGroup {
-                        row { pos, variant ->
-                            PetalGroupStatRow(
-                                icon = Icons.Rounded.Call,
-                                label = "M3E Fake Call",
-                                subtitle = "Full-screen Telecom call UI, ringtone & quick replies",
-                                value = "Try it",
-                                valueColor = MaterialTheme.colorScheme.primary,
-                                position = pos,
-                                variant = variant,
-                                onClick = { navController.navigate(Screen.FakeCall.route) },
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalGroupStatRow(
-                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                                label = "Volume & Power Panel",
-                                subtitle = "Android 17 sizing, active stream icon & 3-button power menu",
-                                value = "Try it",
-                                valueColor = MaterialTheme.colorScheme.primary,
-                                position = pos,
-                                variant = variant,
-                                onClick = { navController.navigate(Screen.VolumeStyles.route) },
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalGroupStatRow(
-                                icon = Icons.Rounded.Tune,
-                                label = "Quick Shizuku Tools",
-                                subtitle = "Deep Doze, 0.5x animations, captive portal & show touches",
-                                value = "Try it",
-                                valueColor = MaterialTheme.colorScheme.primary,
-                                position = pos,
-                                variant = variant,
-                                onClick = { navController.navigate(Screen.Shizuku.route) },
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalGroupStatRow(
-                                icon = Icons.Rounded.Apps,
-                                label = "App Profiles",
-                                subtitle = "Per-app DPI, brightness, volume & orientation",
-                                value = "Try it",
-                                valueColor = MaterialTheme.colorScheme.primary,
-                                position = pos,
-                                variant = variant,
-                                onClick = { navController.navigate(Screen.AppProfiles.route) },
-                            )
-                        }
-                    }
-                }
-            }
-
             item(key = "service_alerts") {
                 PetalSettingsSection(title = "System & Service Alerts") {
                     PetalRowGroup {
@@ -146,10 +126,45 @@ fun NotificationsScreen(navController: NavController) {
                                 valueColor = if (hasOverlay) statusColors.success else MaterialTheme.colorScheme.error,
                                 position = pos,
                                 variant = variant,
-                                onClick = { navController.navigate(Screen.Settings.route) },
+                                onClick = { openOverlaySettings(context) },
                             )
                         }
                     }
+                }
+            }
+
+            item(key = "search") {
+                SpectraSearchField(query = query, onQueryChange = { query = it }, placeholder = "Search changelogs")
+            }
+
+            item(key = "filters") {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FILTERS.forEachIndexed { index, (label, _) ->
+                        PetalFilterChip(
+                            selected = filterIndex == index,
+                            onClick = { filterIndex = index },
+                            label = { Text(label, style = PetalText.button) },
+                        )
+                    }
+                }
+            }
+
+            if (notes != null && visibleNotes.isEmpty()) {
+                item(key = "empty") { Text("No matching changes", style = PetalText.rowSubtitle) }
+            }
+
+            itemsIndexed(visibleNotes, key = { _, note -> note.version }) { index, note ->
+                val expanded = filtering || (toggled[note.version] ?: (note.version == notes?.firstOrNull()?.version))
+                // Cards further down appear without a queueing delay.
+                StaggeredItem(if (index < 6) index else 0) {
+                    VersionCard(
+                        note = note,
+                        expanded = expanded,
+                        onToggle = if (filtering) null else ({ toggled[note.version] = !expanded }),
+                    )
                 }
             }
 
@@ -191,4 +206,25 @@ fun NotificationsScreen(navController: NavController) {
             }
         }
     }
+}
+
+/**
+ * Keeps notes matching [query] and [type]. A query that matches a version's name or summary keeps all of
+ * its changes of that type; otherwise only the matching changes stay.
+ */
+private fun filterNotes(notes: List<ReleaseNote>, query: String, type: ChangeType?): List<ReleaseNote> =
+    notes.mapNotNull { note ->
+        val headerMatches = listOf("v${note.version}", note.name.orEmpty(), note.summary)
+            .any { it.contains(query, ignoreCase = true) }
+        val changes = note.changes.filter {
+            (type == null || it.type == type) && (headerMatches || it.text.contains(query, ignoreCase = true))
+        }
+        val keep = changes.isNotEmpty() || (type == null && headerMatches)
+        if (keep) note.copy(changes = changes) else null
+    }
+
+private fun openOverlaySettings(context: Context) {
+    val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+    runCatching { context.startActivity(intent) }
+        .onFailure { Toast.makeText(context, "Could not open overlay settings", Toast.LENGTH_SHORT).show() }
 }
