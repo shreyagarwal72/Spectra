@@ -8,8 +8,10 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -17,11 +19,14 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +42,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ClosedCaptionOff
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
@@ -129,9 +136,11 @@ fun M3EVolumeBar(
     Surface(
         shape = RoundedCornerShape(barWidth / 2),
         color = volumePanelColor(),
-        tonalElevation = 6.dp,
-        // A shadow would show through a see-through surface.
-        shadowElevation = if (LocalVolumeBlur.current) 0.dp else 8.dp,
+        tonalElevation = if (LocalVolumeBlur.current) 0.dp else 6.dp,
+        // The overlay window is exactly as big as the pill, so a shadow would be cut into a hard
+        // rectangle. A hairline edge keeps the pill readable over any wallpaper instead.
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         modifier = modifier.width(barWidth),
     ) {
         Column(
@@ -386,10 +395,14 @@ fun M3EStreamRow(
     val currentOnFinished by rememberUpdatedState(onChangeFinished)
     val currentOnStart by rememberUpdatedState(onInteractionStart)
 
-    val trackHeight = 44.dp
-    val handleHeight = 52.dp
-    val iconSlot = 44.dp
+    val trackHeight = 48.dp
+    val handleHeight = 56.dp
+    val iconSlot = 48.dp
     val handleWidth = 4.dp
+    val outerCorner = trackHeight / 2
+    val innerCorner = 4.dp
+    val fillShape = RoundedCornerShape(outerCorner, innerCorner, innerCorner, outerCorner)
+    val restShape = RoundedCornerShape(innerCorner, outerCorner, outerCorner, innerCorner)
 
     var widthPx by remember { mutableFloatStateOf(1f) }
     var dragFraction by remember { mutableStateOf<Float?>(null) }
@@ -474,7 +487,7 @@ fun M3EStreamRow(
                     .padding(start = restStart.coerceWithin(0.dp, maxWidth))
                     .fillMaxWidth()
                     .height(trackHeight)
-                    .clip(RoundedCornerShape(trackHeight / 2))
+                    .clip(restShape)
                     .background(volumeTrackColor()),
             )
             // Fill, left of the handle
@@ -484,7 +497,7 @@ fun M3EStreamRow(
                         .align(Alignment.CenterStart)
                         .width(fillWidth.coerceAtLeast(trackHeight / 2))
                         .height(trackHeight)
-                        .clip(RoundedCornerShape(trackHeight / 2))
+                        .clip(fillShape)
                         .background(
                             if (enabled) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.outlineVariant,
@@ -492,17 +505,18 @@ fun M3EStreamRow(
                 )
             }
             // Handle bar
-            if (enabled) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .offset(x = edge - halfHandle)
-                        .width(handleWidth)
-                        .height(handleHeight)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
-                )
-            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .offset(x = edge - halfHandle)
+                    .width(handleWidth)
+                    .height(handleHeight)
+                    .clip(CircleShape)
+                    .background(
+                        if (enabled) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant,
+                    ),
+            )
             // Fixed icon slot, drawn last and never covered
             Box(
                 modifier = Modifier
@@ -541,7 +555,13 @@ fun createPillBlur(view: View, radiusPx: Int, cornerPx: Float): Drawable? = runC
     val root = requireNotNull(HiddenApiBypass.invoke(View::class.java, view, "getViewRootImpl"))
     val drawable = HiddenApiBypass.invoke(root.javaClass, root, "createBackgroundBlurDrawable") as Drawable
     HiddenApiBypass.invoke(drawable.javaClass, drawable, "setBlurRadius", radiusPx)
-    HiddenApiBypass.invoke(drawable.javaClass, drawable, "setCornerRadius", cornerPx)
+    // Some ROMs only honour the corners through the four-corner overload; a blur layer that
+    // stays square pokes out around the pill as a faint rectangle.
+    runCatching {
+        HiddenApiBypass.invoke(drawable.javaClass, drawable, "setCornerRadius", cornerPx, cornerPx, cornerPx, cornerPx)
+    }.onFailure {
+        HiddenApiBypass.invoke(drawable.javaClass, drawable, "setCornerRadius", cornerPx)
+    }
     drawable
 }.getOrNull()
 
@@ -691,6 +711,122 @@ private fun ClassicRowContent(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+    }
+}
+
+/** One segment of [M3EConnectedActions]. */
+internal data class M3EActionItem(
+    val label: String?,
+    val icon: ImageVector,
+    val contentDescription: String,
+    val onClick: () -> Unit,
+    /** Toggle state: a selected segment morphs into a full pill. */
+    val selected: Boolean = false,
+    /** The single filled call to action (Done). */
+    val emphasized: Boolean = false,
+    val weight: Float = 1f,
+)
+
+/**
+ * M3E connected button group: segments sit 2dp apart, the outer ends are fully round and the
+ * inner corners are small. A pressed or toggled-on segment morphs its corners into a pill.
+ */
+@Composable
+internal fun M3EConnectedActions(
+    items: List<M3EActionItem>,
+    hapticsEnabled: Boolean,
+    modifier: Modifier = Modifier,
+    height: Dp = 56.dp,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    val outer = height / 2
+    Row(
+        modifier = modifier.fillMaxWidth().height(height),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        items.forEachIndexed { index, item ->
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            val inner by animateDpAsState(
+                targetValue = if (pressed || item.selected) outer else 6.dp,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                label = "m3e_action_corner",
+            )
+            val shape = when {
+                items.size == 1 -> RoundedCornerShape(outer)
+                index == 0 -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
+                index == items.lastIndex -> RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
+                else -> RoundedCornerShape(inner)
+            }
+            val container = when {
+                item.emphasized -> scheme.primary
+                item.selected -> scheme.tertiaryContainer
+                else -> scheme.secondaryContainer
+            }
+            val content = when {
+                item.emphasized -> scheme.onPrimary
+                item.selected -> scheme.onTertiaryContainer
+                else -> scheme.onSecondaryContainer
+            }
+            Surface(
+                onClick = {
+                    if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    item.onClick()
+                },
+                modifier = Modifier.weight(item.weight).fillMaxHeight(),
+                shape = shape,
+                color = container,
+                contentColor = content,
+                interactionSource = interaction,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(item.icon, contentDescription = item.contentDescription, modifier = Modifier.size(22.dp))
+                    if (item.label != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(item.label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Small tonal pill that opens or closes the extra controls under the stream sliders. */
+@Composable
+internal fun M3EMoreOptionsToggle(
+    expanded: Boolean,
+    hapticsEnabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    Surface(
+        onClick = {
+            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            onClick()
+        },
+        modifier = modifier.height(40.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxHeight().padding(start = 18.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(if (expanded) "Fewer options" else "More options", style = MaterialTheme.typography.labelLarge)
+            Icon(
+                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
