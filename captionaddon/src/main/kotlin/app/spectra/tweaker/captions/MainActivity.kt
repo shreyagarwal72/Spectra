@@ -14,11 +14,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,8 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ClosedCaption
@@ -38,21 +33,12 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -68,9 +54,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -93,15 +76,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}
-
-private enum class GroupPos { SINGLE, TOP, MIDDLE, BOTTOM }
-
-private fun groupShape(pos: GroupPos): Shape = when (pos) {
-    GroupPos.SINGLE -> RoundedCornerShape(24.dp)
-    GroupPos.TOP -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-    GroupPos.MIDDLE -> RoundedCornerShape(6.dp)
-    GroupPos.BOTTOM -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
 }
 
 @Composable
@@ -149,17 +123,18 @@ private fun CaptionAddonSetupScreen() {
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scheme = MaterialTheme.colorScheme
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        containerColor = scheme.surfaceContainerLowest,
         topBar = {
             LargeTopAppBar(
                 title = { Text("Spectra Captions", fontWeight = FontWeight.SemiBold) },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = scheme.surfaceContainerLowest,
+                    scrolledContainerColor = scheme.surfaceContainer,
                 ),
             )
         },
@@ -173,297 +148,174 @@ private fun CaptionAddonSetupScreen() {
         ) {
             item(key = "hero") {
                 val ready = modelReady && hasOverlay && hasAudio
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = if (running) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = if (running) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 14.dp),
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ClosedCaption,
-                                    contentDescription = null,
-                                    tint = if (running) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                            }
-                            Spacer(Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = if (running) "Live Caption Active" else if (ready) "Ready for Captions" else "Setup Required",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    text = "100% on-device offline speech recognition",
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                        }
-                        if (ready) {
-                            Spacer(Modifier.height(16.dp))
-                            Button(
-                                onClick = { LiveCaptionService.toggle(context) },
-                                shape = CircleShape,
-                                colors = if (running) {
-                                    ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error,
-                                        contentColor = MaterialTheme.colorScheme.onError,
-                                    )
-                                } else {
-                                    ButtonDefaults.buttonColors()
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Icon(
-                                    imageVector = if (running) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(if (running) "Stop Captions" else "Start Captions")
-                            }
-                        }
-                    }
-                }
+                PetalStatusHeroCard(
+                    title = "Live Caption",
+                    subtitle = "100% on-device offline speech recognition",
+                    statusText = if (running) "Active" else if (ready) "Ready" else "Setup",
+                    icon = Icons.Rounded.ClosedCaption,
+                    statusActive = running,
+                    actionLabel = if (ready) (if (running) "Stop Captions" else "Start Captions") else null,
+                    onActionClick = { LiveCaptionService.toggle(context) },
+                )
             }
 
             item(key = "sec_perms") {
-                SectionLabel("Permissions")
+                PetalSectionLabel("Permissions")
             }
 
             item(key = "perm_overlay") {
-                ContainmentRow(
+                PetalGroupRow(
                     icon = Icons.Rounded.Layers,
                     title = "Display Over Other Apps",
                     subtitle = if (hasOverlay) "Granted" else "Required to show the floating caption box",
-                    granted = hasOverlay,
-                    pos = GroupPos.TOP,
-                    onGrant = {
-                        context.startActivity(
-                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
+                    position = PetalGroupPosition.TOP,
+                    iconContainer = if (hasOverlay) scheme.primaryContainer else scheme.errorContainer,
+                    iconTint = if (hasOverlay) scheme.onPrimaryContainer else scheme.onErrorContainer,
+                    trailing = {
+                        if (hasOverlay) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Granted", tint = scheme.primary)
+                        } else {
+                            PetalTonalButton(onClick = {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }) { Text("Grant") }
+                        }
                     },
                 )
             }
 
             item(key = "perm_audio") {
-                ContainmentRow(
+                PetalGroupRow(
                     icon = Icons.Rounded.Mic,
                     title = "Microphone Access",
                     subtitle = if (hasAudio) "Granted" else "Required by Android for AudioPlaybackCapture",
-                    granted = hasAudio,
-                    pos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) GroupPos.MIDDLE else GroupPos.BOTTOM,
-                    onGrant = { audioLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+                    position = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) PetalGroupPosition.MIDDLE else PetalGroupPosition.BOTTOM,
+                    iconContainer = if (hasAudio) scheme.primaryContainer else scheme.errorContainer,
+                    iconTint = if (hasAudio) scheme.onPrimaryContainer else scheme.onErrorContainer,
+                    trailing = {
+                        if (hasAudio) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Granted", tint = scheme.primary)
+                        } else {
+                            PetalTonalButton(onClick = { audioLauncher.launch(Manifest.permission.RECORD_AUDIO) }) {
+                                Text("Grant")
+                            }
+                        }
+                    },
                 )
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 item(key = "perm_notif") {
-                    ContainmentRow(
+                    PetalGroupRow(
                         icon = Icons.Rounded.Notifications,
                         title = "Notifications",
                         subtitle = if (hasNotifications) "Granted" else "Shows active captioning controls",
-                        granted = hasNotifications,
-                        pos = GroupPos.BOTTOM,
-                        onGrant = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                        position = PetalGroupPosition.BOTTOM,
+                        iconContainer = if (hasNotifications) scheme.primaryContainer else scheme.errorContainer,
+                        iconTint = if (hasNotifications) scheme.onPrimaryContainer else scheme.onErrorContainer,
+                        trailing = {
+                            if (hasNotifications) {
+                                Icon(Icons.Rounded.CheckCircle, contentDescription = "Granted", tint = scheme.primary)
+                            } else {
+                                PetalTonalButton(onClick = { notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
+                                    Text("Grant")
+                                }
+                            }
+                        },
                     )
                 }
             }
 
             item(key = "sec_appearance") {
-                SectionLabel("Caption Text Size")
+                PetalSectionLabel("Caption Text Size")
             }
 
             item(key = "text_size") {
-                Surface(
-                    shape = groupShape(GroupPos.SINGLE),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.TextFields, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.width(12.dp))
-                            Text("Overlay Font Size", style = MaterialTheme.typography.titleMedium)
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        val options = listOf("Small", "Medium", "Large")
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            options.forEachIndexed { index, label ->
-                                SegmentedButton(
-                                    selected = textSizeIdx == index,
-                                    onClick = {
-                                        textSizeIdx = index
-                                        prefs.edit().putInt("text_size", index).apply()
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                                ) {
-                                    Text(label)
-                                }
-                            }
-                        }
+                PetalGroupContainerCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PetalGroupIconBadge(icon = Icons.Rounded.TextFields)
+                        Spacer(Modifier.width(12.dp))
+                        Text("Overlay Font Size", style = MaterialTheme.typography.titleMedium)
                     }
+                    Spacer(Modifier.height(12.dp))
+                    ExpressiveSegmentedRow(
+                        items = listOf("Small", "Medium", "Large"),
+                        selectedIndex = textSizeIdx,
+                        onSelect = { index ->
+                            textSizeIdx = index
+                            prefs.edit().putInt("text_size", index).apply()
+                        },
+                    )
                 }
             }
 
             item(key = "sec_model") {
-                SectionLabel("Speech Model")
+                PetalSectionLabel("Speech Model")
             }
 
             item(key = "model") {
                 val current = progress
-                Surface(
-                    shape = groupShape(GroupPos.SINGLE),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = if (modelReady) Icons.Rounded.CheckCircle else Icons.Rounded.Download,
-                                contentDescription = null,
-                                tint = if (modelReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                PetalGroupContainerCard(modifier = Modifier.padding(bottom = 24.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PetalGroupIconBadge(
+                            icon = if (modelReady) Icons.Rounded.CheckCircle else Icons.Rounded.Download,
+                            containerColor = if (modelReady) scheme.primaryContainer else scheme.secondaryContainer,
+                            contentColor = if (modelReady) scheme.onPrimaryContainer else scheme.onSecondaryContainer,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
+                            Text("English Speech Model (Vosk)", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = when {
+                                    current != null -> "Downloading ${(current * 100).toInt()}%…"
+                                    error != null -> "Download failed: $error"
+                                    modelReady -> "Installed (~40 MB). Works completely offline."
+                                    else -> "About 40 MB one-time download from alphacephei.com."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (error != null) scheme.error else scheme.onSurfaceVariant,
                             )
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("English Speech Model (Vosk)", style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    text = when {
-                                        current != null -> "Downloading ${(current * 100).toInt()}%…"
-                                        error != null -> "Download failed: $error"
-                                        modelReady -> "Installed (~40 MB). Works completely offline."
-                                        else -> "About 40 MB one-time download from alphacephei.com."
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
                         }
-                        if (current != null) {
-                            Spacer(Modifier.height(10.dp))
-                            LinearProgressIndicator(progress = { current }, modifier = Modifier.fillMaxWidth())
+                    }
+                    if (current != null) {
+                        Spacer(Modifier.height(10.dp))
+                        LinearProgressIndicator(progress = { current }, modifier = Modifier.fillMaxWidth())
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    if (modelReady && !running && current == null) {
+                        PetalTonalButton(onClick = {
+                            CaptionModelStore.delete(context)
+                            modelReady = false
+                        }) {
+                            Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Delete Model")
                         }
-                        Spacer(Modifier.height(12.dp))
-                        if (modelReady && !running && current == null) {
-                            FilledTonalButton(
-                                onClick = {
-                                    CaptionModelStore.delete(context)
-                                    modelReady = false
-                                },
-                                shape = CircleShape,
-                            ) {
-                                Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Delete Model")
+                    } else if (!modelReady && current == null) {
+                        PetalButton(onClick = {
+                            error = null
+                            progress = 0f
+                            scope.launch {
+                                try {
+                                    CaptionModelStore.download(context.applicationContext) { progress = it }
+                                    modelReady = true
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    error = e.message ?: "Unknown error"
+                                } finally {
+                                    progress = null
+                                }
                             }
-                        } else if (!modelReady && current == null) {
-                            Button(
-                                onClick = {
-                                    error = null
-                                    progress = 0f
-                                    scope.launch {
-                                        try {
-                                            CaptionModelStore.download(context.applicationContext) { progress = it }
-                                            modelReady = true
-                                        } catch (e: CancellationException) {
-                                            throw e
-                                        } catch (e: Exception) {
-                                            error = e.message ?: "Unknown error"
-                                        } finally {
-                                            progress = null
-                                        }
-                                    }
-                                },
-                                shape = CircleShape,
-                            ) {
-                                Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Download Model")
-                            }
+                        }) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Download Model")
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp),
-    )
-}
-
-@Composable
-private fun ContainmentRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    granted: Boolean,
-    pos: GroupPos,
-    onGrant: () -> Unit,
-) {
-    Surface(
-        shape = groupShape(pos),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        if (granted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (granted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (!granted) {
-                Spacer(Modifier.width(8.dp))
-                FilledTonalButton(onClick = onGrant, shape = CircleShape) {
-                    Text("Grant")
-                }
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Granted",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp),
-                )
             }
         }
     }
