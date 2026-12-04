@@ -294,7 +294,7 @@ fun SettingsScreen(navController: NavController) {
                         showResetDialog = false
                         scope.launch {
                             AppPreferences.clearAll()
-                            AppPreferences.set(AppPreferences.FIRST_LAUNCH_DONE, true)
+                            AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
                             Toast.makeText(context, "All settings reset", Toast.LENGTH_SHORT).show()
                         }
                     },
