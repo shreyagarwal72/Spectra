@@ -699,7 +699,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         items = listOf(
                             M3EActionItem(
                                 label = "Settings",
-                                icon = SettingsIcon,
+                                icon = Icons.Rounded.SettingsIcon,
                                 contentDescription = "Sound settings",
                                 onClick = {
                                     val intent = Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
