@@ -46,6 +46,12 @@
   </a>
 </p>
 
+<p align="center">
+  <b>Support:</b>
+  <a href="https://t.me/unknown_labs">Telegram Channel</a> &middot;
+  <a href="https://t.me/championworkspace">Telegram Group</a>
+</p>
+
 <br/>
 
 <p align="center">

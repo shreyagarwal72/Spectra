@@ -16,9 +16,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
@@ -133,6 +135,73 @@ fun NotificationsScreen(navController: NavController) {
                 }
             }
 
+            item(key = "community") {
+                PetalSettingsSection(title = "Community & Support") {
+                    PetalRowGroup {
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.Campaign,
+                                label = "Telegram Channel",
+                                subtitle = "Announcements & releases",
+                                value = "Join",
+                                position = pos,
+                                variant = variant,
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/unknown_labs")),
+                                    )
+                                },
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.Groups,
+                                label = "Telegram Support Group",
+                                subtitle = "Get help & chat",
+                                value = "Join",
+                                position = pos,
+                                variant = variant,
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/championworkspace")),
+                                    )
+                                },
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.Forum,
+                                label = "GitHub Discussions",
+                                subtitle = "Share feedback, ideas & questions",
+                                value = "Open",
+                                position = pos,
+                                variant = variant,
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra/discussions")),
+                                    )
+                                },
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalGroupStatRow(
+                                icon = Icons.Rounded.Coffee,
+                                label = "Buy Me a Coffee",
+                                subtitle = "Support Spectra development",
+                                value = "Support",
+                                position = pos,
+                                variant = variant,
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/hereyourchampion")),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
             item(key = "search") {
                 SpectraSearchField(query = query, onQueryChange = { query = it }, placeholder = "Search changelogs")
             }
@@ -168,42 +237,6 @@ fun NotificationsScreen(navController: NavController) {
                 }
             }
 
-            item(key = "community") {
-                PetalSettingsSection(title = "Community & Support") {
-                    PetalRowGroup {
-                        row { pos, variant ->
-                            PetalGroupStatRow(
-                                icon = Icons.Rounded.Forum,
-                                label = "GitHub Discussions",
-                                subtitle = "Share feedback, ideas & questions",
-                                value = "Open",
-                                position = pos,
-                                variant = variant,
-                                onClick = {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shreyagarwal72/Spectra/discussions")),
-                                    )
-                                },
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalGroupStatRow(
-                                icon = Icons.Rounded.Coffee,
-                                label = "Buy Me a Coffee",
-                                subtitle = "Support Spectra development",
-                                value = "Support",
-                                position = pos,
-                                variant = variant,
-                                onClick = {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/hereyourchampion")),
-                                    )
-                                },
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }
