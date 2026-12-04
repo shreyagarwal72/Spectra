@@ -55,7 +55,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.volume.M3EVolumeBar
-import app.spectra.tweaker.features.volume.PowerMenuOverlayService
+import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
 import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_15
 import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_17
 import app.spectra.tweaker.features.volume.VolumeOverlayService
@@ -200,12 +200,10 @@ fun VolumeStylesScreen(navController: NavController) {
                                 Text("Test volume", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             FilledTonalButton(
-                                onClick = {
-                                    context.startService(Intent(context, PowerMenuOverlayService::class.java))
-                                },
+                                onClick = { PowerMenuLauncher.showOrToast(context, "test") },
                                 modifier = Modifier.weight(1f).height(52.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp),
-                                enabled = hasOverlay,
+                                enabled = hasOverlay || accessibilityEnabled,
                             ) {
                                 Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -214,6 +212,10 @@ fun VolumeStylesScreen(navController: NavController) {
                         }
                     }
                 }
+            }
+
+            item(key = "power_trigger") {
+                PowerMenuTriggerSection()
             }
 
             item(key = "sec_enable") {
