@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore(changelog): auto-update changelog') && !contains(github.event.head_commit.message, '[skip ci]') }}
+    if: "!startsWith(github.event.head_commit.message, 'chore(changelog): auto-update changelog')"
     name: Assemble Signed Release APK
     runs-on: ubuntu-latest
 
