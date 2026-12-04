@@ -94,14 +94,15 @@ object PetalMotion {
     fun forwardExit(): ExitTransition =
         scaleOut(spatialDefault(), targetScale = 0.985f)
 
+    // Same shape as the predictive back gesture: the top page shrinks and slides fully away while
+    // the page below drifts in from a third of the width.
     fun backEnter(): EnterTransition =
-        slideInHorizontally(spatialDefault()) { -it / 12 } +
-            scaleIn(spatialDefault(), initialScale = 0.96f)
+        slideInHorizontally(spatialDefault()) { -it / 3 } +
+            scaleIn(spatialDefault(), initialScale = 0.94f)
 
     fun backExit(): ExitTransition =
-        fadeOut(effectsFast()) +
-            slideOutHorizontally(spatialDefault()) { it / 12 } +
-            scaleOut(spatialDefault(), targetScale = 0.985f)
+        slideOutHorizontally(spatialDefault()) { it } +
+            scaleOut(spatialDefault(), targetScale = 0.85f)
 
     // Sibling tab switch (bottom bar): the page slides in the direction of the tab that was tapped,
     // in step with the liquid pill, instead of looking like a pushed page.
