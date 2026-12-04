@@ -244,6 +244,13 @@ fun SpectraFloatingNavBar(
     }
     val collapseValue = collapse.value
 
+    // Tab page being swiped back to Home: 0..1, drives the pill (and label widths) towards Home.
+    val homeSwipe = if (!isDetail && selectedIndex != 0 && SpectraNavBarBack.toHome) {
+        SpectraNavBarBack.progress.coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelLarge
@@ -259,6 +266,11 @@ fun SpectraFloatingNavBar(
     } else {
         ItemHeight
     }
+    val homeTextWidth = remember(items[0].label, labelStyle) {
+        with(density) { textMeasurer.measure(items[0].label, labelStyle, maxLines = 1, softWrap = false).size.width.toDp() }
+    }
+    val homeLabeledWidth = (LabelStart + 24.dp + LabelFade * 2 + homeTextWidth + LabelEnd)
+        .coerceIn(ItemHeight, (maxTabbedWidth - iconSlotsWidth).coerceAtLeast(ItemHeight))
     val tabbedWidth = if (showLabels) {
         iconSlotsWidth + selectedLabeledWidth
     } else {
@@ -457,6 +469,8 @@ fun SpectraFloatingNavBar(
                                 val targetRight = selectedBounds?.second
                                 LaunchedEffect(targetLeft, targetRight, showLabels) {
                                     if (targetLeft == null || targetRight == null) return@LaunchedEffect
+                                    // A back swipe owns the pill until it ends.
+                                    if (homeSwipe > 0f) return@LaunchedEffect
                                     // While tabs are resizing for labels the pill just follows the layout.
                                     if (!pillPlaced || showLabels) {
                                         pillLeft.snapTo(targetLeft)
@@ -469,6 +483,28 @@ fun SpectraFloatingNavBar(
                                     val trail = spring<Float>(0.6f, Spring.StiffnessLow)
                                     launch { pillLeft.animateTo(targetLeft, if (movingRight) trail else lead) }
                                     launch { pillRight.animateTo(targetRight, if (movingRight) lead else trail) }
+                                }
+
+                                // Back swipe to Home: the pill tracks the finger. A cancelled swipe springs the
+                                // progress back to 0; a committed one leaves the pill on Home.
+                                LaunchedEffect(selectedIndex) {
+                                    if (selectedIndex == 0) return@LaunchedEffect
+                                    var last = 0f
+                                    snapshotFlow {
+                                        Triple(
+                                            if (SpectraNavBarBack.toHome) SpectraNavBarBack.progress.coerceIn(0f, 1f) else 0f,
+                                            itemBounds[selectedIndex],
+                                            itemBounds[0],
+                                        )
+                                    }.collect { (p, from, home) ->
+                                        // A jump from ~1 to 0 is the swiped page being disposed after commit.
+                                        val disposedAfterCommit = p == 0f && last > 0.9f
+                                        val swiping = p > 0f || last > 0f
+                                        last = p
+                                        if (!swiping || disposedAfterCommit || from == null || home == null) return@collect
+                                        pillLeft.snapTo(from.first + (home.first - from.first) * p)
+                                        pillRight.snapTo(from.second + (home.second - from.second) * p)
+                                    }
                                 }
 
                                 var rowSize by remember { mutableStateOf(IntSize.Zero) }
@@ -513,7 +549,11 @@ fun SpectraFloatingNavBar(
                                             val isSelected = selectedIndex == index
                                             val itemWidth by animateDpAsState(
                                                 targetValue = when {
-                                                    showLabels -> if (isSelected) selectedLabeledWidth else ItemHeight
+                                                    showLabels && isSelected ->
+                                                        selectedLabeledWidth + (ItemHeight - selectedLabeledWidth) * homeSwipe
+                                                    showLabels && index == 0 ->
+                                                        ItemHeight + (homeLabeledWidth - ItemHeight) * homeSwipe
+                                                    showLabels -> ItemHeight
                                                     else -> ItemWidth
                                                 },
                                                 animationSpec = if (showLabels) {
@@ -541,7 +581,7 @@ fun SpectraFloatingNavBar(
                                                         pillCoverage(itemBounds[index], pillLeft.value, pillRight.value)
                                                     } else if (isSelected) 1f else 0f
                                                     val tint = lerp(toolbarContent, selectedContent, coverage)
-                                                    val labelShown = showLabels && isSelected
+                                                    val labelShown = showLabels && index == (if (homeSwipe > 0.5f) 0 else selectedIndex)
                                                     Row(
                                                         verticalAlignment = Alignment.CenterVertically,
                                                         horizontalArrangement = Arrangement.Center,
