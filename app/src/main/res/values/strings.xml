@@ -13,6 +13,7 @@
         <item>Freeze non-whitelisted</item>
         <item>Lock screen</item>
     </string-array>
+    <dimen name="padding_medium">16dp</dimen>
     <string name="accessibility_service_label">Spectra Accessibility</string>
     <string name="notification_listener_label">Spectra Music Listener</string>
     <string name="screensaver_label">Spectra Screensaver</string>
