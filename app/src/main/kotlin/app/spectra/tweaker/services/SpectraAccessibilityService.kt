@@ -28,6 +28,11 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.*
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.backtap.BackTapDetector
+import app.spectra.tweaker.features.powermenu.PowerDialogDetector
+import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
+import app.spectra.tweaker.features.powermenu.PowerMenuController
+import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
+import app.spectra.tweaker.features.powermenu.PowerMenuTrigger
 import app.spectra.tweaker.features.volume.VolumeOverlayService
 import kotlinx.coroutines.*
 
@@ -97,6 +102,13 @@ class SpectraAccessibilityService : AccessibilityService() {
     // M3E volume panel opened by hardware volume keys (screen ON)
     @Volatile private var volumePanelEnabled = false
     private var volumeRepeatJob: kotlinx.coroutines.Job? = null
+
+    // Spectra power menu (Cover system menu / Assistant / tile all end up in showPowerMenu)
+    @Volatile private var powerMenuTrigger = PowerMenuTrigger.OFF
+    private var powerMenu: PowerMenuController? = null
+    private var powerMenuBusy = false
+    private var powerMenuClosedAt = 0L
+    private var powerMenuForceShotBlur = false
 
     // Screen-off long press actions
     private var screenOffActionsEnabled  = false
@@ -328,6 +340,17 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.DOUBLE_POWER_APP, "").collect { doublePowerApp = it } }
         // M3E volume panel switch
         scope.launch { AppPreferences.get(AppPreferences.VOLUME_STYLES_ENABLED, false).collect { volumePanelEnabled = it } }
+        // Power menu trigger and the power dialog learned on this phone
+        scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_TRIGGER, PowerMenuTrigger.OFF).collect { powerMenuTrigger = it } }
+        scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_FORCE_SHOT_BLUR, false).collect { powerMenuForceShotBlur = it } }
+        scope.launch {
+            kotlinx.coroutines.flow.combine(
+                AppPreferences.get(AppPreferences.POWER_MENU_SIG_PKG, ""),
+                AppPreferences.get(AppPreferences.POWER_MENU_SIG_CLASS, ""),
+                AppPreferences.get(AppPreferences.POWER_MENU_SIG_TEXT, ""),
+            ) { pkg, cls, text -> PowerDialogDetector.Signature(pkg, cls, text) }
+                .collect { PowerDialogDetector.signature = it }
+        }
         // Screen-off actions
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_ACTIONS_ENABLED, false).collect { screenOffActionsEnabled = it } }
         scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_POWER_LONG, "flashlight").collect { screenOffPowerLongAction = it } }
@@ -345,6 +368,17 @@ class SpectraAccessibilityService : AccessibilityService() {
 
         val isVolumeKey = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
         if (isVolumeKey && action == KeyEvent.ACTION_UP) volumeRepeatJob?.cancel()
+
+        // Power key down is only noted (for "Learn power dialog"); the key is never consumed here.
+        if (code == KeyEvent.KEYCODE_POWER && action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            PowerDialogDetector.onPowerKeyDown()
+        }
+
+        // Back closes the Spectra power menu (or its confirm step) while it is showing.
+        if (code == KeyEvent.KEYCODE_BACK && powerMenu?.isShowing == true) {
+            if (action == KeyEvent.ACTION_UP) powerMenu?.requestClose()
+            return true
+        }
 
         // Hardware volume keys (screen ON): only intercept if overlay permission is granted
         // so we never swallow keys when the panel cannot be shown.
@@ -542,13 +576,100 @@ class SpectraAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
                 if (hapticsScrollEnabled) performScrollHaptic()
             }
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                app.spectra.tweaker.features.appprofiles.AppProfileManager.onForegroundChanged(
-                    applicationContext, event.packageName?.toString()
-                )
-            }
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> handleWindowState(event)
             else -> {}
         }
+    }
+
+    /**
+     * Window changes: feeds app profiles exactly as before, plus the power dialog logic.
+     * Spectra's own menu window and the system power dialog are not real foreground apps, so
+     * they are kept away from app profiles (otherwise opening the menu would flip a profile).
+     */
+    private fun handleWindowState(event: AccessibilityEvent) {
+        val pkg = event.packageName?.toString()
+        val cls = event.className?.toString()
+        val text = event.text.joinToString(" ") { it?.toString().orEmpty() }.trim()
+        val ours = pkg == packageName
+
+        // Our own overlay (while showing, or just closed) must not look like a foreground change.
+        if (ours && (powerMenu?.isShowing == true || System.currentTimeMillis() - powerMenuClosedAt < 800L)) return
+
+        val learning = PowerDialogDetector.learning.value
+        if (learning || powerMenuTrigger == PowerMenuTrigger.COVER) {
+            PowerDialogDetector.record(pkg, cls, text)
+        }
+
+        if (learning) {
+            val learned = PowerDialogDetector.learnCandidate(packageName, pkg, cls, text)
+            if (learned != null) {
+                PowerDialogDetector.signature = learned
+                scope.launch {
+                    AppPreferences.set(AppPreferences.POWER_MENU_SIG_PKG, learned.pkg)
+                    AppPreferences.set(AppPreferences.POWER_MENU_SIG_CLASS, learned.cls)
+                    AppPreferences.set(AppPreferences.POWER_MENU_SIG_TEXT, learned.text)
+                }
+                PowerMenuController.toast(this, "Learned power dialog: ${learned.pkg} / ${learned.cls.substringAfterLast('.')}")
+                return
+            }
+        }
+
+        if (powerMenuTrigger == PowerMenuTrigger.COVER && !ours) {
+            val menuBusy = powerMenu?.isShowing == true || powerMenuBusy
+            if (PowerDialogDetector.shouldCover(pkg, cls, text, menuBusy)) {
+                showPowerMenu("cover", dismissSystemDialog = true)
+                return
+            }
+            // Same window but not covered now (allowed through, debounced or already covered).
+            if (PowerDialogDetector.matches(pkg, cls)) return
+        }
+
+        app.spectra.tweaker.features.appprofiles.AppProfileManager.onForegroundChanged(applicationContext, pkg)
+    }
+
+    /**
+     * Shows the Spectra power menu as an accessibility overlay. [dismissSystemDialog] is used by
+     * Cover mode: the system power dialog is closed with Back first, then the screen is captured
+     * (so the dialog is not in the blurred background) and the menu is shown.
+     */
+    fun showPowerMenu(source: String, dismissSystemDialog: Boolean = false) {
+        mainScope.launch {
+            if (powerMenu?.isShowing == true || powerMenuBusy) return@launch
+            powerMenuBusy = true
+            try {
+                if (dismissSystemDialog) {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                    delay(320) // let the system dialog finish closing before capturing the screen
+                }
+                val style = PowerMenuLauncher.loadStyle()
+                val backdrop = PowerMenuBackdrop.prepare(windowManager, this@SpectraAccessibilityService, powerMenuForceShotBlur)
+                backdrop.note?.let { PowerMenuController.toast(this@SpectraAccessibilityService, it) }
+                val controller = PowerMenuController(
+                    context = this@SpectraAccessibilityService,
+                    windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    openSystemMenu = { openSystemPowerMenu() },
+                    onClosed = {
+                        powerMenu = null
+                        powerMenuClosedAt = System.currentTimeMillis()
+                    },
+                )
+                powerMenu = controller
+                if (!controller.show(backdrop, style)) powerMenu = null
+                else android.util.Log.i("SpectraPowerMenu", "menu shown (source=$source, backdrop=${backdrop.kind})")
+            } catch (e: Exception) {
+                powerMenu = null
+                PowerMenuController.toast(this@SpectraAccessibilityService, "Power menu failed: ${e.message ?: "unknown error"}")
+            } finally {
+                powerMenuBusy = false
+            }
+        }
+    }
+
+    /** Opens the original system power menu and makes sure Cover mode does not catch it again. */
+    fun openSystemPowerMenu(): String? {
+        PowerDialogDetector.allowSystemDialogOnce()
+        return if (performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)) null
+        else "Android refused to open the system power menu"
     }
 
     // Haptics
@@ -644,6 +765,7 @@ class SpectraAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         instance = null
+        powerMenu?.dismiss(); powerMenu = null
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         scope.cancel(); mainScope.cancel()

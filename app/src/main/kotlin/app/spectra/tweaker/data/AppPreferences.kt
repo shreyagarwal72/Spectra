@@ -70,6 +70,20 @@ object AppPreferences {
     /** Opens the extra controls (media keys, boost, DND, output, per-app, sleep) with the panel. Off by default. */
     val VOLUME_MORE_OPTIONS = booleanPreferencesKey("volume_more_options")
     val POWER_MENU_ENABLED = booleanPreferencesKey("power_menu_enabled")
+    /** Power menu trigger: "off", "assistant" or "cover". Only one can be active. */
+    val POWER_MENU_TRIGGER = stringPreferencesKey("power_menu_trigger")
+    /** Original global power_button_long_press value saved before Assistant mode ("" = nothing saved, "__unset__" = key was absent). */
+    val POWER_MENU_SAVED_LONG_PRESS = stringPreferencesKey("power_menu_saved_long_press")
+    /** Blur strength behind the power menu, in dp. */
+    val POWER_MENU_BLUR_DP = floatPreferencesKey("power_menu_blur_dp")
+    /** Dim amount (0..0.8) drawn over the blurred background. */
+    val POWER_MENU_DIM = floatPreferencesKey("power_menu_dim")
+    /** Skip native window blur and always use a blurred screenshot (escape hatch if the ROM reports blur but does not draw it). */
+    val POWER_MENU_FORCE_SHOT_BLUR = booleanPreferencesKey("power_menu_force_shot_blur")
+    /** Real package / class / title of the system power dialog, learned on this phone. */
+    val POWER_MENU_SIG_PKG = stringPreferencesKey("power_menu_sig_pkg")
+    val POWER_MENU_SIG_CLASS = stringPreferencesKey("power_menu_sig_class")
+    val POWER_MENU_SIG_TEXT = stringPreferencesKey("power_menu_sig_text")
     val NAVBAR_BLUR_ENABLED = booleanPreferencesKey("navbar_blur_enabled")
     val NAVBAR_LABELS_ENABLED = booleanPreferencesKey("navbar_labels_enabled")
     val LIVE_ACTIONS_ENABLED = booleanPreferencesKey("live_actions_enabled")
