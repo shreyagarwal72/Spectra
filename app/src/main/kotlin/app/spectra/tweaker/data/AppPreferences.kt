@@ -67,6 +67,8 @@ object AppPreferences {
     val VOLUME_USE_DYNAMIC_COLOR = booleanPreferencesKey("volume_use_dynamic_color")
     val VOLUME_HAPTICS = booleanPreferencesKey("volume_haptics")
     val VOLUME_SHOW_LIVE_CAPTION = booleanPreferencesKey("volume_show_live_caption")
+    /** Opens the extra controls (media keys, boost, DND, output, per-app, sleep) with the panel. Off by default. */
+    val VOLUME_MORE_OPTIONS = booleanPreferencesKey("volume_more_options")
     val POWER_MENU_ENABLED = booleanPreferencesKey("power_menu_enabled")
     val NAVBAR_BLUR_ENABLED = booleanPreferencesKey("navbar_blur_enabled")
     val NAVBAR_LABELS_ENABLED = booleanPreferencesKey("navbar_labels_enabled")

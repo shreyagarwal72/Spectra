@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Button
@@ -86,6 +87,7 @@ fun VolumeStylesScreen(navController: NavController) {
     val useDynamicColor by AppPreferences.get(AppPreferences.VOLUME_USE_DYNAMIC_COLOR, true).collectAsState(true)
     val savedColor by AppPreferences.get(AppPreferences.VOLUME_COLOR, "#D0BCFF").collectAsState("#D0BCFF")
     val hapticsEnabled by AppPreferences.get(AppPreferences.VOLUME_HAPTICS, true).collectAsState(true)
+    val moreOptionsDefault by AppPreferences.get(AppPreferences.VOLUME_MORE_OPTIONS, false).collectAsState(false)
 
     var hasOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
     var accessibilityEnabled by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
@@ -235,6 +237,17 @@ fun VolumeStylesScreen(navController: NavController) {
                                 subtitle = "Tick when dragging or tapping",
                                 checked = hapticsEnabled,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_HAPTICS, it) } },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.UnfoldMore,
+                                title = "Open More Options by Default",
+                                subtitle = "Off keeps the panel compact; expand it from the panel any time",
+                                checked = moreOptionsDefault,
+                                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_MORE_OPTIONS, it) } },
                                 position = pos,
                                 variant = variant,
                             )

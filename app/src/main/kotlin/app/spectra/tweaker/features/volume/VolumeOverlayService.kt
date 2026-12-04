@@ -10,8 +10,20 @@ import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.graphics.Outline
+import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -25,11 +37,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +56,7 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.ArrowDropUp
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ClosedCaptionOff
 import androidx.compose.material.icons.rounded.Info
@@ -49,13 +64,11 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Settings as SettingsIcon
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
@@ -130,7 +144,11 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var activeStream by mutableIntStateOf(AudioManager.STREAM_MUSIC)
     private var activeFrac by mutableFloatStateOf(0.5f)
     private var draggingActive = false
-    private var showAllStreams by mutableStateOf(true)
+    /** Extra controls (media keys, boost, DND, output, per-app, sleep). Closed unless the user opts in. */
+    private var moreExpanded by mutableStateOf(false)
+    private var moreByDefault by mutableStateOf(false)
+    /** Drives the enter and exit animation; the window is removed once the exit has played. */
+    private var shown by mutableStateOf(false)
     private var panelStyle by mutableStateOf(VOLUME_STYLE_ANDROID_17)
     private var useDynamicColor by mutableStateOf(true)
     private var customColorHex by mutableStateOf("")
@@ -179,6 +197,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         customColorHex = AppPreferences.get(AppPreferences.VOLUME_COLOR, "#D0BCFF").first()
         hapticsEnabled = AppPreferences.get(AppPreferences.VOLUME_HAPTICS, true).first()
         timeoutMs = AppPreferences.get(AppPreferences.VOLUME_TIMEOUT_MS, 2500L).first()
+        moreByDefault = AppPreferences.get(AppPreferences.VOLUME_MORE_OPTIONS, false).first()
 
         // The system applies the key press after our accessibility callback returns.
         if (fromKey) delay(80)
@@ -189,6 +208,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         } else {
             updateWindowParams()
         }
+        shown = true
         scheduleHide()
     }
 
@@ -303,6 +323,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 }
             }
         }
+        view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.invalidateOutline() }
         composeView = view
         try {
             windowManager?.addView(view, buildLayoutParams())
@@ -331,18 +352,26 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val view = composeView ?: return
         if (isExpanded || !blurEnabled) {
             view.background = null
+            view.clipToOutline = false
+            view.outlineProvider = ViewOutlineProvider.BACKGROUND
             barBlurActive = false
             return
         }
+        val barWidth = if (panelStyle == VOLUME_STYLE_ANDROID_15) ClassicBarWidth else BarWidth
+        val cornerPx = barWidth.value * resources.displayMetrics.density / 2f
         if (view.background == null) {
-            val barWidth = if (panelStyle == VOLUME_STYLE_ANDROID_15) ClassicBarWidth else BarWidth
-            view.background = createPillBlur(
-                view,
-                radiusPx = dpToPx(BLUR_RADIUS_DP),
-                cornerPx = barWidth.value * resources.displayMetrics.density / 2f,
-            )
+            view.background = createPillBlur(view, radiusPx = dpToPx(BLUR_RADIUS_DP), cornerPx = cornerPx)
         }
         barBlurActive = view.background != null
+        if (barBlurActive) {
+            // The blur layer is a plain rectangle on some ROMs, so the window itself is cut to the pill.
+            view.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(v: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, v.width, v.height, cornerPx)
+                }
+            }
+            view.clipToOutline = true
+        }
     }
 
     private fun buildLayoutParams(): WindowManager.LayoutParams {
@@ -372,17 +401,31 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     private fun scheduleHide() {
         hideJob?.cancel()
-        // The expanded sheet stays open until Done or a tap outside.
-        if (isExpanded) return
+        // Like the system panel: the compact bar leaves quickly, the open sheet waits a bit longer.
+        val wait = if (isExpanded) (timeoutMs + 2000L).coerceAtLeast(4500L) else timeoutMs
         hideJob = scope.launch {
-            delay(timeoutMs)
-            removeOverlay()
-            stopSelf()
+            delay(wait)
+            dismiss()
         }
     }
 
     private fun pauseHide() {
         hideJob?.cancel()
+    }
+
+    /** Plays the exit animation, then removes the window. */
+    private fun dismiss() {
+        if (composeView == null) {
+            stopSelf()
+            return
+        }
+        shown = false
+        hideJob?.cancel()
+        hideJob = scope.launch {
+            delay(EXIT_ANIMATION_MS)
+            removeOverlay()
+            stopSelf()
+        }
     }
 
     private fun removeOverlay() {
@@ -392,19 +435,37 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         }
         composeView = null
         isExpanded = false
+        moreExpanded = false
+        shown = false
     }
 
     @Composable
     private fun M3EVolumeOverlayRoot() {
-        AnimatedContent(
-            targetState = isExpanded,
-            transitionSpec = { fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith fadeOut() },
-            label = "volume_expand",
-        ) { expanded ->
-            if (expanded) {
-                ExpandedVolumeSheet()
+        val expanded = isExpanded
+        val towardsEdge: (Int) -> Int = { width -> if (edge == "left") -width else width }
+        AnimatedVisibility(
+            visible = shown,
+            enter = if (expanded) {
+                fadeIn(tween(160)) + slideInVertically(tween(260)) { it / 5 }
             } else {
-                CollapsedVolumeBar()
+                fadeIn(tween(160)) + slideInHorizontally(tween(260), towardsEdge)
+            },
+            exit = if (expanded) {
+                fadeOut(tween(180)) + slideOutVertically(tween(200)) { it / 5 }
+            } else {
+                fadeOut(tween(180)) + slideOutHorizontally(tween(200), towardsEdge)
+            },
+        ) {
+            AnimatedContent(
+                targetState = expanded,
+                transitionSpec = { fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith fadeOut() },
+                label = "volume_expand",
+            ) { isOpen ->
+                if (isOpen) {
+                    ExpandedVolumeSheet()
+                } else {
+                    CollapsedVolumeBar()
+                }
             }
         }
     }
@@ -435,47 +496,60 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 scheduleHide()
             },
             onExpandClick = {
+                moreExpanded = moreByDefault
                 isExpanded = true
-                pauseHide()
                 updateWindowParams()
+                scheduleHide()
             },
         )
     }
 
     @Composable
     private fun ExpandedVolumeSheet() {
-        val view = LocalView.current
         val classic = panelStyle == VOLUME_STYLE_ANDROID_15
         val ringMuted = ringerMode != AudioManager.RINGER_MODE_NORMAL
-        val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
+        val captionOn by CaptionAddonClient.isRunning.collectAsState()
+        val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.84f).dp
+        val sheetShape = if (classic) RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp) else RoundedCornerShape(32.dp)
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.3f))
+                .background(Color.Black.copy(alpha = if (blurEnabled) 0.2f else 0.32f))
+                // Any touch keeps the panel open; it starts counting down again once the finger lifts.
                 .pointerInput(Unit) {
-                    detectTapGestures {
-                        removeOverlay()
-                        stopSelf()
+                    awaitPointerEventScope {
+                        var down = false
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val pressed = event.changes.any { it.pressed }
+                            if (pressed && !down) pauseHide()
+                            if (!pressed && down) scheduleHide()
+                            down = pressed
+                        }
                     }
-                },
+                }
+                .pointerInput(Unit) { detectTapGestures { dismiss() } }
+                // Keeps the sheet clear of the status bar, the cut-out and the navigation bar.
+                .windowInsetsPadding(WindowInsets.systemBars),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            // Docked to the bottom, full width, only the top corners are large.
             Surface(
-                shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
+                shape = sheetShape,
                 color = volumePanelColor(),
                 tonalElevation = if (LocalVolumeBlur.current) 0.dp else 8.dp,
                 modifier = Modifier
+                    // Android 17 floats with a margin, Android 15 docks to the bottom edge.
+                    .then(if (classic) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 12.dp))
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
                     .pointerInput(Unit) { detectTapGestures { /* consume */ } },
             ) {
                 Column(
                     modifier = Modifier
+                        .animateContentSize()
                         .verticalScroll(rememberScrollState())
-                        .navigationBarsPadding()
-                        .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+                        .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(
@@ -485,13 +559,13 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                 if (classic) Modifier
                                     .clip(RoundedCornerShape(28.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                                    .padding(horizontal = 20.dp, vertical = 14.dp)
                                 else Modifier,
                             ),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Audio will play on",
                                 style = MaterialTheme.typography.labelMedium,
@@ -502,13 +576,22 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Rounded.Smartphone,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Smartphone,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                        }
                     }
 
                     if (classic) {
@@ -524,12 +607,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                     .size(56.dp)
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.primary)
-                                    .clickable { showAllStreams = !showAllStreams },
+                                    .clickable { moreExpanded = !moreExpanded },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    if (showAllStreams) Icons.Rounded.ArrowDropDown else Icons.Rounded.ArrowDropUp,
-                                    contentDescription = if (showAllStreams) "Show media only" else "Show all volumes",
+                                    if (moreExpanded) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
+                                    contentDescription = if (moreExpanded) "Show fewer options" else "Show more options",
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
@@ -537,117 +620,111 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     } else {
                         SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
                     }
-                    if (!classic || showAllStreams) {
-                    SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
-                    SheetRow(
-                        "Ring",
-                        when {
-                            ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
-                            ringMuted -> Icons.Rounded.NotificationsOff
-                            else -> Icons.Rounded.NotificationsActive
-                        },
-                        ringFrac,
-                        AudioManager.STREAM_RING,
-                    ) { ringFrac = it }
-                    SheetRow(
-                        "Notification",
-                        if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
-                        notifFrac,
-                        AudioManager.STREAM_NOTIFICATION,
-                        enabled = !ringMuted,
-                    ) { notifFrac = it }
-                    if (ringMuted && !classic) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(
-                                Icons.Rounded.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Text(
-                                text = "Unavailable because ring is muted",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+
+                    if (!classic || moreExpanded) {
+                        SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
+                        SheetRow(
+                            "Ring",
+                            when {
+                                ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
+                                ringMuted -> Icons.Rounded.NotificationsOff
+                                else -> Icons.Rounded.NotificationsActive
+                            },
+                            ringFrac,
+                            AudioManager.STREAM_RING,
+                        ) { ringFrac = it }
+                        SheetRow(
+                            "Notification",
+                            if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                            notifFrac,
+                            AudioManager.STREAM_NOTIFICATION,
+                            enabled = !ringMuted,
+                        ) { notifFrac = it }
+                        if (ringMuted && !classic) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Info,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = "Unavailable because ring is muted",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
-                    }
-                    SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
+                        SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
                     }
 
+                    // Android 17 opens the extras from a pill under the sliders; Android 15 uses the arrow.
                     if (!classic) {
-                        Text(
-                            text = outputDeviceName(),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        M3EMoreOptionsToggle(
+                            expanded = moreExpanded,
+                            hapticsEnabled = hapticsEnabled,
+                            onClick = { moreExpanded = !moreExpanded },
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                     }
-                    VolumePanelExtras(
-                        style = panelStyle,
-                        hapticsEnabled = hapticsEnabled,
-                        onLeave = {
-                            removeOverlay()
-                            stopSelf()
-                        },
-                    )
-                    val captionOn by CaptionAddonClient.isRunning.collectAsState()
-                    Column(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+
+                    AnimatedVisibility(
+                        visible = moreExpanded,
+                        enter = expandVertically(tween(240)) + fadeIn(tween(200)),
+                        exit = shrinkVertically(tween(200)) + fadeOut(tween(120)),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(width = 148.dp, height = 56.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(
-                                    if (captionOn) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.surfaceContainerLowest,
-                                )
-                                .clickable { toggleCaption() },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                                contentDescription = "Live Caption",
-                                tint = if (captionOn) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(
+                                text = outputDeviceName(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            VolumePanelExtras(
+                                style = panelStyle,
+                                hapticsEnabled = hapticsEnabled,
+                                onLeave = {
+                                    removeOverlay()
+                                    stopSelf()
+                                },
                             )
                         }
-                        Text("Live Caption", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                val intent = Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                startActivity(intent)
-                                removeOverlay()
-                                stopSelf()
-                            },
-                            shape = CircleShape,
-                        ) {
-                            Text("Settings")
-                        }
-                        Button(
-                            onClick = {
-                                removeOverlay()
-                                stopSelf()
-                            },
-                            shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                    Spacer(Modifier.height(4.dp))
+                    M3EConnectedActions(
+                        hapticsEnabled = hapticsEnabled,
+                        items = listOf(
+                            M3EActionItem(
+                                label = "Settings",
+                                icon = SettingsIcon,
+                                contentDescription = "Sound settings",
+                                onClick = {
+                                    val intent = Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    runCatching { startActivity(intent) }
+                                    removeOverlay()
+                                    stopSelf()
+                                },
                             ),
-                        ) {
-                            Text("Done")
-                        }
-                    }
+                            M3EActionItem(
+                                label = null,
+                                icon = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                                contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                                selected = captionOn,
+                                weight = 0.55f,
+                                onClick = { toggleCaption() },
+                            ),
+                            M3EActionItem(
+                                label = "Done",
+                                icon = Icons.Rounded.Check,
+                                contentDescription = "Done",
+                                emphasized = true,
+                                onClick = { dismiss() },
+                            ),
+                        ),
+                    )
                 }
             }
         }
@@ -711,6 +788,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     companion object {
         private const val BLUR_RADIUS_DP = 32
+        private const val EXIT_ANIMATION_MS = 220L
 
         /** Set by the accessibility service when a hardware volume key opened the panel. */
         const val EXTRA_FROM_KEY = "from_key"
