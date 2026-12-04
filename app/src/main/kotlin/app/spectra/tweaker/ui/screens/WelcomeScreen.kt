@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -16,6 +17,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -193,7 +195,7 @@ fun WelcomeScreen(
 
 /** Fades and slides its content in, once, delayed by its position. */
 @Composable
-private fun StaggeredItem(index: Int, content: @Composable () -> Unit) {
+internal fun StaggeredItem(index: Int, content: @Composable () -> Unit) {
     // Saveable so that items scrolled back into view do not replay.
     var shown by rememberSaveable { mutableStateOf(false) }
     val progress = remember { Animatable(if (shown) 1f else 0f) }
@@ -270,15 +272,29 @@ private fun UpdateNameChip(name: String) {
 }
 
 @Composable
-private fun VersionCard(note: ReleaseNote) {
+internal fun VersionCard(
+    note: ReleaseNote,
+    expanded: Boolean = true,
+    onToggle: (() -> Unit)? = null,
+) {
     PetalGroupContainerCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val toggle = if (onToggle != null) {
+            Modifier.clickable(onClickLabel = if (expanded) "Collapse" else "Expand", onClick = onToggle)
+        } else {
+            Modifier
+        }
+        Column(
+            toggle.fillMaxWidth().animateContentSize().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Column {
                 Text("v${note.version}", style = PetalText.sectionHeader)
                 note.name?.let { Text(it, style = PetalText.rowTitle) }
                 if (note.summary.isNotEmpty()) Text(note.summary, style = PetalText.rowSubtitle)
             }
-            note.changes.forEach { ChangeRow(it) }
+            if (expanded) {
+                note.changes.forEach { ChangeRow(it) }
+            }
         }
     }
 }
