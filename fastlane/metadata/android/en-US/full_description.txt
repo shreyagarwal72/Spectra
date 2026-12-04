@@ -1,0 +1,8 @@
+Spectra is a Material 3 Expressive Android tweak and utility suite that brings system customization, theming, and power-user tools together in one place.
+
+Features:
+- Custom Material 3 Expressive Volume Panel with per-app volume, Live Caption toggle, and output switcher
+- Spectra Power Menu with Assistant and Cover triggers
+- System tweaks and utilities powered by Shizuku and Root (with safe fallbacks)
+- Built-in changelog viewer with search and filters
+- Clean, open-source, privacy-respecting design with no trackers or ads
