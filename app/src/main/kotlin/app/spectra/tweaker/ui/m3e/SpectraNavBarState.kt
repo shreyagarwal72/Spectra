@@ -19,6 +19,9 @@ val SpectraNavBarInset = 90.dp
 /** Back-swipe progress (0..1) published by the page that is being swiped, read by the floating nav bar. */
 object SpectraNavBarBack {
     var progress by mutableFloatStateOf(0f)
+
+    /** True when the page being swiped back reveals Home. */
+    var toHome by mutableStateOf(false)
 }
 
 /** Search mode shared between the floating search button and the Home screen. */

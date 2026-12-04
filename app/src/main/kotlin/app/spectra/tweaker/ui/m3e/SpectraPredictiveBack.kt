@@ -319,6 +319,7 @@ fun SpectraPredictiveBackContainer(
     if (enabled) {
         val barProgress = if (gestureActive) backStateHolder.value.progress else 0f
         androidx.compose.runtime.SideEffect {
+            if (gestureActive) SpectraNavBarBack.toHome = behindRoute == "home"
             if (gestureActive || SpectraNavBarBack.progress != 0f) SpectraNavBarBack.progress = barProgress
         }
         androidx.compose.runtime.DisposableEffect(Unit) {
