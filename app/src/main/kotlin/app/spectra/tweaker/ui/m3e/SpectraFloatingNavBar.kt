@@ -463,7 +463,7 @@ fun SpectraFloatingNavBar(
                                     }
                                 }
                             } else {
-                                // ── TABS: liquid pill, the leading edge moves fast, the trailing edge lags ──
+                                // TABS: liquid pill, the leading edge moves fast, the trailing edge lags
                                 val selectedBounds = itemBounds[selectedIndex]
                                 val targetLeft = selectedBounds?.first
                                 val targetRight = selectedBounds?.second

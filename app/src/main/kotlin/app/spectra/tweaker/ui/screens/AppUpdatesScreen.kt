@@ -293,7 +293,7 @@ fun AppUpdatesScreen(navController: NavController) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // ── Current version ───────────────────────────────────────────
+            // Current version
             item(key = "current") {
                 Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -320,7 +320,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 }
             }
 
-            // ── State banner ──────────────────────────────────────────────
+            // State banner
             when (val s = state) {
                 is UpdateState.Available -> item(key = "banner") {
                     Banner(cs.secondaryContainer, cs.onSecondaryContainer) {
@@ -442,7 +442,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 else -> Unit
             }
 
-            // ── What's new ────────────────────────────────────────────────
+            // What's new
             val notes = info?.notes.orEmpty()
             if (notes.isNotEmpty()) {
                 item(key = "notes_label") {
@@ -453,7 +453,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 }
             }
 
-            // ── Settings ──────────────────────────────────────────────────
+            // Settings
             item(key = "settings_label") { PetalSectionLabel(text = "Automatic updates") }
             item(key = "settings") {
                 PetalRowGroup {

@@ -72,7 +72,7 @@ object HailData {
     const val THEME_DARK = "theme_dark"
     val APP_THEME_VALUES = listOf(FOLLOW_SYSTEM, THEME_LIGHT, THEME_DARK)
 
-    // ── Spectra ↔ Hail sync keys (written by Spectra, read by Hail) ─────────
+    // Spectra ↔ Hail sync keys (written by Spectra, read by Hail)
     // Tab-pills in the App Freeze home screen.
     // true = solid/opaque surface  |  false = semi-transparent frosted glass
     const val FREEZE_TAB_PILL_SOLID     = "freeze_tab_pill_solid"
@@ -80,8 +80,7 @@ object HailData {
     // 0 = Match App UI  |  1 = Blur  |  2 = System default
     const val HOME_PILL_STYLE           = "home_pill_style"
     const val HOME_PILL_BLUR_INTENSITY  = "home_pill_blur_intensity"
-    // ──────────────────────────────────────────────────────────────────────────
-
+    // ─
     const val ICON_PACK = "icon_pack"
     const val GRAYSCALE_ICON = "grayscale_icon"
     const val COMPACT_ICON = "compact_icon"

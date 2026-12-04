@@ -107,7 +107,7 @@ fun PixelGridSaverScreen(navController: NavController) {
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // ── Status hero ───────────────────────────────────────────────────
+            // Status hero
             item(key = "hero") {
                 val savingDesc = when (gridMode) {
                     3 -> "~11% subpixel shutoff"
@@ -126,7 +126,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 )
             }
 
-            // ── Overlay Permission Warning ────────────────────────────────────
+            // Overlay Permission Warning
             if (!hasPermission) {
                 item(key = "perm_warning") {
                     PetalInfoCard(
@@ -160,7 +160,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Master Switch ─────────────────────────────────────────────────
+            // Master Switch
             item(key = "master_toggle") {
                 PetalSettingsSection(title = "Display Mesh") {
                     PetalRowGroup {
@@ -186,7 +186,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Density Mode Chips ────────────────────────────────────────────
+            // Density Mode Chips
             item(key = "density_section") {
                 PetalSettingsSection(title = "Subpixel Density") {
                     LazyRow(
@@ -216,7 +216,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Active Mode Explanation ───────────────────────────────────────
+            // Active Mode Explanation
             item(key = "density_explanation") {
                 val currentDesc = DENSITY_OPTIONS.find { it.mode == gridMode }?.description
                     ?: "Standard subpixel reduction."
@@ -228,7 +228,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 )
             }
 
-            // ── Auto-Enable on Low Battery ─────────────────────────────────────
+            // Auto-Enable on Low Battery
             item(key = "battery_automation") {
                 PetalSettingsSection(title = "Battery Automation") {
                     PetalRowGroup {
@@ -269,7 +269,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 }
             }
 
-            // ── Explanatory Details ───────────────────────────────────────────
+            // Explanatory Details
             item(key = "how_it_works") {
                 PetalInfoCard(
                     icon = Icons.Rounded.Check,

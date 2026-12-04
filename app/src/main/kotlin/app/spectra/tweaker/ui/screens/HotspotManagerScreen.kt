@@ -53,8 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// ── Static option sets ────────────────────────────────────────────────────────
-
+// Static option sets
 private val BAND_OPTIONS = listOf(
     "2.4 GHz" to 1,
     "5 GHz" to 2,
@@ -85,15 +84,14 @@ private val SHUTDOWN_OPTIONS = listOf(
     "1 hour" to 3_600_000L,
 )
 
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─
 @Composable
 fun HotspotManagerScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val shizukuReady = remember { HotspotManagerHelper.isShizukuReady() }
 
-    // ── UI state ──────────────────────────────────────────────────────────────
+    // UI state
     var hotspotEnabled by remember { mutableStateOf(HotspotManagerHelper.isHotspotEnabled(context)) }
     var devices by remember { mutableStateOf<List<ConnectedDevice>>(emptyList()) }
 
@@ -126,7 +124,7 @@ fun HotspotManagerScreen(navController: NavController) {
 
     LaunchedEffect(Unit) { refresh() }
 
-    // ── UI ────────────────────────────────────────────────────────────────────
+    // UI
     SpectraScaffold(
         title = "Hotspot Manager",
         subtitle = "Advanced Wi-Fi tethering — via Shizuku",
@@ -148,7 +146,7 @@ fun HotspotManagerScreen(navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
 
-            // ── Status hero ───────────────────────────────────────────────────
+            // Status hero
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = if (hotspotEnabled) ssid.ifBlank { "Hotspot Active" } else "Hotspot Off",
@@ -162,7 +160,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 )
             }
 
-            // ── Shizuku warning ───────────────────────────────────────────────
+            // Shizuku warning
             if (!shizukuReady) {
                 item(key = "warn") {
                     PetalInfoCard(
@@ -174,7 +172,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Enable/Disable ────────────────────────────────────────────────
+            // Enable/Disable
             item(key = "control") {
                 PetalSettingsSection(title = "Hotspot") {
                     PetalRowGroup {
@@ -201,7 +199,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── SSID & Passphrase ─────────────────────────────────────────────
+            // SSID & Passphrase
             item(key = "identity") {
                 PetalSettingsSection(title = "Network Identity") {
                     PetalRowGroup {
@@ -247,7 +245,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Frequency band chip row ───────────────────────────────────────
+            // Frequency band chip row
             item(key = "band") {
                 PetalSettingsSection(title = "Frequency Band") {
                     LazyRow(
@@ -274,7 +272,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Security type ─────────────────────────────────────────────────
+            // Security type
             item(key = "security") {
                 PetalSettingsSection(title = "Security Type") {
                     PetalRowGroup {
@@ -294,7 +292,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Auto-shutdown ─────────────────────────────────────────────────
+            // Auto-shutdown
             item(key = "autoshutdown") {
                 PetalSettingsSection(title = "Auto-Shutdown") {
                     LazyRow(
@@ -321,7 +319,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Advanced: MAC randomization + max clients ─────────────────────
+            // Advanced: MAC randomization + max clients
             item(key = "advanced") {
                 PetalSettingsSection(title = "Advanced") {
                     PetalRowGroup {
@@ -355,7 +353,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Connected devices ─────────────────────────────────────────────
+            // Connected devices
             if (hotspotEnabled && devices.isNotEmpty()) {
                 item(key = "devices") {
                     PetalSettingsSection(title = "Connected Devices (${devices.size})") {
@@ -372,7 +370,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 }
             }
 
-            // ── Info footer ───────────────────────────────────────────────────
+            // Info footer
             item(key = "info") {
                 PetalInfoCard(
                     icon = Icons.Rounded.Info,

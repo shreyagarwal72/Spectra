@@ -13,8 +13,7 @@ object HotspotManagerHelper {
 
     fun isShizukuReady(): Boolean = ShizukuManager.isReady()
 
-    // ── Enable / Disable ─────────────────────────────────────────────────────
-
+    // Enable / Disable
     suspend fun startHotspot(): Boolean = withContext(Dispatchers.IO) {
         // Primary: standard cmd wifi start-softap
         var ok = ShizukuProcessHelper.runCommand("cmd wifi start-softap")
@@ -48,8 +47,7 @@ object HotspotManagerHelper {
         ok
     }
 
-    // ── State ─────────────────────────────────────────────────────────────────
-
+    // State
     /**
      * Returns the current Wi-Fi AP state integer:
      *  10 = disabled, 11 = disabling, 12 = failed, 13 = enabling, 14 = enabled
@@ -79,8 +77,7 @@ object HotspotManagerHelper {
         }.getOrDefault(false)
     }
 
-    // ── SSID & Passphrase ────────────────────────────────────────────────────
-
+    // SSID & Passphrase
     data class HotspotConfig(
         val ssid: String,
         val passphrase: String,
@@ -117,8 +114,7 @@ object HotspotManagerHelper {
         return HotspotConfig(ssid, pass, sec, band, hidden, macRand, maxCli, autoShut)
     }
 
-    // ── Apply config fields individually ─────────────────────────────────────
-
+    // Apply config fields individually
     suspend fun setHotspotSsid(ssid: String): Boolean = withContext(Dispatchers.IO) {
         ShizukuProcessHelper.runCommand("cmd wifi set-softap-ssid \"$ssid\"")
     }
@@ -162,8 +158,7 @@ object HotspotManagerHelper {
         }
     }
 
-    // ── Connected clients (ARP table — no Shizuku needed) ───────────────────
-
+    // Connected clients (ARP table — no Shizuku needed)
     data class ConnectedDevice(val ip: String, val mac: String, val hostname: String?)
 
     fun getConnectedDevices(): List<ConnectedDevice> = runCatching {

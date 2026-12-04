@@ -88,8 +88,7 @@ object SelfUpdater {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
-    // ── Public API used by the screen ─────────────────────────────────────────
-
+    // Public API used by the screen
     fun check(context: Context, includePre: Boolean) {
         if (busy()) return
         val app = context.applicationContext
@@ -131,8 +130,7 @@ object SelfUpdater {
         return s is UpdateState.Checking || s is UpdateState.Downloading || s is UpdateState.Installing
     }
 
-    // ── Used by the background worker ─────────────────────────────────────────
-
+    // Used by the background worker
     sealed interface Fetch {
         data class Ok(val info: UpdateInfo) : Fetch
         data class Fail(val message: String) : Fetch
@@ -258,8 +256,7 @@ object SelfUpdater {
         // The system confirmation is on screen; keep showing "Installing…" under it
     }
 
-    // ── Download ──────────────────────────────────────────────────────────────
-
+    // Download
     private fun updatesDir(context: Context): File = File(context.cacheDir, "updates").apply { mkdirs() }
 
     private suspend fun download(context: Context, info: UpdateInfo): File? = withContext(Dispatchers.IO) {
@@ -342,8 +339,7 @@ object SelfUpdater {
         }
     }
 
-    // ── Verification ──────────────────────────────────────────────────────────
-
+    // Verification
     /** Returns a human readable problem, or null when the APK is safe to install over this app. */
     private fun verify(context: Context, file: File, info: UpdateInfo): String? {
         if (!info.sha256.isNullOrBlank() && !sha256(file).equals(info.sha256, ignoreCase = true)) {
@@ -373,8 +369,7 @@ object SelfUpdater {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
-
+    // Helpers
     fun installedVersionName(context: Context): String =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0.0.0"
 
@@ -435,8 +430,7 @@ object SelfUpdater {
         )
     }
 
-    // ── Notification bookkeeping (so a version is announced once) ─────────────
-
+    // Notification bookkeeping (so a version is announced once)
     fun shouldNotify(context: Context, version: String): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST_NOTIFIED, null) != version
 
