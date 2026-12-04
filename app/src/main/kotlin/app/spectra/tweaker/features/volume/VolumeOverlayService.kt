@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.graphics.Outline
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -117,6 +118,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var windowManager: WindowManager? = null
     private var composeView: ComposeView? = null
     private var hideJob: Job? = null
+    private var dismissJob: Job? = null
+    /** True from the moment a dismiss starts until the window is gone, so a late timer cannot undo it. */
+    private var dismissing = false
+    /** True while a finger is on a slider; system volume broadcasts must not move the slider then. */
+    private var userTouching = false
+    private var lastDeniedToastAt = 0L
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val audioManager by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
 
@@ -157,7 +164,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     private val volumeReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: Intent?) {
-            if (composeView != null) syncStreamsFromAudioManager()
+            if (composeView != null && !userTouching) syncStreamsFromAudioManager()
         }
     }
 
@@ -198,6 +205,9 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         hapticsEnabled = AppPreferences.get(AppPreferences.VOLUME_HAPTICS, true).first()
         timeoutMs = AppPreferences.get(AppPreferences.VOLUME_TIMEOUT_MS, 2500L).first()
         moreByDefault = AppPreferences.get(AppPreferences.VOLUME_MORE_OPTIONS, false).first()
+        // A new key press or tile tap brings a panel that is on its way out back.
+        dismissJob?.cancel()
+        dismissing = false
 
         // The system applies the key press after our accessibility callback returns.
         if (fromKey) delay(80)
@@ -273,6 +283,15 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         try {
             audioManager.setStreamVolume(stream, target, 0)
         } catch (_: SecurityException) {
+            // Ring and notification volume cannot change while the ringer is silent without DND access.
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastDeniedToastAt < 3000L) return
+            lastDeniedToastAt = now
+            android.widget.Toast.makeText(
+                this,
+                "Grant Do Not Disturb access to change this volume",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
         }
     }
 
