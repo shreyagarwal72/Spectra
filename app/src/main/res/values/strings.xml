@@ -8,6 +8,11 @@
     <string name="auto_freeze_notification_title">Auto-freezing apps</string>
     <string name="auto_freeze">Auto-freeze</string>
     <string name="action_freeze_non_whitelisted">Freeze non-whitelisted</string>
+    <string-array name="tile_action_entries">
+        <item>Freeze all</item>
+        <item>Freeze non-whitelisted</item>
+        <item>Lock screen</item>
+    </string-array>
     <string name="accessibility_service_label">Spectra Accessibility</string>
     <string name="notification_listener_label">Spectra Music Listener</string>
     <string name="screensaver_label">Spectra Screensaver</string>
