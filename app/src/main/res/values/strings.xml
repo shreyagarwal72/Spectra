@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Spectra</string>
+    <string name="app_name">Spectra: System Tweaker</string>
     <string name="accessibility_service_label">Spectra Accessibility</string>
     <string name="notification_listener_label">Spectra Music Listener</string>
     <string name="screensaver_label">Spectra Screensaver</string>
