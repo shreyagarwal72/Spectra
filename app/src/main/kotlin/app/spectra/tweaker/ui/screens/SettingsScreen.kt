@@ -34,6 +34,8 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DarkMode
@@ -913,6 +915,22 @@ fun SettingsScreen(navController: NavController) {
                         icon = Icons.Rounded.Star,
                         variant = PetalBadgeVariant.TERTIARY,
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/discussions") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Telegram Channel",
+                        subtitle = "Announcements & releases · @unknown_labs",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Campaign,
+                        variant = PetalBadgeVariant.PRIMARY,
+                        onClick = { openExternalUrl("https://t.me/unknown_labs") },
+                    )
+                    PetalGroupNavigationRow(
+                        title = "Telegram Support Group",
+                        subtitle = "Get help & chat · @championworkspace",
+                        position = PetalGroupPosition.MIDDLE,
+                        icon = Icons.Rounded.Groups,
+                        variant = PetalBadgeVariant.SECONDARY,
+                        onClick = { openExternalUrl("https://t.me/championworkspace") },
                     )
                     PetalGroupNavigationRow(
                         title = "Report Bug / Request Feature",
