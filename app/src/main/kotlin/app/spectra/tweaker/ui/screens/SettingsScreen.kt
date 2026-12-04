@@ -242,6 +242,11 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("color_style")) AppPreferences.set(AppPreferences.COLOR_STYLE, json.getString("color_style"))
                 if (json.has("custom_primary_color")) AppPreferences.set(AppPreferences.CUSTOM_PRIMARY_COLOR, json.getString("custom_primary_color"))
                 if (json.has("icon_style_solid")) AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, json.getBoolean("icon_style_solid"))
+                if (json.has("shake_torch_enabled")) AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, json.getBoolean("shake_torch_enabled"))
+                if (json.has("twist_camera_enabled")) AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, json.getBoolean("twist_camera_enabled"))
+                if (json.has("custom_haptics_enabled")) AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, json.getBoolean("custom_haptics_enabled"))
+                if (json.has("double_tap_back_enabled")) AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_ENABLED, json.getBoolean("double_tap_back_enabled"))
+                if (json.has("flip_dnd_enabled")) AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, json.getBoolean("flip_dnd_enabled"))
                 Toast.makeText(context, "Settings restored", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 Toast.makeText(context, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
