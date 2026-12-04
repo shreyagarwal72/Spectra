@@ -113,8 +113,28 @@ android {
         abortOnError = true
     }
 
+    androidResources {
+        localeFilters += listOf("en")
+    }
+
+    bundle {
+        abi { enableSplit = true }
+        density { enableSplit = true }
+        language { enableSplit = true }
+    }
+
     packaging {
-        resources.excludes.add("META-INF/library_release.kotlin_module")
+        resources {
+            excludes += listOf(
+                "META-INF/library_release.kotlin_module",
+                "META-INF/AL2.0",
+                "META-INF/LGPL2.1",
+                "META-INF/*.version",
+                "META-INF/versions/**",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json"
+            )
+        }
     }
 }
 
