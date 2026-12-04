@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.delay
 import androidx.navigation.NavBackStackEntry
@@ -229,23 +230,12 @@ fun SpectraNavHost(
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabExit(to > from) else PetalMotion.forwardExit()
         },
+        // Every pop (system back, bar back button, Home tab) uses the same motion as the gesture.
         popEnterTransition = {
-            val from = tabIndex(initialState.destination.route)
-            val to = tabIndex(targetState.destination.route)
-            when {
-                SpectraPredictiveJunction.gestureDismissed -> EnterTransition.None
-                from >= 0 && to >= 0 -> PetalMotion.tabEnter(to > from)
-                else -> PetalMotion.backEnter()
-            }
+            if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else PetalMotion.backEnter()
         },
         popExitTransition = {
-            val from = tabIndex(initialState.destination.route)
-            val to = tabIndex(targetState.destination.route)
-            when {
-                SpectraPredictiveJunction.gestureDismissed -> ExitTransition.None
-                from >= 0 && to >= 0 -> PetalMotion.tabExit(to > from)
-                else -> PetalMotion.backExit()
-            }
+            if (SpectraPredictiveJunction.gestureDismissed) ExitTransition.None else PetalMotion.backExit()
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
@@ -386,7 +376,10 @@ fun SpectraNavHost(
                     SpectraSearchState.open()
                 }
             },
-            modifier = Modifier.align(Alignment.BottomCenter),
+            // Kept out of page snapshots, otherwise the back underlay shows a second, ghost bar.
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .drawWithContent { if (!PredictiveSnapshotStore.capturing) drawContent() },
         )
     }
     }

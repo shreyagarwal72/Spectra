@@ -107,6 +107,10 @@ object PredictiveSnapshotStore {
     private const val MAX_ENTRIES = 5
     private const val SCALE = 0.6f
 
+    /** True only while a snapshot is being drawn; overlays such as the floating bar skip themselves. */
+    var capturing = false
+        private set
+
     private val map = object : LinkedHashMap<String, ImageBitmap>(MAX_ENTRIES + 1, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?): Boolean =
             size > MAX_ENTRIES
@@ -120,7 +124,12 @@ object PredictiveSnapshotStore {
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = AndroidCanvas(bmp)
             canvas.scale(SCALE, SCALE)
-            view.draw(canvas)
+            capturing = true
+            try {
+                view.draw(canvas)
+            } finally {
+                capturing = false
+            }
             synchronized(map) {
                 map[route] = bmp.asImageBitmap()
             }
@@ -136,9 +145,17 @@ object PredictiveSnapshotStore {
 private val PetalM3EmphasizedEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val PetalPopExitSlideEasing: Easing = Easing { f -> f * f * f }
 private const val PETAL_POP_EXIT_MAX_SCALE_DELTA = 0.15f
-private const val DEPTH_BLUR_MAX_DP = 24f
-private const val DIM_MAX_WITH_BLUR = 0.40f
-private const val DIM_MAX_NO_BLUR = 0.75f
+private const val DIM_NO_BLUR = 0.40f
+// How much of the blur and dim is cleared by dragging alone. The rest clears after release, so the
+// effect stays visible for the whole time the finger is down.
+private const val DRAG_CLEAR_FRACTION = 0.5f
+
+/** Strength (1 -> 0) of the underlay blur and dim for the current gesture frame. */
+private fun underlayStrength(progress: Float, state: PredictiveBackState): Float {
+    if (state.dismissed) return 0f
+    if (!state.committing) return 1f - DRAG_CLEAR_FRACTION * progress
+    return (1f - DRAG_CLEAR_FRACTION * state.releaseProgress) * (1f - state.settleTime)
+}
 
 // Commit (finger lifted past the threshold) duration: long when released early, short when released late.
 private const val COMMIT_MAX_MS = 280f
@@ -295,7 +312,7 @@ fun SpectraPredictiveBackContainer(
     val behindSnapshot = remember(snapshotRoute, gestureActive) {
         if (gestureActive) PredictiveSnapshotStore.get(snapshotRoute) else null
     }
-    val dimMax = if (blurEnabled) DIM_MAX_WITH_BLUR else DIM_MAX_NO_BLUR
+    val dimMax = if (blurEnabled) blurState.dim else DIM_NO_BLUR
 
     // Tell the floating nav bar (it lives outside the NavHost) how far this page is swiped back,
     // so the bar can shrink into a back arrow that follows the finger.
@@ -332,7 +349,7 @@ fun SpectraPredictiveBackContainer(
                             scaleY = scale
                             translationX = size.width * dir * (1f - eased)
                             if (blurEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                val radiusPx = DEPTH_BLUR_MAX_DP.dp.toPx() * (1f - eased)
+                                val radiusPx = blurState.strengthDp.dp.toPx() * underlayStrength(p, backStateHolder.value)
                                 renderEffect = if (radiusPx > 0.5f) BlurEffect(radiusPx, radiusPx, TileMode.Clamp) else null
                             }
                         }
@@ -353,7 +370,7 @@ fun SpectraPredictiveBackContainer(
                         .fillMaxSize()
                         .graphicsLayer {
                             val p = progressAnim.value.coerceIn(0f, 1f)
-                            alpha = (dimMax * (1f - PetalM3EmphasizedEasing.transform(p))).coerceIn(0f, 1f)
+                            alpha = (dimMax * underlayStrength(p, backStateHolder.value)).coerceIn(0f, 1f)
                         }
                         .background(Color.Black)
                 )
@@ -390,6 +407,8 @@ fun SpectraPredictiveBackContainer(
                             pivotFractionY = 0.5f,
                         )
                     }
+                    // The moving card must be opaque, or the blurred underlay bleeds through it.
+                    .then(if (gestureActive) Modifier.background(baseColor) else Modifier)
             ) {
                 content()
             }
