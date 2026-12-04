@@ -14,6 +14,7 @@
         <item>Lock screen</item>
     </string-array>
     <dimen name="padding_medium">16dp</dimen>
+    <dimen name="padding_small">8dp</dimen>
     <string name="accessibility_service_label">Spectra Accessibility</string>
     <string name="notification_listener_label">Spectra Music Listener</string>
     <string name="screensaver_label">Spectra Screensaver</string>
