@@ -15,7 +15,7 @@ android {
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "app.spectra.tweaker"
+        applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 36
         versionCode = 200
