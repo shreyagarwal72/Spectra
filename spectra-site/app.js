@@ -210,8 +210,11 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
         var apks = (j.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); });
-        // Prefer release APKs (e.g. Spectra-v1.0.0-release.apk) over debug APKs
-        var apk = apks.filter(function (a) { return /release/i.test(a.name) && !/debug/i.test(a.name); })[0]
+        // Prefer main release APK (e.g. Spectra-Main-App-v*-release.apk) over captions/fdroid/debug APKs
+        var mainApks = apks.filter(function (a) { return !/captions|fdroid|debug/i.test(a.name); });
+        var apk = mainApks.filter(function (a) { return /main/i.test(a.name) && /release/i.test(a.name); })[0]
+          || mainApks.filter(function (a) { return /release/i.test(a.name); })[0]
+          || mainApks[0]
           || apks.filter(function (a) { return !/debug/i.test(a.name); })[0]
           || apks[0];
         fillRelease({
