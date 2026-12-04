@@ -405,7 +405,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance"
-            android:theme="@style/Theme.Hail.Translucent">
+            android:theme="@style/Theme.Spectra.Translucent">
             <intent-filter>
                 <action android:name="android.intent.action.SHOW_APP_INFO"/>
                 <action android:name="app.spectra.tweaker.action.LAUNCH"/>
@@ -512,7 +512,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:label=""
-            android:theme="@style/Theme.Hail.Translucent" />
+            android:theme="@style/Theme.Spectra.Translucent" />
 
         <!-- M3E Home Screen Widgets (Jetpack Glance) -->
         <receiver
