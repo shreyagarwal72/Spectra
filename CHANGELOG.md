@@ -1,5 +1,36 @@
 # Spectra Changelog
 
+## [v1.15.0] — 2026-12-04
+
+### Spectra v1.15.0 (200) - Volume Panel Refresh Update
+
+A cleaner, calmer volume panel with proper Android 17 and Android 15 layouts.
+
+- The panel now hides by itself like the system one and stays open while you touch it
+- More options (media keys, boost, DND, output, per-app, sleep) start closed; open them from the panel or turn on "Open More Options by Default"
+- Settings and Done are now an M3E connected button group, with Live Caption as a toggle in the middle
+- Fixed the sheet being cut off by the status bar and navigation bar
+- Fixed the faint square edge around the side bar when blur is on
+- Sheet sliders now share the side bar's split-track look
+
+#### ✨ New Features
+- **powermenu**: real Spectra power menu with Assistant and Cover triggers
+- **navbar**: pill follows back swipe from tab pages to Home
+
+#### 🐛 Bug Fixes
+- **powermenu**: remove unsupported supportsLaunchFromKeyguard attribute
+- **powermenu**: use PetalTonalButton instead of OutlinedButton
+- **volume**: use Icons.Rounded.SettingsIcon
+- **volume**: clean up SettingsIcon import
+- **volume**: alias Icons.Rounded.Settings as SettingsIcon
+- **volume**: add Icons.Rounded.Settings import
+- **volume**: restore ClosedCaptionOff import
+- **volume**: add missing Icons.Rounded.Settings import
+- **volume**: import spectra-volume-panel-fix
+
+---
+
+
 ## [v1.14.1] — 2026-12-04
 
 ### Spectra v1.14.1 (199) - Polish & Bug Fixes Update
