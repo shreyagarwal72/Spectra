@@ -44,6 +44,7 @@ import app.spectra.tweaker.features.powermenu.PowerMenuTrigger
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -246,7 +247,7 @@ fun PowerMenuTriggerSection() {
                                 enabled = a11yOn && !learning,
                             ) { Text(if (learning) "Waiting..." else "Learn power dialog") }
                             if (sigClass.isNotEmpty()) {
-                                OutlinedButton(onClick = {
+                                PetalTonalButton(onClick = {
                                     scope.launch {
                                         AppPreferences.set(AppPreferences.POWER_MENU_SIG_PKG, "")
                                         AppPreferences.set(AppPreferences.POWER_MENU_SIG_CLASS, "")
