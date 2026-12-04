@@ -230,6 +230,15 @@ class BootReceiver : BroadcastReceiver() {
         )
         if (intent.action !in bootActions) return
 
+        // Camera services cannot start from boot: ask the user to re-arm (after first unlock only).
+        if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            runCatching {
+                if (app.spectra.tweaker.features.intruder.IntruderStore.enabled(context)) {
+                    app.spectra.tweaker.features.intruder.IntruderService.notifyRearm(context)
+                }
+            }
+        }
+
         // Re-arm Signal Lock if it was on. Fails quietly before first unlock.
         try {
             if (app.spectra.tweaker.features.signallock.Store.get(context).now.lockOn) {
