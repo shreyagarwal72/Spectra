@@ -1,5 +1,29 @@
 # Spectra Changelog
 
+## [v1.14.1] — 2026-12-04
+
+### Spectra v1.14.1 (199) - Polish & Bug Fixes Update
+
+Back navigation now looks the same everywhere.
+
+- Back blur stays visible while you drag and follows your Blur Strength and Backdrop Dim settings.
+- No more second ghost navigation bar behind the page during a back swipe.
+- Back button and back swipe now use matching motion.
+
+#### ✨ New Features
+- **extradim**: add Extra Dim feature from Bhanu7773-dev/extradim
+
+#### 🐛 Bug Fixes
+- **back**: consistent predictive back with settings-driven blur, no ghost nav bar
+- **ui**: enable predictive back and clear depth blur on bottom-navbar pages
+
+#### 🎨 UI / Design
+- **captionaddon**: use Spectra M3E containment, solid icons, borderless segmented buttons, and hide from launcher
+- **captionaddon**: redesign with M3E containment, icons, segmented buttons; only build changed modules
+
+---
+
+
 ## [v1.14.0] — 2026-12-03
 
 ### Spectra v1.14.0 (198) - Expressive Widgets Update

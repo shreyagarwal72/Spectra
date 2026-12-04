@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "1.14.1", date: "2026-12-04", url: "https://github.com/" + REPO + "/releases/tag/v1.14.1",
+    body: "### Spectra v1.14.1 (199) - Polish & Bug Fixes Update\n\nBack navigation now looks the same everywhere.\n\n- Back blur stays visible while you drag and follows your Blur Strength and Backdrop Dim settings.\n- No more second ghost navigation bar behind the page during a back swipe.\n- Back button and back swipe now use matching motion.\n\n#### ✨ New Features\n- **extradim**: add Extra Dim feature from Bhanu7773-dev/extradim\n\n#### 🐛 Bug Fixes\n- **back**: consistent predictive back with settings-driven blur, no ghost nav bar\n- **ui**: enable predictive back and clear depth blur on bottom-navbar pages\n\n#### 🎨 UI / Design\n- **captionaddon**: use Spectra M3E containment, solid icons, borderless segmented buttons, and hide from launcher\n- **captionaddon**: redesign with M3E containment, icons, segmented buttons; only build changed modules"
+  },
+  {
     version: "1.14.0", date: "2026-12-03", url: "https://github.com/" + REPO + "/releases/tag/v1.14.0",
     body: "### Spectra v1.14.0 (198) - Expressive Widgets Update\n\nSpectra's home screen widgets have been rebuilt with Jetpack Glance and can now be customised.\n\n- Redesigned Quick Toggles, Status & Cache and Private DNS widgets\n- New Soundscapes, Battery Ring, App Freezer and Tool Launcher widgets\n- Customise colors, shapes, layout and content in Settings, or per widget\n- Previews in the system widget picker\n\n#### ✨ New Features\n- **widgets**: import spectra-widgets-v1.14.0 with M3E & HomeScreen fixes\n- featured carousel and reorganised sections on the home screen\n\n#### 🐛 Bug Fixes\n- **widgets,ci**: add Glance deps and only build :captionaddon when changed\n- **ui,ci**: fix HomeScreen toList() and label main/optional-captions APKs"
   },
