@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.0] — 2026-12-04
+
+### Spectra v2.0 (200) - Major Release
+
+#### ✨ New Features
+- **welcome**: M3E welcome screen with animated changelogs from release notes
+- **updates**: real changelogs with search and filters, live alerts, M3E cards
+- **support**: add Telegram channel and group to README, Settings and Updates
+
+#### 🐛 Bug Fixes
+- **welcome**: show once per update and not again after Reset all
+
+---
+
+
 ## [v1.15.0] — 2026-12-04
 
 ### Spectra v1.15.0 (200) - Volume Panel Refresh Update
