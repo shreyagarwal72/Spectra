@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0          # full history needed for changelog generation
 
@@ -33,7 +33,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle & Cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -189,7 +189,7 @@ jobs:
           ls -lh build/release/
 
       - name: Upload Release APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Spectra-v${{ steps.versioning.outputs.VERSION_NAME }}-release-apk
           path: build/release/*
