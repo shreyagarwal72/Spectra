@@ -1,5 +1,29 @@
 # Spectra Changelog
 
+## [v2.1] — 2026-12-04
+
+### Spectra v2.1 (210) - The End of The Beginning
+
+Introduces Spectra's pre-release (beta) program, unified versioning, and a wave of polish across volume, security, and updates.
+
+- **Beta program & unified versioning**: 2-part versions (`2.1`) are stable and 3-part versions (`2.1.1`) are beta, with unified `versionCode` (`major*100 + minor*10 + patch`) across all flavors.
+- **In-app updater**: Join the beta program from App Updates with a clear downgrade warning, Beta badges, and highest-version selection.
+- **Intruder Selfie**: Capture a photo on failed unlock attempts with a dedicated management screen.
+- **Volume panel**: Fixed slider jumps during touch, added outside-tap dismissal, and added a DND access prompt when needed.
+- **F-Droid & CI**: Added Fastlane metadata, fixed release APK publishing, and optimized conditional Captions Addon builds.
+
+#### ✨ New Features
+- **release**: add pre-release (beta) system and ship v2.1 (The End of The Beginning)
+
+#### 🐛 Bug Fixes
+- **ui**: add missing Material3 imports in AppUpdatesScreen
+
+#### ⚙️ CI / Build
+- fix job-level if expression in android_build.yml
+
+---
+
+
 ## [v2.0] — 2026-12-04
 
 ### Spectra v2.0 (200) - Major Release
