@@ -217,6 +217,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Accessibility Manager", "Toggle & keep-alive accessibility services", Icons.Rounded.AccessibilityNew, Screen.AccessibilityManager.route, "System controls", iconColor = 0xFF3949ABL),
     // Security
     FeatureItem("Security Motion Alert", "Alert when device is moved", Icons.Rounded.Security, Screen.SecurityMotion.route, "Security", iconColor = 0xFFF44336L),
+    FeatureItem("Intruder Selfie", "Photo of whoever tries to unlock your phone", Icons.Rounded.Security, Screen.IntruderSelfie.route, "Security", iconColor = 0xFFC62828L),
     FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
     FeatureItem("Install Quarantine", "Lock down new apps the moment they install", Icons.Rounded.Security, Screen.InstallQuarantine.route, "Security", iconColor = 0xFFD84315L),
     FeatureItem("Temporary Permissions", "Grant a permission for minutes, auto-revoked after", Icons.Rounded.Security, Screen.TempPermissions.route, "Security", iconColor = 0xFF00838FL),

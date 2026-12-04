@@ -70,6 +70,7 @@ sealed class Screen(val route: String) {
     object VolumeBooster       : Screen("volume_booster")
     object MusicLeveler        : Screen("music_leveler")
     object SecurityMotion      : Screen("security_motion")
+    object IntruderSelfie      : Screen("intruder_selfie")
     object WalkieTalkie        : Screen("walkie_talkie")
     object Compass             : Screen("compass")
     object FakeCall            : Screen("fake_call")
@@ -259,6 +260,7 @@ fun SpectraNavHost(
         composable(Screen.VolumeBooster.route)      { entry -> PredictiveScreen(navController, entry) { VolumeBoosterScreen(navController) } }
         composable(Screen.MusicLeveler.route)       { entry -> PredictiveScreen(navController, entry) { MusicLevelerScreen(navController) } }
         composable(Screen.SecurityMotion.route)     { entry -> PredictiveScreen(navController, entry) { SecurityMotionScreen(navController) } }
+        composable(Screen.IntruderSelfie.route)     { entry -> PredictiveScreen(navController, entry) { IntruderSelfieScreen(navController) } }
         composable(Screen.WalkieTalkie.route)       { entry -> PredictiveScreen(navController, entry) { WalkieTalkieScreen(navController) } }
         composable(Screen.Compass.route)            { entry -> PredictiveScreen(navController, entry) { CompassScreen(navController) } }
         composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(navController, entry) { FakeCallScreen(navController) } }

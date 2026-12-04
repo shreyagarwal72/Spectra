@@ -43,6 +43,11 @@ import app.spectra.tweaker.ui.screens.WelcomeScreen
 import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        app.spectra.tweaker.features.intruder.IntruderService.arm(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         splashScreen.setOnExitAnimationListener { provider ->
