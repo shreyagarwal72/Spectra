@@ -37,6 +37,7 @@ android {
         }
         create("playstore") {
             dimension = "distribution"
+            versionCode = 201
             buildConfigField("boolean", "ALLOW_SELF_UPDATE", "false")
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"playstore\"")
         }
