@@ -43,4 +43,19 @@
     <string name="action_save">Save</string>
     <string name="action_save_changes">Save Changes</string>
     <string name="action_share">Share</string>
+    <dimen name="app_icon_size">48dp</dimen>
+    <string name="action_add_pin_shortcut">Add shortcut</string>
+    <string name="action_freeze">Freeze</string>
+    <string name="action_freeze_all">Freeze all</string>
+    <string name="action_launch">Launch</string>
+    <string name="action_lock_freeze">Lock &amp; freeze</string>
+    <string name="action_unfreeze">Unfreeze</string>
+    <string name="action_unfreeze_all">Unfreeze all</string>
+    <string name="activity_not_found">Activity not found</string>
+    <string name="app_not_installed">App not installed</string>
+    <string name="msg_freeze">Froze %s</string>
+    <string name="msg_unfreeze">Unfroze %s</string>
+    <string name="ok">OK</string>
+    <string name="operation_failed">Operation failed</string>
+    <string name="permission_denied">Permission denied</string>
 </resources>
