@@ -282,6 +282,7 @@ object AppPreferences {
     // Onboarding & Launch
     val FIRST_LAUNCH_DONE = booleanPreferencesKey("first_launch_done")
     val LAST_SEEN_VERSION_CODE = androidx.datastore.preferences.core.intPreferencesKey("last_seen_version_code")
+    val LAST_SEEN_VERSION_NAME = stringPreferencesKey("last_seen_version_name")
     val LAUNCH_ANIMATION_ENABLED = booleanPreferencesKey("launch_animation_enabled")
 
     // Bluetooth Auto-EQ & Privacy Guard
@@ -398,6 +399,15 @@ object AppPreferences {
 
     suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         context.dataStore.edit { it[key] = value }
+    }
+
+    // Records the Welcome screen as seen for this version, in one atomic write.
+    suspend fun markWelcomeSeen(versionCode: Int, versionName: String) {
+        context.dataStore.edit {
+            it[FIRST_LAUNCH_DONE] = true
+            it[LAST_SEEN_VERSION_CODE] = versionCode
+            it[LAST_SEEN_VERSION_NAME] = versionName
+        }
     }
 
     // Clears every key — used by Reset All in Settings.
