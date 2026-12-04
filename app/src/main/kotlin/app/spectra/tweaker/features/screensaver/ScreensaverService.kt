@@ -97,7 +97,7 @@ class ScreensaverService : DreamService() {
     }
 
     // Screensaver themes
-    // Classic Clock ─── Bold large digits + AM/PM + seconds + full date
+    // Classic Clock: Bold large digits + AM/PM + seconds + full date
     private fun buildClock(color: Int, size: Float, showDate: Boolean = true,
                            showBattery: Boolean = false, clockColor: Int = color): View {
         val container = FrameLayout(this)
@@ -185,7 +185,7 @@ class ScreensaverService : DreamService() {
         return container
     }
 
-    // Pure Time ─── Ultra-thin giant time, almost invisible date
+    // Pure Time: Ultra-thin giant time, almost invisible date
     private fun buildMinimalClock(color: Int, size: Float): View {
         val container = FrameLayout(this)
         val thinTf = try { Typeface.create("sans-serif-thin", Typeface.NORMAL) }
@@ -227,7 +227,7 @@ class ScreensaverService : DreamService() {
         return container
     }
 
-    // Ambient Float ─── Light-weight glowing clock, day + month-date
+    // Ambient Float: Light-weight glowing clock, day + month-date
     private fun buildFloatingClock(color: Int, size: Float): View {
         val container = FrameLayout(this)
         val lightTf = try { Typeface.create("sans-serif-light", Typeface.NORMAL) }
