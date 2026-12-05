@@ -66,6 +66,12 @@ object AppPreferences {
     val VOLUME_TIMEOUT_MS = longPreferencesKey("volume_timeout_ms")
     val VOLUME_USE_DYNAMIC_COLOR = booleanPreferencesKey("volume_use_dynamic_color")
     val VOLUME_HAPTICS = booleanPreferencesKey("volume_haptics")
+    val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
+    val SFX_VOLUME = floatPreferencesKey("sfx_volume")
+    val SFX_TAPS = booleanPreferencesKey("sfx_taps")
+    val SFX_TOGGLES = booleanPreferencesKey("sfx_toggles")
+    val SFX_NAV = booleanPreferencesKey("sfx_nav")
+    val SFX_STATUS = booleanPreferencesKey("sfx_status")
     val VOLUME_SHOW_LIVE_CAPTION = booleanPreferencesKey("volume_show_live_caption")
     /** Opens the extra controls (media keys, boost, DND, output, per-app, sleep) with the panel. Off by default. */
     val VOLUME_MORE_OPTIONS = booleanPreferencesKey("volume_more_options")

@@ -67,6 +67,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import app.spectra.tweaker.utils.Sfx
+import app.spectra.tweaker.utils.SpectraSounds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -125,7 +127,8 @@ fun PetalSwitch(
             onCheckedChange = onCheckedChange?.let { cb ->
                 { next ->
                     cb(next)
-                    SpectraHapticEngine.selectionChanged(context)
+                    SpectraHapticEngine.selectionChanged(context, sound = null)
+                    SpectraSounds.play(if (next) Sfx.TOGGLE_ON else Sfx.TOGGLE_OFF)
                     focus.clearFocus()
                 }
             },
@@ -187,6 +190,14 @@ fun PetalSlider(
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
         lastStep = currentStep
+    }
+
+    // Soft tick while dragging: every step on stepped sliders, every 1/24th of the track on continuous ones.
+    val tickBucket = if (steps > 0) currentStep else (((value - valueRange.start) / span) * 24f).toInt()
+    var lastTickBucket by remember { mutableIntStateOf(tickBucket) }
+    LaunchedEffect(tickBucket) {
+        if (tickBucket != lastTickBucket && (dragging || pressing)) SpectraSounds.play(Sfx.SLIDER_TICK)
+        lastTickBucket = tickBucket
     }
 
     val scheme = MaterialTheme.colorScheme

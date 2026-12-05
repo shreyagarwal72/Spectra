@@ -189,7 +189,9 @@ fun rememberReduceMotion(): Boolean {
 }
 
 object SpectraHapticEngine {
-    fun selectionChanged(context: Context) {
+    /** [sound] plays with the tick; pass null when the caller plays its own, more specific sound. */
+    fun selectionChanged(context: Context, sound: app.spectra.tweaker.utils.Sfx? = app.spectra.tweaker.utils.Sfx.SELECT) {
+        sound?.let { app.spectra.tweaker.utils.SpectraSounds.play(it) }
         try {
             val vib = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator

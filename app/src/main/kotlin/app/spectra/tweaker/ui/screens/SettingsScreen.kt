@@ -49,6 +49,8 @@ import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Restore
@@ -113,6 +115,8 @@ import app.spectra.tweaker.ui.m3e.SpectraColorPickerDialog
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.rememberPetalBlurState
+import app.spectra.tweaker.utils.Sfx
+import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.ui.navigation.Screen
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -138,6 +142,12 @@ fun SettingsScreen(navController: NavController) {
     val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
     val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
     val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
+    val sfxEnabled by AppPreferences.get(AppPreferences.SFX_ENABLED, true).collectAsState(true)
+    val sfxVolume by AppPreferences.get(AppPreferences.SFX_VOLUME, 0.7f).collectAsState(0.7f)
+    val sfxTaps by AppPreferences.get(AppPreferences.SFX_TAPS, true).collectAsState(true)
+    val sfxToggles by AppPreferences.get(AppPreferences.SFX_TOGGLES, true).collectAsState(true)
+    val sfxNav by AppPreferences.get(AppPreferences.SFX_NAV, true).collectAsState(true)
+    val sfxStatus by AppPreferences.get(AppPreferences.SFX_STATUS, true).collectAsState(true)
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
     val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
     val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
@@ -606,6 +616,78 @@ fun SettingsScreen(navController: NavController) {
                                 blurPrefs.edit().putFloat(PetalBlurPrefs.KEY_DIM, v).apply()
                             },
                             valueRange = 0f..PetalBlurPrefs.MAX_DIM,
+                            position = PetalGroupPosition.BOTTOM,
+                        )
+                    }
+                }
+            }
+
+            item(key = "sec_sounds") {
+                PetalSettingsSection(title = "Sound Effects") {
+                    PetalSettingsToggleRow(
+                        title = "Sound Effects",
+                        subtitle = "Soft sounds for taps, switches, navigation and results",
+                        icon = Icons.Rounded.VolumeUp,
+                        checked = sfxEnabled,
+                        onCheckedChange = {
+                            scope.launch { AppPreferences.set(AppPreferences.SFX_ENABLED, it) }
+                            if (it) SpectraSounds.preview(Sfx.TOGGLE_ON, sfxVolume)
+                        },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    if (sfxEnabled) {
+                        PetalGroupSliderRow(
+                            icon = Icons.Rounded.VolumeUp,
+                            title = "Volume",
+                            subtitle = "Follows your media volume",
+                            valueLabel = "${(sfxVolume * 100).toInt()}%",
+                            value = sfxVolume,
+                            onValueChange = { v -> scope.launch { AppPreferences.set(AppPreferences.SFX_VOLUME, v) } },
+                            onValueChangeFinished = { SpectraSounds.preview(Sfx.SELECT, sfxVolume) },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                        PetalSettingsToggleRow(
+                            title = "Tap Sounds",
+                            subtitle = "Buttons, rows and cards",
+                            icon = Icons.Rounded.TouchApp,
+                            checked = sfxTaps,
+                            onCheckedChange = {
+                                scope.launch { AppPreferences.set(AppPreferences.SFX_TAPS, it) }
+                                if (it) SpectraSounds.preview(Sfx.CLICK, sfxVolume)
+                            },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                        PetalSettingsToggleRow(
+                            title = "Switch & Slider Sounds",
+                            subtitle = "Toggles, chips, segmented buttons and sliders",
+                            icon = Icons.Rounded.TouchApp,
+                            checked = sfxToggles,
+                            onCheckedChange = {
+                                scope.launch { AppPreferences.set(AppPreferences.SFX_TOGGLES, it) }
+                                if (it) SpectraSounds.preview(Sfx.TOGGLE_ON, sfxVolume)
+                            },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                        PetalSettingsToggleRow(
+                            title = "Navigation Sounds",
+                            subtitle = "Bottom bar, back gesture, dialogs and sheets",
+                            icon = Icons.Rounded.TouchApp,
+                            checked = sfxNav,
+                            onCheckedChange = {
+                                scope.launch { AppPreferences.set(AppPreferences.SFX_NAV, it) }
+                                if (it) SpectraSounds.preview(Sfx.NAV, sfxVolume)
+                            },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                        PetalSettingsToggleRow(
+                            title = "Status Sounds",
+                            subtitle = "Confirm, refresh, success and error",
+                            icon = Icons.Rounded.TouchApp,
+                            checked = sfxStatus,
+                            onCheckedChange = {
+                                scope.launch { AppPreferences.set(AppPreferences.SFX_STATUS, it) }
+                                if (it) SpectraSounds.preview(Sfx.SUCCESS, sfxVolume)
+                            },
                             position = PetalGroupPosition.BOTTOM,
                         )
                     }

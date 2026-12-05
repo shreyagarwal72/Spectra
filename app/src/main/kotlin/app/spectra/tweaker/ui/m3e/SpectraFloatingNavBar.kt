@@ -158,7 +158,10 @@ fun SpectraFloatingNavBar(
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
-    val tick: () -> Unit = { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
+    val tick: () -> Unit = {
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.NAV)
+    }
     val density = LocalDensity.current
     val scheme = MaterialTheme.colorScheme
     val amoled = LocalAmoledEnabled.current

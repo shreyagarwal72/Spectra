@@ -237,7 +237,7 @@ fun SpectraPredictiveBackContainer(
                 val prog = event.progress.coerceIn(0f, 1f)
                 if (!hapticFired && prog >= 0.25f) {
                     hapticFired = true
-                    SpectraHapticEngine.selectionChanged(context)
+                    SpectraHapticEngine.selectionChanged(context, sound = null)
                 }
                 progressAnim.snapTo(prog)
                 backStateHolder.value = PredictiveBackState(
@@ -295,6 +295,7 @@ fun SpectraPredictiveBackContainer(
         backStateHolder.value = backStateHolder.value.copy(isActive = true, progress = 1f, settleTime = 1f, dismissed = true)
 
         val popped = onBack()
+        if (popped) app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.BACK)
         if (!popped) {
             // Pop was refused (already popped / nothing behind us): restore instead of leaving an invisible card.
             SpectraPredictiveJunction.clearGestureDismissed()

@@ -56,6 +56,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -151,6 +152,7 @@ fun PetalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val blurState = rememberPetalBlurState(PetalBlurSurface.SHEETS)
+    LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -169,6 +171,7 @@ fun PetalBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .spectraTapSounds()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
         ) {
@@ -196,6 +199,7 @@ fun PetalDialog(
 ) {
     val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
     Dialog(onDismissRequest = onDismissRequest) {
+        LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
         PetalWindowBlurEffect(
             state = blurState,
             fallbackDim = 0.32f,
@@ -203,7 +207,7 @@ fun PetalDialog(
             manageDim = true,
         )
         Surface(
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().spectraTapSounds(),
             shape = RoundedCornerShape(30.dp),
             color = if (blurState.active) {
                 MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
@@ -230,7 +234,10 @@ fun PetalDialog(
                     }
                     if (onConfirm != null) {
                         Button(
-                            onClick = onConfirm,
+                            onClick = {
+                                app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
+                                onConfirm()
+                            },
                             shape = ExpressiveButtonShape,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
@@ -504,7 +511,10 @@ fun SpectraPullToRefreshBox(
     val state = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = isRefreshing,
-        onRefresh = onRefresh,
+        onRefresh = {
+            app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.REFRESH)
+            onRefresh()
+        },
         modifier = modifier,
         state = state,
         indicator = {

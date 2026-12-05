@@ -34,6 +34,7 @@ import app.spectra.tweaker.ui.m3e.GSFlexPreset
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import app.spectra.tweaker.ui.m3e.SpectraQuantumSplashScreen
 import app.spectra.tweaker.ui.m3e.SpectraSplashState
+import app.spectra.tweaker.ui.m3e.spectraTapSounds
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.ui.navigation.SpectraNavHost
 import app.spectra.tweaker.features.widgets.EXTRA_WIDGET_ROUTE
@@ -198,7 +199,7 @@ class MainActivity : ComponentActivity() {
                     welcomeDecided = true
                 }
 
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).spectraTapSounds()) {
                     AnimatedVisibility(
                         visible = welcomeDecided && !showSplash && !showWelcome,
                         enter = fadeIn(tween(300)),

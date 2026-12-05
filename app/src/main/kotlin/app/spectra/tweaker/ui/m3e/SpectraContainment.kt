@@ -75,6 +75,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import app.spectra.tweaker.utils.Sfx
+import app.spectra.tweaker.utils.SpectraSounds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -372,7 +374,7 @@ fun PetalSettingsToggleRow(
         icon = icon,
         title = title,
         position = position,
-        onClick = { if (enabled) onCheckedChange(!checked) },
+        onClick = { if (enabled) { SpectraSounds.play(if (checked) Sfx.TOGGLE_OFF else Sfx.TOGGLE_ON); onCheckedChange(!checked) } },
         modifier = modifier.alpha(if (enabled) 1f else 0.45f),
         subtitle = subtitle.takeIf { it.isNotBlank() },
         iconContainer = badgeContainer,
@@ -406,7 +408,7 @@ fun PetalGroupToggleRow(
         icon = icon,
         title = title,
         position = position,
-        onClick = { if (enabled) onCheckedChange(!checked) },
+        onClick = { if (enabled) { SpectraSounds.play(if (checked) Sfx.TOGGLE_OFF else Sfx.TOGGLE_ON); onCheckedChange(!checked) } },
         modifier = modifier.alpha(if (enabled) 1f else 0.45f),
         subtitle = subtitle,
         iconContainer = iconContainer,
@@ -987,7 +989,7 @@ fun PetalGroupCheckboxRow(
         icon = icon,
         title = title,
         position = position,
-        onClick = { if (enabled) onCheckedChange(!checked) },
+        onClick = { if (enabled) { SpectraSounds.play(if (checked) Sfx.TOGGLE_OFF else Sfx.TOGGLE_ON); onCheckedChange(!checked) } },
         modifier = modifier.alpha(if (enabled) 1f else 0.45f),
         subtitle = subtitle?.takeIf { it.isNotBlank() },
         iconContainer = if (checked) MaterialTheme.colorScheme.primary else container,
