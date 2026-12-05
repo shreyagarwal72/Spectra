@@ -58,11 +58,6 @@ android {
             buildConfigField("boolean", "ALLOW_SELF_UPDATE", "false")
             buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"playstore\"")
         }
-        create("fdroid") {
-            dimension = "distribution"
-            buildConfigField("boolean", "ALLOW_SELF_UPDATE", "false")
-            buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"fdroid\"")
-        }
     }
 
     signingConfigs {

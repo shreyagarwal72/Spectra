@@ -1,9 +1,0 @@
-Spectra v2.0 (200) - Major Release
-
-New Features:
-- M3E welcome screen with animated changelogs from release notes
-- Real changelogs with search and filters, live alerts, and M3E cards
-- Added Telegram channel and group links in README, Settings, and Updates
-
-Bug Fixes:
-- Welcome screen now shows once per update and not again after Reset all

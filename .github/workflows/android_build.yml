@@ -232,7 +232,7 @@ jobs:
           if [ "$IS_BETA" = "true" ]; then
             TASKS=":app:assembleGithubRelease"
           else
-            TASKS=":app:assembleGithubRelease :app:assembleFdroidRelease :app:bundlePlaystoreRelease"
+            TASKS=":app:assembleGithubRelease :app:bundlePlaystoreRelease"
           fi
           if [ "$BUILD_CAPTIONS" = "true" ]; then
             TASKS="$TASKS :captionaddon:assembleRelease"
@@ -249,7 +249,6 @@ jobs:
           mkdir -p build/release
           cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
           if [ "$IS_BETA" != "true" ]; then
-            cp app/build/outputs/apk/fdroid/release/*.apk "build/release/Spectra-FDroid-v${VERSION}-release.apk"
             cp app/build/outputs/bundle/playstoreRelease/*.aab "build/release/Spectra-PlayStore-v${VERSION}.aab"
           fi
           if [ "$BUILD_CAPTIONS" = "true" ]; then
