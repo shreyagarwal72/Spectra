@@ -23,11 +23,12 @@ data class AppProfile(
     val rotation: Int = UNCHANGED,      // ROTATION_AUTO, 0 = portrait lock, 1 = landscape lock (needs Shizuku)
     val fontScale: Int = UNCHANGED,     // percent, e.g. 85..200 (needs Shizuku)
     val animSpeed: Int = UNCHANGED,     // percent, 0 = animations off (needs Shizuku)
+    val tweaks: Map<String, String> = emptyMap(), // OsTweak id to value (needs Shizuku)
 ) {
     val hasEffect: Boolean
         get() = refreshRate != UNCHANGED || mediaVolume != UNCHANGED || brightness != UNCHANGED ||
             ringer != UNCHANGED || dnd != UNCHANGED || ime.isNotBlank() || grayscale != UNCHANGED ||
-            extraDim != UNCHANGED || rotation != UNCHANGED || fontScale != UNCHANGED || animSpeed != UNCHANGED
+            extraDim != UNCHANGED || rotation != UNCHANGED || fontScale != UNCHANGED || animSpeed != UNCHANGED || tweaks.isNotEmpty()
 
     companion object {
         const val UNCHANGED = -1
@@ -48,6 +49,7 @@ object AppProfileCodec {
                     .put("ime", it.ime).put("gray", it.grayscale)
                     .put("dim", it.extraDim).put("rot", it.rotation)
                     .put("fs", it.fontScale).put("anim", it.animSpeed)
+                    .put("tw", JSONObject(it.tweaks))
             )
         }
         return arr.toString()
@@ -75,6 +77,9 @@ object AppProfileCodec {
                     rotation = o.optInt("rot", AppProfile.UNCHANGED),
                     fontScale = o.optInt("fs", AppProfile.UNCHANGED),
                     animSpeed = o.optInt("anim", AppProfile.UNCHANGED),
+                    tweaks = o.optJSONObject("tw")?.let { tw ->
+                        OsTweakCatalog.sanitize(tw.keys().asSequence().associateWith { k -> tw.optString(k) })
+                    }.orEmpty(),
                 )
             }
         } catch (_: Exception) {

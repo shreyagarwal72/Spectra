@@ -4,6 +4,9 @@ package app.spectra.tweaker.ui.screens
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +50,8 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.appprofiles.AppProfile
 import app.spectra.tweaker.features.appprofiles.AppProfileCodec
+import app.spectra.tweaker.features.appprofiles.ProfileOs
+import app.spectra.tweaker.features.appprofiles.OsTweakCatalog
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
@@ -101,7 +106,38 @@ fun AppProfilesScreen(navController: NavController) {
         }
         if (p.fontScale > 0) add("font ${p.fontScale}%")
         if (p.animSpeed >= 0) add(if (p.animSpeed == 0) "no animations" else "animations ${p.animSpeed}%")
+        p.tweaks.keys.forEach { id -> OsTweakCatalog.byId(id)?.let { add(it.title.lowercase()) } }
     }.joinToString(" · ")
+
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)!!.use {
+                        it.write(AppProfileCodec.encode(profiles).toByteArray())
+                    }
+                }.isSuccess
+            }
+            Toast.makeText(context, if (ok) "Profiles exported" else "Export failed", Toast.LENGTH_SHORT).show()
+        }
+    }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val imported = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
+                }.map { AppProfileCodec.decode(it) }.getOrDefault(emptyList())
+            }
+            if (imported.isNotEmpty()) {
+                // Imported profiles arrive switched off so they can be reviewed first.
+                val names = imported.map { it.packageName }.toSet()
+                save(profiles.filterNot { it.packageName in names } + imported.map { it.copy(enabled = false) })
+            }
+            Toast.makeText(context, "Imported ${imported.size} profiles", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     SpectraScaffold(
         title = "App Profiles",
@@ -129,6 +165,18 @@ fun AppProfilesScreen(navController: NavController) {
                     Icon(Icons.Rounded.Add, null)
                     Spacer(Modifier.width(8.dp))
                     Text("New profile")
+                }
+            }
+            item(key = "transfer") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PetalButton(onClick = { importer.launch(arrayOf("application/json")) }, modifier = Modifier.weight(1f)) {
+                        Text("Import")
+                    }
+                    PetalButton(
+                        enabled = profiles.isNotEmpty(),
+                        onClick = { exporter.launch("spectra-profiles.json") },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Export") }
                 }
             }
             if (profiles.isNotEmpty()) {
@@ -205,6 +253,8 @@ private fun ProfileEditorSheet(
     var fontPct by remember { mutableStateOf("-1") }
     var animPct by remember { mutableStateOf("-1") }
     var ime by remember { mutableStateOf("") }
+    var tweaks by remember { mutableStateOf(emptyMap<String, String>()) }
+    val os = remember { ProfileOs.detect(android.os.Build.MANUFACTURER) }
     val imes = remember {
         runCatching {
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -341,6 +391,22 @@ private fun ProfileEditorSheet(
                         )
                     }
                 }
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text("${os.label} options (Shizuku, experimental)", style = PetalText.rowTitle)
+                        OsTweakCatalog.forOs(os).forEach { tweak ->
+                            Text(tweak.title, style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(ExpressiveSegmentItem("", "Keep")) +
+                                    tweak.options.map { ExpressiveSegmentItem(it.first, it.second) },
+                                selectedId = tweaks[tweak.id].orEmpty(),
+                                onItemSelected = { v ->
+                                    tweaks = if (v.isEmpty()) tweaks - tweak.id else tweaks + (tweak.id to v)
+                                },
+                            )
+                        }
+                    }
+                }
                 PetalSettingsSection(title = "Levels (leave blank to keep)") {
                     PetalGroupTextFieldRow(
                         icon = Icons.Rounded.Tune,
@@ -394,6 +460,7 @@ private fun ProfileEditorSheet(
                     rotation = rot.toInt(),
                     fontScale = fontPct.toInt(),
                     animSpeed = animPct.toInt(),
+                    tweaks = tweaks,
                 )
                 PetalButton(
                     enabled = profile.hasEffect,

@@ -46,7 +46,7 @@ object AppProfileManager {
         "global/window_animation_scale",
         "global/transition_animation_scale",
         "global/animator_duration_scale",
-    )
+    ) + OsTweakCatalog.all.map { it.settingId }
     private const val IME_KEY = "secure/default_input_method"
     private val IME_REGEX = Regex("^[A-Za-z0-9_.$/\\-]+$")
 
@@ -175,6 +175,12 @@ object AppProfileManager {
             put("global", "window_animation_scale", scale)
             put("global", "transition_animation_scale", scale)
             put("global", "animator_duration_scale", scale)
+        }
+        // Skip options for another OS, e.g. One UI values imported on a different phone.
+        val os = ProfileOs.detect(android.os.Build.MANUFACTURER)
+        OsTweakCatalog.forOs(os).forEach { tweak ->
+            val value = p.tweaks[tweak.id] ?: return@forEach
+            if (tweak.accepts(value)) put(tweak.namespace, tweak.key, ShellInputValidator.quote(value))
         }
         if (p.ime.isNotBlank() && IME_REGEX.matches(p.ime)) {
             touched.add(IME_KEY)
