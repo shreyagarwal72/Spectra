@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.powermenu
 
+import app.spectra.tweaker.utils.Sfx
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -398,6 +400,7 @@ class PowerMenuController(
                     .background(containerColor)
                     .clickable {
                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        SpectraSounds.play(Sfx.CLICK)
                         onClick()
                     },
                 contentAlignment = Alignment.Center,
@@ -421,7 +424,7 @@ class PowerMenuController(
 
         fun toast(context: Context, text: String) {
             val app = context.applicationContext
-            Handler(Looper.getMainLooper()).post { Toast.makeText(app, text, Toast.LENGTH_LONG).show() }
+            Handler(Looper.getMainLooper()).post { SpectraSounds.toastText(app, text, Toast.LENGTH_LONG).show() }
         }
     }
 }

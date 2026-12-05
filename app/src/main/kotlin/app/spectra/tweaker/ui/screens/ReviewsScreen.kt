@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ fun ReviewsScreen(navController: NavController) {
     var error by remember { mutableStateOf<String?>(null) }
     var canLoadMore by remember { mutableStateOf(false) }
 
-    fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    fun toast(msg: String) = SpectraSounds.toastText(context, msg, Toast.LENGTH_SHORT).show()
 
     suspend fun refresh() {
         error = null

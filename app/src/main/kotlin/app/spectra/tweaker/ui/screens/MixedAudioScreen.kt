@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +101,7 @@ fun MixedAudioScreen(navController: NavController) {
                 if (!shizukuReady) return@HeaderActionIcon
                 scope.launch {
                     withContext(Dispatchers.IO) { MixedAudioHelper.restoreAll(states) }
-                    Toast.makeText(context, "Restored all audio appops", Toast.LENGTH_SHORT).show()
+                    SpectraSounds.toastText(context, "Restored all audio appops", Toast.LENGTH_SHORT).show()
                     reload()
                 }
             })

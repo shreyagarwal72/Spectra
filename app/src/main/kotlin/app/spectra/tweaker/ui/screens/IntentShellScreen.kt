@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -83,7 +84,7 @@ fun IntentShellScreen(navController: NavController) {
     fun copyText(label: String, value: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(label, value))
-        Toast.makeText(context, "$label copied", Toast.LENGTH_SHORT).show()
+        SpectraSounds.toastText(context, "$label copied", Toast.LENGTH_SHORT).show()
     }
 
     val isLocked = lockUntil > System.currentTimeMillis()

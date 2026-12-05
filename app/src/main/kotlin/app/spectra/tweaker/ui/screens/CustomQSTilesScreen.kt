@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Intent
@@ -181,10 +182,10 @@ fun CustomQSTilesScreen(navController: NavController) {
                     StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "${entry.title} is already in Quick Settings"
                     else -> "Dismissed or not added"
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, msg, Toast.LENGTH_SHORT).show()
             }
         } else {
-            Toast.makeText(
+            SpectraSounds.toastText(
                 context,
                 "Swipe down twice → Edit tiles → drag ${entry.title}",
                 Toast.LENGTH_LONG,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -199,7 +200,7 @@ fun VolumePanelExtras(style: String, hapticsEnabled: Boolean, onLeave: () -> Uni
             ) {
                 sleepMinutes = SleepTimer.cycle(context)
                 val message = if (sleepMinutes == 0) "Sleep timer off" else "Media pauses in about $sleepMinutes minutes"
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, message, Toast.LENGTH_SHORT).show()
             }
         }
     }

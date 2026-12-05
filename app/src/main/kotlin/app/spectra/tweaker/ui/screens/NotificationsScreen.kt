@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -259,5 +260,5 @@ private fun filterNotes(notes: List<ReleaseNote>, query: String, type: ChangeTyp
 private fun openOverlaySettings(context: Context) {
     val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
     runCatching { context.startActivity(intent) }
-        .onFailure { Toast.makeText(context, "Could not open overlay settings", Toast.LENGTH_SHORT).show() }
+        .onFailure { SpectraSounds.toastText(context, "Could not open overlay settings", Toast.LENGTH_SHORT).show() }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
@@ -155,7 +156,7 @@ fun FakeCallScreen(navController: NavController) {
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let {
             FakeCallAvatarStore.importUri(context, it)?.let { path -> config = config.copy(avatarPath = path) }
-                ?: Toast.makeText(context, "Couldn't load that photo", Toast.LENGTH_SHORT).show()
+                ?: SpectraSounds.toastText(context, "Couldn't load that photo", Toast.LENGTH_SHORT).show()
         }
     }
     val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -553,7 +554,7 @@ fun FakeCallScreen(navController: NavController) {
                                 now = System.currentTimeMillis()
                                 scheduledAt = now + config.delaySeconds * 1000L
                                 if (!exact) {
-                                    Toast.makeText(context, "Exact alarms are off, timing may drift", Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, "Exact alarms are off, timing may drift", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         },

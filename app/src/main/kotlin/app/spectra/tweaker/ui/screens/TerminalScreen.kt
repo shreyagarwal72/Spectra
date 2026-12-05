@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -345,7 +346,7 @@ fun TerminalScreen(navController: NavController) {
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Local ADB Output", lines.joinToString("\n") { it.text }))
-                        Toast.makeText(context, "Output copied", Toast.LENGTH_SHORT).show()
+                        SpectraSounds.toastText(context, "Output copied", Toast.LENGTH_SHORT).show()
                     },
                     size = 44.dp,
                 )

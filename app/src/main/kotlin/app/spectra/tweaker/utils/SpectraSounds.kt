@@ -4,6 +4,8 @@ package app.spectra.tweaker.utils
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import android.widget.Toast
+import androidx.annotation.StringRes
 import android.os.SystemClock
 import app.spectra.tweaker.data.AppPreferences
 import java.io.File
@@ -160,6 +162,38 @@ object SpectraSounds {
             }
         }
     }
+
+    // region toasts
+
+    private val BAD_TOAST = Regex(
+        "fail|error|couldn.t|could not|can.t|cannot|denied|unable|invalid|not supported|unsupported|not available|timed out|refused|rejected",
+        RegexOption.IGNORE_CASE,
+    )
+    private val GOOD_TOAST = Regex(
+        "saved|applied|enabled|disabled|copied|done|success|restored|exported|imported|updated|cleared|installed|granted|started|stopped|complete|reset|removed|added|created|activated|unlocked",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private fun toastCue(text: CharSequence?) {
+        val s = text?.toString().orEmpty()
+        when {
+            BAD_TOAST.containsMatchIn(s) -> play(Sfx.ERROR)
+            GOOD_TOAST.containsMatchIn(s) -> play(Sfx.SUCCESS)
+        }
+    }
+
+    /** Drop-in for Toast.makeText that also plays an error/success sound judged from the message. */
+    fun toastText(ctx: Context, text: CharSequence, duration: Int): Toast {
+        toastCue(text)
+        return Toast.makeText(ctx, text, duration)
+    }
+
+    fun toastText(ctx: Context, @StringRes res: Int, duration: Int): Toast {
+        toastCue(runCatching { ctx.getString(res) }.getOrNull())
+        return Toast.makeText(ctx, res, duration)
+    }
+
+    // endregion
 
     // region synthesis
 

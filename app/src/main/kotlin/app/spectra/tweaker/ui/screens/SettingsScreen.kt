@@ -226,9 +226,9 @@ fun SettingsScreen(navController: NavController) {
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { it.write(json.toString(2).toByteArray()) }
                 }
-                Toast.makeText(context, "Spectra backup saved", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Spectra backup saved", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(context, "Backup failed: ${e.message}", Toast.LENGTH_LONG).show()
+                SpectraSounds.toastText(context, "Backup failed: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -257,9 +257,9 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("custom_haptics_enabled")) AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, json.getBoolean("custom_haptics_enabled"))
                 if (json.has("double_tap_back_enabled")) AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_ENABLED, json.getBoolean("double_tap_back_enabled"))
                 if (json.has("flip_dnd_enabled")) AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, json.getBoolean("flip_dnd_enabled"))
-                Toast.makeText(context, "Settings restored", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Settings restored", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(context, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
+                SpectraSounds.toastText(context, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -312,7 +312,7 @@ fun SettingsScreen(navController: NavController) {
                         scope.launch {
                             AppPreferences.clearAll()
                             AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
-                            Toast.makeText(context, "All settings reset", Toast.LENGTH_SHORT).show()
+                            SpectraSounds.toastText(context, "All settings reset", Toast.LENGTH_SHORT).show()
                         }
                     },
                     modifier = Modifier.weight(1f),
@@ -353,7 +353,7 @@ fun SettingsScreen(navController: NavController) {
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Spectra Diagnostics", diagText))
-                        Toast.makeText(context, "Diagnostics copied", Toast.LENGTH_SHORT).show()
+                        SpectraSounds.toastText(context, "Diagnostics copied", Toast.LENGTH_SHORT).show()
                         showBuildInfoSheet = false
                     },
                     modifier = Modifier.weight(1f),
@@ -1057,7 +1057,7 @@ fun SettingsScreen(navController: NavController) {
             onConfirm = {
                 val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra ADB Permissions", adbGrantCmd))
-                Toast.makeText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
                 showAdbPermDialog = false
             },
             dismissText = "Close",
@@ -1086,7 +1086,7 @@ fun SettingsScreen(navController: NavController) {
                                     PermissionManager.buildGrantAllShellScript(context.packageName)
                                 )
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                    Toast.makeText(context, "Permissions granted via Shizuku", Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, "Permissions granted via Shizuku", Toast.LENGTH_SHORT).show()
                                     showAdbPermDialog = false
                                 }
                             }

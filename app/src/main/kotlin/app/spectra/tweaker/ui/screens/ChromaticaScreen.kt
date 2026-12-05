@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -51,7 +52,7 @@ fun ChromaticaScreen(navController: NavController) {
     }
     val rootMode = cfg.mode == ChromaMode.ROOT
 
-    fun toast(m: String) = Toast.makeText(context, m, Toast.LENGTH_LONG).show()
+    fun toast(m: String) = SpectraSounds.toastText(context, m, Toast.LENGTH_LONG).show()
 
     if (showPicker) {
         SpectraColorPickerDialog(

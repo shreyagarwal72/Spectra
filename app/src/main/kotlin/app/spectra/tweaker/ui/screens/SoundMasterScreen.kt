@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -105,7 +106,7 @@ fun SoundMasterScreen(navController: NavController) {
             SoundMasterService.projectionData = result.data
             context.startForegroundService(Intent(context, SoundMasterService::class.java))
             serviceRunning = true
-            Toast.makeText(context, "SoundMaster started", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, "SoundMaster started", Toast.LENGTH_SHORT).show()
         }
     }
 

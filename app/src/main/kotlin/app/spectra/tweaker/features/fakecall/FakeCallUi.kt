@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fakecall
 
+import app.spectra.tweaker.utils.SpectraSounds
+import app.spectra.tweaker.utils.Sfx
 import android.app.Activity
 import android.graphics.BitmapFactory
 import android.view.HapticFeedbackConstants
@@ -939,7 +941,16 @@ private fun MiniPill(label: String, icon: ImageVector, container: Color, content
     }
 }
 
-private fun View.haptic(kind: Int) { performHapticFeedback(kind) }
+private fun View.haptic(kind: Int) {
+    performHapticFeedback(kind)
+    SpectraSounds.play(
+        when (kind) {
+            HapticFeedbackConstants.CONFIRM -> Sfx.CONFIRM
+            HapticFeedbackConstants.REJECT -> Sfx.BACK
+            else -> Sfx.SELECT
+        },
+    )
+}
 
 private fun formatDuration(totalSec: Int): String {
     val h = totalSec / 3600

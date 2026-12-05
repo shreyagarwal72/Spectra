@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -175,7 +176,7 @@ fun LanInspectorScreen(navController: NavController) {
                                 val cm = context.getSystemService(ClipboardManager::class.java)
                                 val summary = "IP: $localIp\nGateway: $gatewayIp\nDNS: $dnsServers\nSpeed: $linkSpeed ($wifiBand)"
                                 cm?.setPrimaryClip(ClipData.newPlainText("Spectra LAN", summary))
-                                Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
+                                SpectraSounds.toastText(context, "Copied!", Toast.LENGTH_SHORT).show()
                             },
                         )
                     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.os.Build
@@ -43,7 +44,7 @@ class VolumePanelTileService : TileService() {
         scope.launch {
             val enabled = AppPreferences.get(AppPreferences.VOLUME_STYLES_ENABLED, false).first()
             if (!enabled) {
-                Toast.makeText(
+                SpectraSounds.toastText(
                     this@VolumePanelTileService,
                     "Enable M3E Volume Panel in Spectra first",
                     Toast.LENGTH_SHORT,

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
+import app.spectra.tweaker.utils.Sfx
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,6 +96,7 @@ fun LiveCaptionScreen(navController: NavController) {
             },
             confirmButton = {
                 Button(onClick = {
+                    SpectraSounds.play(Sfx.CONFIRM)
                     val chosen = asset
                     pendingAsset = null
                     scope.launch { CaptionAddonInstaller.downloadVerifyAndInstall(context, chosen) }
@@ -102,7 +105,7 @@ fun LiveCaptionScreen(navController: NavController) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingAsset = null }) {
+                TextButton(onClick = { SpectraSounds.play(Sfx.CLICK); pendingAsset = null }) {
                     Text("Not now")
                 }
             },

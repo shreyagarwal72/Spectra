@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,7 +93,7 @@ fun AccessibilityManagerScreen(navController: NavController) {
                             scope.launch {
                                 val restored = SpectraA11yManager.enforceKeepAlive(context)
                                 reload()
-                                Toast.makeText(
+                                SpectraSounds.toastText(
                                     context,
                                     if (restored > 0) "Restored $restored service(s)" else "All keep-alive services active",
                                     Toast.LENGTH_SHORT,
@@ -129,7 +130,7 @@ fun AccessibilityManagerScreen(navController: NavController) {
                                         scope.launch {
                                             val ok = SpectraA11yManager.setServiceEnabled(context, svc.id, enable)
                                             if (!ok) {
-                                                Toast.makeText(
+                                                SpectraSounds.toastText(
                                                     context,
                                                     "Grant WRITE_SECURE_SETTINGS or Shizuku first",
                                                     Toast.LENGTH_SHORT,

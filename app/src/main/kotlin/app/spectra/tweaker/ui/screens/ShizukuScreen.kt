@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -299,7 +300,7 @@ fun ShizukuScreen(navController: NavController) {
                                     {
                                         scope.launch {
                                             val ok = withContext(Dispatchers.IO) { ShizukuProcessHelper.runCommand("dumpsys deviceidle force-idle") }
-                                            android.widget.Toast.makeText(context, if (ok) "Deep Doze enabled" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, if (ok) "Deep Doze enabled" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 } else null,
@@ -324,7 +325,7 @@ fun ShizukuScreen(navController: NavController) {
                                                         "settings put global animator_duration_scale 0.5",
                                                 )
                                             }
-                                            android.widget.Toast.makeText(context, if (ok) "Animations set to 0.5x" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, if (ok) "Animations set to 0.5x" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 } else null,
@@ -343,7 +344,7 @@ fun ShizukuScreen(navController: NavController) {
                                     {
                                         scope.launch {
                                             val ok = withContext(Dispatchers.IO) { ShizukuProcessHelper.runCommand("settings put global captive_portal_mode 0") }
-                                            android.widget.Toast.makeText(context, if (ok) "Captive portal disabled" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, if (ok) "Captive portal disabled" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 } else null,
@@ -366,7 +367,7 @@ fun ShizukuScreen(navController: NavController) {
                                                     "cur=\$(settings get system show_touches); [ \"\$cur\" = \"1\" ] && settings put system show_touches 0 || settings put system show_touches 1",
                                                 )
                                             }
-                                            android.widget.Toast.makeText(context, if (ok) "Toggled show touches" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, if (ok) "Toggled show touches" else "Failed", android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 } else null,

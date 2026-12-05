@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -183,7 +184,7 @@ fun EyeDropperScreen(navController: NavController) {
                                                 onClick = {
                                                     val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                                     cb.setPrimaryClip(ClipData.newPlainText("Color", hexValue))
-                                                    Toast.makeText(context, "Copied $hexValue", Toast.LENGTH_SHORT).show()
+                                                    SpectraSounds.toastText(context, "Copied $hexValue", Toast.LENGTH_SHORT).show()
                                                 },
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                             ) {

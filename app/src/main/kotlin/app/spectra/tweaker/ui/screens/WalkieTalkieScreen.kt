@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -272,7 +273,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                                     onClick = {
                                         val cb = context.getSystemService(ClipboardManager::class.java)
                                         cb?.setPrimaryClip(ClipData.newPlainText("IP", myIp))
-                                        Toast.makeText(context, "IP copied!", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, "IP copied!", Toast.LENGTH_SHORT).show()
                                     },
                                 )
                                 textField(

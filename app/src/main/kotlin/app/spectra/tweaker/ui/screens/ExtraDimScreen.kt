@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,7 @@ fun ExtraDimScreen(navController: NavController) {
                         if (ExtraDimHelper.setActivated(context, next)) {
                             active = next
                         } else {
-                            Toast.makeText(context, "Grant WRITE_SECURE_SETTINGS or Shizuku", Toast.LENGTH_SHORT).show()
+                            SpectraSounds.toastText(context, "Grant WRITE_SECURE_SETTINGS or Shizuku", Toast.LENGTH_SHORT).show()
                         }
                     },
                 )

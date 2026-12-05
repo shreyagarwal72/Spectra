@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
@@ -287,7 +288,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             val now = android.os.SystemClock.elapsedRealtime()
             if (now - lastDeniedToastAt < 3000L) return
             lastDeniedToastAt = now
-            android.widget.Toast.makeText(
+            SpectraSounds.toastText(
                 this,
                 "Grant Do Not Disturb access to change this volume",
                 android.widget.Toast.LENGTH_SHORT,
@@ -309,7 +310,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             AudioManager.RINGER_MODE_VIBRATE -> if (dndGranted) {
                 AudioManager.RINGER_MODE_SILENT
             } else {
-                android.widget.Toast.makeText(
+                SpectraSounds.toastText(
                     this,
                     "Grant Do Not Disturb access for Silent mode",
                     android.widget.Toast.LENGTH_SHORT,

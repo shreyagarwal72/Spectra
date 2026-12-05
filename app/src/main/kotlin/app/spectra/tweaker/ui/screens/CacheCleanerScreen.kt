@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -341,7 +342,7 @@ fun CacheCleanerScreen(navController: NavController) {
                         val rule = newRule.trim()
                         if (rule.isEmpty()) return@PetalTonalButton
                         if (runCatching { Regex(rule) }.isFailure) {
-                            Toast.makeText(context, "Invalid regex", Toast.LENGTH_SHORT).show()
+                            SpectraSounds.toastText(context, "Invalid regex", Toast.LENGTH_SHORT).show()
                         } else scope.launch {
                             AppPreferences.set(AppPreferences.JUNK_CUSTOM_RULES, (ruleList + rule).distinct().joinToString("\n"))
                             newRule = ""

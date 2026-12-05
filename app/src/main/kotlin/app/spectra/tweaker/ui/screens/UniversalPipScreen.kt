@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Intent
@@ -139,7 +140,7 @@ fun UniversalPipScreen(navController: NavController) {
                                             }
                                             pipActive = withContext(Dispatchers.IO) { PipHelper.isPipActive() }
                                             if (!ok) {
-                                                Toast.makeText(context, "Could not start PiP", Toast.LENGTH_SHORT).show()
+                                                SpectraSounds.toastText(context, "Could not start PiP", Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     },
@@ -196,7 +197,7 @@ fun UniversalPipScreen(navController: NavController) {
                                             Manifest.permission.POST_NOTIFICATIONS
                                         ) != PackageManager.PERMISSION_GRANTED
                                     ) {
-                                        Toast.makeText(context, "Notification permission required", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, "Notification permission required", Toast.LENGTH_SHORT).show()
                                         return@PetalButton
                                     }
                                     val pi = PendingIntent.getBroadcast(
@@ -214,7 +215,7 @@ fun UniversalPipScreen(navController: NavController) {
                                         .setPriority(NotificationCompat.PRIORITY_LOW)
                                         .build()
                                     NotificationManagerCompat.from(context).notify(4104, noti)
-                                    Toast.makeText(context, "PiP notification posted", Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, "PiP notification posted", Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {

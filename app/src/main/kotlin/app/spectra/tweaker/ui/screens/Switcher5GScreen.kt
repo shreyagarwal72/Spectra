@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -64,7 +65,7 @@ fun Switcher5GScreen(navController: NavController) {
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
-            Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -88,7 +89,7 @@ fun Switcher5GScreen(navController: NavController) {
                 runShizukuCommand("settings put global preferred_network_mode $mode") ||
                     runShizukuCommand("settings put global preferred_network_mode1 $mode")
             }
-            Toast.makeText(
+            SpectraSounds.toastText(
                 context,
                 if (ok) "Applied $label" else "Requires Shizuku permission or use Radio Info",
                 Toast.LENGTH_SHORT,
@@ -105,32 +106,32 @@ fun Switcher5GScreen(navController: NavController) {
             val intent = Intent(Intent.ACTION_MAIN).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (runCatching { context.startActivity(intent) }.isSuccess) return
         }
-        Toast.makeText(context, "Radio Info activity not available on this ROM", Toast.LENGTH_SHORT).show()
+        SpectraSounds.toastText(context, "Radio Info activity not available on this ROM", Toast.LENGTH_SHORT).show()
     }
 
     fun lockWifiBand(minFreqMhz: Int?, maxFreqMhz: Int?, label: String) {
         scope.launch {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
             if (wifiManager == null) {
-                Toast.makeText(context, "Wi-Fi service unavailable", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Wi-Fi service unavailable", Toast.LENGTH_SHORT).show()
                 return@launch
             }
             if (minFreqMhz == null || maxFreqMhz == null) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     runCatching { wifiManager.removeNetworkSuggestions(emptyList()) }
                 }
-                Toast.makeText(context, "Wi-Fi band lock cleared (Auto)", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Wi-Fi band lock cleared (Auto)", Toast.LENGTH_SHORT).show()
                 return@launch
             }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                Toast.makeText(context, "Requires Android 10+", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Requires Android 10+", Toast.LENGTH_SHORT).show()
                 return@launch
             }
             @Suppress("DEPRECATION")
             val info = wifiManager.connectionInfo
             val rawSsid = info?.ssid?.trim('"')
             if (rawSsid.isNullOrBlank() || rawSsid == "<unknown ssid>") {
-                Toast.makeText(context, "Connect to a Wi-Fi network first", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Connect to a Wi-Fi network first", Toast.LENGTH_SHORT).show()
                 return@launch
             }
             @Suppress("DEPRECATION")
@@ -141,7 +142,7 @@ fun Switcher5GScreen(navController: NavController) {
                     ?.BSSID
             }.getOrNull()
             if (matchingBssid == null) {
-                Toast.makeText(context, "No $label AP found for $rawSsid", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "No $label AP found for $rawSsid", Toast.LENGTH_SHORT).show()
                 return@launch
             }
             val suggestion = WifiNetworkSuggestion.Builder()
@@ -150,7 +151,7 @@ fun Switcher5GScreen(navController: NavController) {
                 .setPriority(100)
                 .build()
             val status = wifiManager.addNetworkSuggestions(listOf(suggestion))
-            Toast.makeText(
+            SpectraSounds.toastText(
                 context,
                 if (status == WifiManager.STATUS_NETWORK_SUGGESTIONS_SUCCESS) "Pinned $rawSsid to $label"
                 else "Band suggestion status: $status",

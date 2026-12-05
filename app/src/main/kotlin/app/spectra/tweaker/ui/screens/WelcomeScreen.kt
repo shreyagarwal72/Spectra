@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -362,7 +363,7 @@ private fun AdbPermissionsDialog(onDismiss: () -> Unit) {
         onConfirm = {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("Spectra ADB Permissions", command))
-            Toast.makeText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
             onDismiss()
         },
         dismissText = "Close",

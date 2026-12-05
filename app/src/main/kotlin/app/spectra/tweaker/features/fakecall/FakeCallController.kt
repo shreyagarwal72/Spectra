@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fakecall
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.os.SystemClock
 import android.widget.Toast
@@ -211,6 +212,6 @@ object FakeCallController {
     }
 
     private fun toast(msg: String) {
-        appContext?.let { Toast.makeText(it, msg, Toast.LENGTH_SHORT).show() }
+        appContext?.let { SpectraSounds.toastText(it, msg, Toast.LENGTH_SHORT).show() }
     }
 }

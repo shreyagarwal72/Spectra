@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.net.Uri
 import android.widget.Toast
@@ -75,7 +76,7 @@ fun LookbackScreen(navController: NavController) {
                 .onFailure {
                     selectedApk = null
                     resultLog = it.message ?: "Failed to read APK"
-                    Toast.makeText(context, resultLog, Toast.LENGTH_LONG).show()
+                    SpectraSounds.toastText(context, resultLog, Toast.LENGTH_LONG).show()
                 }
         }
     }
@@ -174,7 +175,7 @@ fun LookbackScreen(navController: NavController) {
                                             busy = false
                                             selectedApk = null
                                             resultLog = msg
-                                            Toast.makeText(
+                                            SpectraSounds.toastText(
                                                 context,
                                                 if (ok) "Installed successfully" else "Install failed",
                                                 Toast.LENGTH_LONG

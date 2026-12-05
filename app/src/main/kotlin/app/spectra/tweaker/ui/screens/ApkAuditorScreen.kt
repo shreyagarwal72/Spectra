@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -134,7 +135,7 @@ fun ApkAuditorScreen(navController: NavController) {
                                 File(app.sourceDir).copyTo(outFile, overwrite = true)
                             }.isSuccess
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(
+                                SpectraSounds.toastText(
                                     context,
                                     if (ok) "Saved to Downloads/Spectra/" else "Failed to extract APK",
                                     Toast.LENGTH_LONG,

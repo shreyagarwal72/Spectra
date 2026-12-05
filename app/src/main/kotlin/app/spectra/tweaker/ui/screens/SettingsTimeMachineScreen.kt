@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,7 +88,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                 if (old == null || live == null) null else SettingsTimeMachine.diff(old, live)
             }
             if (result == null) {
-                Toast.makeText(context, "Could not read settings (is Shizuku running?)", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Could not read settings (is Shizuku running?)", Toast.LENGTH_SHORT).show()
             } else {
                 comparing = meta
                 changes = result
@@ -102,7 +103,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
             busy = true
             val label = "Snapshot " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
             val meta = withContext(Dispatchers.IO) { SettingsTimeMachine.snapshot(context, label) }
-            Toast.makeText(
+            SpectraSounds.toastText(
                 context,
                 if (meta != null) "Saved ${meta.keyCount} settings" else "Snapshot failed (is Shizuku running?)",
                 Toast.LENGTH_SHORT,
@@ -116,7 +117,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { SettingsTimeMachine.revert(change) }
             if (ok) changes = changes.filterNot { it.id == change.id }
-            Toast.makeText(context, if (ok) "Reverted ${change.key}" else "Could not revert ${change.key}", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, if (ok) "Reverted ${change.key}" else "Could not revert ${change.key}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -128,7 +129,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                 targets.filter { SettingsTimeMachine.revert(it) }.map { it.id }.toSet()
             }
             changes = changes.filterNot { it.id in reverted }
-            Toast.makeText(context, "Reverted ${reverted.size} of ${targets.size}", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, "Reverted ${reverted.size} of ${targets.size}", Toast.LENGTH_SHORT).show()
             busy = false
         }
     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +130,7 @@ fun ThemePatcherScreen(navController: NavController) {
                                         context.startActivity(launch)
                                     }.isSuccess
                                     if (!launched) {
-                                        Toast.makeText(context, "Unable to launch Theme Store", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, "Unable to launch Theme Store", Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),

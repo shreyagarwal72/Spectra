@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ fun DisplayScalingScreen(navController: NavController) {
                 ShizukuProcessHelper.runCommand("wm density reset")
             }
             activeDpi = currentDpi
-            Toast.makeText(context, "Reverted to stock DPI", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, "Reverted to stock DPI", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -126,7 +127,7 @@ fun DisplayScalingScreen(navController: NavController) {
                     activeDpi = dpi
                     confirmSheetVisible = true
                 } else {
-                    Toast.makeText(context, "Failed to set DPI", Toast.LENGTH_SHORT).show()
+                    SpectraSounds.toastText(context, "Failed to set DPI", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -196,7 +197,7 @@ fun DisplayScalingScreen(navController: NavController) {
                                 scope.launch(Dispatchers.IO) {
                                     ShizukuProcessHelper.runCommand("wm density reset")
                                     withContext(Dispatchers.Main) {
-                                        Toast.makeText(context, "DPI reset to stock", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, "DPI reset to stock", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             },

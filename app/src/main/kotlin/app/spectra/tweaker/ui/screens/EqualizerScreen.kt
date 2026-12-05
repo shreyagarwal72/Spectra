@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -733,7 +734,7 @@ fun EqualizerScreen(navController: NavController) {
                                 scope.launch {
                                     AppPreferences.set(AppPreferences.BT_EQ_PROFILES_JSON, nextJson.toString())
                                 }
-                                Toast.makeText(eqContext, "Saved EQ for $connectedBtName", Toast.LENGTH_SHORT).show()
+                                SpectraSounds.toastText(eqContext, "Saved EQ for $connectedBtName", Toast.LENGTH_SHORT).show()
                             },
                         )
                         if (btJson.has(connectedBtName)) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.widgets
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.widget.Toast
 import androidx.glance.GlanceId
@@ -83,6 +84,6 @@ class WidgetActionCallback : ActionCallback {
     }
 
     private suspend fun toast(context: Context, text: String) = withContext(Dispatchers.Main) {
-        Toast.makeText(context.applicationContext, text, Toast.LENGTH_SHORT).show()
+        SpectraSounds.toastText(context.applicationContext, text, Toast.LENGTH_SHORT).show()
     }
 }

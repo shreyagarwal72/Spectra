@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.pm.ApplicationInfo
@@ -82,7 +83,7 @@ fun PrivacyGuardScreen(navController: NavController) {
         } else {
             cm?.setPrimaryClip(ClipData.newPlainText("", ""))
         }
-        Toast.makeText(context, "Clipboard cleared", Toast.LENGTH_SHORT).show()
+        SpectraSounds.toastText(context, "Clipboard cleared", Toast.LENGTH_SHORT).show()
     }
 
     if (showBucketSheet && selectedPkg != null) {
@@ -109,7 +110,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             scope.launch(Dispatchers.IO) {
                                 val ok = ShizukuProcessHelper.runCommand("am set-standby-bucket $pkgName $bucket")
                                 withContext(Dispatchers.Main) {
-                                    Toast.makeText(
+                                    SpectraSounds.toastText(
                                         context,
                                         if (ok) "$appName → $bucket" else "Failed (Shizuku required)",
                                         Toast.LENGTH_SHORT,
@@ -163,7 +164,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                                     scope.launch {
                                         AppPreferences.set(AppPreferences.CLIPBOARD_AUTO_CLEAR_SECS, secs)
                                         if (secs > 0) {
-                                            Toast.makeText(context, "Clearing clipboard in ${secs}s", Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, "Clearing clipboard in ${secs}s", Toast.LENGTH_SHORT).show()
                                             delay(secs * 1000L)
                                             clearClipboardNow()
                                         }

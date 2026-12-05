@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
 import android.content.ComponentName
 import android.content.Context
@@ -82,7 +83,7 @@ fun SignalLockScreen(navController: NavController) {
         mode = withContext(Dispatchers.IO) { CellularController.current() }?.name.orEmpty()
     }
 
-    fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    fun toast(text: String) = SpectraSounds.toastText(context, text, Toast.LENGTH_SHORT).show()
 
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { tick++ }
     fun askForeground() {

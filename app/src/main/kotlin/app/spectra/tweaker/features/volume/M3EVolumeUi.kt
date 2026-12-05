@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import app.spectra.tweaker.utils.SpectraSounds
+import app.spectra.tweaker.utils.Sfx
 import android.graphics.drawable.Drawable
 import android.media.AudioManager
 import android.os.Build
@@ -154,6 +156,7 @@ fun M3EVolumeBar(
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        SpectraSounds.play(Sfx.CLICK)
                         onInteractionStart()
                         onRingerClick()
                     },
@@ -184,6 +187,7 @@ fun M3EVolumeBar(
                     .clip(CircleShape)
                     .clickable {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        SpectraSounds.play(Sfx.CLICK)
                         onCaptionClick()
                     },
                 contentAlignment = Alignment.Center,
@@ -202,6 +206,7 @@ fun M3EVolumeBar(
                     .clip(CircleShape)
                     .clickable {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        SpectraSounds.play(Sfx.CLICK)
                         onExpandClick()
                     },
                 contentAlignment = Alignment.Center,
@@ -259,6 +264,7 @@ fun M3EVerticalSlider(
                     if (currentHaptics && step != lastTick) {
                         lastTick = step
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        SpectraSounds.play(Sfx.SLIDER_TICK)
                     }
                     dragFraction = f
                     currentOnChange(f)
@@ -419,6 +425,7 @@ fun M3EStreamRow(
         if (hapticsEnabled && step != lastTick) {
             lastTick = step
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            SpectraSounds.play(Sfx.SLIDER_TICK)
         }
     }
 
@@ -602,6 +609,7 @@ private fun ClassicStreamRow(
         if (currentHaptics && step != lastTick) {
             lastTick = step
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            SpectraSounds.play(Sfx.SLIDER_TICK)
         }
         currentOnChange(f)
     }
@@ -771,6 +779,7 @@ internal fun M3EConnectedActions(
             Surface(
                 onClick = {
                     if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    SpectraSounds.play(Sfx.CLICK)
                     item.onClick()
                 },
                 modifier = Modifier.weight(item.weight).fillMaxHeight(),
@@ -807,6 +816,7 @@ internal fun M3EMoreOptionsToggle(
     Surface(
         onClick = {
             if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            SpectraSounds.play(Sfx.CLICK)
             onClick()
         },
         modifier = modifier.height(40.dp),

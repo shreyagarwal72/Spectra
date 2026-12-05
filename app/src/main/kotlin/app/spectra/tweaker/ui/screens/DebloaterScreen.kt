@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.content.Intent
 import android.net.Uri
@@ -140,7 +141,7 @@ fun DebloaterScreen(navController: NavController) {
             val json = DebloaterHelper.exportPackagesJson(itemsList)
             context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Exported debloat profile", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, "Exported debloat profile", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -160,7 +161,7 @@ fun DebloaterScreen(navController: NavController) {
                 }
                 entries.size
             }
-            Toast.makeText(context, "Applied $count imported entries", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, "Applied $count imported entries", Toast.LENGTH_SHORT).show()
             reload(false)
         }
     }
@@ -270,7 +271,7 @@ fun DebloaterScreen(navController: NavController) {
                                     val (ok, msg) = withContext(Dispatchers.IO) {
                                         DebloaterHelper.setPackageEnabled(item.packageName, item.isDisabled)
                                     }
-                                    Toast.makeText(context, msg.ifBlank { if (ok) "Done" else "Failed" }, Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, msg.ifBlank { if (ok) "Done" else "Failed" }, Toast.LENGTH_SHORT).show()
                                     activeItem = null
                                     reload(false)
                                 }
@@ -301,7 +302,7 @@ fun DebloaterScreen(navController: NavController) {
                                     val (ok, msg) = withContext(Dispatchers.IO) {
                                         DebloaterHelper.reinstallExisting(item.packageName)
                                     }
-                                    Toast.makeText(context, msg.ifBlank { if (ok) "Restored" else "Failed" }, Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, msg.ifBlank { if (ok) "Restored" else "Failed" }, Toast.LENGTH_SHORT).show()
                                     activeItem = null
                                     reload(false)
                                 }

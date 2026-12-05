@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -115,12 +116,12 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 tweakStates[tweak.id] = enable
                 if (restartUiAfterChange && (tweak.requiresSystemUiReload || tweak.oem == OemCategory.OPLUS)) {
                     if (!FlagshipUnlocksHelper.reloadSystemUi()) {
-                        Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
+                        SpectraSounds.toastText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
                     }
                 }
             } else {
                 writeBlocked = FlagshipUnlocksHelper.permissionBlocked
-                Toast.makeText(context, FlagshipUnlocksHelper.lastError ?: "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
+                SpectraSounds.toastText(context, FlagshipUnlocksHelper.lastError ?: "Failed to apply ${tweak.title}", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -145,7 +146,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
                             refreshStates()
                             isBusy = false
-                            Toast.makeText(context, "Reset $count tweaks to stock", Toast.LENGTH_SHORT).show()
+                            SpectraSounds.toastText(context, "Reset $count tweaks to stock", Toast.LENGTH_SHORT).show()
                         }
                     },
                 )
@@ -159,7 +160,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         showActionsSheet = false
                         scope.launch {
                             val ok = FlagshipUnlocksHelper.reloadSystemUi()
-                            Toast.makeText(
+                            SpectraSounds.toastText(
                                 context,
                                 if (ok) "SystemUI reloaded" else "Failed to reload SystemUI — check Shizuku",
                                 Toast.LENGTH_SHORT,
@@ -220,7 +221,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             if (ShizukuManager.isRunning()) {
                                 ShizukuManager.requestPermission()
                             } else {
-                                Toast.makeText(context, "Start Shizuku service first", Toast.LENGTH_SHORT).show()
+                                SpectraSounds.toastText(context, "Start Shizuku service first", Toast.LENGTH_SHORT).show()
                             }
                         },
                     )
@@ -253,7 +254,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
                             refreshStates()
                             isBusy = false
-                            Toast.makeText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
+                            SpectraSounds.toastText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
                         }
                     },
                     onSecondaryClick = { showActionsSheet = true },
@@ -278,7 +279,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
                                     )
                                 } catch (_: Exception) {
-                                    Toast.makeText(context, "Open Settings > Developer options manually", Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, "Open Settings > Developer options manually", Toast.LENGTH_SHORT).show()
                                 }
                             },
                         )
@@ -315,7 +316,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                                 val res = OplusEffectsHelper.setEffect(fx, enable, restartUiAfterChange)
                                                 writeBlocked = FlagshipUnlocksHelper.permissionBlocked
                                                 if (res.applied) effectStates[fx.id] = enable
-                                                Toast.makeText(
+                                                SpectraSounds.toastText(
                                                     context,
                                                     when {
                                                         !res.applied -> FlagshipUnlocksHelper.lastError
@@ -348,11 +349,11 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             if (ok) {
                                 tweakStates[aodTweak.id] = full
                                 if (restartUiAfterChange && !FlagshipUnlocksHelper.reloadSystemUi()) {
-                                    Toast.makeText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, "Saved, but System UI did not restart — use Force Stop", Toast.LENGTH_SHORT).show()
                                 }
                             } else {
                                 writeBlocked = FlagshipUnlocksHelper.permissionBlocked
-                                Toast.makeText(context, FlagshipUnlocksHelper.lastError ?: "Failed to change AOD style", Toast.LENGTH_SHORT).show()
+                                SpectraSounds.toastText(context, FlagshipUnlocksHelper.lastError ?: "Failed to change AOD style", Toast.LENGTH_SHORT).show()
                             }
                             isBusy = false
                         }
@@ -416,7 +417,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 onClick = {
                                     scope.launch {
                                         val ok = FlagshipUnlocksHelper.reloadSystemUi()
-                                        Toast.makeText(context, if (ok) "System UI restarted" else "Couldn't restart System UI — try Force Stop", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, if (ok) "System UI restarted" else "Couldn't restart System UI — try Force Stop", Toast.LENGTH_SHORT).show()
                                     }
                                 },
                             )
@@ -429,7 +430,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 onClick = {
                                     scope.launch {
                                         val ok = FlagshipUnlocksHelper.forceStopSystemUi()
-                                        Toast.makeText(context, if (ok) "System UI restarted" else "Force stop failed — check Shizuku", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, if (ok) "System UI restarted" else "Force stop failed — check Shizuku", Toast.LENGTH_SHORT).show()
                                     }
                                 },
                             )
@@ -444,7 +445,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                         val text = FlagshipUnlocksHelper.diagnostics()
                                         val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                         cm.setPrimaryClip(android.content.ClipData.newPlainText("Spectra diagnostics", text))
-                                        Toast.makeText(context, "Diagnostics copied (${text.length} chars)", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, "Diagnostics copied (${text.length} chars)", Toast.LENGTH_SHORT).show()
                                     }
                                 },
                             )
@@ -460,7 +461,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                         val res = OplusEffectsHelper.resetToStock(restartUiAfterChange)
                                         refreshStates()
                                         isBusy = false
-                                        Toast.makeText(
+                                        SpectraSounds.toastText(
                                             context,
                                             when {
                                                 !res.applied -> "Some effects could not be reset"
@@ -499,7 +500,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                             context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                                         }.isSuccess
                                         if (!launched) {
-                                            Toast.makeText(context, "Can't open ${app.title}", Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, "Can't open ${app.title}", Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                 )
@@ -513,7 +514,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                         scope.launch {
                                             val ok = OplusEffectsHelper.removeApp(app.packageName)
                                             appInstalled[app.packageName] = OplusEffectsHelper.isInstalled(app.packageName)
-                                            Toast.makeText(context, if (ok) "${app.title} removed" else "Couldn't remove ${app.title}", Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, if (ok) "${app.title} removed" else "Couldn't remove ${app.title}", Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                 )
@@ -584,7 +585,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             onClick = {
                                 scope.launch {
                                     val ok = FlagshipUnlocksHelper.reloadSystemUi()
-                                    Toast.makeText(
+                                    SpectraSounds.toastText(
                                         context,
                                         if (ok) "SystemUI reloaded" else "Failed to reload SystemUI — check Shizuku",
                                         Toast.LENGTH_SHORT,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -152,7 +153,7 @@ fun InstallQuarantineScreen(navController: NavController) {
                                                     QuarantineLog.encode(log.filterNot { it.packageName == entry.packageName }),
                                                 )
                                             }
-                                            Toast.makeText(
+                                            SpectraSounds.toastText(
                                                 context,
                                                 if (ok) "Released ${entry.label}" else "Could not release (is Shizuku running?)",
                                                 Toast.LENGTH_SHORT,

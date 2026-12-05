@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -135,7 +136,7 @@ fun TempPermissionsScreen(navController: NavController) {
                                     IconButton(onClick = {
                                         scope.launch {
                                             val ok = withContext(Dispatchers.IO) { TempPermissions.revokeNow(context.applicationContext, g) }
-                                            Toast.makeText(
+                                            SpectraSounds.toastText(
                                                 context,
                                                 if (ok) "Revoked ${shortName(g.permission)}" else "Could not revoke (is Shizuku running?)",
                                                 Toast.LENGTH_SHORT,
@@ -173,7 +174,7 @@ fun TempPermissionsScreen(navController: NavController) {
                     val ok = withContext(Dispatchers.IO) {
                         TempPermissions.grant(context.applicationContext, app.pkg, app.label, perm, minutes)
                     }
-                    Toast.makeText(
+                    SpectraSounds.toastText(
                         context,
                         if (ok) "${shortName(perm)} granted to ${app.label} for $minutes min" else "Grant failed (is Shizuku running?)",
                         Toast.LENGTH_LONG,

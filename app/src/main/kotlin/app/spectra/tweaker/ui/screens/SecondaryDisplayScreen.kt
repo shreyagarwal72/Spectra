@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Typeface
@@ -220,7 +221,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
                         onClick = {
                             val selIdx = selectedDisplayIndex
                             if (selIdx < 0 || selIdx >= displays.size) {
-                                Toast.makeText(context, "Select a secondary display first", Toast.LENGTH_SHORT).show()
+                                SpectraSounds.toastText(context, "Select a secondary display first", Toast.LENGTH_SHORT).show()
                                 return@PetalButton
                             }
                             scope.launch(Dispatchers.Main) {
@@ -324,9 +325,9 @@ fun SecondaryDisplayScreen(navController: NavController) {
                                     }
                                     presentation.show()
                                     activePresentation = presentation
-                                    Toast.makeText(context, "Presenting on ${displays[selIdx].name}", Toast.LENGTH_SHORT).show()
+                                    SpectraSounds.toastText(context, "Presenting on ${displays[selIdx].name}", Toast.LENGTH_SHORT).show()
                                 } catch (e: Exception) {
-                                    Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                                    SpectraSounds.toastText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
                                 }
                             }
                         },
@@ -342,7 +343,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
                         onClick = {
                             activePresentation?.dismiss()
                             activePresentation = null
-                            Toast.makeText(context, "Presentation stopped", Toast.LENGTH_SHORT).show()
+                            SpectraSounds.toastText(context, "Presentation stopped", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
                         enabled = activePresentation != null,

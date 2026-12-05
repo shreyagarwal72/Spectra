@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -331,7 +332,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                     withContext(Dispatchers.Main) {
                         outputSizeText = resultSummary
                         state = UpscalerState.DONE
-                        Toast.makeText(context, "Saved to Pictures/Spectra", Toast.LENGTH_LONG).show()
+                        SpectraSounds.toastText(context, "Saved to Pictures/Spectra", Toast.LENGTH_LONG).show()
                     }
                 } catch (e: OutOfMemoryError) {
                     SpectraLog.w("ImageUpscalerScreen", "Upscale OOM", e)

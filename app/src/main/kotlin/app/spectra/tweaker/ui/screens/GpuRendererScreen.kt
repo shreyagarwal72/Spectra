@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -160,13 +161,13 @@ fun GpuRendererScreen(navController: NavController) {
                                         when (result) {
                                             is RendererApplyResult.Success -> {
                                                 RendererHelper.saveChoice(target)
-                                                Toast.makeText(
+                                                SpectraSounds.toastText(
                                                     context,
                                                     "${target.label} applied",
                                                     Toast.LENGTH_SHORT,
                                                 ).show()
                                             }
-                                            is RendererApplyResult.Failure -> Toast.makeText(
+                                            is RendererApplyResult.Failure -> SpectraSounds.toastText(
                                                 context,
                                                 result.reason,
                                                 Toast.LENGTH_LONG,
@@ -223,7 +224,7 @@ fun GpuRendererScreen(navController: NavController) {
                                         busy = true
                                         val ok = withContext(Dispatchers.IO) { RendererHelper.resetToDefault() }
                                         if (ok) RendererHelper.clearChoice()
-                                        Toast.makeText(
+                                        SpectraSounds.toastText(
                                             context,
                                             if (ok) "Renderer override cleared" else "Could not clear the override",
                                             Toast.LENGTH_SHORT,

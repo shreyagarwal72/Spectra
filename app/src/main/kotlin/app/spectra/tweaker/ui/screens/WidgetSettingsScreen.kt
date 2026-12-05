@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
@@ -189,7 +190,7 @@ fun WidgetSettingsContent(widgetId: Int? = null, widgetKind: WidgetKind? = null,
                             if (manager.isRequestPinAppWidgetSupported) {
                                 manager.requestPinAppWidget(ComponentName(context, kind.receiver), null, null)
                             } else {
-                                Toast.makeText(context, "Add from the launcher widget picker", Toast.LENGTH_SHORT).show()
+                                SpectraSounds.toastText(context, "Add from the launcher widget picker", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }

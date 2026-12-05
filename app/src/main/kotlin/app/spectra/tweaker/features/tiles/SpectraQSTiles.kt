@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.tiles
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.drawable.Icon
@@ -108,7 +109,7 @@ abstract class SpectraTileService : TileService() {
     }
 
     protected suspend fun toast(text: String) = withContext(Dispatchers.Main) {
-        Toast.makeText(applicationContext, text, Toast.LENGTH_SHORT).show()
+        SpectraSounds.toastText(applicationContext, text, Toast.LENGTH_SHORT).show()
     }
 
     protected fun toggleState(on: Boolean) = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE

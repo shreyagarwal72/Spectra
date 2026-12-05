@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.activitystudio
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
@@ -28,7 +29,7 @@ class LaunchProxyActivity : Activity() {
             val result = ActivityStudioHelper.launch(app, spec)
             if (result is LaunchResult.Failed) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    Toast.makeText(app, result.message, Toast.LENGTH_LONG).show()
+                    SpectraSounds.toastText(app, result.message, Toast.LENGTH_LONG).show()
                 }
             }
         }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -164,7 +165,7 @@ fun PrivateDnsScreen(navController: NavController) {
                                         }
                                         refreshState()
                                         if (!ok) {
-                                            Toast.makeText(context, "Grant Shizuku or WRITE_SECURE_SETTINGS", Toast.LENGTH_SHORT).show()
+                                            SpectraSounds.toastText(context, "Grant Shizuku or WRITE_SECURE_SETTINGS", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },
@@ -190,7 +191,7 @@ fun PrivateDnsScreen(navController: NavController) {
                                             PrivateDnsHelper.applyHostname(context, clean)
                                         }
                                         refreshState()
-                                        Toast.makeText(
+                                        SpectraSounds.toastText(
                                             context,
                                             if (ok) "Applied $clean" else "Failed to apply Private DNS",
                                             Toast.LENGTH_SHORT
@@ -276,7 +277,7 @@ fun PrivateDnsScreen(navController: NavController) {
                                     }
                                     refreshState()
                                     if (ok) {
-                                        Toast.makeText(context, "Switched to ${preset.name}", Toast.LENGTH_SHORT).show()
+                                        SpectraSounds.toastText(context, "Switched to ${preset.name}", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
@@ -353,7 +354,7 @@ fun PrivateDnsScreen(navController: NavController) {
                                             PrivateDnsHelper.applyHostname(context, formatted)
                                         }
                                         refreshState()
-                                        Toast.makeText(
+                                        SpectraSounds.toastText(
                                             context,
                                             if (ok) "Linked $formatted" else "Failed to apply",
                                             Toast.LENGTH_SHORT
@@ -466,7 +467,7 @@ fun PrivateDnsScreen(navController: NavController) {
                     scope.launch { PrivateDnsPresetStore.add(newPresetName, cleanHost) }
                     showAddDialog = false
                 } else {
-                    Toast.makeText(
+                    SpectraSounds.toastText(
                         context,
                         when {
                             newPresetName.isBlank() -> "Enter a name"
