@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.1.1] — 2026-12-05
+
+### Spectra v2.1.1 (211) - OS Profiles Update
+
+App Profiles can now carry options for your phone's OS, starting with Samsung One UI.
+
+- New experimental One UI and status bar options per app (needs Shizuku)
+- New import and export for app profiles
+
+#### ✨ New Features
+- **profiles**: OS-aware profiles for One UI, import/export (2.1.1)
+
+---
+
+
 ## [v2.1] — 2026-12-04
 
 ### Spectra v2.1 (210) - The End of The Beginning
