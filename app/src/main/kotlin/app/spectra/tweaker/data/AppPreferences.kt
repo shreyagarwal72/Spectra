@@ -368,8 +368,11 @@ object AppPreferences {
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 
-    // Per-app profiles (applied while an app is in the foreground), JSON-encoded list
+    // Retired per-app profiles; kept so saved data is not lost on upgrade
     val APP_PROFILES_JSON = stringPreferencesKey("app_profiles_json")
+
+    // Profiles OS hub: values that were set before the hub changed them, JSON object
+    val OS_HUB_ORIGINALS_JSON = stringPreferencesKey("os_hub_originals_json")
 
     // Install Quarantine (lock down newly installed apps), log is a JSON-encoded list
     val QUARANTINE_ENABLED = booleanPreferencesKey("quarantine_enabled")

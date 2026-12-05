@@ -255,7 +255,6 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        app.spectra.tweaker.features.appprofiles.AppProfileManager.start(applicationContext)
 
         // Do NOT override serviceInfo here — the XML config already sets all flags correctly.
         // Dynamically re-assigning serviceInfo with a bare AccessibilityServiceInfo() strips
@@ -624,7 +623,6 @@ class SpectraAccessibilityService : AccessibilityService() {
             if (PowerDialogDetector.matches(pkg, cls)) return
         }
 
-        app.spectra.tweaker.features.appprofiles.AppProfileManager.onForegroundChanged(applicationContext, pkg)
     }
 
     /**

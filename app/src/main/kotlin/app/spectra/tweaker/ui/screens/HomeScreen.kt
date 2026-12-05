@@ -193,7 +193,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Productivity
     FeatureItem("Activity Studio", "Launch any activity, pin shortcuts & run with extras", Icons.Rounded.RocketLaunch, Screen.ActivityStudio.route, "Developer & Power", iconColor = 0xFF5E35B1L),
     FeatureItem("Notification Hub", "History log, auto-dismiss & snooze rules", Icons.Rounded.Notifications, Screen.NotificationHub.route, "Productivity", iconColor = 0xFFFF6D00L),
-    FeatureItem("App Profiles", "Per-app refresh rate, volume, brightness & DND", Icons.Rounded.Tune, Screen.AppProfiles.route, "Productivity", iconColor = 0xFF00B8D4L),
+    FeatureItem("Spectra Studio", "Customization for your phone's OS", Icons.Rounded.Tune, Screen.AppProfiles.route, "Productivity", iconColor = 0xFF00B8D4L),
     FeatureItem("Spectra Flows", "Automate any trigger → action rule", Icons.Rounded.AutoAwesome, Screen.Flows.route, "Productivity", iconColor = 0xFF6200EAL),
     FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
     FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),

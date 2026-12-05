@@ -197,7 +197,7 @@ fun SpectraFloatingNavBar(
             tick()
             onNavigateFlows()
         },
-        NavItem("Profiles", Icons.Rounded.Apps, Icons.Outlined.Apps, NavIconEffect.SHAKE) {
+        NavItem("Studio", Icons.Rounded.Apps, Icons.Outlined.Apps, NavIconEffect.SHAKE) {
             tick()
             onNavigateProfiles()
         },
