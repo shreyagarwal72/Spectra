@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.1.2", date: "2026-12-05", url: "https://github.com/" + REPO + "/releases/tag/v2.1.2",
+    body: "### Spectra v2.1.2 (212) - Spectra Studio Update\n\nSpectra Studio replaces App Profiles with a customization hub for your phone's OS.\n\n- New studios with standard Android options and extras for some brands (experimental, needs Shizuku)\n- Restore a single studio or everything Studio changed\n- App Profiles has been removed, so saved per-app profiles no longer apply\n\n#### ✨ New Features\n- **studio**: replace App Profiles with Spectra Studio (2.1.2)"
+  },
+  {
     version: "2.1.1", date: "2026-12-05", url: "https://github.com/" + REPO + "/releases/tag/v2.1.1",
     body: "### Spectra v2.1.1 (211) - OS Profiles Update\n\nApp Profiles can now carry options for your phone's OS, starting with Samsung One UI.\n\n- New experimental One UI and status bar options per app (needs Shizuku)\n- New import and export for app profiles\n\n#### ✨ New Features\n- **profiles**: OS-aware profiles for One UI, import/export (2.1.1)"
   },

@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v2.1.2] — 2026-12-05
+
+### Spectra v2.1.2 (212) - Spectra Studio Update
+
+Spectra Studio replaces App Profiles with a customization hub for your phone's OS.
+
+- New studios with standard Android options and extras for some brands (experimental, needs Shizuku)
+- Restore a single studio or everything Studio changed
+- App Profiles has been removed, so saved per-app profiles no longer apply
+
+#### ✨ New Features
+- **studio**: replace App Profiles with Spectra Studio (2.1.2)
+
+---
+
+
 ## [v2.1.1] — 2026-12-05
 
 ### Spectra v2.1.1 (211) - OS Profiles Update
