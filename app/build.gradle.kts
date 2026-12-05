@@ -32,6 +32,9 @@ android {
         val vMajor = vParts[0].toInt()
         val vMinor = vParts[1].toInt()
         val vPatch = if (vParts.size == 3) vParts[2].toInt() else 0
+        require(vParts.size == 2 || vPatch != 0) {
+            "versionName '$vName': write a stable version with two parts (e.g. 2.1), not X.Y.0 (three parts mean beta)"
+        }
         require(vMinor in 0..9 && vPatch in 0..9) {
             "versionName '$vName' minor ($vMinor) and patch ($vPatch) must be in 0..9"
         }

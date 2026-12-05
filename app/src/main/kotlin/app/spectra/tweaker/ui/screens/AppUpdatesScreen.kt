@@ -36,14 +36,11 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +69,7 @@ import app.spectra.tweaker.features.appupdater.SelfUpdateScheduler
 import app.spectra.tweaker.features.appupdater.SelfUpdater
 import app.spectra.tweaker.features.appupdater.UpdateInfo
 import app.spectra.tweaker.features.appupdater.UpdateState
+import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import app.spectra.tweaker.ui.m3e.PetalLoadingIndicator
@@ -530,42 +528,29 @@ fun AppUpdatesScreen(navController: NavController) {
     }
 
     if (showBetaConfirm) {
-        ModalBottomSheet(onDismissRequest = { showBetaConfirm = false }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "Join beta program?",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "Beta builds include unfinished features and may be unstable. " +
-                        "If you leave the beta program later, Android cannot downgrade to an older stable version without uninstalling Spectra and losing your data.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
-                ) {
-                    TextButton(onClick = { showBetaConfirm = false }) {
-                        Text("Cancel")
-                    }
-                    Button(
-                        onClick = {
-                            showBetaConfirm = false
-                            scope.launch { AppPreferences.set(AppPreferences.UPDATER_INCLUDE_PRE, true) }
-                            SelfUpdater.check(context, true)
-                        },
-                    ) {
-                        Text("Join beta")
-                    }
-                }
-            }
+        PetalBottomSheet(onDismissRequest = { showBetaConfirm = false }, title = "Join beta program?") {
+            Text(
+                text = "Beta builds include unfinished features and may be unstable.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "If you leave the beta program later, Android cannot downgrade to an older stable version without uninstalling Spectra and losing your data. Back up your settings first.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(20.dp))
+            PetalButton(
+                onClick = {
+                    showBetaConfirm = false
+                    scope.launch { AppPreferences.set(AppPreferences.UPDATER_INCLUDE_PRE, true) }
+                    SelfUpdater.check(context, true)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Join beta") }
+            Spacer(Modifier.height(8.dp))
+            PetalTonalButton(onClick = { showBetaConfirm = false }, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
         }
     }
 }

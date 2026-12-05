@@ -60,8 +60,26 @@ jobs:
           echo "TAG_NAME=v${VERSION_NAME}" >> $GITHUB_OUTPUT
           echo "Building Spectra $VERSION_NAME ($VERSION_CODE) [beta=$IS_BETA]"
 
-          if git rev-parse "v${VERSION_NAME}" >/dev/null 2>&1; then
-            if git diff --name-only HEAD~1..HEAD 2>/dev/null | grep -qE '^(app/|captionaddon/|build\.gradle\.kts|settings\.gradle\.kts|gradle/)'; then
+          # Same rule as app/build.gradle.kts: versionCode = major*100 + minor*10 + patch, minor/patch 0-9, X.Y or X.Y.Z (no X.Y.0).
+          python3 - "$VERSION_NAME" "$VERSION_CODE" <<'PY'
+          import re, sys
+          name, code = sys.argv[1], sys.argv[2]
+          m = re.fullmatch(r"(\d+)\.(\d)(?:\.(\d))?", name)
+          if not m or m.group(3) == "0":
+              sys.exit(f"::error::versionName '{name}' must be X.Y (stable) or X.Y.Z (beta), minor and patch 0-9, patch never 0.")
+          expected = int(m.group(1)) * 100 + int(m.group(2)) * 10 + int(m.group(3) or 0)
+          if str(expected) != code:
+              sys.exit(f"::error::versionCode {code} does not match versionName {name} (expected {expected}).")
+          PY
+
+          # Code changed in this push but the version did not: installed users will not get an update.
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE="HEAD~1"
+          fi
+          if git diff --name-only "$BASE" HEAD 2>/dev/null | grep -qE '^(app/|captionaddon/|build\.gradle\.kts|settings\.gradle\.kts|gradle/|gradle\.properties)'; then
+            OLD_NAME=$(git show "$BASE:app/build.gradle.kts" 2>/dev/null | grep -oP 'versionName\s*=\s*"\K[^"]+' | head -1 || true)
+            if [ "$OLD_NAME" = "$VERSION_NAME" ]; then
               echo "::warning::Code changed without bumping versionName/versionCode; users already on ${VERSION_NAME} (${VERSION_CODE}) will not receive this update."
             fi
           fi
@@ -74,7 +92,9 @@ jobs:
           CODE: ${{ steps.versioning.outputs.VERSION_CODE }}
         run: |
           # Find the most recent *existing* tag to compare against
-          PREV_TAG=$(git tag --sort=-version:refname | grep -E '^v[0-9]' | head -1)
+          # Start from the previous release below this version: the previous stable for a stable release (so it also
+          # covers the beta period), the previous tag of any kind for a beta. The current version's own tag moves on every push and is ignored.
+          PREV_TAG=$(git tag | python3 scripts/release_tags.py prev-tag "$VERSION")
           if [ -z "$PREV_TAG" ]; then
             RANGE="HEAD"
             echo "No previous tag found — using full history"
@@ -162,23 +182,21 @@ jobs:
               lines.append("")
 
           # For stable releases, combine any beta release-notes from this cycle
-          import pathlib, glob
-          v_parts = version.split(".")
-          if len(v_parts) == 2 and int(v_parts[0]) >= 2:
-              maj, min_v = int(v_parts[0]), int(v_parts[1])
-              beta_files = sorted(
-                  glob.glob(f"release-notes/v{maj}.{min_v}.*.md") +
-                  (glob.glob(f"release-notes/v{maj}.{min_v - 1}.*.md") if min_v > 0 else [])
-              )
-              if beta_files:
-                  lines.append("### Included Beta Changes")
+          # Stable releases fold in the changelogs of every beta released since the previous stable.
+          import pathlib
+          sys.path.insert(0, "scripts")
+          import release_tags
+          tags = subprocess.check_output(["git", "tag"], text=True).split()
+          betas = release_tags.betas_between(version, tags, release_tags._note_versions())
+          if betas:
+              lines.append("### Included Beta Changes")
+              lines.append("")
+              for bv in betas:
+                  text = pathlib.Path(f"release-notes/v{bv}.md").read_text(encoding="utf-8").strip().splitlines()
+                  name = text[0].lstrip("#").strip() if text and text[0].startswith("#") else ""
+                  lines.append(f"#### v{bv}" + (f" - {name}" if name else ""))
+                  lines.extend(l for l in (text[1:] if name else text) if l.strip())
                   lines.append("")
-                  for bf in beta_files:
-                      bname = pathlib.Path(bf).stem
-                      btext = pathlib.Path(bf).read_text().strip()
-                      lines.append(f"#### {bname}")
-                      lines.append(btext)
-                      lines.append("")
 
           body = "\n".join(lines).rstrip() + "\n"
           with open("/tmp/release_notes.md", "w") as f:
@@ -188,6 +206,7 @@ jobs:
 
       - name: Verify M3E UI Guardrails & Wiring
         run: |
+          python3 scripts/test_release_tags.py
           bash scripts/check_m3e_ui.sh
           python3 scripts/check_wiring.py
 
@@ -330,20 +349,20 @@ jobs:
           git push -f origin "$TAG"
 
           if [ "$IS_BETA" = "true" ]; then
-            RELEASE_FLAGS="--prerelease"
+            RELEASE_FLAGS="--prerelease --latest=false"
           else
-            RELEASE_FLAGS="--latest"
+            RELEASE_FLAGS="--prerelease=false --latest"
           fi
 
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG already exists — replacing assets and updating release notes."
-            gh release upload "$TAG" build/release/* --clobber
+            gh release upload "$TAG" build/release/*.apk --clobber
             gh release edit "$TAG" \
               --title "$TITLE" \
               --notes "$NOTES" \
               $RELEASE_FLAGS
           else
-            gh release create "$TAG" build/release/* \
+            gh release create "$TAG" build/release/*.apk \
               --title "$TITLE" \
               --notes "$NOTES" \
               $RELEASE_FLAGS

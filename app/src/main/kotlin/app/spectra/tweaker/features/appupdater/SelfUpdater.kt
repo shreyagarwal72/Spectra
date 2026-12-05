@@ -137,6 +137,8 @@ object SelfUpdater {
     }
 
     suspend fun fetch(context: Context, includePre: Boolean): Fetch = withContext(Dispatchers.IO) {
+        // Play Store builds cannot self-update, so they never join the beta program either.
+        val joinedBeta = includePre && BuildConfig.ALLOW_SELF_UPDATE
         val url = "https://api.github.com/repos/$REPO/releases?per_page=100"
         try {
             val conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -151,27 +153,23 @@ object SelfUpdater {
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             val arr = JSONArray(text)
             val releases = (0 until arr.length()).map { arr.getJSONObject(it) }
-                .filter { !it.optBoolean("draft", false) && (includePre || !isBetaRelease(it)) }
+                .filter { !it.optBoolean("draft", false) && (joinedBeta || !isBetaRelease(it)) }
+                .filter { findApk(it) != null }
             if (releases.isEmpty()) return@withContext Fetch.Fail("No releases published yet")
 
             val installed = installedVersionName(context)
-            val latest = releases.maxWithOrNull { a, b ->
-                compareVersions(a.optString("tag_name"), b.optString("tag_name"))
-            } ?: return@withContext Fetch.Fail("No releases published yet")
-            val apk = latest.optJSONArray("assets")?.let { assets ->
-                (0 until assets.length()).map { assets.getJSONObject(it) }
-                    .firstOrNull {
-                        val name = it.optString("name")
-                        name.endsWith(".apk", true) && !name.contains("Captions", ignoreCase = true)
-                    }
-            } ?: return@withContext Fetch.Fail("The latest release has no APK attached")
+            // Highest version wins, not the first item of the list (GitHub orders by date).
+            val latest = releases.maxWithOrNull { a, b -> compareVersions(versionOf(a), versionOf(b)) }
+                ?: return@withContext Fetch.Fail("No releases published yet")
+            val apk = findApk(latest) ?: return@withContext Fetch.Fail("The latest release has no APK attached")
 
             val tag = latest.optString("tag_name")
             val version = tag.trimStart('v', 'V')
             val hasUpdate = compareVersions(version, installed) > 0
 
             val notes = releases
-                .filter { compareVersions(it.optString("tag_name").trimStart('v', 'V'), installed) > 0 }
+                .filter { compareVersions(versionOf(it), installed) > 0 }
+                .sortedWith { a, b -> compareVersions(versionOf(b), versionOf(a)) }
                 .take(8)
                 .ifEmpty {
                     releases.filter { compareVersions(it.optString("tag_name").trimStart('v', 'V'), installed) == 0 }.take(1)
@@ -379,37 +377,25 @@ object SelfUpdater {
         return mine.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
-    /** True if [version] is a 3-part beta (X.Y.Z with major >= 2) or has a pre-release suffix. */
-    fun isBetaVersion(version: String): Boolean {
-        val clean = version.trim().trimStart('v', 'V')
-        if (clean.contains("-")) return true
-        val parts = clean.split(".").mapNotNull { it.toIntOrNull() }
-        return parts.size == 3 && parts[0] >= 2
-    }
+    /** True if [version] is a 3-part beta (X.Y.Z with major >= 2) or has a pre-release suffix. See [SpectraVersion]. */
+    fun isBetaVersion(version: String): Boolean =
+        version.trim().trimStart('v', 'V').contains("-") || SpectraVersion.isBetaFormat(version)
 
     private fun isBetaRelease(release: JSONObject): Boolean =
         release.optBoolean("prerelease", false) || isBetaVersion(release.optString("tag_name"))
 
-    /** Semver-ish comparison: 1.10.0 > 1.9.1, and a release beats its own pre-release (1.0.0 > 1.0.0-beta). */
-    fun compareVersions(a: String, b: String): Int {
-        fun clean(v: String) = v.trim().trimStart('v', 'V')
-        val pa = clean(a).split("-", limit = 2)
-        val pb = clean(b).split("-", limit = 2)
-        val na = pa[0].split(".").map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
-        val nb = pb[0].split(".").map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(na.size, nb.size)) {
-            val x = na.getOrElse(i) { 0 }
-            val y = nb.getOrElse(i) { 0 }
-            if (x != y) return x.compareTo(y)
-        }
-        val preA = pa.getOrNull(1).orEmpty()
-        val preB = pb.getOrNull(1).orEmpty()
-        return when {
-            preA.isEmpty() && preB.isNotEmpty() -> 1
-            preA.isNotEmpty() && preB.isEmpty() -> -1
-            else -> preA.compareTo(preB)
+    private fun versionOf(r: JSONObject): String = r.optString("tag_name").trimStart('v', 'V')
+
+    /** The installable Spectra APK of a release (not the optional captions add-on). */
+    private fun findApk(r: JSONObject): JSONObject? = r.optJSONArray("assets")?.let { assets ->
+        (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull {
+            val name = it.optString("name")
+            name.endsWith(".apk", true) && !name.contains("Captions", ignoreCase = true)
         }
     }
+
+    /** Semver-ish comparison: 1.10.0 > 1.9.1, 2.0 == 2.0.0, and a release beats its own pre-release. See [SpectraVersion.compare]. */
+    fun compareVersions(a: String, b: String): Int = SpectraVersion.compare(a, b)
 
     /** "Spectra v1.9.0 (159) - Fake Call Redesign Update" → "Fake Call Redesign Update". */
     private fun toNote(r: JSONObject): ReleaseNote {

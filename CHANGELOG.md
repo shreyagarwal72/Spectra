@@ -10,7 +10,7 @@ Introduces Spectra's pre-release (beta) program, unified versioning, and a wave 
 - **In-app updater**: Join the beta program from App Updates with a clear downgrade warning, Beta badges, and highest-version selection.
 - **Intruder Selfie**: Capture a photo on failed unlock attempts with a dedicated management screen.
 - **Volume panel**: Fixed slider jumps during touch, added outside-tap dismissal, and added a DND access prompt when needed.
-- **F-Droid & CI**: Added Fastlane metadata, fixed release APK publishing, and optimized conditional Captions Addon builds.
+- **CI**: Fixed release APK publishing and optimized conditional Captions Addon builds.
 
 #### ✨ New Features
 - **release**: add pre-release (beta) system and ship v2.1 (The End of The Beginning)
