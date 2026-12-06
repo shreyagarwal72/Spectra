@@ -4,30 +4,21 @@ package app.spectra.tweaker.adb
 import android.os.Build
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.math.BigInteger
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
 import java.security.SecureRandom
+import java.security.Signature
 import java.security.cert.Certificate
 import java.security.cert.CertificateFactory
 import java.security.spec.PKCS8EncodedKeySpec
+import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Random
-import sun.security.x509.AlgorithmId
-import sun.security.x509.CertificateAlgorithmId
-import sun.security.x509.CertificateExtensions
-import sun.security.x509.CertificateIssuerName
-import sun.security.x509.CertificateSerialNumber
-import sun.security.x509.CertificateSubjectName
-import sun.security.x509.CertificateValidity
-import sun.security.x509.CertificateVersion
-import sun.security.x509.CertificateX509Key
-import sun.security.x509.KeyIdentifier
-import sun.security.x509.PrivateKeyUsageExtension
-import sun.security.x509.SubjectKeyIdentifierExtension
-import sun.security.x509.X500Name
-import sun.security.x509.X509CertImpl
+import java.util.Locale
+import java.util.TimeZone
 import sun.security.x509.X509CertInfo
 
 /**
@@ -81,28 +72,74 @@ internal class SpectraAdbManager(dir: File) : AbsAdbConnectionManager() {
         val publicKey = pair.public
         val privateKey = pair.private
 
-        val algorithm = "SHA512withRSA"
-        val notBefore = Date()
-        val notAfter = Date(System.currentTimeMillis() + TEN_YEARS_MS)
-        val extensions = CertificateExtensions()
-        extensions.set(
-            "SubjectKeyIdentifier",
-            SubjectKeyIdentifierExtension(KeyIdentifier(publicKey).identifier),
+        val now = System.currentTimeMillis()
+        val notBefore = Date(now)
+        val notAfter = Date(now + TEN_YEARS_MS)
+
+        // Build X.509 v3 TBSCertificate in DER without sun.security.x509 (blocked by JDK module encapsulation).
+        // OID 1.2.840.113549.1.1.13 = sha512WithRSAEncryption
+        val sigAlgId = derSeq(
+            byteArrayOf(0x06, 0x09, 0x2A, 0x86.toByte(), 0x48, 0x86.toByte(), 0xF7.toByte(), 0x0D, 0x01, 0x01, 0x0D) +
+                byteArrayOf(0x05, 0x00),
         )
-        val name = X500Name("CN=Spectra")
-        extensions.set("PrivateKeyUsage", PrivateKeyUsageExtension(notBefore, notAfter))
-        val info = X509CertInfo()
-        info.set("version", CertificateVersion(2))
-        info.set("serialNumber", CertificateSerialNumber(Random().nextInt() and Int.MAX_VALUE))
-        info.set("algorithmID", CertificateAlgorithmId(AlgorithmId.get(algorithm)))
-        info.set("subject", CertificateSubjectName(name))
-        info.set("key", CertificateX509Key(publicKey))
-        info.set("validity", CertificateValidity(notBefore, notAfter))
-        info.set("issuer", CertificateIssuerName(name))
-        info.set("extensions", extensions)
-        val cert = X509CertImpl(info)
-        cert.sign(privateKey, algorithm)
+        // CN=Spectra
+        val cnBytes = "Spectra".toByteArray(Charsets.UTF_8)
+        val name = derSeq(
+            derSet(
+                derSeq(
+                    byteArrayOf(0x06, 0x03, 0x55, 0x04, 0x03) +
+                        derTag(0x0C, cnBytes),
+                ),
+            ),
+        )
+        val serial = BigInteger(63, SecureRandom()).abs().let { if (it == BigInteger.ZERO) BigInteger.ONE else it }
+        val tbs = derSeq(
+            derTag(0xA0, byteArrayOf(0x02, 0x01, 0x02)) + // version v3
+                derTag(0x02, serial.toByteArray()) +
+                sigAlgId +
+                name + // issuer
+                derSeq(derUtcTime(notBefore) + derUtcTime(notAfter)) +
+                name + // subject
+                publicKey.encoded, // subjectPublicKeyInfo
+        )
+        val sig = Signature.getInstance("SHA512withRSA").apply {
+            initSign(privateKey)
+            update(tbs)
+        }.sign()
+        val certDer = derSeq(tbs + sigAlgId + derTag(0x03, byteArrayOf(0x00) + sig))
+        val cert = CertificateFactory.getInstance("X.509").generateCertificate(ByteArrayInputStream(certDer))
         return privateKey to cert
+    }
+
+    private fun derTag(tag: Int, content: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream()
+        out.write(tag)
+        val len = content.size
+        when {
+            len < 128 -> out.write(len)
+            len < 256 -> {
+                out.write(0x81)
+                out.write(len)
+            }
+            else -> {
+                out.write(0x82)
+                out.write(len shr 8)
+                out.write(len and 0xFF)
+            }
+        }
+        out.write(content)
+        return out.toByteArray()
+    }
+
+    private fun derSeq(content: ByteArray): ByteArray = derTag(0x30, content)
+
+    private fun derSet(content: ByteArray): ByteArray = derTag(0x31, content)
+
+    private fun derUtcTime(date: Date): ByteArray {
+        val fmt = SimpleDateFormat("yyMMddHHmmss'Z'", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+        return derTag(0x17, fmt.format(date).toByteArray(Charsets.US_ASCII))
     }
 
     private companion object {
