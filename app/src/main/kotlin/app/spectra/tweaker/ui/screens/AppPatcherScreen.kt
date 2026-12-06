@@ -67,7 +67,7 @@ private data class PatchableApp(val pkg: String, val label: String)
 fun AppPatcherScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shizukuReady by ShizukuManager.isReady.collectAsState()
+    val shizukuReady = ShizukuManager.isReady()
 
     var installedApps by remember { mutableStateOf<List<PatchableApp>>(emptyList()) }
     var selectedApp by remember { mutableStateOf<PatchableApp?>(null) }
@@ -141,40 +141,40 @@ fun AppPatcherScreen(navController: NavController) {
                 PetalStatusHeroCard(
                     title = targetLabel,
                     subtitle = targetSub,
-                    statusLabel = when {
+                    statusText = when {
                         isBusy -> stage.name
                         shizukuReady -> "READY"
                         else -> "SHIZUKU / ADB NEEDED"
                     },
-                    isActive = hasTarget && shizukuReady,
                     icon = Icons.Rounded.Build,
+                    statusActive = hasTarget && shizukuReady,
                 )
             }
 
             item {
                 PetalInfoCard(
+                    icon = Icons.Rounded.Warning,
                     title = "Non-root Xposed (NPatch)",
-                    message = "Patches one app at a time to carry an Xposed loader without root. " +
+                    subtitle = "Patches one app at a time to carry an Xposed loader without root. " +
                         "It cannot hook system processes or provide system-wide hooks. " +
                         "The patched app is re-signed, so it cannot update over the original and must be installed instead of it. " +
                         "Apps with signature or integrity checks (such as banking apps) may break.",
-                    icon = Icons.Rounded.Warning,
                 )
             }
 
             item {
                 PetalSettingsSection(title = "Target App or APK") {
                     PetalGroupRow(
+                        icon = Icons.Rounded.Apps,
                         title = "Pick installed app",
                         subtitle = selectedApp?.let { "${it.label} (${it.pkg})" } ?: "Choose from user-installed apps",
-                        leadingIcon = Icons.Rounded.Apps,
                         position = PetalGroupPosition.TOP,
                         onClick = { if (!isBusy) showAppPicker = true },
                     )
                     PetalGroupRow(
+                        icon = Icons.Rounded.FolderOpen,
                         title = "Pick APK file",
                         subtitle = selectedApkName ?: "Select an .apk from storage",
-                        leadingIcon = Icons.Rounded.FolderOpen,
                         position = PetalGroupPosition.BOTTOM,
                         onClick = {
                             if (!isBusy) {
@@ -188,13 +188,13 @@ fun AppPatcherScreen(navController: NavController) {
             item {
                 PetalSettingsSection(title = "Xposed Modules (Optional)") {
                     PetalGroupRow(
+                        icon = Icons.Rounded.Extension,
                         title = "Add Xposed module APKs",
                         subtitle = if (moduleUris.isEmpty()) {
                             "No modules embedded (local mode)"
                         } else {
                             "${moduleUris.size} module(s) selected for embedding"
                         },
-                        leadingIcon = Icons.Rounded.Extension,
                         position = if (moduleUris.isEmpty()) PetalGroupPosition.SINGLE else PetalGroupPosition.TOP,
                         onClick = {
                             if (!isBusy) {
@@ -205,10 +205,15 @@ fun AppPatcherScreen(navController: NavController) {
                     moduleUris.forEachIndexed { index, uri ->
                         val name = remember(uri) { resolveDisplayName(context, uri) }
                         PetalGroupRow(
+                            icon = Icons.Rounded.Extension,
                             title = name,
                             subtitle = "Embedded module #${index + 1}",
-                            leadingIcon = Icons.Rounded.Extension,
                             position = petalGroupPositionFor(index + 1, moduleUris.size + 1),
+                            onClick = {
+                                if (!isBusy) {
+                                    moduleUris = moduleUris.filterNot { it == uri }
+                                }
+                            },
                             trailing = {
                                 IconButton(
                                     onClick = {
@@ -231,17 +236,19 @@ fun AppPatcherScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     PetalButton(
-                        text = if (isBusy) "Patching…" else "Patch & Install",
                         onClick = { showConfirmSheet = true },
                         enabled = hasTarget && shizukuReady && !isBusy,
                         modifier = Modifier.weight(1f),
-                    )
+                    ) {
+                        Text(if (isBusy) "Patching…" else "Patch & Install", style = PetalText.button)
+                    }
                     if (moduleUris.isNotEmpty()) {
                         PetalTonalButton(
-                            text = "Clear Modules",
                             onClick = { moduleUris = emptyList() },
                             enabled = !isBusy,
-                        )
+                        ) {
+                            Text("Clear Modules", style = PetalText.button)
+                        }
                     }
                 }
             }
@@ -249,9 +256,10 @@ fun AppPatcherScreen(navController: NavController) {
             if (progressText != null || outcomeMessage != null) {
                 item {
                     PetalInfoCard(
-                        title = if (stage == AppPatcherHelper.Stage.ERROR) "Patching Error" else "Status",
-                        message = outcomeMessage ?: progressText.orEmpty(),
                         icon = if (stage == AppPatcherHelper.Stage.ERROR) Icons.Rounded.Warning else Icons.Rounded.Info,
+                        title = if (stage == AppPatcherHelper.Stage.ERROR) "Patching Error" else "Status",
+                        subtitle = outcomeMessage ?: progressText.orEmpty(),
+                        isError = stage == AppPatcherHelper.Stage.ERROR,
                     )
                 }
             }
@@ -259,9 +267,10 @@ fun AppPatcherScreen(navController: NavController) {
             if (!shizukuReady) {
                 item {
                     PetalInfoCard(
-                        title = "Shizuku or ADB Required",
-                        message = "App Patcher needs Shizuku or Spectra ADB to install the re-signed APK with pm install.",
                         icon = Icons.Rounded.Info,
+                        title = "Shizuku or ADB Required",
+                        subtitle = "App Patcher needs Shizuku or Spectra ADB to install the re-signed APK with pm install.",
+                        isError = true,
                         actionLabel = "Grant Shizuku",
                         onAction = {
                             runCatching { ShizukuManager.requestPermission() }
@@ -303,9 +312,9 @@ fun AppPatcherScreen(navController: NavController) {
                 }.take(80)
                 filtered.forEachIndexed { idx, app ->
                     PetalGroupRow(
+                        icon = Icons.Rounded.Apps,
                         title = app.label,
                         subtitle = app.pkg,
-                        leadingIcon = Icons.Rounded.Apps,
                         position = petalGroupPositionFor(idx, filtered.size),
                         onClick = {
                             selectedApp = app
@@ -340,13 +349,13 @@ fun AppPatcherScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     PetalTonalButton(
-                        text = "Cancel",
                         onClick = { showConfirmSheet = false },
                         modifier = Modifier.weight(1f),
-                    )
+                    ) {
+                        Text("Cancel", style = PetalText.button)
+                    }
                     Spacer(Modifier.width(4.dp))
                     PetalButton(
-                        text = "Proceed",
                         onClick = {
                             showConfirmSheet = false
                             outcomeMessage = null
@@ -365,7 +374,9 @@ fun AppPatcherScreen(navController: NavController) {
                             }
                         },
                         modifier = Modifier.weight(1f),
-                    )
+                    ) {
+                        Text("Proceed", style = PetalText.button)
+                    }
                 }
             }
         }
