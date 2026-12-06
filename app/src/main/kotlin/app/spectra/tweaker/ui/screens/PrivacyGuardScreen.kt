@@ -146,6 +146,71 @@ fun PrivacyGuardScreen(navController: NavController) {
                 )
             }
 
+            item(key = "security_health") {
+                app.spectra.tweaker.ui.m3e.SecurityHealthCard()
+            }
+
+            item(key = "anti_theft") {
+                var appLockOn by remember { mutableStateOf(app.spectra.tweaker.features.applock.AppLockManager.isEnabled(context)) }
+                var simGuardOn by remember { mutableStateOf(app.spectra.tweaker.features.sos.SimStateReceiver.isEnabled(context)) }
+                var chargerGuardOn by remember { mutableStateOf(app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver.isEnabled(context)) }
+                var lowBatPingOn by remember { mutableStateOf(app.spectra.tweaker.features.sos.EmergencySosManager.isLowBatteryPingEnabled(context)) }
+
+                PetalSettingsSection(title = "Anti-Theft & SOS") {
+                    app.spectra.tweaker.ui.m3e.PetalRowGroup {
+                        toggle(
+                            icon = Icons.Rounded.Security,
+                            title = "Per-App Lock",
+                            subtitle = "Require biometric or device PIN for locked apps",
+                            checked = appLockOn,
+                            onCheckedChange = {
+                                appLockOn = it
+                                app.spectra.tweaker.features.applock.AppLockManager.setEnabled(context, it)
+                            },
+                        )
+                        toggle(
+                            icon = Icons.Rounded.Security,
+                            title = "SIM-Swap Guard",
+                            subtitle = "Trigger SOS alert if SIM card is removed",
+                            checked = simGuardOn,
+                            onCheckedChange = {
+                                simGuardOn = it
+                                app.spectra.tweaker.features.sos.SimStateReceiver.setEnabled(context, it)
+                            },
+                        )
+                        toggle(
+                            icon = Icons.Rounded.Security,
+                            title = "Charger Tamper Guard",
+                            subtitle = "Alert if charger is unplugged while locked",
+                            checked = chargerGuardOn,
+                            onCheckedChange = {
+                                chargerGuardOn = it
+                                app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver.setEnabled(context, it)
+                            },
+                        )
+                        toggle(
+                            icon = Icons.Rounded.Security,
+                            title = "Low-Battery Location Ping",
+                            subtitle = "Save last-known coordinates before battery dies",
+                            checked = lowBatPingOn,
+                            onCheckedChange = {
+                                lowBatPingOn = it
+                                app.spectra.tweaker.features.sos.EmergencySosManager.setLowBatteryPingEnabled(context, it)
+                            },
+                        )
+                        action(
+                            icon = Icons.Rounded.Security,
+                            title = "Trigger Emergency SOS & Purge",
+                            subtitle = "Dispatch SOS alert and clear clipboard/cache",
+                            onClick = {
+                                app.spectra.tweaker.features.quarantine.EmergencyPurgeHelper.purge(context)
+                                app.spectra.tweaker.features.sos.EmergencySosManager.triggerSos(context)
+                            },
+                        )
+                    }
+                }
+            }
+
             item(key = "clipboard") {
                 PetalSettingsSection(title = "Clipboard Guard") {
                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {

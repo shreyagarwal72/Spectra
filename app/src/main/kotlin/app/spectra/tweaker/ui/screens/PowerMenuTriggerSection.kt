@@ -311,6 +311,12 @@ fun PowerMenuTriggerSection() {
                         variant = variant,
                     )
                 }
+                action(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = "Fake Shutdown",
+                    subtitle = "Simulate power-off screen while keeping anti-theft active (long-press to exit)",
+                    onClick = { app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.show(context) },
+                )
             }
         }
     }
