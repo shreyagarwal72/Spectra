@@ -248,15 +248,22 @@ jobs:
           echo "BUILD_CAPTIONS=$BUILD_CAPTIONS" >> $GITHUB_ENV
           echo "CAPTIONS_TAG=$CAPTIONS_TAG" >> $GITHUB_ENV
 
-          if [ "$IS_BETA" = "true" ]; then
-            TASKS=":app:assembleGithubRelease"
+          if [[ "${{ github.ref }}" != refs/tags/* ]]; then
+            TASKS=":app:assembleGithubDebug"
+            ABI_ARGS="-Pandroid.injected.build.abi=arm64-v8a"
+            SIGN_ARGS=""
           else
-            TASKS=":app:assembleGithubRelease :app:bundlePlaystoreRelease"
+            ABI_ARGS=""
+            if [ "$IS_BETA" = "true" ]; then
+              TASKS=":app:assembleGithubRelease"
+            else
+              TASKS=":app:assembleGithubRelease :app:bundlePlaystoreRelease"
+            fi
+            if [ "$BUILD_CAPTIONS" = "true" ]; then
+              TASKS="$TASKS :captionaddon:assembleRelease"
+            fi
           fi
-          if [ "$BUILD_CAPTIONS" = "true" ]; then
-            TASKS="$TASKS :captionaddon:assembleRelease"
-          fi
-          ./gradlew $TASKS $SIGN_ARGS --build-cache --parallel --no-daemon
+          ./gradlew $TASKS $SIGN_ARGS $ABI_ARGS --configuration-cache --build-cache --parallel --no-daemon
 
       - name: Package Release APK
         id: package
@@ -266,9 +273,13 @@ jobs:
         run: |
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
-          cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
-          if [ "$IS_BETA" != "true" ]; then
-            cp app/build/outputs/bundle/playstoreRelease/*.aab "build/release/Spectra-PlayStore-v${VERSION}.aab"
+          if [[ "${{ github.ref }}" != refs/tags/* ]]; then
+            cp app/build/outputs/apk/github/debug/*.apk "build/release/Spectra-v${VERSION}-arm64-debug.apk"
+          else
+            cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
+            if [ "$IS_BETA" != "true" ]; then
+              cp app/build/outputs/bundle/playstoreRelease/*.aab "build/release/Spectra-PlayStore-v${VERSION}.aab"
+            fi
           fi
           if [ "$BUILD_CAPTIONS" = "true" ]; then
             cp captionaddon/build/outputs/apk/release/*arm64-v8a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-arm64-v8a-release.apk"
