@@ -274,7 +274,7 @@ jobs:
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
           if [[ "${{ github.ref }}" != refs/tags/* ]]; then
-            APK_PATH=$(find . -path "*/outputs/apk/*" -name "*.apk" | head -n 1)
+            APK_PATH=$(find . -name "*.apk" | head -n 1)
             cp "$APK_PATH" "build/release/Spectra-v${VERSION}-arm64-debug.apk"
           else
             cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
