@@ -39,6 +39,7 @@ import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.ui.navigation.SpectraNavHost
 import app.spectra.tweaker.features.widgets.EXTRA_WIDGET_ROUTE
 import app.spectra.tweaker.features.widgets.LauncherTools
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import app.spectra.tweaker.ui.screens.WelcomeScreen
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +50,17 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         app.spectra.tweaker.features.intruder.IntruderService.arm(this)
+        app.spectra.tweaker.features.ai.AiTrustSession.onForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        app.spectra.tweaker.features.ai.AiTrustSession.onBackground()
+        // Trust sessions end on background unless the user turned that off (default on).
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            val endNow = AppPreferences.get(AppPreferences.AI_END_SESSION_ON_BACKGROUND, true).first()
+            if (endNow) app.spectra.tweaker.features.ai.AiTrustSession.end("Ended when the app went to the background")
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

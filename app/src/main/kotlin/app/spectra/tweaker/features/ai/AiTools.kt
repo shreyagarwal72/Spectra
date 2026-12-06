@@ -80,13 +80,13 @@ object AiTools {
 
     // ---- schema helpers (one internal lowercase JSON schema; AiSchema converts per provider) ----
 
-    private fun prop(type: String, desc: String, vararg enum: String) = JsonObject().apply {
+    internal fun prop(type: String, desc: String, vararg enum: String) = JsonObject().apply {
         addProperty("type", type)
         addProperty("description", desc)
         if (enum.isNotEmpty()) add("enum", JsonArray().also { a -> enum.forEach { a.add(it) } })
     }
 
-    private fun schema(required: List<String>, vararg props: Pair<String, JsonObject>): String = JsonObject().apply {
+    internal fun schema(required: List<String>, vararg props: Pair<String, JsonObject>): String = JsonObject().apply {
         addProperty("type", "object")
         add("properties", JsonObject().also { o -> props.forEach { o.add(it.first, it.second) } })
         if (required.isNotEmpty()) add("required", JsonArray().also { a -> required.forEach { a.add(it) } })
@@ -332,7 +332,11 @@ object AiTools {
         )
     }
 
-    fun specs(): List<AiToolSpec> = all.map { it.spec }
+    /** Everything the model may call: T0 tools plus the visible T1/T2 tools. */
+    fun specs(): List<AiToolSpec> = all.map { it.spec } + AiWriteTools.visibleSpecs()
+
+    /** Spec of a tool the model is allowed to call (hidden undo targets are excluded). */
+    fun visibleSpec(name: String): AiToolSpec? = specs().firstOrNull { it.name == name }
 
     fun find(name: String): AiTool? = all.firstOrNull { it.spec.name == name }
 
@@ -344,6 +348,45 @@ object AiTools {
         }
         if (!el.isJsonObject) throw AiToolException("Arguments must be a JSON object.")
         return el.asJsonObject
+    }
+
+    /** Validates arguments and builds the exact action for a T1/T2 call. Runs nothing. */
+    suspend fun plan(context: Context, call: AiToolCall): AiPlan {
+        val tool = AiWriteTools.find(call.name) ?: throw AiToolException("Unknown tool '${call.name}'.")
+        val args = parseArgs(call.argsJson)
+        return tool.build(context, args)
+    }
+
+    /** Runs an approved plan. Never throws except for coroutine cancellation. */
+    suspend fun executePlan(context: Context, call: AiToolCall, plan: AiPlan): AiToolExecution {
+        return try {
+            val out = withTimeoutOrNull(TOOL_TIMEOUT_MS) { plan.run(context) }
+                ?: return failure(call, "The action timed out.")
+            val raw = AiToolFormat.envelope(true, JsonObject().apply { addProperty("output", out.take(2000)) }, null)
+            AiToolExecution(AiToolResult(call.id, call.name, true, AiToolFormat.wrapUntrusted(raw)), raw)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: AiToolException) {
+            failure(call, e.message ?: "Action failed.")
+        } catch (e: Exception) {
+            failure(call, "Action failed unexpectedly.")
+        }
+    }
+
+    /** Undo from the action log. The user's tap on Undo is the approval. Returns (ok, message). */
+    suspend fun runUndo(context: Context, undo: AiUndo): Pair<Boolean, String> {
+        val call = AiToolCall("undo", undo.tool, undo.argsJson)
+        return try {
+            val plan = plan(context, call)
+            val ex = executePlan(context, call, plan)
+            ex.result.ok to AiActionLog.summarize(ex.raw)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: AiToolException) {
+            false to (e.message ?: "Undo failed.")
+        } catch (e: Exception) {
+            false to "Undo failed."
+        }
     }
 
     fun failure(call: AiToolCall, message: String): AiToolExecution {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,12 +59,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.ai.AiActionLog
 import app.spectra.tweaker.features.ai.AiChatController
+import app.spectra.tweaker.features.ai.AiConfirmRequest
+import app.spectra.tweaker.features.ai.AiLogEntry
+import app.spectra.tweaker.features.ai.AiTier
+import app.spectra.tweaker.features.ai.AiTools
+import app.spectra.tweaker.features.ai.AiTrustSession
+import app.spectra.tweaker.features.ai.AiWriteTools
 import app.spectra.tweaker.features.ai.AiChatItem
 import app.spectra.tweaker.features.ai.AiConfigLoader
 import app.spectra.tweaker.features.ai.AiException
@@ -89,6 +99,7 @@ import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraChatInput
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -115,6 +126,22 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
     val shizukuReady by ShizukuManager.readyFlow.collectAsState()
 
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
+    var showStart by remember { mutableStateOf(false) }
+    val trustMinutes by AppPreferences.get(AppPreferences.AI_TRUST_MINUTES, 15).collectAsState(15)
+    val sessionEnds = AiTrustSession.endsAt
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    // Ticks the header chip and lets an expired session end itself.
+    LaunchedEffect(sessionEnds) {
+        while (sessionEnds != 0L) {
+            nowMs = System.currentTimeMillis()
+            AiTrustSession.isActive()
+            delay(1000)
+        }
+    }
+    LaunchedEffect(shizukuReady) {
+        if (!ShizukuManager.isReady()) AiTrustSession.end("Shizuku or ADB connection lost")
+    }
     var input by remember { mutableStateOf(SpectraAiState.prefill) }
     val consent by AppPreferences.get(AppPreferences.AI_CLOUD_CONSENT, false).collectAsState(false)
     var pendingConsentText by remember { mutableStateOf<String?>(null) }
@@ -136,26 +163,42 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
     ) {
         Column(Modifier.fillMaxWidth().imePadding().height(screenHeight * 0.62f)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (showSettings) {
-                    IconButton(onClick = { showSettings = false }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to chat")
+                if (showSettings || showLog) {
+                    IconButton(onClick = { if (showLog) showLog = false else showSettings = false }) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                     }
                 }
                 Text(
-                    text = if (showSettings) "AI settings" else "Spectra AI",
+                    text = when { showLog -> "Action log"; showSettings -> "AI settings"; else -> "Spectra AI" },
                     style = PetalText.sheetTitle,
                     modifier = Modifier.weight(1f),
                 )
-                if (!showSettings) {
+                if (!showSettings && !showLog) {
+                    if (sessionEnds != 0L) {
+                        val left = ((sessionEnds - nowMs).coerceAtLeast(0L) / 1000L).toInt()
+                        PetalTonalButton(onClick = { AiTrustSession.end("Ended by you") }) {
+                            Text("%d:%02d · End".format(left / 60, left % 60))
+                        }
+                    } else {
+                        PetalTonalButton(onClick = { showStart = true }) { Text("Start session") }
+                    }
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Rounded.Settings, contentDescription = "AI settings")
                     }
                 }
                 IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
             }
+            AiTrustSession.endReason?.let { reason ->
+                if (sessionEnds == 0L && !showSettings && !showLog) {
+                    Text(reason, style = PetalText.rowSubtitle, modifier = Modifier.padding(bottom = 6.dp))
+                }
+            }
 
-            if (showSettings) {
+            if (showLog) {
+                AiLogPage(modifier = Modifier.weight(1f))
+            } else if (showSettings) {
                 AiSettingsPage(
+                    onOpenLog = { showLog = true },
                     provider = provider,
                     keySaved = keySaved,
                     vault = vault,
@@ -172,6 +215,8 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     onAddKey = { showSettings = true },
                     onOpenShizuku = onOpenShizuku,
                     onSuggestion = { send(it) },
+                    pending = AiChatController.pending,
+                    onResolve = { AiChatController.resolve(it) },
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -181,6 +226,33 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     onSend = { send(input) },
                     onStop = { AiChatController.stop() },
                     busy = AiChatController.busy,
+                )
+            }
+        }
+    }
+
+    if (showStart) {
+        var pick by remember { mutableIntStateOf(TRUST_CHOICES.indexOf(trustMinutes).coerceAtLeast(0)) }
+        PetalDialog(
+            onDismissRequest = { showStart = false },
+            title = "Start trusted session?",
+            confirmText = "Start",
+            onConfirm = {
+                AiTrustSession.start(TRUST_CHOICES[pick])
+                showStart = false
+            },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "Reversible actions run without asking until the session ends. Destructive actions always ask. " +
+                        "The session ends on timer, when you leave the app, if Shizuku or ADB disconnects, or after 3 failed calls.",
+                    style = PetalText.rowSubtitle,
+                )
+                PetalConnectedButtonGroup(
+                    items = TRUST_CHOICES.map { PetalConnectedButtonItem(label = "$it min") },
+                    selectedIndex = pick,
+                    onSelect = { pick = it },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -217,6 +289,8 @@ private fun AiChatPage(
     onAddKey: () -> Unit,
     onOpenShizuku: () -> Unit,
     onSuggestion: (String) -> Unit,
+    pending: AiConfirmRequest?,
+    onResolve: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -256,6 +330,73 @@ private fun AiChatPage(
                 }
             }
         }
+        if (pending != null) ConfirmCard(pending, onResolve)
+    }
+}
+
+@Composable
+private fun ConfirmCard(req: AiConfirmRequest, onResolve: (Boolean) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val destructive = req.tier == AiTier.T2_DESTRUCTIVE
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = if (destructive) scheme.errorContainer else scheme.secondaryContainer,
+        contentColor = if (destructive) scheme.onErrorContainer else scheme.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(if (destructive) "Allow destructive action?" else "Allow this action?", style = PetalText.cardTitle)
+            Text(req.tool, style = MaterialTheme.typography.labelLarge)
+            Column(Modifier.heightIn(max = 120.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Arguments: ${req.argsJson}", style = MaterialTheme.typography.bodySmall)
+                Text(req.display, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PetalButton(onClick = { onResolve(true) }) { Text("Allow once") }
+                PetalTonalButton(onClick = { onResolve(false) }) { Text("Deny") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiLogPage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var entries by remember { mutableStateOf<List<AiLogEntry>>(emptyList()) }
+    var tick by remember { mutableIntStateOf(0) }
+    var status by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(tick) { entries = AiActionLog.read().reversed() }
+    val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT) }
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        status?.let { Text(it, style = PetalText.rowSubtitle) }
+        if (entries.isEmpty()) Text("No actions yet.", style = PetalText.rowSubtitle)
+        entries.forEachIndexed { i, e ->
+            PetalGroupRow(
+                icon = Icons.Rounded.Build,
+                title = "${e.tool} · ${e.mode}",
+                subtitle = "${fmt.format(java.util.Date(e.time))}\n${e.args}\n${e.result}",
+                position = petalGroupPositionFor(i, entries.size),
+                onClick = {},
+                trailing = {
+                    if (e.undo.isNotEmpty()) {
+                        PetalTonalButton(onClick = {
+                            val undo = AiWriteTools.parseUndo(e.undo)
+                            if (undo != null) scope.launch {
+                                val (ok, msg) = AiTools.runUndo(context, undo)
+                                AiActionLog.log(
+                                    AiLogEntry(System.currentTimeMillis(), undo.tool, AiActionLog.summarize(undo.argsJson), AiTier.T1_REVERSIBLE.name, "undo", AiActionLog.summarize(msg)),
+                                )
+                                if (ok) AiActionLog.markUndone(e.time, e.tool)
+                                status = if (ok) "Undone." else "Undo failed: $msg"
+                                tick++
+                            }
+                        }) { Text("Undo") }
+                    }
+                },
+            )
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -330,6 +471,7 @@ private fun ToolRow(item: AiChatItem.Tool) {
 
 @Composable
 private fun AiSettingsPage(
+    onOpenLog: () -> Unit,
     provider: AiProvider,
     keySaved: Boolean,
     vault: AiKeyVault,
@@ -535,9 +677,16 @@ private fun AiSettingsPage(
 
         PetalSettingsSection(title = "Data") {
             PetalGroupRow(
+                icon = Icons.Rounded.Build,
+                title = "View action log",
+                subtitle = "Recent tool calls, with undo where possible",
+                position = PetalGroupPosition.TOP,
+                onClick = onOpenLog,
+            )
+            PetalGroupRow(
                 icon = Icons.Rounded.Delete,
                 title = "Clear chat",
-                position = PetalGroupPosition.TOP,
+                position = PetalGroupPosition.MIDDLE,
                 onClick = onClearChat,
             )
             PetalGroupRow(

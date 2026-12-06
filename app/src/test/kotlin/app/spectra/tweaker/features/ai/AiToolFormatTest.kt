@@ -44,7 +44,8 @@ class AiToolFormatTest {
 
     @Test fun actionLogRoundTripAndRing() {
         val e = AiLogEntry(1L, "device_info", "{}", "T0_READ", "auto", "ok")
-        assertEquals(listOf(e), AiActionLog.decode(AiActionLog.encode(listOf(e))))
+        val withUndo = e.copy(undo = """{"tool":"unfreeze_app","args":{"package":"com.a.b"}}""")
+        assertEquals(listOf(e, withUndo), AiActionLog.decode(AiActionLog.encode(listOf(e, withUndo))))
         var list = emptyList<AiLogEntry>()
         repeat(AiActionLog.MAX + 20) { i -> list = AiActionLog.push(list, e.copy(time = i.toLong())) }
         assertEquals(AiActionLog.MAX, list.size)

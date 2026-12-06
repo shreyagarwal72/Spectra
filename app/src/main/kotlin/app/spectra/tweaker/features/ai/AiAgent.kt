@@ -2,10 +2,14 @@
 package app.spectra.tweaker.features.ai
 
 import android.content.Context
+import app.spectra.tweaker.shizuku.ShizukuManager
+
+/** What the confirm card shows. Built by the app from the real call, never from model text. */
+data class AiConfirmRequest(val tool: String, val tier: AiTier, val argsJson: String, val display: String)
 
 /**
  * The tool loop for one user message: ask the model, run its tool calls, feed results back, repeat.
- * Phase 4 only runs T0 (read-only) tools; anything else is refused until the Trust Session lands.
+ * T0 runs freely. T1 needs a Trust Session or a confirmation. T2 always asks.
  */
 class AiAgent(
     private val client: AiClient,
@@ -16,6 +20,9 @@ class AiAgent(
         fun onAssistantText(text: String)
         fun onToolStart(call: AiToolCall): Long
         fun onToolEnd(handle: Long, ok: Boolean, display: String)
+
+        /** Suspends until the user taps Allow (true) or Deny (false). */
+        suspend fun confirm(request: AiConfirmRequest): Boolean
     }
 
     companion object {
@@ -41,28 +48,55 @@ class AiAgent(
 
             val results = reply.toolCalls.mapIndexed { i, call ->
                 val handle = listener.onToolStart(call)
-                val exec = when {
-                    i >= MAX_CALLS_PER_STEP -> AiTools.failure(call, "Too many tool calls in one step. Call fewer tools at once.")
-                    AiTools.find(call.name)?.spec?.tier != AiTier.T0_READ ->
-                        AiTools.failure(call, "This tool is not available.")
-                    else -> AiTools.execute(context, call)
+                val spec = AiTools.visibleSpec(call.name)
+                val outcome: Outcome = when {
+                    i >= MAX_CALLS_PER_STEP -> Outcome(AiTools.failure(call, "Too many tool calls in one step. Call fewer tools at once."), "auto", "", counts = false)
+                    spec == null -> Outcome(AiTools.failure(call, "Unknown tool '${call.name}'."), "auto", "", counts = false)
+                    spec.tier == AiTier.T0_READ -> Outcome(AiTools.execute(context, call), "auto", "")
+                    else -> runWrite(call, spec)
                 }
+                if (outcome.counts) AiTrustSession.recordResult(outcome.exec.result.ok)
                 AiActionLog.log(
                     AiLogEntry(
                         time = System.currentTimeMillis(),
                         tool = call.name,
                         args = AiActionLog.summarize(call.argsJson),
-                        tier = AiTier.T0_READ.name,
-                        mode = "auto",
-                        result = AiActionLog.summarize(exec.raw),
+                        tier = (spec?.tier ?: AiTier.T0_READ).name,
+                        mode = outcome.mode,
+                        result = AiActionLog.summarize(outcome.exec.raw),
+                        undo = outcome.undo,
                     ),
                 )
-                listener.onToolEnd(handle, exec.result.ok, exec.raw.take(DISPLAY_MAX))
-                AiPart.ToolResult(exec.result)
+                listener.onToolEnd(handle, outcome.exec.result.ok, outcome.exec.raw.take(DISPLAY_MAX))
+                AiPart.ToolResult(outcome.exec.result)
             }
             history += AiMessage(AiRole.TOOL, results)
         }
         history += AiMessage(AiRole.ASSISTANT, listOf(AiPart.Text(STEP_LIMIT_TEXT)))
         return STEP_LIMIT_TEXT
+    }
+
+    private class Outcome(val exec: AiToolExecution, val mode: String, val undo: String, val counts: Boolean = true)
+
+    private suspend fun runWrite(call: AiToolCall, spec: AiToolSpec): Outcome {
+        val plan = try {
+            AiTools.plan(context, call)
+        } catch (e: AiToolException) {
+            return Outcome(AiTools.failure(call, e.message ?: "Invalid call."), "auto", "", counts = false)
+        } catch (e: IllegalArgumentException) {
+            return Outcome(AiTools.failure(call, e.message ?: "Invalid argument."), "auto", "", counts = false)
+        }
+        // A session is only trusted while a backend is up; losing Shizuku/ADB ends it.
+        if (AiTrustSession.isActive() && !ShizukuManager.isReady()) AiTrustSession.end("Shizuku or ADB connection lost")
+        val session = AiTrustSession.isActive()
+        var mode = "session"
+        if (AiRisk.needsConfirm(spec.tier, session)) {
+            val allowed = listener.confirm(AiConfirmRequest(call.name, spec.tier, call.argsJson, plan.display))
+            if (!allowed) return Outcome(AiTools.failure(call, "user denied"), "denied", "", counts = false)
+            mode = "confirmed"
+        }
+        val exec = AiTools.executePlan(context, call, plan)
+        val undo = if (exec.result.ok) plan.undo?.toLogJson().orEmpty() else ""
+        return Outcome(exec, mode, undo)
     }
 }

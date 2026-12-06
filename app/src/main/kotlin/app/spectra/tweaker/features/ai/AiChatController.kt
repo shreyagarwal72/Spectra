@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,6 +39,15 @@ object AiChatController {
     var busy by mutableStateOf(false)
         private set
 
+    /** The call waiting for Allow / Deny, rendered by the sheet as an inline card. */
+    var pending by mutableStateOf<AiConfirmRequest?>(null)
+        private set
+    private var pendingAnswer: CompletableDeferred<Boolean>? = null
+
+    fun resolve(allow: Boolean) {
+        pendingAnswer?.complete(allow)
+    }
+
     private val history = mutableListOf<AiMessage>()
     private var nextId = 1L
     private var epoch = 0
@@ -56,6 +66,18 @@ object AiChatController {
             val handle = id()
             items += AiChatItem.Tool(handle, call.name, call.argsJson.take(300), AiToolStatus.RUNNING, "")
             return handle
+        }
+
+        override suspend fun confirm(request: AiConfirmRequest): Boolean {
+            val answer = CompletableDeferred<Boolean>()
+            pendingAnswer = answer
+            pending = request
+            try {
+                return answer.await()
+            } finally {
+                pending = null
+                pendingAnswer = null
+            }
         }
 
         override fun onToolEnd(handle: Long, ok: Boolean, display: String) {
