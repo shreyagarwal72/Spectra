@@ -27,6 +27,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,6 +35,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +77,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -88,6 +92,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -277,10 +283,18 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         return ((cur - min).toFloat() / (max - min)).coerceIn(0f, 1f)
     }
 
+    /** Number of real volume steps of a stream, so slider ticks land on actual steps. */
+    private fun streamSteps(stream: Int): Int {
+        val min = audioManager.getStreamMinVolume(stream)
+        return (audioManager.getStreamMaxVolume(stream) - min).coerceAtLeast(1)
+    }
+
     private fun setStreamFraction(stream: Int, fraction: Float) {
         val min = audioManager.getStreamMinVolume(stream)
         val max = audioManager.getStreamMaxVolume(stream).coerceAtLeast(min + 1)
         val target = (min + fraction.coerceIn(0f, 1f) * (max - min)).roundToInt().coerceIn(min, max)
+        // Dragging fires many events per step; only touch the audio system when the step changes.
+        if (audioManager.getStreamVolume(stream) == target) return
         try {
             audioManager.setStreamVolume(stream, target, 0)
         } catch (_: SecurityException) {
@@ -299,7 +313,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     /** Called once when the finger lifts, so the sliders land on the real volume step. */
     private fun onStreamDragFinished() {
         syncStreamsFromAudioManager()
-        scheduleHide()
+        scheduleHide(released = true)
     }
 
     private fun cycleRingerMode() {
@@ -430,9 +444,13 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         }
     }
 
-    private fun scheduleHide() {
-        userTouching = false
-        if (dismissing) return
+    /**
+     * [released] is true only when a finger actually lifted. A volume key press or a tile tap
+     * while a finger is still down keeps the panel pinned and the slider under the finger.
+     */
+    private fun scheduleHide(released: Boolean = false) {
+        if (released) userTouching = false
+        if (dismissing || userTouching) return
         hideJob?.cancel()
         // Like the system panel: the compact bar leaves quickly, the open sheet waits a bit longer.
         val wait = if (isExpanded) (timeoutMs + 2000L).coerceAtLeast(4500L) else timeoutMs
@@ -496,16 +514,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 fadeOut(tween(180)) + slideOutHorizontally(tween(200), towardsEdge)
             },
         ) {
-            AnimatedContent(
-                targetState = expanded,
-                transitionSpec = { fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith fadeOut() },
-                label = "volume_expand",
-            ) { isOpen ->
-                if (isOpen) {
-                    ExpandedVolumeSheet()
-                } else {
-                    CollapsedVolumeBar()
-                }
+            // The window grows to full screen when it expands, so the bar is replaced outright
+            // instead of cross-fading in the wrong place; the sheet animates itself in.
+            if (expanded) {
+                ExpandedVolumeSheet()
+            } else {
+                CollapsedVolumeBar()
             }
         }
     }
@@ -518,6 +532,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             onCaptionClick = { toggleCaption() },
             style = panelStyle,
             mediaFraction = activeFrac,
+            steps = streamSteps(activeStream),
             ringerMode = ringerMode,
             hapticsEnabled = hapticsEnabled,
             activeStreamIcon = activeStreamIcon(),
@@ -552,10 +567,25 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.84f).dp
         val sheetShape = if (classic) RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp) else RoundedCornerShape(32.dp)
 
+        // Overlay windows often report no insets to Compose, so the real ones are read from the
+        // window manager too and the larger value wins on each side.
+        val density = LocalDensity.current
+        val layoutDirection = LocalLayoutDirection.current
+        val composeInsets = WindowInsets.systemBars
+        val realInsets = remember { overlayInsetsPx() }
+        val padStart = with(density) { maxOf(composeInsets.getLeft(density, layoutDirection), realInsets.left).toDp() }
+        val padTop = with(density) { maxOf(composeInsets.getTop(density), realInsets.top).toDp() }
+        val padEnd = with(density) { maxOf(composeInsets.getRight(density, layoutDirection), realInsets.right).toDp() }
+        val padBottom = with(density) { maxOf(composeInsets.getBottom(density), realInsets.bottom).toDp() }
+
+        var entered by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { entered = true }
+        val scrim by animateFloatAsState(if (entered) 1f else 0f, tween(200), label = "volume_scrim")
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = if (blurEnabled) 0.2f else 0.32f))
+                .background(Color.Black.copy(alpha = (if (blurEnabled) 0.2f else 0.32f) * scrim))
                 // Any touch keeps the panel open; it starts counting down again once the finger lifts.
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
@@ -564,16 +594,30 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             val pressed = event.changes.any { it.pressed }
                             if (pressed && !down) pauseHide()
-                            if (!pressed && down) scheduleHide()
+                            if (!pressed && down) scheduleHide(released = true)
                             down = pressed
                         }
                     }
                 }
                 .pointerInput(Unit) { detectTapGestures { dismiss() } }
+                // Dragging down on the dimmed area closes the sheet.
+                .pointerInput(Unit) {
+                    var total = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = { if (total > 48.dp.toPx()) dismiss() },
+                        onDragCancel = {},
+                        onVerticalDrag = { _, amount -> total += amount },
+                    )
+                }
                 // Keeps the sheet clear of the status bar, the cut-out and the navigation bar.
-                .windowInsetsPadding(WindowInsets.systemBars),
+                .padding(start = padStart, top = padTop, end = padEnd, bottom = padBottom),
             contentAlignment = Alignment.BottomCenter,
         ) {
+            AnimatedVisibility(
+                visible = entered,
+                enter = fadeIn(tween(160)) + slideInVertically(spring(stiffness = Spring.StiffnessMediumLow)) { it / 3 },
+            ) {
             Surface(
                 shape = sheetShape,
                 color = volumePanelColor(),
@@ -767,6 +811,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     )
                 }
             }
+            }
         }
     }
 
@@ -786,6 +831,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             icon = icon,
             fraction = fraction,
             enabled = enabled,
+            steps = streamSteps(stream),
             hapticsEnabled = hapticsEnabled,
             onChange = { f ->
                 setLocal(f)
@@ -812,6 +858,12 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         }
         stopSelf()
     }
+
+    /** System bar and cut-out insets of the display, for overlay windows that get none from Compose. */
+    private fun overlayInsetsPx(): android.graphics.Insets = runCatching {
+        val types = android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()
+        windowManager!!.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(types)
+    }.getOrDefault(android.graphics.Insets.NONE)
 
     private fun dpToPx(dp: Int): Int =
         (dp * resources.displayMetrics.density).toInt()

@@ -9,7 +9,9 @@ import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -69,11 +71,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /** Pill width of the collapsed side bar. The slider fills the pill minus its padding. */
@@ -119,9 +123,14 @@ fun M3EVolumeBar(
     style: String = VOLUME_STYLE_ANDROID_17,
     captionOn: Boolean = false,
     onCaptionClick: () -> Unit = {},
+    steps: Int = 20,
 ) {
     val view = LocalView.current
     val classic = style == VOLUME_STYLE_ANDROID_15
+    // The slider shrinks on short screens so the pill never runs off the top or bottom.
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val sliderHeight = (screenHeight * 0.9f - 190.dp)
+        .coerceIn(150.dp, if (classic) ClassicSliderHeight else BarSliderHeight)
     val barWidth = if (classic) ClassicBarWidth else BarWidth
     val ringerIcon = when (ringerMode) {
         AudioManager.RINGER_MODE_SILENT -> Icons.Rounded.NotificationsOff
@@ -178,7 +187,8 @@ fun M3EVolumeBar(
                 onChangeFinished = onMediaChangeFinished,
                 onInteractionStart = onInteractionStart,
                 style = style,
-                modifier = Modifier.fillMaxWidth().height(if (classic) ClassicSliderHeight else BarSliderHeight),
+                steps = steps,
+                modifier = Modifier.fillMaxWidth().height(sliderHeight),
             )
 
             Box(
@@ -239,18 +249,22 @@ fun M3EVerticalSlider(
     onInteractionStart: () -> Unit,
     modifier: Modifier = Modifier,
     style: String = VOLUME_STYLE_ANDROID_17,
+    steps: Int = 20,
 ) {
     val view = LocalView.current
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnFinished by rememberUpdatedState(onChangeFinished)
     val currentOnStart by rememberUpdatedState(onInteractionStart)
     val currentHaptics by rememberUpdatedState(hapticsEnabled)
+    val currentSteps by rememberUpdatedState(steps)
 
     var dragFraction by remember { mutableStateOf<Float?>(null) }
+    var pressed by remember { mutableStateOf(false) }
     var lastTick by remember { mutableFloatStateOf(-1f) }
+    // No spring while the finger is down, so letting go never snaps back to a lagging value.
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (pressed) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "m3e_vertical_fraction",
     )
     val shown = (dragFraction ?: animated).coerceIn(0f, 1f)
@@ -260,7 +274,7 @@ fun M3EVerticalSlider(
             awaitEachGesture {
                 fun update(y: Float) {
                     val f = (1f - y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
-                    val step = (f * 20f).toInt().toFloat()
+                    val step = (f * currentSteps).roundToInt().toFloat()
                     if (currentHaptics && step != lastTick) {
                         lastTick = step
                         view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
@@ -269,9 +283,10 @@ fun M3EVerticalSlider(
                     dragFraction = f
                     currentOnChange(f)
                 }
-                val down = awaitFirstDown()
+                val down = awaitFirstDown(requireUnconsumed = false)
                 down.consume()
                 currentOnStart()
+                pressed = true
                 try {
                     update(down.position.y)
                     drag(down.id) { change ->
@@ -279,6 +294,7 @@ fun M3EVerticalSlider(
                         update(change.position.y)
                     }
                 } finally {
+                    pressed = false
                     dragFraction = null
                     currentOnFinished()
                 }
@@ -315,7 +331,12 @@ fun M3EVerticalSlider(
                 }
             }
         } else {
-            val handleHeight = 4.dp
+            // M3E sliders narrow the handle while pressed.
+            val handleHeight by animateDpAsState(
+                targetValue = if (pressed) 2.dp else 4.dp,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                label = "m3e_vertical_handle",
+            )
             val half = handleHeight / 2
             val edge = (trackHeight * shown).coerceWithin(half, trackHeight - half)
             val fillHeight = (edge - half - HandleGap).coerceAtLeast(0.dp)
@@ -355,10 +376,14 @@ fun M3EVerticalSlider(
             )
         }
         if (style != VOLUME_STYLE_ANDROID_15) {
+            val iconTint by animateColorAsState(
+                targetValue = if (iconOnFill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                label = "m3e_vertical_icon",
+            )
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (iconOnFill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = iconTint,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 12.dp)
@@ -375,6 +400,9 @@ private fun Dp.coerceWithin(min: Dp, max: Dp): Dp = coerceIn(min, maxOf(min, max
  * One row of the bottom sheet: label above, dark track with a fixed round icon slot at the
  * right end (never covered by the fill), fill growing to its left with a small gap, and a
  * thin vertical handle bar at the fill edge that is a little taller than the track.
+ *
+ * One gesture handles tap and drag, and it reads the live width on every event, so the value
+ * is right from the first touch even while the sheet is still growing.
  */
 @Composable
 fun M3EStreamRow(
@@ -388,9 +416,10 @@ fun M3EStreamRow(
     enabled: Boolean = true,
     onInteractionStart: () -> Unit = {},
     style: String = VOLUME_STYLE_ANDROID_17,
+    steps: Int = 20,
 ) {
     if (style == VOLUME_STYLE_ANDROID_15) {
-        ClassicStreamRow(label, icon, fraction, hapticsEnabled, onChange, onChangeFinished, modifier, enabled, onInteractionStart)
+        ClassicStreamRow(label, icon, fraction, hapticsEnabled, onChange, onChangeFinished, modifier, enabled, onInteractionStart, steps)
         return
     }
     val view = LocalView.current
@@ -398,31 +427,39 @@ fun M3EStreamRow(
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnFinished by rememberUpdatedState(onChangeFinished)
     val currentOnStart by rememberUpdatedState(onInteractionStart)
+    val currentHaptics by rememberUpdatedState(hapticsEnabled)
+    val currentSteps by rememberUpdatedState(steps)
 
     val trackHeight = 48.dp
     val handleHeight = 56.dp
     val iconSlot = 48.dp
-    val handleWidth = 4.dp
     val outerCorner = trackHeight / 2
     val innerCorner = 4.dp
     val fillShape = RoundedCornerShape(outerCorner, innerCorner, innerCorner, outerCorner)
     val restShape = RoundedCornerShape(innerCorner, outerCorner, outerCorner, innerCorner)
 
-    var widthPx by remember { mutableFloatStateOf(1f) }
     var dragFraction by remember { mutableStateOf<Float?>(null) }
+    var pressed by remember { mutableStateOf(false) }
     var lastTick by remember { mutableFloatStateOf(-1f) }
     val animated by animateFloatAsState(
         targetValue = if (enabled) fraction.coerceIn(0f, 1f) else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (pressed) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "m3e_row_fraction",
     )
     val shown = dragFraction ?: animated
+    // M3E sliders narrow the handle while pressed.
+    val handleWidth by animateDpAsState(
+        targetValue = if (pressed) 2.dp else 4.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "m3e_row_handle",
+    )
     val slotPx = with(density) { iconSlot.toPx() }
 
-    fun fractionAt(x: Float): Float = (x / (widthPx - slotPx).coerceAtLeast(1f)).coerceIn(0f, 1f)
+    fun fractionAt(x: Float, widthPx: Int): Float =
+        (x / (widthPx - slotPx).coerceAtLeast(1f)).coerceIn(0f, 1f)
     fun tick(f: Float) {
-        val step = (f * 20f).toInt().toFloat()
-        if (hapticsEnabled && step != lastTick) {
+        val step = (f * currentSteps).roundToInt().toFloat()
+        if (currentHaptics && step != lastTick) {
             lastTick = step
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             SpectraSounds.play(Sfx.SLIDER_TICK)
@@ -442,46 +479,36 @@ fun M3EStreamRow(
                 .fillMaxWidth()
                 .height(handleHeight)
                 .pointerInput(enabled) {
-                    widthPx = size.width.toFloat().coerceAtLeast(1f)
                     if (!enabled) return@pointerInput
-                    detectTapGestures { offset ->
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
                         currentOnStart()
-                        val f = fractionAt(offset.x)
-                        tick(f)
-                        currentOnChange(f)
-                        currentOnFinished()
-                    }
-                }
-                .pointerInput(enabled) {
-                    widthPx = size.width.toFloat().coerceAtLeast(1f)
-                    if (!enabled) return@pointerInput
-                    detectHorizontalDragGestures(
-                        onDragStart = { offset ->
-                            currentOnStart()
-                            dragFraction = fractionAt(offset.x)
-                        },
-                        onDragEnd = {
-                            dragFraction = null
-                            currentOnFinished()
-                        },
-                        onDragCancel = {
-                            dragFraction = null
-                            currentOnFinished()
-                        },
-                        onHorizontalDrag = { change, _ ->
-                            change.consume()
-                            val f = fractionAt(change.position.x)
+                        pressed = true
+                        try {
+                            var f = fractionAt(down.position.x, size.width)
                             dragFraction = f
                             tick(f)
                             currentOnChange(f)
-                        },
-                    )
+                            drag(down.id) { change ->
+                                change.consume()
+                                f = fractionAt(change.position.x, size.width)
+                                dragFraction = f
+                                tick(f)
+                                currentOnChange(f)
+                            }
+                        } finally {
+                            pressed = false
+                            dragFraction = null
+                            currentOnFinished()
+                        }
+                    }
                 },
         ) {
             val usable: Dp = (maxWidth - iconSlot).coerceAtLeast(1.dp)
             val halfHandle = handleWidth / 2
-            // The first frame after expanding can still be as narrow as the collapsed bar.
             val edge = (usable * shown).coerceWithin(halfHandle, usable - halfHandle)
+            // The fill ends exactly one gap before the handle, however small it gets.
             val fillWidth = (edge - halfHandle - HandleGap).coerceAtLeast(0.dp)
             val restStart = edge + halfHandle + HandleGap
 
@@ -500,7 +527,7 @@ fun M3EStreamRow(
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .width(fillWidth.coerceAtLeast(trackHeight / 2))
+                        .width(fillWidth)
                         .height(trackHeight)
                         .clip(fillShape)
                         .background(
@@ -587,17 +614,20 @@ private fun ClassicStreamRow(
     modifier: Modifier,
     enabled: Boolean,
     onInteractionStart: () -> Unit,
+    steps: Int,
 ) {
     val view = LocalView.current
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnFinished by rememberUpdatedState(onChangeFinished)
     val currentOnStart by rememberUpdatedState(onInteractionStart)
     val currentHaptics by rememberUpdatedState(hapticsEnabled)
+    val currentSteps by rememberUpdatedState(steps)
     var dragFraction by remember { mutableStateOf<Float?>(null) }
+    var pressed by remember { mutableStateOf(false) }
     var lastTick by remember { mutableFloatStateOf(-1f) }
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        animationSpec = if (pressed) snap() else spring(stiffness = Spring.StiffnessMediumLow),
         label = "m3e_classic_row_fraction",
     )
     val shown = (dragFraction ?: animated).coerceIn(0f, 1f)
@@ -605,7 +635,7 @@ private fun ClassicStreamRow(
     fun fractionAt(x: Float, width: Int, height: Int): Float =
         ((x - height / 2f) / (width - height).coerceAtLeast(1)).coerceIn(0f, 1f)
     fun apply(f: Float) {
-        val step = (f * 20f).toInt().toFloat()
+        val step = (f * currentSteps).roundToInt().toFloat()
         if (currentHaptics && step != lastTick) {
             lastTick = step
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
@@ -625,29 +655,27 @@ private fun ClassicStreamRow(
             )
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
-                detectTapGestures { offset ->
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
                     currentOnStart()
-                    apply(fractionAt(offset.x, size.width, size.height))
-                    currentOnFinished()
-                }
-            }
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                fun finish() {
-                    dragFraction = null
-                    currentOnFinished()
-                }
-                detectHorizontalDragGestures(
-                    onDragStart = { currentOnStart() },
-                    onDragEnd = { finish() },
-                    onDragCancel = { finish() },
-                    onHorizontalDrag = { change, _ ->
-                        change.consume()
-                        val f = fractionAt(change.position.x, size.width, size.height)
+                    pressed = true
+                    try {
+                        var f = fractionAt(down.position.x, size.width, size.height)
                         dragFraction = f
                         apply(f)
-                    },
-                )
+                        drag(down.id) { change ->
+                            change.consume()
+                            f = fractionAt(change.position.x, size.width, size.height)
+                            dragFraction = f
+                            apply(f)
+                        }
+                    } finally {
+                        pressed = false
+                        dragFraction = null
+                        currentOnFinished()
+                    }
+                }
             },
     ) {
         val total = maxWidth
