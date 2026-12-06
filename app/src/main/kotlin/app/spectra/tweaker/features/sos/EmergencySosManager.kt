@@ -21,12 +21,45 @@ object EmergencySosManager {
 
     private const val PREFS_NAME = "spectra_sos"
     private const val KEY_CONTACT = "emergency_contact"
+    private const val KEY_CONTACTS = "emergency_contacts"
+    private const val KEY_LOW_BATTERY_PING = "low_battery_ping"
+    private const val KEY_LAST_LAT = "last_lat"
+    private const val KEY_LAST_LON = "last_lon"
 
     fun getContact(context: Context): String =
         prefs(context).getString(KEY_CONTACT, "").orEmpty()
 
     fun setContact(context: Context, phone: String) {
         prefs(context).edit().putString(KEY_CONTACT, phone.trim()).apply()
+    }
+
+    fun getContacts(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_CONTACTS, emptySet())?.toSet() ?: emptySet()
+
+    fun addContact(context: Context, phone: String) {
+        val clean = phone.trim()
+        if (clean.isEmpty()) return
+        val updated = getContacts(context).toMutableSet().apply { add(clean) }
+        prefs(context).edit().putStringSet(KEY_CONTACTS, updated).apply()
+    }
+
+    fun removeContact(context: Context, phone: String) {
+        val updated = getContacts(context).toMutableSet().apply { remove(phone.trim()) }
+        prefs(context).edit().putStringSet(KEY_CONTACTS, updated).apply()
+    }
+
+    fun isLowBatteryPingEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_LOW_BATTERY_PING, false)
+
+    fun setLowBatteryPingEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_LOW_BATTERY_PING, enabled).apply()
+    }
+
+    fun saveLastKnownLocation(context: Context, lat: Double, lon: Double) {
+        prefs(context).edit()
+            .putString(KEY_LAST_LAT, lat.toString())
+            .putString(KEY_LAST_LON, lon.toString())
+            .apply()
     }
 
     fun triggerSos(context: Context) {

@@ -286,6 +286,12 @@
             android:exported="false"
             android:theme="@style/Theme.Spectra"
             android:excludeFromRecents="true" />
+        <receiver android:name=".features.sos.LowBatteryLocationReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BATTERY_LOW" />
+            </intent-filter>
+        </receiver>
         <service android:name=".features.pixelgrid.PixelGridService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
