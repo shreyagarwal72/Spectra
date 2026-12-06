@@ -4,6 +4,7 @@ package app.spectra.tweaker.ui.m3e
 
 import android.content.Context
 import android.os.PowerManager
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -76,4 +77,49 @@ fun Modifier.spectraBottomBlur(
                 ),
             )
         }
+}
+
+/** True when the phone is in battery saver, where Spectra skips all real blur. */
+@Composable
+fun rememberSpectraPowerSave(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
+    }
+}
+
+/**
+ * Mirror of [spectraBottomBlur] for the top edge: strongest blur at the very top of the element,
+ * fading to none after [height]. Apply it to the page content only (not the header), so the content
+ * that scrolls under the translucent header is blurred and the header itself stays sharp.
+ */
+fun Modifier.spectraTopBlur(
+    enabled: Boolean,
+    height: Dp,
+    maxRadius: Dp = 12.dp,
+): Modifier = composed {
+    val density = LocalDensity.current
+    val powerSave = rememberSpectraPowerSave()
+    if (!enabled || powerSave || height <= 0.dp || maxRadius <= 0.dp) {
+        return@composed this
+    }
+    val heightPx = with(density) { height.toPx() }
+    this.then(
+        Modifier.blur {
+            edgeTreatment = BlurredEdgeTreatment.Rectangle
+            val sizeHeightPx = size.height.toPx()
+            radius = if (sizeHeightPx > 0f) {
+                val fraction = (heightPx / sizeHeightPx).coerceIn(0.01f, 1f)
+                BlurRadiusSpec.verticalGradient(
+                    listOf(
+                        BlurStop(0.0f, maxRadius),
+                        BlurStop(fraction, 0.dp),
+                        BlurStop(1.0f, 0.dp),
+                    ),
+                )
+            } else {
+                BlurRadiusSpec.verticalGradient(startRadius = maxRadius, endRadius = 0.dp)
+            }
+        },
+    )
 }

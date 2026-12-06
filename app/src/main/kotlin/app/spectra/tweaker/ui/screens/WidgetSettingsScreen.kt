@@ -58,6 +58,7 @@ import app.spectra.tweaker.ui.m3e.PetalSlider
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -103,10 +104,12 @@ fun WidgetSettingsContent(widgetId: Int? = null, widgetKind: WidgetKind? = null,
         )
     }
 
-    SpectraScaffold(title = if (widgetId == null) "Widgets" else widgetKind?.title ?: "Widget", onBack = onBack) { padding ->
+    SpectraScaffold(title = if (widgetId == null) "Widgets" else widgetKind?.title ?: "Widget", onBack = onBack,
+        contentBehindNavBar = true,
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = spectraNavBarContentPadding(horizontal = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "preview") { WidgetPreviewCard(config) }

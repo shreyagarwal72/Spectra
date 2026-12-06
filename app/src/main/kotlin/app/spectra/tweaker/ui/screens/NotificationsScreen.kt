@@ -50,6 +50,7 @@ import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
 import app.spectra.tweaker.ui.m3e.statusColors
 import app.spectra.tweaker.ui.navigation.Screen
@@ -94,15 +95,11 @@ fun NotificationsScreen(navController: NavController) {
         subtitle = "What's new in v${BuildConfig.VERSION_NAME}",
         pageKey = "notifications",
         onBack = null,
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 96.dp,
-            ),
+            contentPadding = spectraNavBarContentPadding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "service_alerts") {

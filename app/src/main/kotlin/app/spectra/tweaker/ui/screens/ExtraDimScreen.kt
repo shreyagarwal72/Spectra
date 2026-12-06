@@ -43,6 +43,7 @@ fun ExtraDimScreen(navController: NavController) {
         subtitle = "Reduce bright colors beyond minimum brightness",
         pageKey = "extra_dim",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier

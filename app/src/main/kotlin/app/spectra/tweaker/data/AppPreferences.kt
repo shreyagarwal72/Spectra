@@ -93,6 +93,7 @@ object AppPreferences {
     val POWER_MENU_SIG_CLASS = stringPreferencesKey("power_menu_sig_class")
     val POWER_MENU_SIG_TEXT = stringPreferencesKey("power_menu_sig_text")
     val NAVBAR_BLUR_ENABLED = booleanPreferencesKey("navbar_blur_enabled")
+    val HEADER_BLUR_ENABLED = booleanPreferencesKey("header_blur_enabled")
     val NAVBAR_LABELS_ENABLED = booleanPreferencesKey("navbar_labels_enabled")
     val LIVE_ACTIONS_ENABLED = booleanPreferencesKey("live_actions_enabled")
 

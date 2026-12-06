@@ -676,8 +676,8 @@ fun ScreensaverScreen(navController: NavController) {
     val clockStyles     = listOf("Digital", "Bold", "Minimal", "Retro")
     val burnInIntervals = listOf(15 to "15 s", 30 to "30 s", 60 to "1 min", 120 to "2 min", 300 to "5 min")
 
-    SpectraScaffold(title = "Screensaver", onBack = { navController.popBackStack() }) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
+    SpectraScaffold(title = "Screensaver", onBack = { navController.popBackStack() }, contentBehindNavBar = true) { padding ->
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(spectraNavBarContentPadding(horizontal = 0.dp, top = 0.dp, bottom = 0.dp))) {
 
             Spacer(Modifier.height(4.dp))
 

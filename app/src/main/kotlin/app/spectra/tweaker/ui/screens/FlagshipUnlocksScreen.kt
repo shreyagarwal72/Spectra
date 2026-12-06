@@ -69,6 +69,8 @@ import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraPullToRefreshBox
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.LocalSpectraHeaderHeight
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.launch
 
 @Composable
@@ -187,16 +189,15 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 contentDescription = "Refresh states",
                 onClick = { refreshStates() },
             )
-        },
-    ) { padding ->
+        }, contentBehindNavBar = true) { padding ->
         SpectraPullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = { refreshStates() },
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(top = LocalSpectraHeaderHeight.current),
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                contentPadding = spectraNavBarContentPadding(includeHeader = false),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
             item(key = "hero") {

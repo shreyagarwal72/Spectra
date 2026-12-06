@@ -88,6 +88,8 @@ import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraContainedLoadingIndicator
 import app.spectra.tweaker.ui.m3e.SpectraPullToRefreshBox
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.LocalSpectraHeaderHeight
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
 import app.spectra.tweaker.ui.m3e.petalBadgeVariantFor
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
@@ -368,16 +370,15 @@ fun CacheCleanerScreen(navController: NavController) {
                     placeholder = "Search apps…",
                 )
             }
-        } else null,
-    ) { padding ->
+        } else null, contentBehindNavBar = true) { padding ->
         SpectraPullToRefreshBox(
             isRefreshing = if (tab == TAB_CACHE) loadingApps else scanning,
             onRefresh = { if (tab == TAB_CACHE) loadApps() else if (allFiles) startScan() },
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(top = LocalSpectraHeaderHeight.current),
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                contentPadding = spectraNavBarContentPadding(includeHeader = false),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item(key = "tabs") {

@@ -64,6 +64,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import app.spectra.tweaker.data.AppPreferences
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.github.skydoves.colorpicker.compose.AlphaSlider
@@ -92,6 +107,21 @@ fun SpectraScaffold(
     contentBehindNavBar: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    if (contentBehindNavBar) {
+        SpectraOverlayScaffold(
+            title = title,
+            pageKey = pageKey,
+            subtitle = subtitle,
+            onBack = onBack,
+            headerActions = headerActions,
+            headerBottomContent = headerBottomContent,
+            floatingActionButton = floatingActionButton,
+            snackbarHost = snackbarHost,
+            bottomBar = bottomBar,
+            content = content,
+        )
+        return
+    }
     Box(Modifier.fillMaxSize()) {
         PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
         Scaffold(
@@ -139,6 +169,104 @@ fun SpectraScaffold(
                 }
             },
         )
+    }
+}
+
+/**
+ * Scaffold used by pages that scroll under BOTH floating bars. The header is drawn over the content
+ * (not in the Scaffold's top slot), so lists run full-bleed and add the header height through
+ * [spectraNavBarContentPadding]. At the top of a page the header is solid; once the content scrolls it
+ * turns see-through and the content behind it is blurred. With blur off (setting or battery saver) the
+ * header just stays solid.
+ */
+@Composable
+private fun SpectraOverlayScaffold(
+    title: String,
+    pageKey: String,
+    subtitle: String?,
+    onBack: (() -> Unit)?,
+    headerActions: @Composable RowScope.() -> Unit,
+    headerBottomContent: (@Composable ColumnScope.() -> Unit)?,
+    floatingActionButton: @Composable () -> Unit,
+    snackbarHost: @Composable () -> Unit,
+    bottomBar: (@Composable () -> Unit)?,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val density = LocalDensity.current
+    val headerBlurPref by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
+    val glassAllowed = headerBlurPref && !rememberSpectraPowerSave()
+
+    var headerHeight by remember { mutableStateOf(SpectraHeaderMetrics.lastHeight) }
+
+    // Counts how far the content has scrolled, from what the page's own scrollable consumed.
+    var scrolled by remember { mutableFloatStateOf(0f) }
+    val connection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                scrolled = (scrolled - consumed.y).coerceAtLeast(0f)
+                return Offset.Zero
+            }
+        }
+    }
+    val glass by remember(glassAllowed) { derivedStateOf { glassAllowed && scrolled > 24f } }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val headerAlpha by animateFloatAsState(
+        targetValue = if (glass) (if (dark) 0.74f else 0.82f) else 1f,
+        animationSpec = tween(220),
+        label = "header_glass",
+    )
+
+    Box(Modifier.fillMaxSize()) {
+        PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            floatingActionButton = floatingActionButton,
+            snackbarHost = snackbarHost,
+            bottomBar = { if (bottomBar != null) bottomBar() },
+            content = { inner ->
+                val dir = androidx.compose.ui.platform.LocalLayoutDirection.current
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .nestedScroll(connection)
+                        .spectraTopBlur(enabled = glassAllowed, height = headerHeight + 16.dp),
+                ) {
+                    CompositionLocalProvider(LocalSpectraHeaderHeight provides headerHeight) {
+                        content(
+                            PaddingValues(
+                                start = inner.calculateStartPadding(dir),
+                                top = 0.dp,
+                                end = inner.calculateEndPadding(dir),
+                                bottom = inner.calculateBottomPadding(),
+                            ),
+                        )
+                    }
+                }
+            },
+        )
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .onSizeChanged { size ->
+                    val h = with(density) { size.height.toDp() }
+                    if (h != headerHeight) {
+                        headerHeight = h
+                        SpectraHeaderMetrics.lastHeight = h
+                    }
+                },
+        ) {
+            ExpressiveHeader(
+                title = title,
+                subtitle = subtitle,
+                onBack = onBack,
+                actions = headerActions,
+                bottomContent = headerBottomContent,
+                containerAlpha = headerAlpha,
+            )
+        }
     }
 }
 

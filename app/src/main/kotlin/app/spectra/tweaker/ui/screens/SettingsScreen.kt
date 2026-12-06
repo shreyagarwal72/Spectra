@@ -157,6 +157,7 @@ fun SettingsScreen(navController: NavController) {
     val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
+    val headerBlur by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
     val liveActionsEnabled by AppPreferences.get(AppPreferences.LIVE_ACTIONS_ENABLED, true).collectAsState(true)
     val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
@@ -533,6 +534,14 @@ fun SettingsScreen(navController: NavController) {
                         checked = navbarBlur,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NAVBAR_BLUR_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
+                    )
+                    PetalSettingsToggleRow(
+                        title = "Header Glass Blur",
+                        subtitle = "Header turns see-through and blurs the content under it while you scroll",
+                        icon = Icons.Rounded.BlurOn,
+                        checked = headerBlur,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HEADER_BLUR_ENABLED, it) } },
+                        position = PetalGroupPosition.MIDDLE,
                     )
                     PetalSettingsToggleRow(
                         title = "Navbar Tab Labels",

@@ -163,6 +163,7 @@ fun Switcher5GScreen(navController: NavController) {
     SpectraScaffold(
         title = "Switcher 5G",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
