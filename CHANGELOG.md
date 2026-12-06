@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v2.1.5] — 2026-12-06
+
+### Spectra v2.1.5 (215) - App Patcher Update
+
+- Added **App Patcher** in Developer & Power: non-root Xposed APK patcher based on NPatch (GPL-3.0).
+- Supports selecting an installed app or external APK, optionally embedding Xposed module APKs, re-signing, and installing via Shizuku/ADB `pm install`.
+
+#### ✨ New Features
+- **apppatcher**: add non-root Xposed App Patcher based on NPatch
+
+#### 🐛 Bug Fixes
+- **apppatcher**: fix remaining compile errors in AppPatcherScreen and HomeScreen
+- **apppatcher**: align Petal component parameters in AppPatcherScreen
+
+---
+
+
 ## [v2.1.4] — 2026-12-06
 
 ### Spectra v2.1.4 (214) - App Controls Update

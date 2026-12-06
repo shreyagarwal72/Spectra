@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.1.5", date: "2026-12-06", url: "https://github.com/" + REPO + "/releases/tag/v2.1.5",
+    body: "### Spectra v2.1.5 (215) - App Patcher Update\n\n- Added **App Patcher** in Developer & Power: non-root Xposed APK patcher based on NPatch (GPL-3.0).\n- Supports selecting an installed app or external APK, optionally embedding Xposed module APKs, re-signing, and installing via Shizuku/ADB `pm install`.\n\n#### ✨ New Features\n- **apppatcher**: add non-root Xposed App Patcher based on NPatch\n\n#### 🐛 Bug Fixes\n- **apppatcher**: fix remaining compile errors in AppPatcherScreen and HomeScreen\n- **apppatcher**: align Petal component parameters in AppPatcherScreen"
+  },
+  {
     version: "2.1.4", date: "2026-12-06", url: "https://github.com/" + REPO + "/releases/tag/v2.1.4",
     body: "### Spectra v2.1.4 (214) - App Controls Update\n\nA new screen to control one app at a time, using official Android commands only.\n\n- New App Controls: allow or restrict background activity for an app.\n- Turn battery optimisation off or on for an app.\n- Set a per-app language on Android 13 and newer (the app must support it).\n\n#### ✨ New Features\n- import v2.1.4 changes (app controls, flagship unlocks, lookback)"
   },
