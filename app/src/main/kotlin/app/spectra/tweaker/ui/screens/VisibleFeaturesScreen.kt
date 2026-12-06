@@ -39,6 +39,7 @@ import app.spectra.tweaker.ui.m3e.PetalHeroCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
 import app.spectra.tweaker.ui.m3e.petalBadgeVariantFor
 import kotlinx.coroutines.launch
@@ -92,10 +93,11 @@ fun VisibleFeaturesScreen(navController: NavController) {
                 placeholder = "Search features…",
             )
         },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "summary") {

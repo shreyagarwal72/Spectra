@@ -66,6 +66,7 @@ import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.statusColors
 import kotlin.math.cos
 import kotlin.math.log10
@@ -201,10 +202,11 @@ fun CompassScreen(navController: NavController) {
         subtitle = "$dir · ${azimuth.toInt()}° · ${magStrength.toInt()} µT",
         pageKey = "compass",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "themes") {

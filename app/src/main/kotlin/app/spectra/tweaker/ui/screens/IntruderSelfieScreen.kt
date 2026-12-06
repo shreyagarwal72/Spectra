@@ -84,10 +84,11 @@ fun IntruderSelfieScreen(navController: NavController) {
         subtitle = "See who tried your phone",
         pageKey = "intruder_selfie",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (!unlocked) {

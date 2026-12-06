@@ -41,6 +41,7 @@ import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import kotlinx.coroutines.Dispatchers
@@ -76,10 +77,11 @@ fun SpectraStudioScreen(navController: NavController) {
         subtitle = "Customization for your phone's OS",
         pageKey = "app_profiles",
         onBack = null,
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
         ) {
             item(key = "studios") { StudioList(navController) }
         }

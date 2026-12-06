@@ -44,6 +44,7 @@ import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -157,10 +158,11 @@ fun ApkAuditorScreen(navController: NavController) {
         subtitle = "${apps.size} user apps scanned",
         pageKey = "apk_auditor",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "hero") {

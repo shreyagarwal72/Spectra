@@ -77,6 +77,7 @@ import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSectionLabel
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -285,10 +286,11 @@ fun AppUpdatesScreen(navController: NavController) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Check for updates", tint = cs.primary)
             }
         },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Current version

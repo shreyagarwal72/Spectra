@@ -419,10 +419,11 @@ fun ChargingAnimationScreen(navController: NavController) {
                 onClick = { navController.navigate(Screen.Settings.route) },
             )
         },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "hero") {
