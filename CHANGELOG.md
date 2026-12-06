@@ -1,5 +1,90 @@
 # Spectra Changelog
 
+## [v2.2] — 2026-12-06
+
+### Spectra v2.2 (220) - Material 3 Expressive Polish Update
+
+- Replaced bordered color swatches in `SpectraTransientSurfaces.kt` with tonal `Surface` rings for consistent borderless M3E styling.
+
+#### ✨ New Features
+- **apppatcher**: add non-root Xposed App Patcher based on NPatch
+- import v2.1.4 changes (app controls, flagship unlocks, lookback)
+- replace synthesized sounds with AOSP recorded UI sounds
+- built-in ADB connection as an alternative to Shizuku
+- **studio**: replace App Profiles with Spectra Studio (2.1.2)
+- **profiles**: OS-aware profiles for One UI, import/export (2.1.1)
+
+#### 🐛 Bug Fixes
+- **m3e**: use ToggleButtonShapes in ExpressiveButtonGroup
+- **m3e**: fix M3 1.5.0 API calls and add ShellInputValidatorTest
+- **m3e**: resolve Material 3 1.5.0 import and API mismatches
+- **apppatcher**: fix remaining compile errors in AppPatcherScreen and HomeScreen
+- **apppatcher**: align Petal component parameters in AppPatcherScreen
+- **adb**: replace sun.security.x509 with pure DER X.509 cert generation
+- **build**: add --add-exports=java.base/sun.security.x509=ALL-UNNAMED to gradle.properties
+- **build**: export sun.security.x509 for Kotlin compiler
+- **build**: keep Java 17 for sun.security.x509 compatibility
+- **build**: allow libadb's spake2 group from JitPack
+
+#### 🎨 UI / Design
+- **m3e**: replace bordered color swatches with tonal Surface rings
+- **m3e**: add PetalTooltipBox with caret and apply in AppPatcherScreen
+- **m3e**: restyle PetalGroupTextFieldRow with TextFieldDefaults tonal colors
+- **m3e**: migrate ExpressiveButtonGroup to official ToggleButton with shape morphing
+
+#### 🔧 Chores
+- **deps**: upgrade material3 to 1.5.0 stable and remove unused Slider import
+- **changelog**: auto-update changelog for v2.1.5 [skip ci]
+- **ci**: update actions/upload-artifact to v6 (Node.js 24)
+- **changelog**: auto-update changelog for v2.1.4 [skip ci]
+- **build**: update Gradle to 9.9.3, Java to 21, and targetSdk to 37
+- **changelog**: auto-update changelog for v2.1.2 [skip ci]
+- **changelog**: auto-update changelog for v2.1.1 [skip ci]
+
+### Included Beta Changes
+
+#### v2.1.1 - OS Profiles Update
+App Profiles can now carry options for your phone's OS, starting with Samsung One UI.
+- New experimental One UI and status bar options per app (needs Shizuku)
+- New import and export for app profiles
+
+#### v2.1.2 - Spectra Studio Update
+Spectra Studio replaces App Profiles with a customization hub for your phone's OS.
+- New studios with standard Android options and extras for some brands (experimental, needs Shizuku)
+- Restore a single studio or everything Studio changed
+- App Profiles has been removed, so saved per-app profiles no longer apply
+
+#### v2.1.3 - Polish & Bug Fixes Update
+Two features no longer fail for reasons Android never allowed.
+- HyperOS Advanced Blur now applies correctly instead of always reporting a failure.
+- LookBack tells you up front when Android 14 or newer will refuse a downgrade, instead of ending in an install error.
+
+#### v2.1.4 - App Controls Update
+A new screen to control one app at a time, using official Android commands only.
+- New App Controls: allow or restrict background activity for an app.
+- Turn battery optimisation off or on for an app.
+- Set a per-app language on Android 13 and newer (the app must support it).
+
+#### v2.1.5 - App Patcher Update
+- Added **App Patcher** in Developer & Power: non-root Xposed APK patcher based on NPatch (GPL-3.0).
+- Supports selecting an installed app or external APK, optionally embedding Xposed module APKs, re-signing, and installing via Shizuku/ADB `pm install`.
+
+#### v2.1.6 - Material 3 Stable Update
+- Upgraded `androidx.compose.material3` from `1.5.0-alpha22` to stable `1.5.0` and removed an unused `Slider` import in `WidgetSettingsScreen`.
+
+#### v2.1.7 - Toggle Buttons Update
+- Updated `ExpressiveButtonGroup` in `SpectraControls.kt` to use the official Material 3 `ToggleButton` family with shape morphing while keeping all 21 calling screens unchanged.
+
+#### v2.1.8 - Text Field Polish Update
+- Restyled `PetalGroupTextFieldRow` in `SpectraContainment.kt` using Material 3 `TextField` and `TextFieldDefaults` tonal colors with an inside label while keeping all parameters and positional shapes unchanged.
+
+#### v2.1.9 - Tooltips Update
+- Added `PetalTooltipBox` in `SpectraTransientSurfaces.kt` using Material 3 1.5.0 `PlainTooltip` with `TooltipDefaults.caretShape()` and applied it to `AppPatcherScreen`.
+- Skipped `FloatingActionButtonMenu` because existing FABs (such as `WalkieTalkieScreen`) are single-action.
+
+---
+
+
 ## [v2.1.5] — 2026-12-06
 
 ### Spectra v2.1.5 (215) - App Patcher Update
