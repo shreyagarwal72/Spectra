@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.shizuku
 
+import app.spectra.tweaker.adb.SpectraAdb
 import rikka.shizuku.Shizuku
 import java.lang.reflect.Method
 
@@ -20,16 +21,17 @@ object ShizukuProcessHelper {
         }
     }
 
+    // Shizuku first; if it is not ready, fall back to Spectra's built-in ADB connection (null if neither).
     fun newProcess(cmd: Array<String>, env: Array<String>? = null, dir: String? = null): Process? {
-        return try {
-            if (newProcessMethod != null) {
+        if (ShizukuManager.isShizukuReady()) {
+            val viaShizuku = try {
                 newProcessMethod?.invoke(null, cmd, env, dir) as? Process
-            } else {
+            } catch (_: Exception) {
                 null
             }
-        } catch (_: Exception) {
-            null
+            if (viaShizuku != null) return viaShizuku
         }
+        return SpectraAdb.newProcess(cmd, env, dir)
     }
 
     fun runCommand(command: String): Boolean {

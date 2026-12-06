@@ -101,7 +101,7 @@ object SpectraA11yManager {
                 }.getOrDefault(false)
                 if (ok1 && ok2) return@withContext true
             }
-            if (ShizukuManager.isRunning() && ShizukuManager.hasPermission()) {
+            if (ShizukuManager.isReady()) {
                 val quoted = "'${joined.replace("'", "'\\''")}'"
                 val enabledInt = if (current.isNotEmpty()) 1 else 0
                 return@withContext ShizukuProcessHelper.runCommand(

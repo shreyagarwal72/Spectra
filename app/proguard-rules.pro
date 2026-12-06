@@ -47,3 +47,10 @@
 # Widget settings are stored as JSON by Gson, so field and enum names must stay stable.
 -keep class app.spectra.tweaker.features.widgets.WidgetConfig { *; }
 -keep enum app.spectra.tweaker.features.widgets.Widget** { *; }
+
+# libadb-android + Conscrypt (reflection / optional platform classes)
+-keep class io.github.muntashirakon.adb.** { *; }
+-keep class org.conscrypt.** { *; }
+-dontwarn org.conscrypt.**
+-dontwarn sun.security.x509.**
+-dontwarn io.github.muntashirakon.adb.**

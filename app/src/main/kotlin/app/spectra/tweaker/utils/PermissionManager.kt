@@ -105,7 +105,8 @@ object PermissionManager {
     fun isShizukuRunning(): Boolean = ShizukuManager.isRunning()
 
     // True when permission was granted via the Shizuku dialog.
-    fun isShizukuGranted(): Boolean = ShizukuManager.hasPermission()
+    // Also true when Spectra's built-in ADB connection is active, so features unlock with either backend.
+    fun isShizukuGranted(): Boolean = ShizukuManager.isReady()
 
     @Suppress("UNUSED_PARAMETER")
     fun requestShizukuPermission(context: Context) = ShizukuManager.requestPermission()

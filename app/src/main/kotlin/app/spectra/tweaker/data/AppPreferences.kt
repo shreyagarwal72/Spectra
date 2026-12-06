@@ -66,6 +66,8 @@ object AppPreferences {
     val VOLUME_TIMEOUT_MS = longPreferencesKey("volume_timeout_ms")
     val VOLUME_USE_DYNAMIC_COLOR = booleanPreferencesKey("volume_use_dynamic_color")
     val VOLUME_HAPTICS = booleanPreferencesKey("volume_haptics")
+    val ADB_AUTO_CONNECT = booleanPreferencesKey("adb_auto_connect")
+    val ADB_START_SHIZUKU = booleanPreferencesKey("adb_start_shizuku")
     val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
     val SFX_VOLUME = floatPreferencesKey("sfx_volume")
     val SFX_TAPS = booleanPreferencesKey("sfx_taps")

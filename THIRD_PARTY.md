@@ -74,3 +74,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/nourddinak/BandLock (1.x source)
 - **License**: MIT (see `docs/LICENSE.BandLock`)
 - **Usage**: Wi-Fi band lock engine behind Signal Lock.
+
+## ADB client (`adb/`)
+- **libadb-android** (https://github.com/MuntashirAkon/libadb-android), GPL-3.0-or-later or Apache-2.0. Built-in ADB pairing, connect and shell streams.
+- **sun-security-android** (https://github.com/MuntashirAkon/sun-security-android), GPL-2.0 with Classpath Exception. Generates the ADB key certificate.
+- **Conscrypt** (https://github.com/google/conscrypt), Apache-2.0. TLS 1.3 for Wireless debugging.

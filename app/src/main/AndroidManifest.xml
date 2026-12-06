@@ -192,6 +192,14 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <service android:name=".adb.AdbPairingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Pairs with Wireless debugging so the user can grant Spectra ADB access" />
+        </service>
+
         <service android:name=".services.SpectraForegroundService"
             android:exported="false"
             android:foregroundServiceType="specialUse|microphone">

@@ -3,6 +3,7 @@ package app.spectra.tweaker.shizuku
 
 import android.content.pm.PackageManager
 import android.util.Log
+import app.spectra.tweaker.adb.SpectraAdb
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,8 +62,17 @@ object ShizukuManager {
         Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     } catch (_: Exception) { false }
 
-    // true only when both running AND granted
-    fun isReady(): Boolean = isRunning() && hasPermission()
+    // true only when the Shizuku server is running AND Spectra is granted
+    fun isShizukuReady(): Boolean = isRunning() && hasPermission()
+
+    // true when shell access is available from either backend: Shizuku, or Spectra's own ADB connection
+    fun isReady(): Boolean = isShizukuReady() || SpectraAdb.isConnected()
+
+    fun backendName(): String = when {
+        isShizukuReady() -> "Shizuku"
+        SpectraAdb.isConnected() -> "ADB"
+        else -> "None"
+    }
 
     fun requestPermission() {
         try {

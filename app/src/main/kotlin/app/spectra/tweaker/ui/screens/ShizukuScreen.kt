@@ -38,7 +38,17 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import app.spectra.tweaker.adb.AdbPairingService
+import app.spectra.tweaker.adb.SpectraAdb
+import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
+import app.spectra.tweaker.utils.PermissionManager
+import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,6 +94,11 @@ fun ShizukuScreen(navController: NavController) {
     var isRunning by remember { mutableStateOf(ShizukuManager.isRunning()) }
     var hasPermission by remember { mutableStateOf(ShizukuManager.hasPermission()) }
     var guideExpanded by remember { mutableStateOf(false) }
+    val adbState by SpectraAdb.state.collectAsState()
+    val adbOn = adbState == SpectraAdb.State.CONNECTED
+    val autoAdb by AppPreferences.get(AppPreferences.ADB_AUTO_CONNECT, false).collectAsState(false)
+    val autoShizuku by AppPreferences.get(AppPreferences.ADB_START_SHIZUKU, false).collectAsState(false)
+    var adbBusy by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -118,7 +133,8 @@ fun ShizukuScreen(navController: NavController) {
         }
     }
 
-    val isReady = isRunning && hasPermission
+    val shizukuReady = isRunning && hasPermission
+    val isReady = shizukuReady || adbOn
     val statusColors = MaterialTheme.colorScheme.statusColors
 
     SpectraScaffold(
@@ -141,16 +157,19 @@ fun ShizukuScreen(navController: NavController) {
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = when {
+                        adbOn && !shizukuReady -> "ADB is Connected"
                         isReady -> "Shizuku is Active"
                         isRunning -> "Shizuku Running"
                         else -> "Shizuku Not Running"
                     },
                     subtitle = when {
+                        adbOn && !shizukuReady -> "Features run through Spectra's built-in ADB connection. Shizuku is not required."
                         isReady -> "All Shizuku-powered features are unlocked and ready to use."
                         isRunning -> "Shizuku service is running. Tap Grant Permission to unlock all features."
                         else -> "Start the Shizuku service via ADB or root to unlock advanced features."
                     },
                     statusText = when {
+                        adbOn && !shizukuReady -> "ADB Connected"
                         isReady -> "Active & Granted"
                         isRunning -> "Permission Needed"
                         else -> "Stopped"
@@ -260,6 +279,119 @@ fun ShizukuScreen(navController: NavController) {
                                 value = "Allow",
                             )
                         }
+                    }
+                }
+            }
+
+            item(key = "adb") {
+                PetalSettingsSection(title = "Built-in ADB") {
+                    PetalRowGroup {
+                        stat(
+                            icon = Icons.Rounded.Terminal,
+                            label = "ADB connection",
+                            subtitle = "Spectra's own ADB client. No PC and no Shizuku app needed.",
+                            value = when (adbState) {
+                                SpectraAdb.State.CONNECTED -> "Connected"
+                                SpectraAdb.State.CONNECTING -> "Connecting…"
+                                else -> "Not connected"
+                            },
+                            valueColor = if (adbOn) statusColors.success else statusColors.warning,
+                        )
+                        if (!adbOn) {
+                            action(
+                                icon = Icons.Rounded.VpnKey,
+                                title = "Pair with Wireless debugging",
+                                subtitle = "Needs Wi-Fi (internet not required). A notification lets you type the pairing code.",
+                                actionLabel = "Pair",
+                                onClick = { startAdbPairing(context) },
+                            )
+                            action(
+                                icon = Icons.Rounded.Wifi,
+                                title = "Connect (Wireless debugging)",
+                                subtitle = "After pairing, with Wireless debugging switched on.",
+                                actionLabel = if (adbBusy) "…" else "Connect",
+                                onClick = {
+                                    if (!adbBusy) scope.launch {
+                                        adbBusy = true
+                                        val ok = SpectraAdb.connectWireless()
+                                        adbBusy = false
+                                        SpectraSounds.toastText(context, if (ok) "ADB connected" else "Could not connect. Pair first and keep Wi-Fi on", android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
+                            action(
+                                icon = Icons.Rounded.Usb,
+                                title = "Connect with no Wi-Fi",
+                                subtitle = "Run `adb tcpip 5555` once from a PC over USB. Spectra then connects locally until the next reboot.",
+                                actionLabel = if (adbBusy) "…" else "Connect",
+                                onClick = {
+                                    if (!adbBusy) scope.launch {
+                                        adbBusy = true
+                                        val ok = SpectraAdb.connectLoopback()
+                                        adbBusy = false
+                                        SpectraSounds.toastText(context, if (ok) "ADB connected" else "Could not connect. Run adb tcpip 5555 first", android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
+                        } else {
+                            if (!isRunning) {
+                                action(
+                                    icon = Icons.Rounded.PowerSettingsNew,
+                                    title = "Start Shizuku via ADB",
+                                    subtitle = "Optional. Uses the start script the Shizuku app creates.",
+                                    actionLabel = if (adbBusy) "…" else "Start",
+                                    onClick = {
+                                        if (!adbBusy) scope.launch {
+                                            adbBusy = true
+                                            val (_, msg) = SpectraAdb.startShizuku()
+                                            adbBusy = false
+                                            isRunning = ShizukuManager.isRunning()
+                                            hasPermission = ShizukuManager.hasPermission()
+                                            SpectraSounds.toastText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                                )
+                            }
+                            action(
+                                icon = Icons.Rounded.LinkOff,
+                                title = "Disconnect",
+                                subtitle = "Close Spectra's ADB connection",
+                                actionLabel = "Disconnect",
+                                onClick = { SpectraAdb.disconnect() },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "adb_boot") {
+                val hasSecure = PermissionManager.hasPermission(context, "android.permission.WRITE_SECURE_SETTINGS")
+                PetalSettingsSection(title = "After Reboot") {
+                    PetalSettingsToggleRow(
+                        title = "Reconnect after reboot",
+                        subtitle = "ADB sessions end on reboot. Needs Wi-Fi on, or an earlier adb tcpip 5555.",
+                        icon = Icons.Rounded.Wifi,
+                        checked = autoAdb,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ADB_AUTO_CONNECT, it) } },
+                        position = PetalGroupPosition.TOP,
+                    )
+                    PetalSettingsToggleRow(
+                        title = "Start Shizuku after reconnecting",
+                        subtitle = "Only if the Shizuku app is installed",
+                        icon = Icons.Rounded.PowerSettingsNew,
+                        checked = autoShizuku,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ADB_START_SHIZUKU, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+                    PetalRowGroup {
+                        stat(
+                            icon = Icons.Rounded.VpnKey,
+                            label = "Turn on debugging at boot",
+                            subtitle = if (hasSecure) "WRITE_SECURE_SETTINGS is granted once, so Spectra can switch debugging on itself."
+                            else "Grant once from ADB: pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS",
+                            value = if (hasSecure) "Granted" else "Needs grant",
+                            valueColor = if (hasSecure) statusColors.success else statusColors.warning,
+                        )
                     }
                 }
             }
@@ -411,4 +543,25 @@ private fun openShizukuApp(context: Context) {
         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ?.let { runCatching { context.startActivity(it) } }
         ?: openShizukuPlayStore(context)
+}
+
+private fun startAdbPairing(context: Context) {
+    if (!PermissionManager.hasPostNotifications(context)) {
+        SpectraSounds.toastText(context, "Allow notifications so Spectra can ask for the pairing code", android.widget.Toast.LENGTH_LONG).show()
+        runCatching {
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+        return
+    }
+    runCatching { AdbPairingService.start(context) }
+    SpectraSounds.toastText(context, "Turn on Wireless debugging, tap Pair device with pairing code, then answer the notification", android.widget.Toast.LENGTH_LONG).show()
+    runCatching {
+        context.startActivity(
+            Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
 }

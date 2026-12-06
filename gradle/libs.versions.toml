@@ -8,6 +8,9 @@ composeBom = "2026.09.00"
 navigationCompose = "2.10.2"
 datastorePreferences = "1.1.4"
 shizuku = "13.1.5"
+libadb = "3.1.1"
+sunSecurity = "1.1"
+conscrypt = "2.5.2"
 coroutines = "1.11.0"
 material3 = "1.5.0-alpha22"
 composeUi = "1.13.0-alpha03"
@@ -47,6 +50,9 @@ androidx-material-icons-extended = { group = "androidx.compose.material", name =
 androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shapes", version.ref = "graphicsShapes" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
+libadb-android = { group = "com.github.MuntashirAkon", name = "libadb-android", version.ref = "libadb" }
+sun-security-android = { group = "com.github.MuntashirAkon", name = "sun-security-android", version.ref = "sunSecurity" }
+conscrypt-android = { group = "org.conscrypt", name = "conscrypt-android", version.ref = "conscrypt" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-biometric-ktx = { group = "androidx.biometric", name = "biometric-ktx", version.ref = "biometricKtx" }

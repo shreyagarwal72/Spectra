@@ -11,6 +11,7 @@ import app.spectra.tweaker.features.appupdater.SelfUpdateScheduler
 import app.spectra.tweaker.features.appupdater.SelfUpdater
 import app.spectra.tweaker.features.widgets.WidgetRefresher
 import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.adb.SpectraAdb
 import app.spectra.tweaker.utils.SpectraSounds
 
 class SpectraApp : HailApp() {
@@ -22,6 +23,7 @@ class SpectraApp : HailApp() {
         createNotificationChannels()
         AppPreferences.init(this)
         SpectraSounds.init(this)
+        SpectraAdb.init(this)
 
         // Built-in updater: keep the background check scheduled, and tell the user once after an update landed
         SelfUpdateScheduler.sync(this)

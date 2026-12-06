@@ -176,6 +176,10 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // Built-in ADB client: pairing, wireless/TCP connect and shell streams (no PC or Shizuku app needed).
+    implementation(libs.libadb.android)
+    implementation(libs.sun.security.android)
+    implementation(libs.conscrypt.android)
     implementation(libs.kotlinx.coroutines.android)
     debugImplementation(libs.androidx.ui.tooling)
 

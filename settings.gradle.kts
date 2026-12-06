@@ -10,6 +10,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // libadb-android (built-in ADB client) is only published on JitPack.
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.MuntashirAkon") }
+        }
     }
 }
 

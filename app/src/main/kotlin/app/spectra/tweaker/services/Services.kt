@@ -247,6 +247,19 @@ class BootReceiver : BroadcastReceiver() {
         } catch (_: Exception) {
         }
 
+        // Re-open the built-in ADB connection if the user enabled "Reconnect after reboot".
+        try {
+            androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(
+                "adb_reconnect_on_boot",
+                androidx.work.ExistingWorkPolicy.REPLACE,
+                androidx.work.OneTimeWorkRequestBuilder<app.spectra.tweaker.adb.AdbBootWorker>()
+                    .setInitialDelay(15, java.util.concurrent.TimeUnit.SECONDS)
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+            )
+        } catch (_: Exception) {
+        }
+
         // Re-apply the saved GPU renderer: debug.hwui.renderer is runtime-only and resets on reboot.
         // Done via WorkManager because waiting for Shizuku can outlive a broadcast's time limit.
         try {
