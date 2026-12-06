@@ -1,5 +1,19 @@
 # Spectra Changelog
 
+## [v2.2.1] — 2026-12-06
+
+### Spectra v2.2.1 (221) - Polish & Bug Fixes Update
+
+Fixed the black strip behind the bottom bar on feature pages.
+
+- Page content now scrolls under the blurred floating bar, like on Home and Settings
+
+#### 🐛 Bug Fixes
+- **ui**: import spectra-navbar-fix.zip (v2.2.1)
+
+---
+
+
 ## [v2.2] — 2026-12-06
 
 ### Spectra v2.2 (220) - Material 3 Expressive Polish Update
