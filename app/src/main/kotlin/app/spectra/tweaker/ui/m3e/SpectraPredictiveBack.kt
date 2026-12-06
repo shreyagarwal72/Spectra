@@ -91,12 +91,21 @@ object SpectraPredictiveJunction {
     var gestureDismissed by mutableStateOf(false)
         private set
 
-    fun markGestureDismissed() {
+    /**
+     * How long (ms) NavHost must keep the exiting card composed after a committed gesture. The pop now
+     * happens at release, so the card still has its release tail to play after the back stack changed.
+     */
+    var holdMillis: Int = 0
+        private set
+
+    fun markGestureDismissed(holdMs: Int = 0) {
+        holdMillis = holdMs
         gestureDismissed = true
     }
 
     fun clearGestureDismissed() {
         gestureDismissed = false
+        holdMillis = 0
     }
 }
 
@@ -105,15 +114,22 @@ object SpectraPredictiveJunction {
  */
 object PredictiveSnapshotStore {
     private const val MAX_ENTRIES = 5
-    private const val SCALE = 0.6f
+    private const val SCALE = 0.75f
+
+    /** Home is the target of most back gestures; it must never be evicted by other captures. */
+    private const val PINNED_ROUTE = "home"
 
     /** True only while a snapshot is being drawn; overlays such as the floating bar skip themselves. */
     var capturing = false
         private set
 
-    private val map = object : LinkedHashMap<String, ImageBitmap>(MAX_ENTRIES + 1, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?): Boolean =
-            size > MAX_ENTRIES
+    private val map = LinkedHashMap<String, ImageBitmap>(MAX_ENTRIES + 1, 0.75f, true)
+
+    private fun trim() {
+        while (map.size > MAX_ENTRIES) {
+            val victim = map.keys.firstOrNull { it != PINNED_ROUTE } ?: break
+            map.remove(victim)
+        }
     }
 
     fun capture(route: String, view: View) {
@@ -132,6 +148,7 @@ object PredictiveSnapshotStore {
             }
             synchronized(map) {
                 map[route] = bmp.asImageBitmap()
+                trim()
             }
         }
     }
@@ -160,6 +177,12 @@ private fun underlayStrength(progress: Float, state: PredictiveBackState): Float
 // Commit (finger lifted past the threshold) duration: long when released early, short when released late.
 private const val COMMIT_MAX_MS = 280f
 private const val COMMIT_MIN_MS = 120f
+
+/** Extra time the exiting card is kept alive after the commit tail, so it never leaves a frame early. */
+private const val HOLD_SLACK_MS = 60
+
+/** Share of the commit tail after which the snapshot underlay cross-fades into the real page below. */
+private const val UNDERLAY_FADE_START = 0.5f
 
 /**
  * Petal-style Predictive Back & Depth-Blur Page Container:
@@ -198,16 +221,27 @@ fun SpectraPredictiveBackContainer(
     var isDismissed by remember { mutableStateOf(false) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
+    var released by remember { mutableStateOf(false) }
+
     val progressAnim = remember { Animatable(0f) }
     val backStateHolder = remember { mutableStateOf(PredictiveBackState.Idle) }
     val gestureSerial = remember { AtomicInteger(0) }
 
-    PredictiveBackHandler(enabled = enabled) { progressFlow: Flow<BackEventCompat> ->
+    // The floating nav bar lives outside the NavHost. Progress is published straight from the gesture
+    // (not through composition + SideEffect), so the bar follows the finger with no frame of lag.
+    fun publishBar(progress: Float) {
+        SpectraNavBarBack.toHome = behindRoute == "home"
+        SpectraNavBarBack.progress = progress
+    }
+
+    // Disabled once released: the card is on its way out and must not start a second gesture.
+    PredictiveBackHandler(enabled = enabled && !released) { progressFlow: Flow<BackEventCompat> ->
         val myGesture = gestureSerial.incrementAndGet()
         SpectraPredictiveJunction.clearGestureDismissed()
         gestureActive = true
         hapticFired = false
         isDismissed = false
+        released = false
         var capturedInitial = false
         var lastNanos = System.nanoTime()
         var lastProgress = 0f
@@ -240,6 +274,7 @@ fun SpectraPredictiveBackContainer(
                     SpectraHapticEngine.selectionChanged(context, sound = null)
                 }
                 progressAnim.snapTo(prog)
+                publishBar(prog)
                 backStateHolder.value = PredictiveBackState(
                     isActive = true,
                     progress = prog,
@@ -265,6 +300,7 @@ fun SpectraPredictiveBackContainer(
                         targetValue = 0f,
                         animationSpec = PetalSpring.bouncy(),
                     ) {
+                        publishBar(value)
                         backStateHolder.value = backStateHolder.value.copy(isActive = true, progress = value)
                     }
                 } catch (_: CancellationException) {
@@ -274,39 +310,54 @@ fun SpectraPredictiveBackContainer(
             if (gestureSerial.get() == myGesture) {
                 gestureActive = false
                 backStateHolder.value = PredictiveBackState.Idle
+                SpectraNavBarBack.progress = 0f
             }
             return@PredictiveBackHandler
         }
 
-        // Finger lifted & committed: finish the slide with a deterministic, non-overshooting tween.
+        // Finger lifted & committed. Like Essentials, the back stack is popped RIGHT NOW:
+        //  - the page below becomes the real, live page (no waiting for the card to finish),
+        //  - the floating bar switches to its tabs while the card is still sliding away,
+        //  - NavHost keeps the exiting card composed for the length of the tail (see holdMillis).
         val release = progressAnim.value.coerceIn(0f, 1f)
-        backStateHolder.value = backStateHolder.value.copy(committing = true, releaseProgress = release)
         val commitMs = (COMMIT_MAX_MS - (COMMIT_MAX_MS - COMMIT_MIN_MS) * release).roundToInt()
+        SpectraPredictiveJunction.markGestureDismissed(commitMs + HOLD_SLACK_MS)
+        val popped = onBack()
+        if (!popped) {
+            // Pop was refused (already popped / nothing behind us): spring the card back instead of
+            // leaving an invisible one.
+            SpectraPredictiveJunction.clearGestureDismissed()
+            backStateHolder.value = backStateHolder.value.copy(committing = false)
+            progressAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = PetalSpring.bouncy(),
+            ) {
+                publishBar(value)
+                backStateHolder.value = backStateHolder.value.copy(isActive = true, progress = value)
+            }
+            gestureActive = false
+            backStateHolder.value = PredictiveBackState.Idle
+            SpectraNavBarBack.progress = 0f
+            return@PredictiveBackHandler
+        }
+        released = true
+        app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.BACK)
+
+        // Finish the slide with a deterministic, non-overshooting tween.
+        backStateHolder.value = backStateHolder.value.copy(committing = true, releaseProgress = release)
         progressAnim.animateTo(
             targetValue = 1f,
             animationSpec = tween(durationMillis = commitMs, easing = LinearEasing),
         ) {
             val settle = ((value - release) / (1f - release).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
+            publishBar(value.coerceIn(0f, 1f))
             backStateHolder.value = backStateHolder.value.copy(progress = value.coerceIn(0f, 1f), settleTime = settle)
         }
 
         isDismissed = true
-        SpectraPredictiveJunction.markGestureDismissed()
         backStateHolder.value = backStateHolder.value.copy(isActive = true, progress = 1f, settleTime = 1f, dismissed = true)
-
-        val popped = onBack()
-        if (popped) app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.BACK)
-        if (!popped) {
-            // Pop was refused (already popped / nothing behind us): restore instead of leaving an invisible card.
-            SpectraPredictiveJunction.clearGestureDismissed()
-            isDismissed = false
-            progressAnim.snapTo(0f)
-            gestureActive = false
-            backStateHolder.value = PredictiveBackState.Idle
-        }
-        // When popped: deliberately keep gestureActive = true and progress = 1. The underlay then stays
-        // up in its fully-revealed pose (identical to the real page) until this container leaves
-        // composition, so there is never an empty frame between "card gone" and "real page drawn".
+        // The snapshot underlay has faded into the real page by now; this container leaves composition
+        // when NavHost's hold ends, so there is never an empty frame or a low-res -> sharp swap.
     }
 
     val snapshotRoute = behindRoute
@@ -315,17 +366,8 @@ fun SpectraPredictiveBackContainer(
     }
     val dimMax = if (blurEnabled) blurState.dim else DIM_NO_BLUR
 
-    // Tell the floating nav bar (it lives outside the NavHost) how far this page is swiped back,
-    // so the bar can shrink into a back arrow that follows the finger.
-    if (enabled) {
-        val barProgress = if (gestureActive) backStateHolder.value.progress else 0f
-        androidx.compose.runtime.SideEffect {
-            if (gestureActive) SpectraNavBarBack.toHome = behindRoute == "home"
-            if (gestureActive || SpectraNavBarBack.progress != 0f) SpectraNavBarBack.progress = barProgress
-        }
-        androidx.compose.runtime.DisposableEffect(Unit) {
-            onDispose { SpectraNavBarBack.progress = 0f }
-        }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { SpectraNavBarBack.progress = 0f }
     }
 
     CompositionLocalProvider(
@@ -335,6 +377,20 @@ fun SpectraPredictiveBackContainer(
         Box(modifier = modifier.fillMaxSize().onSizeChanged { containerSize = it }) {
 
             if (gestureActive) {
+              // Underlay group: faded as ONE unit over the end of the commit tail so the blurred snapshot
+              // cross-fades into the real page that is already composed beneath this card.
+              Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val st = backStateHolder.value
+                        alpha = if (st.committing) {
+                            1f - ((st.settleTime - UNDERLAY_FADE_START) / (1f - UNDERLAY_FADE_START)).coerceIn(0f, 1f)
+                        } else {
+                            1f
+                        }
+                    },
+              ) {
                 // Layer 0: opaque base (never let the transparent window show through)
                 Box(Modifier.fillMaxSize().background(baseColor))
 
@@ -376,6 +432,7 @@ fun SpectraPredictiveBackContainer(
                         }
                         .background(Color.Black)
                 )
+              }
             }
 
             // Layer 3: foreground interactive screen surface

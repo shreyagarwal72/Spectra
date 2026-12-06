@@ -2,6 +2,10 @@
 package app.spectra.tweaker.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
@@ -24,10 +28,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.ui.screens.WidgetSettingsContent
@@ -138,8 +140,11 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     val previousRoute = remember(entry.id) {
         navController.previousBackStackEntry?.destination?.route
     }
+    // An exiting card (pop already started, e.g. committed gesture still sliding out) must never
+    // take a second back gesture; only pages that are staying or entering may.
+    val notExiting = transition.targetState == EnterExitState.Visible
     SpectraPredictiveBackContainer(
-        enabled = !isHome && previousRoute != null,
+        enabled = !isHome && previousRoute != null && notExiting,
         onBack = { navController.popBackStack() },
         behindRoute = previousRoute,
         animatedVisibilityScope = this,
@@ -192,7 +197,8 @@ fun SpectraNavHost(
     val currentEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(currentEntry) {
         if (SpectraPredictiveJunction.gestureDismissed) {
-            delay(400)
+            // The exiting card is held for holdMillis; clear the flag only after that has elapsed.
+            delay(SpectraPredictiveJunction.holdMillis + 200L)
             SpectraPredictiveJunction.clearGestureDismissed()
         }
     }
@@ -202,12 +208,6 @@ fun SpectraNavHost(
     Box(Modifier.fillMaxSize().background(baseColor)) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val isTabPage = currentRoute == null ||
-        currentRoute == Screen.Home.route ||
-        currentRoute == Screen.Flows.route ||
-        currentRoute == Screen.AppProfiles.route ||
-        currentRoute == Screen.Notifications.route ||
-        currentRoute == Screen.Settings.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
 
@@ -240,7 +240,13 @@ fun SpectraNavHost(
             if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else PetalMotion.backEnter()
         },
         popExitTransition = {
-            if (SpectraPredictiveJunction.gestureDismissed) ExitTransition.None else PetalMotion.backExit()
+            if (SpectraPredictiveJunction.gestureDismissed) {
+                // The gesture already animated the card; this is only a hold (1px, invisible) that
+                // keeps it composed while its release tail plays, since the pop happens at release.
+                slideOutHorizontally(tween(SpectraPredictiveJunction.holdMillis, easing = LinearEasing)) { 1 }
+            } else {
+                PetalMotion.backExit()
+            }
         },
     ) {
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
