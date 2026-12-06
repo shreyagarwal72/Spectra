@@ -9,6 +9,13 @@ import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -193,7 +200,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                         toggle(
                             icon = Icons.Rounded.Security,
                             title = "Low-Battery Location Ping",
-                            subtitle = "Save last-known coordinates before battery dies",
+                            subtitle = "Text your last location to SOS contacts when battery is critically low",
                             checked = lowBatPingOn,
                             onCheckedChange = {
                                 lowBatPingOn = it
@@ -209,6 +216,84 @@ fun PrivacyGuardScreen(navController: NavController) {
                                 app.spectra.tweaker.features.sos.EmergencySosManager.triggerSos(context)
                             },
                         )
+                    }
+                }
+            }
+
+            item(key = "sos_contacts") {
+                var contacts by remember { mutableStateOf(app.spectra.tweaker.features.sos.EmergencySosManager.allContacts(context)) }
+                var newContact by remember { mutableStateOf("") }
+                val smsPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+                ) { }
+                PetalSettingsSection(title = "SOS Contacts") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Who gets the alert", style = PetalText.rowTitle)
+                            if (contacts.isEmpty()) {
+                                Text(
+                                    "No contact yet: SOS can only be copied to the clipboard.",
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            contacts.forEach { number ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(number, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = {
+                                        app.spectra.tweaker.features.sos.EmergencySosManager.removeContact(context, number)
+                                        contacts = app.spectra.tweaker.features.sos.EmergencySosManager.allContacts(context)
+                                    }) { Text("Remove") }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                OutlinedTextField(
+                                    value = newContact,
+                                    onValueChange = { newContact = it },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true,
+                                    label = { Text("Phone number") },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                )
+                                TextButton(onClick = {
+                                    app.spectra.tweaker.features.sos.EmergencySosManager.addContact(context, newContact)
+                                    contacts = app.spectra.tweaker.features.sos.EmergencySosManager.allContacts(context)
+                                    newContact = ""
+                                    // GitHub build can text directly; elsewhere this is denied and SOS opens your SMS app.
+                                    if (!app.spectra.tweaker.features.sos.EmergencySosManager.canSendSms(context)) {
+                                        smsPermission.launch(android.Manifest.permission.SEND_SMS)
+                                    }
+                                }) { Text("Add") }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "applock_apps") {
+                var locked by remember { mutableStateOf(app.spectra.tweaker.features.applock.AppLockManager.getLockedPackages(context)) }
+                val lockable = remember {
+                    val pm = context.packageManager
+                    runCatching {
+                        pm.getInstalledApplications(0)
+                            .filter { it.packageName != context.packageName && pm.getLaunchIntentForPackage(it.packageName) != null }
+                            .map { pm.getApplicationLabel(it).toString() to it.packageName }
+                            .sortedBy { it.first.lowercase() }
+                    }.getOrDefault(emptyList())
+                }
+                PetalSettingsSection(title = "Locked Apps") {
+                    app.spectra.tweaker.ui.m3e.PetalRowGroup {
+                        lockable.forEach { (label, pkg) ->
+                            toggle(
+                                icon = Icons.Rounded.Security,
+                                title = label,
+                                subtitle = pkg,
+                                checked = pkg in locked,
+                                onCheckedChange = {
+                                    app.spectra.tweaker.features.applock.AppLockManager.togglePackage(context, pkg)
+                                    locked = app.spectra.tweaker.features.applock.AppLockManager.getLockedPackages(context)
+                                },
+                            )
+                        }
                     }
                 }
             }

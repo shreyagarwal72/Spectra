@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- SOS sends a real SMS in the GitHub build. Google Play restricts SEND_SMS, so the playstore
+         flavor does not declare it and falls back to a notification that opens the SMS app. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+</manifest>

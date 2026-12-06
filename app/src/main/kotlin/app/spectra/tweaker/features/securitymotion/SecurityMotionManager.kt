@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.securitymotion
 
 import android.content.Context
@@ -14,11 +13,12 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener 
     var sensitivity = 0.5f
     var onMotionDetected: (() -> Unit)? = null
 
-    // Calibration
+    // Gravity baseline (low-pass). Seeded from the first sample: starting it at 0 made the whole
+    // 1 g look like movement until the filter caught up.
     private val gravityEma = FloatArray(3)
-    private var calibrationCount = 0
-    private val CALIBRATION_SAMPLES = 40   // ~4 s at SENSOR_DELAY_NORMAL
-    private var calibrated = false
+    private var seeded = false
+    private var sampleCount = 0
+    private val SETTLE_SAMPLES = 15   // let the phone rest after arming (~3 s at SENSOR_DELAY_NORMAL)
 
     // Cooldown
     private var lastAlarm = 0L
@@ -28,17 +28,21 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener 
         if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
         val v = event.values
 
-        // Build exponential moving average of gravity baseline
-        val alpha = 0.9f
-        for (i in 0..2) gravityEma[i] = alpha * gravityEma[i] + (1f - alpha) * v[i]
-        calibrationCount++
-        if (calibrationCount < CALIBRATION_SAMPLES) return
-        calibrated = true
+        if (!seeded) {
+            for (i in 0..2) gravityEma[i] = v[i]
+            seeded = true
+            return
+        }
 
-        // Dynamic acceleration (subtract gravity baseline)
+        // Dynamic acceleration = sample minus the baseline as it was BEFORE this sample, so a sudden
+        // jolt is not partly absorbed into its own baseline.
         val dx = v[0] - gravityEma[0]
         val dy = v[1] - gravityEma[1]
         val dz = v[2] - gravityEma[2]
+        val alpha = 0.9f
+        for (i in 0..2) gravityEma[i] = alpha * gravityEma[i] + (1f - alpha) * v[i]
+
+        if (++sampleCount < SETTLE_SAMPLES) return
         val mag = sqrt(dx * dx + dy * dy + dz * dz)
 
         // threshold: 1.5 m/s² (high sensitivity) .. 4.5 m/s² (low)
@@ -52,11 +56,13 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener 
 
     fun start() {
         if (running) return
-        calibrationCount = 0; calibrated = false; lastAlarm = 0L
+        sampleCount = 0; seeded = false; lastAlarm = 0L
         gravityEma.fill(0f)
-        sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
-            sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
-        }
+        // A wake-up accelerometer keeps delivering events (and wakes the CPU) while the screen is
+        // off, which is exactly when a theft alarm matters. Hammer holds a wake lock for this.
+        val sensor = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER, true)
+            ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        sensor?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         running = true
     }
 

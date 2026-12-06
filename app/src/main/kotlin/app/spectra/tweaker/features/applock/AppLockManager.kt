@@ -18,6 +18,10 @@ object AppLockManager {
 
     private val sessionUnlocks = ConcurrentHashMap<String, Long>()
 
+    /** Package the gate is currently asking to unlock; stops the accessibility events launching it twice. */
+    @Volatile
+    var gatePackage: String? = null
+
     fun isEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_ENABLED, false)
 
@@ -50,10 +54,16 @@ object AppLockManager {
         sessionUnlocks[packageName] = System.currentTimeMillis()
     }
 
+    /** Forget every unlock grant (screen off): the grace period must not survive a locked phone. */
+    fun clearSessions() {
+        sessionUnlocks.clear()
+    }
+
     fun onForegroundPackageChanged(context: Context, packageName: String) {
         if (!isEnabled(context)) return
         if (packageName == context.packageName) return
         if (!isPackageLocked(context, packageName)) return
+        if (gatePackage == packageName) return
 
         val lastUnlock = sessionUnlocks[packageName]
         if (lastUnlock != null && System.currentTimeMillis() - lastUnlock < UNLOCK_GRACE_MS) {

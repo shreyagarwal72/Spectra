@@ -282,28 +282,13 @@
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
+        <!-- Own task (empty affinity) so finishing after unlock returns to the locked app, not Spectra. -->
         <activity android:name=".features.applock.AppLockGateActivity"
             android:exported="false"
             android:theme="@style/Theme.Spectra"
+            android:taskAffinity=""
+            android:launchMode="singleTop"
             android:excludeFromRecents="true" />
-        <receiver android:name=".features.sos.LowBatteryLocationReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BATTERY_LOW" />
-            </intent-filter>
-        </receiver>
-        <receiver android:name=".features.sos.SimStateReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.SIM_STATE_CHANGED" />
-            </intent-filter>
-        </receiver>
-        <receiver android:name=".features.securitymotion.ChargerTamperReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-            </intent-filter>
-        </receiver>
         <service
             android:name=".features.tiles.ArmedModeTileService"
             android:exported="true"

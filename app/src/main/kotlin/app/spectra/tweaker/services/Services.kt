@@ -19,6 +19,7 @@ import app.spectra.tweaker.features.musiclight.MusicLightManager
 import app.spectra.tweaker.features.musicleveler.MusicLevelerOverlayService
 import app.spectra.tweaker.features.quarantine.InstallQuarantineManager
 import app.spectra.tweaker.features.securitymotion.SecurityMotionManager
+import app.spectra.tweaker.features.sos.SecurityReceivers
 import app.spectra.tweaker.features.temppermissions.TempGrantCodec
 import app.spectra.tweaker.features.temppermissions.TempPermissions
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -59,6 +60,7 @@ class SpectraForegroundService : Service() {
         chargeLimitManager    = ChargeLimitManager(this)
         flowEngine            = FlowEngine(this)
         quarantineManager     = InstallQuarantineManager(this)
+        SecurityReceivers.register(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -191,6 +193,7 @@ class SpectraForegroundService : Service() {
         chargingSoundManager.stop(); chargingAnimManager.stop(); flipToDndManager.stop()
         volumeBoosterManager.release(); securityMotionManager.stop(); chargeLimitManager.stop()
         flowEngine.stop(); quarantineManager.stop()
+        SecurityReceivers.unregister(this)
         KeepScreenOnTileService.releaseWakeLock()
     }
 
