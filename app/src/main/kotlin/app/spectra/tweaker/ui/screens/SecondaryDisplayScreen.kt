@@ -63,6 +63,7 @@ import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerDialog
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -128,10 +129,11 @@ fun SecondaryDisplayScreen(navController: NavController) {
                 onClick = { displays = displayManager.displays.toList() },
             )
         },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "hero") {

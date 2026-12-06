@@ -57,6 +57,7 @@ import app.spectra.tweaker.ui.m3e.PetalHeroCard
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -100,10 +101,11 @@ fun ReviewsScreen(navController: NavController) {
         subtitle = "Tell others what you think",
         pageKey = "reviews",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (!repo.isConfigured) {

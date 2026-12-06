@@ -134,10 +134,11 @@ fun SignalLockScreen(navController: NavController) {
         subtitle = "Lock your Wi-Fi band and mobile network",
         pageKey = "signal_lock",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "hero") {
