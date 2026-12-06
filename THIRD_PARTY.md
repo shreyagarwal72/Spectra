@@ -1,6 +1,7 @@
 # Third-Party Notices & Attributions
 
 - Vosk (com.alphacephei:vosk-android) and the vosk-model-small-en-us model, Apache-2.0. JNA, Apache-2.0 / LGPL-2.1.
+- UI sound effects (`res/raw/sfx_*.ogg`): Android Open Source Project effect sounds (frameworks/base/data/sounds/effects), Apache-2.0.
 
 Spectra is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`).
 Spectra is a fork of **Everlasting Android Tweaks** rebuilt in **Material 3 Expressive (M3E) UI**.

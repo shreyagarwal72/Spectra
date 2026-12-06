@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound files are looked up by name at runtime (SpectraSounds), so keep them from the resource shrinker. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/sfx_*" />
