@@ -1,5 +1,81 @@
 # Spectra Changelog
 
+## [v2.3] — 2026-12-06
+
+### Spectra v2.3 (230) - Spectra v2.3 (Stable)
+
+A major feature and polish release bringing the **Spectra AI Assistant**, a complete **Anti-Theft & SOS Security Suite**, and **Material 3 Expressive** UI upgrades.
+
+### Highlights (v2.2 → v2.3)
+
+- **Spectra AI Assistant:** Built-in AI assistant integration across phases 1–5.
+- **Anti-Theft & Security Suite:**
+  - **Per-App Lock:** Pick apps to lock behind biometric/device PIN, with Back-button bypass protection and screen-off grace reset.
+  - **Fake Shutdown:** Immersive fullscreen simulated power-off overlay with audio mute/restore, power-dialog interception, intruder capture, and 5-tap secret exit.
+  - **Emergency SOS & Trusted Contacts:** Multi-contact SOS alerts (direct SMS in GitHub build, tap-to-send notification otherwise), Emergency Purge, and Low-Battery Last-Location Ping.
+  - **Tamper & Intruder Guards:** SIM-Swap Guard, Charger Tamper Guard, Failed-Unlock Escalation, Screen-Wake Audit Log, Safe-Zone Geofence, Quick-Tile Armed Mode, and Motion Alarm reliability fixes.
+  - **ARP Integrity Check:** Duplicate-MAC / rogue-device anomaly detection in LAN Inspector.
+  - **Unified Security Health Card:** Live protection summary in Privacy Guard.
+- **UI & Polish:**
+  - **Glass Header & Bottom Blur:** Expressive translucent headers and navbar blur refinements.
+  - **Smooth Predictive Back:** Improved predictive back transitions across screens.
+  - **Navbar & Volume Fixes:** Consistent floating navbar spacing, volume panel blur, and volume control fixes.
+
+#### ✨ New Features
+- **ui**: import spectra-smooth-back.zip
+- **volume**: import spectra-volume-blur.zip
+- **ui**: import spectra-glass-header.zip without version bump
+
+#### 🐛 Bug Fixes
+- **ci**: satisfy M3E text field and manifest wiring guardrails for v2.3
+- **security**: import spectra-hammer-fixes.zip
+- **volume**: import spectra-volume-fix.zip
+- **ui**: import spectra-navbar-fix.zip (v2.2.1)
+
+#### 🔧 Chores
+- **changelog**: auto-update changelog for v2.2.3 [skip ci]
+- **changelog**: auto-update changelog for v2.2.2 [skip ci]
+- **changelog**: auto-update changelog for v2.2.1 [skip ci]
+
+#### ⚙️ CI / Build
+- trigger full signed release build on v* tags and release commits
+
+### Included Beta Changes
+
+#### v2.2.1 - Polish & Bug Fixes Update
+Fixed the black strip behind the bottom bar on feature pages.
+- Page content now scrolls under the blurred floating bar, like on Home and Settings
+
+#### v2.2.2 - Glass Header & Volume Panel Update
+The header turns to glass on scroll, and the volume panel now behaves like the Android 15 and 17 ones.
+- Header goes see-through and blurs the content under it while you scroll (new Header Glass Blur toggle in Settings)
+- All feature pages now scroll under both the header and the bottom bar, no more black strip
+- Volume sheet sliders react correctly from the first touch, tap and drag no longer jump
+- Slider handle narrows when pressed, and the fill no longer overlaps it at low volumes
+- Haptic ticks follow the real volume steps, and the slider no longer snaps back when you let go
+- The sheet slides in cleanly, keeps clear of the navigation bar and can be dragged down to close
+- The side bar fits short screens, and a key press no longer moves a slider you are holding
+- The open volume sheet is now frosted glass over a blurred background, like the system panel
+- Where the system blur is off (battery saver, some ROMs) it falls back to a blurred screenshot
+- Settings and Done stay pinned at the bottom of the sheet instead of scrolling away
+
+#### v2.2.3 - Smooth Back Update
+Going back from a page now flows straight into the bottom bar, with no wait or flicker.
+- Back swipe now pops at release, so the bar switches to its tabs while the page is still sliding away
+- The bar follows your finger with no lag during the swipe
+- No more soft, low-res flash when the page below appears
+- A page that is already leaving can no longer catch a second swipe
+
+#### v2.2.4 - Anti-Theft Fixes Update
+App Lock, SOS and the tamper guards now actually work in the background.
+- SOS texts every saved contact (real SMS in the GitHub build, tap-to-send notification otherwise) and you can add contacts in Privacy Guard
+- App Lock: pick which apps to lock, Back no longer bypasses the lock, grace resets when the screen turns off
+- Charger, SIM and low-battery guards now fire reliably and only once per event
+- Motion alarm no longer false-triggers right after arming and keeps working with the screen off
+
+---
+
+
 ## [v2.2.3] — 2026-12-06
 
 ### Spectra v2.2.3 (223)
