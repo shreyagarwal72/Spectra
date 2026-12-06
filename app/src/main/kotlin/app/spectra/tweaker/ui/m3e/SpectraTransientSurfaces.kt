@@ -546,7 +546,7 @@ fun PetalTooltipBox(
             androidx.compose.material3.TooltipAnchorPosition.Above,
         ),
         tooltip = {
-            androidx.compose.material3.PlainTooltip(
+            PlainTooltip(
                 caretShape = androidx.compose.material3.TooltipDefaults.caretShape(),
             ) {
                 androidx.compose.material3.Text(tooltipText)

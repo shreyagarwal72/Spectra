@@ -358,7 +358,7 @@ fun ExpressiveButtonGroup(
                     pressedShape = RoundedCornerShape(14.dp),
                     checkedShape = RoundedCornerShape(pillCorner),
                 ),
-                colors = ToggleButtonDefaults.toggleButtonColors(
+                colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
