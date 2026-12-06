@@ -12,7 +12,8 @@ dependencyResolutionManagement {
         mavenCentral()
         // libadb-android (built-in ADB client) is only published on JitPack.
         maven("https://jitpack.io") {
-            content { includeGroup("com.github.MuntashirAkon") }
+            // libadb pulls a second group too (com.github.MuntashirAkon.spake2-java), so match by prefix.
+            content { includeGroupByRegex("com\\.github\\.MuntashirAkon.*") }
         }
     }
 }
