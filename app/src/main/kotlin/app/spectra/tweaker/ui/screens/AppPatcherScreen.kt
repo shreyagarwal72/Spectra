@@ -55,6 +55,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
+import app.spectra.tweaker.ui.m3e.PetalTooltipBox
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
@@ -215,14 +216,16 @@ fun AppPatcherScreen(navController: NavController) {
                                 }
                             },
                             trailing = {
-                                IconButton(
-                                    onClick = {
-                                        if (!isBusy) {
-                                            moduleUris = moduleUris.filterNot { it == uri }
-                                        }
-                                    },
-                                ) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Remove module")
+                                PetalTooltipBox(tooltipText = "Remove embedded module") {
+                                    IconButton(
+                                        onClick = {
+                                            if (!isBusy) {
+                                                moduleUris = moduleUris.filterNot { it == uri }
+                                            }
+                                        },
+                                    ) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Remove module")
+                                    }
                                 }
                             },
                         )
