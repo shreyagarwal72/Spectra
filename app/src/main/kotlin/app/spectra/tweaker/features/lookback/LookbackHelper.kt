@@ -2,6 +2,7 @@
 package app.spectra.tweaker.features.lookback
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -17,6 +18,7 @@ data class ApkInfo(
     val installedVersionCode: Long?,
     val fileSizeBytes: Long,
     val cachedPath: String,
+    val installedDebuggable: Boolean = false,
 )
 
 object LookbackHelper {
@@ -63,12 +65,32 @@ object LookbackHelper {
             installedVersionCode = installed?.longVersionCode,
             fileSizeBytes = target.length(),
             cachedPath = target.absolutePath,
+            installedDebuggable = (installed?.applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_DEBUGGABLE != 0,
         )
+    }
+
+    /**
+     * Android 14+ only lets a downgrade through for debuggable apps or when the shell runs as root,
+     * even with the -d flag (see the Install With Options FAQ). Without this check the install is
+     * doomed and only ends in an INSTALL_FAILED_VERSION_DOWNGRADE error.
+     */
+    private fun downgradeBlockedReason(apkInfo: ApkInfo): String? {
+        val installedCode = apkInfo.installedVersionCode ?: return null
+        val isDowngrade = apkInfo.versionCode < installedCode
+        if (!isDowngrade || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null
+        if (apkInfo.installedDebuggable) return null
+        val (ok, uid) = ShizukuProcessHelper.runCommandWithOutput("id -u")
+        if (ok && uid.trim() == "0") return null
+        return "Android 14 and newer refuse to downgrade this app. " +
+            "A downgrade only works for debuggable apps, or when Shizuku runs with root. " +
+            "This app is not debuggable and Shizuku is not running as root here. " +
+            "Nothing was changed. Installing the same or a newer version still works."
     }
 
     fun installDowngrade(apkInfo: ApkInfo): Pair<Boolean, String> {
         val file = File(apkInfo.cachedPath)
         return try {
+            downgradeBlockedReason(apkInfo)?.let { return false to it }
             val escaped = apkInfo.cachedPath.replace("\"", "\\\"")
             val cmd = "cat \"$escaped\" | pm install -S ${apkInfo.fileSizeBytes} -r -d"
             val (code, out, err) = ShizukuProcessHelper.runCommandDetailed(cmd)

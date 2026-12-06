@@ -100,6 +100,7 @@ sealed class Screen(val route: String) {
     object MixedAudio          : Screen("mixed_audio")
     object SoundMaster         : Screen("soundmaster")
     object Lookback            : Screen("lookback")
+    object AppControls         : Screen("app_controls")
     object UniversalPip        : Screen("universal_pip")
     object IntentShell         : Screen("intent_shell")
     object PrivateDns          : Screen("private_dns")
@@ -291,6 +292,7 @@ fun SpectraNavHost(
         composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry) { MixedAudioScreen(navController) } }
         composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(navController, entry) { SoundMasterScreen(navController) } }
         composable(Screen.Lookback.route)           { entry -> PredictiveScreen(navController, entry) { LookbackScreen(navController) } }
+        composable(Screen.AppControls.route)        { entry -> PredictiveScreen(navController, entry) { AppControlsScreen(navController) } }
         composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(navController, entry) { UniversalPipScreen(navController) } }
         composable(Screen.IntentShell.route)        { entry -> PredictiveScreen(navController, entry) { IntentShellScreen(navController) } }
         composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(navController, entry) { PrivateDnsScreen(navController) } }

@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -203,6 +204,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Intent Shell", "Run Shizuku commands from Tasker & MacroDroid", Icons.Rounded.Code, Screen.IntentShell.route, "Developer & Power", iconColor = 0xFF00897BL),
     FeatureItem("Debloater", "UAD-backed disabler & remover with undo", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Developer & Power", iconColor = 0xFFF44336L),
     FeatureItem("LookBack", "Downgrade installed apps without losing data", Icons.Rounded.History, Screen.Lookback.route, "Developer & Power", iconColor = 0xFF3F51B5L),
+    FeatureItem("App Controls", "Background, battery optimisation & language per app", Icons.Rounded.Apps, Screen.AppControls.route, "Developer & Power", iconColor = 0xFF009688L),
     FeatureItem("Cache Cleaner", "App cache, junk files & scheduled cleaning", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "System controls", iconColor = 0xFFFF9800L),
     FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "System controls", iconColor = 0xFF1565C0L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "System controls", iconColor = 0xFF7C4DFFL),
