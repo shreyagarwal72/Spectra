@@ -80,3 +80,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **libadb-android** (https://github.com/MuntashirAkon/libadb-android), GPL-3.0-or-later or Apache-2.0. Built-in ADB pairing, connect and shell streams.
 - **sun-security-android** (https://github.com/MuntashirAkon/sun-security-android), GPL-2.0 with Classpath Exception. Generates the ADB key certificate.
 - **Conscrypt** (https://github.com/google/conscrypt), Apache-2.0. TLS 1.3 for Wireless debugging.
+
+## NPatch (`7723mod/NPatch` / HSSkyBoy) — basis of App Patcher
+- **Source**: https://github.com/7723mod/NPatch
+- **License**: GPL-3.0 (compatible with Spectra's `GPL-3.0-or-later`)
+- **Usage**: Non-root Xposed APK patching architecture (local/integrated mode, embedded module packaging, APK re-signing, and rootless `pm install` workflow) adapted into Spectra's `features/apppatcher/` and `AppPatcherScreen`.
