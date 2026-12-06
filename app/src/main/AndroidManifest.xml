@@ -282,6 +282,10 @@
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
+        <activity android:name=".features.applock.AppLockGateActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Spectra"
+            android:excludeFromRecents="true" />
         <service android:name=".features.pixelgrid.PixelGridService"
             android:exported="false"
             android:foregroundServiceType="specialUse">

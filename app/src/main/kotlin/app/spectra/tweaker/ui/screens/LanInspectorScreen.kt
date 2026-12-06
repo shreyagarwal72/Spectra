@@ -184,6 +184,25 @@ fun LanInspectorScreen(navController: NavController) {
             }
 
             if (arpDevices.isNotEmpty()) {
+                val duplicateMacs = arpDevices
+                    .filter { (_, mac) -> mac != "00:00:00:00:00:00" }
+                    .groupBy { (_, mac) -> mac }
+                    .filter { (_, entries) -> entries.size > 1 }
+                    .keys
+
+                item(key = "arp_integrity") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.Lan,
+                        title = if (duplicateMacs.isEmpty()) "ARP Integrity: Clean" else "ARP Anomaly Detected",
+                        subtitle = if (duplicateMacs.isEmpty()) {
+                            "No duplicate MAC addresses found across ${arpDevices.size} neighbor entries."
+                        } else {
+                            "Duplicate MAC(s) detected: ${duplicateMacs.joinToString(", ")}"
+                        },
+                        isError = duplicateMacs.isNotEmpty(),
+                    )
+                }
+
                 item(key = "arp") {
                     PetalSettingsSection(title = "Neighbor Cache (${arpDevices.size})") {
                         PetalRowGroup {

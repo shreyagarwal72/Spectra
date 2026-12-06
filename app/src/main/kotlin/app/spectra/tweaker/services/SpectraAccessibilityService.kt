@@ -623,6 +623,10 @@ class SpectraAccessibilityService : AccessibilityService() {
             if (PowerDialogDetector.matches(pkg, cls)) return
         }
 
+        if (!ours && !pkg.isNullOrBlank()) {
+            app.spectra.tweaker.features.applock.AppLockManager.onForegroundPackageChanged(this, pkg)
+        }
+
     }
 
     /**
