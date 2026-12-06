@@ -4,7 +4,13 @@
 
 ### Spectra v2.2 (220) - Material 3 Expressive Polish Update
 
-- Replaced bordered color swatches in `SpectraTransientSurfaces.kt` with tonal `Surface` rings for consistent borderless M3E styling.
+Highlights from `v2.1` to `v2.2`:
+- **App Patcher (Non-root Xposed)**: New NPatch-based APK patcher in Developer & Power to embed Xposed modules, re-sign, and install via Shizuku/ADB.
+- **Spectra Studio & OS-Aware Profiles**: Replaced App Profiles with Spectra Studio, adding One UI options and profile import/export.
+- **Built-in Wireless ADB**: Added native ADB connection as an alternative to Shizuku, with pure DER X.509 certificate generation.
+- **AOSP Recorded UI Sounds**: Replaced synthesized sound effects with recorded AOSP UI sounds.
+- **Material 3 `1.5.0` Stable & Expressive UI**: Upgraded to Material 3 `1.5.0`, migrated `ExpressiveButtonGroup` to `ToggleButton` with shape morphing, restyled `PetalGroupTextFieldRow` with `TextFieldDefaults` tonal colors, added `PetalTooltipBox`, and replaced bordered color swatches with tonal `Surface` rings.
+- **Toolchain & Platform**: Updated Gradle to `9.9.3`, `targetSdk` to `37` (Android 17), and added `ShellInputValidatorTest` unit tests.
 
 #### ✨ New Features
 - **apppatcher**: add non-root Xposed App Patcher based on NPatch
