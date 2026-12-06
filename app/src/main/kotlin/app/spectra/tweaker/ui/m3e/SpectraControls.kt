@@ -49,6 +49,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -353,7 +354,11 @@ fun ExpressiveButtonGroup(
                     )
                     .defaultMinSize(minHeight = resolvedMinHeight)
                     .semantics { role = Role.RadioButton },
-                shape = if (isSelected && count > 1) RoundedCornerShape(pillCorner) else shape,
+                shapes = ToggleButtonShapes(
+                    shape = shape,
+                    pressedShape = RoundedCornerShape(14.dp),
+                    checkedShape = RoundedCornerShape(pillCorner),
+                ),
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,
