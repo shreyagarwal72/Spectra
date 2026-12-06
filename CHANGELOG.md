@@ -1,5 +1,15 @@
 # Spectra Changelog
 
+## [v2.2.3] — 2026-12-06
+
+### Spectra v2.2.3 (223)
+
+#### ✨ New Features
+- **ui**: import spectra-smooth-back.zip
+
+---
+
+
 ## [v2.2.2] — 2026-12-06
 
 ### Spectra v2.2.2 (222) - Glass Header Update
