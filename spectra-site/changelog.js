@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.1.4", date: "2026-12-06", url: "https://github.com/" + REPO + "/releases/tag/v2.1.4",
+    body: "### Spectra v2.1.4 (214) - App Controls Update\n\nA new screen to control one app at a time, using official Android commands only.\n\n- New App Controls: allow or restrict background activity for an app.\n- Turn battery optimisation off or on for an app.\n- Set a per-app language on Android 13 and newer (the app must support it).\n\n#### ✨ New Features\n- import v2.1.4 changes (app controls, flagship unlocks, lookback)"
+  },
+  {
     version: "2.1.2", date: "2026-12-05", url: "https://github.com/" + REPO + "/releases/tag/v2.1.2",
     body: "### Spectra v2.1.2 (212) - Spectra Studio Update\n\nSpectra Studio replaces App Profiles with a customization hub for your phone's OS.\n\n- New studios with standard Android options and extras for some brands (experimental, needs Shizuku)\n- Restore a single studio or everything Studio changed\n- App Profiles has been removed, so saved per-app profiles no longer apply\n\n#### ✨ New Features\n- **studio**: replace App Profiles with Spectra Studio (2.1.2)"
   },

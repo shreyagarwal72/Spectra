@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v2.1.4] — 2026-12-06
+
+### Spectra v2.1.4 (214) - App Controls Update
+
+A new screen to control one app at a time, using official Android commands only.
+
+- New App Controls: allow or restrict background activity for an app.
+- Turn battery optimisation off or on for an app.
+- Set a per-app language on Android 13 and newer (the app must support it).
+
+#### ✨ New Features
+- import v2.1.4 changes (app controls, flagship unlocks, lookback)
+
+---
+
+
 ## [v2.1.2] — 2026-12-05
 
 ### Spectra v2.1.2 (212) - Spectra Studio Update
