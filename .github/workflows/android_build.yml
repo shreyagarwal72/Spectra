@@ -279,7 +279,7 @@ jobs:
           ls -lh build/release/
 
       - name: Upload Release APK Artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: Spectra-v${{ steps.versioning.outputs.VERSION_NAME }}-release-apk
           path: build/release/*
