@@ -142,6 +142,7 @@ import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
 import app.spectra.tweaker.ui.m3e.SpectraSearchState
+import androidx.compose.material.icons.rounded.SmartToy
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.utils.PermissionManager
@@ -494,6 +495,17 @@ fun HomeScreen(navController: NavController) {
                             Text("No matching features", style = PetalText.cardTitle)
                             Spacer(Modifier.height(4.dp))
                             Text("Try another search term or category.", style = PetalText.rowSubtitle)
+                            if (searchQuery.isNotBlank()) {
+                                Spacer(Modifier.height(12.dp))
+                                PetalFilterChip(
+                                    selected = false,
+                                    onClick = { app.spectra.tweaker.features.ai.SpectraAiState.open(prefill = searchQuery) },
+                                    label = { Text("Ask AI") },
+                                    leadingIcon = {
+                                        Icon(Icons.Rounded.SmartToy, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+                                    },
+                                )
+                            }
                         }
                     }
                 }

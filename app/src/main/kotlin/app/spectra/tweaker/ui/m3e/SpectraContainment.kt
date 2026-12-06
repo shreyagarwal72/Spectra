@@ -1021,6 +1021,7 @@ fun PetalGroupTextFieldRow(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null,
     position: PetalGroupPosition = PetalGroupPosition.SINGLE,
     variant: PetalBadgeVariant = PetalBadgeVariant.PRIMARY,
@@ -1044,6 +1045,7 @@ fun PetalGroupTextFieldRow(
                 singleLine = singleLine,
                 enabled = enabled,
                 keyboardOptions = keyboardOptions,
+                visualTransformation = visualTransformation,
                 trailingIcon = trailingIcon,
                 shape = RoundedCornerShape(16.dp),
                 colors = androidx.compose.material3.TextFieldDefaults.colors(

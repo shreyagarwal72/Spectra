@@ -333,3 +333,26 @@ class RendererTileService : SpectraTileService() {
         }
     }
 }
+
+// SPECTRA AI TILE: opens the app with the AI sheet. unlockAndRun, so it never opens over the lock screen.
+class AiTileService : SpectraTileService() {
+    override val iconRes = R.drawable.ic_tile_ai
+
+    override suspend fun currentUi(): TileUi = TileUi(Tile.STATE_INACTIVE, "Spectra AI", "Ask anything")
+
+    override suspend fun onToggle() = Unit
+
+    override fun onClick() {
+        unlockAndRun {
+            val intent = Intent(this, app.spectra.tweaker.MainActivity::class.java)
+                .putExtra(app.spectra.tweaker.EXTRA_OPEN_AI, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startActivityAndCollapse(PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            } else {
+                @Suppress("DEPRECATION")
+                startActivityAndCollapse(intent)
+            }
+        }
+    }
+}

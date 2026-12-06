@@ -43,10 +43,26 @@ import kotlinx.coroutines.launch
 import app.spectra.tweaker.ui.screens.WelcomeScreen
 import androidx.compose.runtime.saveable.rememberSaveable
 
+const val EXTRA_OPEN_AI = "open_ai"
+
 class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         app.spectra.tweaker.features.intruder.IntruderService.arm(this)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAiIntent(intent)
+    }
+
+    /** Quick Settings tile entry point; only opens the sheet, which then needs the user's own actions. */
+    private fun handleAiIntent(intent: android.content.Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_AI, false) == true) {
+            intent.removeExtra(EXTRA_OPEN_AI)
+            app.spectra.tweaker.features.ai.SpectraAiState.open()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +90,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         enableHighestRefreshRate()
         SpectraForegroundService.start(this)
+        if (savedInstanceState == null) handleAiIntent(intent)
         val startRoute = if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
             val comp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra(android.content.Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName::class.java)

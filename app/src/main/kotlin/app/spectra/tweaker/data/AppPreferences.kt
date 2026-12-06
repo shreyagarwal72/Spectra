@@ -401,6 +401,17 @@ object AppPreferences {
     val PIXEL_GRID_AUTO_BATTERY = booleanPreferencesKey("pixel_grid_auto_battery")
     val PIXEL_GRID_BATTERY_THRESHOLD = intPreferencesKey("pixel_grid_battery_threshold") // percentage e.g. 20
 
+    // AI assistant (API keys are NOT here; they live in the Keystore-backed AiKeyVault)
+    val AI_PROVIDER = stringPreferencesKey("ai_provider")
+    fun aiModelKey(providerId: String) = stringPreferencesKey("ai_model_$providerId")
+    val AI_CUSTOM_ENDPOINT = stringPreferencesKey("ai_custom_endpoint")
+    val AI_CLOUD_CONSENT = booleanPreferencesKey("ai_cloud_consent")
+    val AI_TRUST_MINUTES = intPreferencesKey("ai_trust_minutes") // 15, 30 or 60
+    val AI_END_SESSION_ON_BACKGROUND = booleanPreferencesKey("ai_end_session_on_background")
+    val AI_FULL_SHELL = booleanPreferencesKey("ai_full_shell")
+    val AI_SHARE_SCREEN = booleanPreferencesKey("ai_share_screen")
+    val AI_ACTION_LOG_JSON = stringPreferencesKey("ai_action_log_json")
+
     // Welcome popup (shown once after first-launch swipe)
     // Screen Locked Security
     fun <T> get(key: Preferences.Key<T>, default: T): Flow<T> =
@@ -418,6 +429,13 @@ object AppPreferences {
             it[FIRST_LAUNCH_DONE] = true
             it[LAST_SEEN_VERSION_CODE] = versionCode
             it[LAST_SEEN_VERSION_NAME] = versionName
+        }
+    }
+
+    // Removes every AI assistant preference (keys named ai_*), used by "Clear all AI data".
+    suspend fun clearAiData() {
+        context.dataStore.edit { prefs ->
+            prefs.asMap().keys.filter { it.name.startsWith("ai_") }.forEach { prefs.remove(it) }
         }
     }
 

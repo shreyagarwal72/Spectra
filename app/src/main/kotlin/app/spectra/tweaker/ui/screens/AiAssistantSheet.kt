@@ -1,0 +1,558 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SmartToy
+import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.ai.AiChatController
+import app.spectra.tweaker.features.ai.AiChatItem
+import app.spectra.tweaker.features.ai.AiConfigLoader
+import app.spectra.tweaker.features.ai.AiException
+import app.spectra.tweaker.features.ai.AiKeyVault
+import app.spectra.tweaker.features.ai.OpenAiClient
+import app.spectra.tweaker.features.ai.AiProvider
+import app.spectra.tweaker.features.ai.SpectraAiState
+import app.spectra.tweaker.features.ai.VaultResult
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.ui.m3e.PetalBottomSheet
+import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalConnectedButtonGroup
+import app.spectra.tweaker.ui.m3e.PetalConnectedButtonItem
+import app.spectra.tweaker.ui.m3e.PetalDialog
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupRow
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
+import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.PetalSwitch
+import app.spectra.tweaker.ui.m3e.PetalText
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
+import app.spectra.tweaker.ui.m3e.SpectraChatInput
+import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val SUGGESTIONS = listOf("Free up storage", "What drains my battery?", "Freeze apps I don't use")
+private val TRUST_CHOICES = listOf(15, 30, 60)
+
+/**
+ * Spectra AI bottom sheet. Phase 2: UI only, replies are a stub until the chat clients land in Phase 3.
+ * Hosted once in SpectraNavHost and driven by [SpectraAiState].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val vault = remember { AiKeyVault(context) }
+    val defaultId = AiProvider.GEMINI.id
+    val providerId by AppPreferences.get(AppPreferences.AI_PROVIDER, defaultId).collectAsState(defaultId)
+    val provider = AiProvider.fromId(providerId)
+
+    var keySaved by remember { mutableStateOf(false) }
+    var keyTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(provider, keyTick) { keySaved = withContext(Dispatchers.IO) { vault.has(provider) } }
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var input by remember { mutableStateOf(SpectraAiState.prefill) }
+    val consent by AppPreferences.get(AppPreferences.AI_CLOUD_CONSENT, false).collectAsState(false)
+    var pendingConsentText by remember { mutableStateOf<String?>(null) }
+
+    fun send(text: String) {
+        val t = text.trim()
+        if (t.isEmpty() || AiChatController.busy) return
+        if (!keySaved) { showSettings = true; return }
+        if (!consent) { pendingConsentText = t; return }
+        input = ""
+        AiChatController.send(context, t)
+    }
+
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    PetalBottomSheet(
+        onDismissRequest = onDismiss,
+        // Single ~62% state: a taller content would hide the input in a half-expanded sheet.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(Modifier.fillMaxWidth().imePadding().height(screenHeight * 0.62f)) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (showSettings) {
+                    IconButton(onClick = { showSettings = false }) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to chat")
+                    }
+                }
+                Text(
+                    text = if (showSettings) "AI settings" else "Spectra AI",
+                    style = PetalText.sheetTitle,
+                    modifier = Modifier.weight(1f),
+                )
+                if (!showSettings) {
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(Icons.Rounded.Settings, contentDescription = "AI settings")
+                    }
+                }
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+            }
+
+            if (showSettings) {
+                AiSettingsPage(
+                    provider = provider,
+                    keySaved = keySaved,
+                    vault = vault,
+                    onKeyChanged = { keyTick++ },
+                    onClearChat = { AiChatController.clear() },
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                AiChatPage(
+                    messages = AiChatController.items,
+                    busy = AiChatController.busy,
+                    needsKey = !keySaved,
+                    needsShizuku = keySaved && !shizukuReady,
+                    onAddKey = { showSettings = true },
+                    onOpenShizuku = onOpenShizuku,
+                    onSuggestion = { send(it) },
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.height(8.dp))
+                SpectraChatInput(
+                    value = input,
+                    onValueChange = { input = it },
+                    onSend = { send(input) },
+                    onStop = { AiChatController.stop() },
+                    busy = AiChatController.busy,
+                )
+            }
+        }
+    }
+
+    pendingConsentText?.let { pending ->
+        PetalDialog(
+            onDismissRequest = { pendingConsentText = null },
+            title = "Send chats to ${provider.displayName}?",
+            confirmText = "I agree",
+            onConfirm = {
+                pendingConsentText = null
+                scope.launch { AppPreferences.set(AppPreferences.AI_CLOUD_CONSENT, true) }
+                input = ""
+                AiChatController.send(context, pending)
+            },
+        ) {
+            Text(
+                "Your messages, and any device information the assistant reads for you, are sent to the provider you chose using your own API key. " +
+                    "Spectra has no server in between. You can revoke this by clearing AI data.",
+                style = PetalText.rowSubtitle,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AiChatPage(
+    messages: List<AiChatItem>,
+    busy: Boolean,
+    needsKey: Boolean,
+    needsShizuku: Boolean,
+    onAddKey: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onSuggestion: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(messages.size, busy) {
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    }
+    Column(modifier.fillMaxWidth()) {
+        if (needsKey) {
+            SetupCard("Add your API key", "Spectra AI uses your own key. Nothing is bundled with the app.", "Add key", onAddKey)
+        } else if (needsShizuku) {
+            SetupCard("Shizuku isn't running", "The assistant needs Shizuku or ADB to read and control the system.", "Open Shizuku", onOpenShizuku)
+        }
+        if (messages.isEmpty()) {
+            Spacer(Modifier.weight(1f))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SUGGESTIONS.forEach { s ->
+                    PetalFilterChip(selected = false, onClick = { onSuggestion(s) }, label = { Text(s) })
+                }
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(messages, key = { it.id }) { item -> ChatBubble(item) }
+                if (busy) {
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            Text("Thinking…", style = PetalText.rowSubtitle)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupCard(title: String, body: String, action: String, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = PetalText.cardTitle)
+            Text(body, style = PetalText.rowSubtitle)
+            PetalTonalButton(onClick = onClick) { Text(action) }
+        }
+    }
+}
+
+@Composable
+private fun ChatBubble(item: AiChatItem) {
+    val scheme = MaterialTheme.colorScheme
+    val fromUser = item is AiChatItem.User
+    val isError = item is AiChatItem.Error
+    val text = when (item) {
+        is AiChatItem.User -> item.text
+        is AiChatItem.Assistant -> item.text
+        is AiChatItem.Error -> item.text
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = if (fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = when { isError -> scheme.errorContainer; fromUser -> scheme.primaryContainer; else -> scheme.surfaceContainerHigh },
+            contentColor = when { isError -> scheme.onErrorContainer; fromUser -> scheme.onPrimaryContainer; else -> scheme.onSurface },
+            modifier = Modifier.widthIn(max = 300.dp),
+        ) {
+            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+        }
+    }
+}
+
+@Composable
+private fun AiSettingsPage(
+    provider: AiProvider,
+    keySaved: Boolean,
+    vault: AiKeyVault,
+    onKeyChanged: () -> Unit,
+    onClearChat: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var keyDraft by remember(provider) { mutableStateOf("") }
+    var keyStatus by remember(provider) { mutableStateOf<String?>(null) }
+    var confirmShell by remember { mutableStateOf(false) }
+    var fetching by remember { mutableStateOf(false) }
+    var fetchedModels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var fetchError by remember { mutableStateOf<String?>(null) }
+    var confirmClearAll by remember { mutableStateOf(false) }
+
+    val trustMinutes by AppPreferences.get(AppPreferences.AI_TRUST_MINUTES, 15).collectAsState(15)
+    val endOnBackground by AppPreferences.get(AppPreferences.AI_END_SESSION_ON_BACKGROUND, true).collectAsState(true)
+    val fullShell by AppPreferences.get(AppPreferences.AI_FULL_SHELL, false).collectAsState(false)
+    val shareScreen by AppPreferences.get(AppPreferences.AI_SHARE_SCREEN, false).collectAsState(false)
+    val modelKey = remember(provider) { AppPreferences.aiModelKey(provider.id) }
+    val savedModel by AppPreferences.get(modelKey, provider.defaultModel).collectAsState(provider.defaultModel)
+    val savedEndpoint by AppPreferences.get(AppPreferences.AI_CUSTOM_ENDPOINT, "").collectAsState("")
+    var endpointDraft by remember { mutableStateOf<String?>(null) }
+    var modelDraft by remember(provider) { mutableStateOf<String?>(null) }
+    val endpoint = endpointDraft ?: savedEndpoint
+    val model = modelDraft ?: savedModel
+
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PetalSettingsSection(title = "Provider") {
+            PetalConnectedButtonGroup(
+                items = AiProvider.entries.map { PetalConnectedButtonItem(label = providerLabel(it)) },
+                selectedIndex = provider.ordinal,
+                onSelect = { i -> scope.launch { AppPreferences.set(AppPreferences.AI_PROVIDER, AiProvider.entries[i].id) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        PetalSettingsSection(title = "API key") {
+            if (keySaved) {
+                PetalGroupRow(
+                    icon = Icons.Rounded.VpnKey,
+                    title = "Key saved",
+                    subtitle = "Encrypted on this device and excluded from backups",
+                    position = PetalGroupPosition.TOP,
+                    onClick = {},
+                )
+                PetalGroupRow(
+                    icon = Icons.Rounded.Delete,
+                    title = "Remove key",
+                    position = PetalGroupPosition.BOTTOM,
+                    danger = true,
+                    onClick = {
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) { vault.remove(provider) }
+                            keyStatus = if (ok) null else "Could not remove the key."
+                            onKeyChanged()
+                        }
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            PetalGroupTextFieldRow(
+                icon = Icons.Rounded.VpnKey,
+                label = if (keySaved) "Replace key" else "API key",
+                value = keyDraft,
+                onValueChange = { keyDraft = it; keyStatus = null },
+                placeholder = "Paste your key",
+                supportingText = keyStatus,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                visualTransformation = PasswordVisualTransformation(),
+            )
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PetalButton(
+                    enabled = keyDraft.isNotBlank(),
+                    onClick = {
+                        val draft = keyDraft
+                        scope.launch {
+                            val r = withContext(Dispatchers.IO) { vault.save(provider, draft) }
+                            when (r) {
+                                is VaultResult.Ok -> { keyDraft = ""; keyStatus = null }
+                                is VaultResult.Failed -> keyStatus = r.reason
+                            }
+                            onKeyChanged()
+                        }
+                    },
+                ) { Text("Save") }
+                if (provider.keyUrl.isNotBlank()) {
+                    PetalTonalButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(provider.keyUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }) { Text("Get key") }
+                }
+            }
+        }
+
+        PetalSettingsSection(title = "Model") {
+            if (provider == AiProvider.CUSTOM) {
+                val badEndpoint = endpoint.isNotBlank() && !endpoint.trim().startsWith("https://")
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.SmartToy,
+                    label = "Endpoint (https only)",
+                    value = endpoint,
+                    onValueChange = { endpointDraft = it; scope.launch { AppPreferences.set(AppPreferences.AI_CUSTOM_ENDPOINT, it.trim()) } },
+                    placeholder = "https://host/v1",
+                    supportingText = if (badEndpoint) "Only https:// endpoints are supported." else null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    position = PetalGroupPosition.TOP,
+                )
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.SmartToy,
+                    label = "Model name",
+                    value = model,
+                    onValueChange = { modelDraft = it; scope.launch { AppPreferences.set(modelKey, it.trim()) } },
+                    position = PetalGroupPosition.BOTTOM,
+                )
+                PetalTonalButton(
+                    enabled = !fetching && keySaved && AiConfigLoader.isValidEndpoint(endpoint.trim()),
+                    onClick = {
+                        scope.launch {
+                            fetching = true
+                            fetchedModels = emptyList()
+                            fetchError = null
+                            try {
+                                val cfg = AiConfigLoader.load(context, requireModel = false)
+                                fetchedModels = OpenAiClient(cfg.endpoint, cfg.apiKey, cfg.model).fetchModels().take(40)
+                                if (fetchedModels.isEmpty()) fetchError = "No models returned."
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: AiException) {
+                                fetchError = e.message
+                            } catch (e: Exception) {
+                                fetchError = "Could not fetch models."
+                            } finally {
+                                fetching = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.padding(top = 8.dp),
+                ) { Text(if (fetching) "Fetching…" else "Fetch models") }
+                fetchError?.let { Text(it, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.error) }
+                fetchedModels.forEachIndexed { i, m ->
+                    PetalGroupRow(
+                        icon = Icons.Rounded.SmartToy,
+                        title = m,
+                        position = petalGroupPositionFor(i, fetchedModels.size),
+                        modifier = Modifier.padding(top = if (i == 0) 8.dp else 0.dp),
+                        onClick = { modelDraft = m; scope.launch { AppPreferences.set(modelKey, m) } },
+                        trailing = { if (m == model) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
+                    )
+                }
+            } else {
+                provider.models.forEachIndexed { i, m ->
+                    PetalGroupRow(
+                        icon = Icons.Rounded.SmartToy,
+                        title = m,
+                        position = petalGroupPositionFor(i, provider.models.size),
+                        onClick = { scope.launch { AppPreferences.set(modelKey, m) } },
+                        trailing = { if (m == savedModel) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
+                    )
+                }
+            }
+        }
+
+        PetalSettingsSection(title = "Trust session") {
+            Text("Default duration", style = PetalText.rowSubtitle, modifier = Modifier.padding(bottom = 6.dp))
+            PetalConnectedButtonGroup(
+                items = TRUST_CHOICES.map { PetalConnectedButtonItem(label = "$it min") },
+                selectedIndex = TRUST_CHOICES.indexOf(trustMinutes).coerceAtLeast(0),
+                onSelect = { i -> scope.launch { AppPreferences.set(AppPreferences.AI_TRUST_MINUTES, TRUST_CHOICES[i]) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            PetalGroupRow(
+                icon = Icons.Rounded.Timer,
+                title = "End when app goes to background",
+                position = PetalGroupPosition.SINGLE,
+                onClick = { scope.launch { AppPreferences.set(AppPreferences.AI_END_SESSION_ON_BACKGROUND, !endOnBackground) } },
+                trailing = { PetalSwitch(checked = endOnBackground, onCheckedChange = null) },
+            )
+        }
+
+        PetalSettingsSection(title = "Access") {
+            PetalGroupRow(
+                icon = Icons.Rounded.Terminal,
+                title = "Full shell access",
+                subtitle = "Lets the AI propose raw shell commands. Each one still needs your approval.",
+                position = PetalGroupPosition.TOP,
+                onClick = {
+                    if (fullShell) scope.launch { AppPreferences.set(AppPreferences.AI_FULL_SHELL, false) } else confirmShell = true
+                },
+                trailing = { PetalSwitch(checked = fullShell, onCheckedChange = null) },
+            )
+            PetalGroupRow(
+                icon = Icons.Rounded.Visibility,
+                title = "Share screen and notifications with AI",
+                subtitle = "Off by default. Content is sent to your chosen provider.",
+                position = PetalGroupPosition.BOTTOM,
+                onClick = { scope.launch { AppPreferences.set(AppPreferences.AI_SHARE_SCREEN, !shareScreen) } },
+                trailing = { PetalSwitch(checked = shareScreen, onCheckedChange = null) },
+            )
+        }
+
+        PetalSettingsSection(title = "Data") {
+            PetalGroupRow(
+                icon = Icons.Rounded.Delete,
+                title = "Clear chat",
+                position = PetalGroupPosition.TOP,
+                onClick = onClearChat,
+            )
+            PetalGroupRow(
+                icon = Icons.Rounded.Delete,
+                title = "Clear all AI data",
+                subtitle = "Removes saved keys, settings and the action log",
+                position = PetalGroupPosition.BOTTOM,
+                danger = true,
+                onClick = { confirmClearAll = true },
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+
+    if (confirmShell) {
+        PetalDialog(
+            onDismissRequest = { confirmShell = false },
+            title = "Enable full shell access?",
+            confirmText = "Enable",
+            onConfirm = {
+                confirmShell = false
+                scope.launch { AppPreferences.set(AppPreferences.AI_FULL_SHELL, true) }
+            },
+        ) {
+            Text(
+                "The AI will be able to propose any shell command with Shizuku or ADB privileges. " +
+                    "A wrong command can break your device or lose data. Every command is shown in full and needs your approval, even in a trusted session.",
+                style = PetalText.rowSubtitle,
+            )
+        }
+    }
+    if (confirmClearAll) {
+        PetalDialog(
+            onDismissRequest = { confirmClearAll = false },
+            title = "Clear all AI data?",
+            confirmText = "Clear",
+            onConfirm = {
+                confirmClearAll = false
+                scope.launch {
+                    withContext(Dispatchers.IO) { vault.clearAll() }
+                    AppPreferences.clearAiData()
+                    onKeyChanged()
+                }
+            },
+        ) { Text("Saved API keys and every AI setting will be removed from this device.", style = PetalText.rowSubtitle) }
+    }
+}
+
+private fun providerLabel(p: AiProvider) = when (p) {
+    AiProvider.GEMINI -> "Gemini"
+    AiProvider.GROQ -> "Groq"
+    AiProvider.CUSTOM -> "Custom"
+}

@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.m3e.SpectraFloatingNavBar
 import app.spectra.tweaker.ui.m3e.SpectraNavBarInset
 import app.spectra.tweaker.ui.m3e.SpectraSearchState
+import app.spectra.tweaker.features.ai.SpectraAiState
+import app.spectra.tweaker.ui.screens.AiAssistantSheet
 import app.spectra.tweaker.ui.m3e.spectraBottomBlur
 import app.spectra.tweaker.ui.m3e.LocalAmoledEnabled
 import app.spectra.tweaker.ui.m3e.PetalMotion
@@ -382,10 +384,21 @@ fun SpectraNavHost(
                     SpectraSearchState.open()
                 }
             },
+            onAi = { SpectraAiState.open() },
             // Kept out of page snapshots, otherwise the back underlay shows a second, ghost bar.
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .drawWithContent { if (!PredictiveSnapshotStore.capturing) drawContent() },
+        )
+    }
+    // Spectra AI sheet: one host, opens over any page.
+    if (SpectraAiState.visible) {
+        AiAssistantSheet(
+            onDismiss = { SpectraAiState.close() },
+            onOpenShizuku = {
+                SpectraAiState.close()
+                navController.navigate(Screen.Shizuku.route) { launchSingleTop = true }
+            },
         )
     }
     }

@@ -4,6 +4,11 @@
 package app.spectra.tweaker.ui.m3e
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.material.icons.rounded.SmartToy
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
@@ -155,6 +160,7 @@ fun SpectraFloatingNavBar(
     onNavigateSettings: () -> Unit,
     onBack: () -> Unit,
     onSearch: () -> Unit,
+    onAi: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -299,8 +305,45 @@ fun SpectraFloatingNavBar(
         )
     }
 
+    // The AI button sits above the search FAB. It is a sibling of the bar (not a child) so it cannot
+    // change the bar's width math, and it follows the FAB's measured position.
+    var fabLeft by remember { mutableFloatStateOf(0f) }
+    var fabWidth by remember { mutableFloatStateOf(0f) }
+    var hostLeft by remember { mutableFloatStateOf(0f) }
     Box(
         modifier = modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { hostLeft = it.positionInRoot().x },
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+    if (fabWidth > 0f) {
+        val aiSize = 40.dp
+        SmallFloatingActionButton(
+            onClick = {
+                tick()
+                onAi()
+            },
+            containerColor = scheme.secondaryContainer,
+            contentColor = scheme.onSecondaryContainer,
+            shape = MaterialTheme.shapes.medium,
+            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .navigationBarsPadding()
+                .imePadding()
+                .offset { IntOffset((fabLeft - hostLeft + (fabWidth - aiSize.toPx()) / 2f).roundToInt(), 0) }
+                .padding(bottom = 8.dp + 56.dp + 8.dp)
+                .graphicsLayer {
+                    val p = enterProgress.value
+                    alpha = p.coerceIn(0f, 1f)
+                }
+                .size(aiSize),
+        ) {
+            Icon(Icons.Rounded.SmartToy, contentDescription = "Spectra AI", modifier = Modifier.size(20.dp))
+        }
+    }
+    Box(
+        modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .imePadding()
@@ -324,6 +367,10 @@ fun SpectraFloatingNavBar(
             ),
             floatingActionButton = {
                 FloatingActionButton(
+                    modifier = Modifier.onGloballyPositioned {
+                        fabLeft = it.positionInRoot().x
+                        fabWidth = it.size.width.toFloat()
+                    },
                     onClick = {
                         tick()
                         if (isDetail) onNavigateHome() else onSearch()
@@ -642,6 +689,7 @@ fun SpectraFloatingNavBar(
                 }
             },
         )
+    }
     }
 }
 
