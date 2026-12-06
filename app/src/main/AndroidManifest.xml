@@ -289,6 +289,12 @@
             android:taskAffinity=""
             android:launchMode="singleTop"
             android:excludeFromRecents="true" />
+        <receiver android:name=".features.sos.LowBatteryLocationReceiver"
+            android:exported="false" />
+        <receiver android:name=".features.sos.SimStateReceiver"
+            android:exported="false" />
+        <receiver android:name=".features.securitymotion.ChargerTamperReceiver"
+            android:exported="false" />
         <service
             android:name=".features.tiles.ArmedModeTileService"
             android:exported="true"

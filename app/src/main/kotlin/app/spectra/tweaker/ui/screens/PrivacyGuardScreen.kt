@@ -246,12 +246,13 @@ fun PrivacyGuardScreen(navController: NavController) {
                                 }
                             }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                OutlinedTextField(
+                                app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow(
+                                    icon = Icons.Rounded.Security,
+                                    label = "Phone number",
                                     value = newContact,
                                     onValueChange = { newContact = it },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
-                                    label = { Text("Phone number") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                                 )
                                 TextButton(onClick = {
