@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.2.2", date: "2026-12-06", url: "https://github.com/" + REPO + "/releases/tag/v2.2.2",
+    body: "### Spectra v2.2.2 (222) - Glass Header Update\n\nThe top header now turns to glass when you scroll, matching the bottom bar.\n\n- Header goes see-through and blurs the content under it while you scroll (new Header Glass Blur toggle in Settings)\n- All feature pages now scroll under both the header and the bottom bar, no more black strip\n- Blur is skipped in battery saver and the header stays solid\n\n#### 🐛 Bug Fixes\n- **volume**: import spectra-volume-fix.zip"
+  },
+  {
     version: "2.2.1", date: "2026-12-06", url: "https://github.com/" + REPO + "/releases/tag/v2.2.1",
     body: "### Spectra v2.2.1 (221) - Polish & Bug Fixes Update\n\nFixed the black strip behind the bottom bar on feature pages.\n\n- Page content now scrolls under the blurred floating bar, like on Home and Settings\n\n#### 🐛 Bug Fixes\n- **ui**: import spectra-navbar-fix.zip (v2.2.1)"
   },

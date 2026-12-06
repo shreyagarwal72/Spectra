@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v2.2.2] — 2026-12-06
+
+### Spectra v2.2.2 (222) - Glass Header Update
+
+The top header now turns to glass when you scroll, matching the bottom bar.
+
+- Header goes see-through and blurs the content under it while you scroll (new Header Glass Blur toggle in Settings)
+- All feature pages now scroll under both the header and the bottom bar, no more black strip
+- Blur is skipped in battery saver and the header stays solid
+
+#### 🐛 Bug Fixes
+- **volume**: import spectra-volume-fix.zip
+
+---
+
+
 ## [v2.2.1] — 2026-12-06
 
 ### Spectra v2.2.1 (221) - Polish & Bug Fixes Update
