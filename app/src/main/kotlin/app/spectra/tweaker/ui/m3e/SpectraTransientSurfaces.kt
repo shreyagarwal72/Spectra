@@ -463,18 +463,21 @@ fun SpectraColorPickerRow(
                     MaterialTheme.colorScheme.surface
                 }
                 val isSelected = colorHex.equals(hex, ignoreCase = true)
-                Box(
-                    Modifier
-                        .size(32.dp)
+                Surface(
+                    shape = CircleShape,
+                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    modifier = Modifier
+                        .size(36.dp)
                         .clip(CircleShape)
-                        .background(color)
-                        .border(
-                            width = if (isSelected) 3.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                            shape = CircleShape,
-                        )
                         .clickable { onColorChange(hex) },
-                )
+                ) {
+                    Box(
+                        Modifier
+                            .padding(if (isSelected) 4.dp else 2.dp)
+                            .clip(CircleShape)
+                            .background(color),
+                    )
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -491,8 +494,7 @@ fun SpectraColorPickerRow(
                 Modifier
                     .size(18.dp)
                     .clip(CircleShape)
-                    .background(current)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                    .background(current),
             )
             Text(colorHex.ifEmpty { "Default" }.uppercase(), style = PetalText.monoText)
         }
