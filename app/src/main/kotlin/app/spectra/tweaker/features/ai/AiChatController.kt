@@ -20,7 +20,17 @@ sealed interface AiChatItem {
     data class User(override val id: Long, val text: String) : AiChatItem
     data class Assistant(override val id: Long, val text: String) : AiChatItem
     data class Error(override val id: Long, val text: String) : AiChatItem
+    /** A tool call row. [args] and [detail] are short strings shown when the row is expanded. */
+    data class Tool(
+        override val id: Long,
+        val name: String,
+        val args: String,
+        val status: AiToolStatus,
+        val detail: String,
+    ) : AiChatItem
 }
+
+enum class AiToolStatus { RUNNING, DONE, FAILED }
 
 /** Process-wide chat state so a conversation survives closing the sheet. Mutated on the main thread only. */
 object AiChatController {
@@ -30,16 +40,37 @@ object AiChatController {
 
     private val history = mutableListOf<AiMessage>()
     private var nextId = 1L
+    private var epoch = 0
     private var job: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private const val MAX_HISTORY = 60
 
     private fun id() = nextId++
 
+    private val listener = object : AiAgent.Listener {
+        override fun onAssistantText(text: String) {
+            items += AiChatItem.Assistant(id(), text)
+        }
+
+        override fun onToolStart(call: AiToolCall): Long {
+            val handle = id()
+            items += AiChatItem.Tool(handle, call.name, call.argsJson.take(300), AiToolStatus.RUNNING, "")
+            return handle
+        }
+
+        override fun onToolEnd(handle: Long, ok: Boolean, display: String) {
+            val i = items.indexOfFirst { it.id == handle }
+            val t = items.getOrNull(i) as? AiChatItem.Tool ?: return
+            items[i] = t.copy(status = if (ok) AiToolStatus.DONE else AiToolStatus.FAILED, detail = display)
+        }
+    }
+
     fun send(context: Context, text: String) {
         val t = text.trim()
         if (t.isEmpty() || busy) return
         val app = context.applicationContext
+        val start = history.size
+        val ep = epoch
         items += AiChatItem.User(id(), t)
         history += AiMessage(AiRole.USER, listOf(AiPart.Text(t)))
         busy = true
@@ -47,16 +78,29 @@ object AiChatController {
             try {
                 runTurn(app)
             } catch (e: CancellationException) {
-                if (history.lastOrNull()?.role == AiRole.USER) history.removeAt(history.lastIndex)
+                abort(ep, start, null)
                 throw e
             } catch (e: AiException) {
-                items += AiChatItem.Error(id(), e.message ?: "Something went wrong.")
+                abort(ep, start, e.message ?: "Something went wrong.")
             } catch (e: Exception) {
-                items += AiChatItem.Error(id(), "Something went wrong.")
+                abort(ep, start, "Something went wrong.")
             } finally {
-                busy = false
+                if (ep == epoch) busy = false
             }
         }
+    }
+
+    /** Drops this turn's partial messages (so history never holds a dangling tool call) and closes running rows. */
+    private fun abort(ep: Int, start: Int, error: String?) {
+        if (ep != epoch) return
+        while (history.size > start) history.removeAt(history.lastIndex)
+        for (i in items.indices) {
+            val row = items[i]
+            if (row is AiChatItem.Tool && row.status == AiToolStatus.RUNNING) {
+                items[i] = row.copy(status = AiToolStatus.FAILED, detail = "Cancelled")
+            }
+        }
+        if (error != null) items += AiChatItem.Error(id(), error)
     }
 
     fun stop() {
@@ -64,9 +108,11 @@ object AiChatController {
     }
 
     fun clear() {
+        epoch++
         job?.cancel()
         items.clear()
         history.clear()
+        busy = false
     }
 
     private suspend fun runTurn(app: Context) {
@@ -74,14 +120,10 @@ object AiChatController {
             throw AiException(AiErrorKind.OTHER, "Confirm that you agree to send chats to your AI provider first.")
         }
         val cfg = AiConfigLoader.load(app)
-        val reply = cfg.createClient().complete(AiSystemPrompt.build(withTools = false), history, emptyList())
-        val parts = buildList<AiPart> {
-            if (reply.rawParts != null) add(AiPart.Raw(reply.rawParts))
-            reply.text?.let { add(AiPart.Text(it)) }
-        }
-        history += AiMessage(AiRole.ASSISTANT, parts)
+        val agent = AiAgent(cfg.createClient(), app, listener)
+        val finalText = agent.run(AiSystemPrompt.build(withTools = true), history)
         trimHistory()
-        reply.text?.let { items += AiChatItem.Assistant(id(), it) }
+        finalText?.let { items += AiChatItem.Assistant(id(), it) }
     }
 
     private fun trimHistory() {

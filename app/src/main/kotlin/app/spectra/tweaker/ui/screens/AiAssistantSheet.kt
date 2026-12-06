@@ -3,6 +3,7 @@ package app.spectra.tweaker.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -67,6 +69,7 @@ import app.spectra.tweaker.features.ai.AiException
 import app.spectra.tweaker.features.ai.AiKeyVault
 import app.spectra.tweaker.features.ai.OpenAiClient
 import app.spectra.tweaker.features.ai.AiProvider
+import app.spectra.tweaker.features.ai.AiToolStatus
 import app.spectra.tweaker.features.ai.SpectraAiState
 import app.spectra.tweaker.features.ai.VaultResult
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -273,6 +276,10 @@ private fun SetupCard(title: String, body: String, action: String, onClick: () -
 
 @Composable
 private fun ChatBubble(item: AiChatItem) {
+    if (item is AiChatItem.Tool) {
+        ToolRow(item)
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val fromUser = item is AiChatItem.User
     val isError = item is AiChatItem.Error
@@ -280,6 +287,7 @@ private fun ChatBubble(item: AiChatItem) {
         is AiChatItem.User -> item.text
         is AiChatItem.Assistant -> item.text
         is AiChatItem.Error -> item.text
+        is AiChatItem.Tool -> ""
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = if (fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
         Surface(
@@ -289,6 +297,33 @@ private fun ChatBubble(item: AiChatItem) {
             modifier = Modifier.widthIn(max = 300.dp),
         ) {
             Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+        }
+    }
+}
+
+@Composable
+private fun ToolRow(item: AiChatItem.Tool) {
+    val scheme = MaterialTheme.colorScheme
+    var expanded by remember(item.id) { mutableStateOf(false) }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = scheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Rounded.Build, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
+                Text(item.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                when (item.status) {
+                    AiToolStatus.RUNNING -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    AiToolStatus.DONE -> Icon(Icons.Rounded.Check, contentDescription = "Done", modifier = Modifier.size(18.dp), tint = scheme.primary)
+                    AiToolStatus.FAILED -> Icon(Icons.Rounded.Close, contentDescription = "Failed", modifier = Modifier.size(18.dp), tint = scheme.error)
+                }
+            }
+            if (expanded) {
+                Text("Arguments: ${item.args}", style = PetalText.rowSubtitle)
+                if (item.detail.isNotBlank()) Text(item.detail, style = PetalText.rowSubtitle)
+            }
         }
     }
 }
