@@ -47,6 +47,8 @@ import app.spectra.tweaker.ui.m3e.sliders.fancyThumbShape
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -336,8 +338,9 @@ fun ExpressiveButtonGroup(
             val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
             else MaterialTheme.colorScheme.onSurface
 
-            Surface(
-                onClick = {
+            ToggleButton(
+                checked = isSelected,
+                onCheckedChange = {
                     if (!isSelected) SpectraHapticEngine.selectionChanged(context)
                     onItemSelected(item.id)
                 },
@@ -350,50 +353,49 @@ fun ExpressiveButtonGroup(
                     )
                     .defaultMinSize(minHeight = resolvedMinHeight)
                     .semantics { role = Role.RadioButton },
-                shape = shape,
-                color = containerColor,
-                contentColor = contentColor,
-                border = null,
+                shapes = ToggleButtonDefaults.shapes(
+                    shape = shape,
+                    pressedShape = RoundedCornerShape(14.dp),
+                    checkedShape = RoundedCornerShape(pillCorner),
+                ),
+                colors = ToggleButtonDefaults.toggleButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                contentPadding = PaddingValues(horizontal = if (count >= 3) 6.dp else 10.dp, vertical = 8.dp),
                 interactionSource = interactionSource,
             ) {
                 val compact = count >= 3
-                Row(
-                    modifier = Modifier
-                        .then(if (isSelected && count > 1) Modifier else Modifier.fillMaxWidth())
-                        .defaultMinSize(minHeight = resolvedMinHeight)
-                        .padding(horizontal = if (compact) 6.dp else 10.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (isSelected && item.icon == null) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = contentColor,
-                            modifier = Modifier.size(if (compact) 16.dp else 18.dp),
-                        )
-                        Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
-                    }
-                    if (item.icon != null) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = null,
-                            tint = contentColor,
-                            modifier = Modifier.size(if (compact) 16.dp else 18.dp),
-                        )
-                        Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
-                    }
-                    Text(
-                        text = item.label,
-                        style = (if (compact) PetalText.tabLabel else PetalText.chip).copy(
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                        ),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = if (isSelected && count > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
-                        color = contentColor,
+                if (isSelected && item.icon == null) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(if (compact) 16.dp else 18.dp),
                     )
+                    Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
                 }
+                if (item.icon != null) {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(if (compact) 16.dp else 18.dp),
+                    )
+                    Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
+                }
+                Text(
+                    text = item.label,
+                    style = (if (compact) PetalText.tabLabel else PetalText.chip).copy(
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = if (isSelected && count > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
+                    color = contentColor,
+                )
             }
         }
     }
