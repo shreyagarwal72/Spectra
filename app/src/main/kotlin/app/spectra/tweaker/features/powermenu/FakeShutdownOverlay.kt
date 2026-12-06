@@ -3,8 +3,10 @@ package app.spectra.tweaker.features.powermenu
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
+import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,17 +42,22 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import app.spectra.tweaker.features.intruder.IntruderService
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import kotlinx.coroutines.delay
 
 /**
- * Displays a simulated "Powering off..." overlay followed by a black screen
- * that keeps background anti-theft services active. Long-press to exit.
+ * Native Fake Shutdown overlay:
+ * - True immersive fullscreen (hides status & navigation bars)
+ * - Mutes ring/notification/media audio while active and restores on exit
+ * - Triggers IntruderService capture on activation
+ * - Requires 5 taps to exit
  */
 object FakeShutdownOverlay {
 
     private var overlayView: FrameLayout? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
+    private var savedVolumes: Map<Int, Int> = emptyMap()
 
     fun isShowing(): Boolean = overlayView != null
 
@@ -60,6 +68,9 @@ object FakeShutdownOverlay {
             Toast.makeText(appCtx, "Overlay permission required for Fake Shutdown", Toast.LENGTH_SHORT).show()
             return false
         }
+
+        muteAudio(appCtx)
+        runCatching { IntruderService.onFailedUnlock(appCtx) }
 
         val wm = appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val owner = OverlayLifecycleOwner().also {
@@ -73,12 +84,21 @@ object FakeShutdownOverlay {
         val container = FrameLayout(appCtx).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
+            @Suppress("DEPRECATION")
+            systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                )
         }
 
         val composeView = ComposeView(appCtx).apply {
             setContent {
                 SpectraExpressiveTheme {
                     var poweredOff by remember { mutableStateOf(false) }
+                    var tapCount by remember { mutableIntStateOf(0) }
 
                     LaunchedEffect(Unit) {
                         delay(2500L)
@@ -91,7 +111,12 @@ object FakeShutdownOverlay {
                             .background(Color.Black)
                             .pointerInput(Unit) {
                                 detectTapGestures(
-                                    onLongPress = { dismiss(appCtx) }
+                                    onTap = {
+                                        tapCount += 1
+                                        if (tapCount >= 5) {
+                                            dismiss(appCtx)
+                                        }
+                                    },
                                 )
                             },
                         contentAlignment = Alignment.Center,
@@ -132,6 +157,7 @@ object FakeShutdownOverlay {
             WindowManager.LayoutParams.MATCH_PARENT,
             type,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_FULLSCREEN or
                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
             PixelFormat.OPAQUE,
@@ -145,6 +171,7 @@ object FakeShutdownOverlay {
     fun dismiss(context: Context) {
         val view = overlayView ?: return
         val appCtx = context.applicationContext
+        restoreAudio(appCtx)
         val wm = appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         runCatching { wm.removeViewImmediate(view) }
         lifecycleOwner?.apply {
@@ -154,6 +181,28 @@ object FakeShutdownOverlay {
         }
         overlayView = null
         lifecycleOwner = null
+    }
+
+    private fun muteAudio(context: Context) {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val streams = listOf(
+            AudioManager.STREAM_RING,
+            AudioManager.STREAM_NOTIFICATION,
+            AudioManager.STREAM_MUSIC,
+        )
+        savedVolumes = streams.associateWith { am.getStreamVolume(it) }
+        streams.forEach { stream ->
+            runCatching { am.setStreamVolume(stream, 0, 0) }
+        }
+    }
+
+    private fun restoreAudio(context: Context) {
+        if (savedVolumes.isEmpty()) return
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        savedVolumes.forEach { (stream, vol) ->
+            runCatching { am.setStreamVolume(stream, vol, 0) }
+        }
+        savedVolumes = emptyMap()
     }
 
     private class OverlayLifecycleOwner : LifecycleOwner, SavedStateRegistryOwner {

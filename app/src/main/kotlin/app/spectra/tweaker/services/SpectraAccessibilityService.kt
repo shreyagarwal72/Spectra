@@ -613,6 +613,13 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
 
+        if (app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.isShowing() &&
+            PowerDialogDetector.matches(pkg, cls)
+        ) {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            return
+        }
+
         if (powerMenuTrigger == PowerMenuTrigger.COVER && !ours) {
             val menuBusy = powerMenu?.isShowing == true || powerMenuBusy
             if (PowerDialogDetector.shouldCover(pkg, cls, text, menuBusy)) {
