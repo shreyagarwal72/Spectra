@@ -353,11 +353,7 @@ fun ExpressiveButtonGroup(
                     )
                     .defaultMinSize(minHeight = resolvedMinHeight)
                     .semantics { role = Role.RadioButton },
-                shapes = ToggleButtonDefaults.shapes(
-                    shape = shape,
-                    pressedShape = RoundedCornerShape(14.dp),
-                    checkedShape = RoundedCornerShape(pillCorner),
-                ),
+                shape = if (isSelected && count > 1) RoundedCornerShape(pillCorner) else shape,
                 colors = ToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,

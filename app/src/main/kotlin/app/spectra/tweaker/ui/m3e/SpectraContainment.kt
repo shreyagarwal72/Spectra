@@ -1046,7 +1046,7 @@ fun PetalGroupTextFieldRow(
                 keyboardOptions = keyboardOptions,
                 trailingIcon = trailingIcon,
                 shape = RoundedCornerShape(16.dp),
-                colors = TextFieldDefaults.colors(
+                colors = androidx.compose.material3.TextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),

@@ -546,10 +546,15 @@ fun PetalTooltipBox(
             androidx.compose.material3.TooltipAnchorPosition.Above,
         ),
         tooltip = {
-            PlainTooltip(
-                caretShape = androidx.compose.material3.TooltipDefaults.caretShape(),
+            androidx.compose.material3.Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                color = androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface,
             ) {
-                androidx.compose.material3.Text(tooltipText)
+                androidx.compose.material3.Text(
+                    text = tooltipText,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface,
+                    modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
             }
         },
         state = state,
