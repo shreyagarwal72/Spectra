@@ -3,6 +3,7 @@ name: Build Spectra Release APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
@@ -248,7 +249,7 @@ jobs:
           echo "BUILD_CAPTIONS=$BUILD_CAPTIONS" >> $GITHUB_ENV
           echo "CAPTIONS_TAG=$CAPTIONS_TAG" >> $GITHUB_ENV
 
-          if [[ "${{ github.ref }}" != refs/tags/* ]]; then
+          if [[ "${{ github.ref }}" != refs/tags/* && "${{ github.event.head_commit.message }}" != release:* ]]; then
             TASKS=":app:assembleGithubDebug"
             ABI_ARGS="-Pandroid.injected.build.abi=arm64-v8a"
             SIGN_ARGS=""
@@ -273,7 +274,7 @@ jobs:
         run: |
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
-          if [[ "${{ github.ref }}" != refs/tags/* ]]; then
+          if [[ "${{ github.ref }}" != refs/tags/* && "${{ github.event.head_commit.message }}" != release:* ]]; then
             APK_PATH=$(find . -name "*.apk" | head -n 1)
             cp "$APK_PATH" "build/release/Spectra-v${VERSION}-arm64-debug.apk"
           else
