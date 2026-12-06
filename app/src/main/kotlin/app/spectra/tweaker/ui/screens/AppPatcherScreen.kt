@@ -302,7 +302,7 @@ fun AppPatcherScreen(navController: NavController) {
                     value = appSearch,
                     onValueChange = { appSearch = it },
                     label = "Search apps",
-                    leadingIcon = Icons.Rounded.Search,
+                    icon = Icons.Rounded.Search,
                     position = PetalGroupPosition.SINGLE,
                 )
                 val filtered = installedApps.filter {
@@ -338,7 +338,7 @@ fun AppPatcherScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PetalText(
+                Text(
                     text = "Target: $targetLabel ($targetSub)\n\n" +
                         "• The patched APK will be re-signed and cannot update over the original app.\n" +
                         "• Apps with signature or integrity checks (such as banking apps) may break.\n" +
