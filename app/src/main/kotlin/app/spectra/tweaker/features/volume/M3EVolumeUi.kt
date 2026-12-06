@@ -597,6 +597,25 @@ fun createPillBlur(view: View, radiusPx: Int, cornerPx: Float): Drawable? = runC
     drawable
 }.getOrNull()
 
+/**
+ * Blur layer for a sheet: rounded on the top, and on the bottom too unless [bottomCornerPx] is 0.
+ * The caller sets its bounds and draws it behind the sheet. Null if this ROM does not offer it.
+ */
+fun createShapedBlur(view: View, radiusPx: Int, topCornerPx: Float, bottomCornerPx: Float): Drawable? = runCatching {
+    val root = requireNotNull(HiddenApiBypass.invoke(View::class.java, view, "getViewRootImpl"))
+    val drawable = HiddenApiBypass.invoke(root.javaClass, root, "createBackgroundBlurDrawable") as Drawable
+    HiddenApiBypass.invoke(drawable.javaClass, drawable, "setBlurRadius", radiusPx)
+    runCatching {
+        HiddenApiBypass.invoke(
+            drawable.javaClass, drawable, "setCornerRadius",
+            topCornerPx, topCornerPx, bottomCornerPx, bottomCornerPx,
+        )
+    }.onFailure {
+        HiddenApiBypass.invoke(drawable.javaClass, drawable, "setCornerRadius", topCornerPx)
+    }
+    drawable
+}.getOrNull()
+
 private val ClassicRowHeight = 56.dp
 
 /**
