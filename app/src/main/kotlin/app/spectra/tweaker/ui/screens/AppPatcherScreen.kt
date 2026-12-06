@@ -57,6 +57,7 @@ import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.PetalTooltipBox
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -130,12 +131,13 @@ fun AppPatcherScreen(navController: NavController) {
     SpectraScaffold(
         title = "App Patcher",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = spectraNavBarContentPadding(horizontal = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {

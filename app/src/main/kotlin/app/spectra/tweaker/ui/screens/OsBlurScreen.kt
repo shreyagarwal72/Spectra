@@ -30,6 +30,7 @@ import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import kotlinx.coroutines.launch
 
@@ -53,13 +54,14 @@ fun OsBlurScreen(navController: NavController) {
         title = "OS Level Blur",
         subtitle = "System-wide window & compositor blur",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { innerPadding ->
         val current = status
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            contentPadding = spectraNavBarContentPadding(top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {

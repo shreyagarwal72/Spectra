@@ -107,6 +107,7 @@ fun VolumeStylesScreen(navController: NavController) {
         subtitle = "Material 3 Expressive",
         pageKey = "volume_styles",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

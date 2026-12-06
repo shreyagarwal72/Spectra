@@ -54,6 +54,8 @@ import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraContainedLoadingIndicator
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.LocalSpectraHeaderHeight
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.petalBadgeVariantFor
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.m3e.statusColors
@@ -237,9 +239,8 @@ fun TaskManagerScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(Icons.Rounded.Timer, "Refresh interval", onClick = { showIntervalPicker = true })
             HeaderActionIcon(Icons.Rounded.Refresh, "Refresh", onClick = { scope.launch { loadProcesses() } })
-        },
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        }, contentBehindNavBar = true) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(top = LocalSpectraHeaderHeight.current)) {
 
             // Shizuku badge
             if (usingShizuku) {
@@ -315,7 +316,7 @@ fun TaskManagerScreen(navController: NavController) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { SpectraContainedLoadingIndicator() }
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = spectraNavBarContentPadding(top = 8.dp, bottom = 8.dp, includeHeader = false),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     items(processes.size, key = { idx -> val p = processes[idx]; "${p.packageName}_${p.pid}" }) { idx ->

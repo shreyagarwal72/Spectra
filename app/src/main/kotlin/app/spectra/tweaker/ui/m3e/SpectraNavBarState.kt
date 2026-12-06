@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,9 +40,29 @@ object SpectraSearchState {
     }
 }
 
-/** Content padding for lists that scroll under the floating nav bar (Home, Settings). */
+/**
+ * Height of the floating header on pages whose content scrolls under it. Published by SpectraScaffold,
+ * read by [spectraNavBarContentPadding]. It is 0 on pages that keep their content below the header.
+ */
+val LocalSpectraHeaderHeight = compositionLocalOf { 0.dp }
+
+/** Last measured header height, used as the first-frame guess so the list does not jump on open. */
+object SpectraHeaderMetrics {
+    var lastHeight by mutableStateOf(110.dp)
+}
+
+/**
+ * Content padding for lists that scroll under the floating bars (header on top, nav bar at the bottom).
+ * Pass [includeHeader] = false for pages that already start their scroll area below the header.
+ */
 @Composable
-fun spectraNavBarContentPadding(horizontal: Dp = 16.dp, top: Dp = 14.dp, bottom: Dp = 14.dp): PaddingValues {
+fun spectraNavBarContentPadding(
+    horizontal: Dp = 16.dp,
+    top: Dp = 14.dp,
+    bottom: Dp = 14.dp,
+    includeHeader: Boolean = true,
+): PaddingValues {
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return PaddingValues(start = horizontal, top = top, end = horizontal, bottom = bottom + SpectraNavBarInset + navInset)
+    val header = if (includeHeader) LocalSpectraHeaderHeight.current else 0.dp
+    return PaddingValues(start = horizontal, top = top + header, end = horizontal, bottom = bottom + SpectraNavBarInset + navInset)
 }

@@ -50,6 +50,7 @@ import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSlider
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -383,9 +384,8 @@ fun EqualizerScreen(navController: NavController) {
                     }
                 },
             )
-        },
-    ) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
+        }, contentBehindNavBar = true) { padding ->
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(spectraNavBarContentPadding(horizontal = 0.dp, top = 0.dp, bottom = 0.dp))) {
 
             // Notice card
             PetalGroupContainerCard(

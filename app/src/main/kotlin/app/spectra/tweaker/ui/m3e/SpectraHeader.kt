@@ -74,6 +74,7 @@ fun ExpressiveHeader(
     backContentDescription: String = "Back",
     maxTitleLines: Int = 2,
     maxSubtitleLines: Int = Int.MAX_VALUE,
+    containerAlpha: Float = 1f,
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -95,10 +96,11 @@ fun ExpressiveHeader(
     Box(modifier.fillMaxWidth().zIndex(1f)) {
         Surface(
             shape = if (expressive) ExpressiveHeaderShape else FlatHeaderShape,
-            color = headerColor,
+            color = headerColor.copy(alpha = containerAlpha),
             contentColor = scheme.onSurface,
             tonalElevation = 0.dp,
-            shadowElevation = if (expressive) 3.dp else 0.dp,
+            // A shadow behind a see-through surface would show through it, so it only exists when solid.
+            shadowElevation = if (expressive && containerAlpha >= 0.99f) 3.dp else 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.fillMaxWidth()) {

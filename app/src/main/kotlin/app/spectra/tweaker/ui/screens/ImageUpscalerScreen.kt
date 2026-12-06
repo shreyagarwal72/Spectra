@@ -84,6 +84,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraContainedLoadingIndicator
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.utils.SpectraLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -364,13 +365,14 @@ fun ImageUpscalerScreen(navController: NavController) {
         subtitle = "Upscaler, EXIF stripper & WebP compressor",
         pageKey = "image_upscaler",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp)
+                .padding(spectraNavBarContentPadding(horizontal = 0.dp, top = 0.dp, bottom = 32.dp))
         ) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                 ExpressiveButtonGroup(

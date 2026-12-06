@@ -42,6 +42,8 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraPullToRefreshBox
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
+import app.spectra.tweaker.ui.m3e.LocalSpectraHeaderHeight
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -119,16 +121,15 @@ fun LanInspectorScreen(navController: NavController) {
                 contentDescription = "Refresh network",
                 onClick = { refreshNetwork() },
             )
-        },
-    ) { padding ->
+        }, contentBehindNavBar = true) { padding ->
         SpectraPullToRefreshBox(
             isRefreshing = isRefreshing,
             onRefresh = { refreshNetwork() },
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(top = LocalSpectraHeaderHeight.current),
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                contentPadding = spectraNavBarContentPadding(includeHeader = false),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
             item(key = "hero") {

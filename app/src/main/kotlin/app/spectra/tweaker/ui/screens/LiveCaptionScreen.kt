@@ -117,6 +117,7 @@ fun LiveCaptionScreen(navController: NavController) {
         subtitle = "Offline captions for phone audio",
         pageKey = "live_caption",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
