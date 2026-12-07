@@ -1,5 +1,27 @@
 # Spectra Changelog
 
+## [v2.3.7] — 2026-12-07
+
+### Spectra v2.3.7 (237) - Fake Shutdown Upgrade (Beta)
+
+Full Fake Shutdown overhaul with automatic power-dialog interception, persistent state, DND silence, custom PIN/duress exit, and selectable shutdown looks.
+
+- **Foundations & Persistence:** Fixed screen locking via `AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN`, persisted active state across process restarts, cleared state on real reboot, and added `ACTION_SCREEN_ON` re-locking
+- **Auto-Trigger:** Automatically intercepts the system power dialog when locked (or always active) using learned signatures + `GlobalActions` heuristics and repeated Back dismissal, with optional routing from Spectra's power menu
+- **Convincing Blackout:** Added DND / ringer silence (with alarm option), incoming-call cover-up, Pixel / One UI / Minimal / 0% Battery styles, and an offline charging indicator
+- **Exit & Safety:** Added 4–12 digit Spectra PIN exit, silent SOS duress PIN, intruder selfie on 3 wrong PINs, configurable max duration, and a 3-minute auto-ending test mode
+- **Settings UI:** Added a dedicated Security → Fake Shutdown screen with permission checks, dialog learning, and window diagnostics
+
+#### ✨ New Features
+- **powermenu**: upgrade Fake Shutdown with auto-trigger, PIN, DND, and looks
+
+#### 🐛 Bug Fixes
+- **ui**: fix PetalStatusHeroCard import and PetalInfoCard param in FakeShutdownScreen
+- **ui**: use PetalGroupTextFieldRow in FakeShutdownScreen
+
+---
+
+
 ## [v2.3.6] — 2026-12-07
 
 ### Spectra v2.3.6 (236) - Charging Animation Lock Screen & M3E Polish Update
