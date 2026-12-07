@@ -92,6 +92,21 @@ object AppPreferences {
     val POWER_MENU_SIG_PKG = stringPreferencesKey("power_menu_sig_pkg")
     val POWER_MENU_SIG_CLASS = stringPreferencesKey("power_menu_sig_class")
     val POWER_MENU_SIG_TEXT = stringPreferencesKey("power_menu_sig_text")
+
+    // Fake Shutdown
+    val FAKE_SHUTDOWN_ENABLED = booleanPreferencesKey("fake_shutdown_enabled")
+    val FAKE_SHUTDOWN_AUTO_TRIGGER = booleanPreferencesKey("fake_shutdown_auto_trigger")
+    val FAKE_SHUTDOWN_ALWAYS_ACTIVE = booleanPreferencesKey("fake_shutdown_always_active")
+    val FAKE_SHUTDOWN_ROUTE_POWER_MENU = booleanPreferencesKey("fake_shutdown_route_power_menu")
+    val FAKE_SHUTDOWN_STYLE = stringPreferencesKey("fake_shutdown_style") // "pixel", "samsung", "minimal", "battery_died"
+    val FAKE_SHUTDOWN_ALLOW_ALARMS = booleanPreferencesKey("fake_shutdown_allow_alarms")
+    val FAKE_SHUTDOWN_HIDE_CALLS = booleanPreferencesKey("fake_shutdown_hide_calls")
+    val FAKE_SHUTDOWN_CHARGING_UI = booleanPreferencesKey("fake_shutdown_charging_ui")
+    val FAKE_SHUTDOWN_MAX_DURATION_MIN = intPreferencesKey("fake_shutdown_max_duration_min") // 0 = unlimited, default 60
+    val FAKE_SHUTDOWN_PIN = stringPreferencesKey("fake_shutdown_pin")
+    val FAKE_SHUTDOWN_DURESS_PIN = stringPreferencesKey("fake_shutdown_duress_pin")
+    val FAKE_SHUTDOWN_BIOMETRIC_EXIT = booleanPreferencesKey("fake_shutdown_biometric_exit")
+    val FAKE_SHUTDOWN_INTRUDER_ON_FAIL = booleanPreferencesKey("fake_shutdown_intruder_on_fail")
     val NAVBAR_BLUR_ENABLED = booleanPreferencesKey("navbar_blur_enabled")
     val HEADER_BLUR_ENABLED = booleanPreferencesKey("header_blur_enabled")
     val NAVBAR_LABELS_ENABLED = booleanPreferencesKey("navbar_labels_enabled")

@@ -234,6 +234,11 @@ class BootReceiver : BroadcastReceiver() {
         )
         if (intent.action !in bootActions) return
 
+        // A real reboot ends any active Fake Shutdown session and restores saved audio/DND state.
+        runCatching {
+            app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.clearOnBoot(context)
+        }
+
         // Camera services cannot start from boot: ask the user to re-arm (after first unlock only).
         if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
             runCatching {

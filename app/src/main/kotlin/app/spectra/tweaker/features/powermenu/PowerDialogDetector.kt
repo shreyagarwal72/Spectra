@@ -119,4 +119,52 @@ object PowerDialogDetector {
         val sig = signature
         return !sig.isEmpty && pkg == sig.pkg && cls == sig.cls
     }
+
+    /**
+     * Built-in heuristic for system power dialogs before the user has run "Learn power dialog".
+     * Restricted to system packages (`android` / `com.android.systemui`) and `GlobalActions` /
+     * `power_shutdown` class names so normal app windows never false-trigger.
+     */
+    fun matchesHeuristic(pkg: String?, cls: String?): Boolean {
+        val isSysPkg = pkg.isNullOrEmpty() || pkg == "android" || pkg == "com.android.systemui"
+        if (!isSysPkg || cls.isNullOrEmpty()) return false
+        return cls.contains("globalaction", ignoreCase = true) ||
+            cls.contains("global_action", ignoreCase = true) ||
+            cls.contains("power_shutdown", ignoreCase = true)
+    }
+
+    fun matchesOrHeuristic(pkg: String?, cls: String?, allowHeuristic: Boolean, ownPackage: String): Boolean {
+        if (pkg == ownPackage) return false
+        if (matches(pkg, cls)) return true
+        return allowHeuristic && matchesHeuristic(pkg, cls)
+    }
+
+    /**
+     * True when this window matches the learned signature (or the built-in heuristic when no
+     * signature is learned yet and [allowHeuristic] is true) and it is OK to intercept now.
+     */
+    fun shouldIntercept(
+        pkg: String?,
+        cls: String?,
+        text: String,
+        busy: Boolean,
+        allowHeuristic: Boolean,
+        ownPackage: String,
+    ): Boolean {
+        if (pkg == ownPackage) return false
+        val sig = signature
+        val matched = if (!sig.isEmpty) {
+            if (pkg != sig.pkg || cls != sig.cls) false
+            else !(sig.cls in genericClasses && sig.text.isNotEmpty() && !text.contains(sig.text, ignoreCase = true))
+        } else {
+            allowHeuristic && matchesHeuristic(pkg, cls)
+        }
+        if (!matched) return false
+        val now = SystemClock.elapsedRealtime()
+        if (now < bypassUntil) { Log.i(TAG, "power dialog allowed through (system menu requested)"); return false }
+        if (busy) return false
+        if (now - lastFire < DEBOUNCE_MS) return false
+        lastFire = now
+        return true
+    }
 }

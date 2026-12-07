@@ -17,7 +17,20 @@ class AppPreferencesTest {
             AppPreferences.INTENT_SHELL_ENABLED.name,
             AppPreferences.INTENT_SHELL_KEY.name,
             AppPreferences.CHARGE_LIMIT_ENABLED.name,
-            AppPreferences.SECURITY_MOTION_ENABLED.name
+            AppPreferences.SECURITY_MOTION_ENABLED.name,
+            AppPreferences.FAKE_SHUTDOWN_ENABLED.name,
+            AppPreferences.FAKE_SHUTDOWN_AUTO_TRIGGER.name,
+            AppPreferences.FAKE_SHUTDOWN_ALWAYS_ACTIVE.name,
+            AppPreferences.FAKE_SHUTDOWN_ROUTE_POWER_MENU.name,
+            AppPreferences.FAKE_SHUTDOWN_STYLE.name,
+            AppPreferences.FAKE_SHUTDOWN_ALLOW_ALARMS.name,
+            AppPreferences.FAKE_SHUTDOWN_HIDE_CALLS.name,
+            AppPreferences.FAKE_SHUTDOWN_CHARGING_UI.name,
+            AppPreferences.FAKE_SHUTDOWN_MAX_DURATION_MIN.name,
+            AppPreferences.FAKE_SHUTDOWN_PIN.name,
+            AppPreferences.FAKE_SHUTDOWN_DURESS_PIN.name,
+            AppPreferences.FAKE_SHUTDOWN_BIOMETRIC_EXIT.name,
+            AppPreferences.FAKE_SHUTDOWN_INTRUDER_ON_FAIL.name
         )
 
         for (k in keys) {

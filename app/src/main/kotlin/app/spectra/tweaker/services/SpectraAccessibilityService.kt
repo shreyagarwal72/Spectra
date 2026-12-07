@@ -4,6 +4,7 @@
 package app.spectra.tweaker.services
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -28,6 +29,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.*
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.backtap.BackTapDetector
+import app.spectra.tweaker.features.powermenu.FakeShutdownOverlay
 import app.spectra.tweaker.features.powermenu.PowerDialogDetector
 import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
 import app.spectra.tweaker.features.powermenu.PowerMenuController
@@ -110,6 +112,18 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var powerMenuClosedAt = 0L
     private var powerMenuForceShotBlur = false
 
+    // Fake Shutdown
+    @Volatile private var fakeShutdownEnabled = false
+    @Volatile private var fakeShutdownAutoTrigger = false
+    @Volatile private var fakeShutdownAlwaysActive = false
+    @Volatile private var fakeShutdownStyle = "pixel"
+    @Volatile private var fakeShutdownMaxDurationMin = 60
+    @Volatile private var fakeShutdownChargingUi = true
+    @Volatile private var fakeShutdownHideCalls = true
+    private var fakeShutdownLockJob: Job? = null
+    private var fakeShutdownTriggerJob: Job? = null
+    private val keyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
+
     // Screen-off long press actions
     private var screenOffActionsEnabled  = false
     private var screenOffPowerLongAction = "flashlight"
@@ -132,6 +146,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     volumeRepeatJob?.cancel()
+                    fakeShutdownLockJob?.cancel()
                     isScreenOn = false
                     if (lockSoundEnabled) playLockSound(lockSoundUri)
                 }
@@ -141,6 +156,16 @@ class SpectraAccessibilityService : AccessibilityService() {
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     isScreenOn = true
+                    if (FakeShutdownOverlay.isActive(ctx) && !FakeShutdownOverlay.authInFlight) {
+                        FakeShutdownOverlay.bringToFront(ctx)
+                        fakeShutdownLockJob?.cancel()
+                        fakeShutdownLockJob = mainScope.launch {
+                            delay(1_000L)
+                            if (isScreenOn && FakeShutdownOverlay.isActive(ctx) && !FakeShutdownOverlay.authInFlight) {
+                                lockScreenNow()
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -158,8 +183,17 @@ class SpectraAccessibilityService : AccessibilityService() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val cb = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
                     override fun onCallStateChanged(state: Int) {
-                        if (state == TelephonyManager.CALL_STATE_RINGING && callVibEnabled) {
-                            applyVibrationPattern(callVibPattern)
+                        if (state == TelephonyManager.CALL_STATE_RINGING) {
+                            if (FakeShutdownOverlay.isActive(this@SpectraAccessibilityService) && fakeShutdownHideCalls) {
+                                mainScope.launch {
+                                    delay(150L)
+                                    FakeShutdownOverlay.bringToFront(this@SpectraAccessibilityService)
+                                    delay(350L)
+                                    FakeShutdownOverlay.bringToFront(this@SpectraAccessibilityService)
+                                }
+                                return
+                            }
+                            if (callVibEnabled) applyVibrationPattern(callVibPattern)
                         } else if (state == TelephonyManager.CALL_STATE_IDLE) {
                             vibrator.cancel()
                         }
@@ -286,6 +320,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         // to prevent SecurityException from crashing the whole service
         registerCallVibration()
         observePreferences()
+        FakeShutdownOverlay.restoreIfActive(this)
     }
 
     private fun observePreferences() {
@@ -342,6 +377,14 @@ class SpectraAccessibilityService : AccessibilityService() {
         // Power menu trigger and the power dialog learned on this phone
         scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_TRIGGER, PowerMenuTrigger.OFF).collect { powerMenuTrigger = it } }
         scope.launch { AppPreferences.get(AppPreferences.POWER_MENU_FORCE_SHOT_BLUR, false).collect { powerMenuForceShotBlur = it } }
+        // Fake Shutdown preferences
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ENABLED, false).collect { fakeShutdownEnabled = it } }
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_AUTO_TRIGGER, false).collect { fakeShutdownAutoTrigger = it } }
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ALWAYS_ACTIVE, false).collect { fakeShutdownAlwaysActive = it } }
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_STYLE, "pixel").collect { fakeShutdownStyle = it } }
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_MAX_DURATION_MIN, 60).collect { fakeShutdownMaxDurationMin = it } }
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_CHARGING_UI, true).collect { fakeShutdownChargingUi = it } }
+        scope.launch { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_HIDE_CALLS, true).collect { fakeShutdownHideCalls = it } }
         scope.launch {
             kotlinx.coroutines.flow.combine(
                 AppPreferences.get(AppPreferences.POWER_MENU_SIG_PKG, ""),
@@ -595,7 +638,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         if (ours && (powerMenu?.isShowing == true || System.currentTimeMillis() - powerMenuClosedAt < 800L)) return
 
         val learning = PowerDialogDetector.learning.value
-        if (learning || powerMenuTrigger == PowerMenuTrigger.COVER) {
+        if (learning || powerMenuTrigger == PowerMenuTrigger.COVER || (fakeShutdownEnabled && fakeShutdownAutoTrigger)) {
             PowerDialogDetector.record(pkg, cls, text)
         }
 
@@ -613,17 +656,35 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
 
-        if (app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.isShowing() &&
-            PowerDialogDetector.matches(pkg, cls)
+        if (FakeShutdownOverlay.isActive(this) &&
+            PowerDialogDetector.matchesOrHeuristic(pkg, cls, allowHeuristic = true, ownPackage = packageName)
         ) {
+            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
             performGlobalAction(GLOBAL_ACTION_BACK)
             return
         }
 
         // Home, recents or the notification shade must not reveal the phone is not really off.
-        if (app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.isShowing() && !ours) {
-            app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.bringToFront(this)
+        if (FakeShutdownOverlay.isActive(this) && !ours) {
+            FakeShutdownOverlay.bringToFront(this)
             return
+        }
+
+        // Automatic Fake Shutdown intercept when the system power dialog appears.
+        if (fakeShutdownEnabled && fakeShutdownAutoTrigger && !ours) {
+            val gateOk = fakeShutdownAlwaysActive || (keyguardManager?.isKeyguardLocked == true)
+            if (gateOk && PowerDialogDetector.shouldIntercept(
+                    pkg = pkg,
+                    cls = cls,
+                    text = text,
+                    busy = fakeShutdownTriggerJob?.isActive == true,
+                    allowHeuristic = true,
+                    ownPackage = packageName,
+                )
+            ) {
+                triggerFakeShutdownFromDialog()
+                return
+            }
         }
 
         if (powerMenuTrigger == PowerMenuTrigger.COVER && !ours) {
@@ -676,6 +737,37 @@ class SpectraAccessibilityService : AccessibilityService() {
                 PowerMenuController.toast(this@SpectraAccessibilityService, "Power menu failed: ${e.message ?: "unknown error"}")
             } finally {
                 powerMenuBusy = false
+            }
+        }
+    }
+
+    /** Locks the screen via AccessibilityService (API 28+, no Device Admin force-lock needed). */
+    fun lockScreenNow(): Boolean = performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+
+    /**
+     * Dismisses the system power dialog with repeated Back / shade-dismiss passes (~8 x 200 ms)
+     * and launches Fake Shutdown so the thief sees "Powering off…" instead of the real menu.
+     */
+    private fun triggerFakeShutdownFromDialog() {
+        fakeShutdownTriggerJob?.cancel()
+        fakeShutdownTriggerJob = mainScope.launch {
+            repeat(2) {
+                performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+                performGlobalAction(GLOBAL_ACTION_BACK)
+                delay(180L)
+            }
+            FakeShutdownOverlay.show(
+                context = this@SpectraAccessibilityService,
+                testMode = false,
+                maxDurationMin = fakeShutdownMaxDurationMin,
+                style = fakeShutdownStyle,
+                chargingUi = fakeShutdownChargingUi,
+            )
+            repeat(6) {
+                if (FakeShutdownOverlay.isBlack(this@SpectraAccessibilityService)) return@launch
+                performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+                performGlobalAction(GLOBAL_ACTION_BACK)
+                delay(200L)
             }
         }
     }

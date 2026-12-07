@@ -209,6 +209,13 @@ fun PrivacyGuardScreen(navController: NavController) {
                         )
                         action(
                             icon = Icons.Rounded.Security,
+                            title = "Fake Shutdown",
+                            subtitle = "Configure auto-trigger, PIN, duress SOS, and shutdown look",
+                            actionLabel = "Open",
+                            onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.FakeShutdown.route) },
+                        )
+                        action(
+                            icon = Icons.Rounded.Security,
                             title = "Trigger Emergency SOS & Purge",
                             subtitle = "Dispatch SOS alert and clear clipboard/cache",
                             onClick = {

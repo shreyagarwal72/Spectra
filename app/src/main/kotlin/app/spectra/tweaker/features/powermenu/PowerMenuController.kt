@@ -80,6 +80,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
@@ -88,6 +89,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** What the menu card can do. Power off and Restart ask for confirmation first. */
@@ -441,10 +443,32 @@ object PowerActions {
         scope.launch {
             val problem: String? = when (action) {
                 PowerAction.EMERGENCY -> openEmergencyDialer(context)
-                PowerAction.POWER_OFF -> privileged(
-                    listOf("reboot -p", "svc power shutdown"),
-                    "Power off needs Shizuku (start it and grant access) or root",
-                )
+                PowerAction.POWER_OFF -> {
+                    val routeToFake = runCatching {
+                        AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ENABLED, false).first() &&
+                            AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ROUTE_POWER_MENU, false).first()
+                    }.getOrDefault(false)
+                    if (routeToFake) {
+                        val style = runCatching { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_STYLE, "pixel").first() }.getOrDefault("pixel")
+                        val maxMin = runCatching { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_MAX_DURATION_MIN, 60).first() }.getOrDefault(60)
+                        val charging = runCatching { AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_CHARGING_UI, true).first() }.getOrDefault(true)
+                        Handler(Looper.getMainLooper()).post {
+                            FakeShutdownOverlay.show(
+                                context = context,
+                                testMode = false,
+                                maxDurationMin = maxMin,
+                                style = style,
+                                chargingUi = charging,
+                            )
+                        }
+                        null
+                    } else {
+                        privileged(
+                            listOf("reboot -p", "svc power shutdown"),
+                            "Power off needs Shizuku (start it and grant access) or root",
+                        )
+                    }
+                }
                 PowerAction.RESTART -> privileged(
                     listOf("svc power reboot", "reboot"),
                     "Restart needs Shizuku (start it and grant access) or root",

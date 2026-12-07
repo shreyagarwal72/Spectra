@@ -78,6 +78,7 @@ sealed class Screen(val route: String) {
     object WalkieTalkie        : Screen("walkie_talkie")
     object Compass             : Screen("compass")
     object FakeCall            : Screen("fake_call")
+    object FakeShutdown        : Screen("fake_shutdown")
     object CustomQSTiles       : Screen("custom_qs_tiles")
     object ChargeLimit         : Screen("charge_limit")
     object AppFreezer          : Screen("app_freezer")
@@ -274,6 +275,7 @@ fun SpectraNavHost(
         composable(Screen.WalkieTalkie.route)       { entry -> PredictiveScreen(navController, entry) { WalkieTalkieScreen(navController) } }
         composable(Screen.Compass.route)            { entry -> PredictiveScreen(navController, entry) { CompassScreen(navController) } }
         composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(navController, entry) { FakeCallScreen(navController) } }
+        composable(Screen.FakeShutdown.route)       { entry -> PredictiveScreen(navController, entry) { FakeShutdownScreen(navController) } }
         composable(Screen.CustomQSTiles.route)      { entry -> PredictiveScreen(navController, entry) { CustomQSTilesScreen(navController) } }
         composable(Screen.Widgets.route)                 { entry -> PredictiveScreen(navController, entry) { WidgetSettingsContent(onBack = { navController.popBackStack() }) } }
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry) { ChargeLimitScreen(navController) } }
