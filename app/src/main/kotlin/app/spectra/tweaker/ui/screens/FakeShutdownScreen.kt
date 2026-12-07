@@ -59,6 +59,7 @@ import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
@@ -430,11 +431,11 @@ fun FakeShutdownScreen(navController: NavController) {
 
             item(key = "note") {
                 PetalInfoCard(
+                    icon = Icons.Rounded.AccessibilityNew,
                     title = "How Fake Shutdown protects you",
-                    body = "Once triggered, Spectra dismisses the real power dialog, plays a short shutdown animation, " +
+                    subtitle = "Once triggered, Spectra dismisses the real power dialog, plays a short shutdown animation, " +
                         "mutes streams & enables DND, and locks the screen via Accessibility. Any attempt to wake the phone " +
                         "re-shows the black screen and locks again after 1 second.",
-                    icon = Icons.Rounded.AccessibilityNew,
                 )
             }
         }
