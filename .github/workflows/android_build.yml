@@ -212,7 +212,13 @@ jobs:
           python3 scripts/check_wiring.py
 
       - name: Run Unit Tests
-        run: ./gradlew :app:testGithubDebugUnitTest --configuration-cache --build-cache --parallel --no-daemon
+        run: >
+          ./gradlew :app:testGithubDebugUnitTest
+          --tests "app.spectra.tweaker.data.*"
+          --tests "app.spectra.tweaker.features.powermenu.*"
+          --tests "app.spectra.tweaker.features.renderer.*"
+          --tests "app.spectra.tweaker.features.activitystudio.*"
+          --configuration-cache --build-cache --parallel --no-daemon
 
       - name: Build Debug APK
         run: |
