@@ -24,7 +24,7 @@ class AiToolException(message: String) : Exception(message)
 class AiTool(val spec: AiToolSpec, val run: suspend (Context, JsonObject) -> JsonElement)
 
 /** [raw] is the short JSON envelope (for the UI and the log); [result] is what the model receives. */
-class AiToolExecution(val result: AiToolResult, val raw: String)
+class AiToolExecution(val result: AiToolResult, val raw: String, val image: AiPart.Image? = null)
 
 /** Pure helpers, unit-testable without Android. */
 object AiToolFormat {
@@ -129,7 +129,7 @@ object AiTools {
 
     // ---- the registry ----
 
-    val all: List<AiTool> by lazy {
+    private val core: List<AiTool> by lazy {
         listOf(
             AiTool(spec("device_info", "Device model, Android version, locale and total/available RAM.", schema(emptyList()))) { ctx, _ ->
                 val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -332,15 +332,19 @@ object AiTools {
         )
     }
 
-    /** Everything the model may call: T0 tools plus the visible T1/T2 tools. */
-    fun specs(): List<AiToolSpec> = all.map { it.spec } + AiWriteTools.visibleSpecs()
+    /** T0 tools. screen_dump is gated by [AiCapabilities] (the Share toggle) like the other screen tools. */
+    val all: List<AiTool> by lazy { core + AiScreenTools.screenDump }
 
-    /** Spec of a tool the model is allowed to call (hidden undo targets are excluded). */
-    fun visibleSpec(name: String): AiToolSpec? = specs().firstOrNull { it.name == name }
+    /** Everything the model may call this turn: T0 tools plus the visible T1/T2 tools that [caps] allow. */
+    fun specs(caps: AiCapabilities): List<AiToolSpec> =
+        (all.map { it.spec } + AiWriteTools.visibleSpecs()).filter { caps.allows(it.name) }
+
+    /** Spec of a tool the model is allowed to call this turn (hidden undo targets and gated tools are excluded). */
+    fun visibleSpec(name: String, caps: AiCapabilities): AiToolSpec? = specs(caps).firstOrNull { it.name == name }
 
     fun find(name: String): AiTool? = all.firstOrNull { it.spec.name == name }
 
-    private fun parseArgs(argsJson: String): JsonObject {
+    internal fun parseArgs(argsJson: String): JsonObject {
         val el = try {
             JsonParser.parseString(argsJson.ifBlank { "{}" })
         } catch (e: Exception) {
@@ -362,8 +366,8 @@ object AiTools {
         return try {
             val out = withTimeoutOrNull(TOOL_TIMEOUT_MS) { plan.run(context) }
                 ?: return failure(call, "The action timed out.")
-            val raw = AiToolFormat.envelope(true, JsonObject().apply { addProperty("output", out.take(2000)) }, null)
-            AiToolExecution(AiToolResult(call.id, call.name, true, AiToolFormat.wrapUntrusted(raw)), raw)
+            val raw = AiToolFormat.envelope(true, JsonObject().apply { addProperty("output", out.take(plan.outputLimit)) }, null)
+            AiToolExecution(AiToolResult(call.id, call.name, true, AiToolFormat.wrapUntrusted(raw)), raw, plan.attachment?.image)
         } catch (e: CancellationException) {
             throw e
         } catch (e: AiToolException) {

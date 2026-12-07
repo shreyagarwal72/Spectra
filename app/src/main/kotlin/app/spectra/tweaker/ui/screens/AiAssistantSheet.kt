@@ -484,6 +484,8 @@ private fun AiSettingsPage(
     var keyDraft by remember(provider) { mutableStateOf("") }
     var keyStatus by remember(provider) { mutableStateOf<String?>(null) }
     var confirmShell by remember { mutableStateOf(false) }
+    var confirmShellAgain by remember { mutableStateOf(false) }
+    var confirmShare by remember { mutableStateOf(false) }
     var fetching by remember { mutableStateOf(false) }
     var fetchedModels by remember { mutableStateOf<List<String>>(emptyList()) }
     var fetchError by remember { mutableStateOf<String?>(null) }
@@ -658,7 +660,7 @@ private fun AiSettingsPage(
             PetalGroupRow(
                 icon = Icons.Rounded.Terminal,
                 title = "Full shell access",
-                subtitle = "Lets the AI propose raw shell commands. Each one still needs your approval.",
+                subtitle = "Lets the AI propose raw shell commands. Each one is checked against a denylist and needs your approval.",
                 position = PetalGroupPosition.TOP,
                 onClick = {
                     if (fullShell) scope.launch { AppPreferences.set(AppPreferences.AI_FULL_SHELL, false) } else confirmShell = true
@@ -668,9 +670,11 @@ private fun AiSettingsPage(
             PetalGroupRow(
                 icon = Icons.Rounded.Visibility,
                 title = "Share screen and notifications with AI",
-                subtitle = "Off by default. Content is sent to your chosen provider.",
+                subtitle = "Off by default. Lets the AI read your screen and notifications, tap and type, and take screenshots (vision models). Content is sent to your provider.",
                 position = PetalGroupPosition.BOTTOM,
-                onClick = { scope.launch { AppPreferences.set(AppPreferences.AI_SHARE_SCREEN, !shareScreen) } },
+                onClick = {
+                    if (shareScreen) scope.launch { AppPreferences.set(AppPreferences.AI_SHARE_SCREEN, false) } else confirmShare = true
+                },
                 trailing = { PetalSwitch(checked = shareScreen, onCheckedChange = null) },
             )
         }
@@ -705,15 +709,50 @@ private fun AiSettingsPage(
         PetalDialog(
             onDismissRequest = { confirmShell = false },
             title = "Enable full shell access?",
-            confirmText = "Enable",
+            confirmText = "Continue",
             onConfirm = {
                 confirmShell = false
-                scope.launch { AppPreferences.set(AppPreferences.AI_FULL_SHELL, true) }
+                confirmShellAgain = true
             },
         ) {
             Text(
                 "The AI will be able to propose any shell command with Shizuku or ADB privileges. " +
                     "A wrong command can break your device or lose data. Every command is shown in full and needs your approval, even in a trusted session.",
+                style = PetalText.rowSubtitle,
+            )
+        }
+    }
+    if (confirmShellAgain) {
+        PetalDialog(
+            onDismissRequest = { confirmShellAgain = false },
+            title = "Are you sure?",
+            confirmText = "Enable shell access",
+            onConfirm = {
+                confirmShellAgain = false
+                scope.launch { AppPreferences.set(AppPreferences.AI_FULL_SHELL, true) }
+            },
+        ) {
+            Text(
+                "Spectra blocks the most dangerous commands, but no filter is perfect. Read every command on the approval card before you tap Allow, " +
+                    "and deny anything you do not understand. You can turn this off at any time.",
+                style = PetalText.rowSubtitle,
+            )
+        }
+    }
+    if (confirmShare) {
+        PetalDialog(
+            onDismissRequest = { confirmShare = false },
+            title = "Share screen with AI?",
+            confirmText = "Enable",
+            onConfirm = {
+                confirmShare = false
+                scope.launch { AppPreferences.set(AppPreferences.AI_SHARE_SCREEN, true) }
+            },
+        ) {
+            Text(
+                "The AI will be able to read the text on your screen and your recent notifications, send screenshots, and tap or type in other apps. " +
+                    "Everything it reads is sent to your chosen provider. It never taps inside Spectra, system dialogs or permission prompts. " +
+                    "Do not enable this while sensitive content, such as banking or messages, is on screen.",
                 style = PetalText.rowSubtitle,
             )
         }

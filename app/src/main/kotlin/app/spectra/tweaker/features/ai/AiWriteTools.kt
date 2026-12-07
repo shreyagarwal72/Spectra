@@ -17,7 +17,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What a T1/T2 call will do, built and validated BEFORE anything runs. [display] is shown on the confirm card. */
-class AiPlan(val display: String, val undo: AiUndo? = null, val run: suspend (Context) -> String)
+class AiPlan(
+    val display: String,
+    val undo: AiUndo? = null,
+    /** Set by tools that hand an image back to the model (screenshot). Filled in while [run] executes. */
+    val attachment: AiAttachment? = null,
+    /** Max characters of [run]'s result kept for the model and the log. */
+    val outputLimit: Int = 2000,
+    val run: suspend (Context) -> String,
+)
+
+class AiAttachment {
+    @Volatile
+    var image: AiPart.Image? = null
+}
 
 /** Inverse action, stored in the action log as a tool name plus arguments. */
 data class AiUndo(val tool: String, val argsJson: String) {
@@ -82,7 +95,7 @@ object AiWriteTools {
     private fun settingCmds(ns: String, key: String, value: String?) =
         if (value == null) "settings delete $ns ${q(key)}" else "settings put $ns ${q(key)} ${q(value)}"
 
-    val all: List<AiWriteTool> by lazy {
+    private val core: List<AiWriteTool> by lazy {
         listOf(
             // ---------------- T1 reversible ----------------
             AiWriteTool(
@@ -332,6 +345,9 @@ object AiWriteTools {
             },
         )
     }
+
+    /** Core T1/T2 tools plus run_shell, input and screenshot (those three are gated by [AiCapabilities]). */
+    val all: List<AiWriteTool> by lazy { core + AiScreenTools.writeTools }
 
     fun find(name: String): AiWriteTool? = all.firstOrNull { it.spec.name == name }
 

@@ -142,8 +142,13 @@ object AiChatController {
             throw AiException(AiErrorKind.OTHER, "Confirm that you agree to send chats to your AI provider first.")
         }
         val cfg = AiConfigLoader.load(app)
+        val caps = AiCapabilities(
+            fullShell = AppPreferences.get(AppPreferences.AI_FULL_SHELL, false).first(),
+            shareScreen = AppPreferences.get(AppPreferences.AI_SHARE_SCREEN, false).first(),
+            vision = cfg.supportsVision,
+        )
         val agent = AiAgent(cfg.createClient(), app, listener)
-        val finalText = agent.run(AiSystemPrompt.build(withTools = true), history)
+        val finalText = agent.run(AiSystemPrompt.build(withTools = true, caps = caps), history, caps)
         trimHistory()
         finalText?.let { items += AiChatItem.Assistant(id(), it) }
     }
