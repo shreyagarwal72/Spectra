@@ -42,6 +42,7 @@ import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
 import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -70,9 +71,9 @@ fun GpuRendererScreen(navController: NavController) {
     var busy by remember { mutableStateOf(false) }
 
     suspend fun refresh() {
-        val read = withContext(Dispatchers.IO) { if (ShizukuManager.isReady()) RendererHelper.readSnapshot() else null }
+        val read = withContext(Dispatchers.IO) { RendererHelper.readSnapshot() }
         snapshot = read
-        read?.active?.let { selected = it }
+        read.active?.let { selected = it }
     }
 
     LaunchedEffect(shizukuReady) { refresh() }
@@ -216,15 +217,40 @@ fun GpuRendererScreen(navController: NavController) {
             }
 
             item(key = "reset") {
-                PetalSettingsSection(title = "Reset") {
+                PetalSettingsSection(title = "Apply & Reset") {
                     PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                        Column(modifier = Modifier.padding(16.dp)) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            PetalTonalButton(
+                                enabled = shizukuReady && !busy,
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        val count = withContext(Dispatchers.IO) {
+                                            RendererHelper.forceStopUserApps(context.packageName)
+                                        }
+                                        SpectraSounds.toastText(
+                                            context,
+                                            "Restarted $count user apps so they pick up the new renderer",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                        busy = false
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Rounded.RestartAlt, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Force-stop user apps (Gama apply)")
+                            }
                             PetalButton(
                                 enabled = shizukuReady && !busy,
                                 onClick = {
                                     scope.launch {
                                         busy = true
-                                        val ok = withContext(Dispatchers.IO) { RendererHelper.resetToDefault() }
+                                        val ok = withContext(Dispatchers.IO) { RendererHelper.resetToDefault(restartSystemUi) }
                                         if (ok) RendererHelper.clearChoice()
                                         SpectraSounds.toastText(
                                             context,

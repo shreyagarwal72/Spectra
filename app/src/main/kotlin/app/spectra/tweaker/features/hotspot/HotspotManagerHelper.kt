@@ -3,37 +3,77 @@ package app.spectra.tweaker.features.hotspot
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.Build
+import android.os.IBinder
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import rikka.shizuku.ShizukuBinderWrapper
+import rikka.shizuku.SystemServiceHelper
 import java.io.File
+import java.lang.reflect.Proxy
 
+/**
+ * Hotspot Manager helper combining Delta-style Shizuku Binder IPC (`ITetheringConnector` +
+ * `IWifiManager` + `SoftApConfiguration`) with `cmd wifi` / `cmd connectivity` shell fallbacks.
+ */
 object HotspotManagerHelper {
+
+    private const val ADB_PKG = "com.android.shell"
 
     fun isShizukuReady(): Boolean = ShizukuManager.isReady()
 
-    // Enable / Disable
+    // ---- Binder IPC (Delta approach) ----------------------------------------------------------
+
+    private fun wrappedService(name: String): IBinder? = runCatching {
+        SystemServiceHelper.getSystemService(name)?.let { ShizukuBinderWrapper(it) }
+    }.getOrNull()
+
+    private fun wifiManagerInterface(): Any? = runCatching {
+        val binder = wrappedService("wifi") ?: return null
+        val stub = Class.forName("android.net.wifi.IWifiManager\$Stub")
+        stub.getMethod("asInterface", IBinder::class.java).invoke(null, binder)
+    }.getOrNull()
+
+    private fun tetheringConnectorInterface(): Any? = runCatching {
+        val binder = wrappedService("tethering") ?: return null
+        val stub = Class.forName("android.net.ITetheringConnector\$Stub")
+        stub.getMethod("asInterface", IBinder::class.java).invoke(null, binder)
+    }.getOrNull()
+
+    private fun dummyIntResultListener(): Any? = runCatching {
+        val iface = Class.forName("android.net.IIntResultListener")
+        Proxy.newProxyInstance(iface.classLoader, arrayOf(iface)) { _, method, _ ->
+            when (method.name) {
+                "asBinder" -> null
+                "onResult" -> Unit
+                else -> null
+            }
+        }
+    }.getOrNull()
+
+    // ---- Enable / Disable ---------------------------------------------------------------------
+
     suspend fun startHotspot(): Boolean = withContext(Dispatchers.IO) {
-        // Primary: standard cmd wifi start-softap
+        if (startTetheringBinder()) return@withContext true
         var ok = ShizukuProcessHelper.runCommand("cmd wifi start-softap")
         if (!ok) {
-            // OEM / AOSP Fallback 1: cmd connectivity start-tethering
             ok = ShizukuProcessHelper.runCommand(
-                "svc wifi enable; settings put global tether_dun_required 0; cmd connectivity start-tethering 0 false"
+                "svc wifi enable; settings put global tether_dun_required 0; cmd connectivity start-tethering 0 false",
             )
         }
         if (!ok) {
-            // OEM Fallback 2: svc wifi startSoftAp (older Android / OEM devices)
             ok = ShizukuProcessHelper.runCommand("svc wifi startSoftAp")
         }
         if (!ok) {
-            app.spectra.tweaker.utils.SpectraLog.e("HotspotManagerHelper", "Failed to start hotspot across all fallback strategies")
+            app.spectra.tweaker.utils.SpectraLog.e("HotspotManagerHelper", "Failed to start hotspot across all strategies")
         }
         ok
     }
 
     suspend fun stopHotspot(): Boolean = withContext(Dispatchers.IO) {
+        if (stopTetheringBinder()) return@withContext true
         var ok = ShizukuProcessHelper.runCommand("cmd wifi stop-softap")
         if (!ok) {
             ok = ShizukuProcessHelper.runCommand("cmd connectivity stop-tethering 0")
@@ -42,34 +82,79 @@ object HotspotManagerHelper {
             ok = ShizukuProcessHelper.runCommand("svc wifi stopSoftAp")
         }
         if (!ok) {
-            app.spectra.tweaker.utils.SpectraLog.e("HotspotManagerHelper", "Failed to stop hotspot across all fallback strategies")
+            app.spectra.tweaker.utils.SpectraLog.e("HotspotManagerHelper", "Failed to stop hotspot across all strategies")
         }
         ok
     }
 
-    // State
+    private fun startTetheringBinder(): Boolean {
+        if (!ShizukuManager.isReady()) return false
+        return runCatching {
+            val tc = tetheringConnectorInterface() ?: return false
+            val builderCls = Class.forName("android.net.TetheringManager\$TetheringRequest\$Builder")
+            val builder = builderCls.getConstructor(Int::class.javaPrimitiveType).newInstance(0) // TETHERING_WIFI = 0
+            val req = builderCls.getMethod("build").invoke(builder)
+            val parcel = req.javaClass.getMethod("getParcel").invoke(req)
+            val listener = dummyIntResultListener()
+            val cls = tc.javaClass
+            val m4 = cls.methods.firstOrNull { it.name == "startTethering" && it.parameterCount == 4 }
+            if (m4 != null) {
+                m4.invoke(tc, parcel, ADB_PKG, null, listener)
+                true
+            } else {
+                val m3 = cls.methods.firstOrNull { it.name == "startTethering" && it.parameterCount == 3 }
+                if (m3 != null) {
+                    m3.invoke(tc, parcel, ADB_PKG, listener)
+                    true
+                } else false
+            }
+        }.getOrDefault(false)
+    }
+
+    private fun stopTetheringBinder(): Boolean {
+        if (!ShizukuManager.isReady()) return false
+        return runCatching {
+            val tc = tetheringConnectorInterface() ?: return false
+            val listener = dummyIntResultListener()
+            val cls = tc.javaClass
+            val m4 = cls.methods.firstOrNull { it.name == "stopTethering" && it.parameterCount == 4 }
+            if (m4 != null) {
+                m4.invoke(tc, 0, ADB_PKG, null, listener)
+                true
+            } else {
+                val m3 = cls.methods.firstOrNull { it.name == "stopTethering" && it.parameterCount == 3 }
+                if (m3 != null) {
+                    m3.invoke(tc, 0, ADB_PKG, listener)
+                    true
+                } else false
+            }
+        }.getOrDefault(false)
+    }
+
+    // ---- State --------------------------------------------------------------------------------
+
     /**
      * Returns the current Wi-Fi AP state integer:
-     *  10 = disabled, 11 = disabling, 12 = failed, 13 = enabling, 14 = enabled
+     * 10 = disabled, 11 = disabling, 12 = failed, 13 = enabling, 14 = enabled
      */
     suspend fun getHotspotState(): Int = withContext(Dispatchers.IO) {
-        val (_, out) = ShizukuProcessHelper.runCommandWithOutput(
-            "cmd wifi get-softap-state"
-        )
-        // output is like "Soft Ap State: 14"
+        if (ShizukuManager.isReady()) {
+            val binderState = runCatching {
+                val wm = wifiManagerInterface() ?: return@runCatching null
+                wm.javaClass.getMethod("getWifiApEnabledState").invoke(wm) as? Int
+            }.getOrNull()
+            if (binderState != null) return@withContext binderState
+        }
+        val (_, out) = ShizukuProcessHelper.runCommandWithOutput("cmd wifi get-softap-state")
         out.filter { it.isDigit() }.trimEnd().takeLast(2).toIntOrNull() ?: 10
     }
 
-    fun isHotspotEnabled(context: Context): Boolean {
-        // Use Shizuku shell to avoid removed WifiManager.isWifiApEnabled() API
+    suspend fun isHotspotEnabledAsync(context: Context): Boolean = withContext(Dispatchers.IO) {
         if (ShizukuManager.isReady()) {
-            val (_, out) = ShizukuProcessHelper.runCommandWithOutput("cmd wifi get-softap-state")
-            val stateCode = out.filter { it.isDigit() }.trimEnd().takeLast(2).toIntOrNull() ?: 10
-            return stateCode == 14 // WIFI_AP_STATE_ENABLED
+            return@withContext getHotspotState() == 14
         }
-        // Fallback: reflection on ConnectivityManager.getTetheredIfaces()
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        return runCatching {
+        runCatching {
             @Suppress("DEPRECATION")
             val method = ConnectivityManager::class.java.getMethod("getTetheredIfaces")
             val ifaces = method.invoke(cm) as? Array<*>
@@ -77,22 +162,126 @@ object HotspotManagerHelper {
         }.getOrDefault(false)
     }
 
-    // SSID & Passphrase
+    // ---- Configuration ------------------------------------------------------------------------
+
     data class HotspotConfig(
         val ssid: String,
         val passphrase: String,
-        val securityType: Int,   // 0=open,1=wpa2,2=wpa3-transition,3=wpa3
-        val band: Int,           // bitmask: 1=2.4GHz,2=5GHz,4=6GHz
+        val securityType: Int,     // 0=open, 1=wpa2, 2=wpa3-transition, 3=wpa3
+        val band: Int,             // bitmask: 1=2.4GHz, 2=5GHz, 4=6GHz
         val isHidden: Boolean,
-        val macRandomization: Int, // 0=none,1=persistent,2=non-persistent
+        val macRandomization: Int, // 0=none, 1=persistent, 2=non-persistent
         val maxClients: Int,
         val autoShutdownMs: Long,  // -1=default
     )
 
     suspend fun getHotspotConfig(): HotspotConfig = withContext(Dispatchers.IO) {
-        // cmd wifi get-softap-config returns a JSON-ish dump on many builds
+        readConfigBinder()?.let { return@withContext it }
         val (_, raw) = ShizukuProcessHelper.runCommandWithOutput("cmd wifi get-softap-config")
         parseShellConfig(raw)
+    }
+
+    private fun readConfigBinder(): HotspotConfig? {
+        if (!ShizukuManager.isReady()) return null
+        return runCatching {
+            val wm = wifiManagerInterface() ?: return null
+            val cfg = wm.javaClass.getMethod("getSoftApConfiguration").invoke(wm) ?: return null
+            val c = cfg.javaClass
+            @Suppress("DEPRECATION")
+            val ssid = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val wifiSsid = c.getMethod("getWifiSsid").invoke(cfg)
+                    wifiSsid?.javaClass?.getMethod("toString")?.invoke(wifiSsid)?.removePrefix("\"")?.removeSuffix("\"")
+                } else null
+            }.getOrNull() ?: runCatching { c.getMethod("getSsid").invoke(cfg) as? String }.getOrNull() ?: "Spectra"
+
+            val pass = runCatching { c.getMethod("getPassphrase").invoke(cfg) as? String }.getOrNull().orEmpty()
+            val sec = runCatching { c.getMethod("getSecurityType").invoke(cfg) as? Int }.getOrNull() ?: 1
+            val band = runCatching { c.getMethod("getBand").invoke(cfg) as? Int }.getOrNull() ?: 1
+            val hidden = runCatching { c.getMethod("isHiddenSsid").invoke(cfg) as? Boolean }.getOrNull() ?: false
+            val macRand = runCatching { c.getMethod("getMacRandomizationSetting").invoke(cfg) as? Int }.getOrNull() ?: 1
+            val maxCli = runCatching { c.getMethod("getMaxNumberOfClients").invoke(cfg) as? Int }.getOrNull() ?: 10
+            val autoEnabled = runCatching { c.getMethod("isAutoShutdownEnabled").invoke(cfg) as? Boolean }.getOrNull() ?: true
+            val timeoutMs = runCatching { c.getMethod("getShutdownTimeoutMillis").invoke(cfg) as? Long }.getOrNull() ?: -1L
+            HotspotConfig(
+                ssid = ssid.ifBlank { "Spectra" },
+                passphrase = pass,
+                securityType = sec,
+                band = band,
+                isHidden = hidden,
+                macRandomization = macRand,
+                maxClients = maxCli,
+                autoShutdownMs = if (!autoEnabled) -1L else timeoutMs,
+            )
+        }.getOrNull()
+    }
+
+    /** Applies the full [HotspotConfig] atomically via `IWifiManager.setSoftApConfiguration`, with shell fallback. */
+    suspend fun applyFullConfig(config: HotspotConfig, restartIfActive: Boolean = true): Boolean = withContext(Dispatchers.IO) {
+        if (applyConfigBinder(config)) {
+            if (restartIfActive && getHotspotState() == 14) {
+                stopHotspot()
+                startHotspot()
+            }
+            return@withContext true
+        }
+        var anyOk = setHotspotSsid(config.ssid)
+        if (config.securityType != 0 && config.passphrase.length >= 8) {
+            anyOk = setHotspotPassphrase(config.passphrase) || anyOk
+        }
+        anyOk = setHotspotSecurityType(config.securityType) || anyOk
+        anyOk = setHotspotBand(config.band) || anyOk
+        anyOk = setHiddenSsid(config.isHidden) || anyOk
+        anyOk = setMacRandomization(config.macRandomization) || anyOk
+        anyOk = setMaxClients(config.maxClients) || anyOk
+        anyOk = setAutoShutdownTimeout(config.autoShutdownMs) || anyOk
+        anyOk
+    }
+
+    private fun applyConfigBinder(config: HotspotConfig): Boolean {
+        if (!ShizukuManager.isReady()) return false
+        return runCatching {
+            val wm = wifiManagerInterface() ?: return false
+            val bCls = Class.forName("android.net.wifi.SoftApConfiguration\$Builder")
+            val builder = bCls.getConstructor().newInstance()
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val wifiSsidCls = Class.forName("android.net.wifi.WifiSsid")
+                val wifiSsid = wifiSsidCls.getMethod("fromBytes", ByteArray::class.java)
+                    .invoke(null, config.ssid.toByteArray(Charsets.UTF_8))
+                bCls.getMethod("setWifiSsid", wifiSsidCls).invoke(builder, wifiSsid)
+            } else {
+                @Suppress("DEPRECATION")
+                bCls.getMethod("setSsid", String::class.java).invoke(builder, config.ssid)
+            }
+
+            val pass = if (config.securityType == 0) null else config.passphrase.takeIf { it.length >= 8 }
+            bCls.getMethod("setPassphrase", String::class.java, Int::class.javaPrimitiveType)
+                .invoke(builder, pass, if (pass == null) 0 else config.securityType)
+
+            runCatching { bCls.getMethod("setBand", Int::class.javaPrimitiveType).invoke(builder, config.band) }
+            runCatching { bCls.getMethod("setHiddenSsid", Boolean::class.javaPrimitiveType).invoke(builder, config.isHidden) }
+            runCatching {
+                bCls.getMethod("setMacRandomizationSetting", Int::class.javaPrimitiveType)
+                    .invoke(builder, config.macRandomization)
+            }
+            runCatching {
+                bCls.getMethod("setMaxNumberOfClients", Int::class.javaPrimitiveType).invoke(builder, config.maxClients)
+            }
+            runCatching {
+                bCls.getMethod("setAutoShutdownEnabled", Boolean::class.javaPrimitiveType)
+                    .invoke(builder, config.autoShutdownMs >= 0L)
+                if (config.autoShutdownMs > 0L) {
+                    bCls.getMethod("setShutdownTimeoutMillis", Long::class.javaPrimitiveType)
+                        .invoke(builder, config.autoShutdownMs)
+                }
+            }
+
+            val built = bCls.getMethod("build").invoke(builder)
+            val setMethod = wm.javaClass.methods.firstOrNull { it.name == "setSoftApConfiguration" && it.parameterCount == 2 }
+                ?: return false
+            (setMethod.invoke(wm, built, ADB_PKG) as? Boolean) ?: true
+        }.getOrDefault(false)
     }
 
     private fun parseShellConfig(raw: String): HotspotConfig {
@@ -114,7 +303,7 @@ object HotspotManagerHelper {
         return HotspotConfig(ssid, pass, sec, band, hidden, macRand, maxCli, autoShut)
     }
 
-    // Apply config fields individually
+    // Individual shell fallbacks (kept for single-toggle controls)
     suspend fun setHotspotSsid(ssid: String): Boolean = withContext(Dispatchers.IO) {
         ShizukuProcessHelper.runCommand("cmd wifi set-softap-ssid \"$ssid\"")
     }
@@ -127,7 +316,6 @@ object HotspotManagerHelper {
         ShizukuProcessHelper.runCommand("cmd wifi set-softap-security $type")
     }
 
-    /** band: 1=2.4GHz, 2=5GHz, 3=2.4+5GHz, 5=2.4+6GHz, 7=any */
     suspend fun setHotspotBand(band: Int): Boolean = withContext(Dispatchers.IO) {
         ShizukuProcessHelper.runCommand("cmd wifi set-softap-band $band")
     }
@@ -144,22 +332,23 @@ object HotspotManagerHelper {
         ShizukuProcessHelper.runCommand("cmd wifi set-softap-max-client-count $limit")
     }
 
-    /** timeout in milliseconds: -1=default, 300000=5 min, 600000=10 min, etc. */
     suspend fun setAutoShutdownTimeout(ms: Long): Boolean = withContext(Dispatchers.IO) {
         if (ms < 0L) {
-            ShizukuProcessHelper.runCommand(
-                "settings put global wifi_hotspot_auto_disable_enabled 0"
-            )
+            ShizukuProcessHelper.runCommand("settings put global wifi_hotspot_auto_disable_enabled 0")
         } else {
             ShizukuProcessHelper.runCommand(
                 "settings put global wifi_hotspot_auto_disable_enabled 1 && " +
-                    "settings put global wifi_hotspot_auto_disable_timeout $ms"
+                    "settings put global wifi_hotspot_auto_disable_timeout $ms",
             )
         }
     }
 
-    // Connected clients (ARP table — no Shizuku needed)
+    // Connected clients (ARP table)
     data class ConnectedDevice(val ip: String, val mac: String, val hostname: String?)
+
+    suspend fun getConnectedDevicesAsync(): List<ConnectedDevice> = withContext(Dispatchers.IO) {
+        getConnectedDevices()
+    }
 
     fun getConnectedDevices(): List<ConnectedDevice> = runCatching {
         File("/proc/net/arp").readLines().drop(1).mapNotNull { line ->

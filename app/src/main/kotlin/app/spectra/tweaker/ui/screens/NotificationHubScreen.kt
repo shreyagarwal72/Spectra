@@ -39,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.notifhub.NotifRecord
@@ -89,6 +91,9 @@ fun NotificationHubScreen(navController: NavController) {
     val timeFmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
 
     LaunchedEffect(enabled) { listenerOk = PermissionManager.isNotificationListenerEnabled(context) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        listenerOk = PermissionManager.isNotificationListenerEnabled(context)
+    }
 
     fun saveRules(list: List<NotifRule>) {
         scope.launch { AppPreferences.set(AppPreferences.NOTIF_HUB_RULES_JSON, NotificationHub.encodeRules(list)) }
@@ -118,15 +123,24 @@ fun NotificationHubScreen(navController: NavController) {
 
             if (!listenerOk) {
                 item(key = "perm") {
-                    PetalInfoCard(
-                        icon = Icons.Rounded.Notifications,
-                        title = "Notification access needed",
-                        subtitle = "Allow Spectra under Notification access. On sideloaded installs, Android 13+ may " +
-                            "first need “Allow restricted settings” in the app's info page.",
-                        isError = true,
-                        actionLabel = "Open",
-                        onAction = { PermissionManager.openNotificationListenerSettings(context) },
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Notifications,
+                            title = "Notification access needed",
+                            subtitle = "Allow Spectra under Notification access. On sideloaded installs, Android 13+ may " +
+                                "first need “Allow restricted settings” in App Info.",
+                            isError = true,
+                            actionLabel = "Open",
+                            onAction = { PermissionManager.openNotificationListenerSettings(context) },
+                        )
+                        PetalGroupRow(
+                            icon = Icons.Rounded.Tune,
+                            title = "Open App Info (Restricted Settings)",
+                            subtitle = "Tap ⋮ → Allow restricted settings if Notification access is greyed out",
+                            position = PetalGroupPosition.SINGLE,
+                            onClick = { PermissionManager.openAppInfoSettings(context) },
+                        )
+                    }
                 }
             }
 

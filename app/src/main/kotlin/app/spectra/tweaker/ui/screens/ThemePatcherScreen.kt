@@ -57,7 +57,7 @@ fun ThemePatcherScreen(navController: NavController) {
     LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     var detectedStorePkg by remember { mutableStateOf<String?>(null) }
-    var serviceRunning by remember { mutableStateOf(ThemePatcherService.isRunning) }
+    val serviceRunning by ThemePatcherService.isRunningFlow.collectAsState()
 
     LaunchedEffect(shizukuReady) {
         withContext(Dispatchers.IO) {
@@ -116,14 +116,13 @@ fun ThemePatcherScreen(navController: NavController) {
                             Text(
                                 text = "1. Tap Launch & Patch below.\n" +
                                     "2. Apply any paid theme, font, or live wallpaper as a free trial.\n" +
-                                    "3. Spectra monitors the trial flags for up to 5 minutes, force-stops Theme Store, and clears the trial expiration.",
+                                    "3. Spectra monitors the trial flags for up to 3 minutes, force-stops Theme Store, and clears the trial expiration.",
                                 style = PetalText.rowSubtitle,
                             )
                             PetalButton(
                                 enabled = shizukuReady && detectedStorePkg != null,
                                 onClick = {
                                     context.startForegroundService(Intent(context, ThemePatcherService::class.java))
-                                    serviceRunning = true
                                     val launch = detectedStorePkg?.let {
                                         context.packageManager.getLaunchIntentForPackage(it)
                                     }
@@ -144,10 +143,7 @@ fun ThemePatcherScreen(navController: NavController) {
                             if (serviceRunning) {
                                 PetalTonalButton(
                                     onClick = {
-                                        scope.launch {
-                                            context.stopService(Intent(context, ThemePatcherService::class.java))
-                                            serviceRunning = false
-                                        }
+                                        context.stopService(Intent(context, ThemePatcherService::class.java))
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {

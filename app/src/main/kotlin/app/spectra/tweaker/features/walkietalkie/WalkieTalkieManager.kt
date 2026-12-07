@@ -26,6 +26,8 @@ class WalkieTalkieManager(private val context: Context) {
 
     private var serverSocket: DatagramSocket? = null
     private var chatServerSocket: ServerSocket? = null
+    private var chatUdpSocket: DatagramSocket? = null
+    private var multicastLock: WifiManager.MulticastLock? = null
     private var targetAddress: InetAddress? = null   // null = broadcast
 
     var isTalking = false
@@ -70,7 +72,20 @@ class WalkieTalkieManager(private val context: Context) {
         isTalking = true
         scope.launch {
             val bufSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufSize)
+            if (bufSize <= 0) { isTalking = false; return@launch }
+            val recorder = try {
+                AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufSize)
+            } catch (_: SecurityException) {
+                isTalking = false
+                withContext(Dispatchers.Main) { statusCallback?.invoke("Microphone permission denied") }
+                return@launch
+            }
+            if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+                recorder.release()
+                isTalking = false
+                withContext(Dispatchers.Main) { statusCallback?.invoke("AudioRecord init failed") }
+                return@launch
+            }
             val socket = DatagramSocket().also { it.broadcast = true }
             recorder.startRecording()
             val buf = ByteArray(bufSize)
@@ -82,7 +97,11 @@ class WalkieTalkieManager(private val context: Context) {
                         try { socket.send(DatagramPacket(buf, read, dest, VOICE_PORT)) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
                     }
                 }
-            } finally { recorder.stop(); recorder.release(); socket.close() }
+            } finally {
+                runCatching { recorder.stop() }
+                recorder.release()
+                socket.close()
+            }
         }
     }
 
@@ -93,24 +112,38 @@ class WalkieTalkieManager(private val context: Context) {
 
     fun startListening() {
         scope.launch {
+            val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            multicastLock = runCatching {
+                wifi?.createMulticastLock("SpectraWalkie")?.apply { setReferenceCounted(false); acquire() }
+            }.getOrNull()
             val bufSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                .coerceAtLeast(1024)
             val track = AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).build())
                 .setAudioFormat(AudioFormat.Builder().setSampleRate(SAMPLE_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
                 .setBufferSizeInBytes(bufSize).setTransferMode(AudioTrack.MODE_STREAM).build()
-            serverSocket = try { DatagramSocket(VOICE_PORT) } catch (_: Exception) { return@launch }
+            serverSocket = try { DatagramSocket(VOICE_PORT) } catch (_: Exception) { track.release(); return@launch }
             serverSocket?.broadcast = true
             val buf = ByteArray(bufSize)
             val packet = DatagramPacket(buf, buf.size)
+            val localIp = getLocalIp()
             track.play()
             try {
                 while (serverSocket?.isClosed == false) {
                     try {
+                        packet.length = buf.size
                         serverSocket?.receive(packet)
+                        if (localIp.isNotEmpty() && packet.address?.hostAddress == localIp) continue
                         track.write(packet.data, 0, packet.length)
                     } catch (_: Exception) { break }
                 }
-            } finally { track.stop(); track.release(); serverSocket?.close() }
+            } finally {
+                runCatching { track.stop() }
+                track.release()
+                serverSocket?.close()
+                runCatching { multicastLock?.release() }
+                multicastLock = null
+            }
         }
     }
 
@@ -119,31 +152,55 @@ class WalkieTalkieManager(private val context: Context) {
         serverSocket = null
     }
 
-    // Text chat via TCP
+    // Text chat via TCP + UDP broadcast fallback on CHAT_PORT + 1
     fun startChatServer() {
         scope.launch {
-            chatServerSocket = try { ServerSocket(CHAT_PORT) } catch (_: Exception) { return@launch }
+            chatServerSocket = try { ServerSocket(CHAT_PORT) } catch (_: Exception) { null }
             try {
                 while (chatServerSocket?.isClosed == false) {
                     val client = try { chatServerSocket?.accept() } catch (_: Exception) { break } ?: break
                     launch {
                         try {
                             val line = client.getInputStream().bufferedReader().readLine() ?: return@launch
-                            val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                            val msg  = ChatMessage(line, isMine = false, time = time)
-                            onMessageReceived?.invoke(msg)
-                            // Post notification when app might be in background
-                            postChatNotification(line)
+                            deliverIncomingChat(line)
                         } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) } finally { try { client.close() } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) } }
                     }
                 }
             } finally { chatServerSocket?.close() }
         }
+        scope.launch {
+            chatUdpSocket = try { DatagramSocket(CHAT_PORT + 1).also { it.broadcast = true } } catch (_: Exception) { return@launch }
+            val buf = ByteArray(4096)
+            val packet = DatagramPacket(buf, buf.size)
+            val localIp = getLocalIp()
+            try {
+                while (chatUdpSocket?.isClosed == false) {
+                    try {
+                        packet.length = buf.size
+                        chatUdpSocket?.receive(packet)
+                        if (localIp.isNotEmpty() && packet.address?.hostAddress == localIp) continue
+                        val line = String(packet.data, 0, packet.length, Charsets.UTF_8).trim()
+                        if (line.isNotEmpty()) deliverIncomingChat(line)
+                    } catch (_: Exception) { break }
+                }
+            } finally { chatUdpSocket?.close() }
+        }
+    }
+
+    private suspend fun deliverIncomingChat(line: String) {
+        val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+        val msg = ChatMessage(line, isMine = false, time = time)
+        withContext(Dispatchers.Main) {
+            onMessageReceived?.invoke(msg)
+        }
+        postChatNotification(line)
     }
 
     fun stopChatServer() {
         try { chatServerSocket?.close() } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
+        try { chatUdpSocket?.close() } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("WalkieTalkieManager", "Handled Exception", e) }
         chatServerSocket = null
+        chatUdpSocket = null
     }
 
     fun sendChatMessage(text: String) {
@@ -167,13 +224,21 @@ class WalkieTalkieManager(private val context: Context) {
     }
 
     private fun postChatNotification(text: String) {
+        if (!app.spectra.tweaker.utils.PermissionManager.hasPostNotifications(context)) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val open = PendingIntent.getActivity(
+            context,
+            CHAT_NOTIF_ID,
+            Intent(context, app.spectra.tweaker.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         nm.notify(
             CHAT_NOTIF_ID,
             NotificationCompat.Builder(context, SpectraApp.CHANNEL_ALERTS)
                 .setContentTitle("📻 Walkie Talkie Message")
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setContentIntent(open)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .build()

@@ -17,7 +17,9 @@ import androidx.core.app.NotificationManagerCompat
 import app.spectra.tweaker.R
 import app.spectra.tweaker.SpectraApp
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
-import app.spectra.tweaker.shizuku.ShellInputValidator
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class ThemePatcherService : Service() {
 
@@ -39,12 +41,16 @@ class ThemePatcherService : Service() {
 
     @Volatile
     private var running = true
+    private var workerThread: Thread? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
 
     override fun onCreate() {
         super.onCreate()
         isRunning = true
+        _isRunningFlow.value = true
 
         val builder = NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
             .setContentTitle("Theme Patcher")
@@ -65,14 +71,17 @@ class ThemePatcherService : Service() {
         }
 
         val stores = findThemeStores(this)
-        Thread {
+        workerThread = Thread {
             runPatchLoop(stores)
-        }.start()
+        }.apply { start() }
     }
 
     override fun onDestroy() {
         running = false
         isRunning = false
+        _isRunningFlow.value = false
+        workerThread?.interrupt()
+        workerThread = null
         super.onDestroy()
     }
 
@@ -87,7 +96,12 @@ class ThemePatcherService : Service() {
         }
         var trialStates = trialItems()
         while (running && trialStates[3].isEmpty()) {
-            Thread.sleep(3500)
+            try {
+                Thread.sleep(3500)
+            } catch (_: InterruptedException) {
+                return
+            }
+            if (!running) return
             trialStates = trialItems()
         }
         if (!running) return
@@ -95,13 +109,22 @@ class ThemePatcherService : Service() {
         val summary = trialStates.take(3).filter { it.isNotEmpty() }.joinToString(", ")
         postAlert("Theme Patcher", "Applying on $summary")
 
-        Thread.sleep(12_000)
-        killStores(stores)
-        Thread.sleep(3_000)
-        killStores(stores)
-        patchAll()
-        postAlert("Theme Patcher", "Patched $summary")
-        Thread.sleep(5_000)
+        try {
+            Thread.sleep(12_000)
+            if (!running) return
+            killStores(stores)
+            Thread.sleep(3_000)
+            if (!running) return
+            killStores(stores)
+            val allOk = patchAll()
+            postAlert(
+                "Theme Patcher",
+                if (allOk) "Patched $summary" else "Patch failed — check Shizuku permission",
+            )
+            Thread.sleep(5_000)
+        } catch (_: InterruptedException) {
+            return
+        }
         stopSelf()
     }
 
@@ -111,19 +134,21 @@ class ThemePatcherService : Service() {
         }
     }
 
-    private fun patchAll() {
+    private fun patchAll(): Boolean {
+        var anyOk = false
         val tables = listOf("system", "secure")
         tables.forEach { table ->
             zeroByDefault.forEach { key ->
-                ShizukuProcessHelper.runCommand("settings put $table $key 0")
+                if (ShizukuProcessHelper.runCommand("settings put $table $key 0")) anyOk = true
             }
             negativeOneByDefault.forEach { key ->
-                ShizukuProcessHelper.runCommand("settings put $table $key -1")
+                if (ShizukuProcessHelper.runCommand("settings put $table $key -1")) anyOk = true
             }
             otherDefaults.forEach { (key, value) ->
-                ShizukuProcessHelper.runCommand("settings put $table $key $value")
+                if (ShizukuProcessHelper.runCommand("settings put $table $key $value")) anyOk = true
             }
         }
+        return anyOk
     }
 
     private fun trialItems(): Array<String> {
@@ -180,6 +205,16 @@ class ThemePatcherService : Service() {
 
     companion object {
         const val NOTI_ID = 4102
+        private val KNOWN_THEME_STORES = setOf(
+            "com.heytap.themestore",
+            "com.oplus.themestore",
+            "com.coloros.themestore",
+            "com.nearme.themestore",
+            "com.android.thememanager",
+        )
+        private val _isRunningFlow = MutableStateFlow(false)
+        val isRunningFlow: StateFlow<Boolean> = _isRunningFlow.asStateFlow()
+
         @Volatile
         var isRunning = false
             private set
@@ -192,14 +227,12 @@ class ThemePatcherService : Service() {
                 @Suppress("DEPRECATION")
                 pm.getInstalledApplications(0)
             }
-            var stores = all.filter {
-                it.packageName.contains("theme", ignoreCase = true) ||
-                    it.loadLabel(pm).toString().contains("theme", ignoreCase = true)
+            val known = all.filter { it.packageName in KNOWN_THEME_STORES }
+            if (known.isNotEmpty()) return known
+            return all.filter {
+                it.packageName.contains("theme", ignoreCase = true) &&
+                    it.packageName.contains("store", ignoreCase = true)
             }
-            if (stores.any { it.packageName.contains("store", ignoreCase = true) }) {
-                stores = stores.filter { it.packageName.contains("store", ignoreCase = true) }
-            }
-            return stores
         }
     }
 }

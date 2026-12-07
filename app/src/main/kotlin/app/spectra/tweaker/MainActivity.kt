@@ -69,6 +69,20 @@ class MainActivity : ComponentActivity() {
         handleAiIntent(intent)
     }
 
+    private val postNotifLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { /* Permission result handled by system / PermissionManager checks */ }
+
+    private fun requestPostNotificationsIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (app.spectra.tweaker.utils.PermissionManager.hasPostNotifications(this)) return
+        val prefs = getSharedPreferences("spectra_perms", MODE_PRIVATE)
+        if (!prefs.getBoolean("asked_post_notif", false)) {
+            prefs.edit().putBoolean("asked_post_notif", true).apply()
+            postNotifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     /** Quick Settings tile entry point; only opens the sheet, which then needs the user's own actions. */
     private fun handleAiIntent(intent: android.content.Intent?) {
         if (intent?.getBooleanExtra(EXTRA_OPEN_AI, false) == true) {
@@ -102,6 +116,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         enableHighestRefreshRate()
         SpectraForegroundService.start(this)
+        requestPostNotificationsIfNeeded()
         if (savedInstanceState == null) handleAiIntent(intent)
         val startRoute = if (intent?.action == "android.service.quicksettings.action.QS_TILE_PREFERENCES") {
             val comp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

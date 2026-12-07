@@ -27,12 +27,12 @@ class LaunchProxyActivity : Activity() {
         val app = applicationContext
         thread(name = "ActivityStudioProxy") {
             val result = ActivityStudioHelper.launch(app, spec)
-            if (result is LaunchResult.Failed) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                if (result is LaunchResult.Failed) {
                     SpectraSounds.toastText(app, result.message, Toast.LENGTH_LONG).show()
                 }
+                finish()
             }
         }
-        finish()
     }
 }

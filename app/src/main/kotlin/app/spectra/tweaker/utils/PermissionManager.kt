@@ -28,10 +28,15 @@ object PermissionManager {
     }
 
     fun isNotificationListenerEnabled(context: Context): Boolean {
+        if (androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+            return true
+        }
         val flat = Settings.Secure.getString(
             context.contentResolver, "enabled_notification_listeners"
         ) ?: return false
-        return flat.contains(context.packageName)
+        return flat.split(':').any {
+            android.content.ComponentName.unflattenFromString(it)?.packageName == context.packageName
+        }
     }
 
     fun hasUsageStatsPermission(context: Context): Boolean {
@@ -83,8 +88,29 @@ object PermissionManager {
         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
 
-    fun openNotificationListenerSettings(context: Context) = context.startActivity(
-        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    fun openNotificationListenerSettings(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val cn = android.content.ComponentName(
+                context.packageName,
+                "com.aistra.hail.services.AutoFreezeService",
+            )
+            val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, cn.flattenToString())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(detail)
+                return
+            } catch (_: Exception) {
+            }
+        }
+        context.startActivity(
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    fun openAppInfoSettings(context: Context) = context.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
 
     fun openUsageAccessSettings(context: Context) = context.startActivity(

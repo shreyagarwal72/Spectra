@@ -68,10 +68,17 @@ fun MusicLevelerScreen(navController: NavController) {
     LaunchedEffect(savedOp) { opacity = savedOp }
 
     var hasOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
+    var hasAudio by remember { mutableStateOf(PermissionManager.hasRecordAudio(context)) }
+    val audioLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { hasAudio = it }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) hasOverlay = PermissionManager.hasOverlayPermission(context)
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasOverlay = PermissionManager.hasOverlayPermission(context)
+                hasAudio = PermissionManager.hasRecordAudio(context)
+            }
         }
         lifecycleOwner.lifecycle.addObserver(obs)
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
@@ -108,6 +115,19 @@ fun MusicLevelerScreen(navController: NavController) {
                         isError = true,
                         actionLabel = "Grant",
                         onAction = { PermissionManager.openOverlaySettings(context) },
+                    )
+                }
+            }
+
+            if (!hasAudio) {
+                item(key = "audio_perm") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.MusicNote,
+                        title = "Microphone Permission Required",
+                        subtitle = "Android requires Record Audio permission to read live Visualizer waveforms.",
+                        isError = true,
+                        actionLabel = "Grant",
+                        onAction = { audioLauncher.launch(android.Manifest.permission.RECORD_AUDIO) },
                     )
                 }
             }
@@ -185,9 +205,9 @@ fun MusicLevelerScreen(navController: NavController) {
                             title = "Bar Height",
                             valueLabel = "${barHeight.toInt()}dp",
                             value = barHeight,
-                            onValueChange = {
-                                barHeight = it
-                                scope.launch { AppPreferences.set(AppPreferences.MUSIC_LEVELER_HEIGHT, it) }
+                            onValueChange = { barHeight = it },
+                            onValueChangeFinished = {
+                                scope.launch { AppPreferences.set(AppPreferences.MUSIC_LEVELER_HEIGHT, barHeight) }
                                 if (enabled) {
                                     MusicLevelerOverlayService.stop(context)
                                     MusicLevelerOverlayService.start(context)
@@ -200,9 +220,9 @@ fun MusicLevelerScreen(navController: NavController) {
                             title = "Opacity",
                             valueLabel = "${(opacity * 100).toInt()}%",
                             value = opacity,
-                            onValueChange = {
-                                opacity = it
-                                scope.launch { AppPreferences.set(AppPreferences.MUSIC_LEVELER_OPACITY, it) }
+                            onValueChange = { opacity = it },
+                            onValueChangeFinished = {
+                                scope.launch { AppPreferences.set(AppPreferences.MUSIC_LEVELER_OPACITY, opacity) }
                                 if (enabled) {
                                     MusicLevelerOverlayService.stop(context)
                                     MusicLevelerOverlayService.start(context)

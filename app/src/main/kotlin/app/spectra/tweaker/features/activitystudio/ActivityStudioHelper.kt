@@ -63,10 +63,11 @@ object ActivityStudioHelper {
 
     fun loadApps(context: Context, includeSystem: Boolean): List<AppEntry> {
         val pm = context.packageManager
+        val flags = PackageManager.MATCH_DISABLED_COMPONENTS.toLong()
         return (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0L))
+            pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(flags))
         } else {
-            @Suppress("DEPRECATION") pm.getInstalledApplications(0)
+            @Suppress("DEPRECATION") pm.getInstalledApplications(PackageManager.MATCH_DISABLED_COMPONENTS)
         })
             .asSequence()
             .map { ai ->
@@ -153,15 +154,31 @@ object ActivityStudioHelper {
         component = ComponentName(spec.packageName, spec.className)
         if (spec.action.isNotBlank()) action = spec.action.trim()
         if (spec.data.isNotBlank()) data = Uri.parse(spec.data.trim())
-        spec.extras.forEach { (k, v) -> putExtra(k, v) }
+        spec.extras.forEach { (rawKey, v) ->
+            when {
+                rawKey.startsWith("int:") -> v.toIntOrNull()?.let { putExtra(rawKey.removePrefix("int:"), it) } ?: putExtra(rawKey.removePrefix("int:"), v)
+                rawKey.startsWith("long:") -> v.toLongOrNull()?.let { putExtra(rawKey.removePrefix("long:"), it) } ?: putExtra(rawKey.removePrefix("long:"), v)
+                rawKey.startsWith("bool:") -> putExtra(rawKey.removePrefix("bool:"), v.equals("true", ignoreCase = true))
+                else -> putExtra(rawKey, v)
+            }
+        }
     }
 
     fun buildShellCommand(spec: LaunchSpec): String = buildString {
         append("am start -n ").append(ShellInputValidator.quote("${spec.packageName}/${spec.className}"))
         if (spec.action.isNotBlank()) append(" -a ").append(ShellInputValidator.quote(spec.action.trim()))
         if (spec.data.isNotBlank()) append(" -d ").append(ShellInputValidator.quote(spec.data.trim()))
-        spec.extras.forEach { (k, v) ->
-            append(" --es ").append(ShellInputValidator.quote(k)).append(' ').append(ShellInputValidator.quote(v))
+        spec.extras.forEach { (rawKey, v) ->
+            when {
+                rawKey.startsWith("int:") && v.toIntOrNull() != null ->
+                    append(" --ei ").append(ShellInputValidator.quote(rawKey.removePrefix("int:"))).append(' ').append(v.toInt())
+                rawKey.startsWith("long:") && v.toLongOrNull() != null ->
+                    append(" --el ").append(ShellInputValidator.quote(rawKey.removePrefix("long:"))).append(' ').append(v.toLong())
+                rawKey.startsWith("bool:") ->
+                    append(" --ez ").append(ShellInputValidator.quote(rawKey.removePrefix("bool:"))).append(' ').append(v.equals("true", ignoreCase = true))
+                else ->
+                    append(" --es ").append(ShellInputValidator.quote(rawKey)).append(' ').append(ShellInputValidator.quote(v))
+            }
         }
     }
 
@@ -184,7 +201,10 @@ object ActivityStudioHelper {
         val app = context.applicationContext
         if (!canPinShortcuts(app)) return false
         val intent = if (entry.directlyLaunchable) {
-            buildIntent(spec).apply { if (action == null) action = Intent.ACTION_MAIN }
+            buildIntent(spec).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (action == null) action = Intent.ACTION_MAIN
+            }
         } else {
             Intent(app, LaunchProxyActivity::class.java).apply {
                 action = ACTION_PROXY_LAUNCH
@@ -200,7 +220,8 @@ object ActivityStudioHelper {
         } catch (_: Exception) {
             IconCompat.createWithResource(app, android.R.drawable.sym_def_app_icon)
         }
-        val info = ShortcutInfoCompat.Builder(app, "as_" + (spec.packageName + "/" + spec.className).hashCode())
+        val uniqueKey = "${spec.packageName}/${spec.className}|${spec.action}|${spec.data}|${spec.extras.joinToString()}"
+        val info = ShortcutInfoCompat.Builder(app, "as_${uniqueKey.hashCode()}")
             .setShortLabel(entry.label.take(24))
             .setLongLabel("${entry.label} (${spec.packageName})".take(60))
             .setIcon(icon)

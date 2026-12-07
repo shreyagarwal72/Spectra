@@ -30,6 +30,9 @@ object OsBlurHelper {
         val apiSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
         val sfProp = runCatching {
+            val proc = Runtime.getRuntime().exec(arrayOf("getprop", "ro.surface_flinger.supports_background_blur"))
+            proc.inputStream.bufferedReader().readText().trim().takeIf { it.isNotEmpty() }
+        }.getOrNull() ?: runCatching {
             val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("getprop ro.surface_flinger.supports_background_blur")
             if (ok) out.trim().takeIf { it.isNotEmpty() } else null
         }.getOrNull()

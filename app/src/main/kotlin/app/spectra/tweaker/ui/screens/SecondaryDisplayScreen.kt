@@ -75,37 +75,37 @@ fun SecondaryDisplayScreen(navController: NavController) {
     val displayManager = remember {
         context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     }
-    var displays by remember { mutableStateOf(displayManager.displays.toList()) }
-    var activePresentation by remember { mutableStateOf<Presentation?>(null) }
+    var displays by remember { mutableStateOf(app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.getPresentationDisplays(displayManager)) }
+    val activeDisplayId by app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.activeDisplayId.collectAsState()
     var presentationContent by remember { mutableStateOf("Spectra") }
     var displayMode by remember { mutableStateOf("text") }
-    var selectedDisplayIndex by remember { mutableIntStateOf(-1) }
+    var selectedDisplayId by remember { mutableStateOf<Int?>(activeDisplayId) }
     var bgColorHex by remember { mutableStateOf("#1A1A2E") }
     var showColorPicker by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = object : DisplayManager.DisplayListener {
             override fun onDisplayAdded(displayId: Int) {
-                displays = displayManager.displays.toList()
+                displays = app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.getPresentationDisplays(displayManager)
             }
 
             override fun onDisplayRemoved(displayId: Int) {
-                displays = displayManager.displays.toList()
-                if (activePresentation?.display?.displayId == displayId) {
-                    activePresentation?.dismiss()
-                    activePresentation = null
-                    selectedDisplayIndex = -1
+                displays = app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.getPresentationDisplays(displayManager)
+                if (activeDisplayId == displayId) {
+                    app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.dismiss()
+                }
+                if (selectedDisplayId == displayId) {
+                    selectedDisplayId = null
                 }
             }
 
             override fun onDisplayChanged(displayId: Int) {
-                displays = displayManager.displays.toList()
+                displays = app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.getPresentationDisplays(displayManager)
             }
         }
         displayManager.registerDisplayListener(listener, null)
         onDispose {
             displayManager.unregisterDisplayListener(listener)
-            activePresentation?.dismiss()
         }
     }
 
@@ -126,7 +126,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
             HeaderActionIcon(
                 icon = Icons.Rounded.Refresh,
                 contentDescription = "Refresh displays",
-                onClick = { displays = displayManager.displays.toList() },
+                onClick = { displays = app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.getPresentationDisplays(displayManager) },
             )
         },
         contentBehindNavBar = true,
@@ -140,13 +140,13 @@ fun SecondaryDisplayScreen(navController: NavController) {
                 PetalStatusHeroCard(
                     title = "Secondary Display",
                     subtitle = "Project content to HDMI/MHL, Miracast, or external screen",
-                    statusText = if (activePresentation != null) {
-                        "Presenting on ${displays.getOrNull(selectedDisplayIndex)?.name ?: "display"}"
+                    statusText = if (activeDisplayId != null) {
+                        "Presenting on ${displays.firstOrNull { it.displayId == activeDisplayId }?.name ?: "display $activeDisplayId"}"
                     } else {
                         "${displays.size} connected"
                     },
                     icon = Icons.Rounded.Cast,
-                    statusActive = activePresentation != null,
+                    statusActive = activeDisplayId != null,
                 )
             }
 
@@ -161,9 +161,9 @@ fun SecondaryDisplayScreen(navController: NavController) {
                         )
                     } else {
                         PetalRowGroup {
-                            displays.forEachIndexed { idx, display ->
+                            displays.forEach { display ->
                                 val isPrimary = display.displayId == Display.DEFAULT_DISPLAY
-                                val isSelected = selectedDisplayIndex == idx
+                                val isSelected = selectedDisplayId == display.displayId
                                 radio(
                                     icon = Icons.Rounded.Cast,
                                     title = display.name ?: "Display ${display.displayId}",
@@ -174,7 +174,7 @@ fun SecondaryDisplayScreen(navController: NavController) {
                                     selected = isSelected,
                                     enabled = !isPrimary,
                                     onClick = {
-                                        if (!isPrimary) selectedDisplayIndex = if (isSelected) -1 else idx
+                                        if (!isPrimary) selectedDisplayId = if (isSelected) null else display.displayId
                                     },
                                 )
                             }
@@ -221,120 +221,28 @@ fun SecondaryDisplayScreen(navController: NavController) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PetalButton(
                         onClick = {
-                            val selIdx = selectedDisplayIndex
-                            if (selIdx < 0 || selIdx >= displays.size) {
+                            val targetDisplay = displays.firstOrNull { it.displayId == selectedDisplayId }
+                            if (targetDisplay == null) {
                                 SpectraSounds.toastText(context, "Select a secondary display first", Toast.LENGTH_SHORT).show()
                                 return@PetalButton
                             }
                             scope.launch(Dispatchers.Main) {
                                 try {
-                                    activePresentation?.dismiss()
-                                    val targetDisplay = displays[selIdx]
-                                    val bgArgb = runCatching {
-                                        android.graphics.Color.parseColor(bgColorHex)
-                                    }.getOrDefault(android.graphics.Color.parseColor("#1A1A2E"))
-                                    val textToDraw = presentationContent.ifEmpty { "Spectra" }
-
-                                    val mode = displayMode
-                                    val presentation = object : Presentation(context, targetDisplay) {
-                                        private val scrollHandler = Handler(Looper.getMainLooper())
-                                        private var scrollRunnable: Runnable? = null
-
-                                        override fun onCreate(savedInstanceState: Bundle?) {
-                                            super.onCreate(savedInstanceState)
-                                            when (mode) {
-                                                "clock" -> {
-                                                    val col = LinearLayout(context).apply {
-                                                        orientation = LinearLayout.VERTICAL
-                                                        gravity = Gravity.CENTER
-                                                        setBackgroundColor(bgArgb)
-                                                        setPadding(48, 48, 48, 48)
-                                                    }
-                                                    val clock = TextClock(context).apply {
-                                                        format12Hour = "hh:mm"
-                                                        format24Hour = "HH:mm"
-                                                        textSize = 84f
-                                                        setTextColor(android.graphics.Color.WHITE)
-                                                        gravity = Gravity.CENTER
-                                                        typeface = Typeface.DEFAULT_BOLD
-                                                    }
-                                                    val date = TextClock(context).apply {
-                                                        format12Hour = "EEEE, MMM d"
-                                                        format24Hour = "EEEE, MMM d"
-                                                        textSize = 28f
-                                                        setTextColor(android.graphics.Color.LTGRAY)
-                                                        gravity = Gravity.CENTER
-                                                    }
-                                                    col.addView(clock)
-                                                    col.addView(date)
-                                                    if (textToDraw.isNotBlank()) {
-                                                        val sub = TextView(context).apply {
-                                                            text = textToDraw
-                                                            textSize = 22f
-                                                            setTextColor(android.graphics.Color.GRAY)
-                                                            gravity = Gravity.CENTER
-                                                            setPadding(0, 24, 0, 0)
-                                                        }
-                                                        col.addView(sub)
-                                                    }
-                                                    setContentView(col)
-                                                }
-                                                "teleprompter" -> {
-                                                    val scroll = ScrollView(context).apply { setBackgroundColor(bgArgb) }
-                                                    val tv = TextView(context).apply {
-                                                        text = "$textToDraw\n\n\n"
-                                                        textSize = 44f
-                                                        setTextColor(android.graphics.Color.WHITE)
-                                                        setPadding(64, 120, 64, 240)
-                                                    }
-                                                    scroll.addView(tv)
-                                                    setContentView(scroll)
-                                                    val r = object : Runnable {
-                                                        override fun run() {
-                                                            scroll.smoothScrollBy(0, 2)
-                                                            scrollHandler.postDelayed(this, 30L)
-                                                        }
-                                                    }
-                                                    scrollRunnable = r
-                                                    scrollHandler.postDelayed(r, 800L)
-                                                }
-                                                else -> {
-                                                    val root = FrameLayout(context).apply { setBackgroundColor(bgArgb) }
-                                                    val tv = TextView(context).apply {
-                                                        text = textToDraw
-                                                        textSize = 48f
-                                                        setTextColor(android.graphics.Color.WHITE)
-                                                        gravity = Gravity.CENTER
-                                                        typeface = Typeface.DEFAULT_BOLD
-                                                    }
-                                                    root.addView(
-                                                        tv,
-                                                        FrameLayout.LayoutParams(
-                                                            FrameLayout.LayoutParams.MATCH_PARENT,
-                                                            FrameLayout.LayoutParams.MATCH_PARENT,
-                                                        ),
-                                                    )
-                                                    setContentView(root)
-                                                }
-                                            }
-                                        }
-
-                                        override fun dismiss() {
-                                            scrollRunnable?.let { scrollHandler.removeCallbacks(it) }
-                                            scrollRunnable = null
-                                            super.dismiss()
-                                        }
-                                    }
-                                    presentation.show()
-                                    activePresentation = presentation
-                                    SpectraSounds.toastText(context, "Presenting on ${displays[selIdx].name}", Toast.LENGTH_SHORT).show()
+                                    app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.showPresentation(
+                                        context = context,
+                                        targetDisplay = targetDisplay,
+                                        mode = displayMode,
+                                        content = presentationContent,
+                                        bgColorHex = bgColorHex,
+                                    )
+                                    SpectraSounds.toastText(context, "Presenting on ${targetDisplay.name}", Toast.LENGTH_SHORT).show()
                                 } catch (e: Exception) {
                                     SpectraSounds.toastText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
                                 }
                             }
                         },
                         modifier = Modifier.weight(1f),
-                        enabled = selectedDisplayIndex >= 0,
+                        enabled = selectedDisplayId != null,
                     ) {
                         Icon(Icons.Rounded.Cast, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
@@ -343,12 +251,11 @@ fun SecondaryDisplayScreen(navController: NavController) {
 
                     PetalTonalButton(
                         onClick = {
-                            activePresentation?.dismiss()
-                            activePresentation = null
+                            app.spectra.tweaker.features.secondarydisplay.SecondaryDisplayManager.dismiss()
                             SpectraSounds.toastText(context, "Presentation stopped", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
-                        enabled = activePresentation != null,
+                        enabled = activeDisplayId != null,
                     ) {
                         Icon(Icons.Rounded.Stop, null, Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))

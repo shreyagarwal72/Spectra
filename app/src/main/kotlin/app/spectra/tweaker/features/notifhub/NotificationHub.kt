@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -59,7 +60,9 @@ object NotificationHub {
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val lock = Any()
+    private val historyLock = Any()
     private var started = false
+    @Volatile private var prefsLoaded = false
     private var persistJob: Job? = null
     private lateinit var appContext: Context
 
@@ -76,8 +79,18 @@ object NotificationHub {
             started = true
             appContext = context.applicationContext
         }
-        _history.value = readHistory()
-        scope.launch { AppPreferences.get(AppPreferences.NOTIF_HUB_ENABLED, false).collect { enabled = it } }
+        scope.launch {
+            val loaded = readHistory()
+            synchronized(historyLock) {
+                if (_history.value.isEmpty()) _history.value = loaded
+            }
+        }
+        scope.launch {
+            AppPreferences.get(AppPreferences.NOTIF_HUB_ENABLED, false).collect {
+                enabled = it
+                prefsLoaded = true
+            }
+        }
         scope.launch { AppPreferences.get(AppPreferences.NOTIF_HUB_LOG_ENABLED, true).collect { logEnabled = it } }
         scope.launch {
             AppPreferences.get(AppPreferences.NOTIF_HUB_RULES_JSON, "").collect { rules = decodeRules(it) }
@@ -86,7 +99,21 @@ object NotificationHub {
 
     fun onPosted(service: NotificationListenerService, sbn: StatusBarNotification) {
         ensureStarted(service.applicationContext)
+        if (!prefsLoaded) {
+            // Cold start: wait briefly for DataStore's initial emission before deciding whether to drop.
+            scope.launch {
+                val isEnabled = AppPreferences.get(AppPreferences.NOTIF_HUB_ENABLED, false).first()
+                enabled = isEnabled
+                prefsLoaded = true
+                if (isEnabled) handlePosted(service, sbn)
+            }
+            return
+        }
         if (!enabled) return
+        handlePosted(service, sbn)
+    }
+
+    private fun handlePosted(service: NotificationListenerService, sbn: StatusBarNotification) {
         val n = sbn.notification ?: return
         // Skip our own notifications, ongoing/foreground-service ones and group summaries.
         if (sbn.packageName == service.packageName) return
@@ -119,13 +146,17 @@ object NotificationHub {
 
         if (logEnabled) {
             val rec = NotifRecord(sbn.key, sbn.packageName, title, text, sbn.postTime, handled)
-            _history.value = (listOf(rec) + _history.value).take(MAX_HISTORY)
+            synchronized(historyLock) {
+                _history.value = (listOf(rec) + _history.value).take(MAX_HISTORY)
+            }
             schedulePersist()
         }
     }
 
     fun clearHistory() {
-        _history.value = emptyList()
+        synchronized(historyLock) {
+            _history.value = emptyList()
+        }
         schedulePersist()
     }
 

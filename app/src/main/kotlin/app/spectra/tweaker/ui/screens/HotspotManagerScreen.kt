@@ -90,10 +90,11 @@ private val SHUTDOWN_OPTIONS = listOf(
 fun HotspotManagerScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val shizukuReady = remember { HotspotManagerHelper.isShizukuReady() }
+    val shizukuReady by app.spectra.tweaker.shizuku.ShizukuManager.readyFlow.collectAsState()
+    LaunchedEffect(Unit) { app.spectra.tweaker.shizuku.ShizukuManager.refreshState() }
 
     // UI state
-    var hotspotEnabled by remember { mutableStateOf(HotspotManagerHelper.isHotspotEnabled(context)) }
+    var hotspotEnabled by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf<List<ConnectedDevice>>(emptyList()) }
 
     var ssid by remember { mutableStateOf("") }
@@ -106,11 +107,13 @@ fun HotspotManagerScreen(navController: NavController) {
     var autoShutdown by remember { mutableLongStateOf(-1L) }
 
     fun refresh() {
-        hotspotEnabled = HotspotManagerHelper.isHotspotEnabled(context)
-        devices = HotspotManagerHelper.getConnectedDevices()
         scope.launch(Dispatchers.IO) {
+            val enabled = HotspotManagerHelper.isHotspotEnabledAsync(context)
+            val devs = HotspotManagerHelper.getConnectedDevicesAsync()
             val c = HotspotManagerHelper.getHotspotConfig()
             withContext(Dispatchers.Main) {
+                hotspotEnabled = enabled
+                devices = devs
                 ssid = c.ssid
                 passphrase = c.passphrase
                 band = c.band
@@ -123,7 +126,7 @@ fun HotspotManagerScreen(navController: NavController) {
         }
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(shizukuReady) { refresh() }
 
     // UI
     SpectraScaffold(
@@ -241,6 +244,32 @@ fun HotspotManagerScreen(navController: NavController) {
                             onCheckedChange = { v ->
                                 isHidden = v
                                 scope.launch { HotspotManagerHelper.setHiddenSsid(v) }
+                            },
+                        )
+                        action(
+                            icon = Icons.Rounded.Wifi,
+                            title = "Apply Network Settings",
+                            subtitle = "Save SSID, passphrase & config via SoftApConfiguration",
+                            actionLabel = "Apply",
+                            onClick = {
+                                scope.launch {
+                                    val cfg = HotspotManagerHelper.HotspotConfig(
+                                        ssid = ssid.ifBlank { "Spectra" },
+                                        passphrase = passphrase,
+                                        securityType = secType,
+                                        band = band,
+                                        isHidden = isHidden,
+                                        macRandomization = macRand,
+                                        maxClients = maxClients.toInt().coerceAtLeast(1),
+                                        autoShutdownMs = autoShutdown,
+                                    )
+                                    val ok = HotspotManagerHelper.applyFullConfig(cfg)
+                                    app.spectra.tweaker.utils.SpectraSounds.toastText(
+                                        context,
+                                        if (ok) "Hotspot configuration applied" else "Failed to apply hotspot config",
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
                             },
                         )
                     }

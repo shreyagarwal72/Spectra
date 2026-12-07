@@ -39,16 +39,22 @@ import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 
 class PipControlActivity : ComponentActivity() {
 
+    companion object {
+        const val EXTRA_DISPLAY_ID = "display_id"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val pkg = intent.getStringExtra("package")
+        val targetDisplayId = intent.getIntExtra(EXTRA_DISPLAY_ID, 0)
         if (!pkg.isNullOrBlank()) {
             packageManager.getLaunchIntentForPackage(pkg)?.let { launch ->
                 startActivity(launch)
             }
             Thread {
                 Thread.sleep(1500)
-                PipHelper.sendDisplayKeyEvent(0, KeyEvent.KEYCODE_MEDIA_PLAY)
+                val resolvedId = if (targetDisplayId != 0) targetDisplayId else PipHelper.getOverlayDisplayId(applicationContext)
+                PipHelper.sendDisplayKeyEvent(resolvedId, KeyEvent.KEYCODE_MEDIA_PLAY)
             }.start()
             finish()
             return
@@ -102,13 +108,14 @@ class PipControlActivity : ComponentActivity() {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 TextButton(onClick = {
                                     Thread {
-                                        val displayId = PipHelper.getOverlayDisplayId()
+                                        val displayId = PipHelper.getOverlayDisplayId(applicationContext)
                                         val metrics = resources.displayMetrics
-                                        val h = ((metrics.widthPixels / (metrics.heightPixels.toFloat() / metrics.widthPixels)) + 100).toInt()
+                                        val shortEdge = minOf(metrics.widthPixels, metrics.heightPixels)
+                                        val h = (shortEdge * 9f / 16f).toInt().coerceAtLeast(220)
                                         PipHelper.sendDisplayTap(
                                             displayId,
-                                            (metrics.widthPixels * 0.95).toInt(),
-                                            (h * 0.86).toInt()
+                                            (shortEdge * 0.95).toInt(),
+                                            (h * 0.86).toInt(),
                                         )
                                     }.start()
                                 }) {

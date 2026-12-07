@@ -46,7 +46,7 @@ class MusicLevelerOverlayService : Service() {
         }
 
         fun stop(ctx: android.content.Context) {
-            ctx.startService(Intent(ctx, MusicLevelerOverlayService::class.java).apply { action = ACTION_STOP })
+            ctx.stopService(Intent(ctx, MusicLevelerOverlayService::class.java))
         }
     }
 
@@ -182,13 +182,15 @@ class MusicLevelerOverlayService : Service() {
                                 }
                                 (sqrt(sum / chunk).toFloat() / 72f).coerceIn(0f, 1f)
                             }
-                            view.updateBars(bars)
-                            if (autoHide) {
-                                handler.removeCallbacks(silenceRunnable)
-                                if (bars.any { it > 0.03f }) {
-                                    if (!viewAdded) showOverlay()
-                                } else {
-                                    handler.postDelayed(silenceRunnable, 1500L)
+                            handler.post {
+                                view.updateBars(bars)
+                                if (autoHide) {
+                                    handler.removeCallbacks(silenceRunnable)
+                                    if (bars.any { it > 0.03f }) {
+                                        if (!viewAdded) showOverlay()
+                                    } else {
+                                        handler.postDelayed(silenceRunnable, 1500L)
+                                    }
                                 }
                             }
                         }
@@ -276,7 +278,11 @@ class MusicLevelerOverlayService : Service() {
 
     private fun cleanup() {
         handler.removeCallbacks(silenceRunnable)
-        handler.post { hideOverlay() }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            hideOverlay()
+        } else {
+            handler.post { hideOverlay() }
+        }
         try { activeVisualizer?.enabled = false; activeVisualizer?.release() } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("MusicLevelerOverlayService", "Handled Exception", e) }
         activeVisualizer = null
     }

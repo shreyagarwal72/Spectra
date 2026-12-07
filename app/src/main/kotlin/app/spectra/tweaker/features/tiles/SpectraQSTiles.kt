@@ -247,8 +247,9 @@ class UniversalPipTileService : SpectraTileService() {
     }
 
     override suspend fun onToggle() {
-        PipHelper.toggleOrShowControls(applicationContext)
-        delay(250)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PipHelper.toggleOrShowControls(applicationContext)
+        }
     }
 }
 

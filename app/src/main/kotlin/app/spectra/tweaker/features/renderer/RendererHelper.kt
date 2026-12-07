@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.first
  */
 enum class GpuRenderer(val id: String, val label: String, val propValue: String) {
     VULKAN("vulkan", "Vulkan", "skiavk"),
-    OPENGL("opengl", "OpenGL", "opengl"),
+    OPENGL("opengl", "OpenGL (SkiaGL)", "skiagl"),
     ;
 
     companion object {
@@ -48,8 +48,14 @@ object RendererHelper {
     private var lastSystemUiRestart = 0L
 
     fun readSnapshot(): RendererSnapshot {
-        val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("getprop $PROP")
-        val raw = if (ok) out.trim() else ""
+        val local = runCatching {
+            val p = Runtime.getRuntime().exec(arrayOf("getprop", PROP))
+            p.inputStream.bufferedReader().readText().trim()
+        }.getOrNull().orEmpty()
+        val raw = if (local.isNotEmpty()) local else {
+            val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("getprop $PROP")
+            if (ok) out.trim() else ""
+        }
         return RendererSnapshot(active = parse(raw), rawProp = raw)
     }
 
@@ -79,22 +85,43 @@ object RendererHelper {
                 "Property reads back as '${readBack.rawProp.ifBlank { "unset" }}' after applying ${renderer.label}"
             )
         }
-        var restarted = false
-        if (restartSystemUi) {
-            val now = SystemClock.elapsedRealtime()
-            if (lastSystemUiRestart == 0L || now - lastSystemUiRestart >= SYSTEM_UI_RESTART_COOLDOWN_MS) {
-                lastSystemUiRestart = now
-                // SystemUI is restarted by the system immediately after being stopped.
-                restarted = ShizukuProcessHelper.runCommand("am force-stop $SYSTEM_UI")
-            }
-        }
+        val restarted = restartSystemUiIfRequested(restartSystemUi)
         return RendererApplyResult.Success(renderer, restarted)
     }
 
+    private fun restartSystemUiIfRequested(restartSystemUi: Boolean): Boolean {
+        if (!restartSystemUi) return false
+        val now = SystemClock.elapsedRealtime()
+        if (lastSystemUiRestart != 0L && now - lastSystemUiRestart < SYSTEM_UI_RESTART_COOLDOWN_MS) return false
+        lastSystemUiRestart = now
+        // SystemUI is restarted by the system immediately after being stopped.
+        return ShizukuProcessHelper.runCommand("am force-stop $SYSTEM_UI")
+    }
+
     /** Clears the override so Android falls back to its built-in default renderer. */
-    fun resetToDefault(): Boolean {
+    fun resetToDefault(restartSystemUi: Boolean = false): Boolean {
         if (!ShizukuManager.isReady()) return false
-        return ShizukuProcessHelper.runCommand("setprop $PROP ''")
+        val ok = ShizukuProcessHelper.runCommand("setprop $PROP ''")
+        if (ok) restartSystemUiIfRequested(restartSystemUi)
+        return ok
+    }
+
+    /**
+     * Gama-style running-app restart: force-stops third-party user apps (excluding Spectra and
+     * SystemUI) so they relaunch with the newly selected HWUI renderer without a full reboot.
+     */
+    fun forceStopUserApps(ownPackage: String): Int {
+        if (!ShizukuManager.isReady()) return 0
+        val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("pm list packages -3")
+        if (!ok) return 0
+        var count = 0
+        out.lineSequence()
+            .mapNotNull { it.removePrefix("package:").trim().takeIf(String::isNotEmpty) }
+            .filter { it != ownPackage }
+            .forEach { pkg ->
+                if (ShizukuProcessHelper.runCommand("am force-stop $pkg")) count++
+            }
+        return count
     }
 
     suspend fun saveChoice(renderer: GpuRenderer) {

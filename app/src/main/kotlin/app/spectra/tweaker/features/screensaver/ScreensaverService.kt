@@ -90,8 +90,8 @@ class ScreensaverService : DreamService() {
         root.addView(contentView, lp)
         setContentView(root)
 
-        // Burn-in protection + movement (only for non-fullscreen themes)
-        if (!isFullScreen && (burnInEnabled || moveEnabled)) {
+        // Burn-in protection + movement
+        if (burnInEnabled || moveEnabled) {
             startBurnInProtection(contentView, moveSpeed, burnInSec)
         }
     }
@@ -300,7 +300,17 @@ class ScreensaverService : DreamService() {
                 override fun run() { invalidate(); handler.postDelayed(this, (80 / size.coerceIn(0.5f, 3f)).toLong().coerceIn(30L, 150L)) }
             }
 
+            private var trailBmp: Bitmap? = null
+            private var trailCanvas: Canvas? = null
+
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                super.onSizeChanged(w, h, oldw, oldh)
+                if (w <= 0 || h <= 0) return
+                trailBmp?.recycle()
+                trailBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+                    trailCanvas = Canvas(it)
+                    trailCanvas?.drawColor(Color.BLACK)
+                }
                 val charSize = (16 * size).coerceIn(8f, 40f)
                 paint.textSize = charSize
                 val colCount = (w / charSize).toInt().coerceAtLeast(1)
@@ -313,17 +323,23 @@ class ScreensaverService : DreamService() {
             }
 
             override fun onDraw(canvas: Canvas) {
-                canvas.drawColor(Color.argb(40, 0, 0, 0))
-                if (!initialized) return
+                val tc = trailCanvas
+                val tb = trailBmp
+                if (!initialized || tc == null || tb == null) return
+                tc.drawColor(Color.argb(40, 0, 0, 0))
                 cols.forEach { col ->
                     col.update()
-                    col.draw(canvas, paint, baseColor)
+                    col.draw(tc, paint, baseColor)
                 }
+                canvas.drawBitmap(tb, 0f, 0f, null)
             }
 
             override fun onDetachedFromWindow() {
                 super.onDetachedFromWindow()
                 handler.removeCallbacks(frameRunnable)
+                trailBmp?.recycle()
+                trailBmp = null
+                trailCanvas = null
             }
         }.apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -395,11 +411,16 @@ class ScreensaverService : DreamService() {
 
             override fun onDraw(canvas: Canvas) {
                 canvas.drawColor(Color.BLACK)
-                stars.forEach { s ->
+                for (i in stars.indices) {
+                    val s = stars[i]
                     s.update(cx, cy)
-                    paint.color = s.color
-                    paint.alpha = s.alpha
-                    canvas.drawCircle(s.sx, s.sy, s.size, paint)
+                    if (s.isOffScreen(width, height)) {
+                        stars[i] = Star.random(cx, cy, color, rnd)
+                    } else {
+                        paint.color = s.color
+                        paint.alpha = s.alpha
+                        canvas.drawCircle(s.sx, s.sy, s.size, paint)
+                    }
                 }
             }
 
@@ -1036,13 +1057,7 @@ class ScreensaverService : DreamService() {
                     val battMgr = this@ScreensaverService.getSystemService(android.content.Context.BATTERY_SERVICE) as? android.os.BatteryManager
                     val battPct = battMgr?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
                     if (battPct >= 0) {
-                        val isCharging: Boolean = run {
-                            val ifilter = android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)
-                            val bs = this@ScreensaverService.registerReceiver(null, ifilter)
-                            val st = bs?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) ?: -1
-                            st == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
-                            st == android.os.BatteryManager.BATTERY_STATUS_FULL
-                        }
+                        val isCharging = battMgr?.isCharging == true
                         val battY     = vh * 0.875f
                         val battPx    = notifPx * 1.15f
                         val iconH     = battPx * 0.80f
@@ -1183,14 +1198,16 @@ class ScreensaverService : DreamService() {
     ) {
         var currentColor: Int = baseColor
         private var colorPhase = rnd.nextFloat() * Math.PI.toFloat() * 2
+        private var hueOffset = 0f
 
         fun update(w: Float, h: Float) {
             x += speedX; y += speedY
             colorPhase += 0.03f
+            hueOffset = (hueOffset + 0.5f) % 360f
             val a = ((sin(colorPhase) * 0.5f + 0.5f) * 200 + 40).toInt()
             val hsv = FloatArray(3)
             Color.RGBToHSV(Color.red(baseColor), Color.green(baseColor), Color.blue(baseColor), hsv)
-            hsv[0] = (hsv[0] + 0.5f) % 360f
+            hsv[0] = (hsv[0] + hueOffset) % 360f
             currentColor = Color.HSVToColor(hsv)
             alpha = a
             if (x - r < 0 || x + r > w) speedX = -speedX

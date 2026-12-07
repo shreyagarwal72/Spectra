@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import android.os.Build
+import android.view.WindowManager
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,7 +14,9 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.features.osblur.OsBlurHelper
+import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalGroupToggleRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -38,6 +42,7 @@ import kotlinx.coroutines.launch
 fun OsBlurScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
     var status by remember { mutableStateOf<OsBlurHelper.Status?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -48,7 +53,24 @@ fun OsBlurScreen(navController: NavController) {
         }
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
+    LaunchedEffect(shizukuReady) { refresh() }
+
+    DisposableEffect(context) {
+        val wm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(WindowManager::class.java)
+        } else null
+        val listener = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && wm != null) {
+            java.util.function.Consumer<Boolean> { refresh() }.also {
+                runCatching { wm.addCrossWindowBlurEnabledListener(it) }
+            }
+        } else null
+        onDispose {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && wm != null && listener != null) {
+                runCatching { wm.removeCrossWindowBlurEnabledListener(listener) }
+            }
+        }
+    }
 
     SpectraScaffold(
         title = "OS Level Blur",
@@ -79,6 +101,8 @@ fun OsBlurScreen(navController: NavController) {
                         !current.apiSupported -> "Requires Android 12 (API 31) or higher"
                         current.surfaceFlingerSupported == false -> "SurfaceFlinger background blur is disabled on this ROM"
                         active -> "Cross-window and system UI blurs are active"
+                        current.settingEnabled && current.crossWindowBlurEnabled == false ->
+                            "Global blur is enabled, but Battery Saver or Reduced Transparency is suppressing it"
                         else -> "Window blurs are currently turned off"
                     },
                     statusText = when {
@@ -109,6 +133,8 @@ fun OsBlurScreen(navController: NavController) {
                         title = "Privilege Required",
                         subtitle = "Grant Shizuku or WRITE_SECURE_SETTINGS to toggle global window blurs.",
                         isError = true,
+                        actionLabel = "Grant",
+                        onAction = { ShizukuManager.requestPermission() },
                     )
                 }
             }

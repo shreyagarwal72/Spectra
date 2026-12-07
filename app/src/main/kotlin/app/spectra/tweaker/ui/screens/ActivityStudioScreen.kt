@@ -53,6 +53,8 @@ import app.spectra.tweaker.features.activitystudio.AppEntry
 import app.spectra.tweaker.features.activitystudio.LaunchResult
 import app.spectra.tweaker.features.activitystudio.LaunchSpec
 import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
+import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
@@ -252,9 +254,17 @@ private fun ActivityListSheet(
         activities = withContext(Dispatchers.IO) { ActivityStudioHelper.loadActivities(context, app.packageName) }
         loading = false
     }
-    val shown = remember(activities, query) {
-        if (query.isBlank()) activities
-        else activities.filter { it.label.contains(query, true) || it.className.contains(query, true) }
+    var filterMode by remember { mutableStateOf("all") } // "all", "exported", "private"
+    val shown = remember(activities, query, filterMode) {
+        activities.filter { a ->
+            val modeOk = when (filterMode) {
+                "exported" -> a.directlyLaunchable
+                "private" -> !a.directlyLaunchable
+                else -> true
+            }
+            val queryOk = query.isBlank() || a.label.contains(query, true) || a.className.contains(query, true)
+            modeOk && queryOk
+        }
     }
 
     PetalBottomSheet(onDismissRequest = onDismiss, title = app.label) {
@@ -269,29 +279,39 @@ private fun ActivityListSheet(
                 onValueChange = { query = it },
                 position = PetalGroupPosition.SINGLE,
             )
+            ExpressiveButtonGroup(
+                items = listOf(
+                    ExpressiveSegmentItem("all", "All"),
+                    ExpressiveSegmentItem("exported", "Exported"),
+                    ExpressiveSegmentItem("private", "Private"),
+                ),
+                selectedId = filterMode,
+                onItemSelected = { filterMode = it },
+            )
             if (loading) {
                 PetalSkeletonGroup(rowCount = 6)
             } else if (shown.isEmpty()) {
                 Text("No activities found.", style = PetalText.rowSubtitle)
-            }
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-            ) {
-                itemsIndexed(shown, key = { _, a -> a.className }) { index, a ->
-                    PetalGroupRow(
-                        icon = if (a.directlyLaunchable) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
-                        title = a.label,
-                        subtitle = a.className,
-                        position = petalGroupPositionFor(index, shown.size),
-                        onClick = { selected = a },
-                        trailing = {
-                            if (a.component in favorites) {
-                                Icon(Icons.Rounded.Star, "Favorite", tint = MaterialTheme.colorScheme.primary)
-                            }
-                        },
-                    )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                ) {
+                    itemsIndexed(shown, key = { _, a -> a.className }) { index, a ->
+                        PetalGroupRow(
+                            icon = if (a.directlyLaunchable) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                            title = a.label,
+                            subtitle = a.className,
+                            position = petalGroupPositionFor(index, shown.size),
+                            onClick = { selected = a },
+                            trailing = {
+                                if (a.component in favorites) {
+                                    Icon(Icons.Rounded.Star, "Favorite", tint = MaterialTheme.colorScheme.primary)
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

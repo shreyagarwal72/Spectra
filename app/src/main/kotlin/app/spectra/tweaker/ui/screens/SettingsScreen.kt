@@ -745,6 +745,17 @@ fun SettingsScreen(navController: NavController) {
             item(key = "sec_perms") {
                 PetalSettingsSection(title = "Permissions") {
                     val permRows = listOf(
+                        Triple("Post Notifications", permPostNotif) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permPostNotif) {
+                                runtimePermLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+                            } else {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        },
                         Triple("Accessibility Service", permA11y) { PermissionManager.openAccessibilitySettings(context) },
                         Triple("Display Over Other Apps", permOverlay) { PermissionManager.openOverlaySettings(context) },
                         Triple("Notification Listener", permNotif) { PermissionManager.openNotificationListenerSettings(context) },
@@ -753,6 +764,7 @@ fun SettingsScreen(navController: NavController) {
                         Triple("Shizuku Bridge", permShizuku) { PermissionManager.requestShizukuPermission(context) },
                     )
                     val permIcons = listOf(
+                        Icons.Rounded.NotificationsActive,
                         Icons.Rounded.AccessibilityNew,
                         Icons.Rounded.Layers,
                         Icons.Rounded.Notifications,
