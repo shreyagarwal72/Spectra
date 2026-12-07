@@ -4,11 +4,15 @@ package app.spectra.tweaker.ui.m3e
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,19 +62,20 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -83,9 +89,13 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import app.spectra.tweaker.utils.Sfx
 import app.spectra.tweaker.utils.SpectraSounds
@@ -1524,10 +1534,11 @@ fun SpectraSignatureFooter(
 }
 
 /**
- * Petal-styled Material 3 Expressive swipe row:
- * - Swipe right (StartToEnd) toggles Favorite and springs back cleanly.
- * - Swipe left (EndToStart) hides the item (with Undo handled by the caller).
- * Uses tonal M3E container colors and [rememberPetalGroupShape] with zero borders.
+ * Petal-styled Material 3 Expressive swipe row backed by [Animatable] + [draggable]:
+ * - Swipe right reveals a tonal Favorite/Unfavorite pill, triggers on release past threshold,
+ *   and springs smoothly back to rest without dismissing the card.
+ * - Swipe left reveals a tonal Hide pill, animates out smoothly past threshold, and calls [onHide].
+ * Uses tonal M3E container colors, [rememberPetalGroupShape] clipping, and zero borders.
  */
 @Composable
 fun PetalSwipeActionRow(
@@ -1540,94 +1551,135 @@ fun PetalSwipeActionRow(
 ) {
     val shape = rememberPetalGroupShape(position)
     val view = LocalView.current
+    val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    val state = rememberSwipeToDismissBoxState(
-        positionalThreshold = { totalDistance -> totalDistance * 0.35f },
+
+    val currentIsFavorite by rememberUpdatedState(isFavorite)
+    val currentOnToggleFavorite by rememberUpdatedState(onToggleFavorite)
+    val currentOnHide by rememberUpdatedState(onHide)
+
+    val thresholdPx = with(density) { 56.dp.toPx() }
+    val maxRightPx = with(density) { 104.dp.toPx() }
+    var cardWidthPx by remember { mutableFloatStateOf(with(density) { 360.dp.toPx() }) }
+
+    val offsetX = remember { Animatable(0f) }
+    var crossedThreshold by remember { mutableStateOf(false) }
+
+    val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+
+    val dragState = rememberDraggableState { delta ->
+        scope.launch {
+            val next = (offsetX.value + delta).coerceIn(-cardWidthPx, maxRightPx)
+            offsetX.snapTo(next)
+            val nowCrossed = kotlin.math.abs(next) >= thresholdPx
+            if (nowCrossed != crossedThreshold) {
+                crossedThreshold = nowCrossed
+                if (nowCrossed) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            }
+        }
+    }
+
+    val cur = offsetX.value
+    val isFavSwipe = cur > 0f
+    val isHideSwipe = cur < 0f
+    val targetReached = kotlin.math.abs(cur) >= thresholdPx
+
+    val bgColor by animateColorAsState(
+        targetValue = when {
+            isFavSwipe -> if (currentIsFavorite) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer
+            isHideSwipe -> MaterialTheme.colorScheme.errorContainer
+            else -> Color.Transparent
+        },
+        animationSpec = effectsSpec,
+        label = "swipeBg",
+    )
+    val fgColor = when {
+        isFavSwipe -> if (currentIsFavorite) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onErrorContainer
+    }
+    val iconScale by animateFloatAsState(
+        targetValue = if (targetReached) 1.18f else 0.90f,
+        animationSpec = spatialSpec,
+        label = "swipeIconScale",
     )
 
-    Box(modifier = modifier.fillMaxWidth().clip(shape)) {
-        SwipeToDismissBox(
-            state = state,
-            onDismiss = { dir ->
-                when (dir) {
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                        onToggleFavorite()
-                        scope.launch { state.reset() }
-                    }
-                    SwipeToDismissBoxValue.EndToStart -> {
-                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                        onHide()
-                        scope.launch { state.reset() }
-                    }
-                    SwipeToDismissBoxValue.Settled -> Unit
-                }
-            },
-            backgroundContent = {
-                val dir = state.dismissDirection
-                val targetReached = state.targetValue != SwipeToDismissBoxValue.Settled
-                val isFavSwipe = dir == SwipeToDismissBoxValue.StartToEnd
-                val bgColor by animateColorAsState(
-                    targetValue = when {
-                        dir == SwipeToDismissBoxValue.Settled -> Color.Transparent
-                        isFavSwipe -> if (isFavorite) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer
-                        else -> MaterialTheme.colorScheme.errorContainer
-                    },
-                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                    label = "swipeBg",
-                )
-                val fgColor = when {
-                    isFavSwipe -> if (isFavorite) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
-                    else -> MaterialTheme.colorScheme.onErrorContainer
-                }
-                val iconScale by animateFloatAsState(
-                    targetValue = if (targetReached) 1.18f else 0.92f,
-                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                    label = "swipeIconScale",
-                )
-
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .onSizeChanged { if (it.width > 0) cardWidthPx = it.width.toFloat() }
+            .clip(shape),
+    ) {
+        if (cur != 0f) {
+            Row(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(bgColor)
+                    .padding(horizontal = 22.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (isFavSwipe) Arrangement.Start else Arrangement.End,
+            ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(bgColor)
-                        .padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (isFavSwipe) Arrangement.Start else Arrangement.End,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (dir != SwipeToDismissBoxValue.Settled) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (isFavSwipe) {
-                                Icon(
-                                    imageVector = if (isFavorite) Icons.Rounded.StarBorder else Icons.Rounded.Star,
-                                    contentDescription = null,
-                                    tint = fgColor,
-                                    modifier = Modifier.size(22.dp).scale(iconScale),
-                                )
-                                Text(
-                                    text = if (isFavorite) "Unfavorite" else "Favorite",
-                                    style = PetalText.button,
-                                    color = fgColor,
-                                )
-                            } else {
-                                Text(
-                                    text = "Hide",
-                                    style = PetalText.button,
-                                    color = fgColor,
-                                )
-                                Icon(
-                                    imageVector = Icons.Rounded.VisibilityOff,
-                                    contentDescription = null,
-                                    tint = fgColor,
-                                    modifier = Modifier.size(22.dp).scale(iconScale),
-                                )
+                    if (isFavSwipe) {
+                        Icon(
+                            imageVector = if (currentIsFavorite) Icons.Rounded.StarBorder else Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = fgColor,
+                            modifier = Modifier.size(22.dp).scale(iconScale),
+                        )
+                        Text(
+                            text = if (currentIsFavorite) "Unfavorite" else "Favorite",
+                            style = PetalText.button,
+                            color = fgColor,
+                        )
+                    } else {
+                        Text(
+                            text = "Hide",
+                            style = PetalText.button,
+                            color = fgColor,
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.VisibilityOff,
+                            contentDescription = null,
+                            tint = fgColor,
+                            modifier = Modifier.size(22.dp).scale(iconScale),
+                        )
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                .draggable(
+                    state = dragState,
+                    orientation = Orientation.Horizontal,
+                    onDragStopped = {
+                        crossedThreshold = false
+                        val v = offsetX.value
+                        when {
+                            v >= thresholdPx -> {
+                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                currentOnToggleFavorite()
+                                offsetX.animateTo(0f, spatialSpec)
+                            }
+                            v <= -thresholdPx -> {
+                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                offsetX.animateTo(-cardWidthPx, spatialSpec)
+                                currentOnHide()
+                                offsetX.snapTo(0f)
+                            }
+                            else -> {
+                                offsetX.animateTo(0f, spatialSpec)
                             }
                         }
-                    }
-                }
-            },
+                    },
+                ),
         ) {
             content()
         }

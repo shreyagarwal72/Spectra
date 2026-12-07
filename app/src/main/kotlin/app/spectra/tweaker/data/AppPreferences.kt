@@ -448,6 +448,28 @@ object AppPreferences {
         context.dataStore.edit { it[key] = value }
     }
 
+    suspend fun toggleFavoriteRoute(route: String) {
+        context.dataStore.edit { prefs ->
+            val current = FavoriteFeaturesCodec.decode(prefs[FAVORITE_FEATURE_ROUTES].orEmpty())
+            val next = FavoriteFeaturesCodec.toggle(current, route)
+            prefs[FAVORITE_FEATURE_ROUTES] = FavoriteFeaturesCodec.encode(next)
+        }
+    }
+
+    suspend fun setFeatureHidden(route: String, hidden: Boolean) {
+        val clean = route.trim()
+        if (clean.isEmpty()) return
+        context.dataStore.edit { prefs ->
+            val current = prefs[HIDDEN_FEATURE_ROUTES].orEmpty()
+                .split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toMutableSet()
+            if (hidden) current.add(clean) else current.remove(clean)
+            prefs[HIDDEN_FEATURE_ROUTES] = current.joinToString(",")
+        }
+    }
+
     // Records the Welcome screen as seen for this version, in one atomic write.
     suspend fun markWelcomeSeen(versionCode: Int, versionName: String) {
         context.dataStore.edit {

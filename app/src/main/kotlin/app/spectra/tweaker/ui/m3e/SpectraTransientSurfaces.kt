@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,6 +47,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -275,6 +278,62 @@ private fun SpectraOverlayScaffold(
                 bottomContent = headerBottomContent,
                 containerAlpha = headerAlpha,
             )
+        }
+    }
+}
+
+/**
+ * M3E / Petal floating snackbar host. Positions itself cleanly above [SpectraFloatingNavBar]
+ * when [contentBehindNavBar] is true, using a tonal pill surface with zero borders.
+ */
+@Composable
+fun PetalSnackbarHost(
+    hostState: SnackbarHostState,
+    contentBehindNavBar: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                bottom = if (contentBehindNavBar) SpectraNavBarInset + 12.dp else 12.dp,
+            ),
+    ) { data ->
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 6.dp,
+            shadowElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PetalGroupIconBadge(
+                    icon = Icons.Rounded.VisibilityOff,
+                    container = MaterialTheme.colorScheme.secondaryContainer,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(
+                    text = data.visuals.message,
+                    style = PetalText.rowTitle,
+                    modifier = Modifier.weight(1f),
+                )
+                data.visuals.actionLabel?.let { label ->
+                    PetalTonalButton(
+                        onClick = { data.performAction() },
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(label, style = PetalText.button)
+                    }
+                }
+            }
         }
     }
 }

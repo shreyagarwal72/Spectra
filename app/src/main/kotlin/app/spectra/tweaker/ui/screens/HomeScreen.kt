@@ -89,7 +89,6 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -109,6 +108,7 @@ import app.spectra.tweaker.features.appupdater.SelfUpdater
 import app.spectra.tweaker.features.appupdater.UpdateState
 import app.spectra.tweaker.ui.m3e.FeaturedCardVariant
 import app.spectra.tweaker.ui.m3e.PetalMotion
+import app.spectra.tweaker.ui.m3e.PetalSnackbarHost
 import app.spectra.tweaker.ui.m3e.PetalSwipeActionRow
 import app.spectra.tweaker.ui.m3e.SpectraFeaturedCard
 import app.spectra.tweaker.ui.m3e.SpectraFeaturedCarousel
@@ -353,7 +353,7 @@ fun HomeScreen(navController: NavController) {
                 )
             }
         } else null,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { PetalSnackbarHost(snackbarHostState, contentBehindNavBar = true) },
         contentBehindNavBar = true,
     ) { padding ->
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
@@ -542,13 +542,11 @@ fun HomeScreen(navController: NavController) {
             )
 
             val onToggleFav: (FeatureItem) -> Unit = { feature ->
-                val next = FavoriteFeaturesCodec.toggle(favRoutes, feature.route)
-                scope.launch { AppPreferences.set(AppPreferences.FAVORITE_FEATURE_ROUTES, FavoriteFeaturesCodec.encode(next)) }
+                scope.launch { AppPreferences.toggleFavoriteRoute(feature.route) }
             }
             val onHideFeature: (FeatureItem) -> Unit = { feature ->
-                val nextHidden = (hiddenRoutes + feature.route).filter { it.isNotBlank() }
                 scope.launch {
-                    AppPreferences.set(AppPreferences.HIDDEN_FEATURE_ROUTES, nextHidden.joinToString(","))
+                    AppPreferences.setFeatureHidden(feature.route, true)
                     snackbarHostState.currentSnackbarData?.dismiss()
                     val res = snackbarHostState.showSnackbar(
                         message = "Hid ${feature.title}",
@@ -556,8 +554,7 @@ fun HomeScreen(navController: NavController) {
                         duration = SnackbarDuration.Short,
                     )
                     if (res == SnackbarResult.ActionPerformed) {
-                        val restored = nextHidden.filterNot { it == feature.route }
-                        AppPreferences.set(AppPreferences.HIDDEN_FEATURE_ROUTES, restored.joinToString(","))
+                        AppPreferences.setFeatureHidden(feature.route, false)
                     }
                 }
             }
@@ -577,16 +574,18 @@ fun HomeScreen(navController: NavController) {
                         favoriteFeatures.forEachIndexed { idx, feature ->
                             val pos = petalGroupPositionFor(idx, favoriteFeatures.size)
                             val variant = hubAccents[idx % hubAccents.size]
-                            HomeFeatureRow(
-                                feature = feature,
-                                position = pos,
-                                variant = variant,
-                                isFavorite = true,
-                                homeWatermarkGlyphs = homeWatermarkGlyphs,
-                                onClick = { navController.navigate(feature.route) },
-                                onToggleFavorite = { onToggleFav(feature) },
-                                onHide = { onHideFeature(feature) },
-                            )
+                            androidx.compose.runtime.key("fav_${feature.route}") {
+                                HomeFeatureRow(
+                                    feature = feature,
+                                    position = pos,
+                                    variant = variant,
+                                    isFavorite = true,
+                                    homeWatermarkGlyphs = homeWatermarkGlyphs,
+                                    onClick = { navController.navigate(feature.route) },
+                                    onToggleFavorite = { onToggleFav(feature) },
+                                    onHide = { onHideFeature(feature) },
+                                )
+                            }
                         }
                     }
                 }
@@ -607,16 +606,18 @@ fun HomeScreen(navController: NavController) {
                         features.forEachIndexed { idx, feature ->
                             val pos = petalGroupPositionFor(idx, features.size)
                             val variant = hubAccents[idx % hubAccents.size]
-                            HomeFeatureRow(
-                                feature = feature,
-                                position = pos,
-                                variant = variant,
-                                isFavorite = feature.route in favSet,
-                                homeWatermarkGlyphs = homeWatermarkGlyphs,
-                                onClick = { navController.navigate(feature.route) },
-                                onToggleFavorite = { onToggleFav(feature) },
-                                onHide = { onHideFeature(feature) },
-                            )
+                            androidx.compose.runtime.key("${category}_${feature.route}") {
+                                HomeFeatureRow(
+                                    feature = feature,
+                                    position = pos,
+                                    variant = variant,
+                                    isFavorite = feature.route in favSet,
+                                    homeWatermarkGlyphs = homeWatermarkGlyphs,
+                                    onClick = { navController.navigate(feature.route) },
+                                    onToggleFavorite = { onToggleFav(feature) },
+                                    onHide = { onHideFeature(feature) },
+                                )
+                            }
                         }
                     }
                 }
