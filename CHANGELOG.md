@@ -1,5 +1,29 @@
 # Spectra Changelog
 
+## [v2.4.2] — 2026-12-07
+
+### Spectra v2.4.2 (242) - Captions Redesign Update
+
+Spectra Captions now looks and feels like Spectra, and you can put captions anywhere on screen.
+
+- Captions add-on now uses Spectra's full Material 3 Expressive kit: same header, fonts, icons, shapes and grouped cards
+- New caption position controls: Top / Middle / Bottom presets, distance slider, or drag the box anywhere
+- Lock position and snap-to-centre options
+- Adjustable text size, box width, background opacity and number of lines
+- Option to hide the close button, plus one-tap reset
+- Changes apply instantly while captions are running
+
+#### ✨ New Features
+- **captions**: sync M3E kit with latest Spectra (containment, transient surfaces)
+- **captions**: port Spectra M3E kit and add caption position remapping
+- **controlcenter**: import Spectra Control Center 2.4.1
+
+#### 🐛 Bug Fixes
+- **controlcenter**: use HotspotManagerHelper.isHotspotEnabledAsync
+
+---
+
+
 ## [v2.4] — 2026-12-07
 
 ### Spectra v2.4 (240) - Spectra 2.4 — Fake Shutdown, M3E Polish & Reliability Update
