@@ -276,7 +276,7 @@ class CcStateHolder(context: Context) {
     /** Asks the hotspot state (a shell call, so off the main thread). Only call when the tile is in use. */
     fun refreshHotspot() {
         scope.launch(Dispatchers.IO) {
-            val on = runCatching { HotspotManagerHelper.isHotspotEnabled(app) }.getOrDefault(false)
+            val on = runCatching { HotspotManagerHelper.isHotspotEnabledAsync(app) }.getOrDefault(false)
             launch(Dispatchers.Main) { hotspotOn.value = on }
         }
     }
