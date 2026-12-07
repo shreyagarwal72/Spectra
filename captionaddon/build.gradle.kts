@@ -17,8 +17,8 @@ android {
         applicationId = "app.spectra.tweaker.captions"
         minSdk = 31
         targetSdk = 37
-        versionCode = 197
-        versionName = "1.13.0"
+        versionCode = 198
+        versionName = "1.14.0"
     }
 
     splits {
@@ -93,6 +93,10 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.graphics.shapes)
+    implementation(libs.androidx.preference.ktx)
+    implementation(libs.colorpicker.compose)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.kotlinx.coroutines.android)

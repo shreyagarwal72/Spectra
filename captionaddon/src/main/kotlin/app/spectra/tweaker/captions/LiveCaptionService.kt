@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -152,20 +153,66 @@ class LiveCaptionService : Service() {
         stopSelf()
     }
 
+    private var closeView: TextView? = null
+    private var overlayParams: WindowManager.LayoutParams? = null
+    private var prefListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun pxToDp(value: Int) = (value / resources.displayMetrics.density).toInt()
+
+    /** Applies size, colour and position from [CaptionPrefs] to the floating box. */
+    private fun applyOverlayPrefs() {
+        val box = overlay as? LinearLayout ?: return
+        val params = overlayParams ?: return
+        val p = CaptionPrefs.prefs(this)
+        val metrics = resources.displayMetrics
+        captionView?.apply {
+            textSize = CaptionPrefs.textSp(p)
+            maxLines = CaptionPrefs.maxLines(p)
+        }
+        closeView?.visibility = if (CaptionPrefs.showClose(p)) View.VISIBLE else View.GONE
+        (box.background as? GradientDrawable)?.setColor(
+            Color.argb((CaptionPrefs.opacity(p) * 255).toInt(), 20, 20, 24),
+        )
+        params.width = metrics.widthPixels * CaptionPrefs.widthPct(p) / 100
+        when (CaptionPrefs.anchor(p)) {
+            CaptionAnchor.TOP -> {
+                params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                params.x = 0
+                params.y = dp(CaptionPrefs.offsetY(p))
+            }
+            CaptionAnchor.CENTER -> {
+                params.gravity = Gravity.CENTER
+                params.x = 0
+                params.y = dp(CaptionPrefs.offsetY(p))
+            }
+            CaptionAnchor.BOTTOM -> {
+                params.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                params.x = 0
+                params.y = dp(CaptionPrefs.offsetY(p))
+            }
+            CaptionAnchor.CUSTOM -> {
+                params.gravity = Gravity.TOP or Gravity.START
+                params.x = dp(CaptionPrefs.offsetX(p)).coerceIn(0, (metrics.widthPixels - params.width).coerceAtLeast(0))
+                params.y = dp(CaptionPrefs.offsetY(p)).coerceIn(0, metrics.heightPixels - dp(48))
+            }
+        }
+        runCatching { getSystemService(WindowManager::class.java).updateViewLayout(box, params) }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun showOverlay() {
         val density = resources.displayMetrics.density
-        fun dp(value: Int) = (value * density).toInt()
         val text = TextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = 16f
             maxLines = 3
-            this.text = "Loading speech model…"
+            this.text = "Loading speech model\u2026"
         }
         val close = TextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = 18f
-            this.text = "✕"
+            this.text = "\u2715"
             contentDescription = "Stop Live Caption"
             setPadding(dp(14), dp(4), dp(4), dp(4))
             setOnClickListener { stopSelf() }
@@ -183,31 +230,74 @@ class LiveCaptionService : Service() {
             resources.displayMetrics.widthPixels - dp(32),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            y = dp(120)
+            y = dp(CaptionPrefs.DEFAULT_OFFSET_Y)
         }
         val windows = getSystemService(WindowManager::class.java)
+
+        // Drag to remap: the first move converts any preset into an absolute CUSTOM position,
+        // and releasing saves it (snapping to the horizontal centre when close).
+        var startX = 0
         var startY = 0
+        var touchX = 0f
         var touchY = 0f
+        var dragging = false
         box.setOnTouchListener { view, event ->
+            val p = CaptionPrefs.prefs(this)
+            if (CaptionPrefs.locked(p)) return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    startY = params.y
+                    val loc = IntArray(2)
+                    view.getLocationOnScreen(loc)
+                    startX = loc[0]
+                    startY = loc[1]
+                    touchX = event.rawX
                     touchY = event.rawY
+                    dragging = false
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    params.y = (startY + (touchY - event.rawY).toInt()).coerceAtLeast(0)
-                    windows.updateViewLayout(view, params)
+                    val dx = event.rawX - touchX
+                    val dy = event.rawY - touchY
+                    if (!dragging && (kotlin.math.abs(dx) > dp(6) || kotlin.math.abs(dy) > dp(6))) dragging = true
+                    if (dragging) {
+                        val metrics = resources.displayMetrics
+                        params.gravity = Gravity.TOP or Gravity.START
+                        params.x = (startX + dx.toInt()).coerceIn(0, (metrics.widthPixels - params.width).coerceAtLeast(0))
+                        params.y = (startY + dy.toInt()).coerceIn(0, metrics.heightPixels - view.height)
+                        windows.updateViewLayout(view, params)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (dragging) {
+                        val metrics = resources.displayMetrics
+                        val centeredX = (metrics.widthPixels - params.width) / 2
+                        if (CaptionPrefs.snap(p) && kotlin.math.abs(params.x - centeredX) < dp(CaptionPrefs.SNAP_DP)) {
+                            params.x = centeredX
+                            windows.updateViewLayout(view, params)
+                        }
+                        p.edit()
+                            .putString(CaptionPrefs.KEY_ANCHOR, CaptionAnchor.CUSTOM.name)
+                            .putInt(CaptionPrefs.KEY_OFFSET_X, pxToDp(params.x))
+                            .putInt(CaptionPrefs.KEY_OFFSET_Y, pxToDp(params.y))
+                            .apply()
+                    }
+                    dragging = false
                 }
             }
             true
         }
         windows.addView(box, params)
         overlay = box
+        overlayParams = params
         captionView = text
+        closeView = close
+        applyOverlayPrefs()
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> main.post { applyOverlayPrefs() } }
+        prefListener = listener
+        CaptionPrefs.prefs(this).registerOnSharedPreferenceChangeListener(listener)
     }
 
     private fun notification() = NotificationCompat.Builder(this, CaptionAddonApp.CHANNEL_ID)
@@ -236,8 +326,12 @@ class LiveCaptionService : Service() {
         projection?.stop()
         projection = null
         overlay?.let { runCatching { getSystemService(WindowManager::class.java).removeView(it) } }
+        prefListener?.let { CaptionPrefs.prefs(this).unregisterOnSharedPreferenceChangeListener(it) }
+        prefListener = null
         overlay = null
+        overlayParams = null
         captionView = null
+        closeView = null
         super.onDestroy()
     }
 
