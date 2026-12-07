@@ -1,5 +1,144 @@
 # Spectra Changelog
 
+## [v2.4] — 2026-12-07
+
+### Spectra v2.4 (240) - Spectra 2.4 — Fake Shutdown, M3E Polish & Reliability Update
+
+Major stable release consolidating all 2.3.x beta improvements: a full Fake Shutdown overhaul, Material 3 Expressive frosted volume & charging UI, Home Favorites with spring-driven swipe actions, and reliability fixes across 12 system, display, and media features.
+
+## Highlights
+- **Home Favorites & M3E Swipe Actions:** Swipe right on any Home feature to pin/unpin it in a collapsible **Favorites** section and filter chip; swipe left to hide it with an M3E floating **Undo** snackbar (`PetalSnackbarHost`) positioned cleanly above the floating nav bar
+- **Fake Shutdown Overhaul:** Automatic system power-dialog interception (learned signature + `GlobalActions` fallback), `GLOBAL_ACTION_LOCK_SCREEN` instant locking, `ACTION_SCREEN_ON` re-locking, process-kill persistence & boot cleanup, DND total silence, incoming-call cover-up, Pixel / One UI / Minimal / 0% Battery styles, offline charging indicator, 4–12 digit PIN + silent SOS duress PIN, intruder selfie on 3 wrong PINs, 3-minute test mode, and a dedicated **Security → Fake Shutdown** screen
+- **System, Display & Media Fixes (12 Areas):**
+  - **Notifications & Permissions:** First-launch `POST_NOTIFICATIONS` prompt, dedicated Post Notifications row in Settings, API 30+ Notification Listener deep-link + App Info fallback, and `NotificationHub` resume refresh + cold-start race fix
+  - **OS Blur, Theme Patcher & GPU Renderer:** Live `WindowManager` blur listener & Battery Saver hint, `ThemePatcherService` cancellation & narrow OEM store matching, and `skiagl` OpenGL prop + Gama-style user-app force-stop apply
+  - **Hotspot Manager:** Delta-style Shizuku `ITetheringConnector` + `IWifiManager` + atomic `SoftApConfiguration` binder IPC with shell fallbacks and an explicit **Apply Network Settings** action
+  - **Activity Studio & Universal PiP:** Fixed `LaunchProxyActivity` async finish race, typed extras (`int:`/`long:`/`bool:`), Exported/Private activity filters, `PipHelper` display ID & focus parsing, and native freeform window launch
+  - **Secondary Display & Screensaver:** Persistent `SecondaryDisplayManager` across rotation/navigation, fixed `screensaver_config.xml` settings activity, Matrix Rain trail bitmap, Deep Space star recycling, and Floating Orbs hue animation
+  - **Walkie Talkie & Music Leveler:** Added UDP 50007 broadcast chat listener, self-echo filtering, `MulticastLock`, `MusicLeveler` `RECORD_AUDIO` prompt, `stopService()` background fix, and main-thread overlay posting
+- **Frosted Volume Panel, Charging Lock Screen & Spectra AI:** Real system blur on the volume sidebar and Android 17 sheet, `ChargingLockScreenActivity` with M3E wavy loader ring, and Spectra AI multi-provider support (OpenRouter, OpenAI, DeepSeek, Mistral) with searchable model picker
+
+#### ✨ New Features
+- **home**: add Petal M3E swipe-to-favorite and swipe-to-hide with Undo
+- **powermenu**: upgrade Fake Shutdown with auto-trigger, PIN, DND, and looks
+- **charging**: add lock screen activity and M3E wavy ring polish
+- M3E charging animation redesign with shared renderer
+- **ai**: import spectra-ai-phase6-7.zip
+- **volume**: import spectra-v2.3.1-volume.zip (v2.3.1)
+
+#### 🐛 Bug Fixes
+- **home**: use spring-driven PetalSwipeActionRow, atomic prefs, and M3E PetalSnackbarHost
+- **ui**: restore TextField import in SpectraContainment
+- **build**: fix Kotlin compile errors and run unit tests in CI
+- **features**: repair and upgrade 12 system, display, and media features
+- **ui**: fix PetalStatusHeroCard import and PetalInfoCard param in FakeShutdownScreen
+- **ui**: use PetalGroupTextFieldRow in FakeShutdownScreen
+- **ai**: handle 402 credits and requested-parameters errors, rebuild model picker, polish AI sheet
+- **ai**: handle models without tool support, add OpenRouter/OpenAI/DeepSeek/Mistral, fix AI sheet layout
+- **security**: import spectra-2.3.3-all-updated-files.zip (v2.3.3)
+- **ui**: import spectra-2.3.2-dialog-fix.zip (v2.3.2)
+
+#### 🔧 Chores
+- **changelog**: auto-update changelog for v2.3.9 [skip ci]
+- **changelog**: auto-update changelog for v2.3.8 [skip ci]
+- **changelog**: auto-update changelog for v2.3.7 [skip ci]
+- **changelog**: auto-update changelog for v2.3.6 [skip ci]
+- **changelog**: auto-update changelog for v2.3.5 [skip ci]
+- **changelog**: auto-update changelog for v2.3.4 [skip ci]
+- **changelog**: auto-update changelog for v2.3.3 [skip ci]
+- **changelog**: auto-update changelog for v2.3.2 [skip ci]
+- **changelog**: auto-update changelog for v2.3.1 [skip ci]
+- **changelog**: auto-update changelog for v2.3 [skip ci]
+
+#### ⚙️ CI / Build
+- upload debug APK artifact first, then build and publish release APK
+- build proper outputs/apk debug APK without injected ABI or captions addon
+- search app/build for debug APK and fail clearly if missing
+- fix debug APK path selection and changelog push rebase
+
+#### 🧪 Tests
+- **ci**: add ActivityStudioHelperTest and scope CI unit tests to maintained suites
+
+### Included Beta Changes
+
+#### v2.3.1 - Frosted Volume Panel
+The volume side bar and the open sheet are now frosted glass, and the Android 17 sheet follows the system panel layout.
+- The side bar and the open sheet use real system blur on devices that support it, and stay solid where blur is off (battery saver, some ROMs)
+- The open sheet docks to the bottom edge, slides in with its blur, and closes on a tap outside or a drag down on its header
+- Android 17 sheet footer matches the system panel: Device Settings and Live Caption pills with captions, then Settings and Done; the Media row gets the expand chevron
+- Android 15 header card and slider rows are see-through over the blur
+- Sheet sliders react correctly from the first touch, tap and drag no longer jump, and the fill no longer overlaps the handle at low volumes
+- The handle narrows when pressed, haptic ticks follow the real volume steps, and the slider no longer snaps back when you let go
+- The sheet keeps clear of the navigation bar, and the side bar fits short screens
+- A volume key press no longer moves a slider you are holding
+
+#### v2.3.2 - Polish & Bug Fixes Update
+Cleaner dialogs and sheets across the app.
+- Dialogs now blur the whole page behind them and no longer show page text through the card
+- Long dialogs scroll inside, so the buttons are never pushed off screen
+- Dialogs and sheets stay clear of the keyboard and the navigation bar
+
+#### v2.3.3 - Security Fixes Update
+App Lock, motion alarm and the Armed tile are more reliable.
+- App Lock no longer asks again while you keep using an unlocked app, and no longer lets a locked app slip past after the unlock screen is dismissed
+- Three wrong fingerprints on the unlock screen now take an intruder photo
+- Motion alarm only watches while the phone is locked and follows sensitivity changes live
+- The Armed quick tile needs the phone unlocked to switch off
+- Locked Apps list opens without freezing the screen
+- Fake Shutdown rebuilt: it now shows above the lock screen, dims to black, silences the phone and locks it, so waking it shows the black screen
+- Exit with five taps and then your fingerprint or screen lock; Home, recents and the power menu can no longer reveal it
+- It no longer takes an intruder photo or counts as a failed unlock when started, and no longer needs the overlay permission
+- Volumes are restored even if the app is killed while shut down
+
+#### v2.3.4 - Spectra AI Polish & Bug Fixes Update
+Spectra AI works with more providers and explains problems clearly.
+- Fixed the "No endpoints found that support tool use" error with OpenRouter: Spectra now only routes to models that can use tools
+- If a model can't use tools, you get a clear message and an "Answer without tools" button instead of raw error text
+- New providers: OpenRouter, OpenAI, DeepSeek and Mistral, with "Browse models" for each
+- The Spectra AI title no longer breaks onto two lines, and the sheet grows as the chat gets longer
+- The Shizuku and API key notices are smaller and scroll with the chat
+- Starter prompts are grouped by topic, with haptic feedback and selectable replies
+
+#### v2.3.5 - Spectra AI Polish & Bug Fixes Update
+Cleaner error handling and a searchable full model picker for Spectra AI.
+- Fixed OpenRouter low-credit errors by capping default output tokens and adding a clear credit message with a Top up shortcut
+- Fixed "Answer without tools" not appearing when a provider rejects tool parameters on a chat-only model
+- Rebuilt Browse models into a searchable floating picker showing all models with Tools, Free, context size, and price tags
+- Added a warning in AI settings when the selected model cannot use tools, and made Change model scroll straight to the Model section
+- Added spacing between the Spectra AI title and Trust chip, and collapsed older chat errors into expandable single-line rows
+
+#### v2.3.6 - Charging Animation Lock Screen & M3E Polish Update
+Lock screen charging animation support and Material 3 Expressive loader ring polish.
+- Added `ChargingLockScreenActivity` so charging animations display cleanly over the lock screen when locked, with Shizuku fallback if background activity launch is blocked
+- Upgraded the M3E Loader Ring style with `CircularWavyProgressIndicator`, scalloped bolt badge, and grouped stat tiles (Power, Time left, Temperature)
+- Enabled "Show on Lock Screen" by default and updated its description in Charging Animation settings
+
+#### v2.3.7 - Fake Shutdown Upgrade (Beta)
+Full Fake Shutdown overhaul with automatic power-dialog interception, persistent state, DND silence, custom PIN/duress exit, and selectable shutdown looks.
+- **Foundations & Persistence:** Fixed screen locking via `AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN`, persisted active state across process restarts, cleared state on real reboot, and added `ACTION_SCREEN_ON` re-locking
+- **Auto-Trigger:** Automatically intercepts the system power dialog when locked (or always active) using learned signatures + `GlobalActions` heuristics and repeated Back dismissal, with optional routing from Spectra's power menu
+- **Convincing Blackout:** Added DND / ringer silence (with alarm option), incoming-call cover-up, Pixel / One UI / Minimal / 0% Battery styles, and an offline charging indicator
+- **Exit & Safety:** Added 4–12 digit Spectra PIN exit, silent SOS duress PIN, intruder selfie on 3 wrong PINs, configurable max duration, and a 3-minute auto-ending test mode
+- **Settings UI:** Added a dedicated Security → Fake Shutdown screen with permission checks, dialog learning, and window diagnostics
+
+#### v2.3.8 - System, Display & Media Reliability Update (Beta)
+Comprehensive bugfixes and open-source architecture upgrades across 12 Spectra features.
+- **Notifications & Permissions:** Added first-launch `POST_NOTIFICATIONS` prompt, dedicated Post Notifications row in Settings, API 30+ Notification Listener detail deep-link + App Info fallback, and fixed `NotificationHub` cold-start race & resume refresh
+- **OS Blur, Theme Patcher & GPU Renderer:** Fixed live Shizuku/Battery Saver blur status, `ThemePatcherService` cancellation/narrow store matching/running flow, and `GpuRenderer` `skiagl` prop + Gama-style user-app force-stop apply
+- **Hotspot Manager (Delta Binder IPC):** Upgraded to Shizuku `ITetheringConnector` + `IWifiManager` + atomic `SoftApConfiguration` with shell fallbacks, fixed SSID/passphrase save, and moved checks off the main thread
+- **Activity Studio & Universal PiP:** Fixed `LaunchProxyActivity` async finish race, typed extras (`int:`/`long:`/`bool:`), Activity filter chips, `PipHelper` overlay display ID & `mCurrentFocus` regex parsing, and added native freeform launch
+- **Secondary Display & Screensaver:** Moved external `Presentation` into `SecondaryDisplayManager` to survive rotation/navigation, fixed `screensaver_config.xml` settings activity, Matrix Rain trail bitmap, Deep Space star recycling, and Floating Orbs hue animation
+- **Walkie Talkie & Music Leveler:** Added UDP 50007 broadcast chat listener, self-echo filtering, `MulticastLock`, `MusicLeveler` `RECORD_AUDIO` prompt, `stopService()` background fix, and main-thread overlay posting
+
+#### v2.3.9 - Home Favorites & M3E Swipe Actions (Beta)
+Added Material 3 Expressive / Petal swipe-to-favorite and swipe-to-hide on Home.
+- **Swipe Right to Favorite:** Built `PetalSwipeActionRow` around `SwipeToDismissBox` with tonal M3E containers, `rememberPetalGroupShape` clipping, and `fastSpatialSpec` spring feedback (zero borders)
+- **Swipe Left to Hide + Undo:** Swiping left hides a feature via `HIDDEN_FEATURE_ROUTES` and shows an Undo snackbar
+- **Favorites Section & Filter Chip:** Added a collapsible **Favorites** section at the top of Home and a **Favorites** category filter chip, persisted in `FAVORITE_FEATURE_ROUTES`
+
+---
+
+
 ## [v2.3.9] — 2026-12-07
 
 ### Spectra v2.3.9 (239) - Home Favorites & M3E Swipe Actions (Beta)
