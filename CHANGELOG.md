@@ -1,5 +1,24 @@
 # Spectra Changelog
 
+## [v2.3.2] — 2026-12-07
+
+### Spectra v2.3.2 (232) - Polish & Bug Fixes Update
+
+Cleaner dialogs and sheets across the app.
+
+- Dialogs now blur the whole page behind them and no longer show page text through the card
+- Long dialogs scroll inside, so the buttons are never pushed off screen
+- Dialogs and sheets stay clear of the keyboard and the navigation bar
+
+#### ✨ New Features
+- **ai**: import spectra-ai-phase6-7.zip
+
+#### 🐛 Bug Fixes
+- **ui**: import spectra-2.3.2-dialog-fix.zip (v2.3.2)
+
+---
+
+
 ## [v2.3.1] — 2026-12-07
 
 ### Spectra v2.3.1 (231) - Frosted Volume Panel
