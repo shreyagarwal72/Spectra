@@ -49,6 +49,7 @@ class AppLockGateActivity : FragmentActivity() {
     private var targetPackage by mutableStateOf("")
     private var statusText by mutableStateOf<String?>(null)
     private var authInFlight = false
+    private var failedAttempts = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,6 +124,17 @@ class AppLockGateActivity : FragmentActivity() {
         promptAuth()
     }
 
+    override fun onStart() {
+        super.onStart()
+        AppLockManager.gatePackage = targetPackage.ifEmpty { null }
+    }
+
+    /** A stopped gate (Home, recents) must not keep suppressing the prompt for its package. */
+    override fun onStop() {
+        if (AppLockManager.gatePackage == targetPackage) AppLockManager.gatePackage = null
+        super.onStop()
+    }
+
     override fun onDestroy() {
         if (AppLockManager.gatePackage == targetPackage) AppLockManager.gatePackage = null
         super.onDestroy()
@@ -165,6 +177,13 @@ class AppLockGateActivity : FragmentActivity() {
                     authInFlight = false
                     AppLockManager.markUnlocked(targetPackage)
                     finish()
+                }
+
+                override fun onAuthenticationFailed() {
+                    // Wrong finger/face: after a few misses take an intruder photo like Hammer does.
+                    if (++failedAttempts == 3) {
+                        runCatching { app.spectra.tweaker.features.intruder.IntruderService.onFailedUnlock(this@AppLockGateActivity) }
+                    }
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {

@@ -272,7 +272,9 @@ fun PrivacyGuardScreen(navController: NavController) {
 
             item(key = "applock_apps") {
                 var locked by remember { mutableStateOf(app.spectra.tweaker.features.applock.AppLockManager.getLockedPackages(context)) }
-                val lockable = remember {
+                var lockable by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    lockable = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     val pm = context.packageManager
                     runCatching {
                         pm.getInstalledApplications(0)
@@ -280,6 +282,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             .map { pm.getApplicationLabel(it).toString() to it.packageName }
                             .sortedBy { it.first.lowercase() }
                     }.getOrDefault(emptyList())
+                    }
                 }
                 PetalSettingsSection(title = "Locked Apps") {
                     app.spectra.tweaker.ui.m3e.PetalRowGroup {

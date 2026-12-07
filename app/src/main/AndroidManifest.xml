@@ -282,6 +282,16 @@
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
+        <activity android:name=".features.powermenu.FakeShutdownActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Spectra"
+            android:taskAffinity=""
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
         <!-- Own task (empty affinity) so finishing after unlock returns to the locked app, not Spectra. -->
         <activity android:name=".features.applock.AppLockGateActivity"
             android:exported="false"

@@ -620,6 +620,12 @@ class SpectraAccessibilityService : AccessibilityService() {
             return
         }
 
+        // Home, recents or the notification shade must not reveal the phone is not really off.
+        if (app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.isShowing() && !ours) {
+            app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.bringToFront(this)
+            return
+        }
+
         if (powerMenuTrigger == PowerMenuTrigger.COVER && !ours) {
             val menuBusy = powerMenu?.isShowing == true || powerMenuBusy
             if (PowerDialogDetector.shouldCover(pkg, cls, text, menuBusy)) {

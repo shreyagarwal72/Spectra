@@ -19,6 +19,12 @@ class ArmedModeTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
+        // The tile is reachable from the lock screen: whoever holds a stolen phone must not be able
+        // to switch the guards off without unlocking it first.
+        if (isLocked) unlockAndRun { toggleArmed() } else toggleArmed()
+    }
+
+    private fun toggleArmed() {
         val armed = !isArmed()
         SimStateReceiver.setEnabled(this, armed)
         ChargerTamperReceiver.setEnabled(this, armed)

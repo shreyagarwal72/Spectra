@@ -1,5 +1,6 @@
 package app.spectra.tweaker.features.securitymotion
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.hardware.*
 import android.os.Handler
@@ -8,6 +9,7 @@ import kotlin.math.sqrt
 
 class SecurityMotionManager(private val context: Context) : SensorEventListener {
     private val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
     private val handler = Handler(Looper.getMainLooper())
     private var running = false
     var sensitivity = 0.5f
@@ -18,6 +20,7 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener 
     private val gravityEma = FloatArray(3)
     private var seeded = false
     private var sampleCount = 0
+    private var wasLocked = false
     private val SETTLE_SAMPLES = 15   // let the phone rest after arming (~3 s at SENSOR_DELAY_NORMAL)
 
     // Cooldown
@@ -42,6 +45,19 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener 
         val alpha = 0.9f
         for (i in 0..2) gravityEma[i] = alpha * gravityEma[i] + (1f - alpha) * v[i]
 
+        // Only a locked phone is "guarded": walking or shaking it while you are using it is not theft.
+        // Each time the phone becomes locked, wait for it to settle so putting it down doesn't count.
+        val locked = keyguard?.isKeyguardLocked ?: true
+        if (!locked) {
+            wasLocked = false
+            sampleCount = 0
+            return
+        }
+        if (!wasLocked) {
+            wasLocked = true
+            sampleCount = 0
+        }
+
         if (++sampleCount < SETTLE_SAMPLES) return
         val mag = sqrt(dx * dx + dy * dy + dz * dz)
 
@@ -56,10 +72,10 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener 
 
     fun start() {
         if (running) return
-        sampleCount = 0; seeded = false; lastAlarm = 0L
+        sampleCount = 0; seeded = false; wasLocked = false; lastAlarm = 0L
         gravityEma.fill(0f)
         // A wake-up accelerometer keeps delivering events (and wakes the CPU) while the screen is
-        // off, which is exactly when a theft alarm matters. Hammer holds a wake lock for this.
+        // off, which is exactly when a theft alarm matters.
         val sensor = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER, true)
             ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         sensor?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }

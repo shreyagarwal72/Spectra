@@ -160,10 +160,11 @@ class SpectraForegroundService : Service() {
                 }
             }
             launch {
+                AppPreferences.get(AppPreferences.SECURITY_MOTION_SENSITIVITY, 0.5f).collect { securityMotionManager.sensitivity = it }
+            }
+            launch {
                 AppPreferences.get(AppPreferences.SECURITY_MOTION_ENABLED, false).collect { enabled ->
                     if (enabled) {
-                        val sens = AppPreferences.get(AppPreferences.SECURITY_MOTION_SENSITIVITY, 0.5f).first()
-                        securityMotionManager.sensitivity = sens
                         securityMotionManager.onMotionDetected = {
                             val nm = getSystemService(NotificationManager::class.java)
                             nm?.notify(SECURITY_NOTIF_ID,
