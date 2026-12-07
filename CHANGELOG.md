@@ -1,5 +1,28 @@
 # Spectra Changelog
 
+## [v2.3.8] — 2026-12-07
+
+### Spectra v2.3.8 (238) - System, Display & Media Reliability Update (Beta)
+
+Comprehensive bugfixes and open-source architecture upgrades across 12 Spectra features.
+
+- **Notifications & Permissions:** Added first-launch `POST_NOTIFICATIONS` prompt, dedicated Post Notifications row in Settings, API 30+ Notification Listener detail deep-link + App Info fallback, and fixed `NotificationHub` cold-start race & resume refresh
+- **OS Blur, Theme Patcher & GPU Renderer:** Fixed live Shizuku/Battery Saver blur status, `ThemePatcherService` cancellation/narrow store matching/running flow, and `GpuRenderer` `skiagl` prop + Gama-style user-app force-stop apply
+- **Hotspot Manager (Delta Binder IPC):** Upgraded to Shizuku `ITetheringConnector` + `IWifiManager` + atomic `SoftApConfiguration` with shell fallbacks, fixed SSID/passphrase save, and moved checks off the main thread
+- **Activity Studio & Universal PiP:** Fixed `LaunchProxyActivity` async finish race, typed extras (`int:`/`long:`/`bool:`), Activity filter chips, `PipHelper` overlay display ID & `mCurrentFocus` regex parsing, and added native freeform launch
+- **Secondary Display & Screensaver:** Moved external `Presentation` into `SecondaryDisplayManager` to survive rotation/navigation, fixed `screensaver_config.xml` settings activity, Matrix Rain trail bitmap, Deep Space star recycling, and Floating Orbs hue animation
+- **Walkie Talkie & Music Leveler:** Added UDP 50007 broadcast chat listener, self-echo filtering, `MulticastLock`, `MusicLeveler` `RECORD_AUDIO` prompt, `stopService()` background fix, and main-thread overlay posting
+
+#### 🐛 Bug Fixes
+- **build**: fix Kotlin compile errors and run unit tests in CI
+- **features**: repair and upgrade 12 system, display, and media features
+
+#### 🧪 Tests
+- **ci**: add ActivityStudioHelperTest and scope CI unit tests to maintained suites
+
+---
+
+
 ## [v2.3.7] — 2026-12-07
 
 ### Spectra v2.3.7 (237) - Fake Shutdown Upgrade (Beta)
