@@ -144,6 +144,8 @@ class MainActivity : ComponentActivity() {
             }
         } else if (intent?.getStringExtra("route") == "notifications") {
             Screen.Notifications.route
+        } else if (intent?.getStringExtra("route") == "control_center") {
+            Screen.ControlCenter.route
         } else if (intent?.getStringExtra("route") == "soundmaster") {
             Screen.SoundMaster.route
         } else if (intent?.getStringExtra("route") == "live_caption") {

@@ -437,6 +437,26 @@ object AppPreferences {
     val AI_SHARE_SCREEN = booleanPreferencesKey("ai_share_screen")
     val AI_ACTION_LOG_JSON = stringPreferencesKey("ai_action_log_json")
 
+    // Control Center (custom M3E replacement for the system quick settings shade)
+    val CC_ENABLED = booleanPreferencesKey("cc_enabled")
+    val CC_STYLE = stringPreferencesKey("cc_style") // "android15" or "android17"
+    val CC_EDGE_ZONE = booleanPreferencesKey("cc_edge_zone")
+    val CC_ZONE_SIDE = stringPreferencesKey("cc_zone_side") // "right", "left" or "full"
+    val CC_ZONE_WIDTH = floatPreferencesKey("cc_zone_width") // share of the screen width, 0.2..1
+    val CC_COVER_QS = booleanPreferencesKey("cc_cover_qs")
+    val CC_COVER_KEYWORD = stringPreferencesKey("cc_cover_keyword")
+    val CC_LOCKSCREEN = booleanPreferencesKey("cc_lockscreen")
+    val CC_BLUR_DP = floatPreferencesKey("cc_blur_dp")
+    val CC_DIM = floatPreferencesKey("cc_dim")
+    val CC_THEME = stringPreferencesKey("cc_theme") // "system", "light" or "dark"
+    val CC_DYNAMIC = booleanPreferencesKey("cc_dynamic")
+    val CC_COLOR = stringPreferencesKey("cc_color")
+    val CC_HAPTICS = booleanPreferencesKey("cc_haptics")
+    val CC_SHOW_VOLUME = booleanPreferencesKey("cc_show_volume")
+    val CC_SHOW_MEDIA = booleanPreferencesKey("cc_show_media")
+    val CC_LAYOUT_15 = stringPreferencesKey("cc_layout_15")
+    val CC_LAYOUT_17 = stringPreferencesKey("cc_layout_17")
+
     // Welcome popup (shown once after first-launch swipe)
     // Screen Locked Security
     fun <T> get(key: Preferences.Key<T>, default: T): Flow<T> =

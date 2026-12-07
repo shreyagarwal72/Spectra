@@ -1,0 +1,1020 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.features.controlcenter
+
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import android.text.format.DateFormat
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.BrightnessMedium
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+
+// ---- root ----------------------------------------------------------------------------------
+
+@Composable
+internal fun ControlCenterRoot(controller: ControlCenterController) {
+    val cfg = controller.config.value ?: return
+    val dark = when (cfg.theme) {
+        CcPrefs.THEME_DARK -> true
+        CcPrefs.THEME_LIGHT -> false
+        else -> isSystemInDarkTheme()
+    }
+    SpectraExpressiveTheme(
+        darkTheme = dark,
+        dynamicColor = cfg.dynamicColor,
+        customPrimaryHex = if (cfg.dynamicColor) "" else cfg.customHex,
+    ) {
+        CcSurface(controller, cfg, dark)
+    }
+}
+
+private fun statusBarHeightDp(context: Context): Dp {
+    val res = context.resources
+    val id = res.getIdentifier("status_bar_height", "dimen", "android")
+    val density = res.displayMetrics.density
+    val px = if (id > 0) res.getDimensionPixelSize(id) else (24 * density).toInt()
+    return (px / density).dp
+}
+
+@Composable
+private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: Boolean) {
+    val context = LocalContext.current
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val statusBar = remember { statusBarHeightDp(context) }
+    val scroll = rememberScrollState()
+    val snapshot = controller.state.snapshot.value
+    val media = controller.mediaTracker.media.value
+    val open = controller.openState.value
+    val editing = controller.editing.value
+
+    // The window's blur grows with the pull.
+    LaunchedEffect(controller) {
+        snapshotFlow { controller.progress.floatValue }.collect { controller.applyBlur(it) }
+    }
+
+    // Spring to open or closed whenever the controller asks (release, tap, tile, Back).
+    val token = controller.settleToken.intValue
+    LaunchedEffect(token) {
+        val target = controller.settleTarget ?: return@LaunchedEffect
+        animate(
+            initialValue = controller.progress.floatValue,
+            targetValue = target,
+            initialVelocity = controller.settleVelocity,
+            animationSpec = spring(
+                dampingRatio = if (target > 0f) 0.82f else 1f,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        ) { value, _ -> controller.progress.floatValue = value }
+        controller.progress.floatValue = target
+        controller.onSettled(target)
+    }
+
+    val scrimBase = if (dark) Color.Black else Color.White
+    val dim = if (controller.hasBlur) cfg.dim else maxOf(cfg.dim, 0.6f)
+
+    Box(Modifier.fillMaxSize()) {
+        // Fallback when the window cannot blur: a blurred screenshot fading in with the pull.
+        val shot = controller.backdrop.value
+        if (shot != null) {
+            val image = remember(shot) { shot.asImageBitmap() }
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = controller.progress.floatValue.coerceIn(0f, 1f)
+                        scaleX = 1.1f
+                        scaleY = 1.1f
+                    }
+                    .blur((cfg.blurDp / 3f).dp, BlurredEdgeTreatment.Unbounded),
+            )
+        }
+
+        // Dim, and tap anywhere outside the panel to close.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val a = (dim * controller.progress.floatValue).coerceIn(0f, 0.92f)
+                    drawRect(scrimBase.copy(alpha = a))
+                }
+                .pointerInput(open) {
+                    if (open) detectTapGestures { controller.requestClose() }
+                }
+        )
+
+        Column(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .onSizeChanged { controller.panelHeightPx = it.height }
+                .graphicsLayer {
+                    val p = controller.progress.floatValue
+                    translationY = -(1f - p) * size.height
+                    alpha = (p * 2f).coerceIn(0f, 1f)
+                }
+                .ccSwipeToClose(open && !editing && scroll.maxValue == 0, controller)
+                .heightIn(max = screenHeight)
+                .verticalScroll(scroll)
+                .padding(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CcHeader(snapshot)
+            CcSliders(controller, cfg, snapshot)
+
+            if (editing) {
+                CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
+            } else {
+                CcTileGrid(controller, cfg, cfg.layout)
+                CcEditRow(controller, cfg)
+            }
+
+            if (!editing && cfg.showMedia && media != null) {
+                CcMediaCard(media, cfg.style) { controller.openMediaApp(media.packageName) }
+            }
+            if (!editing) CcFooter(controller)
+            CcGrabber()
+        }
+    }
+}
+
+/**
+ * Upward drag anywhere on the open panel closes it, following the finger. It watches in the
+ * Initial pass so it can claim the drag before the tiles do, but only starts for a mostly
+ * vertical, upward move, so sliders (horizontal) and taps are untouched.
+ */
+private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterController): Modifier {
+    if (!enabled) return this
+    return pointerInput(controller) {
+        val slop = viewConfiguration.touchSlop
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val tracker = VelocityTracker()
+            tracker.addPosition(down.uptimeMillis, down.position)
+            var totalX = 0f
+            var totalY = 0f
+            var dragging = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) {
+                    if (dragging) controller.settle(tracker.calculateVelocity().y)
+                    break
+                }
+                tracker.addPosition(change.uptimeMillis, change.position)
+                val delta = change.positionChange()
+                totalX += delta.x
+                totalY += delta.y
+                if (!dragging && -totalY > slop && -totalY > abs(totalX)) dragging = true
+                if (dragging) {
+                    change.consume()
+                    controller.dragBy(delta.y / controller.panelHeightPx.coerceAtLeast(1))
+                }
+            }
+        }
+    }
+}
+
+// ---- header --------------------------------------------------------------------------------
+
+@Composable
+private fun rememberMinuteClock(): Long {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(60_000L - now % 60_000L + 30L)
+        }
+    }
+    return now
+}
+
+@Composable
+private fun CcHeader(snapshot: CcSnapshot) {
+    val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
+    val now = rememberMinuteClock()
+    val time = remember(now) { DateFormat.getTimeFormat(context).format(Date(now)) }
+    val date = remember(now) { SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Date(now)) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(time, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+            Text(date, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface.copy(alpha = 0.75f))
+        }
+        Row(
+            Modifier
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerHigh.copy(alpha = 0.7f))
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (snapshot.charging) {
+                Icon(Icons.Rounded.Bolt, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
+            }
+            Text("${snapshot.batteryPercent}%", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
+        }
+    }
+}
+
+// ---- sliders -------------------------------------------------------------------------------
+
+@Composable
+private fun CcSliders(controller: ControlCenterController, cfg: CcConfig, snapshot: CcSnapshot) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    var brightness by remember { mutableFloatStateOf(snapshot.brightness) }
+    var draggingBrightness by remember { mutableStateOf(false) }
+    LaunchedEffect(snapshot.brightness) { if (!draggingBrightness) brightness = snapshot.brightness }
+
+    var volume by remember { mutableFloatStateOf(snapshot.volume) }
+    var draggingVolume by remember { mutableStateOf(false) }
+    LaunchedEffect(snapshot.volume) { if (!draggingVolume) volume = snapshot.volume }
+
+    val is17 = cfg.style == CC_STYLE_17
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CcSlider(
+                value = brightness,
+                icon = Icons.Rounded.BrightnessMedium,
+                style = cfg.style,
+                haptics = cfg.haptics,
+                modifier = Modifier.weight(1f),
+                onChange = { brightness = it; controller.onBrightnessChange(it) },
+                onDragging = { draggingBrightness = it },
+                onFinished = { controller.onBrightnessFinished(brightness) },
+            )
+            if (is17) {
+                val auto = snapshot.autoBrightness
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(if (auto) scheme.primary else scheme.surfaceContainerHigh.copy(alpha = 0.7f))
+                        .pointerInput(auto) {
+                            detectTapGestures {
+                                if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                controller.onAutoBrightness(!auto)
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.BrightnessAuto,
+                        contentDescription = "Adaptive brightness",
+                        tint = if (auto) scheme.onPrimary else scheme.onSurface,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+        }
+        if (cfg.showVolume) {
+            CcSlider(
+                value = volume,
+                icon = Icons.Rounded.VolumeUp,
+                style = cfg.style,
+                haptics = cfg.haptics,
+                modifier = Modifier.fillMaxWidth(),
+                onChange = { volume = it; controller.onVolumeChange(it) },
+                onDragging = { draggingVolume = it },
+                onFinished = { controller.state.requestRefresh(100L) },
+            )
+        }
+    }
+}
+
+/**
+ * Android 17: Material 3 Expressive slider (filled track, a gap, a vertical handle, a gap, then the
+ * remaining track). Android 15: the system pill slider with no handle and the icon at the start.
+ */
+@Composable
+private fun CcSlider(
+    value: Float,
+    icon: ImageVector,
+    style: String,
+    haptics: Boolean,
+    modifier: Modifier,
+    onChange: (Float) -> Unit,
+    onDragging: (Boolean) -> Unit,
+    onFinished: () -> Unit,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    val is17 = style == CC_STYLE_17
+    val height = if (is17) 56.dp else 52.dp
+    val track = if (is17) scheme.secondaryContainer else scheme.surfaceContainerHighest
+    val fill = scheme.primary
+    var lastStep by remember { mutableFloatStateOf(-1f) }
+
+    fun emit(fraction: Float) {
+        val v = fraction.coerceIn(0f, 1f)
+        val step = (v * 20f).toInt().toFloat()
+        if (haptics && step != lastStep) {
+            lastStep = step
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+        onChange(v)
+    }
+
+    Box(
+        modifier
+            .height(height)
+            .then(if (is17) Modifier else Modifier.clip(RoundedCornerShape(height / 2)).background(track))
+            .drawBehind {
+                val v = value.coerceIn(0f, 1f)
+                val h = size.height
+                if (is17) {
+                    val gap = 5.dp.toPx()
+                    val handleW = 6.dp.toPx()
+                    val big = CornerRadius(h / 2f)
+                    val small = CornerRadius(3.dp.toPx())
+                    val travel = size.width - handleW - gap * 2f
+                    val handleX = (travel * v + gap).coerceIn(gap, size.width - handleW - gap)
+                    // Filled part
+                    val fillW = (handleX - gap).coerceAtLeast(0f)
+                    if (fillW > 0f) {
+                        drawRoundRect(fill, size = Size(fillW, h), cornerRadius = big)
+                        if (fillW > h) drawRect(fill, topLeft = Offset(fillW - h / 2f, 0f), size = Size(h / 2f, h))
+                    }
+                    // Handle
+                    drawRoundRect(fill, topLeft = Offset(handleX, 0f), size = Size(handleW, h), cornerRadius = small)
+                    // Remaining track
+                    val restX = handleX + handleW + gap
+                    val restW = size.width - restX
+                    if (restW > 0f) {
+                        drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(restW, h), cornerRadius = big)
+                        if (restW > h) drawRect(track, topLeft = Offset(restX, 0f), size = Size(h / 2f, h))
+                    }
+                } else {
+                    drawRect(fill, size = Size(size.width * v, h))
+                }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    emit(offset.x / size.width)
+                    onFinished()
+                }
+            }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { onDragging(true) },
+                    onDragEnd = { onDragging(false); onFinished() },
+                    onDragCancel = { onDragging(false); onFinished() },
+                    onHorizontalDrag = { change, _ ->
+                        change.consume()
+                        emit(change.position.x / size.width)
+                    },
+                )
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (value > 0.08f) scheme.onPrimary else scheme.onSurfaceVariant,
+            modifier = Modifier
+                .padding(start = 18.dp)
+                .size(24.dp),
+        )
+    }
+}
+
+// ---- tiles ---------------------------------------------------------------------------------
+
+@Composable
+private fun CcTileView(
+    spec: CcTileSpec,
+    wide: Boolean,
+    on: Boolean,
+    subtitle: String,
+    style: String,
+    modifier: Modifier = Modifier,
+    interactive: Boolean = true,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
+    onDetails: (() -> Unit)? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val is15 = style == CC_STYLE_15
+    val height = if (is15) 72.dp else 76.dp
+    // 15: system look (pill tiles, tonal grey off / primary on). 17: M3E (secondary container off).
+    val offColor = if (is15) scheme.surfaceContainerHigh else scheme.secondaryContainer
+    val container by animateColorAsState(
+        if (on) scheme.primary else offColor,
+        label = "ccTileBg",
+    )
+    val content by animateColorAsState(
+        if (on) scheme.onPrimary else if (is15) scheme.onSurface else scheme.onSecondaryContainer,
+        label = "ccTileFg",
+    )
+    // Android 17 tiles morph: round when off, squarer when on.
+    val radiusTarget = when {
+        is15 -> height / 2
+        wide -> if (on) 28.dp else height / 2
+        on -> 24.dp
+        else -> height / 2
+    }
+    val radius by animateDpAsState(
+        radiusTarget,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+        label = "ccTileRadius",
+    )
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        if (pressed) 0.94f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "ccTileScale",
+    )
+
+    val base = modifier
+        .fillMaxWidth()
+        .height(height)
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .clip(RoundedCornerShape(radius.coerceAtLeast(0.dp)))
+        .background(container)
+    val touch = if (interactive) {
+        base.pointerInput(Unit) {
+            detectTapGestures(
+                onPress = {
+                    pressed = true
+                    tryAwaitRelease()
+                    pressed = false
+                },
+                onTap = { onClick() },
+                onLongPress = { onLongClick() },
+            )
+        }
+    } else base
+
+    Row(
+        touch.padding(horizontal = if (wide) (if (is15) 20.dp else 15.dp) else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (wide) Arrangement.spacedBy(12.dp) else Arrangement.Center,
+    ) {
+        if (wide && !is15) {
+            Box(
+                Modifier
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .background(if (on) scheme.onPrimary.copy(alpha = 0.18f) else scheme.onSecondaryContainer.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (on) spec.icon else spec.iconOff,
+                    contentDescription = spec.label,
+                    tint = content,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        } else {
+            Icon(
+                if (on) spec.icon else spec.iconOff,
+                contentDescription = spec.label,
+                tint = content,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        if (wide) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    spec.label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = content,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = content.copy(alpha = 0.78f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (is15 && spec.hasDetails && onDetails != null && interactive) {
+                Icon(
+                    Icons.Rounded.ChevronRight,
+                    contentDescription = "${spec.label} details",
+                    tint = content,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .pointerInput(Unit) { detectTapGestures { onDetails() } },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CcTileGrid(controller: ControlCenterController, cfg: CcConfig, layout: List<CcLayoutItem>) {
+    val view = LocalView.current
+    val state = controller.state
+    val visible = layout.filter { state.isSupported(it.id) }
+    val rows = remember(visible) { CcTiles.packRows(visible) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                var used = 0
+                row.forEach { item ->
+                    val spec = CcTiles.get(item.id) ?: return@forEach
+                    used += if (item.wide) 2 else 1
+                    Box(Modifier.weight(if (item.wide) 2f else 1f)) {
+                        CcTileView(
+                            spec = spec,
+                            wide = item.wide,
+                            on = state.isOn(spec.id),
+                            subtitle = if (item.wide) state.subtitle(spec.id) else "",
+                            style = cfg.style,
+                            onClick = {
+                                if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                controller.onTileClick(spec)
+                            },
+                            onLongClick = {
+                                if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                controller.onTileLongClick(spec.id)
+                            },
+                            onDetails = { controller.onTileLongClick(spec.id) },
+                        )
+                    }
+                }
+                if (used < 4) Spacer(Modifier.weight((4 - used).toFloat()))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CcEditRow(controller: ControlCenterController, cfg: CcConfig) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (cfg.style == CC_STYLE_15) "Spectra Control Center · Android 15" else "Spectra Control Center · Android 17",
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onSurface.copy(alpha = 0.6f),
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .pointerInput(Unit) { detectTapGestures { controller.editing.value = true } },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Edit, contentDescription = "Edit tiles", tint = scheme.onSurface, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+// ---- edit mode -----------------------------------------------------------------------------
+
+@Composable
+private fun CcEditor(
+    controller: ControlCenterController,
+    cfg: CcConfig,
+    layout: List<CcLayoutItem>,
+    onDone: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val state = controller.state
+    var items by remember { mutableStateOf(layout) }
+    LaunchedEffect(layout) { items = layout }
+
+    val bounds = remember { mutableStateMapOf<String, Rect>() }
+    var dragId by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableStateOf(Offset.Zero) }
+
+    fun commit(list: List<CcLayoutItem>) {
+        items = list
+        controller.saveLayout(list)
+    }
+
+    fun drop() {
+        val id = dragId
+        val start = id?.let { bounds[it]?.center }
+        if (id != null && start != null) {
+            val point = start + dragOffset
+            val target = bounds.entries.firstOrNull { it.key != id && it.value.contains(point) }?.key
+            if (target != null) {
+                val list = items.toMutableList()
+                val from = list.indexOfFirst { it.id == id }
+                val to = list.indexOfFirst { it.id == target }
+                if (from >= 0 && to >= 0) {
+                    list.add(to, list.removeAt(from))
+                    commit(list)
+                }
+            }
+        }
+        dragId = null
+        dragOffset = Offset.Zero
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Edit tiles",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { controller.resetLayout() }) { Text("Reset") }
+            FilledTonalButton(onClick = onDone) { Text("Done") }
+        }
+        Text(
+            "Tap a tile to switch between wide and small. Long-press and drag it onto another tile to move it.",
+            style = MaterialTheme.typography.labelMedium,
+            color = scheme.onSurface.copy(alpha = 0.7f),
+        )
+
+        val visible = items.filter { state.isSupported(it.id) }
+        val rows = CcTiles.packRows(visible)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            rows.forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    var used = 0
+                    row.forEach { item ->
+                        val spec = CcTiles.get(item.id) ?: return@forEach
+                        used += if (item.wide) 2 else 1
+                        Box(
+                            Modifier
+                                .weight(if (item.wide) 2f else 1f)
+                                .onGloballyPositioned { bounds[item.id] = it.boundsInRoot() }
+                                .zIndex(if (dragId == item.id) 1f else 0f)
+                                .graphicsLayer {
+                                    if (dragId == item.id) {
+                                        translationX = dragOffset.x
+                                        translationY = dragOffset.y
+                                        scaleX = 1.05f
+                                        scaleY = 1.05f
+                                    }
+                                }
+                                .pointerInput(item.id) {
+                                    detectTapGestures {
+                                        commit(items.map { if (it.id == item.id) it.copy(wide = !it.wide) else it })
+                                    }
+                                }
+                                .pointerInput(item.id) {
+                                    detectDragGesturesAfterLongPress(
+                                        onDragStart = { dragId = item.id; dragOffset = Offset.Zero },
+                                        onDrag = { change, amount -> change.consume(); dragOffset += amount },
+                                        onDragEnd = { drop() },
+                                        onDragCancel = { dragId = null; dragOffset = Offset.Zero },
+                                    )
+                                },
+                        ) {
+                            CcTileView(
+                                spec = spec,
+                                wide = item.wide,
+                                on = state.isOn(spec.id),
+                                subtitle = if (item.wide) state.subtitle(spec.id) else "",
+                                style = cfg.style,
+                                interactive = false,
+                            )
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(4.dp)
+                                    .size(24.dp)
+                                    .clip(CircleShape)
+                                    .background(scheme.errorContainer)
+                                    .pointerInput(item.id) {
+                                        detectTapGestures { commit(items.filter { it.id != item.id }) }
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = "Remove ${spec.label}",
+                                    tint = scheme.onErrorContainer,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (used < 4) Spacer(Modifier.weight((4 - used).toFloat()))
+                }
+            }
+        }
+
+        val available = CcTiles.all.filter { s -> state.isSupported(s.id) && items.none { it.id == s.id } }
+        if (available.isNotEmpty()) {
+            Text(
+                "Add tiles",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+            )
+            available.chunked(4).forEach { chunk ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    chunk.forEach { spec ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(scheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                                .pointerInput(spec.id) {
+                                    detectTapGestures { commit(items + CcLayoutItem(spec.id, spec.defaultWide)) }
+                                }
+                                .padding(vertical = 12.dp, horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box {
+                                Icon(spec.icon, contentDescription = null, tint = scheme.onSurface, modifier = Modifier.size(24.dp))
+                                Icon(
+                                    Icons.Rounded.Add,
+                                    contentDescription = "Add ${spec.label}",
+                                    tint = scheme.primary,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(12.dp),
+                                )
+                            }
+                            Text(
+                                spec.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = scheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    repeat(4 - chunk.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+// ---- media ---------------------------------------------------------------------------------
+
+@Composable
+private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    var position by remember(media) { mutableLongStateOf(media.currentPosition()) }
+    var seeking by remember(media) { mutableStateOf(false) }
+    LaunchedEffect(media) {
+        while (media.playing) {
+            if (!seeking) position = media.currentPosition()
+            delay(500L)
+        }
+        if (!seeking) position = media.currentPosition()
+    }
+    val controls = media.controller.transportControls
+    val shape = RoundedCornerShape(if (style == CC_STYLE_15) 24.dp else 32.dp)
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(scheme.surfaceContainerHigh.copy(alpha = 0.78f))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(
+                Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(scheme.primaryContainer)
+                    .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
+                contentAlignment = Alignment.Center,
+            ) {
+                val art = media.art
+                if (art != null) {
+                    val image = remember(art) { art.asImageBitmap() }
+                    Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                } else {
+                    Icon(Icons.Rounded.MusicNote, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
+                }
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
+            ) {
+                Text(
+                    media.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (media.artist.isNotBlank()) {
+                    Text(
+                        media.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurface.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            IconButton(onClick = { controls.skipToPrevious() }) {
+                Icon(Icons.Rounded.SkipPrevious, "Previous", tint = scheme.onSurface)
+            }
+            FilledIconButton(onClick = { if (media.playing) controls.pause() else controls.play() }) {
+                Icon(if (media.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (media.playing) "Pause" else "Play")
+            }
+            IconButton(onClick = { controls.skipToNext() }) {
+                Icon(Icons.Rounded.SkipNext, "Next", tint = scheme.onSurface)
+            }
+        }
+        if (media.durationMs > 0) {
+            Slider(
+                value = position.toFloat().coerceIn(0f, media.durationMs.toFloat()),
+                onValueChange = { seeking = true; position = it.toLong() },
+                onValueChangeFinished = {
+                    controls.seekTo(position)
+                    seeking = false
+                },
+                valueRange = 0f..media.durationMs.toFloat(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+// ---- footer --------------------------------------------------------------------------------
+
+@Composable
+private fun CcRoundButton(icon: ImageVector, description: String, accent: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(if (accent) scheme.primaryContainer else scheme.surfaceContainerHigh.copy(alpha = 0.72f))
+            .pointerInput(Unit) { detectTapGestures { onClick() } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            contentDescription = description,
+            tint = if (accent) scheme.onPrimaryContainer else scheme.onSurface,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+@Composable
+private fun CcFooter(controller: ControlCenterController) {
+    val scheme = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier
+                .weight(1f)
+                .height(48.dp)
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerHigh.copy(alpha = 0.72f))
+                .pointerInput(Unit) { detectTapGestures { controller.openSpectraSettings() } }
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
+            Text(
+                "Control Center settings",
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        CcRoundButton(Icons.Rounded.Settings, "Android settings", accent = false) {
+            controller.launch(Intent(Settings.ACTION_SETTINGS))
+        }
+        CcRoundButton(Icons.Rounded.PowerSettingsNew, "Power menu", accent = true) {
+            controller.onTileClick(CcTiles.get(CcTiles.POWER)!!)
+        }
+    }
+}
+
+@Composable
+private fun CcGrabber() {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Spacer(
+            Modifier
+                .width(36.dp)
+                .height(4.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
+        )
+    }
+}

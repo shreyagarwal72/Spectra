@@ -1,0 +1,501 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.features.controlcenter
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.database.ContentObserver
+import android.graphics.Bitmap
+import android.hardware.camera2.CameraManager
+import android.location.LocationManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.wifi.WifiInfo
+import android.net.wifi.WifiManager
+import android.nfc.NfcAdapter
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.provider.Settings
+import android.telephony.TelephonyManager
+import android.text.format.DateFormat
+import android.text.format.DateUtils
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import app.spectra.tweaker.features.hotspot.HotspotManagerHelper
+import com.aistra.hail.services.AutoFreezeService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Everything the panel shows, read in one go. Plain values, so the UI only re-reads on change. */
+data class CcSnapshot(
+    val wifiOn: Boolean = false,
+    val wifiSsid: String? = null,
+    val dataOn: Boolean = false,
+    val bluetoothOn: Boolean = false,
+    val bluetoothDevice: String? = null,
+    val dndOn: Boolean = false,
+    val torchOn: Boolean = false,
+    val airplaneOn: Boolean = false,
+    val autoRotateOn: Boolean = false,
+    val locationOn: Boolean = false,
+    val saverOn: Boolean = false,
+    val darkOn: Boolean = false,
+    val nfcOn: Boolean = false,
+    val nextAlarm: String? = null,
+    val fontScale: Float = 1f,
+    val brightness: Float = 0.5f,
+    val autoBrightness: Boolean = false,
+    val volume: Float = 0.5f,
+    val batteryPercent: Int = 100,
+    val charging: Boolean = false,
+)
+
+/**
+ * Keeps [snapshot] in sync with the real system state while the panel is on screen. It listens
+ * (broadcasts, settings observers, network and torch callbacks) instead of polling, and stops
+ * listening as soon as the panel is closed.
+ */
+class CcStateHolder(context: Context) {
+    private val app: Context = context.applicationContext
+    private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    val snapshot = mutableStateOf(CcSnapshot())
+    val hotspotOn = mutableStateOf(false)
+
+    /** Taps show their result at once; this holds that guess until the system confirms (or 2.5 s pass). */
+    private val overrides = mutableStateMapOf<String, Boolean>()
+    private val overrideExpiry = HashMap<String, Long>()
+
+    private val wifi = app.getSystemService(WifiManager::class.java)
+    private val connectivity = app.getSystemService(ConnectivityManager::class.java)
+    private val audio = app.getSystemService(AudioManager::class.java)
+    private val notifications = app.getSystemService(NotificationManager::class.java)
+    private val power = app.getSystemService(PowerManager::class.java)
+    private val location = app.getSystemService(LocationManager::class.java)
+    private val alarms = app.getSystemService(AlarmManager::class.java)
+    private val camera = app.getSystemService(CameraManager::class.java)
+    private val telephony = app.getSystemService(TelephonyManager::class.java)
+    private val bluetooth: BluetoothAdapter? =
+        app.getSystemService(BluetoothManager::class.java)?.adapter
+    private val nfc: NfcAdapter? = try { NfcAdapter.getDefaultAdapter(app) } catch (_: Exception) { null }
+
+    private val hasFlash = app.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
+    private val hasTelephony = app.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+
+    private var started = false
+    @Volatile private var torch = false
+
+    fun isSupported(id: String): Boolean = when (id) {
+        CcTiles.NFC -> nfc != null
+        CcTiles.DATA -> hasTelephony
+        CcTiles.FLASHLIGHT -> hasFlash
+        CcTiles.BLUETOOTH -> bluetooth != null
+        else -> true
+    }
+
+    // ---- reading ---------------------------------------------------------------------------
+
+    fun isOn(id: String): Boolean = overrides[id] ?: rawOn(id)
+
+    private fun rawOn(id: String): Boolean {
+        val s = snapshot.value
+        return when (id) {
+            CcTiles.INTERNET -> s.wifiOn
+            CcTiles.DATA -> s.dataOn && !s.airplaneOn
+            CcTiles.BLUETOOTH -> s.bluetoothOn
+            CcTiles.DND -> s.dndOn
+            CcTiles.FLASHLIGHT -> s.torchOn
+            CcTiles.AIRPLANE -> s.airplaneOn
+            CcTiles.ROTATE -> s.autoRotateOn
+            CcTiles.LOCATION -> s.locationOn
+            CcTiles.SAVER -> s.saverOn
+            CcTiles.DARK -> s.darkOn
+            CcTiles.NFC -> s.nfcOn
+            CcTiles.HOTSPOT -> hotspotOn.value
+            else -> false
+        }
+    }
+
+    /** The second line of a wide tile. Empty means "show only the title". */
+    fun subtitle(id: String): String {
+        val s = snapshot.value
+        val on = isOn(id)
+        return when (id) {
+            CcTiles.INTERNET -> when {
+                on -> s.wifiSsid ?: "On"
+                s.dataOn && !s.airplaneOn -> "Mobile data"
+                else -> "Off"
+            }
+            CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
+            CcTiles.ALARM -> s.nextAlarm ?: "No alarm"
+            CcTiles.FONT -> "${(s.fontScale * 100f).roundToInt()}%"
+            CcTiles.CAST, CcTiles.SCREENSHOT, CcTiles.LOCK, CcTiles.POWER -> ""
+            else -> if (on) "On" else "Off"
+        }
+    }
+
+    /** Shows the expected result of a tap immediately. */
+    fun setOptimistic(id: String, value: Boolean) {
+        overrides[id] = value
+        overrideExpiry[id] = SystemClock.uptimeMillis() + OPTIMISTIC_MS
+        main.postDelayed({ expireOverrides() }, OPTIMISTIC_MS + 50)
+    }
+
+    fun clearOptimistic(id: String) {
+        overrides.remove(id)
+        overrideExpiry.remove(id)
+    }
+
+    private fun expireOverrides() {
+        val now = SystemClock.uptimeMillis()
+        for (id in overrideExpiry.keys.toList()) {
+            if ((overrideExpiry[id] ?: 0L) <= now) clearOptimistic(id)
+        }
+    }
+
+    // ---- lifecycle -------------------------------------------------------------------------
+
+    private val refreshRunnable = Runnable { refreshNow() }
+
+    fun requestRefresh(delayMs: Long = 60L) {
+        main.removeCallbacks(refreshRunnable)
+        main.postDelayed(refreshRunnable, delayMs)
+    }
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = requestRefresh()
+    }
+
+    private val observer = object : ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) = requestRefresh()
+    }
+
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = requestRefresh()
+        override fun onLost(network: Network) = requestRefresh()
+        override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = requestRefresh()
+    }
+
+    private val torchCallback = object : CameraManager.TorchCallback() {
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            torch = enabled
+            requestRefresh(0L)
+        }
+    }
+
+    private val audioDeviceCallback = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = requestRefresh()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = requestRefresh()
+    }
+
+    @Suppress("DEPRECATION")
+    fun start() {
+        if (started) return
+        started = true
+
+        val filter = IntentFilter().apply {
+            addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
+            addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+            addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            addAction(LocationManager.MODE_CHANGED_ACTION)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
+            addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
+            addAction(Intent.ACTION_CONFIGURATION_CHANGED)
+            addAction("android.media.VOLUME_CHANGED_ACTION")
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                app.registerReceiver(receiver, filter)
+            }
+        } catch (_: Exception) {
+        }
+
+        val cr = app.contentResolver
+        listOf(
+            Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),
+            Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS_MODE),
+            Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION),
+            Settings.System.getUriFor(Settings.System.FONT_SCALE),
+            Settings.Global.getUriFor("mobile_data"),
+            Settings.Global.getUriFor("low_power"),
+        ).forEach { runCatching { cr.registerContentObserver(it, false, observer) } }
+
+        runCatching { connectivity.registerDefaultNetworkCallback(networkCallback, main) }
+        runCatching { camera.registerTorchCallback(torchCallback, main) }
+        runCatching { audio.registerAudioDeviceCallback(audioDeviceCallback, main) }
+
+        refreshNow()
+    }
+
+    fun stop() {
+        if (!started) return
+        started = false
+        main.removeCallbacksAndMessages(null)
+        runCatching { app.unregisterReceiver(receiver) }
+        runCatching { app.contentResolver.unregisterContentObserver(observer) }
+        runCatching { connectivity.unregisterNetworkCallback(networkCallback) }
+        runCatching { camera.unregisterTorchCallback(torchCallback) }
+        runCatching { audio.unregisterAudioDeviceCallback(audioDeviceCallback) }
+        scope.cancel()
+    }
+
+    /** Asks the hotspot state (a shell call, so off the main thread). Only call when the tile is in use. */
+    fun refreshHotspot() {
+        scope.launch(Dispatchers.IO) {
+            val on = runCatching { HotspotManagerHelper.isHotspotEnabled(app) }.getOrDefault(false)
+            launch(Dispatchers.Main) { hotspotOn.value = on }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun refreshNow() {
+        val cr = app.contentResolver
+        val battery = app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+
+        val next = CcSnapshot(
+            wifiOn = runCatching { wifi.isWifiEnabled }.getOrDefault(false),
+            wifiSsid = readSsid(),
+            dataOn = readDataOn(),
+            bluetoothOn = runCatching { bluetooth?.isEnabled == true }.getOrDefault(false),
+            bluetoothDevice = readBluetoothDevice(),
+            dndOn = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL &&
+                notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
+            torchOn = torch,
+            airplaneOn = Settings.Global.getInt(cr, Settings.Global.AIRPLANE_MODE_ON, 0) == 1,
+            autoRotateOn = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 0) == 1,
+            locationOn = runCatching { location.isLocationEnabled }.getOrDefault(false),
+            saverOn = power.isPowerSaveMode,
+            darkOn = (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES,
+            nfcOn = runCatching { nfc?.isEnabled == true }.getOrDefault(false),
+            nextAlarm = readNextAlarm(),
+            fontScale = Settings.System.getFloat(cr, Settings.System.FONT_SCALE, 1f),
+            brightness = CcBrightness.read(app),
+            autoBrightness = CcBrightness.isAuto(app),
+            volume = CcVolume.read(app),
+            batteryPercent = if (level >= 0 && scale > 0) (level * 100 / scale) else 100,
+            charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL,
+        )
+        snapshot.value = next
+
+        // The system confirmed a tap: drop the guess.
+        for (id in overrides.keys.toList()) {
+            if (overrides[id] == rawOn(id)) clearOptimistic(id)
+        }
+    }
+
+    private fun readDataOn(): Boolean = try {
+        telephony.isDataEnabled
+    } catch (_: Exception) {
+        Settings.Global.getInt(app.contentResolver, "mobile_data", 1) == 1
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readSsid(): String? {
+        return try {
+            val caps = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return null
+            if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return null
+            var ssid = (caps.transportInfo as? WifiInfo)?.ssid
+            if (ssid == null || ssid == WifiManager.UNKNOWN_SSID) ssid = wifi.connectionInfo?.ssid
+            ssid = ssid?.trim('"')
+            if (ssid.isNullOrBlank() || ssid == WifiManager.UNKNOWN_SSID) null else ssid
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** The connected Bluetooth audio device. Needs no Bluetooth permission this way. */
+    private fun readBluetoothDevice(): String? = try {
+        audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                    it.type == AudioDeviceInfo.TYPE_HEARING_AID
+            }
+            ?.productName?.toString()?.takeIf { it.isNotBlank() }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun readNextAlarm(): String? = try {
+        val info = alarms.nextAlarmClock
+        if (info == null) null else {
+            val time = DateFormat.getTimeFormat(app).format(Date(info.triggerTime))
+            if (DateUtils.isToday(info.triggerTime)) time
+            else SimpleDateFormat("EEE", Locale.getDefault()).format(Date(info.triggerTime)) + " " + time
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    private companion object {
+        const val OPTIMISTIC_MS = 2500L
+    }
+}
+
+// ---- media ---------------------------------------------------------------------------------
+
+class CcMedia(
+    val controller: MediaController,
+    val packageName: String,
+    val title: String,
+    val artist: String,
+    val art: Bitmap?,
+    val playing: Boolean,
+    val positionMs: Long,
+    val durationMs: Long,
+    val updatedAt: Long,
+    val speed: Float,
+) {
+    /** Where playback is right now, projected from the last report. */
+    fun currentPosition(): Long {
+        if (!playing) return positionMs
+        val projected = positionMs + ((SystemClock.elapsedRealtime() - updatedAt) * speed).toLong()
+        return if (durationMs > 0) projected.coerceIn(0L, durationMs) else projected.coerceAtLeast(0L)
+    }
+}
+
+/**
+ * Follows the active media session through Spectra's notification-listener service (Android only
+ * hands media sessions to an enabled listener). Without that access, [listenerMissing] is true.
+ */
+class CcMediaTracker(context: Context) {
+    private val app: Context = context.applicationContext
+    private val handler = Handler(Looper.getMainLooper())
+    private val manager = app.getSystemService(MediaSessionManager::class.java)
+    private val component = ComponentName(app, AutoFreezeService::class.java)
+
+    val media = mutableStateOf<CcMedia?>(null)
+    val listenerMissing = mutableStateOf(false)
+
+    private var controller: MediaController? = null
+    private var started = false
+
+    private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list -> pick(list) }
+
+    private val callback = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(state: PlaybackState?) = publish()
+        override fun onMetadataChanged(metadata: MediaMetadata?) = publish()
+        override fun onSessionDestroyed() {
+            refreshSessions()
+        }
+    }
+
+    fun start() {
+        if (started) return
+        started = true
+        try {
+            manager.addOnActiveSessionsChangedListener(sessionsListener, component, handler)
+            listenerMissing.value = false
+            refreshSessions()
+        } catch (_: SecurityException) {
+            listenerMissing.value = true
+            media.value = null
+        } catch (_: Exception) {
+            media.value = null
+        }
+    }
+
+    fun stop() {
+        if (!started) return
+        started = false
+        runCatching { manager.removeOnActiveSessionsChangedListener(sessionsListener) }
+        runCatching { controller?.unregisterCallback(callback) }
+        controller = null
+        handler.removeCallbacksAndMessages(null)
+    }
+
+    private fun refreshSessions() {
+        try {
+            pick(manager.getActiveSessions(component))
+        } catch (_: Exception) {
+            media.value = null
+        }
+    }
+
+    private fun pick(list: List<MediaController>?) {
+        val all = list.orEmpty()
+        val best = all.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            ?: all.firstOrNull { it.metadata != null }
+        if (best?.sessionToken != controller?.sessionToken) {
+            runCatching { controller?.unregisterCallback(callback) }
+            controller = best
+            best?.registerCallback(callback, handler)
+        }
+        publish()
+    }
+
+    private fun publish() {
+        val c = controller
+        val md = c?.metadata
+        if (c == null || md == null) {
+            media.value = null
+            return
+        }
+        val title = md.getString(MediaMetadata.METADATA_KEY_TITLE)
+            ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+            ?: ""
+        if (title.isBlank()) {
+            media.value = null
+            return
+        }
+        val artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST)
+            ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+            ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
+            ?: ""
+        val art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+            ?: md.getBitmap(MediaMetadata.METADATA_KEY_ART)
+            ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+        val state = c.playbackState
+        media.value = CcMedia(
+            controller = c,
+            packageName = c.packageName,
+            title = title,
+            artist = artist,
+            art = art,
+            playing = state?.state == PlaybackState.STATE_PLAYING,
+            positionMs = state?.position ?: 0L,
+            durationMs = md.getLong(MediaMetadata.METADATA_KEY_DURATION),
+            updatedAt = state?.lastPositionUpdateTime ?: SystemClock.elapsedRealtime(),
+            speed = state?.playbackSpeed ?: 1f,
+        )
+    }
+}

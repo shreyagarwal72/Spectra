@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.features.controlcenter
+
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
+import android.graphics.PixelFormat
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import kotlin.math.abs
+
+/** Receives a pull-down that starts in the edge zone. */
+interface CcGestureSink {
+    /** A downward pull began. Return false if the panel cannot be shown right now. */
+    fun onPullStart(): Boolean
+
+    /** [dyPx] is how far the finger has moved down since the pull began. */
+    fun onPullProgress(dyPx: Float)
+
+    /** [velocityY] is in px/s, positive = downward. */
+    fun onPullEnd(velocityY: Float)
+}
+
+/**
+ * Recognises the system Quick Settings window, so the Spectra panel can cover it when the user
+ * opens it by any route (two-finger swipe, a second pull, another app asking for it).
+ *
+ * The match is on the window's announced text or class: stock SystemUI announces
+ * "Quick settings." for the expanded panel. [keyword] lets a phone with a translated or
+ * customised SystemUI use its own word instead.
+ */
+object CcShadeDetector {
+    fun isQuickSettings(pkg: String?, cls: String?, text: String, keyword: String): Boolean {
+        if (pkg.isNullOrBlank() || !pkg.contains("systemui", ignoreCase = true)) return false
+        val haystack = ((cls ?: "") + " " + text).lowercase()
+        val custom = keyword.trim().lowercase()
+        if (custom.isNotEmpty()) return haystack.contains(custom)
+        return haystack.contains("quick settings") ||
+            haystack.contains("quicksettings") ||
+            haystack.contains("qspanel")
+    }
+}
+
+/**
+ * A thin invisible strip along the top edge (right half by default, like the iOS Control Center).
+ * A downward swipe that starts on it pulls the Spectra panel down, following the finger. It is
+ * an accessibility overlay, so it needs no extra permission. While the phone is locked it is
+ * made untouchable (unless allowed), so the system's own lock screen shade keeps working.
+ */
+class ControlCenterEdgeZone(
+    private val context: Context,
+    private val sink: CcGestureSink,
+) {
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val keyguard = context.getSystemService(KeyguardManager::class.java)
+    private val handler = Handler(Looper.getMainLooper())
+
+    private var view: ZoneView? = null
+    private var side = CcPrefs.ZONE_RIGHT
+    private var widthFraction = 0.5f
+    private var allowLocked = false
+    private var receiverRegistered = false
+
+    private val lockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, intent: Intent?) {
+            // The keyguard state settles a moment after these broadcasts.
+            handler.postDelayed({ applyTouchable() }, 200L)
+        }
+    }
+
+    private val relayout = Runnable { place() }
+
+    fun show(side: String, widthFraction: Float, allowLocked: Boolean) {
+        this.side = side
+        this.widthFraction = widthFraction.coerceIn(0.2f, 1f)
+        this.allowLocked = allowLocked
+        if (view == null) {
+            val v = ZoneView(context, sink) { handler.post(relayout) }
+            try {
+                windowManager.addView(v, buildParams())
+                view = v
+            } catch (_: Exception) {
+                return
+            }
+        } else {
+            place()
+        }
+        registerReceiver()
+        applyTouchable()
+    }
+
+    fun hide() {
+        handler.removeCallbacksAndMessages(null)
+        if (receiverRegistered) {
+            runCatching { context.unregisterReceiver(lockReceiver) }
+            receiverRegistered = false
+        }
+        view?.let { runCatching { windowManager.removeView(it) } }
+        view = null
+    }
+
+    private fun registerReceiver() {
+        if (receiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.registerReceiver(lockReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                context.registerReceiver(lockReceiver, filter)
+            }
+            receiverRegistered = true
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun statusBarHeightPx(): Int {
+        val res = context.resources
+        val id = res.getIdentifier("status_bar_height", "dimen", "android")
+        val px = if (id > 0) res.getDimensionPixelSize(id) else 0
+        return px.coerceAtLeast((24 * res.displayMetrics.density).toInt())
+    }
+
+    private fun buildParams(): WindowManager.LayoutParams {
+        val screenWidth = windowManager.currentWindowMetrics.bounds.width()
+        val width = if (side == CcPrefs.ZONE_FULL) WindowManager.LayoutParams.MATCH_PARENT
+        else (screenWidth * widthFraction).toInt()
+        return WindowManager.LayoutParams(
+            width,
+            statusBarHeightPx(),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or (if (side == CcPrefs.ZONE_LEFT) Gravity.START else Gravity.END)
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            title = "SpectraControlCenterEdge"
+        }
+    }
+
+    /** Re-sizes the strip (rotation, settings change) while keeping the locked/unlocked state. */
+    private fun place() {
+        val v = view ?: return
+        val lp = buildParams()
+        val current = v.layoutParams as? WindowManager.LayoutParams
+        if (current != null && current.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0) {
+            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+        runCatching { windowManager.updateViewLayout(v, lp) }
+    }
+
+    private fun applyTouchable() {
+        val v = view ?: return
+        val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
+        val blocked = !allowLocked && keyguard.isKeyguardLocked
+        val isBlocked = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0
+        if (blocked == isBlocked) return
+        lp.flags = if (blocked) lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        else lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        runCatching { windowManager.updateViewLayout(v, lp) }
+    }
+
+    private class ZoneView(
+        context: Context,
+        private val sink: CcGestureSink,
+        private val onConfig: () -> Unit,
+    ) : View(context) {
+        private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private var downX = 0f
+        private var downY = 0f
+        private var pullStartY = 0f
+        private var pulling = false
+        private var rejected = false
+        private var tracker: VelocityTracker? = null
+
+        override fun onConfigurationChanged(newConfig: Configuration?) {
+            super.onConfigurationChanged(newConfig)
+            onConfig()
+        }
+
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX
+                    downY = e.rawY
+                    pulling = false
+                    rejected = false
+                    tracker?.recycle()
+                    tracker = VelocityTracker.obtain().also { it.addMovement(e) }
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    tracker?.addMovement(e)
+                    val dy = e.rawY - downY
+                    val dx = e.rawX - downX
+                    if (!pulling && !rejected && dy > slop && dy > abs(dx)) {
+                        pulling = sink.onPullStart()
+                        rejected = !pulling
+                        pullStartY = e.rawY
+                    }
+                    if (pulling) sink.onPullProgress(e.rawY - pullStartY)
+                    return true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    tracker?.addMovement(e)
+                    tracker?.computeCurrentVelocity(1000)
+                    val vy = tracker?.yVelocity ?: 0f
+                    tracker?.recycle()
+                    tracker = null
+                    if (pulling) sink.onPullEnd(if (e.actionMasked == MotionEvent.ACTION_CANCEL) 0f else vy)
+                    pulling = false
+                    return true
+                }
+            }
+            return super.onTouchEvent(e)
+        }
+    }
+}
