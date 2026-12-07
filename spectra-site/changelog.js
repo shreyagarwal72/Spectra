@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.3.6", date: "2026-12-07", url: "https://github.com/" + REPO + "/releases/tag/v2.3.6",
+    body: "### Spectra v2.3.6 (236) - Charging Animation Lock Screen & M3E Polish Update\n\nLock screen charging animation support and Material 3 Expressive loader ring polish.\n\n- Added `ChargingLockScreenActivity` so charging animations display cleanly over the lock screen when locked, with Shizuku fallback if background activity launch is blocked\n- Upgraded the M3E Loader Ring style with `CircularWavyProgressIndicator`, scalloped bolt badge, and grouped stat tiles (Power, Time left, Temperature)\n- Enabled \"Show on Lock Screen\" by default and updated its description in Charging Animation settings\n\n#### ✨ New Features\n- **charging**: add lock screen activity and M3E wavy ring polish"
+  },
+  {
     version: "2.3.5", date: "2026-12-07", url: "https://github.com/" + REPO + "/releases/tag/v2.3.5",
     body: "### Spectra v2.3.5 (235) - Spectra AI Polish & Bug Fixes Update\n\nCleaner error handling and a searchable full model picker for Spectra AI.\n\n- Fixed OpenRouter low-credit errors by capping default output tokens and adding a clear credit message with a Top up shortcut\n- Fixed \"Answer without tools\" not appearing when a provider rejects tool parameters on a chat-only model\n- Rebuilt Browse models into a searchable floating picker showing all models with Tools, Free, context size, and price tags\n- Added a warning in AI settings when the selected model cannot use tools, and made Change model scroll straight to the Model section\n- Added spacing between the Spectra AI title and Trust chip, and collapsed older chat errors into expandable single-line rows\n\n#### 🐛 Bug Fixes\n- **ai**: handle 402 credits and requested-parameters errors, rebuild model picker, polish AI sheet"
   },

@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v2.3.6] — 2026-12-07
+
+### Spectra v2.3.6 (236) - Charging Animation Lock Screen & M3E Polish Update
+
+Lock screen charging animation support and Material 3 Expressive loader ring polish.
+
+- Added `ChargingLockScreenActivity` so charging animations display cleanly over the lock screen when locked, with Shizuku fallback if background activity launch is blocked
+- Upgraded the M3E Loader Ring style with `CircularWavyProgressIndicator`, scalloped bolt badge, and grouped stat tiles (Power, Time left, Temperature)
+- Enabled "Show on Lock Screen" by default and updated its description in Charging Animation settings
+
+#### ✨ New Features
+- **charging**: add lock screen activity and M3E wavy ring polish
+
+---
+
+
 ## [v2.3.5] — 2026-12-07
 
 ### Spectra v2.3.5 (235) - Spectra AI Polish & Bug Fixes Update
