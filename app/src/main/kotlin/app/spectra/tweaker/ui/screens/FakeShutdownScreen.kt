@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
@@ -118,10 +118,11 @@ fun FakeShutdownScreen(navController: NavController) {
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    OutlinedTextField(
+                    PetalGroupTextFieldRow(
+                        icon = Icons.Rounded.Pin,
+                        label = "Digits (4–12)",
                         value = pinDraft,
                         onValueChange = { next -> if (next.length <= 12 && next.all { it.isDigit() }) pinDraft = next },
-                        label = { Text("Digits (4–12)") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
