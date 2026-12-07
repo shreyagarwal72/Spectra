@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v2.3.5] — 2026-12-07
+
+### Spectra v2.3.5 (235) - Spectra AI Polish & Bug Fixes Update
+
+Cleaner error handling and a searchable full model picker for Spectra AI.
+
+- Fixed OpenRouter low-credit errors by capping default output tokens and adding a clear credit message with a Top up shortcut
+- Fixed "Answer without tools" not appearing when a provider rejects tool parameters on a chat-only model
+- Rebuilt Browse models into a searchable floating picker showing all models with Tools, Free, context size, and price tags
+- Added a warning in AI settings when the selected model cannot use tools, and made Change model scroll straight to the Model section
+- Added spacing between the Spectra AI title and Trust chip, and collapsed older chat errors into expandable single-line rows
+
+#### 🐛 Bug Fixes
+- **ai**: handle 402 credits and requested-parameters errors, rebuild model picker, polish AI sheet
+
+---
+
+
 ## [v2.3.4] — 2026-12-07
 
 ### Spectra v2.3.4 (234) - Spectra AI Polish & Bug Fixes Update
