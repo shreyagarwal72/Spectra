@@ -88,6 +88,10 @@ import androidx.compose.material.icons.rounded.Router
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -100,10 +104,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.net.toUri
+import app.spectra.tweaker.data.FavoriteFeaturesCodec
 import app.spectra.tweaker.features.appupdater.SelfUpdater
 import app.spectra.tweaker.features.appupdater.UpdateState
 import app.spectra.tweaker.ui.m3e.FeaturedCardVariant
 import app.spectra.tweaker.ui.m3e.PetalMotion
+import app.spectra.tweaker.ui.m3e.PetalSwipeActionRow
 import app.spectra.tweaker.ui.m3e.SpectraFeaturedCard
 import app.spectra.tweaker.ui.m3e.SpectraFeaturedCarousel
 import kotlinx.coroutines.launch
@@ -259,6 +265,10 @@ fun HomeScreen(navController: NavController) {
         if (hiddenRoutesStr.isBlank()) emptySet()
         else hiddenRoutesStr.split(",").filter { it.isNotBlank() }.toSet()
     }
+    val favRoutesStr by AppPreferences.get(AppPreferences.FAVORITE_FEATURE_ROUTES, "").collectAsState("")
+    val favRoutes = remember(favRoutesStr) { FavoriteFeaturesCodec.decode(favRoutesStr) }
+    val favSet = remember(favRoutes) { favRoutes.toSet() }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val scope = rememberCoroutineScope()
     val collapsedStr by AppPreferences.get(AppPreferences.HOME_COLLAPSED_SECTIONS, "").collectAsState("")
@@ -291,12 +301,23 @@ fun HomeScreen(navController: NavController) {
     val visibleFeatures = remember(hiddenRoutes) {
         SpectraAllFeatures.filter { it.route !in hiddenRoutes }
     }
-    val categories = remember(visibleFeatures) {
-        listOf("All") + visibleFeatures.map { it.category }.distinct().inSpectraOrder()
+    val favoriteFeatures = remember(favRoutes, visibleFeatures) {
+        favRoutes.mapNotNull { r -> visibleFeatures.firstOrNull { it.route == r } }
     }
-    val filteredFeatures = remember(visibleFeatures, selectedCategory, searchQuery) {
+    val categories = remember(visibleFeatures, favoriteFeatures) {
+        buildList {
+            add("All")
+            if (favoriteFeatures.isNotEmpty()) add("Favorites")
+            addAll(visibleFeatures.map { it.category }.distinct().inSpectraOrder())
+        }
+    }
+    val filteredFeatures = remember(visibleFeatures, selectedCategory, searchQuery, favSet) {
         visibleFeatures.filter { item ->
-            val matchesCat = selectedCategory == "All" || item.category == selectedCategory
+            val matchesCat = when (selectedCategory) {
+                "All" -> true
+                "Favorites" -> item.route in favSet
+                else -> item.category == selectedCategory
+            }
             val matchesQuery = searchQuery.isBlank() ||
                 item.title.contains(searchQuery, ignoreCase = true) ||
                 item.subtitle.contains(searchQuery, ignoreCase = true) ||
@@ -332,6 +353,7 @@ fun HomeScreen(navController: NavController) {
                 )
             }
         } else null,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentBehindNavBar = true,
     ) { padding ->
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
@@ -518,6 +540,58 @@ fun HomeScreen(navController: NavController) {
                 PetalBadgeVariant.TERTIARY,
                 PetalBadgeVariant.SURFACE_TONAL,
             )
+
+            val onToggleFav: (FeatureItem) -> Unit = { feature ->
+                val next = FavoriteFeaturesCodec.toggle(favRoutes, feature.route)
+                scope.launch { AppPreferences.set(AppPreferences.FAVORITE_FEATURE_ROUTES, FavoriteFeaturesCodec.encode(next)) }
+            }
+            val onHideFeature: (FeatureItem) -> Unit = { feature ->
+                val nextHidden = (hiddenRoutes + feature.route).filter { it.isNotBlank() }
+                scope.launch {
+                    AppPreferences.set(AppPreferences.HIDDEN_FEATURE_ROUTES, nextHidden.joinToString(","))
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    val res = snackbarHostState.showSnackbar(
+                        message = "Hid ${feature.title}",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Short,
+                    )
+                    if (res == SnackbarResult.ActionPerformed) {
+                        val restored = nextHidden.filterNot { it == feature.route }
+                        AppPreferences.set(AppPreferences.HIDDEN_FEATURE_ROUTES, restored.joinToString(","))
+                    }
+                }
+            }
+
+            if (!filtering && favoriteFeatures.isNotEmpty()) {
+                item(key = "section_Favorites") {
+                    PetalSettingsSection(
+                        title = "Favorites",
+                        modifier = Modifier.padding(top = 12.dp),
+                        collapsible = true,
+                        expanded = "Favorites" !in collapsedSections,
+                        onToggleExpand = {
+                            val next = if ("Favorites" in collapsedSections) collapsedSections - "Favorites" else collapsedSections + "Favorites"
+                            scope.launch { AppPreferences.set(AppPreferences.HOME_COLLAPSED_SECTIONS, next.joinToString("|")) }
+                        },
+                    ) {
+                        favoriteFeatures.forEachIndexed { idx, feature ->
+                            val pos = petalGroupPositionFor(idx, favoriteFeatures.size)
+                            val variant = hubAccents[idx % hubAccents.size]
+                            HomeFeatureRow(
+                                feature = feature,
+                                position = pos,
+                                variant = variant,
+                                isFavorite = true,
+                                homeWatermarkGlyphs = homeWatermarkGlyphs,
+                                onClick = { navController.navigate(feature.route) },
+                                onToggleFavorite = { onToggleFav(feature) },
+                                onHide = { onHideFeature(feature) },
+                            )
+                        }
+                    }
+                }
+            }
+
             groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
                     PetalSettingsSection(
@@ -533,55 +607,92 @@ fun HomeScreen(navController: NavController) {
                         features.forEachIndexed { idx, feature ->
                             val pos = petalGroupPositionFor(idx, features.size)
                             val variant = hubAccents[idx % hubAccents.size]
-                            val (container, tint) = variant.colors()
-
-                            // The wrapper is sized by the card only. The glyph overlay uses matchParentSize + its own
-                            // clip, so a glyph taller than the card can no longer stretch the wrapper and spill out.
-                            Box(Modifier.fillMaxWidth()) {
-                                PetalGroupRow(
-                                    icon = feature.icon,
-                                    title = feature.title,
-                                    subtitle = feature.subtitle,
-                                    position = pos,
-                                    iconContainer = container,
-                                    iconTint = tint,
-                                    onClick = { navController.navigate(feature.route) },
-                                )
-                                if (feature.badge != null) {
-                                    Surface(
-                                        shape = RoundedCornerShape(999.dp),
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .padding(top = 10.dp, end = 12.dp),
-                                    ) {
-                                        Text(
-                                            text = feature.badge,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                }
-                                if (homeWatermarkGlyphs) {
-                                    Box(Modifier.matchParentSize().clip(petalGroupShape(pos))) {
-                                        Icon(
-                                            imageVector = feature.icon,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                                            modifier = Modifier
-                                                .align(Alignment.BottomEnd)
-                                                .requiredSize(84.dp)
-                                                .offset(x = 10.dp, y = 12.dp),
-                                        )
-                                    }
-                                }
-                            }
+                            HomeFeatureRow(
+                                feature = feature,
+                                position = pos,
+                                variant = variant,
+                                isFavorite = feature.route in favSet,
+                                homeWatermarkGlyphs = homeWatermarkGlyphs,
+                                onClick = { navController.navigate(feature.route) },
+                                onToggleFavorite = { onToggleFav(feature) },
+                                onHide = { onHideFeature(feature) },
+                            )
                         }
                     }
                 }
             }
 
+        }
+    }
+}
+
+@Composable
+private fun HomeFeatureRow(
+    feature: FeatureItem,
+    position: PetalGroupPosition,
+    variant: PetalBadgeVariant,
+    isFavorite: Boolean,
+    homeWatermarkGlyphs: Boolean,
+    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onHide: () -> Unit,
+) {
+    val (container, tint) = variant.colors()
+    PetalSwipeActionRow(
+        position = position,
+        isFavorite = isFavorite,
+        onToggleFavorite = onToggleFavorite,
+        onHide = onHide,
+    ) {
+        Box(Modifier.fillMaxWidth()) {
+            PetalGroupRow(
+                icon = feature.icon,
+                title = feature.title,
+                subtitle = feature.subtitle,
+                position = position,
+                iconContainer = container,
+                iconTint = tint,
+                onClick = onClick,
+                trailing = if (isFavorite) {
+                    {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = "Favorite",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                } else null,
+            )
+            if (feature.badge != null) {
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 10.dp, end = 12.dp),
+                ) {
+                    Text(
+                        text = feature.badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            if (homeWatermarkGlyphs) {
+                Box(Modifier.matchParentSize().clip(petalGroupShape(position))) {
+                    Icon(
+                        imageVector = feature.icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .requiredSize(84.dp)
+                            .offset(x = 10.dp, y = 12.dp),
+                    )
+                }
+            }
         }
     }
 }

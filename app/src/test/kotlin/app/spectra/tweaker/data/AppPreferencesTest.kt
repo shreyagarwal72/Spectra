@@ -30,7 +30,8 @@ class AppPreferencesTest {
             AppPreferences.FAKE_SHUTDOWN_PIN.name,
             AppPreferences.FAKE_SHUTDOWN_DURESS_PIN.name,
             AppPreferences.FAKE_SHUTDOWN_BIOMETRIC_EXIT.name,
-            AppPreferences.FAKE_SHUTDOWN_INTRUDER_ON_FAIL.name
+            AppPreferences.FAKE_SHUTDOWN_INTRUDER_ON_FAIL.name,
+            AppPreferences.FAVORITE_FEATURE_ROUTES.name
         )
 
         for (k in keys) {

@@ -417,6 +417,9 @@ object AppPreferences {
     // Activity Studio favorites (JSON list of "package/Class")
     val ACTIVITY_STUDIO_FAVORITES = stringPreferencesKey("activity_studio_favorites")
 
+    // Home Favorite Features (ordered pipe-separated routes)
+    val FAVORITE_FEATURE_ROUTES = stringPreferencesKey("favorite_feature_routes")
+
     // Pixel Grid OLED Saver
     val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
     val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%

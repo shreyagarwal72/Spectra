@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -32,7 +34,10 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ButtonDefaults
@@ -52,16 +57,18 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextField
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -77,6 +84,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.launch
 import app.spectra.tweaker.utils.Sfx
 import app.spectra.tweaker.utils.SpectraSounds
 import androidx.compose.ui.semantics.Role
@@ -1512,5 +1521,117 @@ fun SpectraSignatureFooter(
         }
     }
 }
+
+/**
+ * Petal-styled Material 3 Expressive swipe row:
+ * - Swipe right (StartToEnd) toggles Favorite and springs back cleanly.
+ * - Swipe left (EndToStart) hides the item (with Undo handled by the caller).
+ * Uses tonal M3E container colors and [rememberPetalGroupShape] with zero borders.
+ */
+@Composable
+fun PetalSwipeActionRow(
+    position: PetalGroupPosition,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onHide: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val shape = rememberPetalGroupShape(position)
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val state = rememberSwipeToDismissBoxState(
+        positionalThreshold = { totalDistance -> totalDistance * 0.35f },
+    )
+
+    Box(modifier = modifier.fillMaxWidth().clip(shape)) {
+        SwipeToDismissBox(
+            state = state,
+            onDismiss = { dir ->
+                when (dir) {
+                    SwipeToDismissBoxValue.StartToEnd -> {
+                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                        onToggleFavorite()
+                        scope.launch { state.reset() }
+                    }
+                    SwipeToDismissBoxValue.EndToStart -> {
+                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                        onHide()
+                        scope.launch { state.reset() }
+                    }
+                    SwipeToDismissBoxValue.Settled -> Unit
+                }
+            },
+            backgroundContent = {
+                val dir = state.dismissDirection
+                val targetReached = state.targetValue != SwipeToDismissBoxValue.Settled
+                val isFavSwipe = dir == SwipeToDismissBoxValue.StartToEnd
+                val bgColor by animateColorAsState(
+                    targetValue = when {
+                        dir == SwipeToDismissBoxValue.Settled -> Color.Transparent
+                        isFavSwipe -> if (isFavorite) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.errorContainer
+                    },
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "swipeBg",
+                )
+                val fgColor = when {
+                    isFavSwipe -> if (isFavorite) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+                    else -> MaterialTheme.colorScheme.onErrorContainer
+                }
+                val iconScale by animateFloatAsState(
+                    targetValue = if (targetReached) 1.18f else 0.92f,
+                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                    label = "swipeIconScale",
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(bgColor)
+                        .padding(horizontal = 22.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (isFavSwipe) Arrangement.Start else Arrangement.End,
+                ) {
+                    if (dir != SwipeToDismissBoxValue.Settled) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (isFavSwipe) {
+                                Icon(
+                                    imageVector = if (isFavorite) Icons.Rounded.StarBorder else Icons.Rounded.Star,
+                                    contentDescription = null,
+                                    tint = fgColor,
+                                    modifier = Modifier.size(22.dp).scale(iconScale),
+                                )
+                                Text(
+                                    text = if (isFavorite) "Unfavorite" else "Favorite",
+                                    style = PetalText.button,
+                                    color = fgColor,
+                                )
+                            } else {
+                                Text(
+                                    text = "Hide",
+                                    style = PetalText.button,
+                                    color = fgColor,
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.VisibilityOff,
+                                    contentDescription = null,
+                                    tint = fgColor,
+                                    modifier = Modifier.size(22.dp).scale(iconScale),
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+        ) {
+            content()
+        }
+    }
+}
+
 
 
