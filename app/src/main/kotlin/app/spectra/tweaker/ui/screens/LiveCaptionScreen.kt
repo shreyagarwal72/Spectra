@@ -39,7 +39,9 @@ import app.spectra.tweaker.features.livecaption.AddonReleaseAsset
 import app.spectra.tweaker.features.livecaption.AddonStatus
 import app.spectra.tweaker.features.livecaption.CaptionAddonClient
 import app.spectra.tweaker.features.livecaption.CaptionAddonInstaller
+import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
+import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
@@ -86,30 +88,22 @@ fun LiveCaptionScreen(navController: NavController) {
 
     pendingAsset?.let { asset ->
         val sizeText = if (asset.sizeBytes > 0) Formatter.formatFileSize(context, asset.sizeBytes) else "Unknown size"
-        AlertDialog(
+        PetalDialog(
             onDismissRequest = { pendingAsset = null },
-            title = { Text("Install Spectra Captions Add-on") },
-            text = {
-                Text(
-                    "Offline Live Caption runs in an optional signed add-on app (${asset.name}, $sizeText) so the main Spectra app stays small. Download and install it from GitHub Releases?",
-                )
+            title = "Install Spectra Captions Add-on",
+            confirmText = "Install add-on",
+            onConfirm = {
+                val chosen = asset
+                pendingAsset = null
+                scope.launch { CaptionAddonInstaller.downloadVerifyAndInstall(context, chosen) }
             },
-            confirmButton = {
-                Button(onClick = {
-                    SpectraSounds.play(Sfx.CONFIRM)
-                    val chosen = asset
-                    pendingAsset = null
-                    scope.launch { CaptionAddonInstaller.downloadVerifyAndInstall(context, chosen) }
-                }) {
-                    Text("Install add-on")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { SpectraSounds.play(Sfx.CLICK); pendingAsset = null }) {
-                    Text("Not now")
-                }
-            },
-        )
+            dismissText = "Not now",
+        ) {
+            Text(
+                "Offline Live Caption runs in an optional signed add-on app (${asset.name}, $sizeText) so the main Spectra app stays small. Download and install it from GitHub Releases?",
+                style = PetalText.rowSubtitle,
+            )
+        }
     }
 
     SpectraScaffold(

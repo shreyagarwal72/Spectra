@@ -341,7 +341,6 @@ private fun LaunchDialog(
         onConfirm = { onLaunch(spec()) },
     ) {
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
