@@ -15,6 +15,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -42,6 +43,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.ClosedCaptionOff
@@ -430,9 +432,9 @@ fun M3EStreamRow(
     val currentHaptics by rememberUpdatedState(hapticsEnabled)
     val currentSteps by rememberUpdatedState(steps)
 
-    val trackHeight = 48.dp
-    val handleHeight = 56.dp
-    val iconSlot = 48.dp
+    val trackHeight = 40.dp
+    val handleHeight = 52.dp
+    val iconSlot = 44.dp
     val outerCorner = trackHeight / 2
     val innerCorner = 4.dp
     val fillShape = RoundedCornerShape(outerCorner, innerCorner, innerCorner, outerCorner)
@@ -669,8 +671,8 @@ private fun ClassicStreamRow(
             .height(ClassicRowHeight)
             .clip(CircleShape)
             .background(
-                if (enabled) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceContainerHighest,
+                if (enabled) MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (LocalVolumeBlur.current) 0.75f else 1f)
+                else volumeTrackColor(),
             )
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
@@ -882,6 +884,130 @@ internal fun M3EMoreOptionsToggle(
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
+        }
+    }
+}
+
+
+/** Small rounded-square button at the end of the Media row that opens the extra controls. */
+@Composable
+internal fun M3EChevronButton(
+    expanded: Boolean,
+    hapticsEnabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    Surface(
+        onClick = {
+            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            SpectraSounds.play(Sfx.CLICK)
+            onClick()
+        },
+        modifier = modifier.size(width = 44.dp, height = 40.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            Icon(
+                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = if (expanded) "Show fewer options" else "Show more options",
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+/** A wide icon pill with its caption underneath, as in the Android 17 panel footer. */
+@Composable
+private fun M3EPillAction(
+    icon: ImageVector,
+    label: String,
+    on: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = CircleShape,
+            color = if (on) scheme.primaryContainer else scheme.secondaryContainer,
+            contentColor = if (on) scheme.onPrimaryContainer else scheme.onSecondaryContainer,
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+/**
+ * Android 17 panel footer: two wide icon pills with captions (Device Settings, Live Caption),
+ * then an outlined Settings button on the left and a filled Done on the right.
+ */
+@Composable
+internal fun M3EOfficialActions(
+    captionOn: Boolean,
+    hapticsEnabled: Boolean,
+    onDeviceSettings: () -> Unit,
+    onCaption: () -> Unit,
+    onSettings: () -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    val scheme = MaterialTheme.colorScheme
+    fun press(block: () -> Unit) {
+        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        SpectraSounds.play(Sfx.CLICK)
+        block()
+    }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            M3EPillAction(Icons.Rounded.Devices, "Device Settings", false, { press(onDeviceSettings) }, Modifier.weight(1f))
+            M3EPillAction(
+                if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                "Live Caption", captionOn, { press(onCaption) }, Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                onClick = { press(onSettings) },
+                shape = CircleShape,
+                color = Color.Transparent,
+                contentColor = scheme.primary,
+                border = BorderStroke(1.dp, scheme.outline),
+            ) {
+                Text(
+                    "Settings",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                )
+            }
+            Surface(
+                onClick = { press(onDone) },
+                shape = CircleShape,
+                color = scheme.primary,
+                contentColor = scheme.onPrimary,
+            ) {
+                Text(
+                    "Done",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 12.dp),
+                )
+            }
         }
     }
 }

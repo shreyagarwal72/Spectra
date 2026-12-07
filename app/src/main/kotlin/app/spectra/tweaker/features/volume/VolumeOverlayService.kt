@@ -32,8 +32,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -88,25 +86,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
-import app.spectra.tweaker.services.SpectraAccessibilityService
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -171,8 +158,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     private var edge by mutableStateOf("right")
     private var blurEnabled by mutableStateOf(false)
     private var barBlurActive by mutableStateOf(false)
-    /** What sits behind the open sheet: native window blur, a blurred screenshot, or a plain dim. */
-    private var backdrop by mutableStateOf<PowerMenuBackdrop.Result?>(null)
+    /** 0 none, 1 side-bar pill, 2 docked sheet: which shape the window's blur layer currently has. */
+    private var blurShape = 0
     private val blurListener = java.util.function.Consumer<Boolean> { enabled ->
         blurEnabled = enabled
         updateWindowParams()
@@ -244,7 +231,19 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
         if (composeView == null) {
             attachOverlay()
+            // The whole window slides in, so the blur layer travels with the content.
+            composeView?.let { v ->
+                v.translationX = (if (edge == "left") -1f else 1f) * dpToPx(80)
+                v.animate().translationX(0f).setDuration(260)
+                    .setInterpolator(DecelerateInterpolator(1.6f)).start()
+            }
         } else {
+            // Shown again while it was leaving: bring it back.
+            composeView?.let { v ->
+                v.animate().cancel()
+                v.translationX = 0f
+                v.translationY = 0f
+            }
             updateWindowParams()
         }
         shown = true
@@ -372,9 +371,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     customPrimaryHex = if (useDynamicColor) "" else customColorHex,
                 ) {
                     CompositionLocalProvider(
-                        LocalVolumeBlur provides if (isExpanded) {
-                            backdrop?.kind.let { it == PowerMenuBackdrop.Kind.NATIVE || it == PowerMenuBackdrop.Kind.SHOT }
-                        } else barBlurActive,
+                        LocalVolumeBlur provides barBlurActive,
                     ) {
                         M3EVolumeOverlayRoot()
                     }
@@ -384,7 +381,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.invalidateOutline() }
         // The compact bar only covers its own pill, so a tap anywhere else arrives as ACTION_OUTSIDE.
         view.setOnTouchListener { _, event ->
-            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE && !isExpanded) dismiss()
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) dismiss()
             false
         }
         composeView = view
@@ -413,27 +410,41 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
      */
     private fun updateBarBlur() {
         val view = composeView ?: return
-        if (isExpanded || !blurEnabled) {
+        if (!blurEnabled) {
             view.background = null
             view.clipToOutline = false
             view.outlineProvider = ViewOutlineProvider.BACKGROUND
+            blurShape = 0
             barBlurActive = false
             return
         }
+        val shape = if (isExpanded) 2 else 1
         val barWidth = if (panelStyle == VOLUME_STYLE_ANDROID_15) ClassicBarWidth else BarWidth
-        val cornerPx = barWidth.value * resources.displayMetrics.density / 2f
-        if (view.background == null) {
-            view.background = createPillBlur(view, radiusPx = dpToPx(BLUR_RADIUS_DP), cornerPx = cornerPx)
+        val cornerPx = if (shape == 2) dpToPx(SHEET_CORNER_DP).toFloat() else barWidth.value * resources.displayMetrics.density / 2f
+        if (view.background == null || blurShape != shape) {
+            view.background = null
+            view.background = if (shape == 2) {
+                // Docked sheet: rounded on top, square where it meets the screen edge.
+                createShapedBlur(view, dpToPx(BLUR_RADIUS_DP), cornerPx, 0f)
+            } else {
+                createPillBlur(view, radiusPx = dpToPx(BLUR_RADIUS_DP), cornerPx = cornerPx)
+            }
+            blurShape = shape
         }
         barBlurActive = view.background != null
         if (barBlurActive) {
-            // The blur layer is a plain rectangle on some ROMs, so the window itself is cut to the pill.
+            // The blur layer is a plain rectangle on some ROMs, so the window itself is cut to the shape.
             view.outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(v: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, v.width, v.height, cornerPx)
+                    // For the sheet the bottom corners are pushed below the window so only the top rounds.
+                    val extra = if (shape == 2) cornerPx.toInt() else 0
+                    outline.setRoundRect(0, 0, v.width, v.height + extra, cornerPx)
                 }
             }
             view.clipToOutline = true
+        } else {
+            view.clipToOutline = false
+            view.outlineProvider = ViewOutlineProvider.BACKGROUND
         }
     }
 
@@ -442,31 +453,29 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
 
-        val width = if (isExpanded) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT
-        val height = if (isExpanded) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT
-        val grav = if (isExpanded) Gravity.CENTER else {
-            (if (edge == "left") Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
-        }
-
+        // The open sheet is a window of its own size, docked to the bottom edge and full width, so
+        // the system can blur exactly its area; the screen behind it is only dimmed.
         return WindowManager.LayoutParams(
-            width,
-            height,
+            if (isExpanded) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                // The blur layers only draw in a hardware accelerated window.
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                // Without these the small window swallows every touch on the screen and never
-                // learns about the ones outside it.
-                (if (isExpanded) 0 else
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                        WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH),
+                // Taps outside arrive as ACTION_OUTSIDE. The compact bar lets them through to the
+                // app underneath; the open sheet swallows them and closes.
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
+                (if (isExpanded) WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                else WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL),
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = grav
+            gravity = if (isExpanded) Gravity.BOTTOM else {
+                (if (edge == "left") Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
+            }
             x = if (isExpanded) 0 else dpToPx(12)
             y = 0
-            if (isExpanded && backdrop?.kind == PowerMenuBackdrop.Kind.NATIVE) {
-                applyBlurBehind(windowManager, dpToPx(BLUR_RADIUS_DP))
-            }
+            if (isExpanded) dimAmount = if (blurEnabled) 0.2f else 0.32f
         }
     }
 
@@ -500,8 +509,13 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         }
         if (dismissing) return
         dismissing = true
-        shown = false
         hideJob?.cancel()
+        composeView?.let { v ->
+            val dx = if (isExpanded) 0f else (if (edge == "left") -1f else 1f) * (v.width + dpToPx(12))
+            val dy = if (isExpanded) v.height.toFloat() else 0f
+            v.animate().translationX(dx).translationY(dy).setDuration(EXIT_ANIMATION_MS)
+                .setInterpolator(AccelerateInterpolator(1.4f)).start()
+        }
         dismissJob = scope.launch {
             delay(EXIT_ANIMATION_MS)
             removeOverlay()
@@ -521,29 +535,19 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         isExpanded = false
         moreExpanded = false
         shown = false
-        // Not recycled: the window may still draw one last frame with it.
-        backdrop = null
+        blurShape = 0
     }
 
     @Composable
     private fun M3EVolumeOverlayRoot() {
         val expanded = isExpanded
-        val towardsEdge: (Int) -> Int = { width -> if (edge == "left") -width else width }
         AnimatedVisibility(
             visible = shown,
-            enter = if (expanded) {
-                fadeIn(tween(160)) + slideInVertically(tween(260)) { it / 5 }
-            } else {
-                fadeIn(tween(160)) + slideInHorizontally(tween(260), towardsEdge)
-            },
-            exit = if (expanded) {
-                fadeOut(tween(180)) + slideOutVertically(tween(200)) { it / 5 }
-            } else {
-                fadeOut(tween(180)) + slideOutHorizontally(tween(200), towardsEdge)
-            },
+            // The window animates itself so its blur layer moves with the content.
+            enter = EnterTransition.None,
+            exit = ExitTransition.None,
         ) {
-            // The window grows to full screen when it expands, so the bar is replaced outright
-            // instead of cross-fading in the wrong place; the sheet animates itself in.
+            // The bar is replaced outright when the window turns into the docked sheet.
             if (expanded) {
                 ExpandedVolumeSheet()
             } else {
@@ -579,18 +583,14 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 scheduleHide()
             },
             onExpandClick = {
-                // A screenshot backdrop can take a moment, so the timer stays paused until it is ready.
-                pauseHide()
-                scope.launch {
-                    val forceShot = AppPreferences.get(AppPreferences.POWER_MENU_FORCE_SHOT_BLUR, false).first()
-                    backdrop = windowManager?.let {
-                        PowerMenuBackdrop.prepare(it, SpectraAccessibilityService.instance, forceShot)
-                    }
-                    moreExpanded = moreByDefault
-                    isExpanded = true
-                    updateWindowParams()
-                    scheduleHide(released = true)
-                }
+                moreExpanded = moreByDefault
+                isExpanded = true
+                // The window slides up with its blur layer, instead of content sliding inside a fixed blur.
+                composeView?.translationY = dpToPx(56).toFloat()
+                updateWindowParams()
+                composeView?.animate()?.translationY(0f)?.setDuration(260)
+                    ?.setInterpolator(DecelerateInterpolator(1.6f))?.start()
+                scheduleHide()
             },
         )
     }
@@ -601,7 +601,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val ringMuted = ringerMode != AudioManager.RINGER_MODE_NORMAL
         val captionOn by CaptionAddonClient.isRunning.collectAsState()
         val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.84f).dp
-        val sheetShape = if (classic) RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp) else RoundedCornerShape(32.dp)
+        val sheetShape = RoundedCornerShape(topStart = SHEET_CORNER_DP.dp, topEnd = SHEET_CORNER_DP.dp)
 
         // Overlay windows often report no insets to Compose, so the real ones are read from the
         // window manager too and the larger value wins on each side.
@@ -614,39 +614,15 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val padEnd = with(density) { maxOf(composeInsets.getRight(density, layoutDirection), realInsets.right).toDp() }
         val padBottom = with(density) { maxOf(composeInsets.getBottom(density), realInsets.bottom).toDp() }
 
-        var entered by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) { entered = true }
-        val scrim by animateFloatAsState(if (entered) 1f else 0f, tween(200), label = "volume_scrim")
-
-        val result = backdrop
-        val kind = result?.kind
-        val shot = if (kind == PowerMenuBackdrop.Kind.SHOT) result?.bitmap else null
-        val shotImage = remember(shot) { shot?.asImageBitmap() }
-        // A second, much softer copy of the screenshot sits inside the sheet itself, so the
-        // sheet frosts what is behind it the way the system panel does.
-        val heavyShot = remember(shot) {
-            shot?.let { b ->
-                Bitmap.createScaledBitmap(b, (b.width / 3).coerceAtLeast(1), (b.height / 3).coerceAtLeast(1), true)
-                    .asImageBitmap()
-            }
-        }
-        val topCornerPx = dpToPx(32).toFloat()
-        val bottomCornerPx = if (classic) 0f else topCornerPx
-        val blurDrawable = remember(kind, classic) {
-            if (kind == PowerMenuBackdrop.Kind.NATIVE) {
-                composeView?.let { createShapedBlur(it, dpToPx(BLUR_RADIUS_DP), topCornerPx, bottomCornerPx) }
-            } else null
-        }
-        var sheetOffset by remember { mutableStateOf(Offset.Zero) }
-        var rootSize by remember { mutableStateOf(IntSize.Zero) }
-        val dim = when (kind) {
-            PowerMenuBackdrop.Kind.SOLID, null -> 0.55f
-            else -> 0.2f
-        }
-
-        Box(
+        // The window itself is the frosted panel (blur layer and rounded outline are set on the
+        // view), docked to the bottom edge; this surface only tints it.
+        Surface(
+            shape = sheetShape,
+            color = volumePanelColor(),
+            tonalElevation = 0.dp,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .heightIn(max = maxSheetHeight)
                 // Any touch keeps the panel open; it starts counting down again once the finger lifts.
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
@@ -660,91 +636,33 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         }
                     }
                 }
-                .pointerInput(Unit) { detectTapGestures { dismiss() } }
-                // Dragging down on the dimmed area closes the sheet.
-                .pointerInput(Unit) {
-                    var total = 0f
-                    detectVerticalDragGestures(
-                        onDragStart = { total = 0f },
-                        onDragEnd = { if (total > 48.dp.toPx()) dismiss() },
-                        onDragCancel = {},
-                        onVerticalDrag = { _, amount -> total += amount },
-                    )
-                },
+                .pointerInput(Unit) { detectTapGestures { /* consume */ } },
         ) {
-            // Blurred screenshot behind everything when the system cannot blur the window.
-            if (shotImage != null) {
-                Image(
-                    bitmap = shotImage,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .alpha(scrim)
-                        .graphicsLayer { scaleX = 1.08f; scaleY = 1.08f }
-                        .blur(24.dp, BlurredEdgeTreatment.Unbounded),
-                )
-            }
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim * scrim)))
-
-            // Keeps the sheet clear of the status bar, the cut-out and the navigation bar.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = padStart, top = padTop, end = padEnd, bottom = padBottom),
-                contentAlignment = Alignment.BottomCenter,
-            ) {
-            AnimatedVisibility(
-                visible = entered,
-                enter = fadeIn(tween(160)) + slideInVertically(spring(stiffness = Spring.StiffnessMediumLow)) { it / 3 },
-            ) {
-            Surface(
-                shape = sheetShape,
-                color = volumePanelColor(),
-                tonalElevation = if (LocalVolumeBlur.current) 0.dp else 8.dp,
-                modifier = Modifier
-                    // Android 17 floats with a margin, Android 15 docks to the bottom edge.
-                    .then(if (classic) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 12.dp))
-                    .fillMaxWidth()
-                    .heightIn(max = maxSheetHeight)
-                    .onGloballyPositioned {
-                        sheetOffset = it.positionInRoot()
-                        rootSize = it.findRootCoordinates().size
-                    }
-                    .clip(sheetShape)
-                    .drawBehind {
-                        val d = blurDrawable
-                        if (d != null) {
-                            runCatching {
-                                d.setBounds(0, 0, size.width.toInt(), size.height.toInt())
-                                drawIntoCanvas { d.draw(it.nativeCanvas) }
-                            }
-                        } else if (heavyShot != null && rootSize.width > 0) {
-                            drawImage(
-                                image = heavyShot,
-                                dstOffset = IntOffset(-sheetOffset.x.toInt(), -sheetOffset.y.toInt()),
-                                dstSize = rootSize,
-                                filterQuality = FilterQuality.Medium,
-                            )
-                        }
-                    }
-                    .pointerInput(Unit) { detectTapGestures { /* consume */ } },
-            ) {
                 Column(modifier = Modifier.animateContentSize()) {
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
-                        .padding(start = 24.dp, end = 24.dp, top = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(start = 24.dp + padStart, end = 24.dp + padEnd, top = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (classic) 12.dp else 8.dp),
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            // Dragging the header down closes the sheet.
+                            .pointerInput(Unit) {
+                                var total = 0f
+                                detectVerticalDragGestures(
+                                    onDragStart = { total = 0f },
+                                    onDragEnd = { if (total > 48.dp.toPx()) dismiss() },
+                                    onDragCancel = {},
+                                    onVerticalDrag = { _, amount -> total += amount },
+                                )
+                            }
                             .then(
                                 if (classic) Modifier
                                     .clip(RoundedCornerShape(28.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = if (LocalVolumeBlur.current) 0.5f else 1f))
                                     .padding(horizontal = 20.dp, vertical = 14.dp)
                                 else Modifier,
                             ),
@@ -767,15 +685,15 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         }
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                .size(if (classic) 40.dp else 56.dp)
+                                .clip(if (classic) CircleShape else RoundedCornerShape(20.dp))
+                                .background(if (classic) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primary),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Smartphone,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                tint = if (classic) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary,
                             )
                         }
                     }
@@ -804,7 +722,18 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             }
                         }
                     } else {
-                        SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                            }
+                            // Sits level with the track, under the label.
+                            M3EChevronButton(
+                                expanded = moreExpanded,
+                                hapticsEnabled = hapticsEnabled,
+                                onClick = { moreExpanded = !moreExpanded },
+                                modifier = Modifier.padding(top = 20.dp),
+                            )
+                        }
                     }
 
                     if (!classic || moreExpanded) {
@@ -847,16 +776,6 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
                     }
 
-                    // Android 17 opens the extras from a pill under the sliders; Android 15 uses the arrow.
-                    if (!classic) {
-                        M3EMoreOptionsToggle(
-                            expanded = moreExpanded,
-                            hapticsEnabled = hapticsEnabled,
-                            onClick = { moreExpanded = !moreExpanded },
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                        )
-                    }
-
                     AnimatedVisibility(
                         visible = moreExpanded,
                         enter = expandVertically(tween(240)) + fadeIn(tween(200)),
@@ -881,8 +800,29 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
                 }
                 // Settings and Done stay in view however long the sliders get.
-                Box(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp)) {
-                    M3EConnectedActions(
+                Box(modifier = Modifier.padding(start = 24.dp + padStart, end = 24.dp + padEnd, top = 12.dp, bottom = 20.dp + padBottom)) {
+                    if (!classic) {
+                        M3EOfficialActions(
+                            captionOn = captionOn,
+                            hapticsEnabled = hapticsEnabled,
+                            onDeviceSettings = {
+                                val intent = Intent(Settings.Panel.ACTION_VOLUME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                val started = runCatching { startActivity(intent) }.isSuccess
+                                if (!started) {
+                                    runCatching { startActivity(Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                }
+                                removeOverlay()
+                                stopSelf()
+                            },
+                            onCaption = { toggleCaption() },
+                            onSettings = {
+                                runCatching { startActivity(Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                removeOverlay()
+                                stopSelf()
+                            },
+                            onDone = { dismiss() },
+                        )
+                    } else M3EConnectedActions(
                         hapticsEnabled = hapticsEnabled,
                         items = listOf(
                             M3EActionItem(
@@ -916,9 +856,6 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 }
                 }
             }
-            }
-            }
-        }
     }
 
     /** One system-stream row: sets only this stream while dragging, syncs once on lift. */
@@ -987,6 +924,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
     companion object {
         private const val BLUR_RADIUS_DP = 32
+        private const val SHEET_CORNER_DP = 32
         private const val EXIT_ANIMATION_MS = 220L
 
         /** Set by the accessibility service when a hardware volume key opened the panel. */
