@@ -251,7 +251,7 @@ jobs:
 
           if [[ "${{ github.ref }}" != refs/tags/* && "${{ github.event.head_commit.message }}" != release:* ]]; then
             TASKS=":app:assembleGithubDebug"
-            ABI_ARGS="-Pandroid.injected.build.abi=arm64-v8a"
+            ABI_ARGS=""
             SIGN_ARGS=""
           else
             ABI_ARGS=""
@@ -275,24 +275,18 @@ jobs:
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
           if [[ "${{ github.ref }}" != refs/tags/* && "${{ github.event.head_commit.message }}" != release:* ]]; then
-            APK_PATH=$(find app/build -name "*.apk" | head -n 1)
-            if [ -z "$APK_PATH" ]; then
-              echo "::error::No debug APK found under app/build"
-              exit 1
-            fi
-            echo "Found debug APK: $APK_PATH"
-            cp "$APK_PATH" "build/release/Spectra-v${VERSION}-arm64-debug.apk"
+            cp app/build/outputs/apk/github/debug/*.apk "build/release/Spectra-v${VERSION}-debug.apk"
           else
             cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
             if [ "$IS_BETA" != "true" ]; then
               cp app/build/outputs/bundle/playstoreRelease/*.aab "build/release/Spectra-PlayStore-v${VERSION}.aab"
             fi
-          fi
-          if [ "$BUILD_CAPTIONS" = "true" ]; then
-            cp captionaddon/build/outputs/apk/release/*arm64-v8a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-arm64-v8a-release.apk"
-            cp captionaddon/build/outputs/apk/release/*armeabi-v7a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-armeabi-v7a-release.apk"
-          elif [ -n "$CAPTIONS_TAG" ]; then
-            gh release download "$CAPTIONS_TAG" --pattern "Spectra-Captions-Optional-*.apk" --dir build/release/
+            if [ "$BUILD_CAPTIONS" = "true" ]; then
+              cp captionaddon/build/outputs/apk/release/*arm64-v8a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-arm64-v8a-release.apk"
+              cp captionaddon/build/outputs/apk/release/*armeabi-v7a*.apk "build/release/Spectra-Captions-Optional-v${VERSION}-armeabi-v7a-release.apk"
+            elif [ -n "$CAPTIONS_TAG" ]; then
+              gh release download "$CAPTIONS_TAG" --pattern "Spectra-Captions-Optional-*.apk" --dir build/release/
+            fi
           fi
           ls -lh build/release/
 
