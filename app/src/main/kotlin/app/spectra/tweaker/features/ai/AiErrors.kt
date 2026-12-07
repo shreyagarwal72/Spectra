@@ -3,7 +3,7 @@ package app.spectra.tweaker.features.ai
 
 import java.io.IOException
 
-enum class AiErrorKind { MISSING_KEY, AUTH, RATE_LIMIT, SERVER, NETWORK, EMPTY, BAD_ENDPOINT, BLOCKED, NO_TOOLS, MODEL_NOT_FOUND, OTHER }
+enum class AiErrorKind { MISSING_KEY, AUTH, CREDITS, RATE_LIMIT, SERVER, NETWORK, EMPTY, BAD_ENDPOINT, BLOCKED, NO_TOOLS, MODEL_NOT_FOUND, OTHER }
 
 /** An error whose [message] is safe to show to the user (never contains keys or request headers). */
 class AiException(val kind: AiErrorKind, message: String) : Exception(message)
@@ -11,6 +11,10 @@ class AiException(val kind: AiErrorKind, message: String) : Exception(message)
 object AiErrors {
     fun fromHttp(code: Int, body: String?): AiException = when (code) {
         401, 403 -> AiException(AiErrorKind.AUTH, "The provider rejected your API key. Check it in AI settings.")
+        402 -> AiException(
+            AiErrorKind.CREDITS,
+            "Your provider credit is too low for this model. Top up, or pick a cheaper or free model.",
+        )
         404 -> when {
             mentionsToolSupport(body) -> AiException(
                 AiErrorKind.NO_TOOLS,
@@ -36,7 +40,9 @@ object AiErrors {
     /** True when a provider says the model or route cannot do tool/function calling. */
     fun mentionsToolSupport(body: String?): Boolean {
         val t = body.orEmpty().lowercase()
-        return ("tool" in t || "function" in t) && ("support" in t || "endpoint" in t)
+        return (("tool" in t || "function" in t) && ("support" in t || "endpoint" in t)) ||
+            "requested parameters" in t ||
+            "require_parameters" in t
     }
 
     /** Pulls the human message out of `{"error":{"message":...}}` so users never see raw JSON. */

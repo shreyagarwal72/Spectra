@@ -21,7 +21,12 @@ sealed interface AiChatItem {
     data class User(override val id: Long, val text: String) : AiChatItem
     data class Assistant(override val id: Long, val text: String) : AiChatItem
     /** [canRetryChatOnly] shows an "Answer without tools" action (model has no tool support). */
-    data class Error(override val id: Long, val text: String, val canRetryChatOnly: Boolean = false) : AiChatItem
+    data class Error(
+        override val id: Long,
+        val text: String,
+        val canRetryChatOnly: Boolean = false,
+        val kind: AiErrorKind = AiErrorKind.OTHER,
+    ) : AiChatItem
     /** A tool call row. [args] and [detail] are short strings shown when the row is expanded. */
     data class Tool(
         override val id: Long,
@@ -114,7 +119,7 @@ object AiChatController {
                 abort(ep, start, null)
                 throw e
             } catch (e: AiException) {
-                abort(ep, start, e.message ?: "Something went wrong.", chatOnly = useTools && e.kind == AiErrorKind.NO_TOOLS)
+                abort(ep, start, e.message ?: "Something went wrong.", chatOnly = useTools && e.kind == AiErrorKind.NO_TOOLS, kind = e.kind)
             } catch (e: Exception) {
                 abort(ep, start, "Something went wrong.")
             } finally {
@@ -124,7 +129,7 @@ object AiChatController {
     }
 
     /** Drops this turn's partial messages (so history never holds a dangling tool call) and closes running rows. */
-    private fun abort(ep: Int, start: Int, error: String?, chatOnly: Boolean = false) {
+    private fun abort(ep: Int, start: Int, error: String?, chatOnly: Boolean = false, kind: AiErrorKind = AiErrorKind.OTHER) {
         if (ep != epoch) return
         while (history.size > start) history.removeAt(history.lastIndex)
         for (i in items.indices) {
@@ -133,7 +138,7 @@ object AiChatController {
                 items[i] = row.copy(status = AiToolStatus.FAILED, detail = "Cancelled")
             }
         }
-        if (error != null) items += AiChatItem.Error(id(), error, chatOnly)
+        if (error != null) items += AiChatItem.Error(id(), error, chatOnly, kind)
     }
 
     fun stop() {

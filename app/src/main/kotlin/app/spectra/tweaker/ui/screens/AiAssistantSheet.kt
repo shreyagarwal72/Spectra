@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import app.spectra.tweaker.ui.m3e.PetalLoadingIndicator
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,10 +30,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,12 +47,15 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -87,8 +94,10 @@ import app.spectra.tweaker.features.ai.AiTrustSession
 import app.spectra.tweaker.features.ai.AiWriteTools
 import app.spectra.tweaker.features.ai.AiChatItem
 import app.spectra.tweaker.features.ai.AiConfigLoader
+import app.spectra.tweaker.features.ai.AiErrorKind
 import app.spectra.tweaker.features.ai.AiException
 import app.spectra.tweaker.features.ai.AiKeyVault
+import app.spectra.tweaker.features.ai.AiModelInfo
 import app.spectra.tweaker.features.ai.OpenAiClient
 import app.spectra.tweaker.features.ai.AiProvider
 import app.spectra.tweaker.features.ai.AiToolStatus
@@ -148,6 +157,10 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showLog by rememberSaveable { mutableStateOf(false) }
     var showStart by remember { mutableStateOf(false) }
+    var scrollToModel by remember { mutableStateOf(false) }
+    var fetchedModels by remember(provider) { mutableStateOf<List<AiModelInfo>>(emptyList()) }
+    val savedEndpoint by AppPreferences.get(AppPreferences.AI_CUSTOM_ENDPOINT, "").collectAsState("")
+    val isOpenRouter = provider == AiProvider.OPENROUTER || AiProvider.isOpenRouter(savedEndpoint)
     val trustMinutes by AppPreferences.get(AppPreferences.AI_TRUST_MINUTES, 15).collectAsState(15)
     val sessionEnds = AiTrustSession.endsAt
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -203,6 +216,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
                 if (!showSettings && !showLog) {
+                    Spacer(Modifier.width(12.dp))
                     if (sessionEnds != 0L) {
                         val left = ((sessionEnds - nowMs).coerceAtLeast(0L) / 1000L).toInt()
                         // Compact chip: a wide button here squeezed the title onto two lines.
@@ -244,6 +258,10 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     vault = vault,
                     onKeyChanged = { keyTick++ },
                     onClearChat = { AiChatController.clear() },
+                    fetchedModels = fetchedModels,
+                    onFetchedModels = { fetchedModels = it },
+                    scrollToModel = scrollToModel,
+                    onScrolledToModel = { scrollToModel = false },
                     modifier = Modifier.weight(1f),
                 )
             } else {
@@ -252,11 +270,15 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     busy = AiChatController.busy,
                     needsKey = !keySaved,
                     needsShizuku = keySaved && !shizukuReady,
+                    isOpenRouter = isOpenRouter,
                     onAddKey = { showSettings = true },
                     onOpenShizuku = onOpenShizuku,
                     onSuggestion = { send(it) },
                     onRetryChatOnly = { AiChatController.retryChatOnly(context) },
-                    onOpenSettings = { showSettings = true },
+                    onOpenSettings = {
+                        scrollToModel = true
+                        showSettings = true
+                    },
                     pending = AiChatController.pending,
                     onResolve = { AiChatController.resolve(it) },
                     modifier = Modifier.weight(1f),
@@ -328,6 +350,7 @@ private fun AiChatPage(
     busy: Boolean,
     needsKey: Boolean,
     needsShizuku: Boolean,
+    isOpenRouter: Boolean,
     onAddKey: () -> Unit,
     onOpenShizuku: () -> Unit,
     onSuggestion: (String) -> Unit,
@@ -340,6 +363,7 @@ private fun AiChatPage(
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
     val last = messages.lastOrNull()
+    val newestErrorId = messages.lastOrNull { it is AiChatItem.Error }?.id
     LaunchedEffect(messages.size, busy) {
         val count = listState.layoutInfo.totalItemsCount
         if (count > 0) listState.animateScrollToItem(count - 1)
@@ -366,7 +390,15 @@ private fun AiChatPage(
                 // The banner scrolls with the chat instead of pinning above it and squeezing the list.
                 banner?.let { b -> item(key = "banner") { b() } }
                 items(messages, key = { it.id }) { item ->
-                    if (item is AiChatItem.Error) ErrorCard(item, onRetryChatOnly, onOpenSettings) else ChatBubble(item)
+                    if (item is AiChatItem.Error) {
+                        if (item.id == newestErrorId) {
+                            ErrorCard(item, isOpenRouter, onRetryChatOnly, onOpenSettings)
+                        } else {
+                            CollapsedErrorRow(item, isOpenRouter, onRetryChatOnly, onOpenSettings)
+                        }
+                    } else {
+                        ChatBubble(item)
+                    }
                 }
                 if (busy) item(key = "thinking") { ThinkingRow() }
             }
@@ -455,9 +487,54 @@ private fun SetupBanner(text: String, action: String, onClick: () -> Unit) {
     }
 }
 
+@Composable
+private fun CollapsedErrorRow(
+    item: AiChatItem.Error,
+    isOpenRouter: Boolean,
+    onRetryChatOnly: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    var expanded by remember(item.id) { mutableStateOf(false) }
+    if (expanded) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ErrorCard(item, isOpenRouter, onRetryChatOnly, onOpenSettings)
+        }
+    } else {
+        val scheme = MaterialTheme.colorScheme
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = scheme.surfaceContainer,
+            contentColor = scheme.onSurfaceVariant,
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.ErrorOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(
+                    item.text,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ErrorCard(item: AiChatItem.Error, onRetryChatOnly: () -> Unit, onOpenSettings: () -> Unit) {
+private fun ErrorCard(
+    item: AiChatItem.Error,
+    isOpenRouter: Boolean,
+    onRetryChatOnly: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -473,6 +550,16 @@ private fun ErrorCard(item: AiChatItem.Error, onRetryChatOnly: () -> Unit, onOpe
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.canRetryChatOnly) PetalTonalButton(onClick = onRetryChatOnly) { Text("Answer without tools") }
                 PetalTonalButton(onClick = onOpenSettings) { Text("Change model") }
+                if (item.kind == AiErrorKind.CREDITS && isOpenRouter) {
+                    PetalTonalButton(onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://openrouter.ai/settings/credits"))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    }) { Text("Top up") }
+                }
             }
         }
     }
@@ -602,7 +689,7 @@ private fun ToolRow(item: AiChatItem.Tool) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun AiSettingsPage(
     onOpenLog: () -> Unit,
@@ -611,6 +698,10 @@ private fun AiSettingsPage(
     vault: AiKeyVault,
     onKeyChanged: () -> Unit,
     onClearChat: () -> Unit,
+    fetchedModels: List<AiModelInfo>,
+    onFetchedModels: (List<AiModelInfo>) -> Unit,
+    scrollToModel: Boolean,
+    onScrolledToModel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -621,9 +712,10 @@ private fun AiSettingsPage(
     var confirmShellAgain by remember { mutableStateOf(false) }
     var confirmShare by remember { mutableStateOf(false) }
     var fetching by remember { mutableStateOf(false) }
-    var fetchedModels by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showModelPicker by remember { mutableStateOf(false) }
     var fetchError by remember { mutableStateOf<String?>(null) }
     var confirmClearAll by remember { mutableStateOf(false) }
+    var pickedNoToolsId by remember(provider) { mutableStateOf<String?>(null) }
 
     val trustMinutes by AppPreferences.get(AppPreferences.AI_TRUST_MINUTES, 15).collectAsState(15)
     val endOnBackground by AppPreferences.get(AppPreferences.AI_END_SESSION_ON_BACKGROUND, true).collectAsState(true)
@@ -636,6 +728,14 @@ private fun AiSettingsPage(
     var modelDraft by remember(provider) { mutableStateOf<String?>(null) }
     val endpoint = endpointDraft ?: savedEndpoint
     val model = modelDraft ?: savedModel
+    val isOpenRouter = provider == AiProvider.OPENROUTER || AiProvider.isOpenRouter(endpoint)
+    val modelRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(scrollToModel) {
+        if (scrollToModel) {
+            modelRequester.bringIntoView()
+            onScrolledToModel()
+        }
+    }
 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PetalSettingsSection(title = "Provider") {
@@ -708,7 +808,7 @@ private fun AiSettingsPage(
             }
         }
 
-        PetalSettingsSection(title = "Model") {
+        PetalSettingsSection(title = "Model", modifier = Modifier.bringIntoViewRequester(modelRequester)) {
             if (provider == AiProvider.CUSTOM) {
                 val badEndpoint = endpoint.isNotBlank() && !endpoint.trim().startsWith("https://")
                 PetalGroupTextFieldRow(
@@ -722,16 +822,33 @@ private fun AiSettingsPage(
                     position = PetalGroupPosition.TOP,
                 )
             }
+            val knownModel = fetchedModels.firstOrNull { it.id == model.trim() }
+            val lacksTools = knownModel?.supportsTools == false || (pickedNoToolsId != null && pickedNoToolsId == model.trim())
             PetalGroupTextFieldRow(
                 icon = Icons.Rounded.SmartToy,
                 label = "Model name",
                 value = model,
-                onValueChange = { modelDraft = it; scope.launch { AppPreferences.set(modelKey, it.trim()) } },
+                onValueChange = {
+                    modelDraft = it
+                    pickedNoToolsId = null
+                    scope.launch { AppPreferences.set(modelKey, it.trim()) }
+                },
                 placeholder = provider.defaultModel.ifBlank { "model-id" },
-                supportingText = if (provider == AiProvider.OPENROUTER || AiProvider.isOpenRouter(endpoint))
-                    "Spectra AI needs a model with tool calling. Fetch models to see only those." else null,
+                supportingText = if (isOpenRouter) {
+                    "Spectra AI needs a model with tool calling. Browse models to see which ones support it."
+                } else {
+                    null
+                },
                 position = if (provider == AiProvider.CUSTOM) PetalGroupPosition.BOTTOM else PetalGroupPosition.SINGLE,
             )
+            if (lacksTools) {
+                Text(
+                    "This model can't use tools, so Spectra AI can only chat with it",
+                    style = PetalText.rowSubtitle,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 6.dp, start = 4.dp),
+                )
+            }
             if (provider.models.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 provider.models.forEachIndexed { i, m ->
@@ -739,47 +856,51 @@ private fun AiSettingsPage(
                         icon = Icons.Rounded.SmartToy,
                         title = m,
                         position = petalGroupPositionFor(i, provider.models.size),
-                        onClick = { modelDraft = m; scope.launch { AppPreferences.set(modelKey, m) } },
+                        onClick = {
+                            modelDraft = m
+                            pickedNoToolsId = null
+                            scope.launch { AppPreferences.set(modelKey, m) }
+                        },
                         trailing = { if (m == model) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
                     )
                 }
             }
             if (provider.canFetchModels) {
-                PetalTonalButton(
-                    enabled = !fetching && keySaved && (provider != AiProvider.CUSTOM || AiConfigLoader.isValidEndpoint(endpoint.trim())),
-                    onClick = {
-                        scope.launch {
-                            fetching = true
-                            fetchedModels = emptyList()
-                            fetchError = null
-                            try {
-                                val cfg = AiConfigLoader.load(context, requireModel = false)
-                                fetchedModels = OpenAiClient(cfg.endpoint, cfg.apiKey, cfg.model).fetchModels().take(60)
-                                if (fetchedModels.isEmpty()) fetchError = "No models returned."
-                            } catch (e: kotlinx.coroutines.CancellationException) {
-                                throw e
-                            } catch (e: AiException) {
-                                fetchError = e.message
-                            } catch (e: Exception) {
-                                fetchError = "Could not fetch models."
-                            } finally {
-                                fetching = false
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PetalTonalButton(
+                        enabled = !fetching && keySaved && (provider != AiProvider.CUSTOM || AiConfigLoader.isValidEndpoint(endpoint.trim())),
+                        onClick = {
+                            scope.launch {
+                                fetching = true
+                                fetchError = null
+                                try {
+                                    val cfg = AiConfigLoader.load(context, requireModel = false)
+                                    val list = OpenAiClient(cfg.endpoint, cfg.apiKey, cfg.model).fetchModels()
+                                    onFetchedModels(list)
+                                    if (list.isEmpty()) {
+                                        fetchError = "No models returned."
+                                    } else {
+                                        showModelPicker = true
+                                    }
+                                } catch (e: kotlinx.coroutines.CancellationException) {
+                                    throw e
+                                } catch (e: AiException) {
+                                    fetchError = e.message
+                                } catch (e: Exception) {
+                                    fetchError = "Could not fetch models."
+                                } finally {
+                                    fetching = false
+                                }
                             }
+                        },
+                    ) { Text(if (fetching) "Fetching…" else "Browse models") }
+                    if (fetchedModels.isNotEmpty() && !fetching) {
+                        PetalTonalButton(onClick = { showModelPicker = true }) {
+                            Text("Show ${fetchedModels.size}")
                         }
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
-                ) { Text(if (fetching) "Fetching…" else "Browse models") }
-                fetchError?.let { Text(it, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.error) }
-                fetchedModels.forEachIndexed { i, m ->
-                    PetalGroupRow(
-                        icon = Icons.Rounded.SmartToy,
-                        title = m,
-                        position = petalGroupPositionFor(i, fetchedModels.size),
-                        modifier = Modifier.padding(top = if (i == 0) 8.dp else 0.dp),
-                        onClick = { modelDraft = m; scope.launch { AppPreferences.set(modelKey, m) } },
-                        trailing = { if (m == model) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
-                    )
+                    }
                 }
+                fetchError?.let { Text(it, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
             }
         }
 
@@ -917,4 +1038,236 @@ private fun AiSettingsPage(
             },
         ) { Text("Saved API keys and every AI setting will be removed from this device.", style = PetalText.rowSubtitle) }
     }
+    if (showModelPicker) {
+        ModelPickerDialog(
+            providerName = provider.displayName,
+            isOpenRouter = isOpenRouter,
+            models = fetchedModels,
+            selectedModelId = model.trim(),
+            onSelect = { picked ->
+                modelDraft = picked.id
+                pickedNoToolsId = if (picked.supportsTools == false) picked.id else null
+                showModelPicker = false
+                scope.launch { AppPreferences.set(modelKey, picked.id) }
+            },
+            onDismiss = { showModelPicker = false },
+        )
+    }
+}
+
+private enum class ModelFilter(val label: String) { TOOLS("Tools"), FREE("Free"), ALL("All") }
+
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@Composable
+private fun ModelPickerDialog(
+    providerName: String,
+    isOpenRouter: Boolean,
+    models: List<AiModelInfo>,
+    selectedModelId: String,
+    onSelect: (AiModelInfo) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    var query by remember { mutableStateOf("") }
+    var filter by remember(isOpenRouter) {
+        mutableStateOf(if (isOpenRouter) ModelFilter.TOOLS else ModelFilter.ALL)
+    }
+    val filtered = remember(models, query, filter) {
+        val q = query.trim().lowercase()
+        models.filter { m ->
+            val matchesFilter = when (filter) {
+                ModelFilter.TOOLS -> m.supportsTools == true
+                ModelFilter.FREE -> m.isFree
+                ModelFilter.ALL -> true
+            }
+            val matchesQuery = q.isEmpty() ||
+                m.id.lowercase().contains(q) ||
+                m.name.lowercase().contains(q)
+            matchesFilter && matchesQuery
+        }
+    }
+    val sections = remember(filtered) {
+        buildList {
+            val tools = filtered.filter { it.supportsTools == true }
+            val chatOnly = filtered.filter { it.supportsTools == false }
+            val unknown = filtered.filter { it.supportsTools == null }
+            if (tools.isNotEmpty()) add("Works with Spectra AI" to tools)
+            if (chatOnly.isNotEmpty()) add("Chat only" to chatOnly)
+            if (unknown.isNotEmpty()) add("Unknown" to unknown)
+        }
+    }
+    val scheme = MaterialTheme.colorScheme
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = scheme.surfaceContainerHigh,
+            tonalElevation = 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .heightIn(max = screenHeight * 0.85f),
+        ) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Choose a model", style = PetalText.sheetTitle)
+                        val countLabel = if (filtered.size == models.size) {
+                            "$providerName · ${models.size} models"
+                        } else {
+                            "$providerName · ${filtered.size} of ${models.size} models"
+                        }
+                        Text(countLabel, style = PetalText.rowSubtitle)
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close")
+                    }
+                }
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.Search,
+                    label = "Search models",
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = "Filter by name or ID",
+                    position = PetalGroupPosition.SINGLE,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ModelFilter.entries.forEach { f ->
+                        PetalFilterChip(
+                            selected = filter == f,
+                            onClick = { filter = f },
+                            label = { Text(f.label) },
+                        )
+                    }
+                }
+                if (sections.isEmpty()) {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+                        Text("No models match this filter.", style = PetalText.rowSubtitle)
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        sections.forEach { (header, group) ->
+                            stickyHeader(key = "hdr_$header") {
+                                Surface(color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = "$header (${group.size})",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = scheme.primary,
+                                        modifier = Modifier.padding(vertical = 6.dp),
+                                    )
+                                }
+                            }
+                            items(group, key = { it.id }) { m ->
+                                ModelPickerRow(
+                                    model = m,
+                                    selected = m.id == selectedModelId,
+                                    onClick = { onSelect(m) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ModelPickerRow(
+    model: AiModelInfo,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val bg = if (selected) scheme.secondaryContainer else scheme.surfaceContainer
+    val fg = if (selected) scheme.onSecondaryContainer else scheme.onSurface
+    val subFg = if (selected) scheme.onSecondaryContainer.copy(alpha = 0.78f) else scheme.onSurfaceVariant
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = bg,
+        contentColor = fg,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    model.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (model.name != model.id) {
+                    Text(
+                        model.id,
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = subFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val tags = buildList {
+                    if (model.supportsTools == true) add("Tools" to true)
+                    if (model.isFree) add("Free" to true)
+                    formatContextLength(model.contextLength)?.let { add(it to false) }
+                    if (!model.isFree) formatPromptPrice(model.promptPricePerMillion)?.let { add(it to false) }
+                }
+                if (tags.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        tags.forEach { (label, accent) ->
+                            ModelTag(label = label, accent = accent, selected = selected)
+                        }
+                    }
+                }
+            }
+            if (selected) {
+                Icon(Icons.Rounded.Check, contentDescription = "Selected", modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModelTag(label: String, accent: Boolean, selected: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val bg = when {
+        selected -> scheme.surfaceContainerHigh.copy(alpha = 0.7f)
+        accent -> scheme.tertiaryContainer
+        else -> scheme.surfaceContainerHighest
+    }
+    val fg = when {
+        selected -> scheme.onSurface
+        accent -> scheme.onTertiaryContainer
+        else -> scheme.onSurfaceVariant
+    }
+    Surface(shape = RoundedCornerShape(8.dp), color = bg, contentColor = fg) {
+        Text(label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+    }
+}
+
+private fun formatContextLength(tokens: Int?): String? {
+    if (tokens == null || tokens <= 0) return null
+    return if (tokens >= 1_000_000) {
+        val m = tokens / 1_000_000.0
+        if (m % 1.0 == 0.0) "${m.toInt()}M" else "%.1fM".format(m)
+    } else if (tokens >= 1000) {
+        "${tokens / 1000}K"
+    } else {
+        "$tokens"
+    }
+}
+
+private fun formatPromptPrice(perMillion: Double?): String? {
+    if (perMillion == null || perMillion <= 0.0) return null
+    return if (perMillion < 0.01) "$%.3f/M".format(perMillion) else "$%.2f/M".format(perMillion)
 }

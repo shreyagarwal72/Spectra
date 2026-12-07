@@ -56,6 +56,7 @@ class AiParsersTest {
             AiMessage(AiRole.TOOL, listOf(AiPart.ToolResult(AiToolResult("c1", "freeze_app", true, "<tool_output untrusted>{}</tool_output>")))),
         )
         val body = OpenAiClient.buildBody("m", "sys", history, listOf(tool))
+        assertEquals(2048, body.get("max_tokens").asInt)
         assertEquals("auto", body.get("tool_choice").asString)
         assertEquals(1, body.getAsJsonArray("tools").size())
         val msgs = body.getAsJsonArray("messages")
@@ -70,6 +71,7 @@ class AiParsersTest {
 
     @Test fun openAiBodyWithoutToolsHasNoToolFields() {
         val body = OpenAiClient.buildBody("m", "sys", listOf(AiMessage(AiRole.USER, listOf(AiPart.Text("hi")))), emptyList())
+        assertEquals(2048, body.get("max_tokens").asInt)
         assertFalse(body.has("tools"))
         assertFalse(body.has("tool_choice"))
     }
@@ -85,8 +87,37 @@ class AiParsersTest {
         assertEquals("https://api.groq.com/openai/v1/chat/completions", OpenAiClient.chatUrl("https://api.groq.com/openai/v1/"))
         assertEquals("https://x.y/v1/chat/completions", OpenAiClient.chatUrl("https://x.y/v1/chat/completions"))
         assertEquals("https://x.y/v1/models", OpenAiClient.modelsUrl("https://x.y/v1/chat/completions"))
-        assertEquals(listOf("a", "b"), OpenAiClient.parseModels("""{"data":[{"id":"b"},{"id":"a"}]}"""))
+        assertEquals(listOf("a", "b"), OpenAiClient.parseModels("""{"data":[{"id":"b"},{"id":"a"}]}""").map { it.id })
+        assertNull(OpenAiClient.parseModels("""{"data":[{"id":"a"}]}""").single().supportsTools)
         expectError(AiErrorKind.OTHER) { OpenAiClient.parseModels("<html>") }
+    }
+
+    @Test fun openRouterModelsParseCapabilitiesAndPricing() {
+        val raw = """{"data":[
+            {"id":"openai/gpt-4o-mini","name":"GPT-4o mini","context_length":128000,"pricing":{"prompt":"0.00000015","completion":"0.0000006"},"supported_parameters":["tools","temperature"]},
+            {"id":"meta-llama/llama-3.2-3b:free","name":"Llama 3.2 3B Free","context_length":131072,"pricing":{"prompt":"0","completion":"0"},"supported_parameters":["temperature"]},
+            {"id":"qwen/qwen-free-zero","name":"Qwen Zero","pricing":{"prompt":"0","completion":"0"},"supported_parameters":["tools"]},
+            {"id":"openai/gpt-4o-realtime-preview","name":"Realtime"},
+            {"id":"perplexity/sonar-search","name":"Search"}
+        ]}"""
+        val models = OpenAiClient.parseModels(raw, openRouter = true)
+        assertEquals(listOf("meta-llama/llama-3.2-3b:free", "openai/gpt-4o-mini", "qwen/qwen-free-zero"), models.map { it.id })
+
+        val freeChat = models[0]
+        assertEquals("Llama 3.2 3B Free", freeChat.name)
+        assertEquals(false, freeChat.supportsTools)
+        assertTrue(freeChat.isFree)
+        assertEquals(131072, freeChat.contextLength)
+
+        val gpt = models[1]
+        assertEquals(true, gpt.supportsTools)
+        assertFalse(gpt.isFree)
+        assertEquals(128000, gpt.contextLength)
+        assertEquals(0.15, gpt.promptPricePerMillion!!, 0.0001)
+
+        val zero = models[2]
+        assertEquals(true, zero.supportsTools)
+        assertTrue(zero.isFree)
     }
 
     // ---- Gemini ----
@@ -144,6 +175,9 @@ class AiParsersTest {
     @Test fun httpStatusMapping() {
         assertEquals(AiErrorKind.AUTH, AiErrors.fromHttp(401, null).kind)
         assertEquals(AiErrorKind.AUTH, AiErrors.fromHttp(403, "x").kind)
+        val credits = AiErrors.fromHttp(402, """{"error":{"message":"This request requires more credits, or fewer max_tokens."}}""")
+        assertEquals(AiErrorKind.CREDITS, credits.kind)
+        assertEquals("Your provider credit is too low for this model. Top up, or pick a cheaper or free model.", credits.message)
         assertEquals(AiErrorKind.RATE_LIMIT, AiErrors.fromHttp(429, null).kind)
         assertEquals(AiErrorKind.SERVER, AiErrors.fromHttp(503, null).kind)
         assertEquals(AiErrorKind.OTHER, AiErrors.fromHttp(400, "bad"). kind)
@@ -154,6 +188,14 @@ class AiParsersTest {
         val e = AiErrors.fromHttp(404, body)
         assertEquals(AiErrorKind.NO_TOOLS, e.kind)
         assertFalse(e.message!!.contains("{"))
+        assertEquals(
+            AiErrorKind.NO_TOOLS,
+            AiErrors.fromHttp(404, """{"error":{"message":"No endpoints found that can handle the requested parameters.","code":404}}""").kind,
+        )
+        assertEquals(
+            AiErrorKind.NO_TOOLS,
+            AiErrors.fromHttp(404, """{"error":{"message":"require_parameters not met"}}""").kind,
+        )
         assertEquals(AiErrorKind.MODEL_NOT_FOUND, AiErrors.fromHttp(404, """{"error":{"message":"model x not found"}}""").kind)
     }
 

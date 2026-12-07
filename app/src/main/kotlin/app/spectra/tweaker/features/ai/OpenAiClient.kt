@@ -6,6 +6,16 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 
+/** Model metadata returned by `/models` (OpenRouter fills capabilities/pricing; others fill [id] only). */
+data class AiModelInfo(
+    val id: String,
+    val name: String = id,
+    val supportsTools: Boolean? = null,
+    val isFree: Boolean = false,
+    val contextLength: Int? = null,
+    val promptPricePerMillion: Double? = null,
+)
+
 /** OpenAI-compatible chat/completions (Groq, OpenRouter, OpenAI, DeepSeek, Mistral, custom) with tool calling. */
 class OpenAiClient(
     private val baseUrl: String,
@@ -19,12 +29,11 @@ class OpenAiClient(
         return parseReply(raw)
     }
 
-    suspend fun fetchModels(): List<String> {
+    suspend fun fetchModels(): List<AiModelInfo> {
         val openRouter = AiProvider.isOpenRouter(baseUrl)
-        // OpenRouter can filter to models that support tool calling, which Spectra AI needs.
-        val url = modelsUrl(baseUrl) + if (openRouter) "?supported_parameters=tools" else ""
-        val raw = AiHttp.getJson(url, headers(), listOf(apiKey))
-        return parseModels(raw)
+        // Fetch every model (no supported_parameters filter) so the picker can show both tool-capable and chat-only models.
+        val raw = AiHttp.getJson(modelsUrl(baseUrl), headers(), listOf(apiKey))
+        return parseModels(raw, openRouter = openRouter)
     }
 
     private fun headers(): Map<String, String> = buildMap {
@@ -71,6 +80,8 @@ class OpenAiClient(
             }
             return JsonObject().apply {
                 addProperty("model", model)
+                // Cap output tokens so providers like OpenRouter don't reserve the model's full 32K+ limit against credits.
+                addProperty("max_tokens", 2048)
                 add("messages", messages)
                 if (tools.isNotEmpty()) {
                     add("tools", JsonArray().also { a -> tools.forEach { a.add(AiSchema.toOpenAiTool(it)) } })
@@ -126,7 +137,7 @@ class OpenAiClient(
         }
 
         /** Model ids that are never chat models (Orion-style filter). */
-        private val NON_CHAT = listOf("embed", "tts", "whisper", "dall-e", "image", "moderation", "transcribe", "audio")
+        private val NON_CHAT = listOf("embed", "tts", "whisper", "dall-e", "image", "audio", "realtime", "moderation", "transcribe", "search")
 
         private val THINK = Regex("(?s)<think>.*?</think>")
 
@@ -157,11 +168,36 @@ class OpenAiClient(
             else -> el.toString()
         }
 
-        fun parseModels(raw: String): List<String> = try {
-            JsonParser.parseString(raw).asJsonObject.getAsJsonArray("data")
-                ?.mapNotNull { it.asJsonObject.get("id")?.asString }
-                ?.filterNot { id -> NON_CHAT.any { id.contains(it, ignoreCase = true) } }
-                ?.sorted().orEmpty()
+        fun parseModels(raw: String, openRouter: Boolean = false): List<AiModelInfo> = try {
+            val arr = JsonParser.parseString(raw).asJsonObject.getAsJsonArray("data")
+            arr?.mapNotNull { el ->
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                val id = obj.get("id")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.ifEmpty { null }
+                    ?: return@mapNotNull null
+                if (NON_CHAT.any { id.contains(it, ignoreCase = true) }) return@mapNotNull null
+                if (!openRouter) {
+                    AiModelInfo(id = id)
+                } else {
+                    val name = obj.get("name")?.takeIf { it.isJsonPrimitive }?.asString?.trim()?.ifEmpty { null } ?: id
+                    val contextLength = obj.get("context_length")?.takeIf { it.isJsonPrimitive }?.asInt?.takeIf { it > 0 }
+                    val pricing = obj.get("pricing")?.takeIf { it.isJsonObject }?.asJsonObject
+                    val promptPrice = pricing?.get("prompt")?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+                    val completionPrice = pricing?.get("completion")?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+                    val promptPerMillion = promptPrice?.let { it * 1_000_000.0 }
+                    val isFree = id.endsWith(":free", ignoreCase = true) ||
+                        (promptPrice != null && promptPrice == 0.0 && (completionPrice == null || completionPrice == 0.0))
+                    val params = obj.get("supported_parameters")?.takeIf { it.isJsonArray }?.asJsonArray
+                    val supportsTools = params?.any { it.isJsonPrimitive && it.asString == "tools" } ?: false
+                    AiModelInfo(
+                        id = id,
+                        name = name,
+                        supportsTools = supportsTools,
+                        isFree = isFree,
+                        contextLength = contextLength,
+                        promptPricePerMillion = promptPerMillion,
+                    )
+                }
+            }?.sortedBy { it.id.lowercase() }.orEmpty()
         } catch (e: Exception) {
             throw AiException(AiErrorKind.OTHER, "The endpoint did not return a model list.")
         }
