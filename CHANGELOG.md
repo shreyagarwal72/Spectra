@@ -1,5 +1,24 @@
 # Spectra Changelog
 
+## [v2.3.9] — 2026-12-07
+
+### Spectra v2.3.9 (239) - Home Favorites & M3E Swipe Actions (Beta)
+
+Added Material 3 Expressive / Petal swipe-to-favorite and swipe-to-hide on Home.
+
+- **Swipe Right to Favorite:** Built `PetalSwipeActionRow` around `SwipeToDismissBox` with tonal M3E containers, `rememberPetalGroupShape` clipping, and `fastSpatialSpec` spring feedback (zero borders)
+- **Swipe Left to Hide + Undo:** Swiping left hides a feature via `HIDDEN_FEATURE_ROUTES` and shows an Undo snackbar
+- **Favorites Section & Filter Chip:** Added a collapsible **Favorites** section at the top of Home and a **Favorites** category filter chip, persisted in `FAVORITE_FEATURE_ROUTES`
+
+#### ✨ New Features
+- **home**: add Petal M3E swipe-to-favorite and swipe-to-hide with Undo
+
+#### 🐛 Bug Fixes
+- **ui**: restore TextField import in SpectraContainment
+
+---
+
+
 ## [v2.3.8] — 2026-12-07
 
 ### Spectra v2.3.8 (238) - System, Display & Media Reliability Update (Beta)
