@@ -68,7 +68,7 @@ suspend fun loadChargingOverlayConfig(): ChargingOverlayConfig = ChargingOverlay
     showPercent = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_SHOW_PCT, true).first(),
     showInfo = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_SHOW_INFO, true).first(),
     tapDismiss = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_TAP_DISMISS, true).first(),
-    overLockscreen = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, false).first(),
+    overLockscreen = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, true).first(),
     haptic = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_HAPTIC, true).first(),
     durationSec = AppPreferences.get(AppPreferences.CHARGING_ANIMATION_DURATION, 4).first(),
 )
@@ -198,7 +198,6 @@ class ChargingOverlayHost(context: Context) {
         s.owner.stop()
     }
 
-    @Suppress("DEPRECATION")
     private fun buildParams(config: ChargingOverlayConfig): WindowManager.LayoutParams {
         val compact = config.style.compact
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -207,8 +206,6 @@ class ChargingOverlayHost(context: Context) {
         // The pill never blocks touches. Full-screen styles only take touches when tap-to-dismiss is on.
         if (compact || !config.tapDismiss) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         if (!compact) flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        // Experimental: many OEMs still hide application overlays above the keyguard.
-        if (config.overLockscreen) flags = flags or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
 
         val size = if (compact) WindowManager.LayoutParams.WRAP_CONTENT else WindowManager.LayoutParams.MATCH_PARENT
         val p = WindowManager.LayoutParams(
@@ -237,11 +234,12 @@ class ChargingOverlayHost(context: Context) {
 }
 
 @Composable
-private fun ChargingOverlayRoot(
+internal fun ChargingOverlayRoot(
     config: ChargingOverlayConfig,
     visible: State<Boolean>,
     uiState: State<ChargingUiState>,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SpectraExpressiveTheme(
         darkTheme = true,
@@ -291,7 +289,7 @@ private fun ChargingOverlayRoot(
             state = uiState.value,
             showPercent = config.showPercent,
             showInfo = config.showInfo,
-            modifier = animate.then(gestures),
+            modifier = modifier.then(animate).then(gestures),
         )
     }
 }

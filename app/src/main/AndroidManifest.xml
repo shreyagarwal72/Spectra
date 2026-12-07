@@ -282,6 +282,15 @@
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
+        <activity android:name=".features.charging.ChargingLockScreenActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Spectra.Translucent"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
         <activity android:name=".features.powermenu.FakeShutdownActivity"
             android:exported="false"
             android:theme="@style/Theme.Spectra"

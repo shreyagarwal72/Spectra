@@ -25,9 +25,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,9 +55,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asComposePath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -261,61 +268,107 @@ private fun InfoChips(state: ChargingUiState, accent: Color, modifier: Modifier 
     }
 }
 
-// M3E wavy loader ring
+// M3E loader ring: official wavy circular progress, scalloped bolt badge, grouped stat tiles
 
+private fun tileShape(index: Int, count: Int): RoundedCornerShape {
+    val outer = 28.dp
+    val inner = 8.dp
+    return when {
+        count == 1 -> RoundedCornerShape(outer)
+        index == 0 -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
+        index == count - 1 -> RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
+        else -> RoundedCornerShape(inner)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoaderRingStyle(accent: Color, state: ChargingUiState, showPercent: Boolean, showInfo: Boolean, modifier: Modifier) {
     val level = rememberAnimatedLevel(state.level)
-    val phase = rememberPhase(state.speed)
+    val spin = rememberLoop(14000)
+    val density = LocalDensity.current
+    // Tonal roles derived from the accent so the preview and the overlay always match.
+    val container = lerp(accent, Color.Black, 0.62f)
+    val tile = lerp(accent, Color.Black, 0.80f)
+    val onTile = lerp(accent, Color.White, 0.85f)
+
     BoxWithConstraints(modifier.fillMaxSize().background(Color.Black)) {
-        val unit = minOf(maxWidth, maxHeight)
+        val ring = minOf(maxWidth * 0.72f, maxHeight * 0.46f)
         Canvas(Modifier.fillMaxSize()) {
-            val c = Offset(size.width / 2f, size.height * 0.44f)
-            val rad = min(size.width, size.height) * 0.7f
+            val c = Offset(size.width / 2f, size.height * 0.46f)
+            val rad = min(size.width, size.height) * 0.75f
             drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(accent.copy(alpha = 0.26f), Color.Transparent),
-                    center = c, radius = rad,
-                ),
-                radius = rad, center = c,
+                brush = Brush.radialGradient(listOf(accent.copy(alpha = 0.16f), Color.Transparent), center = c, radius = rad),
+                radius = rad,
+                center = c,
             )
         }
-        Box(Modifier.align(BiasAlignment(0f, -0.12f)).size(unit * 0.78f), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val strokeW = size.minDimension * 0.055f
-                val r = size.minDimension / 2f - strokeW * 2f
-                val c = Offset(size.width / 2f, size.height / 2f)
-                val amp = strokeW * (0.25f + 0.35f * state.speed)
-                drawCircle(
-                    color = accent.copy(alpha = 0.16f),
-                    radius = r, center = c,
-                    style = Stroke(strokeW),
-                )
-                val sweep = TWO_PI * (level.value / 100f).coerceIn(0.001f, 1f)
-                drawPath(
-                    path = wavyArc(c.x, c.y, r, -HALF_PI, sweep, amp, 14, phase.value),
-                    color = accent,
-                    style = Stroke(strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                )
-                val endA = -HALF_PI + sweep
-                drawCircle(
-                    color = Color.White,
-                    radius = strokeW * 0.4f,
-                    center = Offset(c.x + r * cos(endA), c.y + r * sin(endA)),
-                )
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Row(
+                Modifier.background(container, CircleShape).padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(16.dp))
+                Text(state.speedLabel, color = onTile, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Readout(showPercent, level.value.roundToInt(), unit, Color.White, accent, FontWeight.Light, 0.24f)
-                Box(
-                    Modifier.padding(top = 6.dp).size(unit * 0.11f).background(accent.copy(alpha = 0.22f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(unit * 0.07f))
+
+            Box(Modifier.padding(vertical = 20.dp).size(ring), contentAlignment = Alignment.Center) {
+                val strokePx = with(density) { (ring.value * 0.045f).dp.toPx() }
+                CircularWavyProgressIndicator(
+                    progress = { (level.value / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxSize(),
+                    color = accent,
+                    trackColor = container,
+                    stroke = Stroke(width = strokePx, cap = StrokeCap.Round),
+                    trackStroke = Stroke(width = strokePx, cap = StrokeCap.Round),
+                    wavelength = (ring.value * 0.16f).dp,
+                    waveSpeed = (14f + 40f * state.speed).dp,
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Readout(showPercent, level.value.roundToInt(), ring, Color.White, accent, FontWeight.Medium, 0.28f)
+                    val badge = ring * 0.14f
+                    Box(Modifier.padding(top = 8.dp).size(badge), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { rotationZ = spin.value * 360f }
+                                .clip(PetalMaterialShapes.Cookie9Sided.toShape())
+                                .background(container),
+                        )
+                        Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(badge * 0.55f))
+                    }
                 }
             }
-        }
-        if (showInfo) {
-            InfoChips(state, accent, Modifier.align(Alignment.BottomCenter).padding(bottom = unit * 0.10f))
+
+            val stats = listOfNotNull(
+                state.wattsLabel?.let { "Power" to it },
+                state.timeShort?.let { "Time left" to it },
+                state.tempLabel?.let { "Temperature" to it },
+            )
+            if (showInfo && stats.isNotEmpty()) {
+                Row(
+                    Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    stats.forEachIndexed { i, (label, value) ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .background(tile, tileShape(i, stats.size))
+                                .padding(vertical = 14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(label, color = onTile.copy(alpha = 0.7f), fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
         }
     }
 }

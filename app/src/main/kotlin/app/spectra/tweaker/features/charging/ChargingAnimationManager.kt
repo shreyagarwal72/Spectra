@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.charging
 
+import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -10,13 +11,17 @@ import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.utils.SpectraLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * ChargingAnimationManager
@@ -28,6 +33,7 @@ import kotlinx.coroutines.launch
  * Behaviour:
  *  - Plug in with the screen on: show right away.
  *  - Plug in with the screen off (and "only when screen is on" enabled): wait up to 15 s for the screen to turn on.
+ *  - Phone locked (and "show on lock screen" enabled): open [ChargingLockScreenActivity], since overlays cannot draw above the keyguard.
  *  - Charger removed or screen turned off: hide immediately (nothing keeps animating in the dark).
  *
  * Everything defaults to off so no battery is used until the user turns it on.
@@ -101,7 +107,32 @@ class ChargingAnimationManager(private val context: Context) {
 
     private suspend fun showNow() {
         val h = host ?: return
-        h.show(loadChargingOverlayConfig())
+        val config = loadChargingOverlayConfig()
+        val km = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (km.isKeyguardLocked && config.overLockscreen) {
+            launchLockScreen()
+        } else {
+            h.show(config)
+        }
+    }
+
+    /**
+     * An overlay window cannot sit above the keyguard, so the locked case opens an activity instead.
+     * Starting an activity from the background can be blocked; if it did not appear, try once more
+     * through Shizuku / ADB, whose shell is allowed to.
+     */
+    private suspend fun launchLockScreen() {
+        try {
+            context.startActivity(ChargingLockScreenActivity.intent(context))
+        } catch (e: Exception) {
+            SpectraLog.w("ChargingAnimationManager", "Lock screen launch failed", e)
+        }
+        delay(1500L)
+        if (ChargingLockScreenActivity.isShowing || !ShizukuManager.isReady()) return
+        val component = "${context.packageName}/${ChargingLockScreenActivity::class.java.name}"
+        withContext(Dispatchers.IO) {
+            ShizukuProcessHelper.runCommand("am start --activity-no-animation -n $component")
+        }
     }
 
     companion object {

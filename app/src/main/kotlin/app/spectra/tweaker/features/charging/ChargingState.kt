@@ -45,6 +45,13 @@ data class ChargingUiState(
             if (h > 0) "${h}h ${m}m to full" else "${m}m to full"
         } else null
 
+    val timeShort: String?
+        get() = if (minutesToFull > 0) {
+            val h = minutesToFull / 60
+            val m = minutesToFull % 60
+            if (h > 0) "${h}h ${m}m" else "${m} min"
+        } else null
+
     val wattsLabel: String?
         get() = if (watts >= 1f) "%.1f W".format(watts) else null
 

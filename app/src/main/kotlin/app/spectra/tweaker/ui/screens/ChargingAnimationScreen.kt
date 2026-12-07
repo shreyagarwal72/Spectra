@@ -124,7 +124,7 @@ fun ChargingAnimationScreen(navController: NavController) {
     val dynamicColor by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_DYNAMIC_COLOR, false).collectAsState(false)
     val tapDismiss by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_TAP_DISMISS, true).collectAsState(true)
     val onlyScreenOn by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ONLY_SCREEN_ON, true).collectAsState(true)
-    val lockscreen by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, false).collectAsState(false)
+    val lockscreen by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, true).collectAsState(true)
     val haptic by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_HAPTIC, true).collectAsState(true)
 
     val style = ChargingStyle.fromKey(styleKey)
@@ -318,8 +318,8 @@ fun ChargingAnimationScreen(navController: NavController) {
                         )
                         toggle(
                             icon = Icons.Rounded.Lock,
-                            title = "Show Over Lock Screen (Experimental)",
-                            subtitle = "Many devices still hide app overlays above the lock screen",
+                            title = "Show on Lock Screen",
+                            subtitle = "When the phone is locked, shows a full-screen version above the lock screen. It never unlocks the phone.",
                             checked = lockscreen,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, it) } },
                         )
