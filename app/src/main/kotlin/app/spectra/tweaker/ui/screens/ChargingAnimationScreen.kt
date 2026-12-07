@@ -2,377 +2,112 @@
 package app.spectra.tweaker.ui.screens
 
 import android.provider.Settings
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Percent
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush as ComposeBrush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.charging.ChargingAnimationManager
+import app.spectra.tweaker.features.charging.ChargingBatteryReader
+import app.spectra.tweaker.features.charging.ChargingOverlayContent
+import app.spectra.tweaker.features.charging.ChargingStyle
+import app.spectra.tweaker.features.charging.ChargingUiState
+import app.spectra.tweaker.features.charging.parseChargingAccent
 import app.spectra.tweaker.ui.m3e.*
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.launch
-import kotlin.math.cos
-import kotlin.math.sin
 
-// In-app preview composable — draws the selected animation style on a Compose Canvas
+/**
+ * In-app preview. It calls the same [ChargingOverlayContent] as the real overlay, so the two can never
+ * drift apart. Level, watts and time to full are live; demo values fill in what the device does not report.
+ */
 @Composable
-private fun ChargingAnimationPreview(
-    style: String,
-    colorHex: String,
-    showPct: Boolean
+private fun ChargingPreviewCard(
+    style: ChargingStyle,
+    accent: Color,
+    showPct: Boolean,
+    showInfo: Boolean,
 ) {
-    val fallbackColor = MaterialTheme.colorScheme.tertiary
-    val color = remember(colorHex, fallbackColor) {
-        try { Color(android.graphics.Color.parseColor(colorHex)) }
-        catch (_: Exception) { fallbackColor }
+    val context = LocalContext.current
+    val live by remember(context) { ChargingBatteryReader.flow(context) }
+        .collectAsState(initial = ChargingUiState.demo(64))
+    val state = remember(live) {
+        val demo = ChargingUiState.demo(live.level.coerceAtLeast(1))
+        demo.copy(
+            plug = live.plug,
+            watts = if (live.watts > 0f) live.watts else demo.watts,
+            minutesToFull = if (live.minutesToFull > 0) live.minutesToFull else demo.minutesToFull,
+            temperatureC = if (live.temperatureC.isNaN()) demo.temperatureC else live.temperatureC,
+        )
     }
-    val fireDanger = MaterialTheme.colorScheme.statusColors.danger
-    val fireWarn = MaterialTheme.colorScheme.statusColors.warning
-    val firePrimary = MaterialTheme.colorScheme.primary
-
-    // Animate a pulsing progress value
-    val infiniteTransition = rememberInfiniteTransition(label = "preview_anim")
-    val pulse by infiniteTransition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = androidx.compose.animation.core.EaseInOutSine),
-            repeatMode = RepeatMode.Reverse
-        ), label = "pulse"
-    )
-    val ripple by infiniteTransition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ), label = "ripple"
-    )
-
-    // Demo battery level for preview
-    val previewPct = 14
 
     Box(
         Modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(androidx.compose.ui.graphics.Color.Black),
-        contentAlignment = Alignment.Center
+            .height(400.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color.Black),
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w  = size.width
-            val h  = size.height
-            val cx = w / 2f
-
-            when (style) {
-                "m3e_bloom" -> {
-                    val baseR = minOf(w, h) * 0.28f
-                    val path = Path()
-                    for (i in 0..72) {
-                        val a = (i / 72.0) * 2.0 * Math.PI + ripple * Math.PI * 2.0
-                        val r = baseR * (1f + 0.1f * sin(9 * a).toFloat())
-                        val px = cx + r * cos(a).toFloat()
-                        val py = h * 0.5f + r * sin(a).toFloat()
-                        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
-                    }
-                    path.close()
-                    drawPath(path, color.copy(alpha = 0.2f))
-                    drawPath(path, color, style = Stroke(width = 6f))
-                    if (showPct) {
-                        drawContext.canvas.nativeCanvas.drawText(
-                            "$previewPct%", cx, h * 0.54f,
-                            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                this.color = android.graphics.Color.WHITE
-                                textSize = 52f; textAlign = android.graphics.Paint.Align.CENTER
-                                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                            }
-                        )
-                    }
-                }
-                "m3e_pill" -> {
-                    drawRoundRect(
-                        color = color.copy(alpha = 0.25f),
-                        topLeft = Offset(cx - w * 0.28f, h * 0.12f),
-                        size = androidx.compose.ui.geometry.Size(w * 0.56f, 52f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(26f, 26f),
-                    )
-                    drawRoundRect(
-                        color = color,
-                        topLeft = Offset(cx - w * 0.28f, h * 0.12f),
-                        size = androidx.compose.ui.geometry.Size(w * 0.56f, 52f),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(26f, 26f),
-                        style = Stroke(width = 3f),
-                    )
-                }
-                "ripple" -> {
-                    val cy    = h / 2f
-                    val maxR  = minOf(w, h) * 0.42f
-                    val offsets = listOf(0f, 0.33f, 0.66f)
-                    offsets.forEach { offset ->
-                        val p     = (ripple + offset) % 1f
-                        val r     = maxR * p
-                        val alpha = ((1f - p) * 0.85f).coerceIn(0f, 1f)
-                        drawCircle(
-                            color = color.copy(alpha = alpha),
-                            radius = r, center = Offset(cx, cy),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f)
-                        )
-                    }
-                    drawContext.canvas.nativeCanvas.drawText(
-                        "CHARGING", cx, cy + maxR * 0.22f,
-                        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            textAlign  = android.graphics.Paint.Align.CENTER
-                            textSize   = maxR * 0.7f
-                            this.color = android.graphics.Color.WHITE
-                        }
-                    )
-                    if (showPct) {
-                        drawContext.canvas.nativeCanvas.drawText(
-                            "$previewPct% • Charging", cx, cy + maxR * 0.78f,
-                            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                textAlign  = android.graphics.Paint.Align.CENTER
-                                textSize   = 28f
-                                this.color = android.graphics.Color.WHITE
-                            }
-                        )
-                    }
-                }
-
-                "pulse" -> {
-                    val cy   = h / 2f
-                    val sc   = 0.7f + pulse * 0.3f
-                    val r    = minOf(w, h) * 0.33f * sc
-                    val cr   = color
-                    drawCircle(
-                        brush = ComposeBrush.radialGradient(
-                            colors = listOf(cr, cr.copy(alpha = 0.3f), androidx.compose.ui.graphics.Color.Transparent),
-                            center = Offset(cx, cy), radius = r
-                        ),
-                        radius = r, center = Offset(cx, cy)
-                    )
-                    drawContext.canvas.nativeCanvas.drawText(
-                        "PWR", cx, cy + r * 0.22f,
-                        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            textAlign  = android.graphics.Paint.Align.CENTER
-                            textSize   = r * 0.85f
-                            this.color = android.graphics.Color.WHITE
-                        }
-                    )
-                    if (showPct) {
-                        drawContext.canvas.nativeCanvas.drawText(
-                            "$previewPct%", cx, cy + r * 1.35f,
-                            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                textAlign  = android.graphics.Paint.Align.CENTER
-                                textSize   = 36f
-                                this.color = android.graphics.Color.WHITE
-                            }
-                        )
-                    }
-                }
-
-                "fire" -> {
-                    // Warm gradient background
-                    drawRect(
-                        brush = ComposeBrush.verticalGradient(
-                            colors = listOf(
-                                fireDanger.copy(alpha = 0.86f),
-                                fireWarn.copy(alpha = 0.86f),
-                                firePrimary.copy(alpha = 0.78f),
-                            )
-                        )
-                    )
-                    val cy = h / 2f
-                    drawContext.canvas.nativeCanvas.drawText(
-                        "TURBO", cx, cy + minOf(w, h) * 0.14f,
-                        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            textAlign  = android.graphics.Paint.Align.CENTER
-                            textSize   = minOf(w, h) * 0.28f
-                            this.color = android.graphics.Color.WHITE
-                        }
-                    )
-                    if (showPct) {
-                        drawContext.canvas.nativeCanvas.drawText(
-                            "$previewPct%", cx, cy + minOf(w, h) * 0.36f,
-                            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                textAlign  = android.graphics.Paint.Align.CENTER
-                                textSize   = 44f
-                                typeface   = android.graphics.Typeface.DEFAULT_BOLD
-                                this.color = android.graphics.Color.WHITE
-                            }
-                        )
-                    }
-                }
-
-                else -> {
-                    // Lightning / TurboPower style — matches ChargingAnimationManager exactly
-                    val cy = h * 0.42f
-
-                    // Pulsing radial glow
-                    val glowR    = minOf(w, h) * (0.38f + pulse * 0.05f)
-                    val baseAlph = (0.55f + pulse * 0.20f).coerceIn(0f, 0.88f)
-                    drawCircle(
-                        brush = ComposeBrush.radialGradient(
-                            colors = listOf(
-                                color.copy(alpha = baseAlph),
-                                color.copy(alpha = baseAlph * 0.45f),
-                                androidx.compose.ui.graphics.Color.Transparent
-                            ),
-                            center = Offset(cx, cy), radius = glowR * 1.25f
-                        ),
-                        radius = glowR * 1.25f, center = Offset(cx, cy)
-                    )
-
-                    if (showPct) {
-                        val numFontSz  = minOf(w, h) * 0.26f
-                        val sufFontSz  = numFontSz * 0.40f
-
-                        val numPaintN = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            this.color   = android.graphics.Color.WHITE
-                            textAlign    = android.graphics.Paint.Align.LEFT
-                            textSize     = numFontSz
-                            typeface     = android.graphics.Typeface.create("sans-serif-thin", android.graphics.Typeface.NORMAL)
-                        }
-                        val sufPaintN = android.graphics.Paint(numPaintN).apply {
-                            textSize = sufFontSz; letterSpacing = 0f
-                        }
-
-                        val numStr     = "$previewPct"
-                        val numW       = numPaintN.measureText(numStr)
-                        val sufW       = sufPaintN.measureText("%")
-                        val totalTextW = numW + sufW
-                        val baseline   = cy + numFontSz * 0.35f
-                        val numLeft    = cx - totalTextW / 2f
-
-                        drawContext.canvas.nativeCanvas.drawText(numStr, numLeft, baseline, numPaintN)
-                        drawContext.canvas.nativeCanvas.drawText("%", numLeft + numW, baseline - numFontSz * 0.32f, sufPaintN)
-
-                        // Thin arc
-                        val arcR      = minOf(w, h) * 0.14f
-                        val arcCenterY = baseline + numFontSz * 0.12f + arcR
-                        val arcRect   = android.graphics.RectF(cx - arcR, arcCenterY - arcR, cx + arcR, arcCenterY + arcR)
-                        val sweep     = (150f * previewPct / 100f).coerceAtLeast(3f)
-                        val cr = (color.red * 255).toInt(); val cg = (color.green * 255).toInt(); val cb2 = (color.blue * 255).toInt()
-
-                        // Ghost
-                        val tPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            this.style  = android.graphics.Paint.Style.STROKE
-                            strokeWidth = 3.5f; strokeCap = android.graphics.Paint.Cap.ROUND
-                            this.color  = android.graphics.Color.argb(35, cr, cg, cb2)
-                        }
-                        drawContext.canvas.nativeCanvas.drawArc(arcRect, 195f, 150f, false, tPaint)
-
-                        // Sweep
-                        val aPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            this.style  = android.graphics.Paint.Style.STROKE
-                            strokeWidth = 3.5f; strokeCap = android.graphics.Paint.Cap.ROUND
-                            shader      = android.graphics.SweepGradient(cx, arcCenterY,
-                                intArrayOf(android.graphics.Color.TRANSPARENT,
-                                    android.graphics.Color.argb(200, cr, cg, cb2),
-                                    android.graphics.Color.argb(220, cr, cg, cb2),
-                                    android.graphics.Color.argb(200, cr, cg, cb2),
-                                    android.graphics.Color.TRANSPARENT),
-                                floatArrayOf(0.25f, 0.40f, 0.50f, 0.60f, 0.75f))
-                        }
-                        drawContext.canvas.nativeCanvas.drawArc(arcRect, 195f, sweep, false, aPaint)
-
-                        // Bolt
-                        val bCX = cx; val bCY = arcCenterY + arcR
-                        val bs  = numFontSz * 0.22f
-                        val bPath = android.graphics.Path().apply {
-                            moveTo(bCX + bs * 0.35f, bCY - bs); lineTo(bCX - bs * 0.10f, bCY - bs * 0.05f)
-                            lineTo(bCX + bs * 0.12f, bCY - bs * 0.05f); lineTo(bCX - bs * 0.35f, bCY + bs)
-                            lineTo(bCX + bs * 0.10f, bCY + bs * 0.05f); lineTo(bCX - bs * 0.12f, bCY + bs * 0.05f)
-                            close()
-                        }
-                        drawContext.canvas.nativeCanvas.drawPath(bPath,
-                            android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                this.style = android.graphics.Paint.Style.FILL
-                                this.color = android.graphics.Color.WHITE
-                            })
-                    }
-
-                    // Bottom arc
-                    val bArcR  = w * 0.58f
-                    val bArcCY = h + bArcR * 0.28f
-                    val cr2 = (color.red * 255).toInt(); val cg2 = (color.green * 255).toInt(); val cb3 = (color.blue * 255).toInt()
-                    val bArcPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                        this.style  = android.graphics.Paint.Style.STROKE
-                        strokeWidth = 3f; strokeCap = android.graphics.Paint.Cap.ROUND
-                        shader      = android.graphics.SweepGradient(cx, bArcCY,
-                            intArrayOf(android.graphics.Color.TRANSPARENT,
-                                android.graphics.Color.argb(120, cr2, cg2, cb3),
-                                android.graphics.Color.argb(190, cr2, cg2, cb3),
-                                android.graphics.Color.argb(120, cr2, cg2, cb3),
-                                android.graphics.Color.TRANSPARENT),
-                            floatArrayOf(0.30f, 0.43f, 0.50f, 0.57f, 0.70f))
-                    }
-                    drawContext.canvas.nativeCanvas.drawArc(
-                        android.graphics.RectF(cx - bArcR, bArcCY - bArcR, cx + bArcR, bArcCY + bArcR),
-                        205f, 130f, false, bArcPaint)
-
-                    // TurboPower label
-                    val bFontSz = w * 0.038f
-                    val bY      = h * 0.955f
-                    val bCapY   = bY - bFontSz * 0.62f
-                    val bPaint  = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize      = bFontSz; textAlign = android.graphics.Paint.Align.LEFT
-                        typeface      = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-                        this.color    = android.graphics.Color.argb(210, 255, 255, 255)
-                        letterSpacing = 0.04f
-                    }
-                    val tpStr  = "TurboPower"
-                    val tpW    = bPaint.measureText(tpStr)
-                    val bIcSz  = bFontSz * 0.38f
-                    val bIcX   = cx - tpW / 2f - bIcSz * 1.6f
-                    val bIcPath = android.graphics.Path().apply {
-                        moveTo(bIcX + bIcSz * 0.32f, bCapY - bIcSz); lineTo(bIcX - bIcSz * 0.10f, bCapY - bIcSz * 0.05f)
-                        lineTo(bIcX + bIcSz * 0.12f, bCapY - bIcSz * 0.05f); lineTo(bIcX - bIcSz * 0.32f, bCapY + bIcSz)
-                        lineTo(bIcX + bIcSz * 0.10f, bCapY + bIcSz * 0.05f); lineTo(bIcX - bIcSz * 0.12f, bCapY + bIcSz * 0.05f)
-                        close()
-                    }
-                    drawContext.canvas.nativeCanvas.drawPath(bIcPath,
-                        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                            this.style = android.graphics.Paint.Style.FILL
-                            this.color = android.graphics.Color.argb(210, 255, 255, 255)
-                        })
-                    drawContext.canvas.nativeCanvas.drawText(tpStr, cx - tpW / 2f + bIcSz * 0.40f, bY, bPaint)
-                }
-            }
+        // Restart the entry animation whenever the style changes.
+        key(style) {
+            ChargingOverlayContent(
+                style = style,
+                accent = accent,
+                state = state,
+                showPercent = showPct,
+                showInfo = showInfo,
+                modifier = if (style.compact) Modifier.align(Alignment.TopCenter).padding(top = 20.dp) else Modifier,
+            )
         }
-
-        // "PREVIEW" watermark label
-        Text(
-            "PREVIEW",
-            style = MaterialTheme.typography.labelSmall,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.35f),
-            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
-        )
     }
 }
-
 
 @Composable
 fun ChargingAnimationScreen(navController: NavController) {
@@ -380,10 +115,21 @@ fun ChargingAnimationScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     val enabled by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ENABLED, false).collectAsState(false)
-    val style by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_STYLE, "lightning").collectAsState("lightning")
+    val styleKey by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_STYLE, ChargingStyle.Default.key)
+        .collectAsState(ChargingStyle.Default.key)
     val colorHex by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_COLOR, "#FFD600").collectAsState("#FFD600")
     val duration by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_DURATION, 4).collectAsState(4)
     val showPct by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_SHOW_PCT, true).collectAsState(true)
+    val showInfo by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_SHOW_INFO, true).collectAsState(true)
+    val dynamicColor by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_DYNAMIC_COLOR, false).collectAsState(false)
+    val tapDismiss by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_TAP_DISMISS, true).collectAsState(true)
+    val onlyScreenOn by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ONLY_SCREEN_ON, true).collectAsState(true)
+    val lockscreen by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, false).collectAsState(false)
+    val haptic by AppPreferences.get(AppPreferences.CHARGING_ANIMATION_HAPTIC, true).collectAsState(true)
+
+    val style = ChargingStyle.fromKey(styleKey)
+    val themePrimary = MaterialTheme.colorScheme.primary
+    val accent = if (dynamicColor) themePrimary else parseChargingAccent(colorHex, themePrimary)
 
     var sliderVal by remember { mutableFloatStateOf(4f) }
     LaunchedEffect(duration) { sliderVal = duration.toFloat() }
@@ -397,15 +143,6 @@ fun ChargingAnimationScreen(navController: NavController) {
         lifecycleOwner.lifecycle.addObserver(obs)
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
-
-    val styles = listOf(
-        "m3e_bloom" to "M3E Bloom",
-        "m3e_pill" to "M3E Pill",
-        "lightning" to "Lightning",
-        "ripple" to "Ripple",
-        "pulse" to "Pulse",
-        "fire" to "Fire",
-    )
 
     SpectraScaffold(
         title = "Charging Animation",
@@ -451,7 +188,22 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item(key = "preview") {
                 PetalSettingsSection(title = "Live Preview") {
-                    ChargingAnimationPreview(style = style, colorHex = colorHex, showPct = showPct)
+                    ChargingPreviewCard(style = style, accent = accent, showPct = showPct, showInfo = showInfo)
+                    Spacer(Modifier.height(12.dp))
+                    PetalTonalButton(
+                        onClick = {
+                            if (!hasOverlay) {
+                                PermissionManager.openOverlaySettings(context)
+                            } else {
+                                scope.launch { ChargingAnimationManager.showTest(context) }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Test on screen")
+                    }
                 }
             }
 
@@ -490,37 +242,27 @@ fun ChargingAnimationScreen(navController: NavController) {
                             checked = showPct,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_SHOW_PCT, it) } },
                         )
+                        toggle(
+                            icon = Icons.Rounded.Speed,
+                            title = "Show Charging Details",
+                            subtitle = "Charging speed, watts, time to full and temperature",
+                            checked = showInfo,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_SHOW_INFO, it) } },
+                        )
                     }
                 }
             }
 
             item(key = "style") {
                 PetalSettingsSection(title = "Animation Style") {
-                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Expressive Styles", style = PetalText.rowTitle)
-                            ExpressiveButtonGroup(
-                                items = listOf(
-                                    ExpressiveSegmentItem("m3e_bloom", "Bloom"),
-                                    ExpressiveSegmentItem("m3e_pill", "Pill"),
-                                    ExpressiveSegmentItem("lightning", "Bolt"),
-                                    ExpressiveSegmentItem("ripple", "Ripple"),
-                                    ExpressiveSegmentItem("pulse", "Pulse"),
-                                ),
-                                selectedId = style,
-                                onItemSelected = { key ->
-                                    scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_STYLE, key) }
-                                },
-                            )
-                        }
-                    }
                     PetalRowGroup {
-                        styles.forEach { (key, label) ->
+                        ChargingStyle.entries.forEach { entry ->
                             radio(
-                                icon = Icons.Rounded.AutoAwesome,
-                                title = label,
-                                selected = style == key,
-                                onClick = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_STYLE, key) } },
+                                icon = entry.icon,
+                                title = entry.label,
+                                subtitle = entry.description,
+                                selected = style == entry,
+                                onClick = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_STYLE, entry.key) } },
                             )
                         }
                     }
@@ -530,10 +272,19 @@ fun ChargingAnimationScreen(navController: NavController) {
             item(key = "color") {
                 PetalSettingsSection(title = "Animation Color") {
                     PetalRowGroup {
-                        row { pos, _ ->
-                            PetalGroupContainerCard(position = pos) {
-                                SpectraColorPickerRow("Animation Color", colorHex) { hex ->
-                                    scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_COLOR, hex) }
+                        toggle(
+                            icon = Icons.Rounded.Palette,
+                            title = "Use Dynamic Color",
+                            subtitle = "Match your wallpaper colors instead of a custom color",
+                            checked = dynamicColor,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_DYNAMIC_COLOR, it) } },
+                        )
+                        if (!dynamicColor) {
+                            row { pos, _ ->
+                                PetalGroupContainerCard(position = pos) {
+                                    SpectraColorPickerRow("Animation Color", colorHex) { hex ->
+                                        scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_COLOR, hex) }
+                                    }
                                 }
                             }
                         }
@@ -541,20 +292,46 @@ fun ChargingAnimationScreen(navController: NavController) {
                 }
             }
 
-            item(key = "tap_dismiss") {
-                PetalInfoCard(
-                    icon = Icons.Rounded.Info,
-                    title = "Tap to Dismiss",
-                    subtitle = "The animation overlay appears as soon as the charger is connected. Tap anywhere on the animation to dismiss it early.",
-                    isError = false,
-                )
+            item(key = "behavior") {
+                PetalSettingsSection(title = "Behavior") {
+                    PetalRowGroup {
+                        toggle(
+                            icon = Icons.Rounded.TouchApp,
+                            title = "Tap or Swipe Up to Dismiss",
+                            subtitle = "Full-screen styles only. The Pill never blocks touches.",
+                            checked = tapDismiss,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_TAP_DISMISS, it) } },
+                        )
+                        toggle(
+                            icon = Icons.Rounded.Visibility,
+                            title = "Only When Screen Is On",
+                            subtitle = "If you plug in with the screen off, show it when you wake the phone",
+                            checked = onlyScreenOn,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_ONLY_SCREEN_ON, it) } },
+                        )
+                        toggle(
+                            icon = Icons.Rounded.Vibration,
+                            title = "Haptic Feedback",
+                            subtitle = "A short tick when the animation appears",
+                            checked = haptic,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_HAPTIC, it) } },
+                        )
+                        toggle(
+                            icon = Icons.Rounded.Lock,
+                            title = "Show Over Lock Screen (Experimental)",
+                            subtitle = "Many devices still hide app overlays above the lock screen",
+                            checked = lockscreen,
+                            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_LOCKSCREEN, it) } },
+                        )
+                    }
+                }
             }
 
             item(key = "battery_impact") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.BatteryChargingFull,
+                    icon = Icons.Rounded.Info,
                     title = "Battery Impact",
-                    subtitle = "The animation runs briefly (default 4 seconds) then disappears automatically, using minimal battery.",
+                    subtitle = "The animation runs briefly (default 4 seconds), stops when you unplug or turn the screen off, and uses minimal battery.",
                     isError = false,
                 )
             }

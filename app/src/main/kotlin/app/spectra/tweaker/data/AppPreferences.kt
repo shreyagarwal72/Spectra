@@ -229,10 +229,16 @@ object AppPreferences {
 
     // Charging Animation
     val CHARGING_ANIMATION_ENABLED = booleanPreferencesKey("charging_animation_enabled")
-    val CHARGING_ANIMATION_STYLE = stringPreferencesKey("charging_animation_style")   // "lightning" | "ripple" | "pulse" | "fire"
+    val CHARGING_ANIMATION_STYLE = stringPreferencesKey("charging_animation_style")   // ChargingStyle key, see features/charging/ChargingStyle.kt (legacy keys fall back to the default)
     val CHARGING_ANIMATION_COLOR = stringPreferencesKey("charging_animation_color")
     val CHARGING_ANIMATION_DURATION = intPreferencesKey("charging_animation_duration")   // seconds, 0 = until unplugged
     val CHARGING_ANIMATION_SHOW_PCT = booleanPreferencesKey("charging_animation_show_pct")
+    val CHARGING_ANIMATION_SHOW_INFO = booleanPreferencesKey("charging_animation_show_info")
+    val CHARGING_ANIMATION_DYNAMIC_COLOR = booleanPreferencesKey("charging_animation_dynamic_color")
+    val CHARGING_ANIMATION_TAP_DISMISS = booleanPreferencesKey("charging_animation_tap_dismiss")
+    val CHARGING_ANIMATION_ONLY_SCREEN_ON = booleanPreferencesKey("charging_animation_only_screen_on")
+    val CHARGING_ANIMATION_LOCKSCREEN = booleanPreferencesKey("charging_animation_lockscreen")
+    val CHARGING_ANIMATION_HAPTIC = booleanPreferencesKey("charging_animation_haptic")
     val FLIP_DND_ENABLED = booleanPreferencesKey("flip_dnd_enabled")
     val VOLUME_BOOST_ENABLED = booleanPreferencesKey("volume_boost_enabled")
     val VOLUME_BOOST_LEVEL = intPreferencesKey("volume_boost_level")

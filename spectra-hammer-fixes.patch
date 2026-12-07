@@ -1,0 +1,1064 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index c02b38c..a56d043 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -18,8 +18,8 @@ android {
+         applicationId = "com.spectra.tweaker"
+         minSdk = 31
+         targetSdk = 37
+-        versionCode = 223
+-        versionName = "2.2.3"
++        versionCode = 224
++        versionName = "2.2.4"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+ 
+         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
+diff --git a/app/src/github/AndroidManifest.xml b/app/src/github/AndroidManifest.xml
+new file mode 100644
+index 0000000..f61e541
+--- /dev/null
++++ b/app/src/github/AndroidManifest.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++
++    <!-- SOS sends a real SMS in the GitHub build. Google Play restricts SEND_SMS, so the playstore
++         flavor does not declare it and falls back to a notification that opens the SMS app. -->
++    <uses-permission android:name="android.permission.SEND_SMS" />
++</manifest>
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 50b8b7d..3a87624 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -282,28 +282,13 @@
+             android:turnScreenOn="true"
+             android:screenOrientation="portrait"
+             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
++        <!-- Own task (empty affinity) so finishing after unlock returns to the locked app, not Spectra. -->
+         <activity android:name=".features.applock.AppLockGateActivity"
+             android:exported="false"
+             android:theme="@style/Theme.Spectra"
++            android:taskAffinity=""
++            android:launchMode="singleTop"
+             android:excludeFromRecents="true" />
+-        <receiver android:name=".features.sos.LowBatteryLocationReceiver"
+-            android:exported="false">
+-            <intent-filter>
+-                <action android:name="android.intent.action.BATTERY_LOW" />
+-            </intent-filter>
+-        </receiver>
+-        <receiver android:name=".features.sos.SimStateReceiver"
+-            android:exported="false">
+-            <intent-filter>
+-                <action android:name="android.intent.action.SIM_STATE_CHANGED" />
+-            </intent-filter>
+-        </receiver>
+-        <receiver android:name=".features.securitymotion.ChargerTamperReceiver"
+-            android:exported="false">
+-            <intent-filter>
+-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+-            </intent-filter>
+-        </receiver>
+         <service
+             android:name=".features.tiles.ArmedModeTileService"
+             android:exported="true"
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockGateActivity.kt b/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockGateActivity.kt
+index 65cd75f..bb3cc50 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockGateActivity.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockGateActivity.kt
+@@ -1,7 +1,10 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ package app.spectra.tweaker.features.applock
+ 
++import android.content.Intent
+ import android.os.Bundle
++import android.view.WindowManager
++import androidx.activity.OnBackPressedCallback
+ import androidx.activity.compose.setContent
+ import androidx.biometric.BiometricManager
+ import androidx.biometric.BiometricPrompt
+@@ -18,6 +21,9 @@ import androidx.compose.material3.Icon
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Surface
+ import androidx.compose.material3.Text
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.unit.dp
+@@ -28,18 +34,36 @@ import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
+ 
+ /**
+  * Biometric/device-credential gate displayed when a locked app is launched.
++ *
++ * Declared with an empty taskAffinity (see manifest) so it lives in its own task: when it finishes
++ * after a successful unlock the user lands back on the locked app, not on Spectra.
+  */
+ class AppLockGateActivity : FragmentActivity() {
+ 
+     companion object {
+         const val EXTRA_TARGET_PACKAGE = "target_package"
++        private const val AUTHENTICATORS =
++            BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+     }
+ 
+-    private var targetPackage: String = ""
++    private var targetPackage by mutableStateOf("")
++    private var statusText by mutableStateOf<String?>(null)
++    private var authInFlight = false
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+-        targetPackage = intent.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty()
++        // Keep the locked app's name and this screen out of screenshots and the recents thumbnail.
++        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
++        applyTarget(intent)
++
++        // Back used to just close the gate, which exposed the locked app underneath (a full bypass).
++        // Treat it as "leave": go Home instead.
++        onBackPressedDispatcher.addCallback(
++            this,
++            object : OnBackPressedCallback(true) {
++                override fun handleOnBackPressed() = leaveToHome()
++            },
++        )
+ 
+         setContent {
+             SpectraExpressiveTheme {
+@@ -67,10 +91,18 @@ class AppLockGateActivity : FragmentActivity() {
+                         )
+                         Spacer(modifier = Modifier.height(8.dp))
+                         Text(
+-                            text = "Authenticate to open $targetPackage",
++                            text = "Authenticate to open ${appLabel(targetPackage)}",
+                             style = MaterialTheme.typography.bodyMedium,
+                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                         )
++                        statusText?.let {
++                            Spacer(modifier = Modifier.height(8.dp))
++                            Text(
++                                text = it,
++                                style = MaterialTheme.typography.bodySmall,
++                                color = MaterialTheme.colorScheme.error,
++                            )
++                        }
+                         Spacer(modifier = Modifier.height(24.dp))
+                         PetalTonalButton(onClick = { promptAuth() }) {
+                             Text("Unlock")
+@@ -83,28 +115,72 @@ class AppLockGateActivity : FragmentActivity() {
+         promptAuth()
+     }
+ 
++    /** singleTop: a second locked app opening while the gate is up used to keep the first app's name. */
++    override fun onNewIntent(intent: Intent) {
++        super.onNewIntent(intent)
++        setIntent(intent)
++        applyTarget(intent)
++        promptAuth()
++    }
++
++    override fun onDestroy() {
++        if (AppLockManager.gatePackage == targetPackage) AppLockManager.gatePackage = null
++        super.onDestroy()
++    }
++
++    private fun applyTarget(intent: Intent?) {
++        targetPackage = intent?.getStringExtra(EXTRA_TARGET_PACKAGE).orEmpty()
++        AppLockManager.gatePackage = targetPackage.ifEmpty { null }
++        statusText = null
++    }
++
++    private fun appLabel(pkg: String): String = runCatching {
++        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
++    }.getOrDefault(pkg)
++
++    private fun leaveToHome() {
++        startActivity(
++            Intent(Intent.ACTION_MAIN)
++                .addCategory(Intent.CATEGORY_HOME)
++                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
++        )
++        finish()
++    }
++
+     private fun promptAuth() {
++        if (authInFlight) return
++        // Fail closed with a clear message when nothing can authenticate (no screen lock set).
++        val can = BiometricManager.from(this).canAuthenticate(AUTHENTICATORS)
++        if (can != BiometricManager.BIOMETRIC_SUCCESS) {
++            statusText = "Set a screen lock or fingerprint in system settings to unlock apps."
++            return
++        }
++
+         val executor = ContextCompat.getMainExecutor(this)
+         val prompt = BiometricPrompt(
+             this,
+             executor,
+             object : BiometricPrompt.AuthenticationCallback() {
+                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
++                    authInFlight = false
+                     AppLockManager.markUnlocked(targetPackage)
+                     finish()
+                 }
++
++                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
++                    // Cancelled or locked out: stay on the gate (the Unlock button retries).
++                    authInFlight = false
++                    statusText = errString.toString()
++                }
+             },
+         )
+ 
+         val info = BiometricPrompt.PromptInfo.Builder()
+-            .setTitle("Unlock App")
+-            .setSubtitle(targetPackage)
+-            .setAllowedAuthenticators(
+-                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+-                    BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+-            )
++            .setTitle("Unlock ${appLabel(targetPackage)}")
++            .setAllowedAuthenticators(AUTHENTICATORS)
+             .build()
+ 
+-        runCatching { prompt.authenticate(info) }
++        authInFlight = true
++        runCatching { prompt.authenticate(info) }.onFailure { authInFlight = false }
+     }
+ }
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockManager.kt b/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockManager.kt
+index a48ef38..8c87448 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockManager.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/applock/AppLockManager.kt
+@@ -18,6 +18,10 @@ object AppLockManager {
+ 
+     private val sessionUnlocks = ConcurrentHashMap<String, Long>()
+ 
++    /** Package the gate is currently asking to unlock; stops the accessibility events launching it twice. */
++    @Volatile
++    var gatePackage: String? = null
++
+     fun isEnabled(context: Context): Boolean =
+         prefs(context).getBoolean(KEY_ENABLED, false)
+ 
+@@ -50,10 +54,16 @@ object AppLockManager {
+         sessionUnlocks[packageName] = System.currentTimeMillis()
+     }
+ 
++    /** Forget every unlock grant (screen off): the grace period must not survive a locked phone. */
++    fun clearSessions() {
++        sessionUnlocks.clear()
++    }
++
+     fun onForegroundPackageChanged(context: Context, packageName: String) {
+         if (!isEnabled(context)) return
+         if (packageName == context.packageName) return
+         if (!isPackageLocked(context, packageName)) return
++        if (gatePackage == packageName) return
+ 
+         val lastUnlock = sessionUnlocks[packageName]
+         if (lastUnlock != null && System.currentTimeMillis() - lastUnlock < UNLOCK_GRACE_MS) {
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/applock/StealthIconManager.kt b/app/src/main/kotlin/app/spectra/tweaker/features/applock/StealthIconManager.kt
+deleted file mode 100644
+index 2a38e1b..0000000
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/applock/StealthIconManager.kt
++++ /dev/null
+@@ -1,30 +0,0 @@
+-// SPDX-License-Identifier: GPL-3.0-or-later
+-package app.spectra.tweaker.features.applock
+-
+-import android.content.ComponentName
+-import android.content.Context
+-import android.content.pm.PackageManager
+-
+-/**
+- * Switches between Spectra's default launcher icon and a disguised utility alias.
+- */
+-object StealthIconManager {
+-
+-    private const val DEFAULT_ALIAS = "app.spectra.tweaker.MainActivity"
+-    private const val STEALTH_ALIAS = "app.spectra.tweaker.StealthAlias"
+-
+-    fun setStealthEnabled(context: Context, stealth: Boolean) {
+-        val pm = context.packageManager
+-        val pkg = context.packageName
+-        pm.setComponentEnabledSetting(
+-            ComponentName(pkg, DEFAULT_ALIAS),
+-            if (stealth) PackageManager.COMPONENT_ENABLED_STATE_DISABLED else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+-            PackageManager.DONT_KILL_APP,
+-        )
+-        pm.setComponentEnabledSetting(
+-            ComponentName(pkg, STEALTH_ALIAS),
+-            if (stealth) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+-            PackageManager.DONT_KILL_APP,
+-        )
+-    }
+-}
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/intruder/FailedUnlockTracker.kt b/app/src/main/kotlin/app/spectra/tweaker/features/intruder/FailedUnlockTracker.kt
+index dd2c605..4eed427 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/intruder/FailedUnlockTracker.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/intruder/FailedUnlockTracker.kt
+@@ -7,12 +7,17 @@ import app.spectra.tweaker.features.sos.EmergencySosManager
+ /**
+  * Tracks consecutive failed unlock attempts and escalates to Emergency SOS
+  * once the configured threshold is reached.
++ *
++ * Failures only count as "consecutive" inside [WINDOW_MS]; before, three typos spread over weeks
++ * would raise SOS, and every failure after the threshold raised it again.
+  */
+ object FailedUnlockTracker {
+ 
+     private const val PREFS = "spectra_failed_unlocks"
+     private const val KEY_COUNT = "count"
++    private const val KEY_LAST = "last_ms"
+     private const val KEY_THRESHOLD = "threshold"
++    private const val WINDOW_MS = 10 * 60_000L
+ 
+     fun getThreshold(context: Context): Int =
+         prefs(context).getInt(KEY_THRESHOLD, 3)
+@@ -22,10 +27,13 @@ object FailedUnlockTracker {
+     }
+ 
+     fun recordFailure(context: Context): Int {
+-        val next = prefs(context).getInt(KEY_COUNT, 0) + 1
+-        prefs(context).edit().putInt(KEY_COUNT, next).apply()
+-        if (next >= getThreshold(context)) {
+-            EmergencySosManager.triggerSos(context)
++        val p = prefs(context)
++        val now = System.currentTimeMillis()
++        val base = if (now - p.getLong(KEY_LAST, 0L) > WINDOW_MS) 0 else p.getInt(KEY_COUNT, 0)
++        val next = base + 1
++        p.edit().putInt(KEY_COUNT, next).putLong(KEY_LAST, now).apply()
++        if (next == getThreshold(context)) {
++            EmergencySosManager.triggerSos(context, auto = true, reason = "$next failed unlock attempts")
+         }
+         return next
+     }
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/ChargerTamperReceiver.kt b/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/ChargerTamperReceiver.kt
+index 923c329..2b194d3 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/ChargerTamperReceiver.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/ChargerTamperReceiver.kt
+@@ -5,16 +5,19 @@ import android.app.KeyguardManager
+ import android.content.BroadcastReceiver
+ import android.content.Context
+ import android.content.Intent
+-import android.widget.Toast
++import app.spectra.tweaker.features.sos.SecurityAlerts
+ 
+ /**
+  * Alerts when the charger is disconnected while the device is locked and armed.
++ * Registered at runtime by SecurityReceivers; POWER_DISCONNECTED is not delivered to manifest
++ * receivers on Android 8+.
+  */
+ class ChargerTamperReceiver : BroadcastReceiver() {
+ 
+     companion object {
+         private const val PREFS = "spectra_charger_guard"
+         private const val KEY_ENABLED = "enabled"
++        private const val NOTIF_ID = 7102
+ 
+         fun isEnabled(context: Context): Boolean =
+             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+@@ -32,7 +35,13 @@ class ChargerTamperReceiver : BroadcastReceiver() {
+ 
+         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+         if (km?.isKeyguardLocked == true) {
+-            Toast.makeText(context, "Spectra: Charger disconnected while locked", Toast.LENGTH_LONG).show()
++            // A toast is easy to miss on a locked screen; use a real alert notification.
++            SecurityAlerts.post(
++                context,
++                NOTIF_ID,
++                "Charger disconnected",
++                "Your phone was unplugged while locked.",
++            )
+         }
+     }
+ }
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/SecurityMotionManager.kt b/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/SecurityMotionManager.kt
+index 9eb4a41..956438b 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/SecurityMotionManager.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/securitymotion/SecurityMotionManager.kt
+@@ -1,4 +1,3 @@
+-// SPDX-License-Identifier: GPL-3.0-or-later
+ package app.spectra.tweaker.features.securitymotion
+ 
+ import android.content.Context
+@@ -14,11 +13,12 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener
+     var sensitivity = 0.5f
+     var onMotionDetected: (() -> Unit)? = null
+ 
+-    // Calibration
++    // Gravity baseline (low-pass). Seeded from the first sample: starting it at 0 made the whole
++    // 1 g look like movement until the filter caught up.
+     private val gravityEma = FloatArray(3)
+-    private var calibrationCount = 0
+-    private val CALIBRATION_SAMPLES = 40   // ~4 s at SENSOR_DELAY_NORMAL
+-    private var calibrated = false
++    private var seeded = false
++    private var sampleCount = 0
++    private val SETTLE_SAMPLES = 15   // let the phone rest after arming (~3 s at SENSOR_DELAY_NORMAL)
+ 
+     // Cooldown
+     private var lastAlarm = 0L
+@@ -28,17 +28,21 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener
+         if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
+         val v = event.values
+ 
+-        // Build exponential moving average of gravity baseline
+-        val alpha = 0.9f
+-        for (i in 0..2) gravityEma[i] = alpha * gravityEma[i] + (1f - alpha) * v[i]
+-        calibrationCount++
+-        if (calibrationCount < CALIBRATION_SAMPLES) return
+-        calibrated = true
++        if (!seeded) {
++            for (i in 0..2) gravityEma[i] = v[i]
++            seeded = true
++            return
++        }
+ 
+-        // Dynamic acceleration (subtract gravity baseline)
++        // Dynamic acceleration = sample minus the baseline as it was BEFORE this sample, so a sudden
++        // jolt is not partly absorbed into its own baseline.
+         val dx = v[0] - gravityEma[0]
+         val dy = v[1] - gravityEma[1]
+         val dz = v[2] - gravityEma[2]
++        val alpha = 0.9f
++        for (i in 0..2) gravityEma[i] = alpha * gravityEma[i] + (1f - alpha) * v[i]
++
++        if (++sampleCount < SETTLE_SAMPLES) return
+         val mag = sqrt(dx * dx + dy * dy + dz * dz)
+ 
+         // threshold: 1.5 m/s² (high sensitivity) .. 4.5 m/s² (low)
+@@ -52,11 +56,13 @@ class SecurityMotionManager(private val context: Context) : SensorEventListener
+ 
+     fun start() {
+         if (running) return
+-        calibrationCount = 0; calibrated = false; lastAlarm = 0L
++        sampleCount = 0; seeded = false; lastAlarm = 0L
+         gravityEma.fill(0f)
+-        sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+-            sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+-        }
++        // A wake-up accelerometer keeps delivering events (and wakes the CPU) while the screen is
++        // off, which is exactly when a theft alarm matters. Hammer holds a wake lock for this.
++        val sensor = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER, true)
++            ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
++        sensor?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
+         running = true
+     }
+ 
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/sos/EmergencySosManager.kt b/app/src/main/kotlin/app/spectra/tweaker/features/sos/EmergencySosManager.kt
+index 27596e2..a345a7a 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/sos/EmergencySosManager.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/sos/EmergencySosManager.kt
+@@ -3,19 +3,33 @@ package app.spectra.tweaker.features.sos
+ 
+ import android.Manifest
+ import android.annotation.SuppressLint
++import android.app.PendingIntent
+ import android.content.ClipData
+ import android.content.ClipboardManager
+ import android.content.Context
+ import android.content.Intent
++import android.content.IntentFilter
+ import android.content.pm.PackageManager
+ import android.location.Location
+ import android.location.LocationManager
+ import android.net.Uri
++import android.os.BatteryManager
++import android.os.Build
++import android.os.Handler
++import android.os.Looper
++import android.telephony.SmsManager
+ import android.widget.Toast
+ import androidx.core.content.ContextCompat
+ 
+ /**
+  * Manages Emergency SOS contact configuration and panic-alert dispatch.
++ *
++ * Delivery order:
++ *  1. Real SMS to every contact, when SEND_SMS is granted (GitHub build only; Play policy forbids it).
++ *  2. Otherwise a high-priority notification whose tap opens the SMS app pre-filled. A plain
++ *     startActivity() from a receiver/service is silently blocked on Android 10+, so automatic
++ *     triggers (SIM removed, failed unlocks, low battery) can never rely on it.
++ *  3. With no contact saved, the message is copied to the clipboard.
+  */
+ object EmergencySosManager {
+ 
+@@ -23,8 +37,16 @@ object EmergencySosManager {
+     private const val KEY_CONTACT = "emergency_contact"
+     private const val KEY_CONTACTS = "emergency_contacts"
+     private const val KEY_LOW_BATTERY_PING = "low_battery_ping"
++    private const val KEY_LOW_BATTERY_SENT = "low_battery_sent"
+     private const val KEY_LAST_LAT = "last_lat"
+     private const val KEY_LAST_LON = "last_lon"
++    private const val KEY_LAST_SOS = "last_sos_ms"
++
++    /** Automatic triggers are rate limited so a flapping SIM or repeated failures cannot spam SMS. */
++    private const val AUTO_COOLDOWN_MS = 60_000L
++    private const val NOTIF_SOS = 7101
++
++    // ---- contacts -----------------------------------------------------------------------------
+ 
+     fun getContact(context: Context): String =
+         prefs(context).getString(KEY_CONTACT, "").orEmpty()
+@@ -36,6 +58,10 @@ object EmergencySosManager {
+     fun getContacts(context: Context): Set<String> =
+         prefs(context).getStringSet(KEY_CONTACTS, emptySet())?.toSet() ?: emptySet()
+ 
++    /** Every configured number (new multi-contact list plus the legacy single contact), de-duplicated. */
++    fun allContacts(context: Context): List<String> =
++        (getContacts(context) + getContact(context)).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
++
+     fun addContact(context: Context, phone: String) {
+         val clean = phone.trim()
+         if (clean.isEmpty()) return
+@@ -44,10 +70,16 @@ object EmergencySosManager {
+     }
+ 
+     fun removeContact(context: Context, phone: String) {
+-        val updated = getContacts(context).toMutableSet().apply { remove(phone.trim()) }
+-        prefs(context).edit().putStringSet(KEY_CONTACTS, updated).apply()
++        val clean = phone.trim()
++        val updated = getContacts(context).toMutableSet().apply { remove(clean) }
++        val edit = prefs(context).edit().putStringSet(KEY_CONTACTS, updated)
++        // The legacy single contact is part of allContacts(); removing it must really remove it.
++        if (getContact(context) == clean) edit.putString(KEY_CONTACT, "")
++        edit.apply()
+     }
+ 
++    // ---- low battery --------------------------------------------------------------------------
++
+     fun isLowBatteryPingEnabled(context: Context): Boolean =
+         prefs(context).getBoolean(KEY_LOW_BATTERY_PING, false)
+ 
+@@ -55,6 +87,23 @@ object EmergencySosManager {
+         prefs(context).edit().putBoolean(KEY_LOW_BATTERY_PING, enabled).apply()
+     }
+ 
++    /** Called on BATTERY_LOW: remember the location and tell the contacts once per low-battery episode. */
++    fun onBatteryLow(context: Context) {
++        val app = context.applicationContext
++        if (!isLowBatteryPingEnabled(app)) return
++        val loc = resolveLastLocation(app)
++        if (loc != null) saveLastKnownLocation(app, loc.latitude, loc.longitude)
++        if (prefs(app).getBoolean(KEY_LOW_BATTERY_SENT, false)) return
++        prefs(app).edit().putBoolean(KEY_LOW_BATTERY_SENT, true).apply()
++        val pct = batteryPercent(app)?.let { " ($it%)" }.orEmpty()
++        dispatch(app, buildMessage(app, "Battery is critically low$pct."), manual = false)
++    }
++
++    /** Called on BATTERY_OKAY: arm the next low-battery ping. */
++    fun onBatteryOkay(context: Context) {
++        prefs(context).edit().putBoolean(KEY_LOW_BATTERY_SENT, false).apply()
++    }
++
+     fun saveLastKnownLocation(context: Context, lat: Double, lon: Double) {
+         prefs(context).edit()
+             .putString(KEY_LAST_LAT, lat.toString())
+@@ -62,30 +111,120 @@ object EmergencySosManager {
+             .apply()
+     }
+ 
+-    fun triggerSos(context: Context) {
+-        val locationText = resolveLastLocation(context)?.let { loc ->
+-            "Location: https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
+-        } ?: "Location: unavailable"
++    // ---- SOS ----------------------------------------------------------------------------------
++
++    /**
++     * @param auto true for triggers nobody tapped (SIM removed, failed unlocks); these are rate limited.
++     * @return false when an automatic trigger was skipped by the cooldown.
++     */
++    fun triggerSos(context: Context, auto: Boolean = false, reason: String? = null): Boolean {
++        val app = context.applicationContext
++        if (auto) {
++            val now = System.currentTimeMillis()
++            val last = prefs(app).getLong(KEY_LAST_SOS, 0L)
++            if (now - last < AUTO_COOLDOWN_MS) return false
++            prefs(app).edit().putLong(KEY_LAST_SOS, now).apply()
++        }
++        dispatch(app, buildMessage(app, reason), manual = !auto)
++        return true
++    }
+ 
+-        val message = "EMERGENCY SOS from Spectra.\n$locationText"
+-        val contact = getContact(context)
++    fun canSendSms(context: Context): Boolean =
++        context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY) &&
++            ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
++
++    private fun buildMessage(context: Context, reason: String?): String {
++        val loc = resolveLastLocation(context)
++        val locationText = when {
++            loc != null -> "Location: https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
++            else -> savedLocation(context)?.let { (lat, lon) ->
++                "Last known location: https://maps.google.com/?q=$lat,$lon"
++            } ?: "Location: unavailable"
++        }
++        val head = if (reason.isNullOrBlank()) "EMERGENCY SOS from Spectra." else "EMERGENCY SOS from Spectra: $reason"
++        return "$head\n$locationText"
++    }
+ 
+-        if (contact.isNotBlank()) {
+-            val smsIntent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$contact")).apply {
+-                putExtra("sms_body", message)
+-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+-            }
+-            runCatching { context.startActivity(smsIntent) }
+-                .onFailure { copyFallback(context, message) }
+-        } else {
++    private fun dispatch(context: Context, message: String, manual: Boolean) {
++        val contacts = allContacts(context)
++        if (contacts.isEmpty()) {
+             copyFallback(context, message)
++            SecurityAlerts.post(context, NOTIF_SOS, "SOS not sent", "Add an SOS contact in Privacy & Standby Guard.")
++            return
++        }
++
++        if (canSendSms(context)) {
++            val sent = contacts.count { sendSms(context, it, message) }
++            if (sent > 0) {
++                toast(context, "SOS sent to $sent contact(s)")
++                return
++            }
+         }
++
++        // Manual taps happen in the foreground, where opening the SMS app directly is allowed.
++        if (manual && openSmsApp(context, contacts.first(), message)) return
++
++        // Background triggers: only a notification tap is allowed to start the SMS app.
++        val tap = PendingIntent.getActivity(
++            context,
++            NOTIF_SOS,
++            smsIntent(contacts.first(), message),
++            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
++        )
++        SecurityAlerts.post(context, NOTIF_SOS, "Send SOS now", "Tap to send your emergency message.", tap)
+     }
+ 
++    private fun smsIntent(phone: String, message: String) =
++        Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$phone")).apply {
++            putExtra("sms_body", message)
++            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++        }
++
++    private fun openSmsApp(context: Context, phone: String, message: String): Boolean =
++        runCatching { context.startActivity(smsIntent(phone, message)) }.isSuccess
++
++    @Suppress("DEPRECATION")
++    private fun smsManager(context: Context): SmsManager? =
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
++            context.getSystemService(SmsManager::class.java)
++        } else {
++            SmsManager.getDefault()
++        }
++
++    private fun sendSms(context: Context, phone: String, message: String): Boolean = runCatching {
++        val sm = smsManager(context) ?: return false
++        val parts = sm.divideMessage(message)
++        if (parts.size > 1) {
++            sm.sendMultipartTextMessage(phone, null, parts, null, null)
++        } else {
++            sm.sendTextMessage(phone, null, message, null, null)
++        }
++        true
++    }.getOrDefault(false)
++
+     private fun copyFallback(context: Context, message: String) {
+-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+-        cm.setPrimaryClip(ClipData.newPlainText("Spectra SOS", message))
+-        Toast.makeText(context, "SOS alert copied to clipboard", Toast.LENGTH_SHORT).show()
++        runCatching {
++            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
++            cm.setPrimaryClip(ClipData.newPlainText("Spectra SOS", message))
++        }
++        toast(context, "SOS alert copied to clipboard")
++    }
++
++    private fun toast(context: Context, text: String) {
++        Handler(Looper.getMainLooper()).post { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
++    }
++
++    private fun batteryPercent(context: Context): Int? {
++        val i = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
++        val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
++        val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
++        return if (level >= 0 && scale > 0) level * 100 / scale else null
++    }
++
++    private fun savedLocation(context: Context): Pair<String, String>? {
++        val lat = prefs(context).getString(KEY_LAST_LAT, null) ?: return null
++        val lon = prefs(context).getString(KEY_LAST_LON, null) ?: return null
++        return lat to lon
+     }
+ 
+     @SuppressLint("MissingPermission")
+@@ -99,6 +238,7 @@ object EmergencySosManager {
+         return lm.getProviders(true)
+             .mapNotNull { provider -> runCatching { lm.getLastKnownLocation(provider) }.getOrNull() }
+             .maxByOrNull { it.time }
++            ?.also { saveLastKnownLocation(context, it.latitude, it.longitude) }
+     }
+ 
+     private fun prefs(context: Context) =
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/sos/LowBatteryLocationReceiver.kt b/app/src/main/kotlin/app/spectra/tweaker/features/sos/LowBatteryLocationReceiver.kt
+index ad31093..6dc2ff8 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/sos/LowBatteryLocationReceiver.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/sos/LowBatteryLocationReceiver.kt
+@@ -1,36 +1,21 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ package app.spectra.tweaker.features.sos
+ 
+-import android.Manifest
+-import android.annotation.SuppressLint
+ import android.content.BroadcastReceiver
+ import android.content.Context
+ import android.content.Intent
+-import android.content.pm.PackageManager
+-import android.location.LocationManager
+-import androidx.core.content.ContextCompat
+ 
+ /**
+- * Records the device's last-known coordinates when battery is critically low.
++ * Low-battery ping: saves the last-known coordinates and tells the SOS contacts once per low-battery
++ * episode. Registered at runtime by [SecurityReceivers]; BATTERY_LOW/OKAY are not delivered to
++ * manifest receivers on Android 8+.
+  */
+ class LowBatteryLocationReceiver : BroadcastReceiver() {
+ 
+-    @SuppressLint("MissingPermission")
+     override fun onReceive(context: Context, intent: Intent?) {
+-        if (intent?.action != Intent.ACTION_BATTERY_LOW) return
+-        if (!EmergencySosManager.isLowBatteryPingEnabled(context)) return
+-
+-        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+-        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
+-        if (fine != PackageManager.PERMISSION_GRANTED && coarse != PackageManager.PERMISSION_GRANTED) {
+-            return
++        when (intent?.action) {
++            Intent.ACTION_BATTERY_LOW -> EmergencySosManager.onBatteryLow(context)
++            Intent.ACTION_BATTERY_OKAY -> EmergencySosManager.onBatteryOkay(context)
+         }
+-
+-        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
+-        val last = lm.getProviders(true)
+-            .mapNotNull { provider -> runCatching { lm.getLastKnownLocation(provider) }.getOrNull() }
+-            .maxByOrNull { it.time } ?: return
+-
+-        EmergencySosManager.saveLastKnownLocation(context, last.latitude, last.longitude)
+     }
+ }
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/sos/SecurityAlerts.kt b/app/src/main/kotlin/app/spectra/tweaker/features/sos/SecurityAlerts.kt
+new file mode 100644
+index 0000000..ae09da5
+--- /dev/null
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/sos/SecurityAlerts.kt
+@@ -0,0 +1,33 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package app.spectra.tweaker.features.sos
++
++import android.app.NotificationManager
++import android.app.PendingIntent
++import android.content.Context
++import androidx.core.app.NotificationCompat
++import app.spectra.tweaker.SpectraApp
++
++/** Shared high-priority alert notification for the anti-theft features. */
++object SecurityAlerts {
++
++    fun post(
++        context: Context,
++        id: Int,
++        title: String,
++        text: String,
++        contentIntent: PendingIntent? = null,
++    ) {
++        runCatching {
++            val nm = context.getSystemService(NotificationManager::class.java) ?: return
++            val builder = NotificationCompat.Builder(context.applicationContext, SpectraApp.CHANNEL_ALERTS)
++                .setContentTitle(title)
++                .setContentText(text)
++                .setSmallIcon(android.R.drawable.ic_dialog_alert)
++                .setPriority(NotificationCompat.PRIORITY_HIGH)
++                .setCategory(NotificationCompat.CATEGORY_ALARM)
++                .setAutoCancel(true)
++            if (contentIntent != null) builder.setContentIntent(contentIntent)
++            nm.notify(id, builder.build())
++        }
++    }
++}
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/sos/SecurityReceivers.kt b/app/src/main/kotlin/app/spectra/tweaker/features/sos/SecurityReceivers.kt
+new file mode 100644
+index 0000000..53b2432
+--- /dev/null
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/sos/SecurityReceivers.kt
+@@ -0,0 +1,59 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package app.spectra.tweaker.features.sos
++
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import androidx.core.content.ContextCompat
++import app.spectra.tweaker.features.applock.AppLockManager
++import app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver
++
++/**
++ * Registers the anti-theft receivers while the foreground service runs.
++ *
++ * BATTERY_LOW/OKAY and ACTION_POWER_DISCONNECTED are not delivered to manifest receivers on
++ * Android 8+, and SIM_STATE_CHANGED is unreliable there, so they have to be registered at runtime
++ * (the same approach Hammer takes with its EnableReceivers service).
++ */
++object SecurityReceivers {
++
++    private val battery = LowBatteryLocationReceiver()
++    private val sim = SimStateReceiver()
++    private val charger = ChargerTamperReceiver()
++
++    /** Screen off re-arms App Lock: the 30 s unlock grace must not survive a locked phone. */
++    private val screen = object : BroadcastReceiver() {
++        override fun onReceive(context: Context, intent: Intent?) {
++            if (intent?.action == Intent.ACTION_SCREEN_OFF) AppLockManager.clearSessions()
++        }
++    }
++
++    private var registered = false
++
++    @Synchronized
++    fun register(context: Context) {
++        if (registered) return
++        val app = context.applicationContext
++        listOf(
++            battery to arrayOf(Intent.ACTION_BATTERY_LOW, Intent.ACTION_BATTERY_OKAY),
++            sim to arrayOf("android.intent.action.SIM_STATE_CHANGED"),
++            charger to arrayOf(Intent.ACTION_POWER_DISCONNECTED),
++            screen to arrayOf(Intent.ACTION_SCREEN_OFF),
++        ).forEach { (receiver, actions) ->
++            runCatching {
++                val filter = IntentFilter().apply { actions.forEach { addAction(it) } }
++                ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
++            }
++        }
++        registered = true
++    }
++
++    @Synchronized
++    fun unregister(context: Context) {
++        if (!registered) return
++        val app = context.applicationContext
++        listOf(battery, sim, charger, screen).forEach { runCatching { app.unregisterReceiver(it) } }
++        registered = false
++    }
++}
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/features/sos/SimStateReceiver.kt b/app/src/main/kotlin/app/spectra/tweaker/features/sos/SimStateReceiver.kt
+index 58a30f4..25f0151 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/features/sos/SimStateReceiver.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/features/sos/SimStateReceiver.kt
+@@ -4,19 +4,26 @@ package app.spectra.tweaker.features.sos
+ import android.content.BroadcastReceiver
+ import android.content.Context
+ import android.content.Intent
+-import android.widget.Toast
+ 
+ /**
+- * Detects SIM card removal or state changes when SIM guard is enabled.
++ * Detects SIM card removal when SIM guard is enabled. Registered at runtime by [SecurityReceivers].
++ *
++ * Only a real transition from a present SIM to ABSENT raises SOS. A phone that simply has no SIM
++ * (boot, dual-SIM slot 2 empty) used to raise it on every broadcast.
+  */
+ class SimStateReceiver : BroadcastReceiver() {
+ 
+     companion object {
+         private const val PREFS = "spectra_sim_guard"
+         private const val KEY_ENABLED = "enabled"
++        private const val KEY_LAST_STATE = "last_state"
+         private const val EXTRA_SIM_STATE = "ss"
++        private const val EXTRA_SLOT = "slot"
+         private const val STATE_ABSENT = "ABSENT"
+ 
++        /** States that mean a SIM is physically present. */
++        private val PRESENT = setOf("LOADED", "READY", "IMSI", "LOCKED", "PIN_REQUIRED", "PUK_REQUIRED", "NETWORK_LOCKED")
++
+         fun isEnabled(context: Context): Boolean =
+             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                 .getBoolean(KEY_ENABLED, false)
+@@ -29,12 +36,17 @@ class SimStateReceiver : BroadcastReceiver() {
+ 
+     override fun onReceive(context: Context, intent: Intent?) {
+         if (intent?.action != "android.intent.action.SIM_STATE_CHANGED") return
+-        if (!isEnabled(context)) return
+-
+         val state = intent.getStringExtra(EXTRA_SIM_STATE) ?: return
+-        if (state == STATE_ABSENT) {
+-            Toast.makeText(context, "Spectra: SIM card removed", Toast.LENGTH_LONG).show()
+-            EmergencySosManager.triggerSos(context)
++
++        // Track state per slot so a transition on one SIM is not mixed up with the other.
++        val key = "$KEY_LAST_STATE${intent.getIntExtra(EXTRA_SLOT, 0)}"
++        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
++        val previous = prefs.getString(key, null)
++        if (state in PRESENT || state == STATE_ABSENT) prefs.edit().putString(key, state).apply()
++
++        if (!isEnabled(context)) return
++        if (state == STATE_ABSENT && previous in PRESENT) {
++            EmergencySosManager.triggerSos(context, auto = true, reason = "SIM card removed")
+         }
+     }
+ }
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/services/Services.kt b/app/src/main/kotlin/app/spectra/tweaker/services/Services.kt
+index acbd23a..0b90de9 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/services/Services.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/services/Services.kt
+@@ -19,6 +19,7 @@ import app.spectra.tweaker.features.musiclight.MusicLightManager
+ import app.spectra.tweaker.features.musicleveler.MusicLevelerOverlayService
+ import app.spectra.tweaker.features.quarantine.InstallQuarantineManager
+ import app.spectra.tweaker.features.securitymotion.SecurityMotionManager
++import app.spectra.tweaker.features.sos.SecurityReceivers
+ import app.spectra.tweaker.features.temppermissions.TempGrantCodec
+ import app.spectra.tweaker.features.temppermissions.TempPermissions
+ import app.spectra.tweaker.shizuku.ShizukuManager
+@@ -59,6 +60,7 @@ class SpectraForegroundService : Service() {
+         chargeLimitManager    = ChargeLimitManager(this)
+         flowEngine            = FlowEngine(this)
+         quarantineManager     = InstallQuarantineManager(this)
++        SecurityReceivers.register(this)
+     }
+ 
+     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+@@ -191,6 +193,7 @@ class SpectraForegroundService : Service() {
+         chargingSoundManager.stop(); chargingAnimManager.stop(); flipToDndManager.stop()
+         volumeBoosterManager.release(); securityMotionManager.stop(); chargeLimitManager.stop()
+         flowEngine.stop(); quarantineManager.stop()
++        SecurityReceivers.unregister(this)
+         KeepScreenOnTileService.releaseWakeLock()
+     }
+ 
+diff --git a/app/src/main/kotlin/app/spectra/tweaker/ui/screens/PrivacyGuardScreen.kt b/app/src/main/kotlin/app/spectra/tweaker/ui/screens/PrivacyGuardScreen.kt
+index 26c2303..f42a8b5 100644
+--- a/app/src/main/kotlin/app/spectra/tweaker/ui/screens/PrivacyGuardScreen.kt
++++ b/app/src/main/kotlin/app/spectra/tweaker/ui/screens/PrivacyGuardScreen.kt
+@@ -9,6 +9,13 @@ import android.os.Build
+ import android.widget.Toast
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.text.KeyboardOptions
++import androidx.compose.material3.OutlinedTextField
++import androidx.compose.material3.TextButton
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.text.input.KeyboardType
+ import androidx.compose.foundation.layout.PaddingValues
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.foundation.layout.padding
+@@ -193,7 +200,7 @@ fun PrivacyGuardScreen(navController: NavController) {
+                         toggle(
+                             icon = Icons.Rounded.Security,
+                             title = "Low-Battery Location Ping",
+-                            subtitle = "Save last-known coordinates before battery dies",
++                            subtitle = "Text your last location to SOS contacts when battery is critically low",
+                             checked = lowBatPingOn,
+                             onCheckedChange = {
+                                 lowBatPingOn = it
+@@ -213,6 +220,84 @@ fun PrivacyGuardScreen(navController: NavController) {
+                 }
+             }
+ 
++            item(key = "sos_contacts") {
++                var contacts by remember { mutableStateOf(app.spectra.tweaker.features.sos.EmergencySosManager.allContacts(context)) }
++                var newContact by remember { mutableStateOf("") }
++                val smsPermission = androidx.activity.compose.rememberLauncherForActivityResult(
++                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
++                ) { }
++                PetalSettingsSection(title = "SOS Contacts") {
++                    PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
++                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
++                            Text("Who gets the alert", style = PetalText.rowTitle)
++                            if (contacts.isEmpty()) {
++                                Text(
++                                    "No contact yet: SOS can only be copied to the clipboard.",
++                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
++                                )
++                            }
++                            contacts.forEach { number ->
++                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
++                                    Text(number, modifier = Modifier.weight(1f))
++                                    TextButton(onClick = {
++                                        app.spectra.tweaker.features.sos.EmergencySosManager.removeContact(context, number)
++                                        contacts = app.spectra.tweaker.features.sos.EmergencySosManager.allContacts(context)
++                                    }) { Text("Remove") }
++                                }
++                            }
++                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
++                                OutlinedTextField(
++                                    value = newContact,
++                                    onValueChange = { newContact = it },
++                                    modifier = Modifier.weight(1f),
++                                    singleLine = true,
++                                    label = { Text("Phone number") },
++                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
++                                )
++                                TextButton(onClick = {
++                                    app.spectra.tweaker.features.sos.EmergencySosManager.addContact(context, newContact)
++                                    contacts = app.spectra.tweaker.features.sos.EmergencySosManager.allContacts(context)
++                                    newContact = ""
++                                    // GitHub build can text directly; elsewhere this is denied and SOS opens your SMS app.
++                                    if (!app.spectra.tweaker.features.sos.EmergencySosManager.canSendSms(context)) {
++                                        smsPermission.launch(android.Manifest.permission.SEND_SMS)
++                                    }
++                                }) { Text("Add") }
++                            }
++                        }
++                    }
++                }
++            }
++
++            item(key = "applock_apps") {
++                var locked by remember { mutableStateOf(app.spectra.tweaker.features.applock.AppLockManager.getLockedPackages(context)) }
++                val lockable = remember {
++                    val pm = context.packageManager
++                    runCatching {
++                        pm.getInstalledApplications(0)
++                            .filter { it.packageName != context.packageName && pm.getLaunchIntentForPackage(it.packageName) != null }
++                            .map { pm.getApplicationLabel(it).toString() to it.packageName }
++                            .sortedBy { it.first.lowercase() }
++                    }.getOrDefault(emptyList())
++                }
++                PetalSettingsSection(title = "Locked Apps") {
++                    app.spectra.tweaker.ui.m3e.PetalRowGroup {
++                        lockable.forEach { (label, pkg) ->
++                            toggle(
++                                icon = Icons.Rounded.Security,
++                                title = label,
++                                subtitle = pkg,
++                                checked = pkg in locked,
++                                onCheckedChange = {
++                                    app.spectra.tweaker.features.applock.AppLockManager.togglePackage(context, pkg)
++                                    locked = app.spectra.tweaker.features.applock.AppLockManager.getLockedPackages(context)
++                                },
++                            )
++                        }
++                    }
++                }
++            }
++
+             item(key = "clipboard") {
+                 PetalSettingsSection(title = "Clipboard Guard") {
+                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
+diff --git a/release-notes/v2.2.4.md b/release-notes/v2.2.4.md
+new file mode 100644
+index 0000000..9f47af9
+--- /dev/null
++++ b/release-notes/v2.2.4.md
+@@ -0,0 +1,7 @@
++# Anti-Theft Fixes Update
++App Lock, SOS and the tamper guards now actually work in the background.
++
++- SOS texts every saved contact (real SMS in the GitHub build, tap-to-send notification otherwise) and you can add contacts in Privacy Guard
++- App Lock: pick which apps to lock, Back no longer bypasses the lock, grace resets when the screen turns off
++- Charger, SIM and low-battery guards now fire reliably and only once per event
++- Motion alarm no longer false-triggers right after arming and keeps working with the screen off
