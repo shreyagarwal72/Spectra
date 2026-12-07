@@ -1,5 +1,24 @@
 # Spectra Changelog
 
+## [v2.3.4] — 2026-12-07
+
+### Spectra v2.3.4 (234) - Spectra AI Polish & Bug Fixes Update
+
+Spectra AI works with more providers and explains problems clearly.
+
+- Fixed the "No endpoints found that support tool use" error with OpenRouter: Spectra now only routes to models that can use tools
+- If a model can't use tools, you get a clear message and an "Answer without tools" button instead of raw error text
+- New providers: OpenRouter, OpenAI, DeepSeek and Mistral, with "Browse models" for each
+- The Spectra AI title no longer breaks onto two lines, and the sheet grows as the chat gets longer
+- The Shizuku and API key notices are smaller and scroll with the chat
+- Starter prompts are grouped by topic, with haptic feedback and selectable replies
+
+#### 🐛 Bug Fixes
+- **ai**: handle models without tool support, add OpenRouter/OpenAI/DeepSeek/Mistral, fix AI sheet layout
+
+---
+
+
 ## [v2.3.3] — 2026-12-07
 
 ### Spectra v2.3.3 (233) - Security Fixes Update
