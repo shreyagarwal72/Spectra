@@ -6,7 +6,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 
-/** OpenAI-compatible chat/completions (Groq and custom endpoints) with tool calling. */
+/** OpenAI-compatible chat/completions (Groq, OpenRouter, OpenAI, DeepSeek, Mistral, custom) with tool calling. */
 class OpenAiClient(
     private val baseUrl: String,
     private val apiKey: String,
@@ -14,14 +14,25 @@ class OpenAiClient(
 ) : AiClient {
 
     override suspend fun complete(system: String, history: List<AiMessage>, tools: List<AiToolSpec>): AiReply {
-        val body = buildBody(model, system, history, tools)
-        val raw = AiHttp.postJson(chatUrl(baseUrl), mapOf("Authorization" to "Bearer $apiKey"), body.toString(), listOf(apiKey))
+        val body = buildBody(model, system, history, tools, openRouter = AiProvider.isOpenRouter(baseUrl))
+        val raw = AiHttp.postJson(chatUrl(baseUrl), headers(), body.toString(), listOf(apiKey))
         return parseReply(raw)
     }
 
     suspend fun fetchModels(): List<String> {
-        val raw = AiHttp.getJson(modelsUrl(baseUrl), mapOf("Authorization" to "Bearer $apiKey"), listOf(apiKey))
+        val openRouter = AiProvider.isOpenRouter(baseUrl)
+        // OpenRouter can filter to models that support tool calling, which Spectra AI needs.
+        val url = modelsUrl(baseUrl) + if (openRouter) "?supported_parameters=tools" else ""
+        val raw = AiHttp.getJson(url, headers(), listOf(apiKey))
         return parseModels(raw)
+    }
+
+    private fun headers(): Map<String, String> = buildMap {
+        if (apiKey.isNotBlank()) put("Authorization", "Bearer $apiKey")
+        if (AiProvider.isOpenRouter(baseUrl)) {
+            put("HTTP-Referer", "https://github.com/shreyagarwal72/Spectra")
+            put("X-Title", "Spectra")
+        }
     }
 
     companion object {
@@ -36,7 +47,13 @@ class OpenAiClient(
             return "$b/models"
         }
 
-        fun buildBody(model: String, system: String, history: List<AiMessage>, tools: List<AiToolSpec>): JsonObject {
+        fun buildBody(
+            model: String,
+            system: String,
+            history: List<AiMessage>,
+            tools: List<AiToolSpec>,
+            openRouter: Boolean = false,
+        ): JsonObject {
             val messages = JsonArray()
             messages.add(JsonObject().apply { addProperty("role", "system"); addProperty("content", system) })
             for (m in history) {
@@ -58,6 +75,8 @@ class OpenAiClient(
                 if (tools.isNotEmpty()) {
                     add("tools", JsonArray().also { a -> tools.forEach { a.add(AiSchema.toOpenAiTool(it)) } })
                     addProperty("tool_choice", "auto")
+                    // Only route to OpenRouter backends that actually support tools (avoids their 404).
+                    if (openRouter) add("provider", JsonObject().apply { addProperty("require_parameters", true) })
                 }
             }
         }
@@ -106,6 +125,9 @@ class OpenAiClient(
             }
         }
 
+        /** Model ids that are never chat models (Orion-style filter). */
+        private val NON_CHAT = listOf("embed", "tts", "whisper", "dall-e", "image", "moderation", "transcribe", "audio")
+
         private val THINK = Regex("(?s)<think>.*?</think>")
 
         fun parseReply(raw: String): AiReply {
@@ -137,7 +159,9 @@ class OpenAiClient(
 
         fun parseModels(raw: String): List<String> = try {
             JsonParser.parseString(raw).asJsonObject.getAsJsonArray("data")
-                ?.mapNotNull { it.asJsonObject.get("id")?.asString }?.sorted().orEmpty()
+                ?.mapNotNull { it.asJsonObject.get("id")?.asString }
+                ?.filterNot { id -> NON_CHAT.any { id.contains(it, ignoreCase = true) } }
+                ?.sorted().orEmpty()
         } catch (e: Exception) {
             throw AiException(AiErrorKind.OTHER, "The endpoint did not return a model list.")
         }

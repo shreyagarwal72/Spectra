@@ -20,7 +20,8 @@ sealed interface AiChatItem {
     val id: Long
     data class User(override val id: Long, val text: String) : AiChatItem
     data class Assistant(override val id: Long, val text: String) : AiChatItem
-    data class Error(override val id: Long, val text: String) : AiChatItem
+    /** [canRetryChatOnly] shows an "Answer without tools" action (model has no tool support). */
+    data class Error(override val id: Long, val text: String, val canRetryChatOnly: Boolean = false) : AiChatItem
     /** A tool call row. [args] and [detail] are short strings shown when the row is expanded. */
     data class Tool(
         override val id: Long,
@@ -87,23 +88,33 @@ object AiChatController {
         }
     }
 
-    fun send(context: Context, text: String) {
+    private var lastUserText: String? = null
+
+    /** Re-asks the last message with tools turned off, for models that cannot call tools. */
+    fun retryChatOnly(context: Context) {
+        val t = lastUserText ?: return
+        items.removeAll { it is AiChatItem.Error }
+        send(context, t, useTools = false, echo = false)
+    }
+
+    fun send(context: Context, text: String, useTools: Boolean = true, echo: Boolean = true) {
         val t = text.trim()
         if (t.isEmpty() || busy) return
+        lastUserText = t
         val app = context.applicationContext
         val start = history.size
         val ep = epoch
-        items += AiChatItem.User(id(), t)
+        if (echo) items += AiChatItem.User(id(), t)
         history += AiMessage(AiRole.USER, listOf(AiPart.Text(t)))
         busy = true
         job = scope.launch {
             try {
-                runTurn(app)
+                runTurn(app, useTools)
             } catch (e: CancellationException) {
                 abort(ep, start, null)
                 throw e
             } catch (e: AiException) {
-                abort(ep, start, e.message ?: "Something went wrong.")
+                abort(ep, start, e.message ?: "Something went wrong.", chatOnly = useTools && e.kind == AiErrorKind.NO_TOOLS)
             } catch (e: Exception) {
                 abort(ep, start, "Something went wrong.")
             } finally {
@@ -113,7 +124,7 @@ object AiChatController {
     }
 
     /** Drops this turn's partial messages (so history never holds a dangling tool call) and closes running rows. */
-    private fun abort(ep: Int, start: Int, error: String?) {
+    private fun abort(ep: Int, start: Int, error: String?, chatOnly: Boolean = false) {
         if (ep != epoch) return
         while (history.size > start) history.removeAt(history.lastIndex)
         for (i in items.indices) {
@@ -122,7 +133,7 @@ object AiChatController {
                 items[i] = row.copy(status = AiToolStatus.FAILED, detail = "Cancelled")
             }
         }
-        if (error != null) items += AiChatItem.Error(id(), error)
+        if (error != null) items += AiChatItem.Error(id(), error, chatOnly)
     }
 
     fun stop() {
@@ -134,10 +145,11 @@ object AiChatController {
         job?.cancel()
         items.clear()
         history.clear()
+        lastUserText = null
         busy = false
     }
 
-    private suspend fun runTurn(app: Context) {
+    private suspend fun runTurn(app: Context, useTools: Boolean) {
         if (!AppPreferences.get(AppPreferences.AI_CLOUD_CONSENT, false).first()) {
             throw AiException(AiErrorKind.OTHER, "Confirm that you agree to send chats to your AI provider first.")
         }
@@ -148,7 +160,7 @@ object AiChatController {
             vision = cfg.supportsVision,
         )
         val agent = AiAgent(cfg.createClient(), app, listener)
-        val finalText = agent.run(AiSystemPrompt.build(withTools = true, caps = caps), history, caps)
+        val finalText = agent.run(AiSystemPrompt.build(withTools = useTools, caps = caps), history, caps, useTools)
         trimHistory()
         finalText?.let { items += AiChatItem.Assistant(id(), it) }
     }

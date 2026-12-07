@@ -35,17 +35,23 @@ class AiAgent(
     }
 
     /** Appends every message of this turn to [history] and returns the final text. */
-    suspend fun run(system: String, history: MutableList<AiMessage>, caps: AiCapabilities = AiCapabilities()): String? {
+    suspend fun run(
+        system: String,
+        history: MutableList<AiMessage>,
+        caps: AiCapabilities = AiCapabilities(),
+        useTools: Boolean = true,
+    ): String? {
         try {
-            return loop(system, history, caps)
+            return loop(system, history, caps, useTools)
         } finally {
             // Screenshots are only useful for the step that asked for them; never keep them in history.
             AiHistory.stripImages(history)
         }
     }
 
-    private suspend fun loop(system: String, history: MutableList<AiMessage>, caps: AiCapabilities): String? {
-        val specs = AiTools.specs(caps)
+    private suspend fun loop(system: String, history: MutableList<AiMessage>, caps: AiCapabilities, useTools: Boolean): String? {
+        // Chat-only mode is the fallback for models whose provider cannot do tool calling.
+        val specs = if (useTools) AiTools.specs(caps) else emptyList()
         repeat(MAX_STEPS) {
             val reply = client.complete(system, history, specs)
             val parts = buildList<AiPart> {

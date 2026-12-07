@@ -3,6 +3,18 @@ package app.spectra.tweaker.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import app.spectra.tweaker.ui.m3e.PetalLoadingIndicator
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -103,11 +115,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val SUGGESTIONS = listOf("Free up storage", "What drains my battery?", "Freeze apps I don't use")
+/** Starter prompts grouped by topic (Orion-style): pick a chip, then a prompt. */
+private val SUGGESTION_TOPICS = linkedMapOf(
+    "Storage" to listOf("Free up storage", "Which apps use the most space?", "Clear app caches safely"),
+    "Battery" to listOf("What drains my battery?", "Which apps run in the background?", "Suggest battery-saving tweaks"),
+    "Apps" to listOf("Freeze apps I don't use", "List apps I haven't opened in a while", "Which apps have risky permissions?"),
+    "Display" to listOf("Make animations faster", "Show my display settings", "Suggest a smoother display setup"),
+    "Device" to listOf("Give me a device health summary", "How much RAM is free?", "What Android version and patch am I on?"),
+)
+private val THINKING_LINES = listOf("Thinking…", "Reading your device…", "Checking settings…", "Putting it together…")
 private val TRUST_CHOICES = listOf(15, 30, 60)
 
 /**
- * Spectra AI bottom sheet. Phase 2: UI only, replies are a stub until the chat clients land in Phase 3.
+ * Spectra AI bottom sheet: chat, settings and action log.
  * Hosted once in SpectraNavHost and driven by [SpectraAiState].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,22 +166,28 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
     val consent by AppPreferences.get(AppPreferences.AI_CLOUD_CONSENT, false).collectAsState(false)
     var pendingConsentText by remember { mutableStateOf<String?>(null) }
 
+    val haptics = LocalHapticFeedback.current
+
     fun send(text: String) {
         val t = text.trim()
         if (t.isEmpty() || AiChatController.busy) return
         if (!keySaved) { showSettings = true; return }
         if (!consent) { pendingConsentText = t; return }
         input = ""
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         AiChatController.send(context, t)
     }
 
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    // Compact while empty; grows once there is a conversation or a settings page to read.
+    val expanded = showSettings || showLog || AiChatController.items.isNotEmpty()
+    val sheetHeight by animateDpAsState(screenHeight * if (expanded) 0.86f else 0.62f, label = "aiSheetHeight")
     PetalBottomSheet(
         onDismissRequest = onDismiss,
         // Single ~62% state: a taller content would hide the input in a half-expanded sheet.
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(Modifier.fillMaxWidth().imePadding().height(screenHeight * 0.62f)) {
+        Column(Modifier.fillMaxWidth().imePadding().height(sheetHeight)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showSettings || showLog) {
                     IconButton(onClick = { if (showLog) showLog = false else showSettings = false }) {
@@ -171,16 +197,30 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                 Text(
                     text = when { showLog -> "Action log"; showSettings -> "AI settings"; else -> "Spectra AI" },
                     style = PetalText.sheetTitle,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 if (!showSettings && !showLog) {
                     if (sessionEnds != 0L) {
                         val left = ((sessionEnds - nowMs).coerceAtLeast(0L) / 1000L).toInt()
-                        PetalTonalButton(onClick = { AiTrustSession.end("Ended by you") }) {
-                            Text("%d:%02d · End".format(left / 60, left % 60))
-                        }
+                        // Compact chip: a wide button here squeezed the title onto two lines.
+                        HeaderChip(
+                            text = "%d:%02d".format(left / 60, left % 60),
+                            icon = Icons.Rounded.Close,
+                            active = true,
+                            description = "End trusted session",
+                            onClick = { AiTrustSession.end("Ended by you") },
+                        )
                     } else {
-                        PetalTonalButton(onClick = { showStart = true }) { Text("Start session") }
+                        HeaderChip(
+                            text = "Trust",
+                            icon = Icons.Rounded.Timer,
+                            active = false,
+                            description = "Start trusted session",
+                            onClick = { showStart = true },
+                        )
                     }
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Rounded.Settings, contentDescription = "AI settings")
@@ -215,6 +255,8 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     onAddKey = { showSettings = true },
                     onOpenShizuku = onOpenShizuku,
                     onSuggestion = { send(it) },
+                    onRetryChatOnly = { AiChatController.retryChatOnly(context) },
+                    onOpenSettings = { showSettings = true },
                     pending = AiChatController.pending,
                     onResolve = { AiChatController.resolve(it) },
                     modifier = Modifier.weight(1f),
@@ -289,48 +331,150 @@ private fun AiChatPage(
     onAddKey: () -> Unit,
     onOpenShizuku: () -> Unit,
     onSuggestion: (String) -> Unit,
+    onRetryChatOnly: () -> Unit,
+    onOpenSettings: () -> Unit,
     pending: AiConfirmRequest?,
     onResolve: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val haptics = LocalHapticFeedback.current
+    val last = messages.lastOrNull()
     LaunchedEffect(messages.size, busy) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+        val count = listState.layoutInfo.totalItemsCount
+        if (count > 0) listState.animateScrollToItem(count - 1)
+    }
+    LaunchedEffect(last?.id) {
+        if (last is AiChatItem.Error) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+    val banner: (@Composable () -> Unit)? = when {
+        needsKey -> { { SetupBanner("Add your API key to start.", "Add key", onAddKey) } }
+        needsShizuku -> { { SetupBanner("Shizuku isn't running. The assistant can chat, but can't read or change the system.", "Open", onOpenShizuku) } }
+        else -> null
     }
     Column(modifier.fillMaxWidth()) {
-        if (needsKey) {
-            SetupCard("Add your API key", "Spectra AI uses your own key. Nothing is bundled with the app.", "Add key", onAddKey)
-        } else if (needsShizuku) {
-            SetupCard("Shizuku isn't running", "The assistant needs Shizuku or ADB to read and control the system.", "Open Shizuku", onOpenShizuku)
-        }
         if (messages.isEmpty()) {
+            banner?.invoke()
             Spacer(Modifier.weight(1f))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SUGGESTIONS.forEach { s ->
-                    PetalFilterChip(selected = false, onClick = { onSuggestion(s) }, label = { Text(s) })
-                }
-            }
+            SuggestionPicker(onSuggestion)
         } else {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(messages, key = { it.id }) { item -> ChatBubble(item) }
-                if (busy) {
-                    item {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                            Text("Thinking…", style = PetalText.rowSubtitle)
-                        }
-                    }
+                // The banner scrolls with the chat instead of pinning above it and squeezing the list.
+                banner?.let { b -> item(key = "banner") { b() } }
+                items(messages, key = { it.id }) { item ->
+                    if (item is AiChatItem.Error) ErrorCard(item, onRetryChatOnly, onOpenSettings) else ChatBubble(item)
                 }
+                if (busy) item(key = "thinking") { ThinkingRow() }
             }
         }
         if (pending != null) ConfirmCard(pending, onResolve)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SuggestionPicker(onSuggestion: (String) -> Unit) {
+    var topic by rememberSaveable { mutableStateOf(SUGGESTION_TOPICS.keys.first()) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SUGGESTION_TOPICS.keys.forEach { t ->
+                PetalFilterChip(selected = t == topic, onClick = { topic = t }, label = { Text(t) })
+            }
+        }
+        SUGGESTION_TOPICS[topic].orEmpty().forEach { prompt ->
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                onClick = { onSuggestion(prompt) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(prompt, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThinkingRow() {
+    var line by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1800)
+            line = (line + 1) % THINKING_LINES.size
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PetalLoadingIndicator(Modifier.size(24.dp))
+        Text(THINKING_LINES[line], style = PetalText.rowSubtitle)
+    }
+}
+
+@Composable
+private fun HeaderChip(text: String, icon: ImageVector, active: Boolean, description: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = CircleShape,
+        color = if (active) scheme.tertiaryContainer else scheme.secondaryContainer,
+        contentColor = if (active) scheme.onTertiaryContainer else scheme.onSecondaryContainer,
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = description },
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun SetupBanner(text: String, action: String, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    ) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(text, style = PetalText.rowSubtitle, modifier = Modifier.weight(1f))
+            PetalTonalButton(onClick = onClick) { Text(action) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ErrorCard(item: AiChatItem.Error, onRetryChatOnly: () -> Unit, onOpenSettings: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = scheme.errorContainer,
+        contentColor = scheme.onErrorContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Rounded.ErrorOutline, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(item.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (item.canRetryChatOnly) PetalTonalButton(onClick = onRetryChatOnly) { Text("Answer without tools") }
+                PetalTonalButton(onClick = onOpenSettings) { Text("Change model") }
+            }
+        }
     }
 }
 
@@ -401,21 +545,6 @@ private fun AiLogPage(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SetupCard(title: String, body: String, action: String, onClick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = PetalText.cardTitle)
-            Text(body, style = PetalText.rowSubtitle)
-            PetalTonalButton(onClick = onClick) { Text(action) }
-        }
-    }
-}
-
-@Composable
 private fun ChatBubble(item: AiChatItem) {
     if (item is AiChatItem.Tool) {
         ToolRow(item)
@@ -432,12 +561,16 @@ private fun ChatBubble(item: AiChatItem) {
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = if (fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            // Asymmetric corners point the bubble at its sender.
+            shape = if (fromUser) RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp) else RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp),
             color = when { isError -> scheme.errorContainer; fromUser -> scheme.primaryContainer; else -> scheme.surfaceContainerHigh },
             contentColor = when { isError -> scheme.onErrorContainer; fromUser -> scheme.onPrimaryContainer; else -> scheme.onSurface },
-            modifier = Modifier.widthIn(max = 300.dp),
+            modifier = Modifier.widthIn(max = 320.dp),
         ) {
-            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+            // Selectable so users can copy commands or values the assistant suggests.
+            SelectionContainer {
+                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+            }
         }
     }
 }
@@ -469,6 +602,7 @@ private fun ToolRow(item: AiChatItem.Tool) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AiSettingsPage(
     onOpenLog: () -> Unit,
@@ -505,12 +639,16 @@ private fun AiSettingsPage(
 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PetalSettingsSection(title = "Provider") {
-            PetalConnectedButtonGroup(
-                items = AiProvider.entries.map { PetalConnectedButtonItem(label = providerLabel(it)) },
-                selectedIndex = provider.ordinal,
-                onSelect = { i -> scope.launch { AppPreferences.set(AppPreferences.AI_PROVIDER, AiProvider.entries[i].id) } },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // Seven providers don't fit a connected button group on a phone, so they wrap as chips.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AiProvider.entries.forEach { p ->
+                    PetalFilterChip(
+                        selected = p == provider,
+                        onClick = { scope.launch { AppPreferences.set(AppPreferences.AI_PROVIDER, p.id) } },
+                        label = { Text(p.shortName) },
+                    )
+                }
+            }
         }
 
         PetalSettingsSection(title = "API key") {
@@ -583,15 +721,32 @@ private fun AiSettingsPage(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     position = PetalGroupPosition.TOP,
                 )
-                PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.SmartToy,
-                    label = "Model name",
-                    value = model,
-                    onValueChange = { modelDraft = it; scope.launch { AppPreferences.set(modelKey, it.trim()) } },
-                    position = PetalGroupPosition.BOTTOM,
-                )
+            }
+            PetalGroupTextFieldRow(
+                icon = Icons.Rounded.SmartToy,
+                label = "Model name",
+                value = model,
+                onValueChange = { modelDraft = it; scope.launch { AppPreferences.set(modelKey, it.trim()) } },
+                placeholder = provider.defaultModel.ifBlank { "model-id" },
+                supportingText = if (provider == AiProvider.OPENROUTER || AiProvider.isOpenRouter(endpoint))
+                    "Spectra AI needs a model with tool calling. Fetch models to see only those." else null,
+                position = if (provider == AiProvider.CUSTOM) PetalGroupPosition.BOTTOM else PetalGroupPosition.SINGLE,
+            )
+            if (provider.models.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                provider.models.forEachIndexed { i, m ->
+                    PetalGroupRow(
+                        icon = Icons.Rounded.SmartToy,
+                        title = m,
+                        position = petalGroupPositionFor(i, provider.models.size),
+                        onClick = { modelDraft = m; scope.launch { AppPreferences.set(modelKey, m) } },
+                        trailing = { if (m == model) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
+                    )
+                }
+            }
+            if (provider.canFetchModels) {
                 PetalTonalButton(
-                    enabled = !fetching && keySaved && AiConfigLoader.isValidEndpoint(endpoint.trim()),
+                    enabled = !fetching && keySaved && (provider != AiProvider.CUSTOM || AiConfigLoader.isValidEndpoint(endpoint.trim())),
                     onClick = {
                         scope.launch {
                             fetching = true
@@ -599,7 +754,7 @@ private fun AiSettingsPage(
                             fetchError = null
                             try {
                                 val cfg = AiConfigLoader.load(context, requireModel = false)
-                                fetchedModels = OpenAiClient(cfg.endpoint, cfg.apiKey, cfg.model).fetchModels().take(40)
+                                fetchedModels = OpenAiClient(cfg.endpoint, cfg.apiKey, cfg.model).fetchModels().take(60)
                                 if (fetchedModels.isEmpty()) fetchError = "No models returned."
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
@@ -613,7 +768,7 @@ private fun AiSettingsPage(
                         }
                     },
                     modifier = Modifier.padding(top = 8.dp),
-                ) { Text(if (fetching) "Fetching…" else "Fetch models") }
+                ) { Text(if (fetching) "Fetching…" else "Browse models") }
                 fetchError?.let { Text(it, style = PetalText.rowSubtitle, color = MaterialTheme.colorScheme.error) }
                 fetchedModels.forEachIndexed { i, m ->
                     PetalGroupRow(
@@ -623,16 +778,6 @@ private fun AiSettingsPage(
                         modifier = Modifier.padding(top = if (i == 0) 8.dp else 0.dp),
                         onClick = { modelDraft = m; scope.launch { AppPreferences.set(modelKey, m) } },
                         trailing = { if (m == model) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
-                    )
-                }
-            } else {
-                provider.models.forEachIndexed { i, m ->
-                    PetalGroupRow(
-                        icon = Icons.Rounded.SmartToy,
-                        title = m,
-                        position = petalGroupPositionFor(i, provider.models.size),
-                        onClick = { scope.launch { AppPreferences.set(modelKey, m) } },
-                        trailing = { if (m == savedModel) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
                     )
                 }
             }
@@ -772,10 +917,4 @@ private fun AiSettingsPage(
             },
         ) { Text("Saved API keys and every AI setting will be removed from this device.", style = PetalText.rowSubtitle) }
     }
-}
-
-private fun providerLabel(p: AiProvider) = when (p) {
-    AiProvider.GEMINI -> "Gemini"
-    AiProvider.GROQ -> "Groq"
-    AiProvider.CUSTOM -> "Custom"
 }

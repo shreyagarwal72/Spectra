@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-const val GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
 /** Resolved provider settings. toString never includes the key. */
 data class AiConfig(val provider: AiProvider, val model: String, val endpoint: String, val apiKey: String) {
@@ -15,10 +14,10 @@ data class AiConfig(val provider: AiProvider, val model: String, val endpoint: S
 
     fun createClient(): AiClient = when (provider) {
         AiProvider.GEMINI -> GeminiClient(apiKey, model)
-        AiProvider.GROQ, AiProvider.CUSTOM -> OpenAiClient(endpoint, apiKey, model)
+        else -> OpenAiClient(endpoint, apiKey, model)
     }
 
-    /** Gemini models accept images; Groq's current list has no vision models; custom endpoints are unknown. */
+    /** Gemini models accept images; other providers vary per model, so vision stays off for them. */
     val supportsVision: Boolean get() = provider == AiProvider.GEMINI
 }
 
@@ -29,9 +28,8 @@ object AiConfigLoader {
         val provider = AiProvider.fromId(AppPreferences.get(AppPreferences.AI_PROVIDER, AiProvider.GEMINI.id).first())
         val model = AppPreferences.get(AppPreferences.aiModelKey(provider.id), provider.defaultModel).first().trim()
         val endpoint = when (provider) {
-            AiProvider.GEMINI -> ""
-            AiProvider.GROQ -> GROQ_BASE_URL
             AiProvider.CUSTOM -> AppPreferences.get(AppPreferences.AI_CUSTOM_ENDPOINT, "").first().trim()
+            else -> provider.baseUrl
         }
         if (provider == AiProvider.CUSTOM && !isValidEndpoint(endpoint)) {
             throw AiException(AiErrorKind.BAD_ENDPOINT, "Set a valid https:// endpoint in AI settings.")

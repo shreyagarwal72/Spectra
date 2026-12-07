@@ -149,6 +149,28 @@ class AiParsersTest {
         assertEquals(AiErrorKind.OTHER, AiErrors.fromHttp(400, "bad"). kind)
     }
 
+    @Test fun openRouterNoToolEndpoint404IsNoTools() {
+        val body = """{"error":{"message":"No endpoints found that support tool use. Try disabling \"device_info\".","code":404}}"""
+        val e = AiErrors.fromHttp(404, body)
+        assertEquals(AiErrorKind.NO_TOOLS, e.kind)
+        assertFalse(e.message!!.contains("{"))
+        assertEquals(AiErrorKind.MODEL_NOT_FOUND, AiErrors.fromHttp(404, """{"error":{"message":"model x not found"}}""").kind)
+    }
+
+    @Test fun providerMessageStripsJson() {
+        assertEquals("Bad request", AiErrors.providerMessage("""{"error":{"message":"Bad   request"}}"""))
+        assertEquals("plain text", AiErrors.providerMessage("plain text"))
+        assertFalse(AiErrors.fromHttp(400, """{"error":{"message":"nope"}}""").message!!.contains("{"))
+    }
+
+    @Test fun openRouterBodyRequiresToolCapableProviders() {
+        val hi = listOf(AiMessage(AiRole.USER, listOf(AiPart.Text("hi"))))
+        assertTrue(OpenAiClient.buildBody("m", "s", hi, listOf(tool), openRouter = true)
+            .getAsJsonObject("provider").get("require_parameters").asBoolean)
+        assertFalse(OpenAiClient.buildBody("m", "s", hi, listOf(tool)).has("provider"))
+        assertFalse(OpenAiClient.buildBody("m", "s", hi, emptyList(), openRouter = true).has("provider"))
+    }
+
     @Test fun scrubRemovesSecretsFromErrorText() {
         assertEquals("key *** failed", AiErrors.scrub("key sk-123 failed", listOf("sk-123", "")))
         assertTrue(JsonParser.parseString("{}").isJsonObject)
