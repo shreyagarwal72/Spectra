@@ -1,5 +1,29 @@
 # Spectra Changelog
 
+## [v2.3.1] — 2026-12-07
+
+### Spectra v2.3.1 (231) - Frosted Volume Panel
+
+The volume side bar and the open sheet are now frosted glass, and the Android 17 sheet follows the system panel layout.
+
+- The side bar and the open sheet use real system blur on devices that support it, and stay solid where blur is off (battery saver, some ROMs)
+- The open sheet docks to the bottom edge, slides in with its blur, and closes on a tap outside or a drag down on its header
+- Android 17 sheet footer matches the system panel: Device Settings and Live Caption pills with captions, then Settings and Done; the Media row gets the expand chevron
+- Android 15 header card and slider rows are see-through over the blur
+- Sheet sliders react correctly from the first touch, tap and drag no longer jump, and the fill no longer overlaps the handle at low volumes
+- The handle narrows when pressed, haptic ticks follow the real volume steps, and the slider no longer snaps back when you let go
+- The sheet keeps clear of the navigation bar, and the side bar fits short screens
+- A volume key press no longer moves a slider you are holding
+
+#### ✨ New Features
+- **volume**: import spectra-v2.3.1-volume.zip (v2.3.1)
+
+#### 🔧 Chores
+- **changelog**: auto-update changelog for v2.3 [skip ci]
+
+---
+
+
 ## [v2.3] — 2026-12-06
 
 ### Spectra v2.3 (230) - Spectra v2.3 (Stable)
