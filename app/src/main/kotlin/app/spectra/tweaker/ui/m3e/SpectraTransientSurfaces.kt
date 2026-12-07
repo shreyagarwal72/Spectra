@@ -79,6 +79,15 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import app.spectra.tweaker.data.AppPreferences
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.github.skydoves.colorpicker.compose.AlphaSlider
@@ -285,7 +294,8 @@ fun PetalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-        containerColor = if (blurState.active) {
+        // See-through only when the OS blur is really running; otherwise the page text ghosts through.
+        containerColor = if (blurState.active && blurState.mode == PetalBlurMode.SYSTEM) {
             MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
@@ -301,7 +311,11 @@ fun PetalBottomSheet(
                 .fillMaxWidth()
                 .spectraTapSounds()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
+                // The sheet window is edge-to-edge with zero insets, so keep buttons above the gesture /
+                // 3-button bar and the keyboard.
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(bottom = 16.dp),
         ) {
             if (!title.isNullOrBlank()) {
                 Text(
@@ -326,7 +340,15 @@ fun PetalDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
-    Dialog(onDismissRequest = onDismissRequest) {
+    // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
+    // on the in-app fallback, a see-through card lets the page text ghost through it.
+    val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM
+    // Full-window dialog: the blur and dim cover the whole page behind it (not just the card's rectangle),
+    // and the card is centred with a height limit so long content scrolls instead of pushing the buttons off.
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
         LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
         PetalWindowBlurEffect(
             state = blurState,
@@ -334,45 +356,67 @@ fun PetalDialog(
             visible = true,
             manageDim = true,
         )
-        Surface(
-            modifier = modifier.fillMaxWidth().spectraTapSounds(),
-            shape = RoundedCornerShape(30.dp),
-            color = if (blurState.active) {
-                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            },
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 6.dp,
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) { detectTapGestures(onTap = { onDismissRequest() }) }
+                .imePadding()
+                .padding(horizontal = 24.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Column(Modifier.padding(24.dp)) {
-                Text(title, style = PetalText.dialogTitle)
-                Spacer(Modifier.height(14.dp))
-                content()
-                Spacer(Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (dismissText != null) {
-                        TextButton(onClick = onDismissRequest) {
-                            Text(dismissText, style = PetalText.button)
-                        }
+            Surface(
+                modifier = modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = maxHeight)
+                    .spectraTapSounds()
+                    // Taps on the card must not reach the outside-tap dismiss above.
+                    .pointerInput(Unit) { detectTapGestures(onTap = { }) },
+                shape = RoundedCornerShape(30.dp),
+                color = if (glass) {
+                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 6.dp,
+            ) {
+                Column(Modifier.padding(24.dp)) {
+                    Text(title, style = PetalText.dialogTitle)
+                    Spacer(Modifier.height(14.dp))
+                    // Only this part scrolls; the title above and the buttons below stay in view.
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        content()
                     }
-                    if (onConfirm != null) {
-                        Button(
-                            onClick = {
-                                app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
-                                onConfirm()
-                            },
-                            shape = ExpressiveButtonShape,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
-                        ) {
-                            Text(confirmText, style = PetalText.button)
+                    Spacer(Modifier.height(20.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (dismissText != null) {
+                            TextButton(onClick = onDismissRequest) {
+                                Text(dismissText, style = PetalText.button)
+                            }
+                        }
+                        if (onConfirm != null) {
+                            Button(
+                                onClick = {
+                                    app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
+                                    onConfirm()
+                                },
+                                shape = ExpressiveButtonShape,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                ),
+                            ) {
+                                Text(confirmText, style = PetalText.button)
+                            }
                         }
                     }
                 }
