@@ -1,5 +1,27 @@
 # Spectra Changelog
 
+## [v2.3.3] — 2026-12-07
+
+### Spectra v2.3.3 (233) - Security Fixes Update
+
+App Lock, motion alarm and the Armed tile are more reliable.
+
+- App Lock no longer asks again while you keep using an unlocked app, and no longer lets a locked app slip past after the unlock screen is dismissed
+- Three wrong fingerprints on the unlock screen now take an intruder photo
+- Motion alarm only watches while the phone is locked and follows sensitivity changes live
+- The Armed quick tile needs the phone unlocked to switch off
+- Locked Apps list opens without freezing the screen
+- Fake Shutdown rebuilt: it now shows above the lock screen, dims to black, silences the phone and locks it, so waking it shows the black screen
+- Exit with five taps and then your fingerprint or screen lock; Home, recents and the power menu can no longer reveal it
+- It no longer takes an intruder photo or counts as a failed unlock when started, and no longer needs the overlay permission
+- Volumes are restored even if the app is killed while shut down
+
+#### 🐛 Bug Fixes
+- **security**: import spectra-2.3.3-all-updated-files.zip (v2.3.3)
+
+---
+
+
 ## [v2.3.2] — 2026-12-07
 
 ### Spectra v2.3.2 (232) - Polish & Bug Fixes Update

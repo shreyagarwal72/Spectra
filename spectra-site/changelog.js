@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.3.3", date: "2026-12-07", url: "https://github.com/" + REPO + "/releases/tag/v2.3.3",
+    body: "### Spectra v2.3.3 (233) - Security Fixes Update\n\nApp Lock, motion alarm and the Armed tile are more reliable.\n\n- App Lock no longer asks again while you keep using an unlocked app, and no longer lets a locked app slip past after the unlock screen is dismissed\n- Three wrong fingerprints on the unlock screen now take an intruder photo\n- Motion alarm only watches while the phone is locked and follows sensitivity changes live\n- The Armed quick tile needs the phone unlocked to switch off\n- Locked Apps list opens without freezing the screen\n- Fake Shutdown rebuilt: it now shows above the lock screen, dims to black, silences the phone and locks it, so waking it shows the black screen\n- Exit with five taps and then your fingerprint or screen lock; Home, recents and the power menu can no longer reveal it\n- It no longer takes an intruder photo or counts as a failed unlock when started, and no longer needs the overlay permission\n- Volumes are restored even if the app is killed while shut down\n\n#### 🐛 Bug Fixes\n- **security**: import spectra-2.3.3-all-updated-files.zip (v2.3.3)"
+  },
+  {
     version: "2.3.2", date: "2026-12-07", url: "https://github.com/" + REPO + "/releases/tag/v2.3.2",
     body: "### Spectra v2.3.2 (232) - Polish & Bug Fixes Update\n\nCleaner dialogs and sheets across the app.\n\n- Dialogs now blur the whole page behind them and no longer show page text through the card\n- Long dialogs scroll inside, so the buttons are never pushed off screen\n- Dialogs and sheets stay clear of the keyboard and the navigation bar\n\n#### ✨ New Features\n- **ai**: import spectra-ai-phase6-7.zip\n\n#### 🐛 Bug Fixes\n- **ui**: import spectra-2.3.2-dialog-fix.zip (v2.3.2)"
   },
