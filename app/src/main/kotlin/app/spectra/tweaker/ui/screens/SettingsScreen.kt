@@ -750,8 +750,8 @@ fun SettingsScreen(navController: NavController) {
                                 runtimePermLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
                             } else {
                                 context.startActivity(
-                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 )
                             }
@@ -764,7 +764,7 @@ fun SettingsScreen(navController: NavController) {
                         Triple("Shizuku Bridge", permShizuku) { PermissionManager.requestShizukuPermission(context) },
                     )
                     val permIcons = listOf(
-                        Icons.Rounded.NotificationsActive,
+                        Icons.Rounded.Notifications,
                         Icons.Rounded.AccessibilityNew,
                         Icons.Rounded.Layers,
                         Icons.Rounded.Notifications,

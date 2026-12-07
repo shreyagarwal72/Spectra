@@ -414,7 +414,7 @@ class ScreensaverService : DreamService() {
                 for (i in stars.indices) {
                     val s = stars[i]
                     s.update(cx, cy)
-                    if (s.isOffScreen(width, height)) {
+                    if (s.isOffScreen(width.toFloat(), height.toFloat())) {
                         stars[i] = Star.random(cx, cy, color, rnd)
                     } else {
                         paint.color = s.color

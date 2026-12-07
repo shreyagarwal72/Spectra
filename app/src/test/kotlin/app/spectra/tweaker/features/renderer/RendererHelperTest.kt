@@ -24,7 +24,10 @@ class RendererHelperTest {
     @Test
     fun fromId_roundTrips() {
         GpuRenderer.entries.forEach { assertEquals(it, GpuRenderer.fromId(it.id)) }
+        assertNull(RendererHelper.parse("nope"))
         assertNull(GpuRenderer.fromId("nope"))
         assertNull(GpuRenderer.fromId(null))
+        assertEquals("skiavk", GpuRenderer.VULKAN.propValue)
+        assertEquals("skiagl", GpuRenderer.OPENGL.propValue)
     }
 }

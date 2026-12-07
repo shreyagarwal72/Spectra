@@ -191,7 +191,7 @@ object HotspotManagerHelper {
             val ssid = runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val wifiSsid = c.getMethod("getWifiSsid").invoke(cfg)
-                    wifiSsid?.javaClass?.getMethod("toString")?.invoke(wifiSsid)?.removePrefix("\"")?.removeSuffix("\"")
+                    wifiSsid?.javaClass?.getMethod("toString")?.invoke(wifiSsid)?.toString()?.removePrefix("\"")?.removeSuffix("\"")
                 } else null
             }.getOrNull() ?: runCatching { c.getMethod("getSsid").invoke(cfg) as? String }.getOrNull() ?: "Spectra"
 
