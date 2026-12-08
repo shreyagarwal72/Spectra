@@ -13,13 +13,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -43,6 +48,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -107,11 +113,16 @@ import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -120,6 +131,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -137,6 +149,7 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 // ---- root ----------------------------------------------------------------------------------
 
@@ -239,11 +252,16 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
+                .widthIn(max = 600.dp)
                 .onSizeChanged { controller.panelHeightPx = it.height }
                 .graphicsLayer {
                     val p = controller.progress.floatValue
                     translationY = -(1f - p) * size.height
                     alpha = (p * 2f).coerceIn(0f, 1f)
+                    // Subtle vertical squish as the shade pulls open/collapses, matching Pixel's SquishTile feel.
+                    val squish = (0.86f + 0.14f * p.coerceIn(0f, 1f)).coerceAtMost(1.03f)
+                    scaleY = squish
+                    transformOrigin = TransformOrigin(0.5f, 0f)
                 }
                 .ccSwipeToClose(open && !editing && scroll.maxValue == 0, controller)
                 .heightIn(max = screenHeight)
@@ -526,60 +544,79 @@ private fun CcSliders(controller: ControlCenterController, cfg: CcConfig, snapsh
     LaunchedEffect(snapshot.volume) { if (!draggingVolume) volume = snapshot.volume }
 
     val is17 = cfg.style == CC_STYLE_17
+    val sliderRow: @Composable (@Composable () -> Unit) -> Unit = { content ->
+        if (is17) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(scheme.surfaceContainerHigh.copy(alpha = 0.55f))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CcSlider(
-                value = brightness,
-                icon = Icons.Rounded.BrightnessMedium,
-                style = cfg.style,
-                haptics = cfg.haptics,
-                modifier = Modifier.weight(1f),
-                onChange = { brightness = it; controller.onBrightnessChange(it) },
-                onDragging = { draggingBrightness = it },
-                onFinished = { controller.onBrightnessFinished(brightness) },
-            )
-            if (is17) {
-                val auto = snapshot.autoBrightness
-                Box(
-                    Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(if (auto) scheme.primary else scheme.surfaceContainerHigh.copy(alpha = 0.7f))
-                        .pointerInput(auto) {
-                            detectTapGestures {
-                                if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                controller.onAutoBrightness(!auto)
-                            }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Rounded.BrightnessAuto,
-                        contentDescription = "Adaptive brightness",
-                        tint = if (auto) scheme.onPrimary else scheme.onSurface,
-                        modifier = Modifier.size(24.dp),
-                    )
+        sliderRow {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CcSlider(
+                    value = brightness,
+                    icon = Icons.Rounded.BrightnessMedium,
+                    style = cfg.style,
+                    haptics = cfg.haptics,
+                    modifier = Modifier.weight(1f),
+                    onChange = { brightness = it; controller.onBrightnessChange(it) },
+                    onDragging = { draggingBrightness = it },
+                    onFinished = { controller.onBrightnessFinished(brightness) },
+                )
+                if (is17) {
+                    val auto = snapshot.autoBrightness
+                    Box(
+                        Modifier
+                            .size(52.dp)
+                            .clip(CircleShape)
+                            .background(if (auto) scheme.primary else scheme.surfaceContainerHigh.copy(alpha = 0.72f))
+                            .pointerInput(auto) {
+                                detectTapGestures {
+                                    if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    controller.onAutoBrightness(!auto)
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Rounded.BrightnessAuto,
+                            contentDescription = "Adaptive brightness",
+                            tint = if (auto) scheme.onPrimary else scheme.onSurface,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
                 }
             }
         }
         if (cfg.showVolume) {
-            CcSlider(
-                value = volume,
-                icon = Icons.Rounded.VolumeUp,
-                style = cfg.style,
-                haptics = cfg.haptics,
-                modifier = Modifier.fillMaxWidth(),
-                onChange = { volume = it; controller.onVolumeChange(it) },
-                onDragging = { draggingVolume = it },
-                onFinished = { controller.state.requestRefresh(100L) },
-            )
+            sliderRow {
+                CcSlider(
+                    value = volume,
+                    icon = Icons.Rounded.VolumeUp,
+                    style = cfg.style,
+                    haptics = cfg.haptics,
+                    modifier = Modifier.fillMaxWidth(),
+                    onChange = { volume = it; controller.onVolumeChange(it) },
+                    onDragging = { draggingVolume = it },
+                    onFinished = { controller.state.requestRefresh(100L) },
+                )
+            }
         }
     }
 }
 
 /**
- * Android 17: Material 3 Expressive slider (filled track, gap, vertical handle, gap, remaining track
- * ending in a round stop-indicator circle).
+ * Android 17: Pixel BrightnessSlider specs — 40dp track with 52dp x 4dp protruding vertical thumb,
+ * 6dp thumb-track gap, 12dp inner track corner radius, 28dp icon with 100ms/50ms fade specs.
  * Android 15: light full-width pill with the icon at the right end inside the pill, a filled
  * portion in the accent colour and no handle.
  */
@@ -597,15 +634,22 @@ private fun CcSlider(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val is17 = style == CC_STYLE_17
-    val height = if (is17) 56.dp else 52.dp
+    val containerHeight = 52.dp
+    val trackHeight = if (is17) 40.dp else 52.dp
     val track = if (is17) scheme.secondaryContainer else scheme.surfaceContainerHighest
     val fill = scheme.primary
     var lastStep by remember { mutableFloatStateOf(-1f) }
     var active by remember { mutableStateOf(false) }
     val handleWidth by animateDpAsState(
-        if (active) 3.dp else 6.dp,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+        if (active) 3.dp else 4.dp,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
         label = "ccSliderHandle",
+    )
+    val showIcon = !is17 || value > 0.08f
+    val iconAlpha by animateFloatAsState(
+        targetValue = if (is17 && value <= 0.03f) 0f else 1f,
+        animationSpec = if (is17 && value <= 0.03f) tween(50) else tween(100, delayMillis = 33),
+        label = "ccSliderIconAlpha",
     )
 
     fun emit(fraction: Float) {
@@ -624,34 +668,36 @@ private fun CcSlider(
 
     Box(
         modifier
-            .height(height)
-            .then(if (is17) Modifier else Modifier.clip(RoundedCornerShape(height / 2)).background(track))
+            .height(containerHeight)
+            .then(if (is17) Modifier else Modifier.clip(RoundedCornerShape(containerHeight / 2)).background(track))
             .drawBehind {
                 val v = value.coerceIn(0f, 1f)
                 val h = size.height
                 if (is17) {
-                    val gap = 5.dp.toPx()
+                    val trackH = trackHeight.toPx()
+                    val trackTop = (h - trackH) / 2f
+                    val gap = 6.dp.toPx()
                     val handleW = handleWidth.toPx()
-                    val big = CornerRadius(h / 2f)
-                    val small = CornerRadius(3.dp.toPx())
+                    val outerRadius = CornerRadius(trackH / 2f)
+                    val innerRadius = CornerRadius(12.dp.toPx())
                     val travel = size.width - handleW - gap * 2f
                     val handleX = (travel * v + gap).coerceIn(gap, size.width - handleW - gap)
-                    // Filled part
+                    // Filled track (40dp tall, vertically centered inside 52dp thumb height)
                     val fillW = (handleX - gap).coerceAtLeast(0f)
                     if (fillW > 0f) {
-                        drawRoundRect(fill, size = Size(fillW, h), cornerRadius = big)
-                        val cap = minOf(fillW, h / 2f)
-                        drawRoundRect(fill, topLeft = Offset(fillW - cap, 0f), size = Size(cap, h), cornerRadius = small)
+                        drawRoundRect(fill, topLeft = Offset(0f, trackTop), size = Size(fillW, trackH), cornerRadius = outerRadius)
+                        val cap = minOf(fillW, trackH / 2f)
+                        drawRoundRect(fill, topLeft = Offset(fillW - cap, trackTop), size = Size(cap, trackH), cornerRadius = innerRadius)
                     }
-                    // Handle
-                    drawRoundRect(fill, topLeft = Offset(handleX, 0f), size = Size(handleW, h), cornerRadius = small)
-                    // Remaining track + round end circle
+                    // Protruding vertical thumb (52dp tall)
+                    drawRoundRect(fill, topLeft = Offset(handleX, 0f), size = Size(handleW, h), cornerRadius = CornerRadius(handleW / 2f))
+                    // Remaining track + round end stop-indicator circle
                     val restX = handleX + handleW + gap
                     val restW = size.width - restX
                     if (restW > 0f) {
-                        drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(restW, h), cornerRadius = big)
-                        val cap = minOf(restW, h / 2f)
-                        drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(cap, h), cornerRadius = small)
+                        drawRoundRect(track, topLeft = Offset(restX, trackTop), size = Size(restW, trackH), cornerRadius = outerRadius)
+                        val cap = minOf(restW, trackH / 2f)
+                        drawRoundRect(track, topLeft = Offset(restX, trackTop), size = Size(cap, trackH), cornerRadius = innerRadius)
                         val dotRadius = 3.dp.toPx()
                         val dotCenterX = size.width - 10.dp.toPx()
                         if (dotCenterX - dotRadius > restX + 2.dp.toPx()) {
@@ -689,18 +735,97 @@ private fun CcSlider(
             icon,
             contentDescription = null,
             tint = if (is17) {
-                if (value > 0.08f) scheme.onPrimary else scheme.onSurfaceVariant
+                if (showIcon) scheme.onPrimary else scheme.onSurfaceVariant
             } else {
                 if (value > 0.90f) scheme.onPrimary else scheme.onSurfaceVariant
             },
             modifier = Modifier
-                .then(if (is17) Modifier.padding(start = 18.dp) else Modifier.padding(end = 18.dp))
-                .size(24.dp),
+                .then(if (is17) Modifier.padding(start = 6.dp) else Modifier.padding(end = 18.dp))
+                .size(if (is17) 28.dp else 24.dp)
+                .graphicsLayer { alpha = iconAlpha },
         )
     }
 }
 
 // ---- tiles ---------------------------------------------------------------------------------
+
+private val CcBounceStartEasing = CubicBezierEasing(0.05f, 0f, 0f, 1f)
+private val CcBounceEndEasing = CubicBezierEasing(1f, 0f, 0.95f, 1f)
+
+/**
+ * Pixel-style per-tile bounce state:
+ * - [widthBounceDp]: 0dp..8dp horizontal expansion on press (compresses horizontal neighbors).
+ * - [contentScale]: 334ms keyframe bounce (167ms peak) on icon and label when toggled/tapped.
+ */
+private class CcBounceState {
+    val widthBounceDp = Animatable(0f)
+    val contentScale = Animatable(1f)
+
+    suspend fun setPressed(pressed: Boolean) {
+        if (pressed) {
+            widthBounceDp.animateTo(8f, spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium))
+        } else {
+            widthBounceDp.animateTo(0f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+        }
+    }
+
+    suspend fun triggerContentBounce() {
+        contentScale.animateTo(
+            targetValue = 1f,
+            animationSpec = keyframes {
+                durationMillis = 334
+                1.14f at 167 using CcBounceStartEasing
+                1f at 334 using CcBounceEndEasing
+            },
+        )
+    }
+}
+
+@Composable
+private fun CcBounceableRow(
+    spans: List<Int>,
+    totalColumns: Int,
+    bouncesDp: List<Float>,
+    spacing: Dp = 10.dp,
+    content: @Composable () -> Unit,
+) {
+    Layout(
+        content = content,
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val gapPx = spacing.roundToPx()
+        val maxW = constraints.maxWidth
+        val colW = (maxW - gapPx * (totalColumns - 1)).coerceAtLeast(0) / totalColumns.toFloat()
+
+        val widths = IntArray(measurables.size)
+        var usedCols = 0
+        for (i in measurables.indices) {
+            val span = spans[i]
+            usedCols += span
+            val baseW = colW * span + gapPx * (span - 1)
+            val own = bouncesDp[i].dp.toPx()
+            val prev = if (i > 0) bouncesDp[i - 1].dp.toPx() else null
+            val next = if (i + 1 < measurables.size) bouncesDp[i + 1].dp.toPx() else null
+            var delta = 0f
+            if (prev != null) delta += own - prev
+            if (next != null) delta += own - next
+            widths[i] = (baseW + delta).roundToInt().coerceAtLeast(1)
+        }
+
+        val placeables = measurables.mapIndexed { i, m ->
+            val w = widths[i]
+            m.measure(constraints.copy(minWidth = w, maxWidth = w))
+        }
+        val rowH = placeables.maxOfOrNull { it.height } ?: 0
+        layout(maxW, rowH) {
+            var x = 0
+            placeables.forEach { p ->
+                p.placeRelative(x, 0)
+                x += p.width + gapPx
+            }
+        }
+    }
+}
 
 @Composable
 private fun CcTileView(
@@ -712,42 +837,88 @@ private fun CcTileView(
     modifier: Modifier = Modifier,
     large: Boolean = false,
     interactive: Boolean = true,
+    bounceState: CcBounceState? = null,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
     onDetails: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val is15 = style == CC_STYLE_15
-    val height = if (large) 146.dp else 68.dp
-    // 15: system look (pill tiles, tonal grey off / primary on). 17: M3E (secondary container off).
-    val offColor = if (is15) scheme.surfaceContainerHigh else scheme.secondaryContainer
+    val isDualTarget17 = !is15 && wide && spec.hasDetails && onDetails != null
+    val height = when {
+        large -> if (is15) 146.dp else 154.dp
+        is15 -> 68.dp
+        else -> 72.dp
+    }
+    val uiScope = rememberCoroutineScope()
+
+    // Pixel Android 17 colors: dual-target wide tiles keep a translucent surface container and
+    // highlight the 56dp icon target in primary; standard tiles fill the whole tile in primary.
+    val offColor = if (is15) scheme.surfaceContainerHigh else scheme.surfaceContainerHigh.copy(alpha = 0.78f)
     val container by animateColorAsState(
-        if (on) scheme.primary else offColor,
+        when {
+            isDualTarget17 -> offColor
+            on -> scheme.primary
+            else -> offColor
+        },
         label = "ccTileBg",
     )
     val content by animateColorAsState(
-        if (on) scheme.onPrimary else if (is15) scheme.onSurface else scheme.onSecondaryContainer,
+        when {
+            isDualTarget17 -> scheme.onSurface
+            on -> scheme.onPrimary
+            is15 -> scheme.onSurface
+            else -> scheme.onSurface
+        },
         label = "ccTileFg",
     )
-    // Android 17 tiles morph: round when off, squarer when on.
+    val iconContainerColor by animateColorAsState(
+        when {
+            isDualTarget17 && on -> scheme.primary
+            isDualTarget17 -> scheme.secondaryContainer
+            on -> scheme.onPrimary.copy(alpha = 0.18f)
+            else -> scheme.secondaryContainer
+        },
+        label = "ccTileIconBg",
+    )
+    val iconTint by animateColorAsState(
+        when {
+            isDualTarget17 && on -> scheme.onPrimary
+            on -> scheme.onPrimary
+            else -> scheme.onSecondaryContainer
+        },
+        label = "ccTileIconFg",
+    )
+
+    // Android 17 tiles morph: pill (50dp) when off, squircle (24dp) when on.
     val radiusTarget = when {
         is15 -> height / 2
         large -> 32.dp
-        wide -> if (on) 28.dp else height / 2
         on -> 24.dp
-        else -> height / 2
+        else -> 50.dp
     }
     val radius by animateDpAsState(
         radiusTarget,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
         label = "ccTileRadius",
     )
+    // Pixel wide-tile icon container also morphs: 50dp circle off -> 16dp rounded square on.
+    val iconRadius by animateDpAsState(
+        if (!is15 && on) 16.dp else 50.dp,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+        label = "ccTileIconRadius",
+    )
+
     var pressed by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed, bounceState) {
+        bounceState?.setPressed(pressed)
+    }
     val scale by animateFloatAsState(
-        if (pressed) 0.94f else 1f,
+        if (pressed && bounceState == null) 0.94f else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "ccTileScale",
     )
+    val contentBounce = bounceState?.contentScale?.value ?: 1f
 
     val base = modifier
         .fillMaxWidth()
@@ -756,37 +927,63 @@ private fun CcTileView(
         .clip(RoundedCornerShape(radius.coerceAtLeast(0.dp)))
         .background(container)
     val touch = if (interactive) {
-        base.pointerInput(Unit) {
+        base.pointerInput(isDualTarget17) {
             detectTapGestures(
                 onPress = {
                     pressed = true
                     tryAwaitRelease()
                     pressed = false
                 },
-                onTap = { onClick() },
+                onTap = {
+                    if (isDualTarget17) {
+                        onDetails?.invoke()
+                    } else {
+                        uiScope.launch { bounceState?.triggerContentBounce() }
+                        onClick()
+                    }
+                },
                 onLongPress = { onLongClick() },
             )
         }
     } else base
 
     Row(
-        touch.padding(horizontal = if (wide) (if (is15) 16.dp else 14.dp) else 0.dp),
+        touch.padding(
+            start = if (wide) (if (is15) 16.dp else 8.dp) else 0.dp,
+            end = if (wide) (if (is15) 16.dp else 12.dp) else 0.dp,
+        ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (wide) Arrangement.spacedBy(10.dp) else Arrangement.Center,
+        horizontalArrangement = if (wide) Arrangement.spacedBy(if (is15) 10.dp else 8.dp) else Arrangement.Center,
     ) {
         if (wide && !is15) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(if (on) scheme.onPrimary.copy(alpha = 0.18f) else scheme.onSecondaryContainer.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
+            val iconBoxBase = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(iconRadius.coerceAtLeast(0.dp)))
+                .background(iconContainerColor)
+            val iconBoxMod = if (interactive && isDualTarget17) {
+                iconBoxBase.pointerInput(Unit) {
+                    detectTapGestures(
+                        onPress = {
+                            pressed = true
+                            tryAwaitRelease()
+                            pressed = false
+                        },
+                        onTap = {
+                            uiScope.launch { bounceState?.triggerContentBounce() }
+                            onClick()
+                        },
+                        onLongPress = { onLongClick() },
+                    )
+                }
+            } else iconBoxBase
+            Box(iconBoxMod, contentAlignment = Alignment.Center) {
                 Icon(
                     if (on) spec.icon else spec.iconOff,
                     contentDescription = spec.label,
-                    tint = content,
-                    modifier = Modifier.size(24.dp),
+                    tint = iconTint,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .graphicsLayer { scaleX = contentBounce; scaleY = contentBounce },
                 )
             }
         } else {
@@ -794,11 +991,36 @@ private fun CcTileView(
                 if (on) spec.icon else spec.iconOff,
                 contentDescription = spec.label,
                 tint = content,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier
+                    .size(if (is15) 24.dp else 32.dp)
+                    .graphicsLayer { scaleX = contentBounce; scaleY = contentBounce },
             )
         }
         if (wide) {
-            Column(Modifier.weight(1f)) {
+            val marqueeMod = if (interactive) {
+                Modifier
+                    .graphicsLayer {
+                        compositingStrategy = CompositingStrategy.Offscreen
+                        scaleX = contentBounce
+                        scaleY = contentBounce
+                        transformOrigin = TransformOrigin(0f, 0.5f)
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        val fadeW = 32.dp.toPx().coerceAtMost(size.width * 0.25f)
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(Color.Black, Color.Transparent),
+                                startX = size.width - fadeW,
+                                endX = size.width,
+                            ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+            } else {
+                Modifier
+            }
+            Column(Modifier.weight(1f).then(marqueeMod)) {
                 Text(
                     spec.shortLabel,
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
@@ -806,7 +1028,7 @@ private fun CcTileView(
                     color = content,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (interactive) Modifier.basicMarquee(iterations = 1) else Modifier,
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
@@ -814,7 +1036,8 @@ private fun CcTileView(
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                         color = content.copy(alpha = 0.78f),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
+                        modifier = if (interactive) Modifier.basicMarquee(iterations = 1) else Modifier,
                     )
                 }
             }
@@ -916,19 +1139,18 @@ private fun CcTileRows(
     rowOffset: Int,
 ) {
     val view = LocalView.current
+    val is17 = cfg.style == CC_STYLE_17
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         rows.forEachIndexed { rowIndex, row ->
             // Staggered entrance: each row trails the pull a little more than the one above.
             val lag = (rowIndex + rowOffset) * 0.08f
-            Row(
-                Modifier.graphicsLayer {
-                    val p = ((controller.progress.floatValue - lag) / (1f - lag).coerceAtLeast(0.2f)).coerceIn(0f, 1f)
-                    alpha = p
-                    translationY = (1f - p) * 24.dp.toPx()
-                },
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (CcTiles.isLargeRow(row)) {
+            val rowMod = Modifier.graphicsLayer {
+                val p = ((controller.progress.floatValue - lag) / (1f - lag).coerceAtLeast(0.2f)).coerceIn(0f, 1f)
+                alpha = p
+                translationY = (1f - p) * 24.dp.toPx()
+            }
+            if (CcTiles.isLargeRow(row)) {
+                Row(rowMod, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val big = row.first()
                     val bigSpec = CcTiles.get(big.id)
                     if (bigSpec != null) {
@@ -937,26 +1159,38 @@ private fun CcTileRows(
                     // The tiles after the large one fill the 2x2 area on its right.
                     Column(Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         CcTiles.packInto(row.drop(1), 2).forEach { sideRow ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                var sideUsed = 0
-                                sideRow.forEach { item ->
-                                    val spec = CcTiles.get(item.id) ?: return@forEach
-                                    sideUsed += if (item.wide) 2 else 1
-                                    Box(Modifier.weight(if (item.wide) 2f else 1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+                            val resolved = sideRow.mapNotNull { item -> CcTiles.get(item.id)?.let { item to it } }
+                            val bounces = resolved.map { (item, _) ->
+                                remember(item.id) { if (is17) CcBounceState() else null }
+                            }
+                            CcBounceableRow(
+                                spans = resolved.map { (item, _) -> if (item.wide) 2 else 1 },
+                                totalColumns = 2,
+                                bouncesDp = bounces.map { it?.widthBounceDp?.value ?: 0f },
+                            ) {
+                                resolved.forEachIndexed { idx, (item, spec) ->
+                                    CcTileSlot(controller, cfg, spec, item, view, bounces[idx])
                                 }
-                                if (sideUsed < 2) Spacer(Modifier.weight((2 - sideUsed).toFloat()))
                             }
                         }
                     }
-                    return@Row
                 }
-                var used = 0
-                row.forEach { item ->
-                    val spec = CcTiles.get(item.id) ?: return@forEach
-                    used += if (item.wide) 2 else 1
-                    Box(Modifier.weight(if (item.wide) 2f else 1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+                return@forEachIndexed
+            }
+            val resolved = row.mapNotNull { item -> CcTiles.get(item.id)?.let { item to it } }
+            val bounces = resolved.map { (item, _) ->
+                remember(item.id) { if (is17) CcBounceState() else null }
+            }
+            Box(rowMod) {
+                CcBounceableRow(
+                    spans = resolved.map { (item, _) -> if (item.wide) 2 else 1 },
+                    totalColumns = 4,
+                    bouncesDp = bounces.map { it?.widthBounceDp?.value ?: 0f },
+                ) {
+                    resolved.forEachIndexed { idx, (item, spec) ->
+                        CcTileSlot(controller, cfg, spec, item, view, bounces[idx])
+                    }
                 }
-                if (used < 4) Spacer(Modifier.weight((4 - used).toFloat()))
             }
         }
     }
@@ -969,6 +1203,7 @@ private fun CcTileSlot(
     spec: CcTileSpec,
     item: CcLayoutItem,
     view: android.view.View,
+    bounceState: CcBounceState? = null,
 ) {
     val state = controller.state
     CcTileView(
@@ -978,6 +1213,7 @@ private fun CcTileSlot(
         on = state.isOn(spec.id),
         subtitle = if (item.wide) state.subtitle(spec.id) else "",
         style = cfg.style,
+        bounceState = bounceState,
         onClick = {
             if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
             controller.onTileClick(spec)
@@ -1027,6 +1263,7 @@ private fun CcEditor(
     var items by remember { mutableStateOf(layout) }
     LaunchedEffect(layout) { items = layout }
 
+    val view = LocalView.current
     val bounds = remember { mutableStateMapOf<String, Rect>() }
     var dragId by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
@@ -1171,34 +1408,78 @@ private fun CcEditor(
                                 style = cfg.style,
                                 interactive = false,
                             )
-                            // Selection / drop-target ring.
+                            val isSelected = selectedId == item.id && !dragging
+                            // Selection / drop-target ring (Pixel SelectionDefaults: 2dp primary border).
                             Box(
                                 Modifier
                                     .matchParentSize()
-                                    .border(2.5.dp, outline, RoundedCornerShape(34.dp))
+                                    .border(
+                                        width = if (isSelected || hover == item.id) 2.dp else 0.dp,
+                                        color = outline,
+                                        shape = RoundedCornerShape(34.dp),
+                                    )
                             )
-                            Box(
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(2.dp)
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(scheme.primary)
-                                    .pointerInput(item.id) {
-                                        detectTapGestures {
-                                            bounds.remove(item.id)
-                                            if (selectedId == item.id) selectedId = null
-                                            commit(items.filter { it.id != item.id })
-                                        }
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Remove,
-                                    contentDescription = "Remove ${spec.label}",
-                                    tint = scheme.onPrimary,
-                                    modifier = Modifier.size(16.dp),
-                                )
+                            if (isSelected) {
+                                // Pixel ResizingHandle: 8dp x 16dp primary pill on right edge; drag horizontally to resize 1x1 <-> 2x1.
+                                var resizeAccum by remember(item.id, item.wide) { mutableFloatStateOf(0f) }
+                                Box(
+                                    Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .padding(end = 2.dp)
+                                        .size(width = 24.dp, height = 40.dp)
+                                        .pointerInput(item.id, item.wide) {
+                                            detectHorizontalDragGestures(
+                                                onDragStart = { resizeAccum = 0f },
+                                                onHorizontalDrag = { change, amount ->
+                                                    change.consume()
+                                                    resizeAccum += amount
+                                                    val threshold = 32.dp.toPx()
+                                                    if (!item.wide && resizeAccum > threshold) {
+                                                        resizeAccum = 0f
+                                                        if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                                        commit(items.map { if (it.id == item.id) it.copy(wide = true, large = false) else it })
+                                                    } else if (item.wide && resizeAccum < -threshold) {
+                                                        resizeAccum = 0f
+                                                        if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                                        commit(items.map { if (it.id == item.id) it.copy(wide = false, large = false) else it })
+                                                    }
+                                                },
+                                            )
+                                        },
+                                    contentAlignment = Alignment.CenterEnd,
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .size(width = 8.dp, height = 16.dp)
+                                            .clip(CircleShape)
+                                            .background(scheme.primary)
+                                    )
+                                }
+                            } else {
+                                // Pixel removal badge: 24dp primaryContainer circle at (-4dp, 4dp) offset.
+                                Box(
+                                    Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(top = 4.dp, end = 4.dp)
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(scheme.primaryContainer)
+                                        .pointerInput(item.id) {
+                                            detectTapGestures {
+                                                bounds.remove(item.id)
+                                                if (selectedId == item.id) selectedId = null
+                                                commit(items.filter { it.id != item.id })
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Remove,
+                                        contentDescription = "Remove ${spec.label}",
+                                        tint = scheme.onPrimaryContainer,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
                             }
                         }
                     }
