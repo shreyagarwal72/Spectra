@@ -85,3 +85,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/7723mod/NPatch
 - **License**: GPL-3.0 (compatible with Spectra's `GPL-3.0-or-later`)
 - **Usage**: Non-root Xposed APK patching architecture (local/integrated mode, embedded module packaging, APK re-signing, and rootless `pm install` workflow) adapted into Spectra's `features/apppatcher/` and `AppPatcherScreen`.
+
+## SystemUI Tuner (`zacharee/Tweaker`)
+- **Source**: https://github.com/zacharee/Tweaker
+- **License**: MIT (full notice in `NOTICE`)
+- **Usage**: System Tuner, Raw settings editor and Demo mode (`features/systemsettings/`) are rewritten in Spectra's Compose M3E style from SystemUI Tuner's feature set and setting keys. No XML preference fragments and no hidden-API SDK JAR are used; writes go through public APIs, WRITE_SECURE_SETTINGS, Shizuku, wireless ADB or root.

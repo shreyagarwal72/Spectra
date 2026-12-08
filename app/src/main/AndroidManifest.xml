@@ -406,6 +406,10 @@
         <service android:name=".features.tiles.AiTileService" android:icon="@drawable/ic_tile_ai" android:exported="true"
             android:label="Spectra AI" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+        <service android:name=".features.systemsettings.DemoModeTileService" android:icon="@drawable/ic_tile_touch" android:exported="true"
+            android:label="Demo mode" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.PrivateDnsTileService" android:icon="@drawable/ic_tile_dns" android:exported="true"
             android:label="Private DNS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>

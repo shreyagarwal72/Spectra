@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.flagship
 
+import app.spectra.tweaker.features.systemsettings.SettingsNamespace
+import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
 import android.os.Build
 import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.delay
@@ -339,7 +341,13 @@ object FlagshipUnlocksHelper {
         AppPreferences.set(AppPreferences.FLAGSHIP_SNAPSHOT_JSON, o.toString())
 
     private fun readCurrent(op: Op): String? {
-        val cmd = if (op.kind == "settings") "settings get ${op.ns} ${op.key}" else "getprop ${op.key}"
+        if (op.kind == "settings") {
+            // Shared privilege ladder (API, WRITE_SECURE_SETTINGS, Shizuku/ADB/root shell). "null" keeps the old meaning.
+            val ns = SettingsNamespace.fromShell(op.ns) ?: return null
+            if (!SystemSettingsRepository.hasShell() && !SystemSettingsRepository.hasSecurePermission()) return null
+            return SystemSettingsRepository.readBlocking(ns, op.key) ?: "null"
+        }
+        val cmd = "getprop ${op.key}"
         val (ok, out) = ShizukuProcessHelper.runCommandWithOutput(cmd)
         return if (ok) out.trim() else null
     }
@@ -369,7 +377,11 @@ object FlagshipUnlocksHelper {
                 op.kind == "settings" -> "settings put ${op.ns} ${op.key} ${quote(snap.getString(id))}"
                 else -> "setprop ${op.key} ${quote(snap.optString(id, ""))}"
             }
-            if (ShizukuProcessHelper.runCommand(cmd)) snap.remove(id) else allOk = false
+            if (ShizukuProcessHelper.runCommand(cmd)) {
+                snap.remove(id)
+                // The original is back, so System Tuner's backup for this key is no longer needed.
+                if (op.kind == "settings") SettingsNamespace.fromShell(op.ns)?.let { SystemSettingsRepository.dropBackup(it, op.key) }
+            } else allOk = false
         }
         saveSnapshot(snap)
         return allOk
@@ -401,6 +413,8 @@ object FlagshipUnlocksHelper {
         lastError = null
         if (!enable) return restore(tweak)
         snapshot(tweak)
+        // Also record originals in the shared layer so System Tuner's undo and "Restore all" cover Flagship keys.
+        SystemSettingsRepository.backupBeforeCommand(tweak.enableCmd)
         val (code, out, err) = ShizukuProcessHelper.runCommandDetailed(tweak.enableCmd)
         val text = "$out\n$err"
         if (isBlocked(text)) {

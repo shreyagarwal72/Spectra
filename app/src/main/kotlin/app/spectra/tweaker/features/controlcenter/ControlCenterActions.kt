@@ -252,6 +252,13 @@ object CcActions {
      * restrict direct reads), falling back to `Settings.Secure.getString`.
      */
     suspend fun readSystemQsTiles(context: Context): Pair<String?, String?> = withContext(Dispatchers.IO) {
+        // Shared settings layer first: API, WRITE_SECURE_SETTINGS, then Shizuku / wireless ADB / root shell.
+        val shared = app.spectra.tweaker.features.systemsettings.SystemSettingsRepository.read(
+            app.spectra.tweaker.features.systemsettings.SettingsNamespace.SECURE, "sysui_qs_tiles", context,
+        )?.trim()
+        if (!shared.isNullOrBlank() && shared != "null") {
+            return@withContext shared to app.spectra.tweaker.features.systemsettings.SystemSettingsRepository.bestPath(context).label
+        }
         if (ShizukuManager.isReady()) {
             val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("settings get secure sysui_qs_tiles")
             if (ok && out.isNotBlank() && out != "null") {

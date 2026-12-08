@@ -126,6 +126,9 @@ sealed class Screen(val route: String) {
     object NotificationHub     : Screen("notification_hub")
     object ActivityStudio      : Screen("activity_studio")
     object SettingsTimeMachine : Screen("settings_time_machine")
+    object SystemTuner : Screen("system_tuner")
+    object RawSettings : Screen("raw_settings")
+    object DemoMode : Screen("demo_mode")
     object InstallQuarantine : Screen("install_quarantine")
     object TempPermissions : Screen("temp_permissions")
     object Widgets : Screen("widgets")
@@ -354,6 +357,9 @@ fun SpectraNavHost(
         composable(Screen.AppUpdates.route)         { entry -> PredictiveScreen(navController, entry) { AppUpdatesScreen(navController) } }
         composable(Screen.Reviews.route)            { entry -> PredictiveScreen(navController, entry) { ReviewsScreen(navController) } }
         composable(Screen.SettingsTimeMachine.route) { entry -> PredictiveScreen(navController, entry) { SettingsTimeMachineScreen(navController) } }
+        composable(Screen.SystemTuner.route)       { entry -> PredictiveScreen(navController, entry) { SystemTunerScreen(navController) } }
+        composable(Screen.RawSettings.route)       { entry -> PredictiveScreen(navController, entry) { RawSettingsEditorScreen(navController) } }
+        composable(Screen.DemoMode.route)          { entry -> PredictiveScreen(navController, entry) { DemoModeScreen(navController) } }
         composable(Screen.InstallQuarantine.route) { entry -> PredictiveScreen(navController, entry) { InstallQuarantineScreen(navController) } }
         composable(Screen.TempPermissions.route) { entry -> PredictiveScreen(navController, entry) { TempPermissionsScreen(navController) } }
     }

@@ -58,6 +58,9 @@ import app.spectra.tweaker.features.controlcenter.CcActions
 import app.spectra.tweaker.features.controlcenter.CcDebugState
 import app.spectra.tweaker.features.controlcenter.CcPrefs
 import app.spectra.tweaker.features.controlcenter.CcTiles
+import app.spectra.tweaker.features.systemsettings.SettingsNamespace
+import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
+import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.services.SpectraAccessibilityService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
@@ -74,6 +77,7 @@ import app.spectra.tweaker.ui.m3e.SpectraColorPickerRow
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.utils.PermissionManager
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private fun hasWriteSettings(context: Context) = Settings.System.canWrite(context)
@@ -112,6 +116,7 @@ fun ControlCenterScreen(navController: NavController) {
     val haptics by AppPreferences.get(AppPreferences.CC_HAPTICS, true).collectAsState(true)
     val showVolume by AppPreferences.get(AppPreferences.CC_SHOW_VOLUME, true).collectAsState(true)
     val showMedia by AppPreferences.get(AppPreferences.CC_SHOW_MEDIA, true).collectAsState(true)
+    var confirmWriteSystem by remember { mutableStateOf(false) }
 
     val liveBlurAvailable = remember {
         runCatching { (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).isCrossWindowBlurEnabled }
@@ -531,6 +536,13 @@ fun ControlCenterScreen(navController: NavController) {
                 ) { Text("Copy tiles from system Quick Settings") }
             }
 
+            item(key = "sec_write_system") {
+                FilledTonalButton(
+                    onClick = { confirmWriteSystem = true },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text("Use this layout for system Quick Settings") }
+            }
+
             item(key = "sec_reset") {
                 FilledTonalButton(
                     onClick = {
@@ -542,6 +554,32 @@ fun ControlCenterScreen(navController: NavController) {
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text("Reset tile layouts") }
             }
+        }
+    }
+
+    if (confirmWriteSystem) {
+        PetalDialog(
+            onDismissRequest = { confirmWriteSystem = false },
+            title = "Replace system Quick Settings tiles?",
+            confirmText = "Replace",
+            onConfirm = {
+                confirmWriteSystem = false
+                scope.launch {
+                    val key = if (style == CC_STYLE_15) AppPreferences.CC_LAYOUT_15 else AppPreferences.CC_LAYOUT_17
+                    val layout = CcTiles.parse(AppPreferences.get(key, "").first(), style)
+                    val specs = CcTiles.toSystemSpecs(layout)
+                    val msg = if (specs.isBlank()) "None of these tiles exist in system Quick Settings"
+                    else SystemSettingsRepository.write(SettingsNamespace.SECURE, "sysui_qs_tiles", specs, context).message +
+                        " - undo or restore it in System Tuner"
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
+            },
+        ) {
+            Text(
+                "Writes this Control Center layout to Android's own tile list (sysui_qs_tiles). Spectra-only tiles " +
+                    "(lock, power, Private DNS) are skipped. Your current system list is backed up first. " +
+                    "Samsung, Xiaomi and ColorOS may keep their own list and ignore this.",
+            )
         }
     }
 }

@@ -248,6 +248,11 @@ class BootReceiver : BroadcastReceiver() {
             }
         }
 
+        // Re-apply System Tuner values the user chose to keep (needs credential storage, so not on locked boot).
+        if (intent.action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            runCatching { app.spectra.tweaker.features.systemsettings.SettingsPersistence.onBoot(context) }
+        }
+
         // Re-arm Signal Lock if it was on. Fails quietly before first unlock.
         try {
             if (app.spectra.tweaker.features.signallock.Store.get(context).now.lockOn) {

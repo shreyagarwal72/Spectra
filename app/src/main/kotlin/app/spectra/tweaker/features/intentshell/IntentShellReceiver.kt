@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.intentshell
 
+import app.spectra.tweaker.features.systemsettings.SettingWriteResult
+import app.spectra.tweaker.features.systemsettings.SettingsPersistence
+import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -77,12 +80,19 @@ class IntentShellReceiver : BroadcastReceiver() {
                 senderLockouts.remove(senderId)
 
                 val command = intent.getStringExtra("command") ?: intent.data?.toString() ?: return@launch
-                if (!ShizukuManager.isReady()) {
-                    SpectraLog.w(TAG, "Shizuku not ready for IntentShell command")
-                    return@launch
-                }
 
-                val (code, out, err) = ShizukuProcessHelper.runCommandDetailed(command)
+                // Plain `settings get|put|delete ns key [value]` goes through the shared settings layer:
+                // privilege ladder (works with only WRITE_SECURE_SETTINGS or root too), backup + undo in System Tuner.
+                val settingsCmd = SystemSettingsRepository.parseCommand(command)
+                val (code, out, err) = if (settingsCmd != null) {
+                    runSettingsCommand(context, settingsCmd)
+                } else {
+                    if (!ShizukuManager.isReady()) {
+                        SpectraLog.w(TAG, "Shizuku not ready for IntentShell command")
+                        return@launch
+                    }
+                    ShizukuProcessHelper.runCommandDetailed(command)
+                }
                 val responseAction = intent.getStringExtra("response")
                 val resultText = when {
                     err.isNotBlank() && out.isNotBlank() -> "$out\n$err"
@@ -100,6 +110,23 @@ class IntentShellReceiver : BroadcastReceiver() {
                 SpectraLog.e(TAG, "IntentShell error: ${e.message}")
             } finally {
                 pendingResult.finish()
+            }
+        }
+    }
+
+    private suspend fun runSettingsCommand(
+        context: Context,
+        cmd: SystemSettingsRepository.SettingsCommand,
+    ): Triple<Int, String, String> = when (cmd.verb) {
+        "get" -> Triple(0, SystemSettingsRepository.read(cmd.namespace, cmd.key, context) ?: "null", "")
+        else -> {
+            val value = if (cmd.verb == "delete") null else cmd.value
+            if (cmd.verb == "put" && value == null) {
+                Triple(1, "", "settings put needs a value")
+            } else {
+                val res = SystemSettingsRepository.write(cmd.namespace, cmd.key, value, context)
+                if (res.ok) SettingsPersistence.updateIfPinned(cmd.namespace, cmd.key, value)
+                Triple(if (res is SettingWriteResult.Blocked) 1 else 0, res.message, "")
             }
         }
     }

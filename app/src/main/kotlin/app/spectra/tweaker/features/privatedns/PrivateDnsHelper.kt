@@ -4,10 +4,13 @@ package app.spectra.tweaker.features.privatedns
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.provider.Settings
-import app.spectra.tweaker.shizuku.ShizukuManager
-import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import app.spectra.tweaker.features.systemsettings.SettingsNamespace
+import app.spectra.tweaker.features.systemsettings.SettingsPersistence
+import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
 import app.spectra.tweaker.shizuku.ShellInputValidator
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import com.google.gson.reflect.TypeToken
 
 data class WifiDnsRule(
@@ -57,36 +60,39 @@ object PrivateDnsHelper {
         DnsProviderPreset("opendns", "OpenDNS", "dns.opendns.com", "Cisco OpenDNS resolver"),
     )
 
+    // Reads and writes go through the shared settings layer: privilege ladder, backup of the
+    // original value (undo / Restore all in System Tuner) and kept-value persistence.
+    private fun read(context: Context, key: String): String? {
+        val onMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+        return if (onMain) {
+            // Never run a shell on the main thread: the API covers these keys on every supported Android.
+            runCatching { Settings.Global.getString(context.contentResolver, key) }.getOrNull()
+        } else {
+            SystemSettingsRepository.readBlocking(SettingsNamespace.GLOBAL, key, context)
+        }
+    }
+
+    private fun write(context: Context, key: String, value: String): Boolean = runCatching {
+        runBlocking(Dispatchers.IO) {
+            val res = SystemSettingsRepository.write(SettingsNamespace.GLOBAL, key, value, context)
+            if (res.ok) SettingsPersistence.updateIfPinned(SettingsNamespace.GLOBAL, key, value)
+            res.ok
+        }
+    }.getOrDefault(false)
+
     fun readState(context: Context): PrivateDnsState {
-        val resolver = context.contentResolver
-        val mode = PrivateDnsMode.fromRaw(Settings.Global.getString(resolver, MODE_KEY))
-        val specifier = Settings.Global.getString(resolver, SPECIFIER_KEY).orEmpty()
+        val mode = PrivateDnsMode.fromRaw(read(context, MODE_KEY))
+        val specifier = read(context, SPECIFIER_KEY).orEmpty()
         return PrivateDnsState(mode = mode, hostname = specifier)
     }
 
     fun applyHostname(context: Context, hostname: String): Boolean {
         val clean = hostname.trim()
         if (!ShellInputValidator.isValidHostname(clean)) return false
-        val direct = runCatching {
-            Settings.Global.putString(context.contentResolver, SPECIFIER_KEY, clean) &&
-                Settings.Global.putString(context.contentResolver, MODE_KEY, PrivateDnsMode.HOSTNAME.raw)
-        }.getOrDefault(false)
-        if (direct) return true
-        if (!ShizukuManager.isReady()) return false
-        val safeSpec = ShellInputValidator.quote(clean)
-        val okSpec = ShizukuProcessHelper.runCommand("settings put global $SPECIFIER_KEY $safeSpec")
-        val okMode = ShizukuProcessHelper.runCommand("settings put global $MODE_KEY ${PrivateDnsMode.HOSTNAME.raw}")
-        return okSpec && okMode
+        return write(context, SPECIFIER_KEY, clean) && write(context, MODE_KEY, PrivateDnsMode.HOSTNAME.raw)
     }
 
-    fun applyMode(context: Context, mode: PrivateDnsMode): Boolean {
-        val direct = runCatching {
-            Settings.Global.putString(context.contentResolver, MODE_KEY, mode.raw)
-        }.getOrDefault(false)
-        if (direct) return true
-        if (!ShizukuManager.isReady()) return false
-        return ShizukuProcessHelper.runCommand("settings put global $MODE_KEY ${mode.raw}")
-    }
+    fun applyMode(context: Context, mode: PrivateDnsMode): Boolean = write(context, MODE_KEY, mode.raw)
 
     fun currentWifiSsid(context: Context): String {
         val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return ""

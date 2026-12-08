@@ -373,6 +373,11 @@ object AppPreferences {
     val PRIVATE_DNS_PRESETS_JSON = stringPreferencesKey("private_dns_presets_json")
     val PRIVATE_DNS_CYCLE_MODE = booleanPreferencesKey("private_dns_cycle_mode")
     val PRIVATE_DNS_TOGGLE_OFF = booleanPreferencesKey("private_dns_toggle_off")
+    // System Tuner (shared settings layer)
+    val SYSTEM_TUNER_PERSIST_ENABLED = booleanPreferencesKey("system_tuner_persist_enabled")
+    val SYSTEM_TUNER_SHOW_UNSUPPORTED = booleanPreferencesKey("system_tuner_show_unsupported")
+    val SYSTEM_TUNER_RAW_FAVORITES = stringPreferencesKey("system_tuner_raw_favorites")
+    val DEMO_MODE_CONFIG_JSON = stringPreferencesKey("demo_mode_config_json")
 
     // GPU Renderer Switcher
     val RENDERER_DESIRED = stringPreferencesKey("renderer_desired")

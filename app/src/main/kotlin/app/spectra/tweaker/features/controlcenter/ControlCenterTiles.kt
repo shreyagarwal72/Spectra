@@ -171,9 +171,11 @@ object CcTiles {
             if (t.isEmpty() || t == "null") continue
             val id = when {
                 t == "wifi" || t == "internet" -> INTERNET
-                t == "cell" -> DATA
-                t == "bt" -> BLUETOOTH
-                t == "dnd" -> DND
+                t == "cell" || t == "mobile_data" -> DATA
+                t == "bt" || t == "bluetooth" -> BLUETOOTH
+                t == "dnd" || t == "modes" -> DND
+                t == "screenshot" -> SCREENSHOT
+                t == "location_tile" -> LOCATION
                 t == "flashlight" -> FLASHLIGHT
                 t == "airplane" -> AIRPLANE
                 t == "rotation" -> ROTATE
@@ -212,6 +214,50 @@ object CcTiles {
             CcLayoutItem(id, wide)
         }
     }
+
+    /** System tile specs from sysui_qs_tiles that have no Spectra tile (shown to the user after a copy). */
+    fun unmappedSystemSpecs(raw: String?): List<String> {
+        val mapped = setOf(
+            "wifi", "internet", "cell", "mobile_data", "bt", "bluetooth", "dnd", "modes", "battery", "font_scaling",
+            "screenshot", "location_tile", "flashlight", "airplane", "rotation", "location", "hotspot", "saver",
+            "dark", "nfc", "cast", "alarm", "controls", "inversion", "night", "reduce_brightness",
+            "qr_code_scanner", "screenrecord", "onehanded", "work", "mictoggle", "cameratoggle",
+        )
+        return raw.orEmpty().split(',').map { it.trim() }
+            .filter { it.isNotEmpty() && it !in mapped && !(it.startsWith("custom(") && it.endsWith(")")) }
+    }
+
+    /**
+     * Spectra layout -> sysui_qs_tiles. Spectra-only tiles (lock, power, private DNS) have no stock
+     * system tile and are skipped; app tiles go back as custom(pkg/cls).
+     */
+    fun toSystemSpecs(items: List<CcLayoutItem>): String = items.mapNotNull { item ->
+        when (item.id) {
+            INTERNET -> "internet"
+            DATA -> "cell"
+            BLUETOOTH -> "bt"
+            DND -> "dnd"
+            FLASHLIGHT -> "flashlight"
+            AIRPLANE -> "airplane"
+            ROTATE -> "rotation"
+            LOCATION -> "location"
+            HOTSPOT -> "hotspot"
+            SAVER -> "saver"
+            DARK -> "dark"
+            NFC -> "nfc"
+            CAST -> "cast"
+            ALARM -> "alarm"
+            FONT -> "font_scaling"
+            INVERSION, NIGHT_LIGHT, EXTRA_DIM, ONE_HANDED, MIC_ACCESS, CAMERA_ACCESS,
+            DEVICE_CONTROLS, QR_SCANNER, SCREEN_RECORD, WORK_PROFILE -> item.id // same name as the system spec
+            else -> if (item.id.startsWith(CUSTOM_PREFIX)) {
+                val rest = item.id.removePrefix(CUSTOM_PREFIX)
+                val pkg = rest.substringBefore('!')
+                val cls = rest.substringAfter('!', "")
+                if (pkg.isBlank() || cls.isBlank()) null else "custom($pkg/$cls)"
+            } else null
+        }
+    }.distinct().joinToString(",")
 
     /** Android 17 follows the new look: two rows of wide pills, then rows of four small tiles. */
     private val default17 = listOf(

@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -247,6 +248,9 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
     FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
+    FeatureItem("System Tuner", "Hidden status bar, QS, display & radio settings with undo", Icons.Rounded.Tune, Screen.SystemTuner.route, "System controls", iconColor = 0xFF00897BL, badge = "New"),
+    FeatureItem("Raw Settings Editor", "Search, edit, export & import every settings key", Icons.Rounded.DataObject, Screen.RawSettings.route, "Developer & Power", iconColor = 0xFF546E7AL),
+    FeatureItem("Demo Mode", "Clean status bar for screenshots", Icons.Rounded.Wallpaper, Screen.DemoMode.route, "Customization", iconColor = 0xFFEC407AL),
     FeatureItem("Settings Time Machine", "Snapshot, diff & revert every system setting", Icons.Rounded.History, Screen.SettingsTimeMachine.route, "System controls", iconColor = 0xFF5E35B1L),
 )
 
@@ -515,7 +519,28 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
-            if (filteredFeatures.isEmpty()) {
+            // Global search: hidden Android settings from System Tuner match too.
+            val settingHits = if (searchQuery.isBlank()) emptyList()
+            else app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog.search(searchQuery)
+                .filter { it.unsupportedReason() == null }.take(6)
+            if (settingHits.isNotEmpty()) item(key = "settings_search_hits") {
+                app.spectra.tweaker.ui.m3e.PetalSettingsSection(title = "System settings") {
+                    settingHits.forEachIndexed { i, spec ->
+                        app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow(
+                            title = spec.title,
+                            subtitle = spec.group.title + " · " + spec.keyId,
+                            position = app.spectra.tweaker.ui.m3e.petalGroupPositionFor(i, settingHits.size),
+                            icon = Icons.Rounded.Tune,
+                            onClick = {
+                                SystemTunerSearch.pendingQuery = spec.title
+                                navController.navigate(Screen.SystemTuner.route)
+                            },
+                        )
+                    }
+                }
+            }
+
+            if (filteredFeatures.isEmpty() && settingHits.isEmpty()) {
                 item(key = "empty_search") {
                     Box(
                         Modifier.fillMaxWidth().padding(vertical = 48.dp),
