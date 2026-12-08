@@ -1,5 +1,29 @@
 # Spectra Changelog
 
+## [v2.4.7] — 2026-12-08
+
+### Spectra v2.4.7 (247) - System Tuner Beta Update
+
+Hidden Android settings in one place, with backup, undo and a way to keep them applied.
+
+- New System Tuner: status bar icons, clock seconds, Quick Settings tiles (drag-and-drop editor with app tiles), heads-up, display, gestures, animation scales, radios, tethering, storage and more, each with Undo, Default and Keep
+- One shared settings layer for the whole app: tries the Android API, then WRITE_SECURE_SETTINGS, then Shizuku, wireless ADB or root, and tells you if a change was applied, ignored by the phone or blocked
+- Keep applied: chosen values come back after reboot, after a SystemUI restart and every 15 minutes, with a master switch and Restore all
+- New Raw settings editor (search, add, edit, delete, favourites, export and import) and Demo mode with a Quick Settings tile
+- Control Center can copy your system tiles through Shizuku/ADB and write its layout back to system Quick Settings; Private DNS, Flagship Unlocks and Intent Shell settings now share the same backups
+- Home search also finds hidden system settings
+- Settings your phone or Android version doesn't support are hidden, with the reason shown
+
+#### ✨ New Features
+- **systemsettings**: System Tuner, shared settings layer, persistence, demo mode and raw editor
+
+#### 🐛 Bug Fixes
+- **systemsettings**: import shared settings types instead of fully-qualified app.* names
+- **systemsettings**: use PetalSwitch, PetalSlider and PetalGroupTextFieldRow for M3E guardrails
+
+---
+
+
 ## [v2.4.6] — 2026-12-08
 
 ### Spectra v2.4.6 (246) - Control Center Media Slider Polish
