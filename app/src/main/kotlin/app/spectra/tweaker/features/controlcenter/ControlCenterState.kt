@@ -79,6 +79,10 @@ data class CcSnapshot(
     val volume: Float = 0.5f,
     val batteryPercent: Int = 100,
     val charging: Boolean = false,
+    /** Estimated time to full charge in ms, or -1 when unknown / not charging. */
+    val chargeTimeMs: Long = -1L,
+    /** Name of the active Do Not Disturb mode, or null when off. */
+    val dndModeName: String? = null,
 )
 
 /**
@@ -169,9 +173,13 @@ class CcStateHolder(context: Context) {
                 else -> "Off"
             }
             CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
-            CcTiles.ALARM -> s.nextAlarm ?: "No alarm"
+            CcTiles.ALARM -> "Alarm: " + (s.nextAlarm ?: "No alarm set")
+            CcTiles.DND -> if (on) (s.dndModeName ?: "On") else "Off"
+            CcTiles.SCREENSHOT -> "Capture screen"
+            CcTiles.CAST -> "Tap to cast"
+            CcTiles.SCREEN_RECORD -> "Tap to record"
             CcTiles.FONT -> "${(s.fontScale * 100f).roundToInt()}%"
-            CcTiles.CAST, CcTiles.SCREENSHOT, CcTiles.LOCK, CcTiles.POWER,
+            CcTiles.LOCK, CcTiles.POWER,
             CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE -> ""
             else -> if (on) "On" else "Off"
         }
@@ -352,6 +360,15 @@ class CcStateHolder(context: Context) {
             volume = CcVolume.read(app),
             batteryPercent = if (level >= 0 && scale > 0) (level * 100 / scale) else 100,
             charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL,
+            chargeTimeMs = if (status == BatteryManager.BATTERY_STATUS_CHARGING) {
+                runCatching { app.getSystemService(BatteryManager::class.java)?.computeChargeTimeRemaining() ?: -1L }.getOrDefault(-1L)
+            } else -1L,
+            dndModeName = when (notifications.currentInterruptionFilter) {
+                NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "Priority only"
+                NotificationManager.INTERRUPTION_FILTER_ALARMS -> "Alarms only"
+                NotificationManager.INTERRUPTION_FILTER_NONE -> "Total silence"
+                else -> null
+            },
         )
         snapshot.value = next
 

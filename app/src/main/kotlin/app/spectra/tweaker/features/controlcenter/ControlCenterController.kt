@@ -68,6 +68,16 @@ class ControlCenterController(
     /** Which panel this session shows: controls (right) or notifications (left). */
     val panel = mutableIntStateOf(PANEL_CONTROLS)
 
+    /**
+     * One shade, two states: 0 = notifications with a compact quick settings strip on top,
+     * 1 = full quick settings. A pull from the left starts at 0, a pull from the right at 1, and
+     * dragging down inside the open shade morphs 0 -> 1 (the "second pull").
+     */
+    val qsExpansion = mutableFloatStateOf(1f)
+
+    /** Tile whose details sheet is showing (long-press), or null. */
+    val detailsTile = mutableStateOf<String?>(null)
+
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController = SavedStateRegistryController.create(this)
     override val lifecycle: Lifecycle get() = lifecycleRegistry
@@ -112,6 +122,7 @@ class ControlCenterController(
     fun prepare(panelType: Int = PANEL_CONTROLS): Boolean {
         if (root != null) return true
         panel.intValue = panelType
+        qsExpansion.floatValue = if (panelType == PANEL_NOTIFICATIONS) 0f else 1f
         CcTiles.labelResolver = { pkg, cls ->
             runCatching {
                 app.packageManager.getServiceInfo(android.content.ComponentName(pkg, cls), 0)
@@ -132,7 +143,11 @@ class ControlCenterController(
             setViewTreeSavedStateRegistryOwner(this@ControlCenterController)
             isFocusableInTouchMode = true
             onBack = {
-                if (editing.value) editing.value = false else requestClose()
+                when {
+                    detailsTile.value != null -> detailsTile.value = null
+                    editing.value -> editing.value = false
+                    else -> requestClose()
+                }
             }
         }
         val compose = ComposeView(context).apply {
@@ -198,6 +213,7 @@ class ControlCenterController(
     fun requestClose() {
         if (root == null) return
         editing.value = false
+        detailsTile.value = null
         settle(0f, 0f)
     }
 
@@ -206,7 +222,7 @@ class ControlCenterController(
         if (root == null) return
         cancelSettle()
         val h = if (panelHeightPx > 0) panelHeightPx.toFloat() else 520f * density
-        progress.floatValue = (dyPx / (h * 0.85f)).coerceIn(0f, 1f)
+        progress.floatValue = (dyPx / (h * PULL_HEIGHT_FACTOR)).coerceIn(0f, 1f)
     }
 
     /** Called when the open panel itself is dragged. [fraction] is a share of the panel height. */
@@ -408,7 +424,17 @@ class ControlCenterController(
         }
     }
 
+    /** Long-press: show the inline details sheet instead of leaving the shade. */
+    fun showDetails(id: String) {
+        detailsTile.value = id
+    }
+
     fun onTileLongClick(id: String) {
+        val spec = CcTiles.get(id)
+        if (spec?.hasDetails == true) {
+            showDetails(id)
+            return
+        }
         val intent = CcActions.detailsIntent(id)
         if (intent != null) launch(intent) else toast("Nothing more to show for this tile.")
     }
@@ -490,6 +516,9 @@ class ControlCenterController(
     companion object {
         const val PANEL_CONTROLS = 0
         const val PANEL_NOTIFICATIONS = 1
+
+        /** The panel is fully open after a pull of this share of its height. */
+        const val PULL_HEIGHT_FACTOR = 0.85f
         private const val FLING_PX_PER_S = 1200f
     }
 }

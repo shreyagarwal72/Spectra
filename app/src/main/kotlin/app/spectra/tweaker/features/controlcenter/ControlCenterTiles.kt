@@ -59,8 +59,18 @@ class CcTileSpec(
     val shortLabel: String = label,
 )
 
-/** One slot in the grid: a tile id and whether it spans two of the four columns. */
-data class CcLayoutItem(val id: String, val wide: Boolean)
+/**
+ * One slot in the grid: a tile id and its size. Small = 1x1, wide = 2x1, large = 2x2 (Android 17
+ * only; a large tile is always also wide).
+ */
+data class CcLayoutItem(val id: String, val wide: Boolean, val large: Boolean = false) {
+    /** Small -> wide -> large -> small, used by the editor. */
+    fun nextSize(allowLarge: Boolean): CcLayoutItem = when {
+        large -> copy(wide = false, large = false)
+        wide -> if (allowLarge) copy(large = true) else copy(wide = false)
+        else -> copy(wide = true, large = false)
+    }
+}
 
 object CcTiles {
     const val INTERNET = "internet"
@@ -288,22 +298,24 @@ object CcTiles {
             val bits = part.split(':')
             val id = bits.getOrNull(0)?.trim().orEmpty()
             if (id.isEmpty() || get(id) == null || !seen.add(id)) continue
-            out += CcLayoutItem(id, bits.getOrNull(1)?.trim() == "w")
+            val size = bits.getOrNull(1)?.trim()
+            val large = size == "l" && style != CC_STYLE_15
+            out += CcLayoutItem(id, wide = size == "w" || size == "l", large = large)
         }
         return out
     }
 
     fun serialize(items: List<CcLayoutItem>): String =
-        items.joinToString(",") { it.id + ":" + if (it.wide) "w" else "s" }
+        items.joinToString(",") { it.id + ":" + when { it.large -> "l"; it.wide -> "w"; else -> "s" } }
 
-    /** Splits the list into rows of at most four columns (wide = 2, small = 1). */
-    fun packRows(items: List<CcLayoutItem>): List<List<CcLayoutItem>> {
+    /** Greedy packing of non-large items into rows of [columns] (wide = 2, small = 1). */
+    fun packInto(items: List<CcLayoutItem>, columns: Int): List<List<CcLayoutItem>> {
         val rows = ArrayList<List<CcLayoutItem>>()
         var current = ArrayList<CcLayoutItem>()
         var used = 0
         for (item in items) {
             val span = if (item.wide) 2 else 1
-            if (used + span > 4) {
+            if (used + span > columns && current.isNotEmpty()) {
                 rows += current
                 current = ArrayList()
                 used = 0
@@ -313,5 +325,67 @@ object CcTiles {
         }
         if (current.isNotEmpty()) rows += current
         return rows
+    }
+
+    /**
+     * Splits the list into rows of four columns. A large (2x2) tile starts its own double-height
+     * row: it takes the left half and the tiles after it fill a 2x2 area on its right.
+     */
+    fun packRows(items: List<CcLayoutItem>): List<List<CcLayoutItem>> {
+        val rows = ArrayList<List<CcLayoutItem>>()
+        val plain = ArrayList<CcLayoutItem>()
+        var large: CcLayoutItem? = null
+        val side = ArrayList<CcLayoutItem>()
+
+        fun flushPlain() {
+            if (plain.isNotEmpty()) { rows += packInto(plain, 4); plain.clear() }
+        }
+        fun flushLarge() {
+            large?.let { rows += listOf(it) + side }
+            large = null
+            side.clear()
+        }
+
+        for (item in items) {
+            if (item.large) {
+                flushLarge(); flushPlain()
+                large = item
+                continue
+            }
+            if (large != null) {
+                if (packInto(side + item, 2).size <= 2) { side += item; continue }
+                flushLarge()
+            }
+            plain += item
+        }
+        flushLarge(); flushPlain()
+        return rows
+    }
+
+    /** True when a packed row is a double-height row led by a large tile. */
+    fun isLargeRow(row: List<CcLayoutItem>): Boolean = row.firstOrNull()?.large == true
+
+    /** Rows per quick settings page, like the stock Android 17 shade (a large row counts twice). */
+    const val ROWS_PER_PAGE = 4
+
+    /** Splits the packed rows into pages of [rowsPerPage] row-heights each (at least one page). */
+    fun packPages(items: List<CcLayoutItem>, rowsPerPage: Int = ROWS_PER_PAGE): List<List<List<CcLayoutItem>>> {
+        val rows = packRows(items)
+        if (rows.isEmpty()) return listOf(emptyList())
+        val pages = ArrayList<List<List<CcLayoutItem>>>()
+        var page = ArrayList<List<CcLayoutItem>>()
+        var used = 0
+        for (row in rows) {
+            val h = if (isLargeRow(row)) 2 else 1
+            if (used + h > rowsPerPage && page.isNotEmpty()) {
+                pages += page
+                page = ArrayList()
+                used = 0
+            }
+            page += row
+            used += h
+        }
+        if (page.isNotEmpty()) pages += page
+        return pages
     }
 }

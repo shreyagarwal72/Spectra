@@ -24,6 +24,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -42,12 +45,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.BrightnessMedium
@@ -165,6 +172,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
     val media = controller.mediaTracker.media.value
     val open = controller.openState.value
     val editing = controller.editing.value
+    val uiScope = rememberCoroutineScope()
 
     // The window's blur grows with the pull.
     LaunchedEffect(controller) {
@@ -242,8 +250,31 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
         ) {
             CcHeader(snapshot)
             if (controller.panel.intValue == ControlCenterController.PANEL_NOTIFICATIONS) {
-                CcNotificationPanel(controller, cfg)
-                CcFooter(controller)
+                // One shade: a compact quick settings strip on top. Pulling it down morphs the
+                // shade into the full quick settings (the "second pull").
+                val expansion = controller.qsExpansion.floatValue
+                CcQsPeek(
+                    controller, cfg, snapshot,
+                    modifier = Modifier.ccPullToExpand(controller) {
+                        uiScope.launch {
+                            val target = if (controller.qsExpansion.floatValue > 0.35f) 1f else 0f
+                            animate(
+                                initialValue = controller.qsExpansion.floatValue,
+                                targetValue = target,
+                                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                            ) { v, _ -> controller.qsExpansion.floatValue = v }
+                            controller.qsExpansion.floatValue = target
+                            if (target >= 1f) controller.panel.intValue = ControlCenterController.PANEL_CONTROLS
+                        }
+                    },
+                )
+                Column(
+                    Modifier.graphicsLayer { alpha = 1f - expansion; translationY = expansion * 48.dp.toPx() },
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CcNotificationPanel(controller, cfg)
+                    CcFooter(controller)
+                }
             } else {
                 CcSliders(controller, cfg, snapshot)
 
@@ -255,12 +286,19 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 }
 
                 if (!editing && cfg.showMedia && media != null) {
-                    CcMediaCard(media, cfg.style) { controller.openMediaApp(media.packageName) }
+                    CcMediaCard(
+                        media,
+                        cfg.style,
+                        onOpenApp = { controller.openMediaApp(media.packageName) },
+                        onOutput = { controller.launch(Intent("android.settings.panel.action.VOLUME")) },
+                    )
                 }
                 if (!editing) CcFooter(controller)
             }
             CcGrabber()
         }
+
+        CcTileDetailsSheet(controller)
 
         CcActiveAppsSheet(
             visible = controller.showActiveAppsSheet.value,
@@ -303,6 +341,98 @@ private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterC
                 if (dragging) {
                     change.consume()
                     controller.dragBy(delta.y / controller.panelHeightPx.coerceAtLeast(1))
+                }
+            }
+        }
+    }
+}
+
+/** Vertical downward drag on the compact strip; [onRelease] settles the morph. */
+private fun Modifier.ccPullToExpand(controller: ControlCenterController, onRelease: () -> Unit): Modifier =
+    pointerInput(controller) {
+        val full = 240.dp.toPx()
+        detectVerticalDragGestures(
+            onVerticalDrag = { change, dy ->
+                change.consume()
+                controller.qsExpansion.floatValue = (controller.qsExpansion.floatValue + dy / full).coerceIn(0f, 1f)
+            },
+            onDragEnd = onRelease,
+            onDragCancel = onRelease,
+        )
+    }
+
+/** The compact quick settings shown above the notifications: the first four tiles, tap to toggle. */
+@Composable
+private fun CcQsPeek(
+    controller: ControlCenterController,
+    cfg: CcConfig,
+    snapshot: CcSnapshot,
+    modifier: Modifier = Modifier,
+) {
+    val view = LocalView.current
+    val state = controller.state
+    val tiles = remember(cfg.layout, snapshot) {
+        cfg.layout.filter { state.isSupported(it.id) }.take(4).map { it.copy(wide = false, large = false) }
+    }
+    val expansion = controller.qsExpansion.floatValue
+    Column(
+        modifier.graphicsLayer { translationY = expansion * 24.dp.toPx() },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            tiles.forEach { item ->
+                val spec = CcTiles.get(item.id) ?: return@forEach
+                Box(Modifier.weight(1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+            }
+            if (tiles.size < 4) Spacer(Modifier.weight((4 - tiles.size).toFloat()))
+        }
+        CcGrabber()
+    }
+}
+
+/** Long-press details for a tile, shown inside the shade instead of leaving it. */
+@Composable
+private fun CcTileDetailsSheet(controller: ControlCenterController) {
+    val id = controller.detailsTile.value ?: return
+    val spec = CcTiles.get(id) ?: return
+    val state = controller.state
+    val scheme = MaterialTheme.colorScheme
+    val on = state.isOn(id)
+    val intent = remember(id) { CcActions.detailsIntent(id) }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.35f))
+            .pointerInput(id) { detectTapGestures { controller.detailsTile.value = null } },
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .clip(RoundedCornerShape(32.dp))
+                .background(scheme.surfaceContainerHigh)
+                .pointerInput(Unit) { detectTapGestures { } }
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Icon(if (on) spec.icon else spec.iconOff, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(28.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(spec.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                    val sub = state.subtitle(id)
+                    if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.7f))
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.weight(1f)) {
+                    Text(if (on) "Turn off" else "Turn on")
+                }
+                if (intent != null) {
+                    TextButton(
+                        onClick = { controller.detailsTile.value = null; controller.launch(intent) },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Open settings") }
                 }
             }
         }
@@ -352,7 +482,29 @@ private fun CcHeader(snapshot: CcSnapshot) {
                 Icon(Icons.Rounded.Bolt, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
             }
             Text("${snapshot.batteryPercent}%", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
+            val estimate = ccChargeEstimate(snapshot.chargeTimeMs)
+            if (estimate != null) {
+                Text(
+                    "· $estimate",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSurface.copy(alpha = 0.75f),
+                    maxLines = 1,
+                )
+            }
         }
+    }
+}
+
+/** "Full in 1h 20m" from BatteryManager's estimate, or null when unknown. */
+internal fun ccChargeEstimate(ms: Long): String? {
+    if (ms <= 0L) return null
+    val totalMin = (ms / 60_000L).coerceAtLeast(1L)
+    val h = totalMin / 60L
+    val m = totalMin % 60L
+    return when {
+        h == 0L -> "Full in ${m}m"
+        m == 0L -> "Full in ${h}h"
+        else -> "Full in ${h}h ${m}m"
     }
 }
 
@@ -446,13 +598,23 @@ private fun CcSlider(
     val track = if (is17) scheme.secondaryContainer else scheme.surfaceContainerHighest
     val fill = scheme.primary
     var lastStep by remember { mutableFloatStateOf(-1f) }
+    var active by remember { mutableStateOf(false) }
+    val handleWidth by animateDpAsState(
+        if (active) 3.dp else 6.dp,
+        animationSpec = spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
+        label = "ccSliderHandle",
+    )
 
     fun emit(fraction: Float) {
         val v = fraction.coerceIn(0f, 1f)
         val step = (v * 20f).toInt().toFloat()
         if (haptics && step != lastStep) {
             lastStep = step
-            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            // Stronger detent at the ends, light tick in between.
+            val edge = step == 0f || step == 20f
+            view.performHapticFeedback(
+                if (edge) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK
+            )
         }
         onChange(v)
     }
@@ -466,7 +628,7 @@ private fun CcSlider(
                 val h = size.height
                 if (is17) {
                     val gap = 5.dp.toPx()
-                    val handleW = 6.dp.toPx()
+                    val handleW = handleWidth.toPx()
                     val big = CornerRadius(h / 2f)
                     val small = CornerRadius(3.dp.toPx())
                     val travel = size.width - handleW - gap * 2f
@@ -509,9 +671,9 @@ private fun CcSlider(
             }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
-                    onDragStart = { onDragging(true) },
-                    onDragEnd = { onDragging(false); onFinished() },
-                    onDragCancel = { onDragging(false); onFinished() },
+                    onDragStart = { active = true; onDragging(true) },
+                    onDragEnd = { active = false; onDragging(false); onFinished() },
+                    onDragCancel = { active = false; onDragging(false); onFinished() },
                     onHorizontalDrag = { change, _ ->
                         change.consume()
                         emit(change.position.x / size.width)
@@ -545,6 +707,7 @@ private fun CcTileView(
     subtitle: String,
     style: String,
     modifier: Modifier = Modifier,
+    large: Boolean = false,
     interactive: Boolean = true,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
@@ -552,7 +715,7 @@ private fun CcTileView(
 ) {
     val scheme = MaterialTheme.colorScheme
     val is15 = style == CC_STYLE_15
-    val height = if (is15) 68.dp else 68.dp
+    val height = if (large) 146.dp else 68.dp
     // 15: system look (pill tiles, tonal grey off / primary on). 17: M3E (secondary container off).
     val offColor = if (is15) scheme.surfaceContainerHigh else scheme.secondaryContainer
     val container by animateColorAsState(
@@ -566,6 +729,7 @@ private fun CcTileView(
     // Android 17 tiles morph: round when off, squarer when on.
     val radiusTarget = when {
         is15 -> height / 2
+        large -> 32.dp
         wide -> if (on) 28.dp else height / 2
         on -> 24.dp
         else -> height / 2
@@ -667,40 +831,131 @@ private fun CcTileView(
 
 @Composable
 private fun CcTileGrid(controller: ControlCenterController, cfg: CcConfig, layout: List<CcLayoutItem>) {
-    val view = LocalView.current
     val state = controller.state
     val visible = layout.filter { state.isSupported(it.id) }
-    val rows = remember(visible) { CcTiles.packRows(visible) }
+    // Android 15 keeps the classic single long list; Android 17 pages like the stock shade.
+    if (cfg.style == CC_STYLE_15) {
+        val rows = remember(visible) { CcTiles.packRows(visible) }
+        CcTileRows(controller, cfg, rows, rowOffset = 0)
+        return
+    }
+    val pages = remember(visible) { CcTiles.packPages(visible) }
+    val pager = rememberPagerState { pages.size }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        HorizontalPager(
+            state = pager,
+            pageSpacing = 16.dp,
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.fillMaxWidth(),
+        ) { page ->
+            CcTileRows(controller, cfg, pages[page], rowOffset = 0)
+        }
+        if (pages.size > 1) CcPageDots(count = pages.size, current = pager.currentPage)
+    }
+}
+
+@Composable
+private fun CcPageDots(count: Int, current: Int) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(count) { i ->
+            val selected = i == current
+            val w by animateDpAsState(if (selected) 18.dp else 6.dp, label = "ccDotW")
+            Box(
+                Modifier
+                    .height(6.dp)
+                    .width(w)
+                    .clip(CircleShape)
+                    .background(if (selected) scheme.onSurface else scheme.onSurface.copy(alpha = 0.35f))
+            )
+        }
+    }
+}
+
+@Composable
+private fun CcTileRows(
+    controller: ControlCenterController,
+    cfg: CcConfig,
+    rows: List<List<CcLayoutItem>>,
+    rowOffset: Int,
+) {
+    val view = LocalView.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        rows.forEachIndexed { rowIndex, row ->
+            // Staggered entrance: each row trails the pull a little more than the one above.
+            val lag = (rowIndex + rowOffset) * 0.08f
+            Row(
+                Modifier.graphicsLayer {
+                    val p = ((controller.progress.floatValue - lag) / (1f - lag).coerceAtLeast(0.2f)).coerceIn(0f, 1f)
+                    alpha = p
+                    translationY = (1f - p) * 24.dp.toPx()
+                },
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (CcTiles.isLargeRow(row)) {
+                    val big = row.first()
+                    val bigSpec = CcTiles.get(big.id)
+                    if (bigSpec != null) {
+                        Box(Modifier.weight(2f)) { CcTileSlot(controller, cfg, bigSpec, big, view) }
+                    }
+                    // The tiles after the large one fill the 2x2 area on its right.
+                    Column(Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CcTiles.packInto(row.drop(1), 2).forEach { sideRow ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                var sideUsed = 0
+                                sideRow.forEach { item ->
+                                    val spec = CcTiles.get(item.id) ?: return@forEach
+                                    sideUsed += if (item.wide) 2 else 1
+                                    Box(Modifier.weight(if (item.wide) 2f else 1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+                                }
+                                if (sideUsed < 2) Spacer(Modifier.weight((2 - sideUsed).toFloat()))
+                            }
+                        }
+                    }
+                    return@Row
+                }
                 var used = 0
                 row.forEach { item ->
                     val spec = CcTiles.get(item.id) ?: return@forEach
                     used += if (item.wide) 2 else 1
-                    Box(Modifier.weight(if (item.wide) 2f else 1f)) {
-                        CcTileView(
-                            spec = spec,
-                            wide = item.wide,
-                            on = state.isOn(spec.id),
-                            subtitle = if (item.wide) state.subtitle(spec.id) else "",
-                            style = cfg.style,
-                            onClick = {
-                                if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                controller.onTileClick(spec)
-                            },
-                            onLongClick = {
-                                if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                controller.onTileLongClick(spec.id)
-                            },
-                            onDetails = { controller.onTileLongClick(spec.id) },
-                        )
-                    }
+                    Box(Modifier.weight(if (item.wide) 2f else 1f)) { CcTileSlot(controller, cfg, spec, item, view) }
                 }
                 if (used < 4) Spacer(Modifier.weight((4 - used).toFloat()))
             }
         }
     }
+}
+
+@Composable
+private fun CcTileSlot(
+    controller: ControlCenterController,
+    cfg: CcConfig,
+    spec: CcTileSpec,
+    item: CcLayoutItem,
+    view: android.view.View,
+) {
+    val state = controller.state
+    CcTileView(
+        spec = spec,
+        wide = item.wide,
+        large = item.large,
+        on = state.isOn(spec.id),
+        subtitle = if (item.wide) state.subtitle(spec.id) else "",
+        style = cfg.style,
+        onClick = {
+            if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            controller.onTileClick(spec)
+        },
+        onLongClick = {
+            if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            controller.onTileLongClick(spec.id)
+        },
+        onDetails = { controller.onTileLongClick(spec.id) },
+    )
 }
 
 @Composable
@@ -781,15 +1036,23 @@ private fun CcEditor(
             FilledTonalButton(onClick = onDone) { Text("Done") }
         }
         Text(
-            "Tap a tile to switch between wide and small. Long-press and drag it onto another tile to move it.",
+            "Tap a tile to cycle small, wide and large (2×2, Android 17 only). Long-press and drag it onto another tile to move it.",
             style = MaterialTheme.typography.labelMedium,
             color = scheme.onSurface.copy(alpha = 0.7f),
         )
 
         val visible = items.filter { state.isSupported(it.id) }
-        val rows = CcTiles.packRows(visible)
+        val rows = CcTiles.packInto(visible.map { it.copy(large = false) }, 4)
+        val paged = cfg.style != CC_STYLE_15
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            rows.forEach { row ->
+            rows.forEachIndexed { rowIndex, row ->
+                if (paged && rowIndex % CcTiles.ROWS_PER_PAGE == 0 && rows.size > CcTiles.ROWS_PER_PAGE) {
+                    Text(
+                        "Page ${rowIndex / CcTiles.ROWS_PER_PAGE + 1}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.onSurface.copy(alpha = 0.6f),
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     var used = 0
                     row.forEach { item ->
@@ -810,7 +1073,7 @@ private fun CcEditor(
                                 }
                                 .pointerInput(item.id) {
                                     detectTapGestures {
-                                        commit(items.map { if (it.id == item.id) it.copy(wide = !it.wide) else it })
+                                        commit(items.map { if (it.id == item.id) it.nextSize(cfg.style != CC_STYLE_15) else it })
                                     }
                                 }
                                 .pointerInput(item.id) {
@@ -830,6 +1093,14 @@ private fun CcEditor(
                                 style = cfg.style,
                                 interactive = false,
                             )
+                            if (items.firstOrNull { it.id == item.id }?.large == true) {
+                                Text(
+                                    "2×2",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = scheme.onSurface.copy(alpha = 0.7f),
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                                )
+                            }
                             Box(
                                 Modifier
                                     .align(Alignment.TopEnd)
@@ -909,95 +1180,156 @@ private fun CcEditor(
 // ---- media ---------------------------------------------------------------------------------
 
 @Composable
-private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit) {
+private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, onOutput: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val view = LocalView.current
     var position by remember(media) { mutableLongStateOf(media.currentPosition()) }
     var seeking by remember(media) { mutableStateOf(false) }
     LaunchedEffect(media) {
+        // Position is projected from the last report, so a 1s tick is enough for a smooth bar.
         while (media.playing) {
             if (!seeking) position = media.currentPosition()
-            delay(500L)
+            delay(1000L - (position % 1000L).coerceIn(0L, 999L))
         }
         if (!seeking) position = media.currentPosition()
     }
     val controls = media.controller.transportControls
     val shape = RoundedCornerShape(if (style == CC_STYLE_15) 24.dp else 32.dp)
+    val art = media.art
+    val hasArt = art != null && style != CC_STYLE_15
+    val fg = if (hasArt) Color.White else scheme.onSurface
 
-    Column(
+    Box(
         Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(scheme.surfaceContainerHigh.copy(alpha = 0.78f))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(
-                Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(scheme.primaryContainer)
-                    .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
-                contentAlignment = Alignment.Center,
-            ) {
-                val art = media.art
-                if (art != null) {
-                    val image = remember(art) { art.asImageBitmap() }
-                    Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                } else {
-                    Icon(Icons.Rounded.MusicNote, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
-                }
-            }
-            Column(
-                Modifier
-                    .weight(1f)
-                    .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
-            ) {
-                Text(
-                    media.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            // Horizontal swipe skips track, like swiping between sessions in the stock card.
+            .pointerInput(media) {
+                var total = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = {
+                        val limit = 64.dp.toPx()
+                        if (total < -limit) controls.skipToNext() else if (total > limit) controls.skipToPrevious()
+                        if (abs(total) > limit) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                    },
+                    onHorizontalDrag = { change, amount -> total += amount; change.consume() },
                 )
-                if (media.artist.isNotBlank()) {
+            },
+    ) {
+        if (hasArt) {
+            val image = remember(art) { art.asImageBitmap() }
+            Image(
+                image, null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .blur(24.dp, BlurredEdgeTreatment.Rectangle),
+            )
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)))
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(scheme.primaryContainer)
+                        .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (art != null) {
+                        val image = remember(art) { art.asImageBitmap() }
+                        Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Icon(Icons.Rounded.MusicNote, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
+                    }
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
+                ) {
                     Text(
-                        media.artist,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurface.copy(alpha = 0.75f),
+                        media.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = fg,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (media.artist.isNotBlank()) {
+                        Text(
+                            media.artist,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = fg.copy(alpha = 0.78f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                // Output switcher chip.
+                Box(
+                    Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(fg.copy(alpha = 0.16f))
+                        .pointerInput(Unit) { detectTapGestures { onOutput() } },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Cast, contentDescription = "Output", tint = fg, modifier = Modifier.size(18.dp))
                 }
             }
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            IconButton(onClick = { controls.skipToPrevious() }) {
-                Icon(Icons.Rounded.SkipPrevious, "Previous", tint = scheme.onSurface)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                IconButton(onClick = { controls.skipToPrevious() }) {
+                    Icon(Icons.Rounded.SkipPrevious, "Previous", tint = fg)
+                }
+                if (media.durationMs > 0) {
+                    PetalSlider(
+                        value = position.toFloat().coerceIn(0f, media.durationMs.toFloat()),
+                        onValueChange = { seeking = true; position = it.toLong() },
+                        onValueChangeFinished = {
+                            controls.seekTo(position)
+                            seeking = false
+                        },
+                        valueRange = 0f..media.durationMs.toFloat(),
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                IconButton(onClick = { controls.skipToNext() }) {
+                    Icon(Icons.Rounded.SkipNext, "Next", tint = fg)
+                }
+                // Pill play button that morphs wider when playing.
+                val pillW by animateDpAsState(if (media.playing) 64.dp else 52.dp, label = "ccPlayW")
+                val pillR by animateDpAsState(if (media.playing) 16.dp else 26.dp, label = "ccPlayR")
+                Box(
+                    Modifier
+                        .height(48.dp)
+                        .width(pillW)
+                        .clip(RoundedCornerShape(pillR))
+                        .background(scheme.primary)
+                        .pointerInput(media) {
+                            detectTapGestures { if (media.playing) controls.pause() else controls.play() }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (media.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        if (media.playing) "Pause" else "Play",
+                        tint = scheme.onPrimary,
+                    )
+                }
             }
-            FilledIconButton(onClick = { if (media.playing) controls.pause() else controls.play() }) {
-                Icon(if (media.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (media.playing) "Pause" else "Play")
-            }
-            IconButton(onClick = { controls.skipToNext() }) {
-                Icon(Icons.Rounded.SkipNext, "Next", tint = scheme.onSurface)
-            }
-        }
-        if (media.durationMs > 0) {
-            PetalSlider(
-                value = position.toFloat().coerceIn(0f, media.durationMs.toFloat()),
-                onValueChange = { seeking = true; position = it.toLong() },
-                onValueChangeFinished = {
-                    controls.seekTo(position)
-                    seeking = false
-                },
-                valueRange = 0f..media.durationMs.toFloat(),
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }
@@ -1009,7 +1341,7 @@ private fun CcRoundButton(icon: ImageVector, description: String, accent: Boolea
     val scheme = MaterialTheme.colorScheme
     Box(
         Modifier
-            .size(48.dp)
+            .size(40.dp)
             .clip(CircleShape)
             .background(if (accent) scheme.primaryContainer else scheme.surfaceContainerHigh.copy(alpha = 0.72f))
             .pointerInput(Unit) { detectTapGestures { onClick() } },
@@ -1019,7 +1351,7 @@ private fun CcRoundButton(icon: ImageVector, description: String, accent: Boolea
             icon,
             contentDescription = description,
             tint = if (accent) scheme.onPrimaryContainer else scheme.onSurface,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -1058,26 +1390,26 @@ private fun CcFooter(controller: ControlCenterController) {
                 Icon(Icons.Rounded.ChevronRight, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // User chip, like the stock footer.
             Row(
                 Modifier
-                    .weight(1f)
-                    .height(48.dp)
+                    .height(40.dp)
                     .clip(CircleShape)
                     .background(scheme.surfaceContainerHigh.copy(alpha = 0.72f))
-                    .pointerInput(Unit) { detectTapGestures { controller.openSpectraSettings() } }
-                    .padding(horizontal = 16.dp),
+                    .pointerInput(Unit) {
+                        detectTapGestures { controller.launch(Intent("android.settings.USER_SETTINGS")) }
+                    }
+                    .padding(start = 6.dp, end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
-                Text(
-                    "Settings",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = scheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Icon(Icons.Rounded.AccountCircle, null, tint = scheme.primary, modifier = Modifier.size(28.dp))
+                Text("Owner", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            CcRoundButton(Icons.Rounded.Tune, "Spectra settings", accent = false) {
+                controller.openSpectraSettings()
             }
             CcRoundButton(Icons.Rounded.Settings, "Android settings", accent = false) {
                 controller.launch(Intent(Settings.ACTION_SETTINGS))
