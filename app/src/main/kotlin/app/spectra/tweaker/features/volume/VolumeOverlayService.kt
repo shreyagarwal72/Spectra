@@ -337,6 +337,25 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         scheduleHide(released = true)
     }
 
+    private fun setRingerModeDirect(mode: Int) {
+        if (mode == AudioManager.RINGER_MODE_SILENT) {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as? android.app.NotificationManager
+            if (nm?.isNotificationPolicyAccessGranted != true) {
+                SpectraSounds.toastText(
+                    this,
+                    "Grant Do Not Disturb access for Silent mode",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+                return
+            }
+        }
+        try {
+            audioManager.ringerMode = mode
+        } catch (_: SecurityException) {
+        }
+        syncStreamsFromAudioManager()
+    }
+
     private fun cycleRingerMode() {
         val nm = getSystemService(NOTIFICATION_SERVICE) as? android.app.NotificationManager
         val dndGranted = nm?.isNotificationPolicyAccessGranted == true
@@ -580,6 +599,10 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             onInteractionStart = { pauseHide() },
             onRingerClick = {
                 cycleRingerMode()
+                scheduleHide()
+            },
+            onRingerModeSelect = { mode ->
+                setRingerModeDirect(mode)
                 scheduleHide()
             },
             onExpandClick = {

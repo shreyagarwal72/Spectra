@@ -411,12 +411,13 @@ private fun CcQsPeek(
     }
 }
 
-/** Long-press details for a tile, shown inside the shade instead of leaving it. */
+/** Long-press or dual-target body tap details for a tile, shown inside the shade. */
 @Composable
 private fun CcTileDetailsSheet(controller: ControlCenterController) {
     val id = controller.detailsTile.value ?: return
     val spec = CcTiles.get(id) ?: return
     val state = controller.state
+    val snapshot = state.snapshot.value
     val scheme = MaterialTheme.colorScheme
     val on = state.isOn(id)
     val intent = remember(id) { CcActions.detailsIntent(id) }
@@ -430,6 +431,7 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .widthIn(max = 560.dp)
                 .padding(16.dp)
                 .clip(RoundedCornerShape(32.dp))
                 .background(scheme.surfaceContainerHigh)
@@ -438,22 +440,55 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(if (on) spec.icon else spec.iconOff, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(28.dp))
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (on) scheme.primary else scheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (on) spec.icon else spec.iconOff,
+                        contentDescription = null,
+                        tint = if (on) scheme.onPrimary else scheme.onSecondaryContainer,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     Text(spec.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
                     val sub = state.subtitle(id)
                     if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.7f))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.weight(1f)) {
-                    Text(if (on) "Turn off" else "Turn on")
+            if (id == CcTiles.INTERNET) {
+                val dataSpec = CcTiles.get(CcTiles.DATA)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.weight(1f)) {
+                        Text(if (snapshot.wifi) "Wi-Fi: On" else "Wi-Fi: Off")
+                    }
+                    if (dataSpec != null) {
+                        FilledTonalButton(onClick = { controller.onTileClick(dataSpec) }, modifier = Modifier.weight(1f)) {
+                            Text(if (snapshot.data) "Data: On" else "Data: Off")
+                        }
+                    }
                 }
                 if (intent != null) {
                     TextButton(
                         onClick = { controller.detailsTile.value = null; controller.launch(intent) },
-                        modifier = Modifier.weight(1f),
-                    ) { Text("Open settings") }
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Internet settings") }
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.weight(1f)) {
+                        Text(if (on) "Turn off" else "Turn on")
+                    }
+                    if (intent != null) {
+                        TextButton(
+                            onClick = { controller.detailsTile.value = null; controller.launch(intent) },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Open settings") }
+                    }
                 }
             }
         }
@@ -837,6 +872,7 @@ private fun CcTileView(
     modifier: Modifier = Modifier,
     large: Boolean = false,
     interactive: Boolean = true,
+    enabled: Boolean = true,
     bounceState: CcBounceState? = null,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
@@ -852,11 +888,12 @@ private fun CcTileView(
     }
     val uiScope = rememberCoroutineScope()
 
-    // Pixel Android 17 colors: dual-target wide tiles keep a translucent surface container and
-    // highlight the 56dp icon target in primary; standard tiles fill the whole tile in primary.
+    // Pixel Android 17 colors: unavailable tiles use 18% surface / 38% onSurfaceVariant;
+    // dual-target wide tiles keep a translucent surface container and highlight the 56dp icon target.
     val offColor = if (is15) scheme.surfaceContainerHigh else scheme.surfaceContainerHigh.copy(alpha = 0.78f)
     val container by animateColorAsState(
         when {
+            !enabled -> scheme.surface.copy(alpha = 0.18f)
             isDualTarget17 -> offColor
             on -> scheme.primary
             else -> offColor
@@ -865,15 +902,16 @@ private fun CcTileView(
     )
     val content by animateColorAsState(
         when {
+            !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.38f)
             isDualTarget17 -> scheme.onSurface
             on -> scheme.onPrimary
-            is15 -> scheme.onSurface
             else -> scheme.onSurface
         },
         label = "ccTileFg",
     )
     val iconContainerColor by animateColorAsState(
         when {
+            !enabled -> scheme.surface.copy(alpha = 0.18f)
             isDualTarget17 && on -> scheme.primary
             isDualTarget17 -> scheme.secondaryContainer
             on -> scheme.onPrimary.copy(alpha = 0.18f)
@@ -883,6 +921,7 @@ private fun CcTileView(
     )
     val iconTint by animateColorAsState(
         when {
+            !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.38f)
             isDualTarget17 && on -> scheme.onPrimary
             on -> scheme.onPrimary
             else -> scheme.onSecondaryContainer
@@ -1206,15 +1245,19 @@ private fun CcTileSlot(
     bounceState: CcBounceState? = null,
 ) {
     val state = controller.state
+    val snapshot = state.snapshot.value
+    val available = !(snapshot.airplane && spec.id == CcTiles.HOTSPOT)
     CcTileView(
         spec = spec,
         wide = item.wide,
         large = item.large,
-        on = state.isOn(spec.id),
-        subtitle = if (item.wide) state.subtitle(spec.id) else "",
+        on = available && state.isOn(spec.id),
+        subtitle = if (item.wide) (if (available) state.subtitle(spec.id) else "Unavailable") else "",
         style = cfg.style,
+        enabled = available,
         bounceState = bounceState,
         onClick = {
+            if (!available) return@CcTileView
             if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
             controller.onTileClick(spec)
         },
@@ -1596,6 +1639,32 @@ private fun CcEditor(
 
 // ---- media ---------------------------------------------------------------------------------
 
+/** Samples an 8x8 grid of pixels to extract a vibrant accent color from album art. */
+private fun extractArtAccent(bitmap: Bitmap): Color? {
+    val w = bitmap.width
+    val h = bitmap.height
+    if (w <= 0 || h <= 0) return null
+    var bestColor: Int? = null
+    var bestScore = -1f
+    val hsv = FloatArray(3)
+    for (gx in 1..7) {
+        for (gy in 1..7) {
+            val px = bitmap.getPixel((w * gx) / 8, (h * gy) / 8)
+            android.graphics.Color.colorToHSV(px, hsv)
+            val sat = hsv[1]
+            val valBright = hsv[2]
+            if (valBright > 0.18f && valBright < 0.95f && sat > 0.2f) {
+                val score = sat * (1f - abs(valBright - 0.55f))
+                if (score > bestScore) {
+                    bestScore = score
+                    bestColor = px
+                }
+            }
+        }
+    }
+    return bestColor?.let { Color(it) }
+}
+
 @Composable
 private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, onOutput: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
@@ -1614,7 +1683,10 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
     val shape = RoundedCornerShape(if (style == CC_STYLE_15) 24.dp else 32.dp)
     val art = media.art
     val hasArt = art != null && style != CC_STYLE_15
+    val artAccent = remember(art) { if (art != null) extractArtAccent(art) else null }
     val fg = if (hasArt) Color.White else scheme.onSurface
+    val playPillBg = if (hasArt && artAccent != null) artAccent else scheme.primary
+    val playPillFg = if (hasArt && artAccent != null) Color.White else scheme.onPrimary
 
     Box(
         Modifier
@@ -1644,7 +1716,16 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     .matchParentSize()
                     .blur(24.dp, BlurredEdgeTreatment.Rectangle),
             )
-            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)))
+            val tintOverlay = artAccent?.copy(alpha = 0.35f) ?: Color.Black.copy(alpha = 0.45f)
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(tintOverlay, Color.Black.copy(alpha = 0.62f)),
+                        ),
+                    ),
+            )
         }
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
@@ -1734,7 +1815,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                         .height(48.dp)
                         .width(pillW)
                         .clip(RoundedCornerShape(pillR))
-                        .background(scheme.primary)
+                        .background(playPillBg)
                         .pointerInput(media) {
                             detectTapGestures { if (media.playing) controls.pause() else controls.play() }
                         },
@@ -1743,7 +1824,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     Icon(
                         if (media.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         if (media.playing) "Pause" else "Play",
-                        tint = scheme.onPrimary,
+                        tint = playPillFg,
                     )
                 }
             }

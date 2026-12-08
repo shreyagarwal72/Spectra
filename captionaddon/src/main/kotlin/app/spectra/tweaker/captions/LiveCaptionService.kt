@@ -117,19 +117,36 @@ class LiveCaptionService : Service() {
                         show("Listening…")
                         val buffer = ShortArray(SAMPLE_RATE / 5)
                         var previous = ""
+                        var lastSpeechMs = System.currentTimeMillis()
+                        var showingMusicTag = false
                         while (active) {
                             val count = audio.read(buffer, 0, buffer.size)
                             if (count < 0) error("Audio capture stopped ($count)")
                             if (count == 0) continue
+                            var energySum = 0L
+                            for (i in 0 until count) {
+                                val s = buffer[i].toLong()
+                                energySum += s * s
+                            }
+                            val rms = kotlin.math.sqrt(energySum.toDouble() / count)
                             if (recognizer.acceptWaveForm(buffer, count)) {
                                 val text = JSONObject(recognizer.result).optString("text")
                                 if (text.isNotBlank()) {
                                     previous = text
+                                    lastSpeechMs = System.currentTimeMillis()
+                                    showingMusicTag = false
                                     show(text)
                                 }
                             } else {
                                 val partial = JSONObject(recognizer.partialResult).optString("partial")
-                                if (partial.isNotBlank()) show("$previous $partial".trim())
+                                if (partial.isNotBlank()) {
+                                    lastSpeechMs = System.currentTimeMillis()
+                                    showingMusicTag = false
+                                    show("$previous $partial".trim())
+                                } else if (rms > 350.0 && System.currentTimeMillis() - lastSpeechMs > 2500L && !showingMusicTag) {
+                                    showingMusicTag = true
+                                    show("\u266A [Music / Audio]")
+                                }
                             }
                         }
                     }
@@ -153,6 +170,7 @@ class LiveCaptionService : Service() {
         stopSelf()
     }
 
+    private var expandedLines = false
     private var closeView: TextView? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private var prefListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
@@ -166,9 +184,10 @@ class LiveCaptionService : Service() {
         val params = overlayParams ?: return
         val p = CaptionPrefs.prefs(this)
         val metrics = resources.displayMetrics
+        val baseLines = CaptionPrefs.maxLines(p)
         captionView?.apply {
             textSize = CaptionPrefs.textSp(p)
-            maxLines = CaptionPrefs.maxLines(p)
+            maxLines = if (expandedLines) maxOf(baseLines + 3, 5) else baseLines
         }
         closeView?.visibility = if (CaptionPrefs.showClose(p)) View.VISIBLE else View.GONE
         (box.background as? GradientDrawable)?.setColor(
@@ -218,6 +237,7 @@ class LiveCaptionService : Service() {
             setOnClickListener { stopSelf() }
         }
         val box = LinearLayout(this).apply {
+            layoutTransition = android.animation.LayoutTransition()
             setPadding(dp(18), dp(12), dp(12), dp(12))
             background = GradientDrawable().apply {
                 setColor(Color.argb(225, 20, 20, 24))
@@ -283,6 +303,9 @@ class LiveCaptionService : Service() {
                             .putInt(CaptionPrefs.KEY_OFFSET_X, pxToDp(params.x))
                             .putInt(CaptionPrefs.KEY_OFFSET_Y, pxToDp(params.y))
                             .apply()
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        expandedLines = !expandedLines
+                        applyOverlayPrefs()
                     }
                     dragging = false
                 }

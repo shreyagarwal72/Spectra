@@ -9,6 +9,7 @@ import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
@@ -16,6 +17,10 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -127,10 +132,12 @@ fun M3EVolumeBar(
     style: String = VOLUME_STYLE_ANDROID_17,
     captionOn: Boolean = false,
     onCaptionClick: () -> Unit = {},
+    onRingerModeSelect: ((Int) -> Unit)? = null,
     steps: Int = 20,
 ) {
     val view = LocalView.current
     val classic = style == VOLUME_STYLE_ANDROID_15
+    var ringerDrawerOpen by remember { mutableStateOf(false) }
     // The slider shrinks on short screens so the pill never runs off the top or bottom.
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val sliderHeight = (screenHeight * 0.9f - 190.dp)
@@ -184,7 +191,11 @@ fun M3EVolumeBar(
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         SpectraSounds.play(Sfx.CLICK)
                         onInteractionStart()
-                        onRingerClick()
+                        if (!classic && onRingerModeSelect != null) {
+                            ringerDrawerOpen = !ringerDrawerOpen
+                        } else {
+                            onRingerClick()
+                        }
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -194,6 +205,56 @@ fun M3EVolumeBar(
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(22.dp),
                 )
+            }
+
+            if (!classic && onRingerModeSelect != null) {
+                AnimatedVisibility(
+                    visible = ringerDrawerOpen,
+                    enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(140)),
+                    exit = shrinkVertically(spring(stiffness = Spring.StiffnessMedium)) + fadeOut(tween(100)),
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val modes = listOf(
+                            Triple(AudioManager.RINGER_MODE_NORMAL, Icons.Rounded.Notifications, "Normal"),
+                            Triple(AudioManager.RINGER_MODE_VIBRATE, Icons.Rounded.Vibration, "Vibrate"),
+                            Triple(AudioManager.RINGER_MODE_SILENT, Icons.Rounded.NotificationsOff, "Silent"),
+                        )
+                        modes.forEach { (mode, icon, desc) ->
+                            val selected = mode == ringerMode
+                            val modeCorner by animateDpAsState(
+                                targetValue = if (selected) 20.dp else 12.dp,
+                                animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                                label = "m3e_drawer_corner",
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(modeCorner))
+                                    .background(
+                                        if (selected) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.secondaryContainer,
+                                    )
+                                    .clickable {
+                                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                        SpectraSounds.play(Sfx.CLICK)
+                                        ringerDrawerOpen = false
+                                        onRingerModeSelect(mode)
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = desc,
+                                    tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             M3EVerticalSlider(

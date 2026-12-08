@@ -49,6 +49,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Emergency
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -104,7 +105,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** What the menu card can do. Power off and Restart ask for confirmation first. */
-enum class PowerAction { EMERGENCY, POWER_OFF, RESTART }
+enum class PowerAction { EMERGENCY, POWER_OFF, RESTART, LOCK }
 
 /** Look of the menu, read from settings by whoever shows it. */
 class PowerMenuStyle(
@@ -317,7 +318,7 @@ class PowerMenuController(
                     if (pending == null) {
                         MainCard(
                             onAction = { action ->
-                                if (action == PowerAction.EMERGENCY) {
+                                if (action == PowerAction.EMERGENCY || action == PowerAction.LOCK) {
                                     runAction(action)
                                     close()
                                 } else confirm = action
@@ -370,13 +371,22 @@ class PowerMenuController(
                     onClick = { onAction(PowerAction.RESTART) },
                 )
             }
-            PowerActionTile(
-                label = "Emergency",
-                icon = Icons.Rounded.Emergency,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                iconTint = MaterialTheme.colorScheme.onErrorContainer,
-                onClick = { onAction(PowerAction.EMERGENCY) },
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                PowerActionTile(
+                    label = "Emergency",
+                    icon = Icons.Rounded.Emergency,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.onErrorContainer,
+                    onClick = { onAction(PowerAction.EMERGENCY) },
+                )
+                PowerActionTile(
+                    label = "Lock",
+                    icon = Icons.Rounded.Lock,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    iconTint = MaterialTheme.colorScheme.onSurface,
+                    onClick = { onAction(PowerAction.LOCK) },
+                )
+            }
             TextButton(onClick = onSystemMenu) {
                 Text("System power menu")
             }
@@ -498,6 +508,10 @@ object PowerActions {
         scope.launch {
             val problem: String? = when (action) {
                 PowerAction.EMERGENCY -> openEmergencyDialer(context)
+                PowerAction.LOCK -> privileged(
+                    listOf("input keyevent 223"),
+                    "Lock needs Shizuku (start it and grant access) or root",
+                )
                 PowerAction.POWER_OFF -> {
                     val routeToFake = runCatching {
                         AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ENABLED, false).first() &&

@@ -9,8 +9,14 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.security.MessageDigest
 
 sealed interface AddonStatus {
@@ -88,9 +94,19 @@ object CaptionAddonClient {
         runCatching { context.sendBroadcast(intent, PERMISSION_CAPTION_CONTROL) }
     }
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     fun toggle(context: Context) {
         if (verifyAddon(context) !is AddonStatus.Ready) return
-        val action = if (running.value) ACTION_STOP else ACTION_START
+        val starting = !running.value
+        if (starting && ShizukuManager.isReady()) {
+            scope.launch {
+                runCatching {
+                    ShizukuProcessHelper.exec("appops set $ADDON_PACKAGE PROJECT_MEDIA allow")
+                }
+            }
+        }
+        val action = if (starting) ACTION_START else ACTION_STOP
         val intent = Intent(action).apply {
             component = ComponentName(ADDON_PACKAGE, "$ADDON_PACKAGE.CaptionControlReceiver")
         }
