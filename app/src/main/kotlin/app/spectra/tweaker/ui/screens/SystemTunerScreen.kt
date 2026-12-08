@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DataObject
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Restore
@@ -35,10 +36,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +76,8 @@ import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
+import app.spectra.tweaker.ui.m3e.PetalSlider
+import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.petalDimWhen
@@ -386,7 +386,7 @@ private fun TunerSettingCard(
                     if (spec.summary.isNotBlank()) Text(spec.summary, style = PetalText.rowSubtitle)
                 }
                 if (spec.control == SettingControl.TOGGLE) {
-                    Switch(
+                    PetalSwitch(
                         checked = effective?.trim() == spec.onValue,
                         enabled = enabled,
                         onCheckedChange = { onWrite(if (it) spec.onValue else spec.offValue) },
@@ -458,7 +458,7 @@ private fun TunerSlider(spec: SystemSettingSpec, current: String?, enabled: Bool
     else v.roundToInt().toString()
     val steps = if (spec.step > 0f) (((spec.max - spec.min) / spec.step).roundToInt() - 1).let { if (it in 1..100) it else 0 } else 0
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
+        PetalSlider(
             value = pos,
             onValueChange = { pos = it },
             onValueChangeFinished = { onWrite(fmt(pos)) },
@@ -495,7 +495,7 @@ private fun TunerTextDialog(spec: SystemSettingSpec, current: String?, onDismiss
     PetalDialog(onDismissRequest = onDismiss, title = spec.title, confirmText = "Apply", onConfirm = { onSave(text.trim().ifEmpty { null }) }) {
         Text(spec.summary + "\nLeave empty to delete the key.", style = PetalText.dialogBody)
         Spacer(Modifier.size(8.dp))
-        OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth(), textStyle = PetalText.monoText)
+        PetalGroupTextFieldRow(icon = Icons.Rounded.Edit, label = "Value", value = text, onValueChange = { text = it }, singleLine = false)
     }
 }
 

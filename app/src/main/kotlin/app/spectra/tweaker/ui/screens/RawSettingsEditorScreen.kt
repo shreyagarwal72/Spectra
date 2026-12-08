@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -27,7 +29,6 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -245,11 +246,11 @@ fun RawSettingsEditorScreen(navController: NavController) {
                 }
             },
         ) {
-            if (e.isNew) OutlinedTextField(value = key, onValueChange = { key = it }, label = { Text("Key") },
-                singleLine = true, modifier = Modifier.fillMaxWidth(), textStyle = PetalText.monoText)
+            if (e.isNew) PetalGroupTextFieldRow(icon = Icons.Rounded.Key, label = "Key", value = key, onValueChange = { key = it },
+                position = PetalGroupPosition.TOP)
             Spacer(Modifier.size(8.dp))
-            OutlinedTextField(value = value, onValueChange = { value = it }, label = { Text("Value") },
-                modifier = Modifier.fillMaxWidth(), textStyle = PetalText.monoText)
+            PetalGroupTextFieldRow(icon = Icons.Rounded.Edit, label = "Value", value = value, onValueChange = { value = it },
+                singleLine = false, position = if (e.isNew) PetalGroupPosition.BOTTOM else PetalGroupPosition.SINGLE)
             if (!e.isNew) {
                 Spacer(Modifier.size(8.dp))
                 PetalTonalButton(onClick = { edit = null; confirmDelete = e.key }) { Text("Delete key") }
