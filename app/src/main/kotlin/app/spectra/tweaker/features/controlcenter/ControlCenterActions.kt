@@ -6,12 +6,17 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.provider.AlarmClock
 import android.provider.Settings
+import android.util.TypedValue
+import android.view.Display
 import app.spectra.tweaker.features.hotspot.HotspotManagerHelper
 import app.spectra.tweaker.features.powermenu.PowerMenuTrigger
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -172,11 +177,40 @@ object CcActions {
                     if (shell("svc nfc ${word(on)}")) CcResult.OK
                     else needPriv("NFC", Intent(Settings.ACTION_NFC_SETTINGS))
 
+                CcTiles.INVERSION ->
+                    putSecureToggle(context, Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED, v, "Color inversion", Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
+                CcTiles.NIGHT_LIGHT ->
+                    putSecureToggle(context, "night_display_activated", v, "Night Light", Intent("android.settings.NIGHT_DISPLAY_SETTINGS"))
+
+                CcTiles.EXTRA_DIM ->
+                    putSecureToggle(context, "reduce_bright_colors_activated", v, "Extra dim", Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"))
+
+                CcTiles.ONE_HANDED ->
+                    putSecureToggle(context, "one_handed_mode_enabled", v, "One-handed mode", Intent(Settings.ACTION_SETTINGS))
+
+                CcTiles.MIC_ACCESS ->
+                    if (shell("cmd sensor_privacy ${if (on) "disable" else "enable"} 0 microphone")) CcResult.OK
+                    else needPriv("Mic access", Intent(Settings.ACTION_PRIVACY_SETTINGS))
+
+                CcTiles.CAMERA_ACCESS ->
+                    if (shell("cmd sensor_privacy ${if (on) "disable" else "enable"} 0 camera")) CcResult.OK
+                    else needPriv("Camera access", Intent(Settings.ACTION_PRIVACY_SETTINGS))
+
                 else -> CcResult(false, "Unknown tile.")
             }
         } catch (e: Exception) {
             CcResult(false, e.message ?: "That switch failed.")
         }
+    }
+
+    private fun putSecureToggle(context: Context, key: String, value: Int, label: String, fallback: Intent): CcResult {
+        val hasPerm = context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+        if (hasPerm && runCatching { Settings.Secure.putInt(context.contentResolver, key, value) }.getOrDefault(false)) {
+            return CcResult.OK
+        }
+        if (shell("settings put secure $key $value")) return CcResult.OK
+        return needPriv(label, fallback)
     }
 
     /** Where a long press on the tile goes (the same page the system tile opens). */
@@ -193,6 +227,11 @@ object CcActions {
             CcTiles.NFC -> Intent(Settings.ACTION_NFC_SETTINGS)
             CcTiles.CAST -> Intent(Settings.ACTION_CAST_SETTINGS)
             CcTiles.ALARM -> Intent(AlarmClock.ACTION_SHOW_ALARMS)
+            CcTiles.INVERSION -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            CcTiles.NIGHT_LIGHT -> Intent("android.settings.NIGHT_DISPLAY_SETTINGS")
+            CcTiles.EXTRA_DIM -> Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS")
+            CcTiles.MIC_ACCESS, CcTiles.CAMERA_ACCESS -> Intent(Settings.ACTION_PRIVACY_SETTINGS)
+            CcTiles.ONE_HANDED, CcTiles.DEVICE_CONTROLS, CcTiles.WORK_PROFILE -> Intent(Settings.ACTION_SETTINGS)
             else -> null
         }
         return intent?.let { newTask(it) }
@@ -201,6 +240,41 @@ object CcActions {
     /** Presses another app's Quick Settings tile through SystemUI (needs Shizuku, ADB or root). */
     suspend fun clickCustomTile(component: String): Boolean = withContext(Dispatchers.IO) {
         shell("cmd statusbar click-tile $component")
+    }
+
+    /** Presses a built-in SystemUI Quick Settings tile by spec name (e.g. "controls", "screenrecord"). */
+    suspend fun clickSystemTile(spec: String): Boolean = withContext(Dispatchers.IO) {
+        shell("cmd statusbar click-tile $spec")
+    }
+
+    /**
+     * Reads `Settings.Secure sysui_qs_tiles` via Shizuku, ADB or root first (since SDK 36+ may
+     * restrict direct reads), falling back to `Settings.Secure.getString`.
+     */
+    suspend fun readSystemQsTiles(context: Context): Pair<String?, String?> = withContext(Dispatchers.IO) {
+        if (ShizukuManager.isReady()) {
+            val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("settings get secure sysui_qs_tiles")
+            if (ok && out.isNotBlank() && out != "null") {
+                return@withContext out.trim() to ShizukuManager.backendName()
+            }
+        }
+        if (PowerMenuTrigger.hasRoot()) {
+            val out = runCatching {
+                val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "settings get secure sysui_qs_tiles"))
+                val text = p.inputStream.bufferedReader().readText().trim()
+                if (p.waitFor(4, TimeUnit.SECONDS) && p.exitValue() == 0) text else ""
+            }.getOrDefault("")
+            if (out.isNotBlank() && out != "null") {
+                return@withContext out to "Root"
+            }
+        }
+        val direct = runCatching {
+            Settings.Secure.getString(context.contentResolver, "sysui_qs_tiles")
+        }.getOrNull()?.trim()
+        if (!direct.isNullOrBlank() && direct != "null") {
+            return@withContext direct to "System"
+        }
+        null to null
     }
 
     /** Steps the system font size through 85% / 100% / 115% / 130%. */
@@ -226,9 +300,12 @@ object CcActions {
 }
 
 /**
- * Brightness the way the system slider does it: the slider position is in "gamma" space (finer at
- * the dark end), the setting is an integer 1..255 that maps linearly to the display range.
- * Same curve as AOSP's BrightnessUtils (HLG-style, R/A/B/C constants).
+ * Brightness matching AOSP's BrightnessUtils on Android 12+:
+ * - Uses the display's real minimum/maximum float brightness bounds when available.
+ * - Maps slider position [0..1] in HLG gamma space to linear float [min..max].
+ * - Reads/writes `screen_brightness_float` in manual mode (or DisplayManager via `cmd display
+ *   set-brightness` when WRITE_SETTINGS is missing), and `screen_auto_brightness_adj` [-1..1] in
+ *   adaptive mode without forcing manual mode.
  */
 object CcBrightness {
     private const val R = 0.5f
@@ -236,7 +313,55 @@ object CcBrightness {
     private const val B = 0.28466892f
     private const val C = 0.55991073f
 
-    private fun gammaToLinear(gamma: Float): Float {
+    private const val KEY_BRIGHTNESS_FLOAT = "screen_brightness_float"
+    private const val KEY_AUTO_BRIGHTNESS_ADJ = "screen_auto_brightness_adj"
+
+    data class Bounds(val min: Float, val max: Float, val currentBrightness: Float? = null)
+
+    fun getBounds(context: Context): Bounds {
+        // 1. Try Display.getBrightnessInfo() on Android 11+ (provides exact min, max, and current float).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                val dm = context.getSystemService(DisplayManager::class.java)
+                val display = dm?.getDisplay(Display.DEFAULT_DISPLAY)
+                if (display != null) {
+                    val info = display.javaClass.getMethod("getBrightnessInfo").invoke(display)
+                    if (info != null) {
+                        val cls = info.javaClass
+                        val min = cls.getField("brightnessMinimum").getFloat(info)
+                        val max = cls.getField("brightnessMaximum").getFloat(info)
+                        val cur = cls.getField("brightness").getFloat(info)
+                        if (min.isFinite() && max.isFinite() && max > min) {
+                            val validCur = if (cur.isFinite() && cur >= 0f) cur else null
+                            return Bounds(min.coerceIn(0f, 1f), max.coerceIn(0f, 1f), validCur)
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+        // 2. Fallback to framework float resources.
+        try {
+            val res = Resources.getSystem()
+            val minId = res.getIdentifier("config_screenBrightnessSettingMinimumFloat", "dimen", "android")
+            val maxId = res.getIdentifier("config_screenBrightnessSettingMaximumFloat", "dimen", "android")
+            if (minId != 0 && maxId != 0) {
+                val tvMin = TypedValue()
+                val tvMax = TypedValue()
+                res.getValue(minId, tvMin, true)
+                res.getValue(maxId, tvMax, true)
+                val min = tvMin.float
+                val max = tvMax.float
+                if (min.isFinite() && max.isFinite() && max > min) {
+                    return Bounds(min.coerceIn(0f, 1f), max.coerceIn(0f, 1f))
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return Bounds(0f, 1f)
+    }
+
+    private fun gammaToLinear(gamma: Float, min: Float, max: Float): Float {
         val g = gamma.coerceIn(0f, 1f)
         val ret = if (g <= R) {
             val n = g / R
@@ -244,25 +369,51 @@ object CcBrightness {
         } else {
             exp((g - C) / A) + B
         }
-        return (ret.coerceIn(0f, 12f)) / 12f
+        val norm = (ret.coerceIn(0f, 12f)) / 12f
+        return (min + (max - min) * norm).coerceIn(min, max)
     }
 
-    private fun linearToGamma(linear: Float): Float {
-        val n = linear.coerceIn(0f, 1f) * 12f
-        val ret = if (n <= 1f) sqrt(n) * R else A * ln(n - B) + C
+    private fun linearToGamma(linear: Float, min: Float, max: Float): Float {
+        val span = (max - min).coerceAtLeast(1e-4f)
+        val norm = ((linear - min) / span).coerceIn(0f, 1f) * 12f
+        val ret = if (norm <= 1f) sqrt(norm) * R else A * ln(norm - B) + C
         return ret.coerceIn(0f, 1f)
     }
 
-    private fun settingFor(slider: Float): Int =
-        (1 + (gammaToLinear(slider) * 254f).roundToInt()).coerceIn(1, 255)
+    private fun intSettingFor(linear: Float, min: Float, max: Float): Int {
+        val span = (max - min).coerceAtLeast(1e-4f)
+        val norm = ((linear - min) / span).coerceIn(0f, 1f)
+        return (1 + (norm * 254f).roundToInt()).coerceIn(1, 255)
+    }
 
     fun read(context: Context): Float {
-        val value = try {
-            Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+        val cr = context.contentResolver
+        val bounds = getBounds(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val sysFloat = runCatching { Settings.System.getFloat(cr, KEY_BRIGHTNESS_FLOAT, Float.NaN) }
+                .getOrDefault(Float.NaN)
+            val linear = when {
+                bounds.currentBrightness != null -> bounds.currentBrightness
+                sysFloat.isFinite() && sysFloat >= 0f -> sysFloat
+                else -> Float.NaN
+            }
+            if (linear.isFinite() && linear >= 0f) {
+                return linearToGamma(linear, bounds.min, bounds.max)
+            }
+        }
+        if (isAuto(context)) {
+            val adj = runCatching { Settings.System.getFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, Float.NaN) }
+                .getOrDefault(Float.NaN)
+            if (adj.isFinite()) {
+                return ((adj + 1f) / 2f).coerceIn(0f, 1f)
+            }
+        }
+        val intVal = try {
+            Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS)
         } catch (_: Exception) {
             128
         }
-        return linearToGamma(((value - 1).coerceIn(0, 254)) / 254f)
+        return linearToGamma(((intVal - 1).coerceIn(0, 254)) / 254f, 0f, 1f)
     }
 
     fun isAuto(context: Context): Boolean = try {
@@ -273,27 +424,51 @@ object CcBrightness {
     }
 
     /**
-     * Applies the value live when the app may modify system settings. Returns false when it may
-     * not, so the caller can fall back to [commitViaShell] once the finger lifts.
-     * Dragging while auto-brightness is on switches to manual, because auto mode ignores manual values.
+     * Applies brightness live when WRITE_SETTINGS is granted. In adaptive mode it writes
+     * `screen_auto_brightness_adj` [-1..1] instead of forcing manual mode. Returns false if
+     * WRITE_SETTINGS is missing so the caller can use [commitViaShell].
      */
     fun writeLive(context: Context, slider: Float): Boolean {
         if (!Settings.System.canWrite(context)) return false
+        val s = slider.coerceIn(0f, 1f)
         return try {
             val cr = context.contentResolver
             if (isAuto(context)) {
-                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                val adj = (s * 2f - 1f).coerceIn(-1f, 1f)
+                Settings.System.putFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, adj)
+                true
+            } else {
+                val bounds = getBounds(context)
+                val linear = gammaToLinear(s, bounds.min, bounds.max)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    runCatching { Settings.System.putFloat(cr, KEY_BRIGHTNESS_FLOAT, linear) }
+                }
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, intSettingFor(linear, bounds.min, bounds.max))
+                true
             }
-            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, settingFor(slider))
-            true
         } catch (_: Exception) {
             false
         }
     }
 
-    /** Blocking; call off the main thread. */
-    fun commitViaShell(slider: Float): Boolean =
-        CcActions.shell("settings put system screen_brightness_mode 0 && settings put system screen_brightness ${settingFor(slider)}")
+    /** Blocking; call off the main thread. Uses DisplayManager / Settings via Shizuku, ADB or root. */
+    fun commitViaShell(context: Context, slider: Float): Boolean {
+        val s = slider.coerceIn(0f, 1f)
+        return if (isAuto(context)) {
+            val adj = (s * 2f - 1f).coerceIn(-1f, 1f)
+            CcActions.shell("settings put system $KEY_AUTO_BRIGHTNESS_ADJ $adj")
+        } else {
+            val bounds = getBounds(context)
+            val linear = gammaToLinear(s, bounds.min, bounds.max)
+            val intVal = intSettingFor(linear, bounds.min, bounds.max)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                CcActions.shell("cmd display set-brightness $linear") ||
+                    CcActions.shell("settings put system $KEY_BRIGHTNESS_FLOAT $linear && settings put system screen_brightness $intVal")
+            } else {
+                CcActions.shell("settings put system screen_brightness $intVal")
+            }
+        }
+    }
 
     fun setAuto(context: Context, auto: Boolean): Boolean {
         val mode = if (auto) Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC else Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL

@@ -1,393 +1,291 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
-import android.app.ActivityManager
-import android.content.Context
-import android.content.pm.PackageManager
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.StopCircle
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
-import app.spectra.tweaker.data.AppPreferences
-import app.spectra.tweaker.features.appfreezer.AppFreezerHelper
-import app.spectra.tweaker.features.debloater.DebloaterHelper
-import app.spectra.tweaker.features.mixedaudio.AudioFocusMode
-import app.spectra.tweaker.features.mixedaudio.MixedAudioHelper
+import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
+import app.spectra.tweaker.features.taskmanager.ActiveAppsHelper
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
-import app.spectra.tweaker.ui.m3e.PetalGroupIconBadge
-import app.spectra.tweaker.ui.m3e.PetalGroupListRow
-import app.spectra.tweaker.ui.m3e.PetalGroupRadioRow
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
-import app.spectra.tweaker.ui.m3e.PetalLoadingIndicator
-import app.spectra.tweaker.ui.m3e.PetalRowGroup
-import app.spectra.tweaker.ui.m3e.PetalSettingsSection
-import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraContainedLoadingIndicator
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
-import app.spectra.tweaker.ui.m3e.LocalSpectraHeaderHeight
-import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
-import app.spectra.tweaker.ui.m3e.petalBadgeVariantFor
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
-import app.spectra.tweaker.ui.m3e.statusColors
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
+import app.spectra.tweaker.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-data class AppProcess(
-    val name: String,
-    val packageName: String,
-    val memoryMb: Float,
-    val pid: Int = -1
-)
+import java.util.Locale
 
 @Composable
 fun TaskManagerScreen(navController: NavController) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    var processes by remember { mutableStateOf<List<AppProcess>>(emptyList()) }
+
+    val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    var apps by remember { mutableStateOf<List<ActiveAppInfo>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var totalMb by remember { mutableLongStateOf(0L) }
     var availMb by remember { mutableLongStateOf(0L) }
-    val ramHistory = remember { mutableStateListOf<Float>() }
-    var intervalSec by remember { mutableIntStateOf(5) }
-    LaunchedEffect(Unit) {
-        AppPreferences.get(AppPreferences.TASK_UPDATE_INTERVAL, 5).collect { intervalSec = it }
-    }
-    var showIntervalPicker by remember { mutableStateOf(false) }
-    val intervalOptions = listOf(2 to "2s", 5 to "5s", 10 to "10s", 30 to "30s", 60 to "1 min")
-    var usingShizuku by remember { mutableStateOf(false) }
-    var killingPid by remember { mutableStateOf(-1) }
-    var selectedProc by remember { mutableStateOf<AppProcess?>(null) }
+    var usedMb by remember { mutableLongStateOf(0L) }
+    var includeSystem by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var stoppingPkg by remember { mutableStateOf<String?>(null) }
+    var selectedApp by remember { mutableStateOf<ActiveAppInfo?>(null) }
 
-    // Try to get process list — prefer Shizuku dumpsys, fallback to ActivityManager
-    suspend fun loadProcesses() {
-        withContext(Dispatchers.IO) {
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val pm = context.packageManager
-            val memInfo = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-            totalMb = memInfo.totalMem / 1024 / 1024
-            availMb = memInfo.availMem / 1024 / 1024
-            val usedPct = 1f - availMb.toFloat() / totalMb.toFloat()
-            withContext(Dispatchers.Main) {
-                ramHistory.add(usedPct.coerceIn(0f, 1f))
-                if (ramHistory.size > 30) ramHistory.removeAt(0)
-            }
-
-            val shizukuReady = AppFreezerHelper.isShizukuReady()
-            val result = mutableListOf<AppProcess>()
-
-            if (shizukuReady) {
-                // Shizuku path — use `dumpsys meminfo -a` for full process info
-                try {
-                    withContext(Dispatchers.Main) { usingShizuku = true }
-                    val proc = Runtime.getRuntime().exec(
-                        arrayOf("sh", "-c", "dumpsys meminfo --oom | grep -E '^\\s+[0-9]+' | head -60")
-                    )
-                    val lines = proc.inputStream.bufferedReader().readLines()
-                    proc.waitFor()
-
-                    lines.forEach { line ->
-                        val parts = line.trim().split(Regex("\\s+"))
-                        if (parts.size >= 3) {
-                            val memKb = parts[0].toLongOrNull() ?: return@forEach
-                            val pid = parts[1].toIntOrNull() ?: -1
-                            val rawPkg = parts.lastOrNull() ?: return@forEach
-                            val pkg = rawPkg.split(":").first()
-                            val appName = try {
-                                pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
-                            } catch (_: Exception) { pkg }
-                            result.add(AppProcess(appName, pkg, memKb / 1024f, pid))
-                        }
-                    }
-                } catch (_: Exception) {
-                    withContext(Dispatchers.Main) { usingShizuku = false }
-                }
-            }
-
-            // Fallback or supplement with ActivityManager running processes
-            if (result.isEmpty()) {
-                withContext(Dispatchers.Main) { usingShizuku = false }
-                val running = am.runningAppProcesses ?: emptyList()
-                running.forEach { proc ->
-                    val memMb = am.getProcessMemoryInfo(intArrayOf(proc.pid))
-                        .firstOrNull()?.totalPss?.div(1024f) ?: 0f
-                    val pkg = proc.processName.split(":").first()
-                    val label = try {
-                        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
-                    } catch (_: Exception) { proc.processName }
-                    result.add(AppProcess(label, pkg, memMb, proc.pid))
-                }
-            }
-
-            val sorted = result.sortedByDescending { it.memoryMb }
-            withContext(Dispatchers.Main) { processes = sorted; loading = false }
+    fun refresh() {
+        scope.launch {
+            loading = true
+            val snap = ActiveAppsHelper.getActiveApps(context, includeSystem = includeSystem)
+            totalMb = snap.totalMb
+            availMb = snap.availMb
+            usedMb = snap.usedMb
+            apps = snap.apps
+            loading = false
         }
     }
 
-    suspend fun killProcess(proc: AppProcess) {
-        withContext(Dispatchers.IO) {
-            try {
-                if (AppFreezerHelper.isShizukuReady() && proc.pid > 0) {
-                    Runtime.getRuntime().exec(arrayOf("sh", "-c", "kill -9 ${proc.pid}")).waitFor()
-                } else {
-                    val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-                    am.killBackgroundProcesses(proc.packageName)
-                }
-                delay(300)
-                loadProcesses()
-            } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("TaskManagerScreen", "Handled Exception", e) }
-        }
+    LaunchedEffect(shizukuReady, includeSystem) {
+        ShizukuManager.refreshState()
+        refresh()
     }
 
-    // Auto-refresh loop
-    LaunchedEffect(intervalSec) {
-        while (true) { loadProcesses(); delay(intervalSec * 1000L) }
-    }
-
-    selectedProc?.let { proc ->
-        PetalBottomSheet(
-            onDismissRequest = { selectedProc = null },
-            title = "App Power Guard • ${proc.name}",
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("${proc.packageName} (${"%.1f".format(proc.memoryMb)} MB)", style = PetalText.rowSubtitle)
-                PetalButton(
-                    onClick = {
-                        scope.launch {
-                            killProcess(proc)
-                            selectedProc = null
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Force Stop Process") }
-                PetalTonalButton(
-                    enabled = ShizukuManager.isReady(),
-                    onClick = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) { DebloaterHelper.setPackageEnabled(proc.packageName, false) }
-                            selectedProc = null
-                            loadProcesses()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Freeze / Disable App") }
-                PetalTonalButton(
-                    enabled = ShizukuManager.isReady(),
-                    onClick = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(proc.packageName, true) }
-                            selectedProc = null
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Mute Audio (PLAY_AUDIO deny)") }
-                PetalTonalButton(
-                    enabled = ShizukuManager.isReady(),
-                    onClick = {
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                MixedAudioHelper.setFocusMode(proc.packageName, AudioFocusMode.IGNORED)
-                            }
-                            selectedProc = null
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Allow Multi-Audio (Ignore Focus)") }
+    DisposableEffect(lifecycleOwner) {
+        val obs = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                ShizukuManager.refreshState()
+                refresh()
             }
         }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val statusColors = MaterialTheme.colorScheme.statusColors
+    val filtered = remember(apps, query) {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) apps
+        else apps.filter {
+            it.appName.lowercase().contains(q) || it.packageName.lowercase().contains(q)
+        }
+    }
 
     SpectraScaffold(
-        title = "Task Manager",
-        subtitle = if (usingShizuku) "Shizuku full access" else "Standard mode",
+        title = "Active Apps",
+        subtitle = if (shizukuReady) "${filtered.size} running" else "Shizuku required",
         pageKey = "task_manager",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Rounded.Timer, "Refresh interval", onClick = { showIntervalPicker = true })
-            HeaderActionIcon(Icons.Rounded.Refresh, "Refresh", onClick = { scope.launch { loadProcesses() } })
-        }, contentBehindNavBar = true) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(top = LocalSpectraHeaderHeight.current)) {
-
-            // Shizuku badge
-            if (usingShizuku) {
-                PetalInfoCard(
-                    title = "Shizuku Active",
-                    subtitle = "Showing all running processes",
-                    icon = Icons.Rounded.CheckCircle,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            } else {
-                PetalInfoCard(
-                    title = "ActivityManager Mode",
-                    subtitle = "Enable Shizuku for full process list",
-                    icon = Icons.Rounded.Info,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
-
-            // RAM graph card
-            PetalGroupContainerCard(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text("RAM Usage", style = PetalText.cardTitle)
-                        Text("${totalMb - availMb} / $totalMb MB",
-                            style = PetalText.cardBody,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    val usedFraction = if (totalMb > 0) (totalMb - availMb).toFloat() / totalMb else 0f
-                    LinearProgressIndicator(
-                        progress = { usedFraction },
-                        modifier = Modifier.fillMaxWidth().height(10.dp).clip(CircleShape),
-                        color = when {
-                            usedFraction > 0.85f -> statusColors.danger
-                            usedFraction > 0.65f -> statusColors.warning
-                            else -> primaryColor
-                        },
-                        trackColor = primaryColor.copy(alpha = 0.15f)
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    if (ramHistory.size > 1) {
-                        Canvas(Modifier.fillMaxWidth().height(72.dp)) {
-                            val w = size.width; val h = size.height
-                            val pts = ramHistory.size
-                            val stepX = w / (pts - 1).coerceAtLeast(1)
-                            val fillPath = Path().apply {
-                                moveTo(0f, h)
-                                ramHistory.forEachIndexed { i, v -> lineTo(i * stepX, h - v * h) }
-                                lineTo((pts - 1) * stepX, h); close()
+            HeaderActionIcon(
+                icon = Icons.Rounded.Refresh,
+                contentDescription = "Refresh",
+                onClick = { refresh() },
+            )
+        },
+        contentBehindNavBar = true,
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = spectraNavBarContentPadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "ram_card") {
+                val frac = if (totalMb > 0L) (usedMb.toFloat() / totalMb.toFloat()).coerceIn(0f, 1f) else 0f
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(Icons.Rounded.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Text("Memory", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
-                            drawPath(fillPath, primaryColor.copy(alpha = 0.15f))
-                            val linePath = Path().apply {
-                                ramHistory.forEachIndexed { i, v ->
-                                    if (i == 0) moveTo(0f, h - v * h) else lineTo(i * stepX, h - v * h)
-                                }
-                            }
-                            drawPath(linePath, primaryColor, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-                            drawCircle(primaryColor, radius = 4.dp.toPx(),
-                                center = Offset((ramHistory.size - 1) * stepX, h - ramHistory.last() * h))
+                            Text(
+                                "${usedMb} / ${totalMb} MB",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
+                        LinearProgressIndicator(
+                            progress = { frac },
+                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                        )
+                        Text(
+                            "${availMb} MB available • ${apps.count { it.hasForegroundService }} with foreground services",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    Text("${processes.size} processes  •  auto-refreshes every ${intervalSec}s",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f))
                 }
             }
 
-            if (loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { SpectraContainedLoadingIndicator() }
+            if (!shizukuReady) {
+                item(key = "shizuku_needed") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.Memory,
+                        title = "Shizuku is not ready",
+                        subtitle = "Android blocks apps from reading other running processes. Connect Shizuku (or wireless ADB) to list active apps with exact PSS/RSS memory, foreground services, CPU, and force-stop controls.",
+                        isError = true,
+                        actionLabel = "Set up Shizuku",
+                        onAction = {
+                            navController.navigate(Screen.Shizuku.route) { launchSingleTop = true }
+                        },
+                    )
+                }
             } else {
-                LazyColumn(
-                    contentPadding = spectraNavBarContentPadding(top = 8.dp, bottom = 8.dp, includeHeader = false),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    items(processes.size, key = { idx -> val p = processes[idx]; "${p.packageName}_${p.pid}" }) { idx ->
-                        val proc = processes[idx]
-                        val pos = petalGroupPositionFor(idx, processes.size)
-                        val (badgeBg, badgeFg) = petalBadgeVariantFor(idx).colors()
-                        val maxMem = processes.firstOrNull()?.memoryMb ?: 1f
-                        val fraction = proc.memoryMb / maxMem
-                        val isKilling = killingPid == proc.pid
+                item(key = "controls") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text("Search active apps or packages") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (query.isNotEmpty()) {
+                                    IconButton(onClick = { query = "" }) {
+                                        Icon(Icons.Rounded.Clear, contentDescription = "Clear")
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(24.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                unfocusedBorderColor = Color.Transparent,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilterChip(
+                                selected = includeSystem,
+                                onClick = { includeSystem = !includeSystem },
+                                label = { Text("System apps") },
+                            )
+                        }
+                    }
+                }
 
-                        PetalGroupListRow(
+                if (loading && apps.isEmpty()) {
+                    item(key = "loading") {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 36.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SpectraContainedLoadingIndicator()
+                        }
+                    }
+                } else if (filtered.isEmpty()) {
+                    item(key = "empty") {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Memory,
+                            title = "No matching active apps",
+                            subtitle = if (query.isNotBlank()) "Try clearing your search filter." else "Tap refresh to query running processes.",
+                        )
+                    }
+                } else {
+                    itemsIndexed(filtered, key = { _, app -> app.packageName }) { index, app ->
+                        val pos = petalGroupPositionFor(index, filtered.size)
+                        ActiveAppRow(
+                            app = app,
                             position = pos,
-                            onClick = { selectedProc = proc },
-                            leading = {
-                                PetalGroupIconBadge(
-                                    icon = Icons.Rounded.Memory,
-                                    container = badgeBg,
-                                    tint = badgeFg,
-                                )
-                            },
-                            content = {
-                                Text(proc.name, style = PetalText.rowTitle, maxLines = 1)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(proc.packageName, style = PetalText.rowSubtitle, maxLines = 1)
-                                    if (proc.pid > 0) {
-                                        Text(
-                                            "PID ${proc.pid}",
-                                            style = PetalText.badge,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                        )
-                                    }
+                            stopping = stoppingPkg == app.packageName,
+                            onClick = { selectedApp = app },
+                            onStop = {
+                                scope.launch {
+                                    stoppingPkg = app.packageName
+                                    val ok = ActiveAppsHelper.forceStopApp(app.packageName)
+                                    stoppingPkg = null
+                                    Toast.makeText(
+                                        context,
+                                        if (ok) "Stopped ${app.appName}" else "Could not stop ${app.appName}",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    if (ok) refresh()
                                 }
-                                Spacer(Modifier.height(4.dp))
-                                LinearProgressIndicator(
-                                    progress = { fraction },
-                                    modifier = Modifier.fillMaxWidth(0.75f).height(4.dp).clip(CircleShape),
-                                    color = when {
-                                        fraction > 0.7f -> statusColors.danger
-                                        fraction > 0.4f -> statusColors.warning
-                                        else -> primaryColor
-                                    },
-                                    trackColor = primaryColor.copy(alpha = 0.12f),
-                                )
                             },
-                            trailing = {
-                                Column(
-                                    horizontalAlignment = Alignment.End,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Text(
-                                        "${"%.1f".format(proc.memoryMb)} MB",
-                                        style = PetalText.value,
-                                    )
-                                    PetalTonalButton(
-                                        onClick = {
-                                            killingPid = proc.pid
-                                            scope.launch {
-                                                killProcess(proc)
-                                                killingPid = -1
-                                            }
-                                        },
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                        enabled = !isKilling,
-                                    ) {
-                                        if (isKilling) {
-                                            PetalLoadingIndicator(Modifier.size(16.dp))
-                                        } else {
-                                            Text("Kill", style = PetalText.badge)
-                                        }
-                                    }
-                                }
+                            onAppInfo = {
+                                runCatching { context.startActivity(ActiveAppsHelper.appInfoIntent(app.packageName)) }
                             },
                         )
                     }
@@ -396,25 +294,197 @@ fun TaskManagerScreen(navController: NavController) {
         }
     }
 
-    if (showIntervalPicker) {
+    selectedApp?.let { app ->
         PetalBottomSheet(
-            onDismissRequest = { showIntervalPicker = false },
-            title = "Refresh Interval",
+            onDismissRequest = { selectedApp = null },
+            title = app.appName,
         ) {
-            PetalRowGroup {
-                intervalOptions.forEach { (sec, label) ->
-                    radio(
-                        icon = Icons.Rounded.Timer,
-                        title = label,
-                        selected = intervalSec == sec,
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                DetailLine("Package", app.packageName)
+                if (app.versionName.isNotBlank()) DetailLine("Version", app.versionName)
+                DetailLine("State", if (app.hasForegroundService) "${app.processState} (FG Service)" else app.processState)
+                DetailLine("PID / UID", "${if (app.pid > 0) app.pid else "—"} / ${app.uid}")
+                DetailLine("PSS / RSS", "${formatKb(app.pssKb)} / ${formatKb(maxOf(app.rssKb, app.vmRssKb))}")
+                if (app.cpuPercent > 0f) DetailLine("CPU", String.format(Locale.US, "%.1f%%", app.cpuPercent))
+                if (app.uptime.isNotBlank()) DetailLine("Uptime", app.uptime)
+
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    PetalTonalButton(
                         onClick = {
-                            intervalSec = sec
-                            scope.launch { AppPreferences.set(AppPreferences.TASK_UPDATE_INTERVAL, sec) }
-                            showIntervalPicker = false
+                            selectedApp = null
+                            runCatching { context.startActivity(ActiveAppsHelper.appInfoIntent(app.packageName)) }
                         },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("App info")
+                    }
+                    PetalButton(
+                        onClick = {
+                            val target = app
+                            selectedApp = null
+                            scope.launch {
+                                stoppingPkg = target.packageName
+                                val ok = ActiveAppsHelper.forceStopApp(target.packageName)
+                                stoppingPkg = null
+                                Toast.makeText(
+                                    context,
+                                    if (ok) "Stopped ${target.appName}" else "Could not stop ${target.appName}",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                                if (ok) refresh()
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.StopCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Stop")
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveAppRow(
+    app: ActiveAppInfo,
+    position: PetalGroupPosition,
+    stopping: Boolean,
+    onClick: () -> Unit,
+    onStop: () -> Unit,
+    onAppInfo: () -> Unit,
+) {
+    val context = LocalContext.current
+    val iconBitmap by produceState<Bitmap?>(initialValue = null, key1 = app.packageName) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96)
+            }.getOrNull()
+        }
+    }
+    val memText = formatKb(app.memoryKb)
+    val rssKb = maxOf(app.rssKb, app.vmRssKb)
+    val subParts = buildList {
+        add(app.processState)
+        if (rssKb > 0L && app.pssKb > 0L) add("RSS ${formatKb(rssKb)}")
+        if (app.cpuPercent > 0f) add(String.format(Locale.US, "%.1f%% CPU", app.cpuPercent))
+        if (app.uptime.isNotBlank()) add(app.uptime)
+    }.joinToString(" • ")
+
+    PetalGroupContainerCard(position = position) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (iconBitmap != null) {
+                Image(
+                    bitmap = iconBitmap!!.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
+
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        app.appName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (app.hasForegroundService) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = CircleShape,
+                        ) {
+                            Text(
+                                "FG",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                            )
+                        }
+                    }
+                }
+                Text(
+                    subParts,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    memText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(onClick = onAppInfo, modifier = Modifier.size(30.dp)) {
+                        Icon(Icons.Rounded.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
+                    }
+                    Button(
+                        onClick = onStop,
+                        enabled = !stopping,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.height(30.dp),
+                    ) {
+                        Text(if (stopping) "..." else "Stop", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DetailLine(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+    }
+}
+
+private fun formatKb(kb: Long): String {
+    if (kb <= 0L) return "0 MB"
+    val mb = kb / 1024.0
+    return if (mb >= 1024.0) String.format(Locale.US, "%.2f GB", mb / 1024.0)
+    else String.format(Locale.US, "%.0f MB", mb)
 }

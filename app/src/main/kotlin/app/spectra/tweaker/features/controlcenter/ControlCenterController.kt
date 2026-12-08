@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.ViewGroup
@@ -30,6 +31,8 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.spectra.tweaker.MainActivity
 import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
+import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
+import app.spectra.tweaker.features.taskmanager.ActiveAppsHelper
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +88,8 @@ class ControlCenterController(
     val openState = mutableStateOf(false)
     val editing = mutableStateOf(false)
     val config = mutableStateOf<CcConfig?>(null)
+    val activeApps = mutableStateOf<List<ActiveAppInfo>>(emptyList())
+    val showActiveAppsSheet = mutableStateOf(false)
 
     /** A blurred screenshot, only when the window cannot blur what is behind it. */
     val backdrop = mutableStateOf<Bitmap?>(null)
@@ -167,6 +172,7 @@ class ControlCenterController(
         params = lp
 
         state.start()
+        refreshActiveApps()
         scope.launch {
             CcPrefs.configFlow().collect { cfg ->
                 config.value = cfg
@@ -309,6 +315,26 @@ class ControlCenterController(
         }
     }
 
+    fun refreshActiveApps() {
+        scope.launch(Dispatchers.IO) {
+            val list = runCatching { ActiveAppsHelper.getForegroundServiceApps(app) }.getOrDefault(emptyList())
+            activeApps.value = list
+        }
+    }
+
+    fun stopActiveApp(pkg: String) {
+        scope.launch(Dispatchers.IO) {
+            val ok = runCatching { ActiveAppsHelper.forceStopApp(pkg) }.getOrDefault(false)
+            if (!ok) toast("Could not stop app (connect Shizuku).")
+            refreshActiveApps()
+        }
+    }
+
+    fun openAppInfo(pkg: String) {
+        showActiveAppsSheet.value = false
+        launch(ActiveAppsHelper.appInfoIntent(pkg))
+    }
+
     fun openMediaApp(pkg: String) {
         val intent = app.packageManager.getLaunchIntentForPackage(pkg) ?: return
         launch(intent)
@@ -369,6 +395,16 @@ class ControlCenterController(
                 }
                 state.requestRefresh(150L)
             }
+            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE -> scope.launch {
+                if (!CcActions.clickSystemTile(spec.id)) {
+                    val fallback = CcActions.detailsIntent(spec.id)
+                    if (fallback != null) {
+                        launch(fallback)
+                    } else {
+                        toast("${spec.label} needs Shizuku, wireless ADB or root.")
+                    }
+                }
+            }
         }
     }
 
@@ -377,15 +413,38 @@ class ControlCenterController(
         if (intent != null) launch(intent) else toast("Nothing more to show for this tile.")
     }
 
+    private var lastBrightnessWriteMs = 0L
+    private var lastBrightnessShellMs = 0L
+    @Volatile private var brightnessShellInFlight = false
+
     fun onBrightnessChange(value: Float) {
-        CcBrightness.writeLive(app, value)
+        val now = SystemClock.uptimeMillis()
+        if (Settings.System.canWrite(app)) {
+            if (now - lastBrightnessWriteMs >= 32L) {
+                lastBrightnessWriteMs = now
+                CcBrightness.writeLive(app, value)
+            }
+        } else if (!brightnessShellInFlight && now - lastBrightnessShellMs >= 100L) {
+            lastBrightnessShellMs = now
+            brightnessShellInFlight = true
+            scope.launch(Dispatchers.IO) {
+                try {
+                    CcBrightness.commitViaShell(app, value)
+                } finally {
+                    brightnessShellInFlight = false
+                }
+            }
+        }
     }
 
-    /** Without "Modify system settings" the value is applied once, through the shell, on release. */
+    /** Always commits the final brightness value on release (live or via shell). */
     fun onBrightnessFinished(value: Float) {
-        if (!Settings.System.canWrite(app)) {
+        lastBrightnessWriteMs = SystemClock.uptimeMillis()
+        if (Settings.System.canWrite(app)) {
+            CcBrightness.writeLive(app, value)
+        } else {
             scope.launch(Dispatchers.IO) {
-                if (!CcBrightness.commitViaShell(value)) {
+                if (!CcBrightness.commitViaShell(app, value)) {
                     toast("Allow \"Modify system settings\" or connect Shizuku to change brightness.")
                 }
             }

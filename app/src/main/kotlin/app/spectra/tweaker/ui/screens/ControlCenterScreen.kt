@@ -54,6 +54,8 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.controlcenter.CC_STYLE_15
 import app.spectra.tweaker.features.controlcenter.CC_STYLE_17
+import app.spectra.tweaker.features.controlcenter.CcActions
+import app.spectra.tweaker.features.controlcenter.CcDebugState
 import app.spectra.tweaker.features.controlcenter.CcPrefs
 import app.spectra.tweaker.features.controlcenter.CcTiles
 import app.spectra.tweaker.services.SpectraAccessibilityService
@@ -120,6 +122,9 @@ fun ControlCenterScreen(navController: NavController) {
     var dndAccess by remember { mutableStateOf(hasDndAccess(context)) }
     var listenerOn by remember { mutableStateOf(PermissionManager.isNotificationListenerEnabled(context)) }
     val shizukuReady by ShizukuManager.readyFlow.collectAsState()
+    val debugSavedSide by CcDebugState.savedZoneSide.collectAsState()
+    val debugZoneAdded by CcDebugState.zoneWindowAdded.collectAsState()
+    val debugLastPull by CcDebugState.lastPullStartPanel.collectAsState()
     LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     DisposableEffect(lifecycleOwner) {
@@ -314,6 +319,11 @@ fun ControlCenterScreen(navController: NavController) {
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            Text(
+                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"}, last pull=$debugLastPull",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -467,12 +477,37 @@ fun ControlCenterScreen(navController: NavController) {
             item(key = "sec_mirror") {
                 FilledTonalButton(
                     onClick = {
-                        val raw = runCatching { Settings.Secure.getString(context.contentResolver, "sysui_qs_tiles") }.getOrNull()
                         scope.launch {
-                            AppPreferences.set(AppPreferences.CC_LAYOUT_15, CcTiles.serialize(CcTiles.fromSystemSpecs(raw, CC_STYLE_15)))
-                            AppPreferences.set(AppPreferences.CC_LAYOUT_17, CcTiles.serialize(CcTiles.fromSystemSpecs(raw, CC_STYLE_17)))
+                            val (raw, source) = CcActions.readSystemQsTiles(context)
+                            if (raw.isNullOrBlank()) {
+                                val reason = if (ShizukuManager.isReady()) {
+                                    "System Quick Settings list was empty or unavailable."
+                                } else {
+                                    "Could not read system Quick Settings (connect Shizuku or grant permission)."
+                                }
+                                Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+                                return@launch
+                            }
+                            val layout15 = CcTiles.fromSystemSpecsOrNull(raw, CC_STYLE_15)
+                            val layout17 = CcTiles.fromSystemSpecsOrNull(raw, CC_STYLE_17)
+                            if (layout15 == null || layout17 == null) {
+                                Toast.makeText(
+                                    context,
+                                    "No supported Quick Settings tiles matched ($raw).",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                                return@launch
+                            }
+                            AppPreferences.set(AppPreferences.CC_LAYOUT_15, CcTiles.serialize(layout15))
+                            AppPreferences.set(AppPreferences.CC_LAYOUT_17, CcTiles.serialize(layout17))
+                            val names = layout17.take(4).joinToString(", ") { CcTiles.get(it.id)?.label ?: it.id }
+                            val more = if (layout17.size > 4) " +${layout17.size - 4} more" else ""
+                            Toast.makeText(
+                                context,
+                                "Copied ${layout17.size} tiles via $source: $names$more",
+                                Toast.LENGTH_LONG,
+                            ).show()
                         }
-                        Toast.makeText(context, "Tiles copied from your system Quick Settings", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text("Copy tiles from system Quick Settings") }

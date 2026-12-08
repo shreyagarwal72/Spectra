@@ -17,7 +17,14 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.abs
+
+object CcDebugState {
+    val savedZoneSide = MutableStateFlow(CcPrefs.ZONE_SPLIT)
+    val zoneWindowAdded = MutableStateFlow(false)
+    val lastPullStartPanel = MutableStateFlow("None")
+}
 
 /** Receives a pull-down that starts in the edge zone. */
 interface CcGestureSink {
@@ -45,6 +52,12 @@ object CcShadeDetector {
         val haystack = ((cls ?: "") + " " + text).lowercase()
         val custom = keyword.trim().lowercase()
         if (custom.isNotEmpty()) return haystack.contains(custom)
+        // Do not hijack the system notification shade as Quick Settings.
+        if (haystack.contains("notification shade") ||
+            (haystack.contains("notifications") && !haystack.contains("quick settings") && !haystack.contains("quicksettings"))
+        ) {
+            return false
+        }
         return haystack.contains("quick settings") ||
             haystack.contains("quicksettings") ||
             haystack.contains("qspanel")
@@ -66,7 +79,7 @@ class ControlCenterEdgeZone(
     private val handler = Handler(Looper.getMainLooper())
 
     private var view: ZoneView? = null
-    private var side = CcPrefs.ZONE_RIGHT
+    private var side = CcPrefs.ZONE_SPLIT
     private var widthFraction = 0.5f
     private var allowLocked = false
     private var receiverRegistered = false
@@ -84,15 +97,19 @@ class ControlCenterEdgeZone(
         this.side = side
         this.widthFraction = widthFraction.coerceIn(0.2f, 1f)
         this.allowLocked = allowLocked
+        CcDebugState.savedZoneSide.value = side
         if (view == null) {
             val v = ZoneView(context, sink, { this.side == CcPrefs.ZONE_SPLIT }) { handler.post(relayout) }
             try {
                 windowManager.addView(v, buildParams())
                 view = v
+                CcDebugState.zoneWindowAdded.value = true
             } catch (_: Exception) {
+                CcDebugState.zoneWindowAdded.value = false
                 return
             }
         } else {
+            CcDebugState.zoneWindowAdded.value = true
             place()
         }
         registerReceiver()
@@ -107,6 +124,7 @@ class ControlCenterEdgeZone(
         }
         view?.let { runCatching { windowManager.removeView(it) } }
         view = null
+        CcDebugState.zoneWindowAdded.value = false
     }
 
     private fun registerReceiver() {
@@ -131,7 +149,7 @@ class ControlCenterEdgeZone(
         val res = context.resources
         val id = res.getIdentifier("status_bar_height", "dimen", "android")
         val px = if (id > 0) res.getDimensionPixelSize(id) else 0
-        return px.coerceAtLeast((24 * res.displayMetrics.density).toInt())
+        return px.coerceAtLeast((42 * res.displayMetrics.density).toInt())
     }
 
     private fun buildParams(): WindowManager.LayoutParams {
@@ -210,8 +228,9 @@ class ControlCenterEdgeZone(
                     tracker?.addMovement(e)
                     val dy = e.rawY - downY
                     val dx = e.rawX - downX
-                    if (!pulling && !rejected && dy > slop && dy > abs(dx)) {
-                        val panel = if (isSplit() && downX < resources.displayMetrics.widthPixels / 2f)
+                    if (!pulling && !rejected && dy > slop * 0.7f && dy >= abs(dx) * 0.8f) {
+                        val splitX = if (width > 0) width / 2f else resources.displayMetrics.widthPixels / 2f
+                        val panel = if (isSplit() && downX < splitX)
                             ControlCenterController.PANEL_NOTIFICATIONS else ControlCenterController.PANEL_CONTROLS
                         pulling = sink.onPullStart(panel)
                         rejected = !pulling

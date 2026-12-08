@@ -3,9 +3,15 @@ package app.spectra.tweaker.features.controlcenter
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
@@ -23,6 +29,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +40,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +54,8 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -54,12 +65,14 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,9 +82,15 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.core.graphics.drawable.toBitmap
+import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -107,7 +126,6 @@ import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 
 // ---- root ----------------------------------------------------------------------------------
@@ -243,6 +261,14 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             }
             CcGrabber()
         }
+
+        CcActiveAppsSheet(
+            visible = controller.showActiveAppsSheet.value,
+            apps = controller.activeApps.value,
+            onDismiss = { controller.showActiveAppsSheet.value = false },
+            onStop = { controller.stopActiveApp(it) },
+            onAppInfo = { controller.openAppInfo(it) },
+        )
     }
 }
 
@@ -397,8 +423,10 @@ private fun CcSliders(controller: ControlCenterController, cfg: CcConfig, snapsh
 }
 
 /**
- * Android 17: Material 3 Expressive slider (filled track, a gap, a vertical handle, a gap, then the
- * remaining track). Android 15: the system pill slider with no handle and the icon at the start.
+ * Android 17: Material 3 Expressive slider (filled track, gap, vertical handle, gap, remaining track
+ * ending in a round stop-indicator circle).
+ * Android 15: light full-width pill with the icon at the right end inside the pill, a filled
+ * portion in the accent colour and no handle.
  */
 @Composable
 private fun CcSlider(
@@ -452,13 +480,22 @@ private fun CcSlider(
                     }
                     // Handle
                     drawRoundRect(fill, topLeft = Offset(handleX, 0f), size = Size(handleW, h), cornerRadius = small)
-                    // Remaining track
+                    // Remaining track + round end circle
                     val restX = handleX + handleW + gap
                     val restW = size.width - restX
                     if (restW > 0f) {
                         drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(restW, h), cornerRadius = big)
                         val cap = minOf(restW, h / 2f)
                         drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(cap, h), cornerRadius = small)
+                        val dotRadius = 3.dp.toPx()
+                        val dotCenterX = size.width - 10.dp.toPx()
+                        if (dotCenterX - dotRadius > restX + 2.dp.toPx()) {
+                            drawCircle(
+                                color = fill,
+                                radius = dotRadius,
+                                center = Offset(dotCenterX, h / 2f),
+                            )
+                        }
                     }
                 } else {
                     drawRect(fill, size = Size(size.width * v, h))
@@ -481,14 +518,18 @@ private fun CcSlider(
                     },
                 )
             },
-        contentAlignment = Alignment.CenterStart,
+        contentAlignment = if (is17) Alignment.CenterStart else Alignment.CenterEnd,
     ) {
         Icon(
             icon,
             contentDescription = null,
-            tint = if (value > 0.08f) scheme.onPrimary else scheme.onSurfaceVariant,
+            tint = if (is17) {
+                if (value > 0.08f) scheme.onPrimary else scheme.onSurfaceVariant
+            } else {
+                if (value > 0.90f) scheme.onPrimary else scheme.onSurfaceVariant
+            },
             modifier = Modifier
-                .padding(start = 18.dp)
+                .then(if (is17) Modifier.padding(start = 18.dp) else Modifier.padding(end = 18.dp))
                 .size(24.dp),
         )
     }
@@ -986,32 +1027,222 @@ private fun CcRoundButton(icon: ImageVector, description: String, accent: Boolea
 @Composable
 private fun CcFooter(controller: ControlCenterController) {
     val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
+    val activeCount = controller.activeApps.value.size
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (activeCount > 0) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .clip(CircleShape)
+                    .background(scheme.surfaceContainerHigh.copy(alpha = 0.78f))
+                    .pointerInput(Unit) {
+                        detectTapGestures {
+                            controller.refreshActiveApps()
+                            controller.showActiveAppsSheet.value = true
+                        }
+                    }
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.Memory, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
+                Text(
+                    if (activeCount == 1) "1 app is active" else "$activeCount apps are active",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(Icons.Rounded.ChevronRight, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clip(CircleShape)
+                    .background(scheme.surfaceContainerHigh.copy(alpha = 0.72f))
+                    .pointerInput(Unit) { detectTapGestures { controller.openSpectraSettings() } }
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
+                Text(
+                    "Settings",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            CcRoundButton(Icons.Rounded.Settings, "Android settings", accent = false) {
+                controller.launch(Intent(Settings.ACTION_SETTINGS))
+            }
+            CcRoundButton(Icons.Rounded.PowerSettingsNew, "Power menu", accent = true) {
+                controller.onTileClick(CcTiles.get(CcTiles.POWER)!!)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CcActiveAppsSheet(
+    visible: Boolean,
+    apps: List<ActiveAppInfo>,
+    onDismiss: () -> Unit,
+    onStop: (String) -> Unit,
+    onAppInfo: (String) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val context = LocalContext.current
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(),
+        exit = fadeOut(),
+    ) {
+        Box(
             Modifier
-                .weight(1f)
-                .height(48.dp)
-                .clip(CircleShape)
-                .background(scheme.surfaceContainerHigh.copy(alpha = 0.72f))
-                .pointerInput(Unit) { detectTapGestures { controller.openSpectraSettings() } }
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.45f))
+                .pointerInput(Unit) { detectTapGestures { onDismiss() } },
+        )
+    }
+
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = slideInVertically(initialOffsetY = { it }),
+            exit = slideOutVertically(targetOffsetY = { it }),
         ) {
-            Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
-            Text(
-                "Settings",
-                style = MaterialTheme.typography.labelLarge,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        CcRoundButton(Icons.Rounded.Settings, "Android settings", accent = false) {
-            controller.launch(Intent(Settings.ACTION_SETTINGS))
-        }
-        CcRoundButton(Icons.Rounded.PowerSettingsNew, "Power menu", accent = true) {
-            controller.onTileClick(CcTiles.get(CcTiles.POWER)!!)
+            Surface(
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = scheme.surfaceContainerLow,
+                tonalElevation = 6.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 460.dp)
+                    .pointerInput(Unit) { detectTapGestures { /* consume */ } },
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Spacer(
+                            Modifier
+                                .width(36.dp)
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(scheme.onSurfaceVariant.copy(alpha = 0.4f))
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            Text(
+                                "Active apps",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                "${apps.size} running foreground ${if (apps.size == 1) "service" else "services"}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = onDismiss) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Close")
+                        }
+                    }
+
+                    if (apps.isEmpty()) {
+                        Text(
+                            "No active foreground services.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 20.dp),
+                        )
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp),
+                        ) {
+                            items(apps, key = { it.packageName }) { app ->
+                                val iconBitmap by produceState<Bitmap?>(initialValue = null, key1 = app.packageName) {
+                                    value = withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96)
+                                        }.getOrNull()
+                                    }
+                                }
+                                val ramText = if (app.memoryKb > 0L) {
+                                    String.format(Locale.US, "%.0f MB", app.memoryKb / 1024.0)
+                                } else {
+                                    "Active"
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = scheme.surfaceContainerHigh,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        if (iconBitmap != null) {
+                                            Image(
+                                                bitmap = iconBitmap!!.asImageBitmap(),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
+                                            )
+                                        } else {
+                                            Box(
+                                                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(scheme.secondaryContainer),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(Icons.Rounded.Memory, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                                            }
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                app.appName,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                ramText,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = scheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        IconButton(onClick = { onAppInfo(app.packageName) }, modifier = Modifier.size(34.dp)) {
+                                            Icon(Icons.Rounded.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
+                                        }
+                                        FilledTonalButton(
+                                            onClick = { onStop(app.packageName) },
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                            colors = ButtonDefaults.filledTonalButtonColors(),
+                                            modifier = Modifier.height(34.dp),
+                                        ) {
+                                            Text("Stop", style = MaterialTheme.typography.labelMedium)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

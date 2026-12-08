@@ -137,6 +137,11 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
     private var ccClosedAt = 0L
+    private var ccOpenedAt = 0L
+    private var ccLastPullPanel = app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS
+    private var ccLastPullAt = 0L
+    private var currentForegroundPkg: String? = null
+    private var ccOpenedForegroundPkg: String? = null
 
     // Screen-off long press actions
     private var screenOffActionsEnabled  = false
@@ -344,6 +349,8 @@ class SpectraAccessibilityService : AccessibilityService() {
     fun openControlCenter(panel: Int = app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS) {
         mainScope.launch {
             if (ccController != null) return@launch
+            ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
+            ccOpenedAt = System.currentTimeMillis()
             val c = newControlCenter()
             if (c.prepare(panel)) {
                 ccController = c
@@ -365,6 +372,16 @@ class SpectraAccessibilityService : AccessibilityService() {
     private val ccSink = object : app.spectra.tweaker.features.controlcenter.CcGestureSink {
         override fun onPullStart(panel: Int): Boolean {
             if (!ccEnabled || ccController != null) return false
+            ccLastPullPanel = panel
+            ccLastPullAt = System.currentTimeMillis()
+            app.spectra.tweaker.features.controlcenter.CcDebugState.lastPullStartPanel.value =
+                if (panel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS) {
+                    "Notifications"
+                } else {
+                    "Controls"
+                }
+            ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
+            ccOpenedAt = System.currentTimeMillis()
             val c = newControlCenter()
             if (!runCatching { c.prepare(panel) }.getOrDefault(false)) return false
             ccController = c
@@ -382,6 +399,7 @@ class SpectraAccessibilityService : AccessibilityService() {
 
     private fun syncControlCenterZone() {
         mainScope.launch {
+            app.spectra.tweaker.features.controlcenter.CcDebugState.savedZoneSide.value = ccZoneSide
             if (ccEnabled && ccEdgeZoneOn) {
                 val zone = ccZone ?: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone(
                     this@SpectraAccessibilityService, ccSink
@@ -390,6 +408,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             } else {
                 ccZone?.hide()
                 ccZone = null
+                app.spectra.tweaker.features.controlcenter.CcDebugState.zoneWindowAdded.value = false
                 ccController?.dismissNow()
             }
         }
@@ -735,13 +754,33 @@ class SpectraAccessibilityService : AccessibilityService() {
         val cls = event.className?.toString()
         val text = event.text.joinToString(" ") { it?.toString().orEmpty() }.trim()
         val ours = pkg == packageName
+        val isSystemUi = pkg?.contains("systemui", ignoreCase = true) == true
+        val isIme = pkg?.contains("inputmethod", ignoreCase = true) == true ||
+            cls?.contains("InputMethod", ignoreCase = true) == true
+        val isTransient = cls != null && (
+            cls.contains("Dialog", ignoreCase = true) ||
+                cls.contains("Popup", ignoreCase = true) ||
+                cls.contains("Toast", ignoreCase = true) ||
+                cls.contains("Tooltip", ignoreCase = true) ||
+                cls.contains("BottomSheet", ignoreCase = true)
+            )
+        if (!ours && !pkg.isNullOrBlank() && !isSystemUi && !isIme && !isTransient) {
+            currentForegroundPkg = pkg
+        }
 
-        // A Control Center that is on screen closes when another app or window comes to the front.
+        // Only close Control Center on real navigation (Home, Recents, or a new app launch).
+        // Ignore dialogs, IME, SystemUI transient events, and events from the already-open foreground app.
         ccController?.let { cc ->
-            if (!ours && pkg != null && !pkg.contains("systemui", ignoreCase = true) &&
-                !pkg.contains("inputmethod", ignoreCase = true) && cc.isShowing
+            if (cc.isShowing && !ours && !pkg.isNullOrBlank() && !isIme && !isTransient &&
+                System.currentTimeMillis() - ccOpenedAt > 450L
             ) {
-                cc.requestClose()
+                val isRecents = cls?.contains("Recents", ignoreCase = true) == true ||
+                    cls?.contains("Overview", ignoreCase = true) == true
+                val isHome = cls?.contains("Launcher", ignoreCase = true) == true || isDefaultHomePackage(pkg)
+                val isNewAppLaunch = !isSystemUi && ccOpenedForegroundPkg != null && pkg != ccOpenedForegroundPkg && cc.isOpen
+                if (isRecents || isHome || isNewAppLaunch) {
+                    cc.requestClose()
+                }
             }
         }
 
@@ -808,8 +847,11 @@ class SpectraAccessibilityService : AccessibilityService() {
             if (PowerDialogDetector.matches(pkg, cls)) return
         }
 
-        // Control Center: cover the system Quick Settings when it opens by any route.
-        if (ccEnabled && ccCoverQs && !ours && ccController == null &&
+        // Control Center: cover the system Quick Settings when it opens by any route
+        // (but never when the notification shade opened or right after a notification-panel pull).
+        val recentNotifPull = ccLastPullPanel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS &&
+            System.currentTimeMillis() - ccLastPullAt < 1500L
+        if (ccEnabled && ccCoverQs && !ours && ccController == null && !recentNotifPull &&
             System.currentTimeMillis() - ccClosedAt > 900L &&
             app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
         ) {
@@ -1003,6 +1045,14 @@ class SpectraAccessibilityService : AccessibilityService() {
         super.onConfigurationChanged(newConfig)
         // Rotation or a size change: close the panel so it never sits at the wrong size.
         ccController?.dismissNow()
+    }
+
+    private fun isDefaultHomePackage(pkg: String): Boolean = try {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val res = packageManager.resolveActivity(intent, 0)
+        res?.activityInfo?.packageName == pkg
+    } catch (_: Exception) {
+        false
     }
 
     override fun onInterrupt() {}

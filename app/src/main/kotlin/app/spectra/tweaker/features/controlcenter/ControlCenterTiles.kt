@@ -7,25 +7,37 @@ import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DevicesOther
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FlashlightOff
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.InvertColors
 import androidx.compose.material.icons.rounded.LocationOff
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Nfc
+import androidx.compose.material.icons.rounded.NightlightRound
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material.icons.rounded.WifiTethering
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.ui.graphics.vector.ImageVector
 
 const val CC_STYLE_15 = "android15"
@@ -70,6 +82,16 @@ object CcTiles {
     const val LOCK = "lock"
     const val POWER = "power"
     const val PRIVATE_DNS = "private_dns"
+    const val INVERSION = "inversion"
+    const val NIGHT_LIGHT = "night"
+    const val EXTRA_DIM = "reduce_brightness"
+    const val ONE_HANDED = "onehanded"
+    const val MIC_ACCESS = "mictoggle"
+    const val CAMERA_ACCESS = "cameratoggle"
+    const val DEVICE_CONTROLS = "controls"
+    const val QR_SCANNER = "qr_code_scanner"
+    const val SCREEN_RECORD = "screenrecord"
+    const val WORK_PROFILE = "work"
 
     /** Tiles of other apps (from the system tile list) are ids like "c!pkg!cls". */
     const val CUSTOM_PREFIX = "c!"
@@ -88,6 +110,16 @@ object CcTiles {
         CcTileSpec(HOTSPOT, "Hotspot", Icons.Rounded.WifiTethering, hasDetails = true),
         CcTileSpec(NFC, "NFC", Icons.Rounded.Nfc),
         CcTileSpec(PRIVATE_DNS, "Private DNS", Icons.Rounded.Dns, shortLabel = "DNS"),
+        CcTileSpec(INVERSION, "Color inversion", Icons.Rounded.InvertColors, shortLabel = "Invert"),
+        CcTileSpec(NIGHT_LIGHT, "Night Light", Icons.Rounded.NightlightRound, shortLabel = "Night"),
+        CcTileSpec(EXTRA_DIM, "Extra dim", Icons.Rounded.BrightnessLow, shortLabel = "Extra dim"),
+        CcTileSpec(ONE_HANDED, "One-handed", Icons.Rounded.Smartphone, shortLabel = "1-handed"),
+        CcTileSpec(MIC_ACCESS, "Mic access", Icons.Rounded.Mic, Icons.Rounded.MicOff, shortLabel = "Mic"),
+        CcTileSpec(CAMERA_ACCESS, "Camera access", Icons.Rounded.Videocam, Icons.Rounded.VideocamOff, shortLabel = "Camera"),
+        CcTileSpec(DEVICE_CONTROLS, "Device controls", Icons.Rounded.DevicesOther, kind = CcKind.ACTION, shortLabel = "Controls"),
+        CcTileSpec(QR_SCANNER, "QR scanner", Icons.Rounded.QrCodeScanner, kind = CcKind.ACTION, shortLabel = "QR scan"),
+        CcTileSpec(SCREEN_RECORD, "Screen record", Icons.Rounded.FiberManualRecord, kind = CcKind.ACTION, shortLabel = "Record"),
+        CcTileSpec(WORK_PROFILE, "Work profile", Icons.Rounded.Work, kind = CcKind.ACTION, shortLabel = "Work"),
         CcTileSpec(CAST, "Cast", Icons.Rounded.Cast, kind = CcKind.ACTION),
         CcTileSpec(ALARM, "Alarm", Icons.Rounded.Alarm, kind = CcKind.ACTION),
         CcTileSpec(SCREENSHOT, "Screenshot", Icons.Rounded.Screenshot, kind = CcKind.ACTION),
@@ -125,10 +157,18 @@ object CcTiles {
     }
 
     /** Maps the phone's own tile list (Settings.Secure sysui_qs_tiles) onto Spectra tiles, in order. */
-    fun fromSystemSpecs(raw: String?, style: String): List<CcLayoutItem> {
+    fun fromSystemSpecs(raw: String?, style: String): List<CcLayoutItem> =
+        fromSystemSpecsOrNull(raw, style) ?: defaultLayout(style)
+
+    /**
+     * Maps the phone's own tile list (Settings.Secure sysui_qs_tiles) onto Spectra tiles without
+     * falling back to the default layout. Returns null if nothing could be mapped.
+     */
+    fun fromSystemSpecsOrNull(raw: String?, style: String): List<CcLayoutItem>? {
         val ids = ArrayList<String>()
         for (spec in raw.orEmpty().split(',')) {
             val t = spec.trim()
+            if (t.isEmpty() || t == "null") continue
             val id = when {
                 t == "wifi" || t == "internet" -> INTERNET
                 t == "cell" -> DATA
@@ -139,11 +179,22 @@ object CcTiles {
                 t == "rotation" -> ROTATE
                 t == "location" -> LOCATION
                 t == "hotspot" -> HOTSPOT
-                t == "saver" -> SAVER
+                t == "battery" || t == "saver" -> SAVER
                 t == "dark" -> DARK
                 t == "nfc" -> NFC
                 t == "cast" -> CAST
                 t == "alarm" -> ALARM
+                t == "controls" -> DEVICE_CONTROLS
+                t == "inversion" -> INVERSION
+                t == "night" -> NIGHT_LIGHT
+                t == "reduce_brightness" -> EXTRA_DIM
+                t == "qr_code_scanner" -> QR_SCANNER
+                t == "screenrecord" -> SCREEN_RECORD
+                t == "onehanded" -> ONE_HANDED
+                t == "font_scaling" -> FONT
+                t == "work" -> WORK_PROFILE
+                t == "mictoggle" -> MIC_ACCESS
+                t == "cameratoggle" -> CAMERA_ACCESS
                 t.startsWith("custom(") && t.endsWith(")") -> {
                     val comp = t.removePrefix("custom(").removeSuffix(")")
                     val pkg = comp.substringBefore('/')
@@ -155,7 +206,7 @@ object CcTiles {
             } ?: continue
             if (id !in ids) ids += id
         }
-        if (ids.isEmpty()) return defaultLayout(style)
+        if (ids.isEmpty()) return null
         return ids.mapIndexed { i, id ->
             val wide = if (style == CC_STYLE_15) true else i < 4
             CcLayoutItem(id, wide)

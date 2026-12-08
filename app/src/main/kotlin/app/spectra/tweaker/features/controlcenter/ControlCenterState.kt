@@ -68,6 +68,10 @@ data class CcSnapshot(
     val saverOn: Boolean = false,
     val darkOn: Boolean = false,
     val nfcOn: Boolean = false,
+    val inversionOn: Boolean = false,
+    val nightLightOn: Boolean = false,
+    val extraDimOn: Boolean = false,
+    val oneHandedOn: Boolean = false,
     val nextAlarm: String? = null,
     val fontScale: Float = 1f,
     val brightness: Float = 0.5f,
@@ -142,6 +146,10 @@ class CcStateHolder(context: Context) {
             CcTiles.SAVER -> s.saverOn
             CcTiles.DARK -> s.darkOn
             CcTiles.NFC -> s.nfcOn
+            CcTiles.INVERSION -> s.inversionOn
+            CcTiles.NIGHT_LIGHT -> s.nightLightOn
+            CcTiles.EXTRA_DIM -> s.extraDimOn
+            CcTiles.ONE_HANDED -> s.oneHandedOn
             CcTiles.HOTSPOT -> hotspotOn.value
             CcTiles.PRIVATE_DNS -> runCatching {
                 Settings.Global.getString(app.contentResolver, "private_dns_mode").let { it != null && it != "off" }
@@ -163,7 +171,8 @@ class CcStateHolder(context: Context) {
             CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
             CcTiles.ALARM -> s.nextAlarm ?: "No alarm"
             CcTiles.FONT -> "${(s.fontScale * 100f).roundToInt()}%"
-            CcTiles.CAST, CcTiles.SCREENSHOT, CcTiles.LOCK, CcTiles.POWER -> ""
+            CcTiles.CAST, CcTiles.SCREENSHOT, CcTiles.LOCK, CcTiles.POWER,
+            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE -> ""
             else -> if (on) "On" else "Off"
         }
     }
@@ -202,6 +211,21 @@ class CcStateHolder(context: Context) {
 
     private val observer = object : ContentObserver(main) {
         override fun onChange(selfChange: Boolean) = requestRefresh()
+        override fun onChange(selfChange: Boolean, uri: android.net.Uri?) {
+            val key = uri?.lastPathSegment
+            if (key == Settings.System.SCREEN_BRIGHTNESS ||
+                key == "screen_brightness_float" ||
+                key == Settings.System.SCREEN_BRIGHTNESS_MODE ||
+                key == "screen_auto_brightness_adj"
+            ) {
+                snapshot.value = snapshot.value.copy(
+                    brightness = CcBrightness.read(app),
+                    autoBrightness = CcBrightness.isAuto(app),
+                )
+            } else {
+                requestRefresh()
+            }
+        }
     }
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
@@ -253,11 +277,17 @@ class CcStateHolder(context: Context) {
         val cr = app.contentResolver
         listOf(
             Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),
+            Settings.System.getUriFor("screen_brightness_float"),
             Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS_MODE),
+            Settings.System.getUriFor("screen_auto_brightness_adj"),
             Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION),
             Settings.System.getUriFor(Settings.System.FONT_SCALE),
             Settings.Global.getUriFor("mobile_data"),
             Settings.Global.getUriFor("low_power"),
+            Settings.Secure.getUriFor(Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED),
+            Settings.Secure.getUriFor("night_display_activated"),
+            Settings.Secure.getUriFor("reduce_bright_colors_activated"),
+            Settings.Secure.getUriFor("one_handed_mode_enabled"),
         ).forEach { runCatching { cr.registerContentObserver(it, false, observer) } }
 
         runCatching { connectivity.registerDefaultNetworkCallback(networkCallback, main) }
@@ -311,6 +341,10 @@ class CcStateHolder(context: Context) {
             darkOn = (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES,
             nfcOn = runCatching { nfc?.isEnabled == true }.getOrDefault(false),
+            inversionOn = runCatching { Settings.Secure.getInt(cr, Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED, 0) == 1 }.getOrDefault(false),
+            nightLightOn = runCatching { Settings.Secure.getInt(cr, "night_display_activated", 0) == 1 }.getOrDefault(false),
+            extraDimOn = runCatching { Settings.Secure.getInt(cr, "reduce_bright_colors_activated", 0) == 1 }.getOrDefault(false),
+            oneHandedOn = runCatching { Settings.Secure.getInt(cr, "one_handed_mode_enabled", 0) == 1 }.getOrDefault(false),
             nextAlarm = readNextAlarm(),
             fontScale = Settings.System.getFloat(cr, Settings.System.FONT_SCALE, 1f),
             brightness = CcBrightness.read(app),
