@@ -154,158 +154,195 @@ fun M3EVolumeBar(
         else -> "Ringer normal"
     }
 
-    Surface(
-        shape = RoundedCornerShape(barWidth / 2),
-        color = volumePanelColor(),
-        tonalElevation = if (LocalVolumeBlur.current) 0.dp else 6.dp,
-        // The overlay window is exactly as big as the pill, so a shadow would be cut into a hard
-        // rectangle. A hairline edge keeps the pill readable over any wallpaper instead.
-        shadowElevation = 0.dp,
+    Column(
         modifier = modifier.width(barWidth),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(BarPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Surface(
+            shape = RoundedCornerShape(barWidth / 2),
+            color = volumePanelColor(),
+            tonalElevation = if (LocalVolumeBlur.current) 0.dp else 6.dp,
+            // The overlay window is exactly as big as the pill, so a shadow would be cut into a hard
+            // rectangle. A hairline edge keeps the pill readable over any wallpaper instead.
+            shadowElevation = 0.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            // Pixel 48dp ringer button with squircle corner morph on mode/press.
-            val ringerInteraction = remember { MutableInteractionSource() }
-            val ringerPressed by ringerInteraction.collectIsPressedAsState()
-            val ringerScale by animateFloatAsState(
-                targetValue = if (ringerPressed) 0.92f else 1f,
-                animationSpec = spring(stiffness = Spring.StiffnessMedium),
-                label = "m3e_ringer_scale",
-            )
-            val ringerCorner by animateDpAsState(
-                targetValue = if (classic) 21.dp else if (ringerPressed || ringerMode != AudioManager.RINGER_MODE_NORMAL) 16.dp else 24.dp,
-                animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
-                label = "m3e_ringer_corner",
-            )
-            val ringerSize = if (classic) 42.dp else barWidth - BarPadding * 2
-            Box(
-                modifier = Modifier
-                    .size(ringerSize)
-                    .graphicsLayer { scaleX = ringerScale; scaleY = ringerScale }
-                    .clip(RoundedCornerShape(ringerCorner))
-                    .background(MaterialTheme.colorScheme.primary)
-                    .clickable(interactionSource = ringerInteraction, indication = null) {
-                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        SpectraSounds.play(Sfx.CLICK)
-                        onInteractionStart()
-                        if (onRingerModeSelect != null) {
-                            ringerDrawerOpen = !ringerDrawerOpen
-                        } else {
-                            onRingerClick()
-                        }
-                    },
-                contentAlignment = Alignment.Center,
+            Column(
+                modifier = Modifier.padding(BarPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = ringerIcon,
-                    contentDescription = ringerLabel,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(22.dp),
+                // Pixel 48dp (A17) / 42dp (A15) ringer button with squircle corner morph on mode/press.
+                val ringerInteraction = remember { MutableInteractionSource() }
+                val ringerPressed by ringerInteraction.collectIsPressedAsState()
+                val ringerScale by animateFloatAsState(
+                    targetValue = if (ringerPressed) 0.92f else 1f,
+                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                    label = "m3e_ringer_scale",
                 )
-            }
-
-            if (onRingerModeSelect != null) {
-                AnimatedVisibility(
-                    visible = ringerDrawerOpen,
-                    enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(140)),
-                    exit = shrinkVertically(spring(stiffness = Spring.StiffnessMedium)) + fadeOut(tween(100)),
+                val ringerCorner by animateDpAsState(
+                    targetValue = if (classic) 21.dp else if (ringerPressed || ringerMode != AudioManager.RINGER_MODE_NORMAL) 16.dp else 24.dp,
+                    animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                    label = "m3e_ringer_corner",
+                )
+                val ringerSize = if (classic) 42.dp else barWidth - BarPadding * 2
+                Box(
+                    modifier = Modifier
+                        .size(ringerSize)
+                        .graphicsLayer { scaleX = ringerScale; scaleY = ringerScale }
+                        .clip(RoundedCornerShape(ringerCorner))
+                        .background(MaterialTheme.colorScheme.primary)
+                        .clickable(interactionSource = ringerInteraction, indication = null) {
+                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            SpectraSounds.play(Sfx.CLICK)
+                            onInteractionStart()
+                            if (onRingerModeSelect != null) {
+                                ringerDrawerOpen = !ringerDrawerOpen
+                            } else {
+                                onRingerClick()
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                    Icon(
+                        imageVector = ringerIcon,
+                        contentDescription = ringerLabel,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+
+                if (onRingerModeSelect != null) {
+                    AnimatedVisibility(
+                        visible = ringerDrawerOpen,
+                        enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(140)),
+                        exit = shrinkVertically(spring(stiffness = Spring.StiffnessMedium)) + fadeOut(tween(100)),
                     ) {
-                        val modes = listOf(
-                            Triple(AudioManager.RINGER_MODE_NORMAL, Icons.Rounded.Notifications, "Normal"),
-                            Triple(AudioManager.RINGER_MODE_VIBRATE, Icons.Rounded.Vibration, "Vibrate"),
-                            Triple(AudioManager.RINGER_MODE_SILENT, Icons.Rounded.NotificationsOff, "Silent"),
-                        )
-                        modes.forEach { (mode, icon, desc) ->
-                            val selected = mode == ringerMode
-                            val modeCorner by animateDpAsState(
-                                targetValue = if (selected) 20.dp else 12.dp,
-                                animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
-                                label = "m3e_drawer_corner",
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            val modes = listOf(
+                                Triple(AudioManager.RINGER_MODE_NORMAL, Icons.Rounded.Notifications, "Normal"),
+                                Triple(AudioManager.RINGER_MODE_VIBRATE, Icons.Rounded.Vibration, "Vibrate"),
+                                Triple(AudioManager.RINGER_MODE_SILENT, Icons.Rounded.NotificationsOff, "Silent"),
                             )
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(modeCorner))
-                                    .background(
-                                        if (selected) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.secondaryContainer,
-                                    )
-                                    .clickable {
-                                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                        SpectraSounds.play(Sfx.CLICK)
-                                        ringerDrawerOpen = false
-                                        onRingerModeSelect(mode)
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = desc,
-                                    tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(20.dp),
+                            modes.forEach { (mode, icon, desc) ->
+                                val selected = mode == ringerMode
+                                val modeCorner by animateDpAsState(
+                                    targetValue = if (selected) 20.dp else 12.dp,
+                                    animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                                    label = "m3e_drawer_corner",
                                 )
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(modeCorner))
+                                        .background(
+                                            if (selected) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.secondaryContainer,
+                                        )
+                                        .clickable {
+                                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                            SpectraSounds.play(Sfx.CLICK)
+                                            ringerDrawerOpen = false
+                                            onRingerModeSelect(mode)
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = desc,
+                                        tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            M3EVerticalSlider(
-                fraction = mediaFraction,
-                icon = if (mediaFraction <= 0f) Icons.AutoMirrored.Rounded.VolumeOff else activeStreamIcon,
-                hapticsEnabled = hapticsEnabled,
-                onChange = onMediaChange,
-                onChangeFinished = onMediaChangeFinished,
-                onInteractionStart = onInteractionStart,
-                style = style,
-                steps = steps,
-                modifier = Modifier.fillMaxWidth().height(sliderHeight),
-            )
-
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .clickable {
-                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        SpectraSounds.play(Sfx.CLICK)
-                        onCaptionClick()
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                    contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
-                    tint = if (captionOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
+                M3EVerticalSlider(
+                    fraction = mediaFraction,
+                    icon = if (mediaFraction <= 0f) Icons.AutoMirrored.Rounded.VolumeOff else activeStreamIcon,
+                    hapticsEnabled = hapticsEnabled,
+                    onChange = onMediaChange,
+                    onChangeFinished = onMediaChangeFinished,
+                    onInteractionStart = onInteractionStart,
+                    style = style,
+                    steps = steps,
+                    modifier = Modifier.fillMaxWidth().height(sliderHeight),
                 )
-            }
 
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .clickable {
-                        if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        SpectraSounds.play(Sfx.CLICK)
-                        onExpandClick()
-                    },
-                contentAlignment = Alignment.Center,
+                if (!classic) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                SpectraSounds.play(Sfx.CLICK)
+                                onCaptionClick()
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                            contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                            tint = if (captionOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(if (classic) 42.dp else 44.dp)
+                        .clip(CircleShape)
+                        .clickable {
+                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            SpectraSounds.play(Sfx.CLICK)
+                            onExpandClick()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (classic) Icons.Rounded.MoreHoriz else Icons.Rounded.Tune,
+                        contentDescription = "Open volume panel",
+                        tint = if (classic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(if (classic) 24.dp else 20.dp),
+                    )
+                }
+            }
+        }
+
+        // Android 15 Pixel volume_dialog.xml: odi_captions sits as its own 56dp floating circle below the main pill.
+        if (classic) {
+            Surface(
+                shape = CircleShape,
+                color = if (captionOn) MaterialTheme.colorScheme.primaryContainer else volumePanelColor(),
+                tonalElevation = if (LocalVolumeBlur.current) 0.dp else 6.dp,
+                shadowElevation = 0.dp,
+                modifier = Modifier.size(56.dp),
             ) {
-                Icon(
-                    imageVector = if (classic) Icons.Rounded.MoreHoriz else Icons.Rounded.Tune,
-                    contentDescription = "Open volume panel",
-                    tint = if (classic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(if (classic) 24.dp else 20.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable {
+                            if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            SpectraSounds.play(Sfx.CLICK)
+                            onCaptionClick()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                        contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                        tint = if (captionOn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
         }
     }
