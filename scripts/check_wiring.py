@@ -60,7 +60,7 @@ with open(NAV_PATH, encoding="utf-8") as f:
     nav_txt = f.read()
 
 screen_objects = re.findall(r"object\s+([A-Za-z0-9_]+)\s*:\s*Screen\(", nav_txt)
-composables = set(re.findall(r"composable\(Screen\.([A-Za-z0-9_]+)\.route\)", nav_txt))
+composables = set(re.findall(r"composable\(\s*Screen\.([A-Za-z0-9_]+)\.route\b", nav_txt))
 
 for s in screen_objects:
     if s not in composables:
