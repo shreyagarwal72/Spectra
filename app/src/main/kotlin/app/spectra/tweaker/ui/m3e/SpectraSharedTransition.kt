@@ -80,7 +80,7 @@ fun Modifier.spectraContainer(key: String, isPage: Boolean): Modifier {
             resizeMode = if (isPage) {
                 SharedTransitionScope.ResizeMode.RemeasureToBounds
             } else {
-                SharedTransitionScope.ResizeMode.ScaleToBounds()
+                SharedTransitionScope.ResizeMode.scaleToBounds()
             },
             zIndexInOverlay = if (isPage) 1f else 0f,
             clipInOverlayDuringTransition = clip,
