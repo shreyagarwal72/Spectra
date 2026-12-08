@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.SpeakerGroup
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -219,6 +220,15 @@ fun PixelExtrasScreen(navController: NavController) {
                                         Spacer(Modifier.width(6.dp))
                                         Text("StandBy", maxLines = 1)
                                     }
+                                }
+
+                                Button(
+                                    onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.LockscreenWidgets.route) },
+                                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Widgets, null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Lock Screen Widgets & Hub")
                                 }
                             }
                         }

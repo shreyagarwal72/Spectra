@@ -167,11 +167,13 @@ class SpectraAccessibilityService : AccessibilityService() {
                     volumeRepeatJob?.cancel()
                     fakeShutdownLockJob?.cancel()
                     ccController?.dismissNow()
+                    app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     isScreenOn = false
                     if (lockSoundEnabled) playLockSound(lockSoundUri)
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     isScreenOn = true
+                    app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
                 }
                 Intent.ACTION_SCREEN_ON -> {
@@ -185,6 +187,14 @@ class SpectraAccessibilityService : AccessibilityService() {
                                 lockScreenNow()
                             }
                         }
+                    } else if (
+                        app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isEnabled(ctx) &&
+                        keyguardManager?.isKeyguardLocked == true
+                    ) {
+                        app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.show(
+                            ctx,
+                            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                        )
                     }
                 }
             }
