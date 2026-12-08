@@ -106,8 +106,8 @@ fun volumePanelColor(): Color =
 @Composable
 private fun volumeTrackColor(): Color =
     MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (LocalVolumeBlur.current) 0.5f else 1f)
-internal val ClassicBarWidth = 58.dp
-private val ClassicSliderHeight = 236.dp
+internal val ClassicBarWidth = 56.dp
+private val ClassicSliderHeight = 192.dp
 
 /** Look of the volume panel, stored in [app.spectra.tweaker.data.AppPreferences.VOLUME_STYLE]. */
 const val VOLUME_STYLE_ANDROID_17 = "android17"
@@ -177,13 +177,14 @@ fun M3EVolumeBar(
                 label = "m3e_ringer_scale",
             )
             val ringerCorner by animateDpAsState(
-                targetValue = if (ringerPressed || ringerMode != AudioManager.RINGER_MODE_NORMAL) 16.dp else 24.dp,
+                targetValue = if (classic) 21.dp else if (ringerPressed || ringerMode != AudioManager.RINGER_MODE_NORMAL) 16.dp else 24.dp,
                 animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
                 label = "m3e_ringer_corner",
             )
+            val ringerSize = if (classic) 42.dp else barWidth - BarPadding * 2
             Box(
                 modifier = Modifier
-                    .size(barWidth - BarPadding * 2)
+                    .size(ringerSize)
                     .graphicsLayer { scaleX = ringerScale; scaleY = ringerScale }
                     .clip(RoundedCornerShape(ringerCorner))
                     .background(MaterialTheme.colorScheme.primary)
@@ -191,7 +192,7 @@ fun M3EVolumeBar(
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         SpectraSounds.play(Sfx.CLICK)
                         onInteractionStart()
-                        if (!classic && onRingerModeSelect != null) {
+                        if (onRingerModeSelect != null) {
                             ringerDrawerOpen = !ringerDrawerOpen
                         } else {
                             onRingerClick()
@@ -207,7 +208,7 @@ fun M3EVolumeBar(
                 )
             }
 
-            if (!classic && onRingerModeSelect != null) {
+            if (onRingerModeSelect != null) {
                 AnimatedVisibility(
                     visible = ringerDrawerOpen,
                     enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(tween(140)),

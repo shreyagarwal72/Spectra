@@ -669,8 +669,8 @@ private fun CcSlider(
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     val is17 = style == CC_STYLE_17
-    val containerHeight = 52.dp
-    val trackHeight = if (is17) 40.dp else 52.dp
+    val containerHeight = if (is17) 52.dp else 48.dp
+    val trackHeight = if (is17) 40.dp else 48.dp
     val track = if (is17) scheme.secondaryContainer else scheme.surfaceContainerHighest
     val fill = scheme.primary
     var lastStep by remember { mutableFloatStateOf(-1f) }
@@ -744,7 +744,10 @@ private fun CcSlider(
                         }
                     }
                 } else {
-                    drawRect(fill, size = Size(size.width * v, h))
+                    val fillW = (size.width * v).coerceAtLeast(if (v > 0f) h else 0f).coerceAtMost(size.width)
+                    if (fillW > 0f) {
+                        drawRoundRect(fill, size = Size(fillW, h), cornerRadius = CornerRadius(h / 2f))
+                    }
                 }
             }
             .pointerInput(Unit) {
@@ -882,8 +885,8 @@ private fun CcTileView(
     val is15 = style == CC_STYLE_15
     val isDualTarget17 = !is15 && wide && spec.hasDetails && onDetails != null
     val height = when {
-        large -> if (is15) 146.dp else 154.dp
-        is15 -> 68.dp
+        large -> if (is15) 170.dp else 154.dp
+        is15 -> 80.dp
         else -> 72.dp
     }
     val uiScope = rememberCoroutineScope()
@@ -929,9 +932,9 @@ private fun CcTileView(
         label = "ccTileIconFg",
     )
 
-    // Android 17 tiles morph: pill (50dp) when off, squircle (24dp) when on.
+    // Android 15 uses 28dp rounded rect (qs_corner_radius = 28dp); Android 17 morphs 50dp -> 24dp.
     val radiusTarget = when {
-        is15 -> height / 2
+        is15 -> 28.dp
         large -> 32.dp
         on -> 24.dp
         else -> 50.dp

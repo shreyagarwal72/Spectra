@@ -681,7 +681,7 @@ private fun CcPreviewMiniTile(
 ) {
     val scheme = MaterialTheme.colorScheme
     val corner by animateDpAsState(
-        targetValue = if (is15) 34.dp else if (on) 24.dp else 36.dp,
+        targetValue = if (is15) 28.dp else if (on) 24.dp else 36.dp,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
         label = "cc_preview_corner",
     )
