@@ -26,14 +26,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.Tune
@@ -64,6 +67,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.volume.M3EChevronButton
+import app.spectra.tweaker.features.volume.M3EOfficialActions
 import app.spectra.tweaker.features.volume.M3EStreamRow
 import app.spectra.tweaker.features.volume.M3EVolumeBar
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
@@ -218,6 +223,9 @@ fun VolumeStylesScreen(navController: NavController) {
                                         onExpandClick = { previewExpanded = true },
                                     )
                                 } else {
+                                    var previewMore by remember { mutableStateOf(false) }
+                                    var previewCall by remember { mutableFloatStateOf(0.25f) }
+                                    val ringMuted = previewRinger != AudioManager.RINGER_MODE_NORMAL
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -226,34 +234,111 @@ fun VolumeStylesScreen(navController: NavController) {
                                             .padding(18.dp),
                                         verticalArrangement = Arrangement.spacedBy(14.dp),
                                     ) {
+                                        // Pixel "Audio will play on / This phone" header + squircle output chip
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(
+                                                    "Audio will play on",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                                Text(
+                                                    "This phone",
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(52.dp)
+                                                    .clip(RoundedCornerShape(18.dp))
+                                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Smartphone,
+                                                    contentDescription = "Output device",
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    modifier = Modifier.size(24.dp),
+                                                )
+                                            }
+                                        }
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.Bottom,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            M3EStreamRow(
+                                                label = "Media",
+                                                icon = Icons.Rounded.MusicNote,
+                                                fraction = previewMedia,
+                                                hapticsEnabled = hapticsEnabled,
+                                                style = panelStyle,
+                                                modifier = Modifier.weight(1f),
+                                                onChange = { previewMedia = it },
+                                                onChangeFinished = {},
+                                            )
+                                            M3EChevronButton(
+                                                expanded = previewMore,
+                                                hapticsEnabled = hapticsEnabled,
+                                                onClick = { previewMore = !previewMore },
+                                                modifier = Modifier.padding(bottom = 6.dp),
+                                            )
+                                        }
                                         M3EStreamRow(
-                                            label = "Media",
-                                            icon = Icons.Rounded.MusicNote,
-                                            fraction = previewMedia,
+                                            label = "Call",
+                                            icon = Icons.Rounded.PhoneInTalk,
+                                            fraction = previewCall,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
-                                            onChange = { previewMedia = it },
+                                            onChange = { previewCall = it },
                                             onChangeFinished = {},
                                         )
                                         M3EStreamRow(
                                             label = "Ring",
-                                            icon = Icons.Rounded.PhoneInTalk,
-                                            fraction = previewRing,
+                                            icon = if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                            fraction = if (ringMuted) 0f else previewRing,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
-                                            onChange = { previewRing = it },
+                                            onChange = {
+                                                previewRinger = AudioManager.RINGER_MODE_NORMAL
+                                                previewRing = it
+                                            },
                                             onChangeFinished = {},
                                         )
                                         M3EStreamRow(
                                             label = "Notification",
-                                            icon = Icons.Rounded.Notifications,
+                                            icon = if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
                                             fraction = previewNotif,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
-                                            enabled = previewRinger == AudioManager.RINGER_MODE_NORMAL,
+                                            enabled = !ringMuted,
                                             onChange = { previewNotif = it },
                                             onChangeFinished = {},
                                         )
+                                        if (ringMuted) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Info,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                                Text(
+                                                    "Unavailable because ring is muted",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
                                         M3EStreamRow(
                                             label = "Alarm",
                                             icon = Icons.Rounded.Alarm,
@@ -263,12 +348,14 @@ fun VolumeStylesScreen(navController: NavController) {
                                             onChange = { previewAlarm = it },
                                             onChangeFinished = {},
                                         )
-                                        FilledTonalButton(
-                                            onClick = { previewExpanded = false },
-                                            modifier = Modifier.align(Alignment.End),
-                                        ) {
-                                            Text("Done")
-                                        }
+                                        M3EOfficialActions(
+                                            captionOn = previewCaption,
+                                            hapticsEnabled = hapticsEnabled,
+                                            onDeviceSettings = {},
+                                            onCaption = { previewCaption = !previewCaption },
+                                            onSettings = {},
+                                            onDone = { previewExpanded = false },
+                                        )
                                     }
                                 }
                             }

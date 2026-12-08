@@ -4,20 +4,35 @@ package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.utils.Sfx
 import android.text.format.Formatter
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -142,6 +157,59 @@ fun LiveCaptionScreen(navController: NavController) {
                         if (ready) CaptionAddonClient.toggle(context) else promptInstall()
                     },
                 )
+            }
+
+            item(key = "preview") {
+                var expandedPreview by remember { mutableStateOf(false) }
+                var musicTagPreview by remember { mutableStateOf(false) }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Color(0xE1141418))
+                            .clickable { expandedPreview = !expandedPreview }
+                            .animateContentSize()
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = if (musicTagPreview) {
+                                "♪ [Music / Audio]"
+                            } else {
+                                "Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition."
+                            },
+                            color = Color.White,
+                            maxLines = if (expandedPreview) 5 else 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = null,
+                            tint = Color.White.copy(alpha = 0.8f),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FilledTonalButton(
+                            onClick = { expandedPreview = !expandedPreview },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(if (expandedPreview) "Collapse (2 lines)" else "Expand (5 lines)")
+                        }
+                        FilledTonalButton(
+                            onClick = { musicTagPreview = !musicTagPreview },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Rounded.MusicNote, contentDescription = null)
+                            Text(if (musicTagPreview) " Show speech" else " Music tag")
+                        }
+                    }
+                }
             }
 
             if (addonStatus is AddonStatus.Untrusted) {

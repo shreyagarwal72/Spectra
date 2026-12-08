@@ -61,6 +61,7 @@ import app.spectra.tweaker.features.soundmaster.AudioOutputConfig
 import app.spectra.tweaker.features.soundmaster.AudioOutputKey
 import app.spectra.tweaker.features.soundmaster.AudioOutputMap
 import app.spectra.tweaker.features.soundmaster.SoundMasterService
+import app.spectra.tweaker.features.volume.M3EStreamRow
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
@@ -378,13 +379,17 @@ fun SoundMasterScreen(navController: NavController) {
                                 }
                             }
                         }
-                        PetalSlider(
-                            value = volume,
-                            onValueChange = {
-                                volume = it
-                                SoundMasterService.setVolumeOf(key, it)
+                        M3EStreamRow(
+                            label = "App Volume (${volume.toInt()}%)",
+                            icon = Icons.Rounded.Equalizer,
+                            fraction = (volume / 200f).coerceIn(0f, 1f),
+                            hapticsEnabled = true,
+                            onChange = { f ->
+                                val v = (f * 200f).coerceIn(0f, 200f)
+                                volume = v
+                                SoundMasterService.setVolumeOf(key, v)
                             },
-                            valueRange = 0f..200f,
+                            onChangeFinished = {},
                         )
                     }
                 }

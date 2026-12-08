@@ -8,7 +8,15 @@ import android.net.Uri
 import android.view.WindowManager
 import android.widget.Toast
 import android.provider.Settings
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,8 +27,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.BrightnessMedium
+import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MusicNote
@@ -28,6 +40,7 @@ import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -45,7 +58,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -60,6 +75,9 @@ import app.spectra.tweaker.features.controlcenter.CcPrefs
 import app.spectra.tweaker.features.controlcenter.CcTiles
 import app.spectra.tweaker.features.systemsettings.SettingsNamespace
 import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
+import app.spectra.tweaker.features.volume.M3EStreamRow
+import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_15
+import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_17
 import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.services.SpectraAccessibilityService
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -74,6 +92,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalSlider
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerRow
+import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.utils.PermissionManager
@@ -170,6 +189,73 @@ fun ControlCenterScreen(navController: NavController) {
                     icon = Icons.Rounded.GridView,
                     statusActive = enabled && accessibilityOn,
                 )
+            }
+
+            item(key = "preview") {
+                val previewDark = when (theme) {
+                    CcPrefs.THEME_DARK -> true
+                    CcPrefs.THEME_LIGHT -> false
+                    else -> isSystemInDarkTheme()
+                }
+                var previewBrightness by remember { mutableStateOf(0.72f) }
+                var previewWifi by remember { mutableStateOf(true) }
+                var previewBt by remember { mutableStateOf(false) }
+                var previewTorch by remember { mutableStateOf(false) }
+
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    SpectraExpressiveTheme(
+                        darkTheme = previewDark,
+                        dynamicColor = dynamic,
+                        customPrimaryHex = if (dynamic) "" else savedColor,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            M3EStreamRow(
+                                label = "Brightness",
+                                icon = Icons.Rounded.BrightnessMedium,
+                                fraction = previewBrightness,
+                                hapticsEnabled = haptics,
+                                style = if (style == CC_STYLE_15) VOLUME_STYLE_ANDROID_15 else VOLUME_STYLE_ANDROID_17,
+                                onChange = { previewBrightness = it },
+                                onChangeFinished = {},
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                CcPreviewMiniTile(
+                                    label = "Internet",
+                                    icon = Icons.Rounded.Wifi,
+                                    on = previewWifi,
+                                    is15 = style == CC_STYLE_15,
+                                    modifier = Modifier.weight(2f),
+                                    onClick = { previewWifi = !previewWifi },
+                                )
+                                CcPreviewMiniTile(
+                                    label = "BT",
+                                    icon = Icons.Rounded.Bluetooth,
+                                    on = previewBt,
+                                    is15 = style == CC_STYLE_15,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { previewBt = !previewBt },
+                                )
+                                CcPreviewMiniTile(
+                                    label = "Torch",
+                                    icon = Icons.Rounded.FlashlightOn,
+                                    on = previewTorch,
+                                    is15 = style == CC_STYLE_15,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { previewTorch = !previewTorch },
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             if (!accessibilityOn) {
@@ -580,6 +666,46 @@ fun ControlCenterScreen(navController: NavController) {
                     "(lock, power, Private DNS) are skipped. Your current system list is backed up first. " +
                     "Samsung, Xiaomi and ColorOS may keep their own list and ignore this.",
             )
+        }
+    }
+}
+
+@Composable
+private fun CcPreviewMiniTile(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    on: Boolean,
+    is15: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val corner by animateDpAsState(
+        targetValue = if (is15) 34.dp else if (on) 24.dp else 36.dp,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+        label = "cc_preview_corner",
+    )
+    val bg by animateColorAsState(
+        targetValue = if (on) scheme.primary else scheme.secondaryContainer,
+        label = "cc_preview_bg",
+    )
+    val fg by animateColorAsState(
+        targetValue = if (on) scheme.onPrimary else scheme.onSecondaryContainer,
+        label = "cc_preview_fg",
+    )
+    Row(
+        modifier = modifier
+            .height(64.dp)
+            .clip(RoundedCornerShape(corner))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(24.dp))
+        if (label == "Internet") {
+            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
         }
     }
 }

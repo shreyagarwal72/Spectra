@@ -516,7 +516,6 @@ fun M3EStreamRow(
 
     val trackHeight = 40.dp
     val handleHeight = 52.dp
-    val iconSlot = 44.dp
     val outerCorner = trackHeight / 2
     val innerCorner = 12.dp
     val fillShape = RoundedCornerShape(outerCorner, innerCorner, innerCorner, outerCorner)
@@ -537,10 +536,9 @@ fun M3EStreamRow(
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "m3e_row_handle",
     )
-    val slotPx = with(density) { iconSlot.toPx() }
 
     fun fractionAt(x: Float, widthPx: Int): Float =
-        (x / (widthPx - slotPx).coerceAtLeast(1f)).coerceIn(0f, 1f)
+        (x / widthPx.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
     fun tick(f: Float) {
         val step = (f * currentSteps).roundToInt().toFloat()
         if (currentHaptics && step != lastTick) {
@@ -589,7 +587,7 @@ fun M3EStreamRow(
                     }
                 },
         ) {
-            val usable: Dp = (maxWidth - iconSlot).coerceAtLeast(1.dp)
+            val usable: Dp = maxWidth.coerceAtLeast(1.dp)
             val halfHandle = handleWidth / 2
             val edge = (usable * shown).coerceWithin(halfHandle, usable - halfHandle)
             // The fill ends exactly one gap before the handle, however small it gets.
@@ -607,11 +605,11 @@ fun M3EStreamRow(
                     .clip(restShape)
                     .background(volumeTrackColor()),
             ) {
-                if (usable - restStartCoerced > 16.dp) {
+                if (usable - restStartCoerced > 22.dp) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
-                            .padding(end = 8.dp)
+                            .padding(end = 12.dp)
                             .size(6.dp)
                             .clip(CircleShape)
                             .background(
@@ -648,20 +646,25 @@ fun M3EStreamRow(
                         else MaterialTheme.colorScheme.outlineVariant,
                     ),
             )
-            // Fixed icon slot, drawn last and never covered
-            Box(
+            // Stream icon inside the left of the track (Pixel VolumeSlider style)
+            val iconOnFill = enabled && fillWidth > 36.dp
+            val iconTint by animateColorAsState(
+                targetValue = when {
+                    !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    iconOnFill -> MaterialTheme.colorScheme.onPrimary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                label = "m3e_row_icon_tint",
+            )
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconTint,
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(iconSlot),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+                    .align(Alignment.CenterStart)
+                    .padding(start = 12.dp)
+                    .size(22.dp),
+            )
         }
     }
 }
