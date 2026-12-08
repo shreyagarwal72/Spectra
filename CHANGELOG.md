@@ -1,5 +1,19 @@
 # Spectra Changelog
 
+## [v2.4.6] — 2026-12-08
+
+### Spectra v2.4.6 (246) - Control Center Media Slider Polish
+
+Replaced the raw Material slider in the Control Center media card with Spectra's M3E `PetalSlider`.
+
+- Updated `CcMediaCard` seek bar to use `PetalSlider` with spring smoothing and stepped haptics.
+
+#### 🎨 UI / Design
+- **controlcenter**: use PetalSlider in CcMediaCard instead of raw Material Slider
+
+---
+
+
 ## [v2.4.5] — 2026-12-08
 
 ### Spectra v2.4.5 (245) - Notification Access Fix Update

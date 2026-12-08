@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.4.6", date: "2026-12-08", url: "https://github.com/" + REPO + "/releases/tag/v2.4.6",
+    body: "### Spectra v2.4.6 (246) - Control Center Media Slider Polish\n\nReplaced the raw Material slider in the Control Center media card with Spectra's M3E `PetalSlider`.\n\n- Updated `CcMediaCard` seek bar to use `PetalSlider` with spring smoothing and stepped haptics.\n\n#### 🎨 UI / Design\n- **controlcenter**: use PetalSlider in CcMediaCard instead of raw Material Slider"
+  },
+  {
     version: "2.4.5", date: "2026-12-08", url: "https://github.com/" + REPO + "/releases/tag/v2.4.5",
     body: "### Spectra v2.4.5 (245) - Notification Access Fix Update\n\nFixes Spectra missing or losing Notification Listener access on Android devices.\n\n- Prevented `HailApp` from disabling the `AutoFreezeService` NotificationListenerService component when auto-freeze is off, which hid Spectra from System Settings -> Notification access and broke Control Center notifications and Media Card.\n- Added `ensureNotificationListenerComponentEnabled` + `requestRebind` and direct Shizuku `cmd notification allow_listener` grant support when tapping Grant in Control Center settings.\n\n#### 🐛 Bug Fixes\n- **notifications**: keep AutoFreezeService NotificationListener enabled and support Shizuku grant"
   },
