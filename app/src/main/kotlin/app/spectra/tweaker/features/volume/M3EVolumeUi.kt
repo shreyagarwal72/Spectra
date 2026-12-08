@@ -15,6 +15,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -82,11 +84,11 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
-/** Pill width of the collapsed side bar. The slider fills the pill minus its padding. */
-internal val BarWidth = 58.dp
-private val BarPadding = 8.dp
-private val BarSliderHeight = 250.dp
-private val HandleGap = 4.dp
+/** Pill width of the collapsed side bar (Pixel volume_dialog_width = 60dp). */
+internal val BarWidth = 60.dp
+private val BarPadding = 6.dp
+private val BarSliderHeight = 254.dp
+private val HandleGap = 6.dp
 
 /** True while real system blur is drawn behind the panel, so its surfaces turn frosted. */
 val LocalVolumeBlur = staticCompositionLocalOf { false }
@@ -157,15 +159,28 @@ fun M3EVolumeBar(
         Column(
             modifier = Modifier.padding(BarPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Round ringer button (~42dp)
+            // Pixel 48dp ringer button with squircle corner morph on mode/press.
+            val ringerInteraction = remember { MutableInteractionSource() }
+            val ringerPressed by ringerInteraction.collectIsPressedAsState()
+            val ringerScale by animateFloatAsState(
+                targetValue = if (ringerPressed) 0.92f else 1f,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                label = "m3e_ringer_scale",
+            )
+            val ringerCorner by animateDpAsState(
+                targetValue = if (ringerPressed || ringerMode != AudioManager.RINGER_MODE_NORMAL) 16.dp else 24.dp,
+                animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+                label = "m3e_ringer_corner",
+            )
             Box(
                 modifier = Modifier
                     .size(barWidth - BarPadding * 2)
-                    .clip(CircleShape)
+                    .graphicsLayer { scaleX = ringerScale; scaleY = ringerScale }
+                    .clip(RoundedCornerShape(ringerCorner))
                     .background(MaterialTheme.colorScheme.primary)
-                    .clickable {
+                    .clickable(interactionSource = ringerInteraction, indication = null) {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         SpectraSounds.play(Sfx.CLICK)
                         onInteractionStart()
@@ -195,7 +210,7 @@ fun M3EVolumeBar(
 
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
                     .clickable {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -214,7 +229,7 @@ fun M3EVolumeBar(
 
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
                     .clickable {
                         if (hapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -350,9 +365,9 @@ fun M3EVerticalSlider(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = 3.dp)
+                        .padding(horizontal = 4.dp)
                         .height(restHeight)
-                        .clip(RoundedCornerShape(14.dp, 14.dp, 4.dp, 4.dp))
+                        .clip(RoundedCornerShape(20.dp, 20.dp, 12.dp, 12.dp))
                         .background(volumeTrackColor()),
                 )
             }
@@ -361,9 +376,9 @@ fun M3EVerticalSlider(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = 3.dp)
+                        .padding(horizontal = 4.dp)
                         .height(fillHeight)
-                        .clip(RoundedCornerShape(4.dp, 4.dp, 14.dp, 14.dp))
+                        .clip(RoundedCornerShape(12.dp, 12.dp, 20.dp, 20.dp))
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }
@@ -382,6 +397,11 @@ fun M3EVerticalSlider(
                 targetValue = if (iconOnFill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 label = "m3e_vertical_icon",
             )
+            val iconAlpha by animateFloatAsState(
+                targetValue = if (shown <= 0.03f) 0f else 1f,
+                animationSpec = if (shown <= 0.03f) tween(50) else tween(100, delayMillis = 33),
+                label = "m3e_vertical_icon_alpha",
+            )
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -389,7 +409,8 @@ fun M3EVerticalSlider(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 12.dp)
-                    .size(22.dp),
+                    .size(24.dp)
+                    .graphicsLayer { alpha = iconAlpha },
             )
         }
     }
@@ -436,7 +457,7 @@ fun M3EStreamRow(
     val handleHeight = 52.dp
     val iconSlot = 44.dp
     val outerCorner = trackHeight / 2
-    val innerCorner = 4.dp
+    val innerCorner = 12.dp
     val fillShape = RoundedCornerShape(outerCorner, innerCorner, innerCorner, outerCorner)
     val restShape = RoundedCornerShape(innerCorner, outerCorner, outerCorner, innerCorner)
 
@@ -514,16 +535,31 @@ fun M3EStreamRow(
             val fillWidth = (edge - halfHandle - HandleGap).coerceAtLeast(0.dp)
             val restStart = edge + halfHandle + HandleGap
 
-            // Dark track
+            // Dark track + Pixel end stop-indicator dot
+            val restStartCoerced = restStart.coerceWithin(0.dp, maxWidth)
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = restStart.coerceWithin(0.dp, maxWidth))
+                    .padding(start = restStartCoerced)
                     .fillMaxWidth()
                     .height(trackHeight)
                     .clip(restShape)
                     .background(volumeTrackColor()),
-            )
+            ) {
+                if (usable - restStartCoerced > 16.dp) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 8.dp)
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (enabled) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant,
+                            ),
+                    )
+                }
+            }
             // Fill, left of the handle
             if (fillWidth > 0.dp) {
                 Box(
@@ -929,6 +965,18 @@ private fun M3EPillAction(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "m3e_pill_scale",
+    )
+    val corner by animateDpAsState(
+        targetValue = if (pressed) 16.dp else 28.dp,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+        label = "m3e_pill_corner",
+    )
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -936,10 +984,14 @@ private fun M3EPillAction(
     ) {
         Surface(
             onClick = onClick,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = CircleShape,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .graphicsLayer { scaleX = scale; scaleY = scale },
+            shape = RoundedCornerShape(corner),
             color = if (on) scheme.primaryContainer else scheme.secondaryContainer,
             contentColor = if (on) scheme.onPrimaryContainer else scheme.onSecondaryContainer,
+            interactionSource = interaction,
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                 Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))

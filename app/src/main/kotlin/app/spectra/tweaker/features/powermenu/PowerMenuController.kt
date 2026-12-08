@@ -16,14 +16,25 @@ import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -229,6 +240,11 @@ class PowerMenuController(
             animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
             label = "power_scale",
         )
+        val translateY by animateDpAsState(
+            targetValue = if (visible) 0.dp else 9.dp,
+            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+            label = "power_translate",
+        )
         val fade by animateFloatAsState(
             targetValue = if (visible) 1f else 0f,
             animationSpec = tween(durationMillis = FADE_MS),
@@ -282,37 +298,50 @@ class PowerMenuController(
                 tonalElevation = 8.dp,
                 shadowElevation = 12.dp,
                 modifier = Modifier
-                    .scale(scale)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationY = translateY.toPx()
+                    }
+                    .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
                     .pointerInput(Unit) { detectTapGestures { /* consume taps on the card */ } },
             ) {
-                val pending = confirm
-                if (pending == null) {
-                    MainCard(
-                        onAction = { action ->
-                            if (action == PowerAction.EMERGENCY) {
-                                runAction(action)
+                AnimatedContent(
+                    targetState = confirm,
+                    transitionSpec = {
+                        (fadeIn(tween(180)) + scaleIn(initialScale = 0.94f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)))
+                            .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.94f))
+                    },
+                    label = "power_confirm_transition",
+                ) { pending ->
+                    if (pending == null) {
+                        MainCard(
+                            onAction = { action ->
+                                if (action == PowerAction.EMERGENCY) {
+                                    runAction(action)
+                                    close()
+                                } else confirm = action
+                            },
+                            onSystemMenu = {
                                 close()
-                            } else confirm = action
-                        },
-                        onSystemMenu = {
-                            close()
-                            // Not on [scope]: it is cancelled when this menu is dismissed.
-                            val app = context.applicationContext
-                            val open = openSystemMenu
-                            Handler(Looper.getMainLooper()).postDelayed({
-                                open()?.let { toast(app, it) }
-                            }, FADE_MS.toLong() + 80)
-                        },
-                    )
-                } else {
-                    ConfirmCard(
-                        action = pending,
-                        onCancel = { confirm = null },
-                        onConfirm = {
-                            runAction(pending)
-                            close()
-                        },
-                    )
+                                // Not on [scope]: it is cancelled when this menu is dismissed.
+                                val app = context.applicationContext
+                                val open = openSystemMenu
+                                Handler(Looper.getMainLooper()).postDelayed({
+                                    open()?.let { toast(app, it) }
+                                }, FADE_MS.toLong() + 80)
+                            },
+                        )
+                    } else {
+                        ConfirmCard(
+                            action = pending,
+                            onCancel = { confirm = null },
+                            onConfirm = {
+                                runAction(pending)
+                                close()
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -344,8 +373,8 @@ class PowerMenuController(
             PowerActionTile(
                 label = "Emergency",
                 icon = Icons.Rounded.Emergency,
-                containerColor = Color(0xFFE85D4A),
-                iconTint = Color.White,
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                iconTint = MaterialTheme.colorScheme.onErrorContainer,
                 onClick = { onAction(PowerAction.EMERGENCY) },
             )
             TextButton(onClick = onSystemMenu) {
@@ -359,11 +388,23 @@ class PowerMenuController(
         val title = if (action == PowerAction.POWER_OFF) "Power off?" else "Restart?"
         val body = if (action == PowerAction.POWER_OFF) "Your phone will shut down." else "Your phone will restart now."
         val confirmLabel = if (action == PowerAction.POWER_OFF) "Power off" else "Restart"
+        val confirmIcon = if (action == PowerAction.POWER_OFF) Icons.Rounded.PowerSettingsNew else Icons.Rounded.Refresh
+        val badgeBg = if (action == PowerAction.POWER_OFF) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
+        val badgeFg = if (action == PowerAction.POWER_OFF) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
         Column(
             modifier = Modifier.padding(28.dp).width(264.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(badgeBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(confirmIcon, contentDescription = null, tint = badgeFg, modifier = Modifier.size(28.dp))
+            }
             Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(
                 body,
@@ -390,24 +431,37 @@ class PowerMenuController(
         onClick: () -> Unit,
     ) {
         val view = LocalView.current
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val tileScale by animateFloatAsState(
+            targetValue = if (pressed) 0.92f else 1f,
+            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+            label = "power_tile_scale",
+        )
+        val tileCorner by animateDpAsState(
+            targetValue = if (pressed) 22.dp else 44.dp,
+            animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+            label = "power_tile_corner",
+        )
         Column(
-            modifier = Modifier.width(84.dp),
+            modifier = Modifier.width(96.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
+                    .size(88.dp)
+                    .graphicsLayer { scaleX = tileScale; scaleY = tileScale }
+                    .clip(RoundedCornerShape(tileCorner))
                     .background(containerColor)
-                    .clickable {
+                    .clickable(interactionSource = interaction, indication = null) {
                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         SpectraSounds.play(Sfx.CLICK)
                         onClick()
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(imageVector = icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(30.dp))
+                Icon(imageVector = icon, contentDescription = label, tint = iconTint, modifier = Modifier.size(32.dp))
             }
             Text(
                 text = label,
@@ -415,6 +469,7 @@ class PowerMenuController(
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
+                modifier = Modifier.basicMarquee(iterations = 1),
             )
         }
     }
