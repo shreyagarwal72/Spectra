@@ -27,11 +27,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -170,7 +170,7 @@ fun LiveCaptionScreen(navController: NavController) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(24.dp))
-                            .background(Color(0xE1141418))
+                            .background(MaterialTheme.colorScheme.inverseSurface)
                             .clickable { expandedPreview = !expandedPreview }
                             .animateContentSize()
                             .padding(horizontal = 18.dp, vertical = 14.dp),
@@ -183,7 +183,7 @@ fun LiveCaptionScreen(navController: NavController) {
                             } else {
                                 "Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition."
                             },
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.inverseOnSurface,
                             maxLines = if (expandedPreview) 5 else 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -191,7 +191,7 @@ fun LiveCaptionScreen(navController: NavController) {
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.8f),
+                            tint = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.8f),
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
