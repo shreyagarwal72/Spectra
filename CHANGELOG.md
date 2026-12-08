@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v2.4.9] — 2026-12-08
+
+### Spectra v2.4.9 (249) - Control Center Editor Update
+
+The Control Center tile editor now follows the Android 16/17 "Edit tiles" screen.
+
+- Edit tiles opens as its own screen with a back arrow, title and Reset pill
+- Minus badge on every tile, selection ring, and Small / Wide / Large size picker
+- Drop-target highlight while dragging a tile
+- Missing tiles are grouped into Connectivity, Display, Privacy and Utilities
+- Page dots and the edit pencil share one row under the tiles
+
+#### 🎨 UI / Design
+- Android 16/17 style Edit tiles screen and one-row page dots + pencil in Control Center
+
+---
+
+
 ## [v2.4.8] — 2026-12-08
 
 ### Spectra v2.4.8 (248) - Android 17 Control Center Update
