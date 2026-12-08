@@ -3,6 +3,11 @@ package app.spectra.tweaker.ui.screens
 
 import android.content.Intent
 import android.media.AudioManager
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Timer
@@ -46,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +64,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.volume.M3EStreamRow
 import app.spectra.tweaker.features.volume.M3EVolumeBar
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
 import app.spectra.tweaker.features.volume.VOLUME_STYLE_ANDROID_15
@@ -69,6 +80,7 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraColorPickerRow
+import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.utils.PermissionManager
@@ -151,33 +163,116 @@ fun VolumeStylesScreen(navController: NavController) {
             }
 
             item(key = "preview") {
-                // Interactive preview: same composable as the real panel, local state only.
+                // Interactive preview: mirrors the real collapsed pill, ringer drawer, expanded stream sliders & custom colors.
                 var previewMedia by remember { mutableFloatStateOf(0.65f) }
+                var previewRing by remember { mutableFloatStateOf(0.5f) }
+                var previewNotif by remember { mutableFloatStateOf(0.4f) }
+                var previewAlarm by remember { mutableFloatStateOf(0.8f) }
                 var previewRinger by remember { mutableIntStateOf(AudioManager.RINGER_MODE_NORMAL) }
+                var previewCaption by remember { mutableStateOf(false) }
+                var previewExpanded by remember { mutableStateOf(false) }
 
                 PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        M3EVolumeBar(
-                            style = panelStyle,
-                            mediaFraction = previewMedia,
-                            ringerMode = previewRinger,
-                            hapticsEnabled = hapticsEnabled,
-                            onMediaChange = { previewMedia = it },
-                            onMediaChangeFinished = {},
-                            onInteractionStart = {},
-                            onRingerClick = {
-                                previewRinger = when (previewRinger) {
-                                    AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
-                                    AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
-                                    else -> AudioManager.RINGER_MODE_NORMAL
-                                }
-                            },
-                            onExpandClick = {},
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem("pill", "Side Pill"),
+                                ExpressiveSegmentItem("full", "Full Panel"),
+                            ),
+                            selectedId = if (previewExpanded) "full" else "pill",
+                            onItemSelected = { previewExpanded = it == "full" },
                         )
+
+                        SpectraExpressiveTheme(
+                            dynamicColor = useDynamicColor,
+                            customPrimaryHex = if (useDynamicColor) "" else savedColor,
+                        ) {
+                            AnimatedContent(
+                                targetState = previewExpanded,
+                                transitionSpec = { fadeIn().togetherWith(fadeOut()) },
+                                label = "volume_preview_mode",
+                            ) { expanded ->
+                                if (!expanded) {
+                                    M3EVolumeBar(
+                                        style = panelStyle,
+                                        mediaFraction = previewMedia,
+                                        ringerMode = previewRinger,
+                                        hapticsEnabled = hapticsEnabled,
+                                        captionOn = previewCaption,
+                                        onCaptionClick = { previewCaption = !previewCaption },
+                                        onMediaChange = { previewMedia = it },
+                                        onMediaChangeFinished = {},
+                                        onInteractionStart = {},
+                                        onRingerClick = {
+                                            previewRinger = when (previewRinger) {
+                                                AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
+                                                AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+                                                else -> AudioManager.RINGER_MODE_NORMAL
+                                            }
+                                        },
+                                        onRingerModeSelect = { previewRinger = it },
+                                        onExpandClick = { previewExpanded = true },
+                                    )
+                                } else {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(28.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                                            .padding(18.dp),
+                                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                                    ) {
+                                        M3EStreamRow(
+                                            label = "Media",
+                                            icon = Icons.Rounded.MusicNote,
+                                            fraction = previewMedia,
+                                            hapticsEnabled = hapticsEnabled,
+                                            style = panelStyle,
+                                            onChange = { previewMedia = it },
+                                            onChangeFinished = {},
+                                        )
+                                        M3EStreamRow(
+                                            label = "Ring",
+                                            icon = Icons.Rounded.PhoneInTalk,
+                                            fraction = previewRing,
+                                            hapticsEnabled = hapticsEnabled,
+                                            style = panelStyle,
+                                            onChange = { previewRing = it },
+                                            onChangeFinished = {},
+                                        )
+                                        M3EStreamRow(
+                                            label = "Notification",
+                                            icon = Icons.Rounded.Notifications,
+                                            fraction = previewNotif,
+                                            hapticsEnabled = hapticsEnabled,
+                                            style = panelStyle,
+                                            enabled = previewRinger == AudioManager.RINGER_MODE_NORMAL,
+                                            onChange = { previewNotif = it },
+                                            onChangeFinished = {},
+                                        )
+                                        M3EStreamRow(
+                                            label = "Alarm",
+                                            icon = Icons.Rounded.Alarm,
+                                            fraction = previewAlarm,
+                                            hapticsEnabled = hapticsEnabled,
+                                            style = panelStyle,
+                                            onChange = { previewAlarm = it },
+                                            onChangeFinished = {},
+                                        )
+                                        FilledTonalButton(
+                                            onClick = { previewExpanded = false },
+                                            modifier = Modifier.align(Alignment.End),
+                                        ) {
+                                            Text("Done")
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
