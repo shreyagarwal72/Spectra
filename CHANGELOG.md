@@ -1,5 +1,26 @@
 # Spectra Changelog
 
+## [v2.4.3] — 2026-12-08
+
+### Spectra v2.4.3 (243) - Bento Home Beta Update
+
+Optional Orion-style tile grid for Home, with a full page for every category.
+
+- Added "Bento Home (Beta)" in Settings > Theme & Color; off by default, so the classic Home list is unchanged
+- New Home layout: Material 3 Expressive bento tiles with tonal colors, rotating shape accents and live tweak counts, grouped under the existing section dividers
+- Added a full page per category with a tinted hero and that category's features; Developer & Power is split into Developer tools and App & process control
+- Falls back to a single column at large font sizes; searching still shows the classic grouped results
+
+#### ✨ New Features
+- **home**: add blurred rating prompt on first update or 3 days after install
+- **home**: import Bento Home Beta v2.4.3
+
+#### 🐛 Bug Fixes
+- **ci**: allow multi-line composable() with arguments in check_wiring.py
+
+---
+
+
 ## [v2.4.2] — 2026-12-07
 
 ### Spectra v2.4.2 (242) - Captions Redesign Update
