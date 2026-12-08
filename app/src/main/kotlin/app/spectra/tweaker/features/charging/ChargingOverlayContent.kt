@@ -201,9 +201,10 @@ private fun PixelRippleStyle(
                 Pct(level.roundToInt(), unit, Color.White, FontWeight.Bold, scale = 0.28f)
             }
             if (showInfo) {
+                val wattsText = if (state.watts > 0f) String.format(java.util.Locale.US, "%.1fW", state.watts) else null
                 val info = listOfNotNull(
                     state.speedLabel.takeIf { it.isNotBlank() },
-                    state.wattageText.takeIf { it.isNotBlank() },
+                    wattsText,
                 ).joinToString(" · ")
                 if (info.isNotBlank()) {
                     Text(

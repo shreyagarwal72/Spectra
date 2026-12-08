@@ -29,6 +29,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.spectra.tweaker.MainActivity
+import app.spectra.tweaker.features.pixelui.PixelScreenshotOverlay
 import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
@@ -399,7 +400,7 @@ class ControlCenterController(
             CcTiles.SCREENSHOT -> closeThen(420L) {
                 val service = a11y
                 if (service != null) {
-                    app.spectra.tweaker.features.pixelui.PixelScreenshotOverlay.captureAndShow(service)
+                    PixelScreenshotOverlay.captureAndShow(service)
                 }
             }
             CcTiles.LOCK -> closeThen(150L) {
