@@ -140,6 +140,16 @@ object CcTiles {
 
     private val byId: Map<String, CcTileSpec> = all.associateBy { it.id }
 
+    /** Section titles of the "Add tiles" area in the editor, in display order. */
+    val categories = listOf("Connectivity", "Display", "Privacy", "Utilities")
+
+    fun categoryOf(id: String): String = when (id) {
+        INTERNET, DATA, BLUETOOTH, HOTSPOT, NFC, AIRPLANE, CAST, PRIVATE_DNS -> "Connectivity"
+        DARK, NIGHT_LIGHT, EXTRA_DIM, INVERSION, ROTATE, FONT, ONE_HANDED -> "Display"
+        DND, LOCATION, MIC_ACCESS, CAMERA_ACCESS -> "Privacy"
+        else -> "Utilities"
+    }
+
     /** Set by the controller so other apps' tiles can show their real name. */
     @Volatile var labelResolver: ((pkg: String, cls: String) -> String?)? = null
 
