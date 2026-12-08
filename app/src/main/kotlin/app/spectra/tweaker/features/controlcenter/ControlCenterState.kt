@@ -85,7 +85,10 @@ data class CcSnapshot(
 class CcStateHolder(context: Context) {
     private val app: Context = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main +
+            kotlinx.coroutines.CoroutineExceptionHandler { _, _ -> }
+    )
 
     val snapshot = mutableStateOf(CcSnapshot())
     val hotspotOn = mutableStateOf(false)
@@ -140,6 +143,9 @@ class CcStateHolder(context: Context) {
             CcTiles.DARK -> s.darkOn
             CcTiles.NFC -> s.nfcOn
             CcTiles.HOTSPOT -> hotspotOn.value
+            CcTiles.PRIVATE_DNS -> runCatching {
+                Settings.Global.getString(app.contentResolver, "private_dns_mode").let { it != null && it != "off" }
+            }.getOrDefault(false)
             else -> false
         }
     }
@@ -276,7 +282,7 @@ class CcStateHolder(context: Context) {
     /** Asks the hotspot state (a shell call, so off the main thread). Only call when the tile is in use. */
     fun refreshHotspot() {
         scope.launch(Dispatchers.IO) {
-            val on = runCatching { HotspotManagerHelper.isHotspotEnabledAsync(app) }.getOrDefault(false)
+            val on = runCatching { HotspotManagerHelper.isHotspotEnabled(app) }.getOrDefault(false)
             launch(Dispatchers.Main) { hotspotOn.value = on }
         }
     }

@@ -59,7 +59,9 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var tapSoundLoaded = false
 
     private val scope     = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val mainScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val mainScope = CoroutineScope(
+        Dispatchers.Main + SupervisorJob() + kotlinx.coroutines.CoroutineExceptionHandler { _, _ -> }
+    )
 
     // Prefs cache
     private var hapticsEnabled         = false
@@ -130,7 +132,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     @Volatile private var ccCoverKeyword = ""
     @Volatile private var ccAllowLocked = false
     private var ccEdgeZoneOn = true
-    private var ccZoneSide = app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_RIGHT
+    private var ccZoneSide = app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_SPLIT
     private var ccZoneWidth = 0.5f
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
@@ -159,6 +161,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                 Intent.ACTION_SCREEN_OFF -> {
                     volumeRepeatJob?.cancel()
                     fakeShutdownLockJob?.cancel()
+                    ccController?.dismissNow()
                     isScreenOn = false
                     if (lockSoundEnabled) playLockSound(lockSoundUri)
                 }
@@ -338,11 +341,11 @@ class SpectraAccessibilityService : AccessibilityService() {
     // ---- Control Center ----------------------------------------------------------------
 
     /** Opens the panel with the spring animation. No-op when it is already on screen. */
-    fun openControlCenter() {
+    fun openControlCenter(panel: Int = app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS) {
         mainScope.launch {
             if (ccController != null) return@launch
             val c = newControlCenter()
-            if (c.prepare()) {
+            if (c.prepare(panel)) {
                 ccController = c
                 c.settle(0f, 1f)
             }
@@ -360,20 +363,20 @@ class SpectraAccessibilityService : AccessibilityService() {
     )
 
     private val ccSink = object : app.spectra.tweaker.features.controlcenter.CcGestureSink {
-        override fun onPullStart(): Boolean {
+        override fun onPullStart(panel: Int): Boolean {
             if (!ccEnabled || ccController != null) return false
             val c = newControlCenter()
-            if (!c.prepare()) return false
+            if (!runCatching { c.prepare(panel) }.getOrDefault(false)) return false
             ccController = c
             return true
         }
 
         override fun onPullProgress(dyPx: Float) {
-            ccController?.dragTo(dyPx)
+            runCatching { ccController?.dragTo(dyPx) }
         }
 
         override fun onPullEnd(velocityY: Float) {
-            ccController?.settle(velocityY)
+            runCatching { ccController?.settle(velocityY) }
         }
     }
 
@@ -403,7 +406,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             kotlinx.coroutines.flow.combine(
                 AppPreferences.get(AppPreferences.CC_ENABLED, false),
                 AppPreferences.get(AppPreferences.CC_EDGE_ZONE, true),
-                AppPreferences.get(AppPreferences.CC_ZONE_SIDE, app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_RIGHT),
+                AppPreferences.get(AppPreferences.CC_ZONE_SIDE, app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_SPLIT),
                 AppPreferences.get(AppPreferences.CC_ZONE_WIDTH, 0.5f),
                 AppPreferences.get(AppPreferences.CC_LOCKSCREEN, false),
             ) { enabled, zoneOn, side, width, locked ->
@@ -733,6 +736,15 @@ class SpectraAccessibilityService : AccessibilityService() {
         val text = event.text.joinToString(" ") { it?.toString().orEmpty() }.trim()
         val ours = pkg == packageName
 
+        // A Control Center that is on screen closes when another app or window comes to the front.
+        ccController?.let { cc ->
+            if (!ours && pkg != null && !pkg.contains("systemui", ignoreCase = true) &&
+                !pkg.contains("inputmethod", ignoreCase = true) && cc.isShowing
+            ) {
+                cc.requestClose()
+            }
+        }
+
         // Our own overlay (while showing, or just closed) must not look like a foreground change.
         if (ours && (powerMenu?.isShowing == true || System.currentTimeMillis() - powerMenuClosedAt < 800L)) return
 
@@ -804,10 +816,13 @@ class SpectraAccessibilityService : AccessibilityService() {
             val locked = (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
             if (!locked || ccAllowLocked) {
                 openControlCenter()
-                // The system shade is still open underneath: collapse it a moment later.
+                // The system shade is still open underneath: collapse it right away, and once more
+                // in case it was still animating open.
                 mainScope.launch {
-                    delay(160L)
+                    delay(30L)
                     performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+                    delay(280L)
+                    if (ccController != null) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
                 }
                 return
             }
@@ -983,6 +998,12 @@ class SpectraAccessibilityService : AccessibilityService() {
     }
 
     fun playSound(uri: String) = playLockSound(uri)
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Rotation or a size change: close the panel so it never sits at the wrong size.
+        ccController?.dismissNow()
+    }
 
     override fun onInterrupt() {}
 

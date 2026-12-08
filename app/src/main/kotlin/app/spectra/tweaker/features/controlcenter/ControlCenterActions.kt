@@ -76,6 +76,16 @@ object CcActions {
                     if (shell("svc wifi ${word(on)}")) CcResult.OK
                     else needPriv("Wi-Fi", Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
 
+                CcTiles.PRIVATE_DNS -> {
+                    val mode = if (on) "opportunistic" else "off"
+                    val ok = try {
+                        Settings.Global.putString(cr, "private_dns_mode", mode)
+                    } catch (_: SecurityException) {
+                        shell("settings put global private_dns_mode $mode")
+                    }
+                    if (ok) CcResult.OK else needPriv("Private DNS", Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                }
+
                 CcTiles.DATA ->
                     if (shell("svc data ${word(on)}")) CcResult.OK
                     else needPriv("Mobile data", Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
@@ -186,6 +196,11 @@ object CcActions {
             else -> null
         }
         return intent?.let { newTask(it) }
+    }
+
+    /** Presses another app's Quick Settings tile through SystemUI (needs Shizuku, ADB or root). */
+    suspend fun clickCustomTile(component: String): Boolean = withContext(Dispatchers.IO) {
+        shell("cmd statusbar click-tile $component")
     }
 
     /** Steps the system font size through 85% / 100% / 115% / 130%. */

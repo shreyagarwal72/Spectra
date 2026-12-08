@@ -10,6 +10,8 @@ import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FlashlightOff
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.LocationOff
@@ -41,6 +43,8 @@ class CcTileSpec(
     val defaultWide: Boolean = false,
     /** Tiles with a details page show a chevron in the Android 15 style. */
     val hasDetails: Boolean = false,
+    /** Shorter name for the narrow wide-tile text column. */
+    val shortLabel: String = label,
 )
 
 /** One slot in the grid: a tile id and whether it spans two of the four columns. */
@@ -65,20 +69,25 @@ object CcTiles {
     const val FONT = "font"
     const val LOCK = "lock"
     const val POWER = "power"
+    const val PRIVATE_DNS = "private_dns"
+
+    /** Tiles of other apps (from the system tile list) are ids like "c!pkg!cls". */
+    const val CUSTOM_PREFIX = "c!"
 
     val all: List<CcTileSpec> = listOf(
         CcTileSpec(INTERNET, "Internet", Icons.Rounded.Wifi, Icons.Rounded.WifiOff, defaultWide = true, hasDetails = true),
         CcTileSpec(BLUETOOTH, "Bluetooth", Icons.Rounded.Bluetooth, Icons.Rounded.BluetoothDisabled, defaultWide = true, hasDetails = true),
-        CcTileSpec(DND, "Do Not Disturb", Icons.Rounded.DoNotDisturbOn, defaultWide = true, hasDetails = true),
-        CcTileSpec(DARK, "Dark theme", Icons.Rounded.DarkMode, defaultWide = true),
+        CcTileSpec(DND, "Do Not Disturb", Icons.Rounded.DoNotDisturbOn, defaultWide = true, hasDetails = true, shortLabel = "DND"),
+        CcTileSpec(DARK, "Dark theme", Icons.Rounded.DarkMode, defaultWide = true, shortLabel = "Dark"),
         CcTileSpec(FLASHLIGHT, "Flashlight", Icons.Rounded.FlashlightOn, Icons.Rounded.FlashlightOff),
-        CcTileSpec(AIRPLANE, "Airplane mode", Icons.Rounded.AirplanemodeActive),
+        CcTileSpec(AIRPLANE, "Airplane mode", Icons.Rounded.AirplanemodeActive, shortLabel = "Airplane"),
         CcTileSpec(ROTATE, "Auto-rotate", Icons.Rounded.ScreenRotation),
-        CcTileSpec(SAVER, "Battery Saver", Icons.Rounded.BatterySaver),
+        CcTileSpec(SAVER, "Battery Saver", Icons.Rounded.BatterySaver, shortLabel = "Saver"),
         CcTileSpec(LOCATION, "Location", Icons.Rounded.LocationOn, Icons.Rounded.LocationOff),
         CcTileSpec(DATA, "Mobile data", Icons.Rounded.SignalCellularAlt),
         CcTileSpec(HOTSPOT, "Hotspot", Icons.Rounded.WifiTethering, hasDetails = true),
         CcTileSpec(NFC, "NFC", Icons.Rounded.Nfc),
+        CcTileSpec(PRIVATE_DNS, "Private DNS", Icons.Rounded.Dns, shortLabel = "DNS"),
         CcTileSpec(CAST, "Cast", Icons.Rounded.Cast, kind = CcKind.ACTION),
         CcTileSpec(ALARM, "Alarm", Icons.Rounded.Alarm, kind = CcKind.ACTION),
         CcTileSpec(SCREENSHOT, "Screenshot", Icons.Rounded.Screenshot, kind = CcKind.ACTION),
@@ -89,7 +98,69 @@ object CcTiles {
 
     private val byId: Map<String, CcTileSpec> = all.associateBy { it.id }
 
-    fun get(id: String): CcTileSpec? = byId[id]
+    /** Set by the controller so other apps' tiles can show their real name. */
+    @Volatile var labelResolver: ((pkg: String, cls: String) -> String?)? = null
+
+    private val customCache = java.util.concurrent.ConcurrentHashMap<String, CcTileSpec>()
+
+    fun isCustom(id: String) = id.startsWith(CUSTOM_PREFIX)
+
+    /** "c!pkg!cls" -> component name "pkg/cls", or null. */
+    fun customComponent(id: String): String? {
+        if (!isCustom(id)) return null
+        val bits = id.removePrefix(CUSTOM_PREFIX).split('!')
+        if (bits.size != 2 || bits[0].isBlank() || bits[1].isBlank()) return null
+        return bits[0] + "/" + bits[1]
+    }
+
+    fun get(id: String): CcTileSpec? {
+        byId[id]?.let { return it }
+        val comp = customComponent(id) ?: return null
+        customCache[id]?.let { return it }
+        val (pkg, cls) = comp.split('/')
+        val label = labelResolver?.invoke(pkg, cls) ?: cls.substringAfterLast('.').removeSuffix("TileService").removeSuffix("Tile").ifBlank { pkg }
+        val spec = CcTileSpec(id, label, Icons.Rounded.Extension, kind = CcKind.ACTION)
+        if (labelResolver != null) customCache[id] = spec
+        return spec
+    }
+
+    /** Maps the phone's own tile list (Settings.Secure sysui_qs_tiles) onto Spectra tiles, in order. */
+    fun fromSystemSpecs(raw: String?, style: String): List<CcLayoutItem> {
+        val ids = ArrayList<String>()
+        for (spec in raw.orEmpty().split(',')) {
+            val t = spec.trim()
+            val id = when {
+                t == "wifi" || t == "internet" -> INTERNET
+                t == "cell" -> DATA
+                t == "bt" -> BLUETOOTH
+                t == "dnd" -> DND
+                t == "flashlight" -> FLASHLIGHT
+                t == "airplane" -> AIRPLANE
+                t == "rotation" -> ROTATE
+                t == "location" -> LOCATION
+                t == "hotspot" -> HOTSPOT
+                t == "saver" -> SAVER
+                t == "dark" -> DARK
+                t == "nfc" -> NFC
+                t == "cast" -> CAST
+                t == "alarm" -> ALARM
+                t.startsWith("custom(") && t.endsWith(")") -> {
+                    val comp = t.removePrefix("custom(").removeSuffix(")")
+                    val pkg = comp.substringBefore('/')
+                    var cls = comp.substringAfter('/', "")
+                    if (cls.startsWith(".")) cls = pkg + cls
+                    if (pkg.isBlank() || cls.isBlank()) null else CUSTOM_PREFIX + pkg + "!" + cls
+                }
+                else -> null
+            } ?: continue
+            if (id !in ids) ids += id
+        }
+        if (ids.isEmpty()) return defaultLayout(style)
+        return ids.mapIndexed { i, id ->
+            val wide = if (style == CC_STYLE_15) true else i < 4
+            CcLayoutItem(id, wide)
+        }
+    }
 
     /** Android 17 follows the new look: two rows of wide pills, then rows of four small tiles. */
     private val default17 = listOf(

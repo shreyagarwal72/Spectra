@@ -29,6 +29,9 @@ object CcPrefs {
     const val ZONE_LEFT = "left"
     const val ZONE_FULL = "full"
 
+    /** Left half pulls the notification panel, right half pulls the Control Center. */
+    const val ZONE_SPLIT = "split"
+
     fun configFlow(): Flow<CcConfig> {
         val flows: List<Flow<Any>> = listOf(
             AppPreferences.get(AppPreferences.CC_STYLE, CC_STYLE_17),

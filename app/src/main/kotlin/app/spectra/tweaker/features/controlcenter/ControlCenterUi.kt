@@ -101,6 +101,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import kotlinx.coroutines.delay
@@ -222,19 +223,24 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             CcHeader(snapshot)
-            CcSliders(controller, cfg, snapshot)
-
-            if (editing) {
-                CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
+            if (controller.panel.intValue == ControlCenterController.PANEL_NOTIFICATIONS) {
+                CcNotificationPanel(controller, cfg)
+                CcFooter(controller)
             } else {
-                CcTileGrid(controller, cfg, cfg.layout)
-                CcEditRow(controller, cfg)
-            }
+                CcSliders(controller, cfg, snapshot)
 
-            if (!editing && cfg.showMedia && media != null) {
-                CcMediaCard(media, cfg.style) { controller.openMediaApp(media.packageName) }
+                if (editing) {
+                    CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
+                } else {
+                    CcTileGrid(controller, cfg, cfg.layout)
+                    CcEditRow(controller, cfg)
+                }
+
+                if (!editing && cfg.showMedia && media != null) {
+                    CcMediaCard(media, cfg.style) { controller.openMediaApp(media.packageName) }
+                }
+                if (!editing) CcFooter(controller)
             }
-            if (!editing) CcFooter(controller)
             CcGrabber()
         }
     }
@@ -441,7 +447,8 @@ private fun CcSlider(
                     val fillW = (handleX - gap).coerceAtLeast(0f)
                     if (fillW > 0f) {
                         drawRoundRect(fill, size = Size(fillW, h), cornerRadius = big)
-                        if (fillW > h) drawRect(fill, topLeft = Offset(fillW - h / 2f, 0f), size = Size(h / 2f, h))
+                        val cap = minOf(fillW, h / 2f)
+                        drawRoundRect(fill, topLeft = Offset(fillW - cap, 0f), size = Size(cap, h), cornerRadius = small)
                     }
                     // Handle
                     drawRoundRect(fill, topLeft = Offset(handleX, 0f), size = Size(handleW, h), cornerRadius = small)
@@ -450,7 +457,8 @@ private fun CcSlider(
                     val restW = size.width - restX
                     if (restW > 0f) {
                         drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(restW, h), cornerRadius = big)
-                        if (restW > h) drawRect(track, topLeft = Offset(restX, 0f), size = Size(h / 2f, h))
+                        val cap = minOf(restW, h / 2f)
+                        drawRoundRect(track, topLeft = Offset(restX, 0f), size = Size(cap, h), cornerRadius = small)
                     }
                 } else {
                     drawRect(fill, size = Size(size.width * v, h))
@@ -503,7 +511,7 @@ private fun CcTileView(
 ) {
     val scheme = MaterialTheme.colorScheme
     val is15 = style == CC_STYLE_15
-    val height = if (is15) 72.dp else 76.dp
+    val height = if (is15) 68.dp else 68.dp
     // 15: system look (pill tiles, tonal grey off / primary on). 17: M3E (secondary container off).
     val offColor = if (is15) scheme.surfaceContainerHigh else scheme.secondaryContainer
     val container by animateColorAsState(
@@ -554,14 +562,14 @@ private fun CcTileView(
     } else base
 
     Row(
-        touch.padding(horizontal = if (wide) (if (is15) 20.dp else 15.dp) else 0.dp),
+        touch.padding(horizontal = if (wide) (if (is15) 16.dp else 14.dp) else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (wide) Arrangement.spacedBy(12.dp) else Arrangement.Center,
+        horizontalArrangement = if (wide) Arrangement.spacedBy(10.dp) else Arrangement.Center,
     ) {
         if (wide && !is15) {
             Box(
                 Modifier
-                    .size(46.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .background(if (on) scheme.onPrimary.copy(alpha = 0.18f) else scheme.onSecondaryContainer.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
@@ -584,17 +592,18 @@ private fun CcTileView(
         if (wide) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    spec.label,
-                    style = MaterialTheme.typography.titleSmall,
+                    spec.shortLabel,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
                     fontWeight = FontWeight.SemiBold,
                     color = content,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
                         subtitle,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                         color = content.copy(alpha = 0.78f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -607,7 +616,7 @@ private fun CcTileView(
                     contentDescription = "${spec.label} details",
                     tint = content,
                     modifier = Modifier
-                        .size(28.dp)
+                        .size(22.dp)
                         .pointerInput(Unit) { detectTapGestures { onDetails() } },
                 )
             }
@@ -662,12 +671,7 @@ private fun CcEditRow(controller: ControlCenterController, cfg: CcConfig) {
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            if (cfg.style == CC_STYLE_15) "Spectra Control Center · Android 15" else "Spectra Control Center · Android 17",
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.onSurface.copy(alpha = 0.6f),
-            modifier = Modifier.weight(1f),
-        )
+        Spacer(Modifier.weight(1f))
         Box(
             Modifier
                 .size(40.dp)
@@ -926,6 +930,12 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit) {
                     )
                 }
             }
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
             IconButton(onClick = { controls.skipToPrevious() }) {
                 Icon(Icons.Rounded.SkipPrevious, "Previous", tint = scheme.onSurface)
             }
@@ -990,7 +1000,7 @@ private fun CcFooter(controller: ControlCenterController) {
         ) {
             Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
             Text(
-                "Control Center settings",
+                "Settings",
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurface,
                 maxLines = 1,

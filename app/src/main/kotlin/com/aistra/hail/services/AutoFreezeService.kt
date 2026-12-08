@@ -79,7 +79,22 @@ class AutoFreezeService : NotificationListenerService() {
         }
     }
 
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        runCatching { app.spectra.tweaker.features.controlcenter.CcNotificationStore.onConnected(this) }
+    }
+
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        runCatching { app.spectra.tweaker.features.controlcenter.CcNotificationStore.onDisconnected() }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        runCatching { app.spectra.tweaker.features.controlcenter.CcNotificationStore.refresh(this) }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        runCatching { app.spectra.tweaker.features.controlcenter.CcNotificationStore.refresh(this) }
         app.spectra.tweaker.features.notifhub.NotificationHub.onPosted(this, sbn)
         scope.launch {
             val svc = SpectraAccessibilityService.instance ?: return@launch

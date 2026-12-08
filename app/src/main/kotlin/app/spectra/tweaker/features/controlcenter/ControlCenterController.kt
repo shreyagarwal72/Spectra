@@ -30,6 +30,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.spectra.tweaker.MainActivity
 import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,13 +57,20 @@ class ControlCenterController(
     private val app: Context = context.applicationContext
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    // A failing tile or background job must never crash the accessibility service (Android would
+    // then switch the service off), so every coroutine here is guarded.
+    private val guard = CoroutineExceptionHandler { _, _ -> }
+    private var scope = CoroutineScope(Dispatchers.Main + SupervisorJob() + guard)
+
+    /** Which panel this session shows: controls (right) or notifications (left). */
+    val panel = mutableIntStateOf(PANEL_CONTROLS)
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController = SavedStateRegistryController.create(this)
     override val lifecycle: Lifecycle get() = lifecycleRegistry
     override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
 
+    private var watchdogSeq = 0
     private var root: KeyRoot? = null
     private var params: WindowManager.LayoutParams? = null
     private var nativeBlur = false
@@ -96,8 +104,15 @@ class ControlCenterController(
     // ---- window ----------------------------------------------------------------------------
 
     /** Adds the (still invisible) window. Safe to call more than once. */
-    fun prepare(): Boolean {
+    fun prepare(panelType: Int = PANEL_CONTROLS): Boolean {
         if (root != null) return true
+        panel.intValue = panelType
+        CcTiles.labelResolver = { pkg, cls ->
+            runCatching {
+                app.packageManager.getServiceInfo(android.content.ComponentName(pkg, cls), 0)
+                    .loadLabel(app.packageManager).toString()
+            }.getOrNull()
+        }
 
         nativeBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             runCatching { windowManager.isCrossWindowBlurEnabled }.getOrDefault(false)
@@ -170,8 +185,8 @@ class ControlCenterController(
     }
 
     /** Opens the panel with the spring animation (tile, settings button, shade cover). */
-    fun open() {
-        if (prepare()) settle(0f, 1f)
+    fun open(panelType: Int = PANEL_CONTROLS) {
+        if (prepare(panelType)) settle(0f, 1f)
     }
 
     fun requestClose() {
@@ -208,15 +223,29 @@ class ControlCenterController(
         settleVelocity = velocityY / h
         settleTarget = target
         settleToken.intValue = settleToken.intValue + 1
+        armWatchdog(target)
+    }
+
+    /** If the spring never reports back (interrupted, view detached), finish the session anyway. */
+    private fun armWatchdog(target: Float) {
+        val seq = ++watchdogSeq
+        mainHandler.postDelayed({
+            if (seq == watchdogSeq && root != null && settleTarget == target) {
+                progress.floatValue = target
+                onSettled(target)
+            }
+        }, 1600L)
     }
 
     private fun cancelSettle() {
+        watchdogSeq++
         settleTarget = null
         settleToken.intValue = settleToken.intValue + 1
     }
 
     /** The UI finished animating to [target]. */
     fun onSettled(target: Float) {
+        watchdogSeq++
         if (target <= 0f) dismissNow() else makeInteractive()
     }
 
@@ -248,12 +277,13 @@ class ControlCenterController(
     fun dismissNow() {
         val r = root ?: return
         root = null
+        watchdogSeq++
         openState.value = false
         runCatching { windowManager.removeView(r) }
-        state.stop()
-        mediaTracker.stop()
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-        scope.cancel()
+        runCatching { state.stop() }
+        runCatching { mediaTracker.stop() }
+        runCatching { lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY) }
+        runCatching { scope.cancel() }
         onClosed()
     }
 
@@ -293,6 +323,16 @@ class ControlCenterController(
     }
 
     fun onTileClick(spec: CcTileSpec) {
+        CcTiles.customComponent(spec.id)?.let { component ->
+            scope.launch {
+                val pkg = component.substringBefore('/')
+                if (!CcActions.clickCustomTile(component)) {
+                    toast("${spec.label} needs Shizuku, wireless ADB or root. Opening its app instead.")
+                    app.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it) }
+                }
+            }
+            return
+        }
         if (spec.kind == CcKind.TOGGLE) {
             val target = !state.isOn(spec.id)
             state.setOptimistic(spec.id, target)
@@ -388,7 +428,9 @@ class ControlCenterController(
         }
     }
 
-    private companion object {
-        const val FLING_PX_PER_S = 1200f
+    companion object {
+        const val PANEL_CONTROLS = 0
+        const val PANEL_NOTIFICATIONS = 1
+        private const val FLING_PX_PER_S = 1200f
     }
 }

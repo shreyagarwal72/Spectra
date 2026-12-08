@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.WindowManager
+import android.widget.Toast
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -52,13 +55,13 @@ import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.controlcenter.CC_STYLE_15
 import app.spectra.tweaker.features.controlcenter.CC_STYLE_17
 import app.spectra.tweaker.features.controlcenter.CcPrefs
+import app.spectra.tweaker.features.controlcenter.CcTiles
 import app.spectra.tweaker.services.SpectraAccessibilityService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonGroup
 import app.spectra.tweaker.ui.m3e.ExpressiveSegmentItem
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
-import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
@@ -94,7 +97,7 @@ fun ControlCenterScreen(navController: NavController) {
     val enabled by AppPreferences.get(AppPreferences.CC_ENABLED, false).collectAsState(false)
     val style by AppPreferences.get(AppPreferences.CC_STYLE, CC_STYLE_17).collectAsState(CC_STYLE_17)
     val edgeZone by AppPreferences.get(AppPreferences.CC_EDGE_ZONE, true).collectAsState(true)
-    val zoneSide by AppPreferences.get(AppPreferences.CC_ZONE_SIDE, CcPrefs.ZONE_RIGHT).collectAsState(CcPrefs.ZONE_RIGHT)
+    val zoneSide by AppPreferences.get(AppPreferences.CC_ZONE_SIDE, CcPrefs.ZONE_SPLIT).collectAsState(CcPrefs.ZONE_SPLIT)
     val zoneWidth by AppPreferences.get(AppPreferences.CC_ZONE_WIDTH, 0.5f).collectAsState(0.5f)
     val coverQs by AppPreferences.get(AppPreferences.CC_COVER_QS, true).collectAsState(true)
     val coverKeyword by AppPreferences.get(AppPreferences.CC_COVER_KEYWORD, "").collectAsState("")
@@ -108,6 +111,10 @@ fun ControlCenterScreen(navController: NavController) {
     val showVolume by AppPreferences.get(AppPreferences.CC_SHOW_VOLUME, true).collectAsState(true)
     val showMedia by AppPreferences.get(AppPreferences.CC_SHOW_MEDIA, true).collectAsState(true)
 
+    val liveBlurAvailable = remember {
+        runCatching { (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).isCrossWindowBlurEnabled }
+            .getOrDefault(false)
+    }
     var accessibilityOn by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
     var writeSettings by remember { mutableStateOf(hasWriteSettings(context)) }
     var dndAccess by remember { mutableStateOf(hasDndAccess(context)) }
@@ -266,16 +273,24 @@ fun ControlCenterScreen(navController: NavController) {
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Text("Side", style = MaterialTheme.typography.labelLarge)
+                            if (zoneSide == CcPrefs.ZONE_SPLIT) {
+                                Text(
+                                    "Swipe down on the left half for notifications, on the right half for the Control Center.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             ExpressiveButtonGroup(
                                 items = listOf(
+                                    ExpressiveSegmentItem(CcPrefs.ZONE_SPLIT, "Split"),
                                     ExpressiveSegmentItem(CcPrefs.ZONE_LEFT, "Left"),
-                                    ExpressiveSegmentItem(CcPrefs.ZONE_FULL, "Full"),
                                     ExpressiveSegmentItem(CcPrefs.ZONE_RIGHT, "Right"),
+                                    ExpressiveSegmentItem(CcPrefs.ZONE_FULL, "Full"),
                                 ),
                                 selectedId = zoneSide,
                                 onItemSelected = { save(AppPreferences.CC_ZONE_SIDE, it) },
                             )
-                            if (zoneSide != CcPrefs.ZONE_FULL) {
+                            if (zoneSide == CcPrefs.ZONE_LEFT || zoneSide == CcPrefs.ZONE_RIGHT) {
                                 Text("Width ${(zoneWidth * 100).toInt()}%", style = MaterialTheme.typography.labelLarge)
                                 PetalSlider(
                                     value = zoneWidth,
@@ -284,13 +299,20 @@ fun ControlCenterScreen(navController: NavController) {
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
-                            PetalGroupTextFieldRow(
-                                icon = Icons.Rounded.Tune,
-                                label = "Shade keyword (optional)",
+                            androidx.compose.material3.TextField(
                                 value = coverKeyword,
                                 onValueChange = { save(AppPreferences.CC_COVER_KEYWORD, it) },
-                                supportingText = "Only if your language or OEM labels the system shade differently",
+                                label = { Text("Shade keyword (optional)") },
+                                supportingText = { Text("Only if your language or OEM labels the system shade differently") },
                                 singleLine = true,
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                colors = androidx.compose.material3.TextFieldDefaults.colors(
+                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                ),
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
@@ -313,6 +335,12 @@ fun ControlCenterScreen(navController: NavController) {
                                 ),
                                 selectedId = theme,
                                 onItemSelected = { save(AppPreferences.CC_THEME, it) },
+                            )
+                            Text(
+                                if (liveBlurAvailable) "Live blur is available on this phone."
+                                else "Window blur is off on this phone (a developer option or battery saver may turn it off), so a static blurred screenshot is used.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text("Blur ${blurDp.toInt()} dp", style = MaterialTheme.typography.labelLarge)
                             PetalSlider(
@@ -434,6 +462,20 @@ fun ControlCenterScreen(navController: NavController) {
                         )
                     }
                 }
+            }
+
+            item(key = "sec_mirror") {
+                FilledTonalButton(
+                    onClick = {
+                        val raw = runCatching { Settings.Secure.getString(context.contentResolver, "sysui_qs_tiles") }.getOrNull()
+                        scope.launch {
+                            AppPreferences.set(AppPreferences.CC_LAYOUT_15, CcTiles.serialize(CcTiles.fromSystemSpecs(raw, CC_STYLE_15)))
+                            AppPreferences.set(AppPreferences.CC_LAYOUT_17, CcTiles.serialize(CcTiles.fromSystemSpecs(raw, CC_STYLE_17)))
+                        }
+                        Toast.makeText(context, "Tiles copied from your system Quick Settings", Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) { Text("Copy tiles from system Quick Settings") }
             }
 
             item(key = "sec_reset") {

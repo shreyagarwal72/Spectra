@@ -21,8 +21,8 @@ import kotlin.math.abs
 
 /** Receives a pull-down that starts in the edge zone. */
 interface CcGestureSink {
-    /** A downward pull began. Return false if the panel cannot be shown right now. */
-    fun onPullStart(): Boolean
+    /** A downward pull began. [panel] is a ControlCenterController.PANEL_* value. Return false if it cannot be shown. */
+    fun onPullStart(panel: Int): Boolean
 
     /** [dyPx] is how far the finger has moved down since the pull began. */
     fun onPullProgress(dyPx: Float)
@@ -85,7 +85,7 @@ class ControlCenterEdgeZone(
         this.widthFraction = widthFraction.coerceIn(0.2f, 1f)
         this.allowLocked = allowLocked
         if (view == null) {
-            val v = ZoneView(context, sink) { handler.post(relayout) }
+            val v = ZoneView(context, sink, { this.side == CcPrefs.ZONE_SPLIT }) { handler.post(relayout) }
             try {
                 windowManager.addView(v, buildParams())
                 view = v
@@ -136,7 +136,7 @@ class ControlCenterEdgeZone(
 
     private fun buildParams(): WindowManager.LayoutParams {
         val screenWidth = windowManager.currentWindowMetrics.bounds.width()
-        val width = if (side == CcPrefs.ZONE_FULL) WindowManager.LayoutParams.MATCH_PARENT
+        val width = if (side == CcPrefs.ZONE_FULL || side == CcPrefs.ZONE_SPLIT) WindowManager.LayoutParams.MATCH_PARENT
         else (screenWidth * widthFraction).toInt()
         return WindowManager.LayoutParams(
             width,
@@ -148,7 +148,7 @@ class ControlCenterEdgeZone(
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.TOP or (if (side == CcPrefs.ZONE_LEFT) Gravity.START else Gravity.END)
+            gravity = Gravity.TOP or (if (side == CcPrefs.ZONE_LEFT || side == CcPrefs.ZONE_SPLIT) Gravity.START else Gravity.END)
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             title = "SpectraControlCenterEdge"
         }
@@ -179,6 +179,7 @@ class ControlCenterEdgeZone(
     private class ZoneView(
         context: Context,
         private val sink: CcGestureSink,
+        private val isSplit: () -> Boolean,
         private val onConfig: () -> Unit,
     ) : View(context) {
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
@@ -210,7 +211,9 @@ class ControlCenterEdgeZone(
                     val dy = e.rawY - downY
                     val dx = e.rawX - downX
                     if (!pulling && !rejected && dy > slop && dy > abs(dx)) {
-                        pulling = sink.onPullStart()
+                        val panel = if (isSplit() && downX < resources.displayMetrics.widthPixels / 2f)
+                            ControlCenterController.PANEL_NOTIFICATIONS else ControlCenterController.PANEL_CONTROLS
+                        pulling = sink.onPullStart(panel)
                         rejected = !pulling
                         pullStartY = e.rawY
                     }
