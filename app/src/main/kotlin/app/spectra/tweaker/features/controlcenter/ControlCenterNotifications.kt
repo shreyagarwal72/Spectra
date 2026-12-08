@@ -135,6 +135,7 @@ object CcNotificationStore {
 @Composable
 internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcConfig) {
     val scheme = MaterialTheme.colorScheme
+    val context = LocalContext.current
     val connected by CcNotificationStore.connected.collectAsState()
     val items by CcNotificationStore.items.collectAsState()
     val is15 = cfg.style == CC_STYLE_15
@@ -177,7 +178,9 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
                     .background(scheme.surfaceContainerHigh.copy(alpha = 0.9f))
                     .pointerInput(Unit) {
                         detectTapGestures {
-                            controller.launch(android.content.Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            controller.closeThen(220L) {
+                                app.spectra.tweaker.utils.PermissionManager.openNotificationListenerSettings(context)
+                            }
                         }
                     }
                     .padding(18.dp),

@@ -25,6 +25,7 @@ open class HailApp : Application() {
             HiddenApiBypass.addHiddenApiExemptions("L")
         }
         hailApp = this
+        setAutoFreezeServiceEnabled(true)
         if (!HTarget.S) setAppTheme(HailData.appTheme)
         if (HailData.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
     }
@@ -40,12 +41,11 @@ open class HailApp : Application() {
                     !it.whitelisted
         }
         val intent = Intent(hailApp, AutoFreezeService::class.java)
+        setAutoFreezeServiceEnabled(true)
         if (start) {
-            setAutoFreezeServiceEnabled(true)
             ContextCompat.startForegroundService(context, intent)
         } else {
             stopService(intent)
-            setAutoFreezeServiceEnabled(false)
         }
     }
 

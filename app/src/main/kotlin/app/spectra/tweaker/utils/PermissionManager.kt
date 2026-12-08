@@ -88,7 +88,35 @@ object PermissionManager {
         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
 
+    fun ensureNotificationListenerComponentEnabled(context: Context) {
+        runCatching {
+            val cn = android.content.ComponentName(
+                context.packageName,
+                "com.aistra.hail.services.AutoFreezeService",
+            )
+            context.packageManager.setComponentEnabledSetting(
+                cn,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                android.service.notification.NotificationListenerService.requestRebind(cn)
+            }
+        }
+    }
+
+    fun grantNotificationListenerViaShizuku(context: Context): Boolean {
+        if (!ShizukuManager.isReady()) return false
+        ensureNotificationListenerComponentEnabled(context)
+        val ok = app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+            "cmd notification allow_listener ${context.packageName}/com.aistra.hail.services.AutoFreezeService"
+        )
+        if (ok) ensureNotificationListenerComponentEnabled(context)
+        return ok
+    }
+
     fun openNotificationListenerSettings(context: Context) {
+        ensureNotificationListenerComponentEnabled(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val cn = android.content.ComponentName(
                 context.packageName,

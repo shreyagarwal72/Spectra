@@ -468,7 +468,25 @@ fun ControlCenterScreen(navController: NavController) {
                             subtitle = "Lets the media card read the current player.",
                             isError = !listenerOn,
                             actionLabel = if (listenerOn) null else "Grant",
-                            onAction = if (listenerOn) null else { { PermissionManager.openNotificationListenerSettings(context) } },
+                            onAction = if (listenerOn) null else {
+                                {
+                                    if (ShizukuManager.isReady()) {
+                                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                            val ok = PermissionManager.grantNotificationListenerViaShizuku(context)
+                                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                                listenerOn = PermissionManager.isNotificationListenerEnabled(context)
+                                                if (ok) {
+                                                    Toast.makeText(context, "Notification access granted via Shizuku", Toast.LENGTH_SHORT).show()
+                                                } else {
+                                                    PermissionManager.openNotificationListenerSettings(context)
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        PermissionManager.openNotificationListenerSettings(context)
+                                    }
+                                }
+                            },
                         )
                     }
                 }
