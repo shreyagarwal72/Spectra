@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.4.5] — 2026-12-08
+
+### Spectra v2.4.5 (245) - Notification Access Fix Update
+
+Fixes Spectra missing or losing Notification Listener access on Android devices.
+
+- Prevented `HailApp` from disabling the `AutoFreezeService` NotificationListenerService component when auto-freeze is off, which hid Spectra from System Settings -> Notification access and broke Control Center notifications and Media Card.
+- Added `ensureNotificationListenerComponentEnabled` + `requestRebind` and direct Shizuku `cmd notification allow_listener` grant support when tapping Grant in Control Center settings.
+
+#### 🐛 Bug Fixes
+- **notifications**: keep AutoFreezeService NotificationListener enabled and support Shizuku grant
+
+---
+
+
 ## [v2.4.4] — 2026-12-08
 
 ### Spectra v2.4.4 (244) - Control Center & Active Apps Update
