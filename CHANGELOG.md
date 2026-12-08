@@ -1,5 +1,27 @@
 # Spectra Changelog
 
+## [v2.4.4] — 2026-12-08
+
+### Spectra v2.4.4 (244) - Control Center & Active Apps Update
+
+Accurate Android 12+ brightness, reliable split-edge notification panel, Settings overlay fix, expanded Quick Settings import, and a new Shizuku-powered Active Apps manager.
+
+- Brightness now reads and writes float brightness (`screen_brightness_float` / `DisplayManager`) with real display min/max bounds, AOSP gamma mapping, adaptive mode support via `screen_auto_brightness_adj`, live content observers, and throttled drag updates.
+- Restored the Android 17 expressive slider right-end indicator circle and matched the Android 15 slider pill with the icon on the right.
+- Fixed Control Center closing over the Settings app by only dismissing on real navigation (Home, Recents, new app launch, screen off, rotation).
+- Improved Quick Settings import to read `sysui_qs_tiles` via Shizuku/ADB/root first, expanded Pixel/AOSP tile mappings, and added clear status toasts without silent default fallbacks.
+- Hardened split-edge notification panel detection, added a live Swipe Zone debug line in settings, and prevented the QS shade cover from hijacking the notification shade.
+- Added the footer Active Apps pill and M3E bottom sheet in Control Center, backed by a rewritten Active Apps screen with real PSS/RSS memory, foreground service flags, CPU, uptime, search, system toggle, and force-stop via Shizuku.
+
+#### ✨ New Features
+- **controlcenter,taskmanager**: brightness curve, slider styles, Settings overlay fix, QS import, split shade & Active Apps
+
+#### 🐛 Bug Fixes
+- **taskmanager**: use PetalGroupTextFieldRow and PetalFilterChip for M3E guardrails
+
+---
+
+
 ## [v2.4.3] — 2026-12-08
 
 ### Spectra v2.4.3 (243) - Bento Home Beta Update
