@@ -71,7 +71,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -88,6 +87,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.graphics.drawable.toBitmap
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
+import app.spectra.tweaker.ui.m3e.PetalSlider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -988,7 +988,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit) {
             }
         }
         if (media.durationMs > 0) {
-            Slider(
+            PetalSlider(
                 value = position.toFloat().coerceIn(0f, media.durationMs.toFloat()),
                 onValueChange = { seeking = true; position = it.toLong() },
                 onValueChangeFinished = {
