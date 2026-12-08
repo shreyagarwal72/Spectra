@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -521,12 +522,12 @@ fun HomeScreen(navController: NavController) {
 
             // Global search: hidden Android settings from System Tuner match too.
             val settingHits = if (searchQuery.isBlank()) emptyList()
-            else app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog.search(searchQuery)
+            else SystemSettingsCatalog.search(searchQuery)
                 .filter { it.unsupportedReason() == null }.take(6)
             if (settingHits.isNotEmpty()) item(key = "settings_search_hits") {
-                app.spectra.tweaker.ui.m3e.PetalSettingsSection(title = "System settings") {
+                PetalSettingsSection(title = "System settings") {
                     settingHits.forEachIndexed { i, spec ->
-                        app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow(
+                        PetalGroupNavigationRow(
                             title = spec.title,
                             subtitle = spec.group.title + " · " + spec.keyId,
                             position = app.spectra.tweaker.ui.m3e.petalGroupPositionFor(i, settingHits.size),

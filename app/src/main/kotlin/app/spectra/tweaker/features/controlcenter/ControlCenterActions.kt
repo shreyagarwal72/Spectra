@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
 
+import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
+import app.spectra.tweaker.features.systemsettings.SettingsNamespace
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
@@ -253,11 +255,11 @@ object CcActions {
      */
     suspend fun readSystemQsTiles(context: Context): Pair<String?, String?> = withContext(Dispatchers.IO) {
         // Shared settings layer first: API, WRITE_SECURE_SETTINGS, then Shizuku / wireless ADB / root shell.
-        val shared = app.spectra.tweaker.features.systemsettings.SystemSettingsRepository.read(
-            app.spectra.tweaker.features.systemsettings.SettingsNamespace.SECURE, "sysui_qs_tiles", context,
+        val shared = SystemSettingsRepository.read(
+            SettingsNamespace.SECURE, "sysui_qs_tiles", context,
         )?.trim()
         if (!shared.isNullOrBlank() && shared != "null") {
-            return@withContext shared to app.spectra.tweaker.features.systemsettings.SystemSettingsRepository.bestPath(context).label
+            return@withContext shared to SystemSettingsRepository.bestPath(context).label
         }
         if (ShizukuManager.isReady()) {
             val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("settings get secure sysui_qs_tiles")

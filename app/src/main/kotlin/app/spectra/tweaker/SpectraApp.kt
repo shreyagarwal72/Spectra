@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker
 
+import app.spectra.tweaker.features.systemsettings.SettingsPersistence
+import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -25,8 +27,8 @@ class SpectraApp : HailApp() {
         SpectraSounds.init(this)
         SpectraAdb.init(this)
         // Shared settings layer: load backups and kept values before any feature touches settings.
-        app.spectra.tweaker.features.systemsettings.SystemSettingsRepository.init(this)
-        app.spectra.tweaker.features.systemsettings.SettingsPersistence.init(this)
+        SystemSettingsRepository.init(this)
+        SettingsPersistence.init(this)
 
         // Built-in updater: keep the background check scheduled, and tell the user once after an update landed
         SelfUpdateScheduler.sync(this)
