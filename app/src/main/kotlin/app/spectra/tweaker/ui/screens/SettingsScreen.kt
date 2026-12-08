@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
@@ -151,6 +152,7 @@ fun SettingsScreen(navController: NavController) {
     val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
     val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
     val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
+    val homeBentoBeta by AppPreferences.get(AppPreferences.HOME_BENTO_BETA, false).collectAsState(false)
     val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
     val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
@@ -467,6 +469,16 @@ fun SettingsScreen(navController: NavController) {
                         checked = homeWatermarkGlyphs,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Bento Home (Beta)",
+                        subtitle = "Beta: Orion-style tile grid on Home, with a full page per category",
+                        icon = Icons.Rounded.Dashboard,
+                        checked = homeBentoBeta,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                        variant = PetalBadgeVariant.TERTIARY,
                     )
 
                     PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {

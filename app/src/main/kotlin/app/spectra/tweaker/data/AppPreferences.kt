@@ -51,6 +51,8 @@ object AppPreferences {
     val COLOR_STYLE = stringPreferencesKey("spectra_color_style")
     val EXPRESSIVE_SHAPES_ENABLED = booleanPreferencesKey("spectra_expressive_shapes_enabled")
     val EXPRESSIVE_HEADER_ENABLED = booleanPreferencesKey("spectra_expressive_header_enabled")
+    // Beta: Orion-style bento tile grid on Home with a full page per category. Default off.
+    val HOME_BENTO_BETA = booleanPreferencesKey("spectra_home_bento_beta")
     val HOME_WATERMARK_GLYPHS_ENABLED = booleanPreferencesKey("spectra_home_watermark_glyphs_enabled")
     val SCREENSHOT_BLOCK_ENABLED = booleanPreferencesKey("screenshot_block_enabled")
     val NAVBAR_OVERLAY_ENABLED = booleanPreferencesKey("navbar_overlay_enabled")

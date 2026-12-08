@@ -127,6 +127,10 @@ sealed class Screen(val route: String) {
     object InstallQuarantine : Screen("install_quarantine")
     object TempPermissions : Screen("temp_permissions")
     object Widgets : Screen("widgets")
+    /** Beta bento home: one full page per category tile. */
+    object Category : Screen("category/{id}") {
+        fun routeFor(id: String) = "category/$id"
+    }
 }
 
 @Composable
@@ -167,6 +171,9 @@ private fun tabIndex(route: String?): Int = when (route) {
 /** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
 private fun spectraRouteTitle(route: String): String {
     SpectraAllFeatures.firstOrNull { it.route == route }?.let { return it.title }
+    if (route.startsWith("category/")) {
+        return app.spectra.tweaker.ui.m3e.spectraBentoCategoryById(route.removePrefix("category/"))?.title ?: "Category"
+    }
     return route.substringBefore('/').replace('_', ' ').replaceFirstChar { it.uppercase() }
 }
 
@@ -254,6 +261,14 @@ fun SpectraNavHost(
         composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
         composable(Screen.Notifications.route)      { entry -> PredictiveScreen(navController, entry) { NotificationsScreen(navController) } }
         composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry) { SettingsScreen(navController) } }
+        composable(
+            Screen.Category.route,
+            arguments = listOf(androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.StringType }),
+        ) { entry ->
+            PredictiveScreen(navController, entry) {
+                app.spectra.tweaker.ui.screens.CategoryScreen(navController, entry.arguments?.getString("id"))
+            }
+        }
         composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry) { ShakeTorchScreen(navController) } }
         composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry) { TwistCameraScreen(navController) } }
         composable(Screen.TaskManager.route)        { entry -> PredictiveScreen(navController, entry) { TaskManagerScreen(navController) } }

@@ -144,6 +144,9 @@ import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.SpectraBentoGrid
+import app.spectra.tweaker.ui.m3e.featuresIn
+import app.spectra.tweaker.ui.m3e.spectraBentoCategoryById
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.SpectraSearchField
@@ -260,6 +263,7 @@ private fun List<String>.inSpectraOrder(): List<String> =
 @Composable
 fun HomeScreen(navController: NavController) {
     val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
+    val bentoHome by AppPreferences.get(AppPreferences.HOME_BENTO_BETA, false).collectAsState(false)
     val context = LocalContext.current
     val hiddenRoutesStr by AppPreferences.get(AppPreferences.HIDDEN_FEATURE_ROUTES, "").collectAsState("")
     val hiddenRoutes = remember(hiddenRoutesStr) {
@@ -327,6 +331,8 @@ fun HomeScreen(navController: NavController) {
         }
     }
     val filtering = searchQuery.isNotBlank() || selectedCategory != "All"
+    // Beta tile grid replaces the chips, favorites and grouped lists until the user searches.
+    val useBento = bentoHome && searchQuery.isBlank()
     val groupedFeatures = remember(filteredFeatures) {
         val grouped = filteredFeatures.groupBy { it.category }
         grouped.keys.toList().inSpectraOrder().associateWith { grouped.getValue(it) }
@@ -491,7 +497,7 @@ fun HomeScreen(navController: NavController) {
                 Spacer(Modifier.height(11.dp))
             }
 
-            item(key = "category_chips") {
+            if (!useBento) item(key = "category_chips") {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -560,7 +566,34 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
-            if (!filtering && favoriteFeatures.isNotEmpty()) {
+            if (useBento) {
+                // Same divider headers as the classic list, one bento grid per group.
+                val bentoGroups = listOf(
+                    "Everyday" to listOf("gestures", "audio", "customization", "visuals", "productivity", "communication", "music"),
+                    "System & security" to listOf("system", "network", "security"),
+                    "Power & info" to listOf("devtools", "appcontrol", "sensors"),
+                )
+                bentoGroups.forEach { (title, ids) ->
+                    val tiles = ids.mapNotNull { id ->
+                        spectraBentoCategoryById(id)?.let { c ->
+                            val n = c.featuresIn(visibleFeatures).size
+                            if (n > 0) c to n else null
+                        }
+                    }
+                    if (tiles.isNotEmpty()) {
+                        item(key = "bento_$title") {
+                            PetalSettingsSection(title = title, modifier = Modifier.padding(top = 12.dp)) {
+                                SpectraBentoGrid(
+                                    tiles = tiles,
+                                    onOpen = { navController.navigate(Screen.Category.routeFor(it.id)) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!useBento && !filtering && favoriteFeatures.isNotEmpty()) {
                 item(key = "section_Favorites") {
                     PetalSettingsSection(
                         title = "Favorites",
@@ -592,7 +625,7 @@ fun HomeScreen(navController: NavController) {
                 }
             }
 
-            groupedFeatures.forEach { (category, features) ->
+            if (!useBento) groupedFeatures.forEach { (category, features) ->
                 item(key = "section_$category") {
                     PetalSettingsSection(
                         title = category,
