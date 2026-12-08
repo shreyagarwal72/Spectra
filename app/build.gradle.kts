@@ -46,6 +46,11 @@ android {
         // Rate & Review backend (Firebase, free Spark plan). Public web values; Firestore rules protect data.
         buildConfigField("String", "FIREBASE_API_KEY", "\"${providers.gradleProperty("SPECTRA_FIREBASE_API_KEY").getOrElse("")}\"")
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${providers.gradleProperty("SPECTRA_FIREBASE_PROJECT_ID").getOrElse("")}\"")
+
+        // Ship ARM ABIs only in universal APKs (drops emulator x86/x86_64 ~4.6 MB).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     flavorDimensions += "distribution"
@@ -152,7 +157,8 @@ android {
                 "META-INF/*.version",
                 "META-INF/versions/**",
                 "DebugProbesKt.bin",
-                "kotlin-tooling-metadata.json"
+                "kotlin-tooling-metadata.json",
+                "org/bouncycastle/pqc/**"
             )
         }
     }

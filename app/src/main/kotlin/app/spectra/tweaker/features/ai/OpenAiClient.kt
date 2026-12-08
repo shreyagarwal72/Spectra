@@ -136,7 +136,7 @@ class OpenAiClient(
             }
         }
 
-        /** Model ids that are never chat models (Orion-style filter). */
+        /** Model ids that are never chat models. */
         private val NON_CHAT = listOf("embed", "tts", "whisper", "dall-e", "image", "audio", "realtime", "moderation", "transcribe", "search")
 
         private val THINK = Regex("(?s)<think>.*?</think>")

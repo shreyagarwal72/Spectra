@@ -45,7 +45,7 @@ enum class Sfx(val file: String, val category: SfxCategory, val gapMs: Long) {
 }
 
 /**
- * Zero-latency UI sound engine (SoundPool, same approach as Orion Store's OrionSounds).
+ * Zero-latency UI sound engine (SoundPool).
  *
  *  - Sounds are synthesized once into filesDir/sfx_v1 (no binary assets in the repo) and preloaded.
  *  - A res/raw file with the same name as [Sfx.file] overrides the synthesized one.

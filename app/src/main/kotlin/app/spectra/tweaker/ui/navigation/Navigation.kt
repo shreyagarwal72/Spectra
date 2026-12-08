@@ -5,6 +5,8 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -154,7 +156,11 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         onBack = { navController.popBackStack() },
         behindRoute = previousRoute,
         animatedVisibilityScope = this,
-        content = content,
+        content = {
+            androidx.compose.runtime.CompositionLocalProvider(
+                app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
+            ) { content() }
+        },
     )
 }
 
@@ -231,30 +237,40 @@ fun SpectraNavHost(
                 scrim = Color.Transparent,
             ),
     ) {
+    androidx.compose.animation.SharedTransitionLayout {
+    androidx.compose.runtime.CompositionLocalProvider(app.spectra.tweaker.ui.m3e.LocalSpectraSharedScope provides this) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
         enterTransition = {
+            if (targetState.destination.route == Screen.Category.route) fadeIn(tween(60)) else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabEnter(to > from) else PetalMotion.forwardEnter()
+            }
         },
         exitTransition = {
+            if (targetState.destination.route == Screen.Category.route) fadeOut(tween(280, delayMillis = 60)) else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabExit(to > from) else PetalMotion.forwardExit()
+            }
         },
         // Every pop (system back, bar back button, Home tab) uses the same motion as the gesture.
         popEnterTransition = {
+            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeIn(tween(240)) else {
             if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else PetalMotion.backEnter()
+            }
         },
         popExitTransition = {
+            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeOut(tween(160, delayMillis = 120)) else {
             if (SpectraPredictiveJunction.gestureDismissed) {
                 // The gesture already animated the card; this is only a hold (1px, invisible) that
                 // keeps it composed while its release tail plays, since the pop happens at release.
                 slideOutHorizontally(tween(SpectraPredictiveJunction.holdMillis, easing = LinearEasing)) { 1 }
             } else {
                 PetalMotion.backExit()
+            }
             }
         },
     ) {
@@ -341,6 +357,7 @@ fun SpectraNavHost(
         composable(Screen.InstallQuarantine.route) { entry -> PredictiveScreen(navController, entry) { InstallQuarantineScreen(navController) } }
         composable(Screen.TempPermissions.route) { entry -> PredictiveScreen(navController, entry) { TempPermissionsScreen(navController) } }
     }
+    } }
     }
 
     // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.

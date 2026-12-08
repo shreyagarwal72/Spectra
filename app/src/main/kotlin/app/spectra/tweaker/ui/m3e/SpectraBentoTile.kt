@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.screens.FeatureItem
 
 /**
- * Orion-style category tile model for the Beta home layout.
+ * Category tile model for the Beta home layout.
  *
  * Features keep their existing `category` string. [SpectraBentoCategories] maps those strings to tiles,
  * and "Developer & Power" is split into two tiles so no category page gets too long.
@@ -165,6 +165,7 @@ fun SpectraBentoTile(
     val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
+            .spectraContainer("cat_${category.id}", isPage = false)
             .petalPressScale(source, 0.96f)
             .clip(shape)
             .background(bg)
@@ -213,7 +214,7 @@ fun SpectraBentoTile(
 }
 
 /**
- * Orion-style bento: wide strip, one tall tile beside two stacked ones, a pair, repeat.
+ * Bento layout: wide strip, one tall tile beside two stacked ones, a pair, repeat.
  * Slot sizes are fixed, so the grid never breaks. At large font scales it falls back to a single
  * column of full-width tiles so text is never clipped.
  */

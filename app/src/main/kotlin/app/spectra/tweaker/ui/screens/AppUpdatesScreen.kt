@@ -145,7 +145,7 @@ private fun Bullet(text: String, color: Color, style: androidx.compose.ui.text.T
     }
 }
 
-/** Rounded status banner. Update = secondary container, problems = error container, like Orion's update strip. */
+/** Rounded status banner. Update = secondary container, problems = error container. */
 @Composable
 private fun Banner(container: Color, onContainer: Color, body: @Composable ColumnScope.() -> Unit) {
     Surface(

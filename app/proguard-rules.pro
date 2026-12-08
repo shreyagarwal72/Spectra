@@ -11,8 +11,6 @@
 -keep class * extends androidx.room.RoomDatabase { <init>(); *; }
 -keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
 -keep class * extends androidx.work.InputMerger { <init>(); }
--keep class androidx.work.** { *; }
--keep class androidx.startup.** { *; }
 -dontwarn androidx.work.impl.**
 
 # Keep JavascriptInterface bridges (AI Image Upscaler)
@@ -36,7 +34,8 @@
 -keepnames class app.spectra.tweaker.** extends android.app.Service
 -keepnames class app.spectra.tweaker.** extends android.content.BroadcastReceiver
 -keepnames class app.spectra.tweaker.** extends android.app.Activity
--keep class com.aistra.hail.** { *; }
+-keepnames class com.aistra.hail.ui.** { *; }
+-keep class com.aistra.hail.work.** { <init>(...); }
 
 # Live Caption: Vosk binds to native code through JNA by name
 -keep class org.vosk.** { *; }
@@ -48,9 +47,11 @@
 -keep class app.spectra.tweaker.features.widgets.WidgetConfig { *; }
 -keep enum app.spectra.tweaker.features.widgets.Widget** { *; }
 
-# libadb-android + Conscrypt (reflection / optional platform classes)
--keep class io.github.muntashirakon.adb.** { *; }
--keep class org.conscrypt.** { *; }
+# libadb-android + Conscrypt (JNI + JCA provider only, instead of keeping all classes)
+-keepclassmembers class io.github.muntashirakon.adb.** { native <methods>; }
+-keep class org.conscrypt.NativeCrypto { *; }
+-keep class org.conscrypt.OpenSSLProvider { *; }
+-keepclassmembers class org.conscrypt.** { native <methods>; }
 -dontwarn org.conscrypt.**
 -dontwarn sun.security.x509.**
 -dontwarn io.github.muntashirakon.adb.**

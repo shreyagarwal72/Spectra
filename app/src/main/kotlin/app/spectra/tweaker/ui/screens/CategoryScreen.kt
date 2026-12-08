@@ -36,6 +36,7 @@ import app.spectra.tweaker.ui.m3e.petalAppear
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.m3e.spectraBentoCategoryById
 import app.spectra.tweaker.ui.m3e.spectraBentoColors
+import app.spectra.tweaker.ui.m3e.spectraContainer
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 
 /** Full page for one Beta home tile: tinted hero, then that category's features. */
@@ -48,6 +49,12 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
         category?.featuresIn(SpectraAllFeatures)?.filter { it.route !in hidden }.orEmpty()
     }
 
+    Box(
+        Modifier
+            .fillMaxSize()
+            .spectraContainer("cat_${categoryId ?: "unknown"}", isPage = true)
+            .background(MaterialTheme.colorScheme.background),
+    ) {
     SpectraScaffold(
         title = category?.title ?: "Category",
         subtitle = category?.description ?: "",
@@ -114,5 +121,6 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                 )
             }
         }
+    }
     }
 }

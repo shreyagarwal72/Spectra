@@ -473,7 +473,7 @@ fun SettingsScreen(navController: NavController) {
 
                     PetalSettingsToggleRow(
                         title = "Bento Home (Beta)",
-                        subtitle = "Beta: Orion-style tile grid on Home, with a full page per category",
+                        subtitle = "Beta: tile grid on Home, with a full page per category",
                         icon = Icons.Rounded.Dashboard,
                         checked = homeBentoBeta,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, it) } },

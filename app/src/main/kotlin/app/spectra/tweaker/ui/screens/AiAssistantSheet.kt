@@ -124,7 +124,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Starter prompts grouped by topic (Orion-style): pick a chip, then a prompt. */
+/** Starter prompts grouped by topic: pick a chip, then a prompt. */
 private val SUGGESTION_TOPICS = linkedMapOf(
     "Storage" to listOf("Free up storage", "Which apps use the most space?", "Clear app caches safely"),
     "Battery" to listOf("What drains my battery?", "Which apps run in the background?", "Suggest battery-saving tweaks"),
