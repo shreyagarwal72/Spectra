@@ -464,11 +464,11 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                 val dataSpec = CcTiles.get(CcTiles.DATA)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.weight(1f)) {
-                        Text(if (snapshot.wifi) "Wi-Fi: On" else "Wi-Fi: Off")
+                        Text(if (snapshot.wifiOn) "Wi-Fi: On" else "Wi-Fi: Off")
                     }
                     if (dataSpec != null) {
                         FilledTonalButton(onClick = { controller.onTileClick(dataSpec) }, modifier = Modifier.weight(1f)) {
-                            Text(if (snapshot.data) "Data: On" else "Data: Off")
+                            Text(if (snapshot.dataOn) "Data: On" else "Data: Off")
                         }
                     }
                 }
@@ -1246,7 +1246,7 @@ private fun CcTileSlot(
 ) {
     val state = controller.state
     val snapshot = state.snapshot.value
-    val available = !(snapshot.airplane && spec.id == CcTiles.HOTSPOT)
+    val available = !(snapshot.airplaneOn && spec.id == CcTiles.HOTSPOT)
     CcTileView(
         spec = spec,
         wide = item.wide,

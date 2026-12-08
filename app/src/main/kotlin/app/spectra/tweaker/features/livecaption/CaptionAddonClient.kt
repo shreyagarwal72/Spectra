@@ -99,10 +99,10 @@ object CaptionAddonClient {
     fun toggle(context: Context) {
         if (verifyAddon(context) !is AddonStatus.Ready) return
         val starting = !running.value
-        if (starting && ShizukuManager.isReady()) {
+        if (starting && ShizukuManager.isShizukuReady()) {
             scope.launch {
                 runCatching {
-                    ShizukuProcessHelper.exec("appops set $ADDON_PACKAGE PROJECT_MEDIA allow")
+                    ShizukuProcessHelper.runCommand("appops set $ADDON_PACKAGE PROJECT_MEDIA allow")
                 }
             }
         }
