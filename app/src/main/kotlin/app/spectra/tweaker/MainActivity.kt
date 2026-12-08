@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker
 
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Display
@@ -14,9 +17,17 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,13 +35,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.services.SpectraForegroundService
 import app.spectra.tweaker.ui.m3e.AppFont
 import app.spectra.tweaker.ui.m3e.ColorStyle
 import app.spectra.tweaker.ui.m3e.GSFlexPreset
+import app.spectra.tweaker.ui.m3e.PetalDialog
+import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import app.spectra.tweaker.ui.m3e.SpectraQuantumSplashScreen
 import app.spectra.tweaker.ui.m3e.SpectraSplashState
@@ -45,6 +61,8 @@ import app.spectra.tweaker.ui.screens.WelcomeScreen
 import androidx.compose.runtime.saveable.rememberSaveable
 
 const val EXTRA_OPEN_AI = "open_ai"
+private const val SPECTRA_REVIEWS_URL = "https://spectra-tweaker.pages.dev/reviews"
+private const val RATING_INSTALL_DELAY_MS = 3L * 24 * 60 * 60 * 1000
 
 class MainActivity : ComponentActivity() {
     override fun onResume() {
@@ -179,6 +197,8 @@ class MainActivity : ComponentActivity() {
             val lastSeenVersionName by remember { AppPreferences.get(AppPreferences.LAST_SEEN_VERSION_NAME, "") }
                 .collectAsState(null)
             val launchAnimationState by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(null)
+            val ratingPromptDone by remember { AppPreferences.get(AppPreferences.RATING_PROMPT_DONE, false) }
+                .collectAsState(null)
             val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
             val systemDark = isSystemInDarkTheme()
 
@@ -218,6 +238,8 @@ class MainActivity : ComponentActivity() {
                 var showWelcome by rememberSaveable { mutableStateOf(false) }
                 var welcomeIsUpdate by rememberSaveable { mutableStateOf(false) }
                 var welcomePreviousVersion by rememberSaveable { mutableStateOf("") }
+                var showRatingPrompt by rememberSaveable { mutableStateOf(false) }
+                var ratingPromptChecked by rememberSaveable { mutableStateOf(false) }
 
                 LaunchedEffect(launchAnimationState) {
                     val enabled = launchAnimationState ?: return@LaunchedEffect
@@ -243,6 +265,29 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     welcomeDecided = true
+                }
+
+                // Show a one-time rating prompt after the first update or 3+ days after install.
+                LaunchedEffect(welcomeDecided, showSplash, showWelcome, ratingPromptDone, welcomeIsUpdate) {
+                    if (ratingPromptChecked || !welcomeDecided || showSplash || showWelcome) return@LaunchedEffect
+                    val done = ratingPromptDone ?: return@LaunchedEffect
+                    ratingPromptChecked = true
+                    if (done || startRoute != Screen.Home.route) return@LaunchedEffect
+
+                    val firstInstallTime = runCatching {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0)).firstInstallTime
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getPackageInfo(packageName, 0).firstInstallTime
+                        }
+                    }.getOrDefault(0L)
+                    val installedLongEnough = firstInstallTime > 0L &&
+                        (System.currentTimeMillis() - firstInstallTime) >= RATING_INSTALL_DELAY_MS
+
+                    if (welcomeIsUpdate || installedLongEnough) {
+                        showRatingPrompt = true
+                    }
                 }
 
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).spectraTapSounds()) {
@@ -276,6 +321,51 @@ class MainActivity : ComponentActivity() {
                         SpectraQuantumSplashScreen(
                             onFinished = { showSplash = false },
                         )
+                    }
+
+                    if (showRatingPrompt) {
+                        val dismissRatingPrompt = {
+                            showRatingPrompt = false
+                            scope.launch { AppPreferences.set(AppPreferences.RATING_PROMPT_DONE, true) }
+                        }
+                        PetalDialog(
+                            onDismissRequest = { dismissRatingPrompt() },
+                            title = "Enjoying Spectra?",
+                            confirmText = "Rate Spectra",
+                            dismissText = "Maybe later",
+                            onConfirm = {
+                                dismissRatingPrompt()
+                                runCatching {
+                                    startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(SPECTRA_REVIEWS_URL))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            },
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Star,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                }
+                                Text(
+                                    text = "If Spectra has been helpful, a quick rating or review helps others discover it.",
+                                    style = PetalText.dialogBody,
+                                )
+                            }
+                        }
                     }
                 }
             }
