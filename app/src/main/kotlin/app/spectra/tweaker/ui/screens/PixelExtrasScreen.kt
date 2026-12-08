@@ -20,8 +20,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Face
+import androidx.compose.material.icons.rounded.FiberManualRecord
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.SpeakerGroup
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -37,8 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import app.spectra.tweaker.features.pixelui.PixelActionCornersOverlay
 import app.spectra.tweaker.features.pixelui.PixelClipboardOverlay
+import app.spectra.tweaker.features.pixelui.PixelCutoutRimOverlay
 import app.spectra.tweaker.features.pixelui.PixelPrivacyChip
+import app.spectra.tweaker.features.pixelui.PixelQuickNoteOverlay
+import app.spectra.tweaker.features.pixelui.PixelRotationOverlay
+import app.spectra.tweaker.features.pixelui.PixelScreenRecordOverlay
 import app.spectra.tweaker.features.pixelui.PixelScreenshotOverlay
 import app.spectra.tweaker.features.pixelui.PixelStandbyActivity
 import app.spectra.tweaker.features.volume.PixelMediaOutputSheet
@@ -143,18 +153,72 @@ fun PixelExtrasScreen(navController: NavController) {
                                     }
                                 }
 
-                                Button(
-                                    onClick = {
-                                        context.startActivity(
-                                            Intent(context, PixelStandbyActivity::class.java)
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
-                                    },
-                                    modifier = Modifier.fillMaxWidth().height(50.dp),
-                                ) {
-                                    Icon(Icons.Rounded.Bedtime, null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Launch Pixel StandBy Clock")
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    FilledTonalButton(
+                                        onClick = { PixelRotationOverlay.show(context) },
+                                        modifier = Modifier.weight(1f).height(50.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.ScreenRotation, null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Rotate Pill", maxLines = 1)
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { PixelCutoutRimOverlay.show(context) },
+                                        modifier = Modifier.weight(1f).height(50.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Face, null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Cutout Rim", maxLines = 1)
+                                    }
+                                }
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    FilledTonalButton(
+                                        onClick = { PixelScreenRecordOverlay.show(context) },
+                                        modifier = Modifier.weight(1f).height(50.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.FiberManualRecord, null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Rec Pill", maxLines = 1)
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { PixelActionCornersOverlay.toggle(context) },
+                                        modifier = Modifier.weight(1f).height(50.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.TouchApp, null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Action Corners", maxLines = 1)
+                                    }
+                                }
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    FilledTonalButton(
+                                        onClick = { PixelQuickNoteOverlay.show(context) },
+                                        modifier = Modifier.weight(1f).height(50.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.EditNote, null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Quick Note", maxLines = 1)
+                                    }
+                                    Button(
+                                        onClick = {
+                                            context.startActivity(
+                                                Intent(context, PixelStandbyActivity::class.java)
+                                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                            )
+                                        },
+                                        modifier = Modifier.weight(1f).height(50.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Bedtime, null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("StandBy", maxLines = 1)
+                                    }
                                 }
                             }
                         }
