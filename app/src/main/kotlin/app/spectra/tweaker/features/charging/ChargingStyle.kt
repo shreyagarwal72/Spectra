@@ -23,6 +23,7 @@ enum class ChargingStyle(
     /** Compact styles draw a small pill at the top and never block touches. */
     val compact: Boolean = false,
 ) {
+    PIXEL_RIPPLE("pixel_ripple", "Pixel Ripple", "Android 17 Pixel sparkle ripple expanding from the USB-C port", Icons.Rounded.Bolt),
     LOADER_RING("m3e_loader", "M3E Loader Ring", "Wavy circular progress ring that ripples faster on fast chargers", Icons.Rounded.RadioButtonChecked),
     MORPH_ORBIT("m3e_orbit", "Morph Orbit", "Morphing Material shape inside a wavy ring with an orbiting bolt", Icons.Rounded.FilterVintage),
     LIQUID("m3e_liquid", "Liquid Fill", "Layered waves rise to your battery level", Icons.Rounded.Opacity),
@@ -31,7 +32,7 @@ enum class ChargingStyle(
     MINIMAL("minimal", "Minimal", "Tiny text and a thin bar, easy on OLED", Icons.Rounded.Remove);
 
     companion object {
-        val Default = LOADER_RING
+        val Default = PIXEL_RIPPLE
 
         /** Removed legacy keys (lightning, ripple, pulse, fire) and unknown values fall back to [Default]. */
         fun fromKey(key: String?): ChargingStyle = entries.firstOrNull { it.key == key } ?: Default

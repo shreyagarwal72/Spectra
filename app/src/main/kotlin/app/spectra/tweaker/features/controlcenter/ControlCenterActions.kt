@@ -215,6 +215,41 @@ object CcActions {
         return needPriv(label, fallback)
     }
 
+    /** Returns (currentLevel, maxLevel) for API 33+ torch strength, or null if unsupported. */
+    fun flashlightStrength(context: Context): Pair<Int, Int>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        return runCatching {
+            val cm = context.getSystemService(CameraManager::class.java)
+            val camId = cm.cameraIdList.firstOrNull {
+                cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return null
+            val max = cm.getCameraCharacteristics(camId)
+                .get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+            if (max <= 1) return null
+            val current = cm.getTorchStrengthLevel(camId)
+            current to max
+        }.getOrNull()
+    }
+
+    /** Sets torch strength level (API 33+) or turns torch off when level <= 0. */
+    fun setFlashlightStrength(context: Context, level: Int): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        return runCatching {
+            val cm = context.getSystemService(CameraManager::class.java)
+            val camId = cm.cameraIdList.firstOrNull {
+                cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return false
+            if (level <= 0) {
+                cm.setTorchMode(camId, false)
+            } else {
+                val max = cm.getCameraCharacteristics(camId)
+                    .get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
+                cm.turnOnTorchWithStrengthLevel(camId, level.coerceIn(1, max))
+            }
+            true
+        }.getOrDefault(false)
+    }
+
     /** Where a long press on the tile goes (the same page the system tile opens). */
     fun detailsIntent(id: String): Intent? {
         val intent = when (id) {

@@ -94,12 +94,127 @@ fun ChargingOverlayContent(
     modifier: Modifier = Modifier,
 ) {
     when (style) {
+        ChargingStyle.PIXEL_RIPPLE -> PixelRippleStyle(accent, state, showPercent, showInfo, modifier)
         ChargingStyle.LOADER_RING -> LoaderRingStyle(accent, state, showPercent, showInfo, modifier)
         ChargingStyle.MORPH_ORBIT -> MorphOrbitStyle(accent, state, showPercent, showInfo, modifier)
         ChargingStyle.LIQUID -> LiquidStyle(accent, state, showPercent, showInfo, modifier)
         ChargingStyle.BLOOM -> BloomStyle(accent, state, showPercent, showInfo, modifier)
         ChargingStyle.PILL -> PillStyle(accent, state, showPercent, modifier)
         ChargingStyle.MINIMAL -> MinimalStyle(accent, state, showPercent, showInfo, modifier)
+    }
+}
+
+/**
+ * Android 17 Pixel WiredChargingRipple: luminous sparkle ripple expanding upward from the USB-C
+ * port at (0.5f, 1.0f), paired with a centered M3E percentage + speed pill.
+ */
+@Composable
+private fun PixelRippleStyle(
+    accent: Color,
+    state: ChargingUiState,
+    showPercent: Boolean,
+    showInfo: Boolean,
+    modifier: Modifier,
+) {
+    val level by rememberAnimatedLevel(state.level)
+    val rippleProgress = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        rippleProgress.snapTo(0f)
+        rippleProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+        )
+    }
+    val pulse by rememberLoop(2400)
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val unit = minOf(maxWidth, maxHeight)
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val origin = Offset(size.width * 0.5f, size.height)
+            val maxR = kotlin.math.hypot(size.width * 0.5f, size.height) * 1.15f
+            val p = rippleProgress.value
+            // Primary Pixel ripple wavefront
+            if (p < 0.99f) {
+                val r = maxR * p
+                val alpha = (1f - p).coerceIn(0f, 1f) * 0.65f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            accent.copy(alpha = alpha * 0.35f),
+                            accent.copy(alpha = alpha),
+                            Color.Transparent,
+                        ),
+                        center = origin,
+                        radius = r.coerceAtLeast(1f),
+                    ),
+                    radius = r,
+                    center = origin,
+                )
+                // Sparkle particles riding the expanding wavefront
+                val count = 28
+                for (i in 0 until count) {
+                    val angle = Math.PI + (Math.PI * i / (count - 1))
+                    val jitter = 1f - 0.12f * ((i * 7) % 5) / 4f
+                    val sr = r * jitter
+                    val sx = origin.x + (sr * cos(angle)).toFloat()
+                    val sy = origin.y + (sr * sin(angle)).toFloat()
+                    val sparkSize = (2.5f + (i % 3) * 1.5f) * (1f - p * 0.6f)
+                    drawCircle(
+                        color = Color.White.copy(alpha = alpha * 0.9f),
+                        radius = sparkSize.coerceAtLeast(0.5f),
+                        center = Offset(sx, sy),
+                    )
+                }
+            }
+            // Soft ambient port glow while charging
+            val glowAlpha = 0.14f + 0.08f * sin(pulse * TWO_PI)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(accent.copy(alpha = glowAlpha), Color.Transparent),
+                    center = origin,
+                    radius = size.minDimension * 0.55f,
+                ),
+                radius = size.minDimension * 0.55f,
+                center = origin,
+            )
+        }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(unit * 0.24f)
+                    .clip(CircleShape)
+                    .background(accent.copy(alpha = 0.18f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Bolt,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(unit * 0.13f),
+                )
+            }
+            if (showPercent) {
+                Pct(level.roundToInt(), unit, Color.White, FontWeight.Bold, scale = 0.28f)
+            }
+            if (showInfo) {
+                val info = listOfNotNull(
+                    state.speedLabel.takeIf { it.isNotBlank() },
+                    state.wattageText.takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (info.isNotBlank()) {
+                    Text(
+                        text = info,
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = (unit.value * 0.048f).sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -289,6 +289,12 @@ fun ControlCenterScreen(navController: NavController) {
                             Spacer(Modifier.width(6.dp))
                             Text("Open Control Center", maxLines = 1)
                         }
+                        FilledTonalButton(
+                            onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.PixelExtras.route) },
+                            modifier = Modifier.height(52.dp),
+                        ) {
+                            Text("Pixel Suite", maxLines = 1)
+                        }
                     }
                 }
             }

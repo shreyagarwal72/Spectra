@@ -103,6 +103,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.graphics.drawable.toBitmap
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
+import app.spectra.tweaker.features.volume.PixelMediaOutputSheet
 import app.spectra.tweaker.ui.m3e.PetalSlider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -189,6 +190,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
     val open = controller.openState.value
     val editing = controller.editing.value
     val uiScope = rememberCoroutineScope()
+    var showOutputSheet by remember { mutableStateOf(false) }
 
     // The window's blur grows with the pull.
     LaunchedEffect(controller) {
@@ -311,7 +313,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                         media,
                         cfg.style,
                         onOpenApp = { controller.openMediaApp(media.packageName) },
-                        onOutput = { controller.launch(Intent("android.settings.panel.action.VOLUME")) },
+                        onOutput = { showOutputSheet = true },
                     )
                 }
                 if (!editing) CcFooter(controller)
@@ -327,6 +329,12 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             onDismiss = { controller.showActiveAppsSheet.value = false },
             onStop = { controller.stopActiveApp(it) },
             onAppInfo = { controller.openAppInfo(it) },
+        )
+
+        PixelMediaOutputSheet(
+            visible = showOutputSheet,
+            onDismiss = { showOutputSheet = false },
+            onOpenBluetoothSettings = { controller.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
         )
     }
 }
@@ -460,7 +468,62 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                     if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.7f))
                 }
             }
-            if (id == CcTiles.INTERNET) {
+            if (id == CcTiles.FLASHLIGHT) {
+                val context = LocalContext.current
+                val strengthInfo = remember(on) { CcActions.flashlightStrength(context) }
+                if (strengthInfo != null) {
+                    val (curLevel, maxLevel) = strengthInfo
+                    var frac by remember(on, curLevel) {
+                        mutableFloatStateOf(if (on) curLevel.toFloat() / maxLevel.toFloat() else 0f)
+                    }
+                    // Pixel Android 17 Beam-Shaped Flashlight Slider (22dp -> 80dp flaring beam)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(84.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(scheme.surfaceContainerHighest)
+                            .pointerInput(maxLevel) {
+                                detectHorizontalDragGestures { change, _ ->
+                                    change.consume()
+                                    val f = (change.position.x / size.width).coerceIn(0f, 1f)
+                                    frac = f
+                                    val lvl = (f * maxLevel).roundToInt()
+                                    CcActions.setFlashlightStrength(context, lvl)
+                                    controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                                }
+                            }
+                            .pointerInput(maxLevel) {
+                                detectTapGestures { offset ->
+                                    val f = (offset.x / size.width).coerceIn(0f, 1f)
+                                    frac = f
+                                    val lvl = (f * maxLevel).roundToInt()
+                                    CcActions.setFlashlightStrength(context, lvl)
+                                    controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                                }
+                            },
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(frac.coerceIn(0.06f, 1f))
+                                .height((22f + 58f * frac).dp)
+                                .clip(RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 12.dp, bottomEnd = 12.dp))
+                                .background(scheme.primary),
+                        )
+                        Text(
+                            text = if (frac <= 0.02f) "Off" else "${(frac * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (frac > 0.2f) scheme.onPrimary else scheme.onSurface,
+                            modifier = Modifier.padding(start = 16.dp),
+                        )
+                    }
+                }
+                FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (on) "Turn off" else "Turn on")
+                }
+            } else if (id == CcTiles.INTERNET) {
                 val dataSpec = CcTiles.get(CcTiles.DATA)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.weight(1f)) {

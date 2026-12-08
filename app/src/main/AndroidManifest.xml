@@ -295,7 +295,11 @@
         <activity android:name=".features.charging.ChargingLockScreenActivity"
             android:exported="false"
             android:theme="@style/Theme.Spectra.Translucent"
-            android:launchMode="singleTask"
+            android:launchMode="singleTask" />
+        <activity android:name=".features.pixelui.PixelStandbyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Spectra"
+            android:launchMode="singleTask" />
             android:taskAffinity=""
             android:excludeFromRecents="true"
             android:showWhenLocked="true"

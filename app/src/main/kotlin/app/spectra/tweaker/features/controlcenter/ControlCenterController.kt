@@ -397,7 +397,10 @@ class ControlCenterController(
         when (spec.id) {
             CcTiles.CAST, CcTiles.ALARM -> CcActions.detailsIntent(spec.id)?.let { launch(it) }
             CcTiles.SCREENSHOT -> closeThen(420L) {
-                a11y?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
+                val service = a11y
+                if (service != null) {
+                    app.spectra.tweaker.features.pixelui.PixelScreenshotOverlay.captureAndShow(service)
+                }
             }
             CcTiles.LOCK -> closeThen(150L) {
                 a11y?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
