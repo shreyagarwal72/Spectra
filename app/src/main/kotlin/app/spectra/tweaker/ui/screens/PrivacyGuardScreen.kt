@@ -216,10 +216,9 @@ fun PrivacyGuardScreen(navController: NavController) {
                         )
                         action(
                             icon = Icons.Rounded.Security,
-                            title = "Trigger Emergency SOS & Purge",
-                            subtitle = "Dispatch SOS alert and clear clipboard/cache",
+                            title = "Trigger Emergency SOS",
+                            subtitle = "Dispatch SOS alert",
                             onClick = {
-                                app.spectra.tweaker.features.quarantine.EmergencyPurgeHelper.purge(context)
                                 app.spectra.tweaker.features.sos.EmergencySosManager.triggerSos(context)
                             },
                         )

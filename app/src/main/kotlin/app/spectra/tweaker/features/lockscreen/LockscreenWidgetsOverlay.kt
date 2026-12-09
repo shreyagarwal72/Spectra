@@ -96,8 +96,6 @@ import app.spectra.tweaker.features.controlcenter.CcActions
 import app.spectra.tweaker.features.controlcenter.CcMediaTracker
 import app.spectra.tweaker.features.controlcenter.CcTiles
 import app.spectra.tweaker.features.pixelui.OverlayLifecycleOwner
-import app.spectra.tweaker.features.pixelui.PixelQuickNoteOverlay
-import app.spectra.tweaker.features.pixelui.PixelStandbyActivity
 import app.spectra.tweaker.services.SpectraAccessibilityService
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import kotlinx.coroutines.launch
@@ -401,7 +399,7 @@ fun LockscreenWidgetsContent(
             if (cfg.showNote) {
                 LockWidgetCard(
                     alpha = cfg.alpha,
-                    modifier = Modifier.widthIn(max = 200.dp).clickable { PixelQuickNoteOverlay.show(context) },
+                    modifier = Modifier.widthIn(max = 200.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -502,12 +500,6 @@ fun LockscreenWidgetsContent(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    HubShortcutButton(Icons.Rounded.Bedtime, "StandBy", Modifier.weight(1f)) {
-                        context.startActivity(Intent(context, PixelStandbyActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                    HubShortcutButton(Icons.Rounded.EditNote, "Note", Modifier.weight(1f)) {
-                        PixelQuickNoteOverlay.show(context)
-                    }
                     HubShortcutButton(Icons.Rounded.GridView, "Controls", Modifier.weight(1f)) {
                         SpectraAccessibilityService.instance?.openControlCenter()
                     }
