@@ -1,5 +1,289 @@
 # Spectra Changelog
 
+## [v2.7] — 2026-12-09
+
+### Spectra v2.7 (270) - Control Center & Live Blur Update
+
+Major Control Center upgrade with Pixel-style live blur, squiggly media seekbar, reliable notification launches, and full 1st/2nd/3rd-party Quick Settings tiles.
+
+- **Pixel-style Live Blur:** Added direct `SurfaceControl.Transaction.setBackgroundBlurRadius` live blur and fixed `BackgroundBlurDrawable` fallback on OEM ROMs where `isCrossWindowBlurEnabled` reports false despite SurfaceFlinger blur support.
+- **Notifications & QS Tiles:** Fixed Android 14+ BAL notification launches and action pills, fixed tile tap/hold gesture state, and added full 1st, 2nd (OEM/Google), and 3rd-party `TileService` discovery and support.
+- **Gestures & Brightness:** Added Shizuku system-shade suppression and `InputMonitor` pass-through trigger, fixed the 18px edge-zone shrink, and fixed non-normalized OEM brightness scaling.
+
+#### ✨ New Features
+- **controlcenter**: add Pixel-style SurfaceControl live blur and fix OEM blur fallback
+- **controlcenter**: fix notification BAL launch, tile tap/hold, and add 1st/2nd/3rd-party QS tiles
+- **controlcenter**: replace media slider with Pixel squiggly seekbar and fix sync bugs
+- **controlcenter**: implement Shizuku shade suppression, InputMonitor trigger, and Accessibility tier upgrades
+- **controlcenter**: load third-party and SystemUI tile icons and extend spec mappings
+- **controlcenter**: add Shizuku pass-through touch feasibility spike and fallback
+- **controlcenter**: real status bar height, zone height setting and fullscreen shrinking
+- **controlcenter**: render-thread squish, ModulateAlpha fades and CcBlurLayer verification
+- **controlcenter**: warm pre-composed window, reliable flick detection and trace instrumentation
+- **controlcenter**: smooth Pixel-style motion, catchable gestures, render-thread blur & shade cover polish
+- **pixel-ui**: wire automatic Camera/Mic Privacy Chip, Cutout Rim, Rotate Pill, Shizuku Screen Record & Lockscreen sync
+- **lockscreen**: Pixel Lock Screen Widgets carousel, quick toggles & Hub drawer
+- **pixel-ui**: rotate pill, cutout scanning rim, screen-record pill, action corners & quick note
+- **pixel-ui**: Pixel charging ripple default, flashlight beam slider, media output, clipboard, screenshot, privacy chip & StandBy
+- **pixel-ui**: inline CC details, art-tinted media, volume ringer drawer, power lock tile & captions polish
+- **controlcenter**: Android 17 Control Center update (v2.4.8)
+- **systemsettings**: System Tuner, shared settings layer, persistence, demo mode and raw editor
+- **controlcenter,taskmanager**: brightness curve, slider styles, Settings overlay fix, QS import, split shade & Active Apps
+- **controlcenter**: import Control Center 2.4.2 changes (keep v2.4.3)
+- **home**: add blurred rating prompt on first update or 3 days after install
+- **home**: import Bento Home Beta v2.4.3
+- **captions**: sync M3E kit with latest Spectra (containment, transient surfaces)
+- **captions**: port Spectra M3E kit and add caption position remapping
+- **controlcenter**: import Spectra Control Center 2.4.1
+
+#### 🐛 Bug Fixes
+- **controlcenter**: support non-normalized OEM brightness bounds and sync system settings
+- **controlcenter**: prevent false 6dp edge-zone shrink from overlay window insets
+- **controlcenter**: fix edge zone 6dp false-fullscreen shrink and OEM Control Center cover detection
+- **controlcenter**: shrink-to-fit labels, single-path slider corners and blur edge cleanup
+- **controlcenter**: Shizuku IDisplayManager brightness slider & sync (v2.5.1)
+- **pixel-ui**: use observable mutableStateOf for flashlight toggle in ActionCorners
+- **ci**: use ChargingUiState.watts and imported PixelScreenshotOverlay
+- **captions**: use inverseSurface/inverseOnSurface tokens in LiveCaptionScreen preview
+- **ci**: use CcSnapshot wifiOn/dataOn/airplaneOn and ShizukuProcessHelper.runCommand
+- **systemsettings**: import shared settings types instead of fully-qualified app.* names
+- **systemsettings**: use PetalSwitch, PetalSlider and PetalGroupTextFieldRow for M3E guardrails
+- **notifications**: keep AutoFreezeService NotificationListener enabled and support Shizuku grant
+- **taskmanager**: use PetalGroupTextFieldRow and PetalFilterChip for M3E guardrails
+- **controlcenter**: restore HotspotManagerHelper.isHotspotEnabledAsync
+- **ui**: use ResizeMode.scaleToBounds() in SpectraSharedTransition
+- **ci**: allow multi-line composable() with arguments in check_wiring.py
+- **controlcenter**: use HotspotManagerHelper.isHotspotEnabledAsync
+
+#### ⚡ Performance
+- **build**: shrink release APK (ARM ABIs, drop PQC tables, tighten ProGuard) and import Bento Beta v2.4.3 (2)
+
+#### 🎨 UI / Design
+- **home**: surface Pixel Extras and Lock Screen Widgets under Customization
+- **a15**: separate 56dp floating odi_captions circle below Android 15 volume pill
+- **a15**: Pixel Android 15 QS 80dp/28dp tiles, 48dp rounded brightness fill, 56dp/192dp volume pill & ringer drawer
+- **volume,cc,captions,soundmaster**: recreate full Pixel volume sheet, fix slider icon/dot, add live previews
+- **volume**: interactive full-panel preview, ringer drawer & live theme in VolumeStylesScreen
+- **volume,powermenu**: Pixel Android 17 volume pill/slider specs, ringer squircle morph & power menu transitions
+- **controlcenter**: Pixel Android 17 QS tile morphing, neighbor-squish bounce, expressive sliders & drag-to-resize
+- Android 16/17 style Edit tiles screen and one-row page dots + pencil in Control Center
+- **controlcenter**: use PetalSlider in CcMediaCard instead of raw Material Slider
+
+#### 🔧 Chores
+- **changelog**: auto-update changelog for v2.6.7 [skip ci]
+- **changelog**: auto-update changelog for v2.6.6 [skip ci]
+- **changelog**: auto-update changelog for v2.6.5 [skip ci]
+- **changelog**: auto-update changelog for v2.6.4 [skip ci]
+- **changelog**: auto-update changelog for v2.6.3 [skip ci]
+- **changelog**: auto-update changelog for v2.5.8 [skip ci]
+- **changelog**: auto-update changelog for v2.5.6 [skip ci]
+- **changelog**: auto-update changelog for v2.5.1 [skip ci]
+- **changelog**: auto-update changelog for v2.4.9 [skip ci]
+- **changelog**: auto-update changelog for v2.4.8 [skip ci]
+- **changelog**: auto-update changelog for v2.4.7 [skip ci]
+- **changelog**: auto-update changelog for v2.4.6 [skip ci]
+- **changelog**: auto-update changelog for v2.4.5 [skip ci]
+- **changelog**: auto-update changelog for v2.4.4 [skip ci]
+- **changelog**: auto-update changelog for v2.4.3 [skip ci]
+- **changelog**: auto-update changelog for v2.4.2 [skip ci]
+
+### Included Beta Changes
+
+#### v2.4.1 - Control Center Update
+A Material 3 Expressive Control Center that replaces the system quick settings shade, in Android 17 and Android 15 styles.
+- Added Control Center with live blur that follows your finger as you pull it down, opened from a top-edge swipe zone or by covering the system Quick Settings shade
+- Added two styles: Android 17 (round and pill tiles, thick brightness slider) and Android 15 (two-column label tiles, media card)
+- Added essential tiles with Shizuku, ADB, root and system-settings fallbacks, plus brightness, volume and media controls
+- Added a tile editor with wide and small sizes, add, remove and drag to reorder
+- Added Control Center settings (style, swipe zone, blur, dim, theme, colors, permissions) and an optional Quick Settings tile
+
+#### v2.4.2 - Control Center Update
+A Material 3 Expressive Control Center and notification panel that replace the system shade, in Android 17 and Android 15 styles.
+- Added Control Center with live blur that follows your finger as you pull it down, plus a split shade: swipe the left half for notifications and the right half for Control Center
+- Added a Material 3 Expressive notification panel with swipe to dismiss, tap to open and Clear all
+- Added two styles: Android 17 (expressive slider, round and pill tiles) and Android 15 (pill tiles with details chevrons)
+- Added a "Copy tiles from system Quick Settings" button, Private DNS tile, and support for other apps' tiles through Shizuku, ADB or root
+- Fixed the panel staying on screen: it now closes on Home, app switch, screen off and rotation, and the system shade is collapsed straight away
+- Fixed the accessibility service switching itself off after a failed tile action, and a stuck panel that blocked later swipes
+- Fixed truncated tile labels, the stray slider circle and the cramped media card
+
+#### v2.4.3 - Bento Home Beta Update
+Optional tile grid for Home, with a full page for every category.
+- Added "Bento Home (Beta)" in Settings > Theme & Color; off by default, so the classic Home list is unchanged
+- New Home layout: Material 3 Expressive bento tiles with tonal colors, rotating shape accents and live tweak counts, grouped under the existing section dividers
+- Tiles now morph into their category page (container transform) and the page shrinks back into the tile on return; reduce motion and back gestures skip the morph
+- Added a full page per category with a tinted hero and that category's features; Developer & Power is split into Developer tools and App & process control
+- Falls back to a single column at large font sizes; searching still shows the classic grouped results
+
+#### v2.4.4 - Control Center & Active Apps Update
+Accurate Android 12+ brightness, reliable split-edge notification panel, Settings overlay fix, expanded Quick Settings import, and a new Shizuku-powered Active Apps manager.
+- Brightness now reads and writes float brightness (`screen_brightness_float` / `DisplayManager`) with real display min/max bounds, AOSP gamma mapping, adaptive mode support via `screen_auto_brightness_adj`, live content observers, and throttled drag updates.
+- Restored the Android 17 expressive slider right-end indicator circle and matched the Android 15 slider pill with the icon on the right.
+- Fixed Control Center closing over the Settings app by only dismissing on real navigation (Home, Recents, new app launch, screen off, rotation).
+- Improved Quick Settings import to read `sysui_qs_tiles` via Shizuku/ADB/root first, expanded Pixel/AOSP tile mappings, and added clear status toasts without silent default fallbacks.
+- Hardened split-edge notification panel detection, added a live Swipe Zone debug line in settings, and prevented the QS shade cover from hijacking the notification shade.
+- Added the footer Active Apps pill and M3E bottom sheet in Control Center, backed by a rewritten Active Apps screen with real PSS/RSS memory, foreground service flags, CPU, uptime, search, system toggle, and force-stop via Shizuku.
+
+#### v2.4.5 - Notification Access Fix Update
+Fixes Spectra missing or losing Notification Listener access on Android devices.
+- Prevented `HailApp` from disabling the `AutoFreezeService` NotificationListenerService component when auto-freeze is off, which hid Spectra from System Settings -> Notification access and broke Control Center notifications and Media Card.
+- Added `ensureNotificationListenerComponentEnabled` + `requestRebind` and direct Shizuku `cmd notification allow_listener` grant support when tapping Grant in Control Center settings.
+
+#### v2.4.6 - Control Center Media Slider Polish
+Replaced the raw Material slider in the Control Center media card with Spectra's M3E `PetalSlider`.
+- Updated `CcMediaCard` seek bar to use `PetalSlider` with spring smoothing and stepped haptics.
+
+#### v2.4.7 - System Tuner Beta Update
+Hidden Android settings in one place, with backup, undo and a way to keep them applied.
+- New System Tuner: status bar icons, clock seconds, Quick Settings tiles (drag-and-drop editor with app tiles), heads-up, display, gestures, animation scales, radios, tethering, storage and more, each with Undo, Default and Keep
+- One shared settings layer for the whole app: tries the Android API, then WRITE_SECURE_SETTINGS, then Shizuku, wireless ADB or root, and tells you if a change was applied, ignored by the phone or blocked
+- Keep applied: chosen values come back after reboot, after a SystemUI restart and every 15 minutes, with a master switch and Restore all
+- New Raw settings editor (search, add, edit, delete, favourites, export and import) and Demo mode with a Quick Settings tile
+- Control Center can copy your system tiles through Shizuku/ADB and write its layout back to system Quick Settings; Private DNS, Flagship Unlocks and Intent Shell settings now share the same backups
+- Home search also finds hidden system settings
+- Settings your phone or Android version doesn't support are hidden, with the reason shown
+
+#### v2.4.8 - Android 17 Control Center Update
+The Android 17 control center now looks and moves much more like the official shade.
+- Quick settings tiles are split into swipeable pages with page dots
+- Live subtitles on more tiles (alarm time, Do Not Disturb mode name, cast, screenshot, screen record)
+- Battery pill shows a "Full in …" estimate while charging
+- Brightness slider handle squishes while dragging, with stronger haptic detents at the ends
+- New media card with a blurred album-art backdrop, morphing play pill, inline progress, output chip and swipe to skip
+- Tighter footer with a user chip and compact round buttons
+- Tile rows stagger in as you pull the panel down
+- The tile editor shows where each page starts
+- Large 2×2 tiles (Android 17 style), with the editor cycling small, wide and large
+- Long-press a tile for an in-shade details sheet instead of leaving the shade
+- Notifications shade has a compact quick settings strip; pull it down to morph into full quick settings
+
+#### v2.4.9 - Control Center Editor Update
+The Control Center tile editor now follows the Android 16/17 "Edit tiles" screen.
+- Edit tiles opens as its own screen with a back arrow, title and Reset pill
+- Minus badge on every tile, selection ring, and Small / Wide / Large size picker
+- Drop-target highlight while dragging a tile
+- Missing tiles are grouped into Connectivity, Display, Privacy and Utilities
+- Page dots and the edit pencil share one row under the tiles
+
+#### v2.5.1 - Polish & Bug Fixes Update
+The Control Center brightness slider now works smoothly and stays in sync with the system.
+- Brightness slider now uses Shizuku to control the display directly, so the screen follows your finger instantly
+- Slider stays in sync when brightness changes from the system panel, adaptive brightness or other apps
+- Fixed the slider jumping back after letting go
+- Fixed brightness not changing in adaptive mode
+
+#### v2.5.2 - Control Center Smoothness Update
+The Control Center now follows your finger exactly and opens like the Pixel shade.
+- The panel's bottom edge stays right under your finger while you pull
+- No more hitch when the pull starts
+- Smoother blur while opening
+- Icons and text are no longer stretched or faded while the panel slides
+- Opens and closes with a smooth Pixel-style animation, with no bounce
+
+#### v2.5.3 - Control Center Gestures Update
+You can now catch the Control Center in the middle of opening or closing and move it with your finger.
+- Touch the panel while it is moving to stop it and take over
+- Swipe the panel closed even while it is still opening
+- Start a new pull from the top edge while the panel is animating
+- Opening and closing can always be reversed smoothly
+
+#### v2.5.4 - Control Center Motion Update
+The Control Center now opens with the same layered motion as the Pixel shade.
+- Dimming and background fade in during the first part of the pull
+- Quick settings tiles squish into place without stretching icons or text
+- Sliders, header and footer fade in on their own timing
+- Rows follow one after another with a smaller, cleaner slide
+- Tile press bounce retuned to Pixel's 8dp / 334 ms timing
+
+#### v2.5.5 - Smooth Blur Update
+The Control Center background blur now follows your finger without any lag.
+- Blur is drawn on the render thread, so it changes smoothly with every frame
+- Automatically falls back to the previous blur if your phone does not support it
+
+#### v2.5.6 - Shade Cover Polish Update
+Opening the Control Center from the system Quick Settings is now cleaner.
+- Less flash of the system shade when the Control Center covers it
+- No more double animation as the system shade collapses
+- Actions after closing (settings, notifications, screenshot) now wait for the panel to finish closing instead of a fixed delay
+
+#### v2.5.7 - Reliable Flick & Warm Start Update
+Opening the Control Center with a quick flick is now fast and reliable, with a pre-composed window ready in memory.
+- Pre-composed warm Control Center window with no view or backdrop allocation on touch down
+- Pull distance mapped directly from the touch-down point with a smooth initial ease-in
+- Release detection now combines direction, distance, duration, and fallback velocity for quick swipes
+- Added trace sections and optional frame/gap timing instrumentation in debug state
+
+#### v2.5.8 - Per-Frame Cost & Blur Verification Update
+Removed per-frame relayout and offscreen alpha layers during pull, and added hidden-blur verification.
+- Replaced layout-based tile squish with render-thread-only clip and translation transforms
+- Switched section fades to draw-time ModulateAlpha so blurred album art is not re-rasterised every frame
+- Added a one-time probe in CcBlurLayer to verify BackgroundBlurDrawable takes effect, with automatic fallback to stepped window blur
+- Exposed active blur path in Control Center debug state
+
+#### v2.5.9 - Non-Blocking Edge Zone Update
+The Control Center edge swipe zone now uses the real status bar height and steps out of the way in fullscreen apps.
+- Removed the 42dp minimum height floor in favor of the actual status bar height
+- Added a Zone height setting (50%–150% of status bar height) under Swipe Zone
+- Automatically shrinks the zone to a thin 6dp top handle in fullscreen or immersive apps and restores it when system bars return
+
+#### v2.6.1 - Pass-Through Touch Spike Update
+Added an experimental Shizuku gesture-monitor feasibility spike with automatic fallback to the edge swipe zone.
+- Added Pass-through touch (experimental) toggle under Control Center settings (off by default)
+- Added Shizuku UserService spike probing InputManager.monitorGestureInput via HiddenApiBypass
+- Automatically falls back to the edge swipe zone if Shizuku is unavailable or the monitor cannot be created
+
+#### v2.6.2 - All Tile Icons Update
+Third-party and system Quick Settings tiles now load real icons instead of the default puzzle icon.
+- Third-party tiles now load their service or app icon from PackageManager and tint it to match the tile
+- System tiles look up com.android.systemui drawables in the matching on/off state before falling back to Spectra vectors
+- Added missing tile definitions and spec mappings for Color correction, Hearing devices, Wallet, and Record issue
+- Logged any unmapped system tile specs in Control Center debug state
+
+#### v2.6.3 - Control Center UI Polish Update
+Fixed tile label clipping, slider corner alignment, and backdrop blur edge artifacts.
+- Replaced tile label marquee and fade mask with shrink-to-fit sizing and clean ellipsis so labels never clip mid-scroll
+- Rebuilt the Android 17 slider fill and track with single per-corner rounded paths to eliminate the corner bump
+- Clipped the fallback blur backdrop to bounds with Rectangle edge treatment and skipped zero-radius blur draws to prevent corner/bottom-right blur artifacts
+- Added horizontal clearance to page indicator dots so they never overlap the edit button
+
+#### v2.6.4 - Edge Zone & System Shade Cover Fix
+Fixed the edge swipe zone shrinking to 6dp when accessibility windows are empty and improved automatic hiding of OEM system Control Centers.
+- Fixed fullscreen detection so an empty AccessibilityService windows list no longer shrinks the swipe zone to 6dp
+- Added Control Center / OEM Quick Settings keywords to CcShadeDetector so system Control Center is automatically hidden and covered when enabled
+
+#### v2.6.5 - Control Center Gesture & Shade Update
+Seamless Shizuku-powered gesture recognition and system shade suppression, plus upgraded Accessibility fallback.
+- Added **Hide system shade (Shizuku)** to disable the stock notification shade and Quick Settings while unlocked so they never flash underneath.
+- Completed **Pass-through touch (Shizuku)** with an `InputEventReceiver` gesture recognizer and `pilferPointers()` so top-edge swipes work without a blocking overlay.
+- Upgraded the Accessibility fallback with tap replay for status-bar icons and heads-up notifications, broader shade detection (including notification shade), and tighter pull slope filtering.
+- Added Control Center gesture diagnostics counters and unit tests for the pull recognizer and shade detector.
+
+#### v2.6.6 - Control Center Edge Zone Fix
+Fixes the invisible top-edge swipe zone shrinking to 18px (6dp) on realmeUI / ColorOS ROMs.
+- Removed false fullscreen shrink from `TYPE_ACCESSIBILITY_OVERLAY` window insets so the edge zone stays at full status-bar height (`~110px`).
+- Raised minimum fullscreen zone height from `6dp` to `20dp` so swipes remain reachable.
+
+#### v2.6.7 - Brightness Slider & Sync Fix
+Fixes Control Center brightness slider range and system sync on OEM multi-bit dimming displays (realmeUI / ColorOS / OnePlus).
+- Stopped clamping `Display.getBrightnessInfo()` min/max bounds to `0..1`, which broke displays using raw integer/nit scales (e.g. `6..9114`).
+- Fixed `screen_brightness` and `screen_auto_brightness_adj` read/write scaling for both standard AOSP `[0..1]` and OEM non-normalized brightness scales.
+- Synced `Settings.System` alongside `IDisplayManager` commits when `WRITE_SETTINGS` is granted, and added unit tests for both scales.
+
+#### v2.6.8 - Pixel Media Seekbar Update
+Replaced the Control Center media slider with Pixel SystemUI's animated squiggly seekbar and fixed playback sync bugs.
+- Added `CcSquigglySeekBar` matching Pixel's `SquigglyProgress` wave animation, vertical pill thumb, and `750ms` track-reset animation.
+- Displays elapsed/total timestamps while scrubbing and hides the thumb when `ACTION_SEEK_TO` is unavailable.
+- Fixed mid-drag scrubbing resets on `PlaybackState` updates, stale `lastPositionUpdateTime == 0` jumps, and card/slider gesture conflicts.
+
+#### v2.6.9 - Notifications, Tile Gestures & All QS Tiles Update
+Fixes notification launches, Quick Settings tile tap/hold behavior, and adds full 1st, 2nd, and 3rd-party tile support.
+- **Notification launches:** Added Android 14+ BAL-allowed `ActivityOptions` when sending notification `PendingIntent`s, `FLAG_AUTO_CANCEL` dismissal, fallback to app launch, and notification action pills.
+- **QS tile tap & hold:** Fixed stale lambda capture in `CcTileView`, restricted Android 17 dual-target split taps to tiles with inline details, and wired custom tile long-presses to `QS_TILE_PREFERENCES`.
+- **1st, 2nd & 3rd-party tiles:** Added Ringer mode, Adaptive brightness, Screen saver, Notes, and OEM spec aliases (`darkmode`, `autoscreentemperature`, `ringermode`), plus automatic discovery of installed System/OEM and 3rd-party `TileService`s in the tile editor with `add-tile` fallback on click.
+
+---
+
+
 ## [v2.6.7] — 2026-12-09
 
 ### Spectra v2.6.7 (267) - Brightness Slider & Sync Fix
