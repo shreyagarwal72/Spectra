@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.8.3] — 2026-12-09
+
+### Spectra v2.8.3 (283) - Pixel Flagship Control Center Animations & UX
+
+- Added **Pixel Unfold Reveal** (`ccContentFade` with staggered Y-translation and alpha ramp) across Header, Sliders, Tile Grid, Media Card, and Footer during shade pull.
+- Added **Pixel Brightness Mirror** UX: dragging the brightness slider smoothly dims surrounding panels (`alpha = 0.08f`) so screen brightness is visible, restoring with a spring on release.
+- Added **Media Metadata Crossfade** (`AnimatedContent` exit-then-enter transition + animated tonal colors) when tracks or album art change.
+- Upgraded **Pager Dots** to elastic capsule dots synced to `currentPageOffsetFraction` in a `48.dp` footer bar, and added spring press-scale physics + `animateContentSize` to footer actions and the `40.dp` Active Apps pill.
+
+#### ✨ New Features
+- **controlcenter**: add Pixel unfold reveal, brightness mirror, media crossfade and elastic pager dots
+
+---
+
+
 ## [v2.8.2] — 2026-12-09
 
 ### Spectra v2.8.2 (282) - Fix System Control Center Shade Lockup
