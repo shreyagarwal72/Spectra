@@ -460,6 +460,15 @@ object CcShadeSuppressor {
         }
     }
 
+    private fun userServiceArgs(context: Context): Shizuku.UserServiceArgs =
+        Shizuku.UserServiceArgs(
+            ComponentName(context.applicationContext, CcShadeSuppressService::class.java),
+        )
+            .daemon(false)
+            .processNameSuffix("cc_suppress")
+            .debuggable(app.spectra.tweaker.BuildConfig.DEBUG)
+            .version(app.spectra.tweaker.BuildConfig.VERSION_CODE)
+
     fun sync(context: Context, shouldSuppress: Boolean) {
         desiredSuppressed = shouldSuppress
         if (!shouldSuppress) {
@@ -481,13 +490,7 @@ object CcShadeSuppressor {
         }
         if (bound) return
 
-        val args = Shizuku.UserServiceArgs(
-            ComponentName(context.applicationContext, CcShadeSuppressService::class.java),
-        )
-            .daemon(false)
-            .processNameSuffix("cc_suppress")
-            .debuggable(app.spectra.tweaker.BuildConfig.DEBUG)
-            .version(app.spectra.tweaker.BuildConfig.VERSION_CODE)
+        val args = userServiceArgs(context)
 
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
@@ -555,10 +558,7 @@ object CcShadeSuppressor {
         val c = conn
         conn = null
         if (bound && c != null) {
-            val args = Shizuku.UserServiceArgs(
-                ComponentName(context.applicationContext, CcShadeSuppressService::class.java),
-            ).processNameSuffix("cc_suppress")
-            runCatching { Shizuku.unbindUserService(args, c, true) }
+            runCatching { Shizuku.unbindUserService(userServiceArgs(context), c, true) }
         }
         bound = false
         desiredSuppressed = false
@@ -764,7 +764,11 @@ object CcPassThroughTrigger {
         if (bound && c != null) {
             val args = Shizuku.UserServiceArgs(
                 ComponentName(context.applicationContext, CcInputMonitorService::class.java),
-            ).processNameSuffix("cc_input")
+            )
+                .daemon(false)
+                .processNameSuffix("cc_input")
+                .debuggable(app.spectra.tweaker.BuildConfig.DEBUG)
+                .version(app.spectra.tweaker.BuildConfig.VERSION_CODE)
             runCatching { Shizuku.unbindUserService(args, c, true) }
         }
         bound = false

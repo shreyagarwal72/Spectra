@@ -85,6 +85,11 @@ class CcInputMonitorService : Binder() {
             }
             TRANSACTION_DESTROY -> {
                 stopMonitor()
+                reply?.writeNoException()
+                Thread {
+                    runCatching { Thread.sleep(50) }
+                    System.exit(0)
+                }.start()
                 return true
             }
         }

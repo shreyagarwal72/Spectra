@@ -32,6 +32,11 @@ class CcShadeSuppressService : Binder() {
             }
             TRANSACTION_DESTROY -> {
                 applyFlags(false)
+                reply?.writeNoException()
+                Thread {
+                    runCatching { Thread.sleep(50) }
+                    System.exit(0)
+                }.start()
                 return true
             }
         }
