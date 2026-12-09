@@ -141,8 +141,7 @@ fun ControlCenterScreen(navController: NavController) {
     var confirmWriteSystem by remember { mutableStateOf(false) }
 
     val liveBlurAvailable = remember {
-        runCatching { (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).isCrossWindowBlurEnabled }
-            .getOrDefault(false)
+        !app.spectra.tweaker.features.controlcenter.CcSurfaceBlur.isSystemBlurDisabled(context)
     }
     var accessibilityOn by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
     var writeSettings by remember { mutableStateOf(hasWriteSettings(context)) }
@@ -487,8 +486,8 @@ fun ControlCenterScreen(navController: NavController) {
                                 onItemSelected = { save(AppPreferences.CC_THEME, it) },
                             )
                             Text(
-                                if (liveBlurAvailable) "Live blur is available on this phone."
-                                else "Window blur is off on this phone (a developer option or battery saver may turn it off), so a static blurred screenshot is used.",
+                                if (liveBlurAvailable) "Live blur is enabled ($debugBlurPath)."
+                                else "Window blur is disabled in system developer options, so a static blurred screenshot is used.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

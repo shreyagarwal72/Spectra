@@ -214,8 +214,11 @@ class ControlCenterController(
                 }.getOrNull()
             }
 
-            nativeBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            val crossBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 runCatching { windowManager.isCrossWindowBlurEnabled }.getOrDefault(false)
+            CcDebugState.crossWindowBlurEnabled.value = crossBlur
+            nativeBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !CcSurfaceBlur.isSystemBlurDisabled(app)
 
             savedStateController.performRestore(null)
             lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
@@ -644,13 +647,20 @@ class ControlCenterController(
         val lp = params ?: return
         val clamped = p.coerceIn(0f, 1f)
         val maxPx = (config.value?.blurDp ?: 28f) * density
-        // Preferred: change the radius of the blur drawable, no WindowManager call at all.
+        val targetPx = (maxPx * clamped).toInt()
+        // Tier 1: Pixel-style direct SurfaceControl background blur (zero WindowManager relayouts).
+        if (CcSurfaceBlur.apply(r, targetPx)) {
+            CcDebugState.blurPath.value = "SurfaceControlBlur"
+            return
+        }
+        // Tier 2: Render-thread BackgroundBlurDrawable.
         val layer = blurLayer
         if (layer != null && layer.state != CcBlurLayer.FAILED) {
             CcDebugState.blurPath.value = "BackgroundBlurDrawable"
-            layer.setBlurRadius((maxPx * clamped).toInt())
+            layer.setBlurRadius(targetPx)
             return
         }
+        // Tier 3: Stepped WindowManager blurBehindRadius.
         CcDebugState.blurPath.value = "SteppedWindowBlur"
         val atEnd = clamped <= 0f || clamped >= 1f
         val step = maxOf(BLUR_STEP_PX, 8)

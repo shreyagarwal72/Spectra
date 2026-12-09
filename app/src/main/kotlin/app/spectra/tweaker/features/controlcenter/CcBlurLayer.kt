@@ -4,20 +4,81 @@ package app.spectra.tweaker.features.controlcenter
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.provider.Settings
+import android.view.SurfaceControl
 import android.view.View
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import java.lang.reflect.Method
 
 /**
+ * Pixel-style direct SurfaceControl background blur (`SurfaceControl.Transaction.setBackgroundBlurRadius`),
+ * bypassing `WindowManager.isCrossWindowBlurEnabled` false-negatives on OEM ROMs while still
+ * respecting `Settings.Global.disable_window_blurs`.
+ */
+object CcSurfaceBlur {
+    @Volatile private var setBlurMethod: Method? = null
+    @Volatile private var getScMethod: Method? = null
+    @Volatile private var getViewRootMethod: Method? = null
+    @Volatile private var initAttempted = false
+    @Volatile private var available = false
+
+    fun isSystemBlurDisabled(context: Context): Boolean = runCatching {
+        Settings.Global.getInt(context.contentResolver, "disable_window_blurs", 0) == 1
+    }.getOrDefault(false)
+
+    private fun ensureInit(): Boolean {
+        if (initAttempted) return available
+        initAttempted = true
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            available = false
+            return false
+        }
+        available = runCatching {
+            HiddenApiBypass.addHiddenApiExemptions(
+                "Landroid/view/View;",
+                "Landroid/view/ViewRootImpl;",
+                "Landroid/view/SurfaceControl;",
+                "Landroid/view/SurfaceControl\$Transaction;",
+            )
+            getViewRootMethod = View::class.java.getMethod("getViewRootImpl")
+            val vriClass = Class.forName("android.view.ViewRootImpl")
+            getScMethod = vriClass.getMethod("getSurfaceControl")
+            setBlurMethod = SurfaceControl.Transaction::class.java.getMethod(
+                "setBackgroundBlurRadius",
+                SurfaceControl::class.java,
+                Int::class.javaPrimitiveType,
+            )
+            true
+        }.getOrDefault(false)
+        return available
+    }
+
+    fun apply(anchorView: View, radiusPx: Int): Boolean {
+        if (isSystemBlurDisabled(anchorView.context)) return false
+        if (!ensureInit()) return false
+        return try {
+            val vri = getViewRootMethod?.invoke(anchorView) ?: return false
+            val sc = getScMethod?.invoke(vri) as? SurfaceControl ?: return false
+            if (!sc.isValid) return false
+            val tx = SurfaceControl.Transaction()
+            try {
+                setBlurMethod?.invoke(tx, sc, radiusPx.coerceAtLeast(0))
+                tx.apply()
+            } finally {
+                tx.close()
+            }
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+}
+
+/**
  * Blurs what is behind the Control Center on the render thread, with no WindowManager call per
  * frame: it draws the hidden ViewRootImpl background blur drawable (the one SystemUI's shade
  * uses) and only changes its radius.
- *
- * Everything goes through reflection behind [HiddenApiBypass]. If any step fails on this
- * Android or OEM build, or if a one-time probe shows a non-zero radius does not take effect,
- * [state] becomes [FAILED] and [onBlurUnavailable] fires so the controller falls back to the
- * stepped window blur.
  */
 class CcBlurLayer(context: Context) : View(context) {
     private var drawable: Drawable? = null
@@ -26,6 +87,7 @@ class CcBlurLayer(context: Context) : View(context) {
     private var isVisibleMethod: Method? = null
     private var radius = 0
     private var verified = false
+    private var drawCountWithRadius = 0
 
     /** Invoked on fallback when the hidden blur drawable fails or ignores a non-zero radius. */
     var onBlurUnavailable: (() -> Unit)? = null
@@ -46,14 +108,12 @@ class CcBlurLayer(context: Context) : View(context) {
         getRadiusMethod = null
         isVisibleMethod = null
         verified = false
+        drawCountWithRadius = 0
         if (state == READY) state = UNKNOWN
     }
 
     private fun create() {
-        val disabled = runCatching {
-            Settings.Global.getInt(context.contentResolver, "disable_window_blurs", 0) == 1
-        }.getOrDefault(false)
-        if (disabled) {
+        if (CcSurfaceBlur.isSystemBlurDisabled(context)) {
             state = FAILED
             onBlurUnavailable?.invoke()
             return
@@ -111,13 +171,16 @@ class CcBlurLayer(context: Context) : View(context) {
         try {
             d.draw(canvas)
             if (radius > 0 && !verified && width > 0 && height > 0) {
-                val reported = getRadiusMethod?.let { runCatching { it.invoke(d) as? Int }.getOrNull() }
-                val vis = isVisibleMethod?.let { runCatching { it.invoke(d) as? Boolean }.getOrNull() }
-                if ((reported != null && reported <= 0) || vis == false) {
-                    state = FAILED
-                    onBlurUnavailable?.invoke()
-                } else {
-                    verified = true
+                drawCountWithRadius++
+                if (drawCountWithRadius >= 2) {
+                    val reported = getRadiusMethod?.let { runCatching { it.invoke(d) as? Int }.getOrNull() }
+                    val vis = isVisibleMethod?.let { runCatching { it.invoke(d) as? Boolean }.getOrNull() }
+                    if ((reported != null && reported <= 0) || vis == false) {
+                        state = FAILED
+                        onBlurUnavailable?.invoke()
+                    } else {
+                        verified = true
+                    }
                 }
             }
         } catch (_: Throwable) {
