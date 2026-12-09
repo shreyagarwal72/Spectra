@@ -1,5 +1,27 @@
 # Spectra Changelog
 
+## [v2.6.3] — 2026-12-09
+
+### Spectra v2.6.3 (263) - Control Center UI Polish Update
+
+Fixed tile label clipping, slider corner alignment, and backdrop blur edge artifacts.
+
+- Replaced tile label marquee and fade mask with shrink-to-fit sizing and clean ellipsis so labels never clip mid-scroll
+- Rebuilt the Android 17 slider fill and track with single per-corner rounded paths to eliminate the corner bump
+- Clipped the fallback blur backdrop to bounds with Rectangle edge treatment and skipped zero-radius blur draws to prevent corner/bottom-right blur artifacts
+- Added horizontal clearance to page indicator dots so they never overlap the edit button
+
+#### ✨ New Features
+- **controlcenter**: load third-party and SystemUI tile icons and extend spec mappings
+- **controlcenter**: add Shizuku pass-through touch feasibility spike and fallback
+- **controlcenter**: real status bar height, zone height setting and fullscreen shrinking
+
+#### 🐛 Bug Fixes
+- **controlcenter**: shrink-to-fit labels, single-path slider corners and blur edge cleanup
+
+---
+
+
 ## [v2.5.8] — 2026-12-09
 
 ### Spectra v2.5.8 (258) - Per-Frame Cost & Blur Verification Update
