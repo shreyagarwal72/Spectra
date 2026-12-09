@@ -123,11 +123,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -487,10 +489,11 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                         .background(if (on) scheme.primary else scheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        if (on) spec.icon else spec.iconOff,
-                        contentDescription = null,
+                    CcTileIcon(
+                        spec = spec,
+                        on = on,
                         tint = if (on) scheme.onPrimary else scheme.onSecondaryContainer,
+                        contentDescription = null,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -1115,20 +1118,22 @@ private fun CcTileView(
                 }
             } else iconBoxBase
             Box(iconBoxMod, contentAlignment = Alignment.Center) {
-                Icon(
-                    if (on) spec.icon else spec.iconOff,
-                    contentDescription = spec.label,
+                CcTileIcon(
+                    spec = spec,
+                    on = on,
                     tint = iconTint,
+                    contentDescription = spec.label,
                     modifier = Modifier
                         .size(28.dp)
                         .graphicsLayer { scaleX = contentBounce; scaleY = contentBounce },
                 )
             }
         } else {
-            Icon(
-                if (on) spec.icon else spec.iconOff,
-                contentDescription = spec.label,
+            CcTileIcon(
+                spec = spec,
+                on = on,
                 tint = content,
+                contentDescription = spec.label,
                 modifier = Modifier
                     .size(if (is15) 24.dp else 32.dp)
                     .graphicsLayer { scaleX = contentBounce; scaleY = contentBounce },
@@ -1714,7 +1719,13 @@ private fun CcEditor(
                                         .background(scheme.secondaryContainer),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(spec.icon, contentDescription = null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(24.dp))
+                                    CcTileIcon(
+                                        spec = spec,
+                                        on = true,
+                                        tint = scheme.onSecondaryContainer,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp),
+                                    )
                                     Icon(
                                         Icons.Rounded.Add,
                                         contentDescription = "Add ${spec.label}",
@@ -2191,6 +2202,36 @@ private fun CcGrabber() {
                 .height(4.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))
+        )
+    }
+}
+
+
+@Composable
+private fun CcTileIcon(
+    spec: CcTileSpec,
+    on: Boolean,
+    tint: Color,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val sizePx = (32f * context.resources.displayMetrics.density).roundToInt()
+    val bmp = remember(spec.id, on) { CcTileIconCache.load(context, spec.id, on, sizePx) }
+    if (bmp != null) {
+        Image(
+            painter = remember(bmp) { BitmapPainter(bmp) },
+            contentDescription = contentDescription,
+            colorFilter = ColorFilter.tint(tint),
+            contentScale = ContentScale.Fit,
+            modifier = modifier,
+        )
+    } else {
+        Icon(
+            imageVector = if (on) spec.icon else spec.iconOff,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = modifier,
         )
     }
 }

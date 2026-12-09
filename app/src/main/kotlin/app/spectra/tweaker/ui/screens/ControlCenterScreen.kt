@@ -155,6 +155,7 @@ fun ControlCenterScreen(navController: NavController) {
     val debugMaxGapMs by CcDebugState.lastLongestPullGapMs.collectAsState()
     val debugBlurPath by CcDebugState.blurPath.collectAsState()
     val debugPassThrough by CcDebugState.passThroughStatus.collectAsState()
+    val debugUnmapped by CcDebugState.unmappedTileSpecs.collectAsState()
     LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     DisposableEffect(lifecycleOwner) {
@@ -441,7 +442,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Text(
-                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"}, last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms, blur=$debugBlurPath, passThrough=$debugPassThrough",
+                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"}, last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms, blur=$debugBlurPath, passThrough=$debugPassThrough${if (debugUnmapped.isNotEmpty()) ", unmapped=${debugUnmapped.joinToString(",")}" else ""}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

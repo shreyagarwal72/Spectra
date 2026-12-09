@@ -850,7 +850,8 @@ class ControlCenterController(
                 }
                 state.requestRefresh(150L)
             }
-            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE -> scope.launch {
+            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE,
+            CcTiles.COLOR_CORRECTION, CcTiles.HEARING_DEVICES, CcTiles.WALLET, CcTiles.RECORD_ISSUE -> scope.launch {
                 if (!CcActions.clickSystemTile(spec.id)) {
                     val fallback = CcActions.detailsIntent(spec.id)
                     if (fallback != null) {

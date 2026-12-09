@@ -30,6 +30,7 @@ object CcDebugState {
     val lastLongestPullGapMs = MutableStateFlow(-1L)
     val blurPath = MutableStateFlow("Unknown")
     val passThroughStatus = MutableStateFlow("Off")
+    val unmappedTileSpecs = MutableStateFlow<List<String>>(emptyList())
 
     @Volatile var lastActionDownUptimeMs: Long = 0L
 }

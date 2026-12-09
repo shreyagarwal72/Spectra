@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.res.Resources
+import android.graphics.drawable.Drawable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AirplanemodeActive
@@ -8,7 +12,9 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.BrightnessLow
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DevicesOther
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
@@ -17,6 +23,7 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FlashlightOff
 import androidx.compose.material.icons.rounded.FlashlightOn
+import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.InvertColors
 import androidx.compose.material.icons.rounded.LocationOff
 import androidx.compose.material.icons.rounded.LocationOn
@@ -34,11 +41,16 @@ import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.VideocamOff
+import androidx.compose.material.icons.rounded.Wallet
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material.icons.rounded.Work
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.core.graphics.drawable.toBitmap
+import java.util.concurrent.ConcurrentHashMap
 
 const val CC_STYLE_15 = "android15"
 const val CC_STYLE_17 = "android17"
@@ -102,6 +114,10 @@ object CcTiles {
     const val QR_SCANNER = "qr_code_scanner"
     const val SCREEN_RECORD = "screenrecord"
     const val WORK_PROFILE = "work"
+    const val COLOR_CORRECTION = "color_correction"
+    const val HEARING_DEVICES = "hearing_devices"
+    const val WALLET = "wallet"
+    const val RECORD_ISSUE = "record_issue"
 
     /** Tiles of other apps (from the system tile list) are ids like "c!pkg!cls". */
     const val CUSTOM_PREFIX = "c!"
@@ -130,6 +146,10 @@ object CcTiles {
         CcTileSpec(QR_SCANNER, "QR scanner", Icons.Rounded.QrCodeScanner, kind = CcKind.ACTION, shortLabel = "QR scan"),
         CcTileSpec(SCREEN_RECORD, "Screen record", Icons.Rounded.FiberManualRecord, kind = CcKind.ACTION, shortLabel = "Record"),
         CcTileSpec(WORK_PROFILE, "Work profile", Icons.Rounded.Work, kind = CcKind.ACTION, shortLabel = "Work"),
+        CcTileSpec(COLOR_CORRECTION, "Color correction", Icons.Rounded.Contrast, kind = CcKind.ACTION, shortLabel = "Colors"),
+        CcTileSpec(HEARING_DEVICES, "Hearing devices", Icons.Rounded.Hearing, kind = CcKind.ACTION, shortLabel = "Hearing"),
+        CcTileSpec(WALLET, "Wallet", Icons.Rounded.Wallet, kind = CcKind.ACTION),
+        CcTileSpec(RECORD_ISSUE, "Record issue", Icons.Rounded.BugReport, kind = CcKind.ACTION, shortLabel = "Bug"),
         CcTileSpec(CAST, "Cast", Icons.Rounded.Cast, kind = CcKind.ACTION),
         CcTileSpec(ALARM, "Alarm", Icons.Rounded.Alarm, kind = CcKind.ACTION),
         CcTileSpec(SCREENSHOT, "Screenshot", Icons.Rounded.Screenshot, kind = CcKind.ACTION),
@@ -145,7 +165,7 @@ object CcTiles {
 
     fun categoryOf(id: String): String = when (id) {
         INTERNET, DATA, BLUETOOTH, HOTSPOT, NFC, AIRPLANE, CAST, PRIVATE_DNS -> "Connectivity"
-        DARK, NIGHT_LIGHT, EXTRA_DIM, INVERSION, ROTATE, FONT, ONE_HANDED -> "Display"
+        DARK, NIGHT_LIGHT, EXTRA_DIM, INVERSION, COLOR_CORRECTION, ROTATE, FONT, ONE_HANDED -> "Display"
         DND, LOCATION, MIC_ACCESS, CAMERA_ACCESS -> "Privacy"
         else -> "Utilities"
     }
@@ -186,48 +206,18 @@ object CcTiles {
      */
     fun fromSystemSpecsOrNull(raw: String?, style: String): List<CcLayoutItem>? {
         val ids = ArrayList<String>()
+        val unmapped = ArrayList<String>()
         for (spec in raw.orEmpty().split(',')) {
             val t = spec.trim()
             if (t.isEmpty() || t == "null") continue
-            val id = when {
-                t == "wifi" || t == "internet" -> INTERNET
-                t == "cell" || t == "mobile_data" -> DATA
-                t == "bt" || t == "bluetooth" -> BLUETOOTH
-                t == "dnd" || t == "modes" -> DND
-                t == "screenshot" -> SCREENSHOT
-                t == "location_tile" -> LOCATION
-                t == "flashlight" -> FLASHLIGHT
-                t == "airplane" -> AIRPLANE
-                t == "rotation" -> ROTATE
-                t == "location" -> LOCATION
-                t == "hotspot" -> HOTSPOT
-                t == "battery" || t == "saver" -> SAVER
-                t == "dark" -> DARK
-                t == "nfc" -> NFC
-                t == "cast" -> CAST
-                t == "alarm" -> ALARM
-                t == "controls" -> DEVICE_CONTROLS
-                t == "inversion" -> INVERSION
-                t == "night" -> NIGHT_LIGHT
-                t == "reduce_brightness" -> EXTRA_DIM
-                t == "qr_code_scanner" -> QR_SCANNER
-                t == "screenrecord" -> SCREEN_RECORD
-                t == "onehanded" -> ONE_HANDED
-                t == "font_scaling" -> FONT
-                t == "work" -> WORK_PROFILE
-                t == "mictoggle" -> MIC_ACCESS
-                t == "cameratoggle" -> CAMERA_ACCESS
-                t.startsWith("custom(") && t.endsWith(")") -> {
-                    val comp = t.removePrefix("custom(").removeSuffix(")")
-                    val pkg = comp.substringBefore('/')
-                    var cls = comp.substringAfter('/', "")
-                    if (cls.startsWith(".")) cls = pkg + cls
-                    if (pkg.isBlank() || cls.isBlank()) null else CUSTOM_PREFIX + pkg + "!" + cls
-                }
-                else -> null
-            } ?: continue
+            val id = mapSystemSpec(t)
+            if (id == null) {
+                unmapped += t
+                continue
+            }
             if (id !in ids) ids += id
         }
+        CcDebugState.unmappedTileSpecs.value = unmapped.distinct()
         if (ids.isEmpty()) return null
         return ids.mapIndexed { i, id ->
             val wide = if (style == CC_STYLE_15) true else i < 4
@@ -235,17 +225,51 @@ object CcTiles {
         }
     }
 
-    /** System tile specs from sysui_qs_tiles that have no Spectra tile (shown to the user after a copy). */
-    fun unmappedSystemSpecs(raw: String?): List<String> {
-        val mapped = setOf(
-            "wifi", "internet", "cell", "mobile_data", "bt", "bluetooth", "dnd", "modes", "battery", "font_scaling",
-            "screenshot", "location_tile", "flashlight", "airplane", "rotation", "location", "hotspot", "saver",
-            "dark", "nfc", "cast", "alarm", "controls", "inversion", "night", "reduce_brightness",
-            "qr_code_scanner", "screenrecord", "onehanded", "work", "mictoggle", "cameratoggle",
-        )
-        return raw.orEmpty().split(',').map { it.trim() }
-            .filter { it.isNotEmpty() && it !in mapped && !(it.startsWith("custom(") && it.endsWith(")")) }
+    private fun mapSystemSpec(t: String): String? = when (t) {
+        "wifi", "internet", "wlan" -> INTERNET
+        "cell", "mobile_data", "mobiledata", "data" -> DATA
+        "bt", "bluetooth" -> BLUETOOTH
+        "dnd", "modes", "zen", "do_not_disturb" -> DND
+        "screenshot", "screen_capture" -> SCREENSHOT
+        "location_tile", "location", "gps" -> LOCATION
+        "flashlight", "torch" -> FLASHLIGHT
+        "airplane", "airplane_mode", "flight" -> AIRPLANE
+        "rotation", "auto_rotate", "autorotate" -> ROTATE
+        "hotspot", "wifi_ap", "ap" -> HOTSPOT
+        "battery", "saver", "battery_saver", "powersave" -> SAVER
+        "dark", "dark_mode", "night_mode" -> DARK
+        "nfc" -> NFC
+        "cast", "screen_cast", "mirroring" -> CAST
+        "alarm", "alarm_clock" -> ALARM
+        "controls", "device_controls" -> DEVICE_CONTROLS
+        "inversion", "color_inversion" -> INVERSION
+        "night", "night_light", "night_display", "eye_comfort", "bluelight" -> NIGHT_LIGHT
+        "reduce_brightness", "extra_dim" -> EXTRA_DIM
+        "qr_code_scanner", "qr_scanner", "qr" -> QR_SCANNER
+        "screenrecord", "screen_record" -> SCREEN_RECORD
+        "onehanded", "one_handed" -> ONE_HANDED
+        "font_scaling", "font_size" -> FONT
+        "work", "work_profile" -> WORK_PROFILE
+        "mictoggle", "mic", "microphone" -> MIC_ACCESS
+        "cameratoggle", "camera" -> CAMERA_ACCESS
+        "daltonizer", "color_correction", "accessibility_color_correction" -> COLOR_CORRECTION
+        "hearing_devices", "hearing_aids" -> HEARING_DEVICES
+        "wallet", "quick_access_wallet" -> WALLET
+        "record_issue" -> RECORD_ISSUE
+        "private_dns" -> PRIVATE_DNS
+        else -> if (t.startsWith("custom(") && t.endsWith(")")) {
+            val comp = t.removePrefix("custom(").removeSuffix(")")
+            val pkg = comp.substringBefore('/')
+            var cls = comp.substringAfter('/', "")
+            if (cls.startsWith(".")) cls = pkg + cls
+            if (pkg.isBlank() || cls.isBlank()) null else CUSTOM_PREFIX + pkg + "!" + cls
+        } else null
     }
+
+    /** System tile specs from sysui_qs_tiles that have no Spectra tile (shown to the user after a copy). */
+    fun unmappedSystemSpecs(raw: String?): List<String> =
+        raw.orEmpty().split(',').map { it.trim() }
+            .filter { it.isNotEmpty() && it != "null" && mapSystemSpec(it) == null }
 
     /**
      * Spectra layout -> sysui_qs_tiles. Spectra-only tiles (lock, power, private DNS) have no stock
@@ -269,7 +293,9 @@ object CcTiles {
             ALARM -> "alarm"
             FONT -> "font_scaling"
             INVERSION, NIGHT_LIGHT, EXTRA_DIM, ONE_HANDED, MIC_ACCESS, CAMERA_ACCESS,
-            DEVICE_CONTROLS, QR_SCANNER, SCREEN_RECORD, WORK_PROFILE -> item.id // same name as the system spec
+            DEVICE_CONTROLS, QR_SCANNER, SCREEN_RECORD, WORK_PROFILE,
+            HEARING_DEVICES, WALLET, RECORD_ISSUE -> item.id // same name as the system spec
+            COLOR_CORRECTION -> "daltonizer"
             else -> if (item.id.startsWith(CUSTOM_PREFIX)) {
                 val rest = item.id.removePrefix(CUSTOM_PREFIX)
                 val pkg = rest.substringBefore('!')
@@ -397,5 +423,176 @@ object CcTiles {
         }
         if (page.isNotEmpty()) pages += page
         return pages
+    }
+}
+
+
+/**
+ * Loads and caches tile icons from two real sources before falling back to Spectra's vector:
+ * 1. Third-party tiles ("c!pkg!cls"): the tile service's manifest icon (or its app icon).
+ * 2. System tiles: `com.android.systemui` drawables by candidate name, rendered in the requested
+ *    on/off state so state-list and animated drawables show the right state.
+ */
+object CcTileIconCache {
+    private val cache = ConcurrentHashMap<String, ImageBitmap>()
+    private val misses = ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var sysuiRes: Resources? = null
+    @Volatile private var sysuiChecked = false
+
+    private fun systemUiResources(context: Context): Resources? {
+        if (!sysuiChecked) {
+            sysuiChecked = true
+            sysuiRes = runCatching {
+                context.packageManager.getResourcesForApplication("com.android.systemui")
+            }.getOrNull()
+        }
+        return sysuiRes
+    }
+
+    fun load(context: Context, id: String, on: Boolean, sizePx: Int): ImageBitmap? {
+        val key = "$id#$on"
+        cache[key]?.let { return it }
+        if (key in misses) return null
+
+        val bmp = CcTiles.customComponent(id)?.let { comp ->
+            loadCustomTileIcon(context, comp, sizePx)
+        } ?: loadSystemUiIcon(context, id, on, sizePx)
+
+        if (bmp != null) {
+            cache[key] = bmp
+        } else {
+            misses.add(key)
+        }
+        return bmp
+    }
+
+    private fun loadCustomTileIcon(context: Context, comp: String, sizePx: Int): ImageBitmap? {
+        val pm = context.packageManager
+        val pkg = comp.substringBefore('/')
+        val cls = comp.substringAfter('/')
+        val drawable: Drawable? = runCatching {
+            pm.getServiceInfo(ComponentName(pkg, cls), 0).loadIcon(pm)
+        }.getOrNull() ?: runCatching {
+            pm.getApplicationIcon(pkg)
+        }.getOrNull()
+        return drawable?.toTileBitmap(sizePx)
+    }
+
+    private fun loadSystemUiIcon(context: Context, id: String, on: Boolean, sizePx: Int): ImageBitmap? {
+        val res = systemUiResources(context) ?: return null
+        val names = candidateSysUiNames(id, on)
+        for (name in names) {
+            val resId = res.getIdentifier(name, "drawable", "com.android.systemui")
+            if (resId == 0) continue
+            val d = runCatching { res.getDrawable(resId, null) }.getOrNull() ?: continue
+            val mutated = d.mutate()
+            mutated.state = if (on) {
+                intArrayOf(android.R.attr.state_checked, android.R.attr.state_selected, android.R.attr.state_enabled)
+            } else {
+                intArrayOf(android.R.attr.state_enabled)
+            }
+            mutated.jumpToCurrentState()
+            return mutated.toTileBitmap(sizePx)
+        }
+        return null
+    }
+
+    private fun Drawable.toTileBitmap(sizePx: Int): ImageBitmap? {
+        val s = sizePx.coerceAtLeast(24)
+        return runCatching { toBitmap(width = s, height = s).asImageBitmap() }.getOrNull()
+    }
+
+    private fun candidateSysUiNames(id: String, on: Boolean): List<String> = when (id) {
+        CcTiles.INTERNET -> if (on) {
+            listOf("ic_qs_wifi_4", "ic_wifi_signal_4", "ic_qs_internet", "qs_tile_internet_icon")
+        } else {
+            listOf("ic_qs_wifi_0", "ic_qs_no_internet_available", "ic_wifi_signal_0")
+        }
+        CcTiles.BLUETOOTH -> if (on) {
+            listOf("qs_bluetooth_icon_on", "ic_qs_bluetooth", "ic_bluetooth")
+        } else {
+            listOf("qs_bluetooth_icon_off", "ic_qs_bluetooth_off")
+        }
+        CcTiles.FLASHLIGHT -> if (on) {
+            listOf("qs_flashlight_icon_on", "ic_qs_flashlight_on", "ic_flashlight_on")
+        } else {
+            listOf("qs_flashlight_icon_off", "ic_qs_flashlight_off", "ic_flashlight_off")
+        }
+        CcTiles.AIRPLANE -> if (on) {
+            listOf("qs_airplane_icon_on", "ic_qs_airplane", "ic_airplanemode_active")
+        } else {
+            listOf("qs_airplane_icon_off", "ic_qs_airplane")
+        }
+        CcTiles.ROTATE -> if (on) {
+            listOf("qs_auto_rotate_icon_on", "ic_qs_auto_rotate", "ic_qs_rotation_unlocked")
+        } else {
+            listOf("qs_auto_rotate_icon_off", "ic_qs_rotation_locked")
+        }
+        CcTiles.DND -> if (on) {
+            listOf("qs_dnd_icon_on", "ic_qs_dnd_on", "ic_do_not_disturb_on")
+        } else {
+            listOf("qs_dnd_icon_off", "ic_qs_dnd_off")
+        }
+        CcTiles.SAVER -> if (on) {
+            listOf("qs_battery_saver_icon_on", "ic_qs_battery_saver")
+        } else {
+            listOf("qs_battery_saver_icon_off", "ic_qs_battery_saver")
+        }
+        CcTiles.DARK -> if (on) {
+            listOf("qs_dark_theme_icon_on", "ic_qs_ui_mode_night")
+        } else {
+            listOf("qs_dark_theme_icon_off", "ic_qs_ui_mode_night")
+        }
+        CcTiles.HOTSPOT -> if (on) {
+            listOf("qs_hotspot_icon_on", "ic_hotspot")
+        } else {
+            listOf("qs_hotspot_icon_off", "ic_hotspot")
+        }
+        CcTiles.NFC -> if (on) {
+            listOf("qs_nfc_icon_on", "ic_qs_nfc")
+        } else {
+            listOf("qs_nfc_icon_off", "ic_qs_nfc")
+        }
+        CcTiles.LOCATION -> if (on) {
+            listOf("qs_location_icon_on", "ic_location")
+        } else {
+            listOf("qs_location_icon_off", "ic_location")
+        }
+        CcTiles.DATA -> if (on) {
+            listOf("ic_qs_signal_full_4", "ic_signal_cellular_4_bar")
+        } else {
+            listOf("ic_qs_signal_no_signal", "ic_signal_cellular_off")
+        }
+        CcTiles.NIGHT_LIGHT -> if (on) {
+            listOf("qs_night_display_icon_on", "ic_qs_night_display_on")
+        } else {
+            listOf("qs_night_display_icon_off", "ic_qs_night_display_off")
+        }
+        CcTiles.INVERSION -> if (on) {
+            listOf("qs_invert_colors_icon_on", "ic_invert_colors")
+        } else {
+            listOf("qs_invert_colors_icon_off", "ic_invert_colors")
+        }
+        CcTiles.EXTRA_DIM -> if (on) {
+            listOf("qs_extra_dim_icon_on", "ic_reduce_bright_colors")
+        } else {
+            listOf("qs_extra_dim_icon_off", "ic_reduce_bright_colors")
+        }
+        CcTiles.ONE_HANDED -> listOf("qs_one_handed_icon_on", "ic_qs_one_handed")
+        CcTiles.MIC_ACCESS -> if (on) listOf("ic_mic_24dp", "ic_qs_mic") else listOf("ic_mic_off_24dp", "ic_qs_mic_off")
+        CcTiles.CAMERA_ACCESS -> if (on) listOf("ic_camera_24dp", "ic_qs_camera") else listOf("ic_camera_off_24dp", "ic_qs_camera_off")
+        CcTiles.CAST -> listOf("ic_qs_cast", "ic_cast_connected")
+        CcTiles.ALARM -> listOf("ic_qs_alarm", "ic_access_alarm")
+        CcTiles.SCREENSHOT -> listOf("ic_qs_screenshot", "ic_screenshot")
+        CcTiles.SCREEN_RECORD -> listOf("ic_screenrecord", "qs_screenrecord_icon_on")
+        CcTiles.QR_SCANNER -> listOf("ic_qr_code_scanner", "qs_qr_code_scanner_icon")
+        CcTiles.DEVICE_CONTROLS -> listOf("ic_controls", "qs_controls_icon")
+        CcTiles.WALLET -> listOf("ic_wallet_lockscreen", "ic_qs_wallet")
+        CcTiles.WORK_PROFILE -> listOf("ic_qs_work", "stat_sys_managed_profile_status")
+        CcTiles.FONT -> listOf("ic_qs_font_scaling", "ic_text_fields")
+        CcTiles.COLOR_CORRECTION -> listOf("ic_daltonizer", "ic_color_correction")
+        CcTiles.HEARING_DEVICES -> listOf("ic_hearing_aid", "ic_qs_hearing_devices")
+        CcTiles.RECORD_ISSUE -> listOf("ic_record_issue", "ic_bug_report")
+        else -> emptyList()
     }
 }

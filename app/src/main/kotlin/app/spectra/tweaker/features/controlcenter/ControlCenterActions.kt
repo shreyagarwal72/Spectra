@@ -268,7 +268,8 @@ object CcActions {
             CcTiles.NIGHT_LIGHT -> Intent("android.settings.NIGHT_DISPLAY_SETTINGS")
             CcTiles.EXTRA_DIM -> Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS")
             CcTiles.MIC_ACCESS, CcTiles.CAMERA_ACCESS -> Intent(Settings.ACTION_PRIVACY_SETTINGS)
-            CcTiles.ONE_HANDED, CcTiles.DEVICE_CONTROLS, CcTiles.WORK_PROFILE -> Intent(Settings.ACTION_SETTINGS)
+            CcTiles.ONE_HANDED, CcTiles.DEVICE_CONTROLS, CcTiles.WORK_PROFILE, CcTiles.WALLET, CcTiles.RECORD_ISSUE -> Intent(Settings.ACTION_SETTINGS)
+            CcTiles.COLOR_CORRECTION, CcTiles.HEARING_DEVICES -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
             else -> null
         }
         return intent?.let { newTask(it) }
