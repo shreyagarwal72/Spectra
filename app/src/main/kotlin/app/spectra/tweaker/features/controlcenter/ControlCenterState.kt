@@ -486,6 +486,25 @@ class CcStateHolder(context: Context) {
 
 // ---- media ---------------------------------------------------------------------------------
 
+internal fun computeMediaPosition(
+    playing: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    updatedAtElapsedMs: Long,
+    nowElapsedMs: Long,
+    speed: Float,
+): Long {
+    val base = positionMs.coerceAtLeast(0L)
+    val projected = if (!playing || updatedAtElapsedMs <= 0L) {
+        base
+    } else {
+        val elapsed = (nowElapsedMs - updatedAtElapsedMs).coerceAtLeast(0L)
+        val safeSpeed = if (speed.isFinite() && speed > 0f) speed else 1f
+        base + (elapsed * safeSpeed).toLong()
+    }
+    return if (durationMs > 0L) projected.coerceIn(0L, durationMs) else projected.coerceAtLeast(0L)
+}
+
 class CcMedia(
     val controller: MediaController,
     val packageName: String,
@@ -497,13 +516,17 @@ class CcMedia(
     val durationMs: Long,
     val updatedAt: Long,
     val speed: Float,
+    val seekAvailable: Boolean = true,
 ) {
     /** Where playback is right now, projected from the last report. */
-    fun currentPosition(): Long {
-        if (!playing) return positionMs
-        val projected = positionMs + ((SystemClock.elapsedRealtime() - updatedAt) * speed).toLong()
-        return if (durationMs > 0) projected.coerceIn(0L, durationMs) else projected.coerceAtLeast(0L)
-    }
+    fun currentPosition(): Long = computeMediaPosition(
+        playing = playing,
+        positionMs = positionMs,
+        durationMs = durationMs,
+        updatedAtElapsedMs = updatedAt,
+        nowElapsedMs = SystemClock.elapsedRealtime(),
+        speed = speed,
+    )
 }
 
 /**
@@ -598,6 +621,9 @@ class CcMediaTracker(context: Context) {
             ?: md.getBitmap(MediaMetadata.METADATA_KEY_ART)
             ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
         val state = c.playbackState
+        val rawUpdatedAt = state?.lastPositionUpdateTime ?: 0L
+        val updatedAt = if (rawUpdatedAt > 0L) rawUpdatedAt else SystemClock.elapsedRealtime()
+        val seekAvailable = ((state?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) != 0L
         media.value = CcMedia(
             controller = c,
             packageName = c.packageName,
@@ -605,10 +631,11 @@ class CcMediaTracker(context: Context) {
             artist = artist,
             art = art,
             playing = state?.state == PlaybackState.STATE_PLAYING,
-            positionMs = state?.position ?: 0L,
+            positionMs = (state?.position ?: 0L).coerceAtLeast(0L),
             durationMs = md.getLong(MediaMetadata.METADATA_KEY_DURATION),
-            updatedAt = state?.lastPositionUpdateTime ?: SystemClock.elapsedRealtime(),
+            updatedAt = updatedAt,
             speed = state?.playbackSpeed ?: 1f,
+            seekAvailable = seekAvailable,
         )
     }
 }

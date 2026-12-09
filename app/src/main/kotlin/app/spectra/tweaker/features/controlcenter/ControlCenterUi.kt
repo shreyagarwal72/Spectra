@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -22,6 +23,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -100,6 +102,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.core.graphics.drawable.toBitmap
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
 import app.spectra.tweaker.features.volume.PixelMediaOutputSheet
@@ -125,8 +128,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -1800,15 +1805,44 @@ private fun extractArtAccent(bitmap: Bitmap): Color? {
 private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, onOutput: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val view = LocalView.current
-    var position by remember(media) { mutableLongStateOf(media.currentPosition()) }
-    var seeking by remember(media) { mutableStateOf(false) }
-    LaunchedEffect(media) {
-        // Position is projected from the last report, so a 1s tick is enough for a smooth bar.
-        while (media.playing) {
-            if (!seeking) position = media.currentPosition()
-            delay(1000L - (position % 1000L).coerceIn(0L, 999L))
+    val sessionKey = media.controller.sessionToken
+    var position by remember(sessionKey) { mutableLongStateOf(media.currentPosition()) }
+    var seeking by remember(sessionKey) { mutableStateOf(false) }
+    val displayFraction = remember(sessionKey) {
+        Animatable(
+            if (media.durationMs > 0L) (position.toFloat() / media.durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
+        )
+    }
+
+    LaunchedEffect(sessionKey, media.playing, media.positionMs, media.updatedAt, media.speed, media.durationMs) {
+        val nextPos = media.currentPosition()
+        if (!seeking) {
+            val prevPos = position
+            position = nextPos
+            if (media.durationMs > 0L) {
+                val targetFrac = (nextPos.toFloat() / media.durationMs.toFloat()).coerceIn(0f, 1f)
+                if (nextPos <= 250L && prevPos > 250L) {
+                    displayFraction.animateTo(
+                        targetFrac,
+                        tween(durationMillis = 750, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+                    )
+                } else {
+                    displayFraction.snapTo(targetFrac)
+                }
+            } else {
+                displayFraction.snapTo(0f)
+            }
         }
-        if (!seeking) position = media.currentPosition()
+        while (media.playing) {
+            delay(100L)
+            if (!seeking) {
+                val cur = media.currentPosition()
+                position = cur
+                if (media.durationMs > 0L) {
+                    displayFraction.snapTo((cur.toFloat() / media.durationMs.toFloat()).coerceIn(0f, 1f))
+                }
+            }
+        }
     }
     val controls = media.controller.transportControls
     val shape = RoundedCornerShape(if (style == CC_STYLE_15) 24.dp else 32.dp)
@@ -1825,7 +1859,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
             .clip(shape)
             .background(scheme.surfaceContainerHigh.copy(alpha = 0.78f))
             // Horizontal swipe skips track, like swiping between sessions in the stock card.
-            .pointerInput(media) {
+            .pointerInput(sessionKey) {
                 var total = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { total = 0f },
@@ -1918,25 +1952,54 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(onClick = { controls.skipToPrevious() }) {
-                    Icon(Icons.Rounded.SkipPrevious, "Previous", tint = fg)
+                if (seeking) {
+                    Text(
+                        DateUtils.formatElapsedTime(position / 1000L),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = fg,
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                    )
+                } else {
+                    IconButton(onClick = { controls.skipToPrevious() }) {
+                        Icon(Icons.Rounded.SkipPrevious, "Previous", tint = fg)
+                    }
                 }
-                if (media.durationMs > 0) {
-                    PetalSlider(
-                        value = position.toFloat().coerceIn(0f, media.durationMs.toFloat()),
-                        onValueChange = { seeking = true; position = it.toLong() },
-                        onValueChangeFinished = {
-                            controls.seekTo(position)
+                if (media.durationMs > 0L) {
+                    val activeFrac = if (seeking) {
+                        (position.toFloat() / media.durationMs.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        displayFraction.value
+                    }
+                    CcSquigglySeekBar(
+                        fraction = activeFrac,
+                        playing = media.playing,
+                        scrubbing = seeking,
+                        seekAvailable = media.seekAvailable,
+                        color = fg,
+                        modifier = Modifier.weight(1f),
+                        onScrub = { frac ->
+                            seeking = true
+                            position = (frac * media.durationMs).toLong().coerceIn(0L, media.durationMs)
+                        },
+                        onScrubEnd = { commit ->
+                            if (commit) controls.seekTo(position)
                             seeking = false
                         },
-                        valueRange = 0f..media.durationMs.toFloat(),
-                        modifier = Modifier.weight(1f),
                     )
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                IconButton(onClick = { controls.skipToNext() }) {
-                    Icon(Icons.Rounded.SkipNext, "Next", tint = fg)
+                if (seeking) {
+                    Text(
+                        DateUtils.formatElapsedTime(media.durationMs / 1000L),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = fg.copy(alpha = 0.85f),
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                    )
+                } else {
+                    IconButton(onClick = { controls.skipToNext() }) {
+                        Icon(Icons.Rounded.SkipNext, "Next", tint = fg)
+                    }
                 }
                 // Pill play button that morphs wider when playing.
                 val pillW by animateDpAsState(if (media.playing) 64.dp else 52.dp, label = "ccPlayW")
@@ -1959,6 +2022,164 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Pixel SystemUI-style animated squiggly media seek bar.
+ *
+ * Mirrors `SquigglyProgress`: cubic-bezier wave for the played segment while [playing] and not
+ * [scrubbing], flattening smoothly to a straight track when paused or scrubbing, with a vertical
+ * pill thumb shown only when [seekAvailable] is true.
+ */
+@Composable
+private fun CcSquigglySeekBar(
+    fraction: Float,
+    playing: Boolean,
+    scrubbing: Boolean,
+    seekAvailable: Boolean,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onScrub: (Float) -> Unit,
+    onScrubEnd: (commit: Boolean) -> Unit,
+) {
+    val animateWave = playing && !scrubbing
+    val heightFraction by animateFloatAsState(
+        targetValue = if (animateWave) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (animateWave) 800 else 550,
+            delayMillis = if (animateWave) 60 else 0,
+            easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f),
+        ),
+        label = "ccSquigglyHeight",
+    )
+    var phaseOffsetPx by remember { mutableFloatStateOf(0f) }
+    val waveLengthDp = 20.dp
+    val wavePath = remember { Path() }
+
+    LaunchedEffect(animateWave) {
+        if (!animateWave) return@LaunchedEffect
+        var lastNs = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { nowNs ->
+                val dtSec = ((nowNs - lastNs).coerceIn(0L, 100_000_000L)) / 1_000_000_000f
+                lastNs = nowNs
+                phaseOffsetPx += dtSec
+            }
+        }
+    }
+
+    val gestureMod = if (seekAvailable) {
+        Modifier.pointerInput(seekAvailable) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                down.consume()
+                val pad = 6.dp.toPx()
+                val usable = (size.width - pad * 2f).coerceAtLeast(1f)
+                fun fracAt(x: Float) = ((x - pad) / usable).coerceIn(0f, 1f)
+                onScrub(fracAt(down.position.x))
+                var committed = true
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: event.changes.firstOrNull() ?: break
+                    if (!change.pressed) {
+                        committed = !change.isConsumed
+                        if (committed) onScrub(fracAt(change.position.x))
+                        change.consume()
+                        break
+                    }
+                    change.consume()
+                    onScrub(fracAt(change.position.x))
+                }
+                onScrubEnd(committed)
+            }
+        }
+    } else {
+        Modifier
+    }
+
+    Canvas(
+        modifier = modifier
+            .height(36.dp)
+            .then(gestureMod),
+    ) {
+        val pad = 6.dp.toPx()
+        val trackW = (size.width - pad * 2f).coerceAtLeast(1f)
+        val centerY = size.height / 2f
+        val strokePx = 3.dp.toPx()
+        val waveLenPx = waveLengthDp.toPx()
+        val amplitudePx = 1.6.dp.toPx() * heightFraction
+        val phasePx = (phaseOffsetPx * 26.dp.toPx()) % waveLenPx
+
+        val level = fraction.coerceIn(0f, 1f)
+        val activeX = pad + trackW * level
+        val transitionEnabled = !seekAvailable
+        val waveEndpointFrac = if (transitionEnabled && level <= 0.6f) {
+            0.2f + (0.6f - 0.2f) * (level / 0.6f)
+        } else {
+            level
+        }
+        val waveEndX = pad + trackW * waveEndpointFrac
+        val transitionLen = waveLenPx * 1.5f
+
+        fun ampAt(x: Float, sign: Float): Float {
+            if (amplitudePx <= 0.01f) return 0f
+            val distFromEnd = waveEndX - x
+            val taper = when {
+                distFromEnd <= 0f -> 0f
+                distFromEnd >= transitionLen -> 1f
+                else -> (1f - kotlin.math.cos((distFromEnd / transitionLen) * Math.PI.toFloat())) * 0.5f
+            }
+            return sign * amplitudePx * taper
+        }
+
+        val startX = pad - phasePx - waveLenPx / 2f
+        val drawEndX = if (transitionEnabled) pad + trackW else activeX
+        val halfWave = waveLenPx / 2f
+        wavePath.reset()
+        var sign = 1f
+        var curX = startX
+        var curY = centerY + ampAt(curX, sign)
+        wavePath.moveTo(curX, curY)
+        while (curX < drawEndX) {
+            sign = -sign
+            val nextX = curX + halfWave
+            val midX = curX + halfWave / 2f
+            val nextY = centerY + ampAt(nextX, sign)
+            wavePath.cubicTo(midX, curY, midX, nextY, nextX, nextY)
+            curX = nextX
+            curY = nextY
+        }
+
+        val inactiveColor = color.copy(alpha = 0.30f)
+        val clipPad = amplitudePx + strokePx
+        clipRect(left = pad, top = centerY - clipPad, right = activeX, bottom = centerY + clipPad) {
+            drawPath(wavePath, color = color, style = Stroke(width = strokePx, cap = StrokeCap.Round))
+        }
+        if (transitionEnabled) {
+            clipRect(left = activeX, top = centerY - clipPad, right = pad + trackW, bottom = centerY + clipPad) {
+                drawPath(wavePath, color = inactiveColor, style = Stroke(width = strokePx, cap = StrokeCap.Round))
+            }
+        } else {
+            drawLine(
+                color = inactiveColor,
+                start = Offset(activeX, centerY),
+                end = Offset(pad + trackW, centerY),
+                strokeWidth = strokePx,
+                cap = StrokeCap.Round,
+            )
+        }
+
+        if (seekAvailable) {
+            val thumbW = 4.dp.toPx()
+            val thumbH = 16.dp.toPx()
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(activeX - thumbW / 2f, centerY - thumbH / 2f),
+                size = Size(thumbW, thumbH),
+                cornerRadius = CornerRadius(thumbW / 2f, thumbW / 2f),
+            )
         }
     }
 }
