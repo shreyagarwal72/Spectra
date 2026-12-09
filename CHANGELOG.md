@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v2.5.8] — 2026-12-09
+
+### Spectra v2.5.8 (258) - Per-Frame Cost & Blur Verification Update
+
+Removed per-frame relayout and offscreen alpha layers during pull, and added hidden-blur verification.
+
+- Replaced layout-based tile squish with render-thread-only clip and translation transforms
+- Switched section fades to draw-time ModulateAlpha so blurred album art is not re-rasterised every frame
+- Added a one-time probe in CcBlurLayer to verify BackgroundBlurDrawable takes effect, with automatic fallback to stepped window blur
+- Exposed active blur path in Control Center debug state
+
+#### ✨ New Features
+- **controlcenter**: render-thread squish, ModulateAlpha fades and CcBlurLayer verification
+- **controlcenter**: warm pre-composed window, reliable flick detection and trace instrumentation
+
+---
+
+
 ## [v2.5.6] — 2026-12-09
 
 ### Spectra v2.5.6 (256) - Shade Cover Polish Update

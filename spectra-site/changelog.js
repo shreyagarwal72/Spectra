@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.5.8", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.5.8",
+    body: "### Spectra v2.5.8 (258) - Per-Frame Cost & Blur Verification Update\n\nRemoved per-frame relayout and offscreen alpha layers during pull, and added hidden-blur verification.\n\n- Replaced layout-based tile squish with render-thread-only clip and translation transforms\n- Switched section fades to draw-time ModulateAlpha so blurred album art is not re-rasterised every frame\n- Added a one-time probe in CcBlurLayer to verify BackgroundBlurDrawable takes effect, with automatic fallback to stepped window blur\n- Exposed active blur path in Control Center debug state\n\n#### ✨ New Features\n- **controlcenter**: render-thread squish, ModulateAlpha fades and CcBlurLayer verification\n- **controlcenter**: warm pre-composed window, reliable flick detection and trace instrumentation"
+  },
+  {
     version: "2.5.6", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.5.6",
     body: "### Spectra v2.5.6 (256) - Shade Cover Polish Update\n\nOpening the Control Center from the system Quick Settings is now cleaner.\n\n- Less flash of the system shade when the Control Center covers it\n- No more double animation as the system shade collapses\n- Actions after closing (settings, notifications, screenshot) now wait for the panel to finish closing instead of a fixed delay\n\n#### ✨ New Features\n- **controlcenter**: smooth Pixel-style motion, catchable gestures, render-thread blur & shade cover polish"
   },
