@@ -1000,7 +1000,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
                 event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED)
         ) {
-            ccZone?.setFullscreen(isStatusBarHidden())
+            isStatusBarHiddenOrNull()?.let { ccZone?.setFullscreen(it) }
         }
 
         // Our own overlay (while showing, or just closed) must not look like a foreground change.
@@ -1268,15 +1268,16 @@ class SpectraAccessibilityService : AccessibilityService() {
         if (ccEnabled) mainScope.launch { ensureWarmControlCenter() }
     }
 
-    private fun isStatusBarHidden(): Boolean {
-        val hasStatusBarWindow = runCatching {
-            windows.any { w ->
-                w.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
-                    android.graphics.Rect().also { w.getBoundsInScreen(it) }.let { r ->
-                        r.top <= 4 && r.height() in 10..260 && r.width() > 200
-                    }
-            }
-        }.getOrDefault(true)
+    private fun isStatusBarHiddenOrNull(): Boolean? {
+        val winList = runCatching { windows }.getOrNull()
+        // Without flagRetrieveInteractiveWindows, windows is empty; do not treat that as fullscreen.
+        if (winList.isNullOrEmpty()) return null
+        val hasStatusBarWindow = winList.any { w ->
+            w.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
+                android.graphics.Rect().also { w.getBoundsInScreen(it) }.let { r ->
+                    r.top <= 4 && r.height() in 10..260 && r.width() > 200
+                }
+        }
         return !hasStatusBarWindow
     }
 

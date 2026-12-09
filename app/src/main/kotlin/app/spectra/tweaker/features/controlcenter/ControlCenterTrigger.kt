@@ -75,7 +75,11 @@ object CcShadeDetector {
         }
         return haystack.contains("quick settings") ||
             haystack.contains("quicksettings") ||
-            haystack.contains("qspanel")
+            haystack.contains("qspanel") ||
+            haystack.contains("qs_panel") ||
+            haystack.contains("control center") ||
+            haystack.contains("controlcenter") ||
+            haystack.contains("control_center")
     }
 }
 
@@ -252,7 +256,9 @@ class ControlCenterEdgeZone(
         private var tracker: VelocityTracker? = null
 
         override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-            onStatusBarVisibility(insets.isVisible(WindowInsets.Type.statusBars()))
+            val statusVisible = insets.isVisible(WindowInsets.Type.statusBars()) ||
+                insets.getInsets(WindowInsets.Type.statusBars()).top > 0
+            onStatusBarVisibility(statusVisible)
             return super.onApplyWindowInsets(insets)
         }
 
