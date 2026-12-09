@@ -3,14 +3,19 @@ package app.spectra.tweaker.features.controlcenter
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.graphics.drawable.Drawable
+import android.service.quicksettings.TileService
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Cast
@@ -19,6 +24,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DevicesOther
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FlashlightOff
@@ -32,6 +38,8 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.NightlightRound
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Screenshot
@@ -118,6 +126,10 @@ object CcTiles {
     const val HEARING_DEVICES = "hearing_devices"
     const val WALLET = "wallet"
     const val RECORD_ISSUE = "record_issue"
+    const val RINGER_MODE = "ringermode"
+    const val AUTO_BRIGHTNESS = "auto_brightness"
+    const val DREAM = "dream"
+    const val NOTES = "notes"
 
     /** Tiles of other apps (from the system tile list) are ids like "c!pkg!cls". */
     const val CUSTOM_PREFIX = "c!"
@@ -127,7 +139,7 @@ object CcTiles {
         CcTileSpec(BLUETOOTH, "Bluetooth", Icons.Rounded.Bluetooth, Icons.Rounded.BluetoothDisabled, defaultWide = true, hasDetails = true),
         CcTileSpec(DND, "Do Not Disturb", Icons.Rounded.DoNotDisturbOn, defaultWide = true, hasDetails = true, shortLabel = "DND"),
         CcTileSpec(DARK, "Dark theme", Icons.Rounded.DarkMode, defaultWide = true, shortLabel = "Dark"),
-        CcTileSpec(FLASHLIGHT, "Flashlight", Icons.Rounded.FlashlightOn, Icons.Rounded.FlashlightOff, hasDetails = true),
+        CcTileSpec(FLASHLIGHT, "Flashlight", Icons.Rounded.FlashlightOn, Icons.Rounded.FlashlightOff),
         CcTileSpec(AIRPLANE, "Airplane mode", Icons.Rounded.AirplanemodeActive, shortLabel = "Airplane"),
         CcTileSpec(ROTATE, "Auto-rotate", Icons.Rounded.ScreenRotation),
         CcTileSpec(SAVER, "Battery Saver", Icons.Rounded.BatterySaver, shortLabel = "Saver"),
@@ -150,6 +162,10 @@ object CcTiles {
         CcTileSpec(HEARING_DEVICES, "Hearing devices", Icons.Rounded.Hearing, kind = CcKind.ACTION, shortLabel = "Hearing"),
         CcTileSpec(WALLET, "Wallet", Icons.Rounded.Wallet, kind = CcKind.ACTION),
         CcTileSpec(RECORD_ISSUE, "Record issue", Icons.Rounded.BugReport, kind = CcKind.ACTION, shortLabel = "Bug"),
+        CcTileSpec(RINGER_MODE, "Ringer", Icons.Rounded.NotificationsActive, Icons.Rounded.NotificationsOff, shortLabel = "Ringer"),
+        CcTileSpec(AUTO_BRIGHTNESS, "Adaptive brightness", Icons.Rounded.BrightnessAuto, shortLabel = "Auto"),
+        CcTileSpec(DREAM, "Screen saver", Icons.Rounded.Smartphone, kind = CcKind.ACTION, shortLabel = "Saver"),
+        CcTileSpec(NOTES, "Notes", Icons.Rounded.EditNote, kind = CcKind.ACTION),
         CcTileSpec(CAST, "Cast", Icons.Rounded.Cast, kind = CcKind.ACTION),
         CcTileSpec(ALARM, "Alarm", Icons.Rounded.Alarm, kind = CcKind.ACTION),
         CcTileSpec(SCREENSHOT, "Screenshot", Icons.Rounded.Screenshot, kind = CcKind.ACTION),
@@ -165,9 +181,36 @@ object CcTiles {
 
     fun categoryOf(id: String): String = when (id) {
         INTERNET, DATA, BLUETOOTH, HOTSPOT, NFC, AIRPLANE, CAST, PRIVATE_DNS -> "Connectivity"
-        DARK, NIGHT_LIGHT, EXTRA_DIM, INVERSION, COLOR_CORRECTION, ROTATE, FONT, ONE_HANDED -> "Display"
-        DND, LOCATION, MIC_ACCESS, CAMERA_ACCESS -> "Privacy"
+        DARK, NIGHT_LIGHT, EXTRA_DIM, AUTO_BRIGHTNESS, INVERSION, COLOR_CORRECTION, ROTATE, FONT, ONE_HANDED, DREAM -> "Display"
+        DND, RINGER_MODE, LOCATION, MIC_ACCESS, CAMERA_ACCESS -> "Privacy"
         else -> "Utilities"
+    }
+
+    data class DiscoveredCustomTile(
+        val id: String,
+        val spec: CcTileSpec,
+        val isSystemOrOem: Boolean,
+    )
+
+    /** Discovers all installed 2nd-party (OEM/Google) and 3rd-party [TileService]s on the device. */
+    fun discoverInstalledTiles(context: Context): List<DiscoveredCustomTile> {
+        val pm = context.packageManager
+        val intent = Intent(TileService.ACTION_QS_TILE)
+        val flags = PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.GET_META_DATA
+        val resolved = runCatching { pm.queryIntentServices(intent, flags) }.getOrDefault(emptyList())
+        return resolved.mapNotNull { ri ->
+            val si = ri.serviceInfo ?: return@mapNotNull null
+            if (!si.enabled || !si.exported) return@mapNotNull null
+            val id = CUSTOM_PREFIX + si.packageName + "!" + si.name
+            val label = runCatching { ri.loadLabel(pm).toString() }.getOrNull()
+                ?.takeIf { it.isNotBlank() }
+                ?: si.name.substringAfterLast('.').removeSuffix("TileService").removeSuffix("Tile").ifBlank { si.packageName }
+            val spec = CcTileSpec(id, label, Icons.Rounded.Extension, kind = CcKind.ACTION)
+            customCache[id] = spec
+            val appFlags = si.applicationInfo?.flags ?: 0
+            val isSys = (appFlags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
+            DiscoveredCustomTile(id = id, spec = spec, isSystemOrOem = isSys)
+        }.distinctBy { it.id }.sortedBy { it.spec.label.lowercase() }
     }
 
     /** Set by the controller so other apps' tiles can show their real name. */
@@ -225,11 +268,12 @@ object CcTiles {
         }
     }
 
-    private fun mapSystemSpec(t: String): String? = when (t) {
+    internal fun mapSystemSpec(t: String): String? = when (t) {
         "wifi", "internet", "wlan" -> INTERNET
         "cell", "mobile_data", "mobiledata", "data" -> DATA
         "bt", "bluetooth" -> BLUETOOTH
         "dnd", "modes", "zen", "do_not_disturb" -> DND
+        "ringermode", "ringer", "sound", "mute" -> RINGER_MODE
         "screenshot", "screen_capture" -> SCREENSHOT
         "location_tile", "location", "gps" -> LOCATION
         "flashlight", "torch" -> FLASHLIGHT
@@ -237,14 +281,15 @@ object CcTiles {
         "rotation", "auto_rotate", "autorotate" -> ROTATE
         "hotspot", "wifi_ap", "ap" -> HOTSPOT
         "battery", "saver", "battery_saver", "powersave" -> SAVER
-        "dark", "dark_mode", "night_mode" -> DARK
+        "dark", "dark_mode", "night_mode", "darkmode" -> DARK
         "nfc" -> NFC
         "cast", "screen_cast", "mirroring" -> CAST
         "alarm", "alarm_clock" -> ALARM
         "controls", "device_controls" -> DEVICE_CONTROLS
         "inversion", "color_inversion" -> INVERSION
-        "night", "night_light", "night_display", "eye_comfort", "bluelight" -> NIGHT_LIGHT
+        "night", "night_light", "night_display", "eye_comfort", "bluelight", "autoscreentemperature" -> NIGHT_LIGHT
         "reduce_brightness", "extra_dim" -> EXTRA_DIM
+        "auto_brightness", "autobrightness", "brightness_auto" -> AUTO_BRIGHTNESS
         "qr_code_scanner", "qr_scanner", "qr" -> QR_SCANNER
         "screenrecord", "screen_record" -> SCREEN_RECORD
         "onehanded", "one_handed" -> ONE_HANDED
@@ -257,6 +302,8 @@ object CcTiles {
         "wallet", "quick_access_wallet" -> WALLET
         "record_issue" -> RECORD_ISSUE
         "private_dns" -> PRIVATE_DNS
+        "dream", "screensaver" -> DREAM
+        "notes", "note_taking" -> NOTES
         else -> if (t.startsWith("custom(") && t.endsWith(")")) {
             val comp = t.removePrefix("custom(").removeSuffix(")")
             val pkg = comp.substringBefore('/')
@@ -294,7 +341,7 @@ object CcTiles {
             FONT -> "font_scaling"
             INVERSION, NIGHT_LIGHT, EXTRA_DIM, ONE_HANDED, MIC_ACCESS, CAMERA_ACCESS,
             DEVICE_CONTROLS, QR_SCANNER, SCREEN_RECORD, WORK_PROFILE,
-            HEARING_DEVICES, WALLET, RECORD_ISSUE -> item.id // same name as the system spec
+            HEARING_DEVICES, WALLET, RECORD_ISSUE, RINGER_MODE, AUTO_BRIGHTNESS, DREAM, NOTES -> item.id // same name as the system spec
             COLOR_CORRECTION -> "daltonizer"
             else -> if (item.id.startsWith(CUSTOM_PREFIX)) {
                 val rest = item.id.removePrefix(CUSTOM_PREFIX)

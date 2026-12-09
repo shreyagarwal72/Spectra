@@ -52,6 +52,11 @@ import java.util.Date
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+data class CcNotifAction(
+    val title: String,
+    val intent: PendingIntent,
+)
+
 data class CcNotif(
     val key: String,
     val pkg: String,
@@ -61,7 +66,9 @@ data class CcNotif(
     val time: Long,
     val icon: Bitmap?,
     val clearable: Boolean,
+    val autoCancel: Boolean,
     val intent: PendingIntent?,
+    val actions: List<CcNotifAction> = emptyList(),
 )
 
 /**
@@ -100,6 +107,10 @@ object CcNotificationStore {
                 if (title.isBlank() && text.isBlank()) return@mapNotNull null
                 val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(sbn.packageName, 0)).toString() }
                     .getOrDefault(sbn.packageName)
+                val actions = n.actions.orEmpty()
+                    .filter { it.title != null && it.actionIntent != null && it.remoteInputs.isNullOrEmpty() }
+                    .take(3)
+                    .map { CcNotifAction(it.title.toString(), it.actionIntent) }
                 CcNotif(
                     key = sbn.key,
                     pkg = sbn.packageName,
@@ -109,7 +120,9 @@ object CcNotificationStore {
                     time = if (n.`when` > 0L) n.`when` else sbn.postTime,
                     icon = icon(s, sbn.packageName),
                     clearable = sbn.isClearable,
+                    autoCancel = (n.flags and Notification.FLAG_AUTO_CANCEL) != 0,
                     intent = n.contentIntent,
+                    actions = actions,
                 )
             }.sortedByDescending { it.time }
             items.value = list
@@ -229,14 +242,10 @@ private fun CcNotifCard(controller: ControlCenterController, n: CcNotif, shape: 
             }
             .clip(shape)
             .background(scheme.surfaceContainerHigh.copy(alpha = 0.92f))
-            .pointerInput(n.key) {
+            .pointerInput(n.key, n.intent, n.autoCancel) {
                 detectTapGestures {
-                    val pi = n.intent
-                    if (pi != null) {
-                        controller.closeThen { runCatching { pi.send() } }
-                    } else {
-                        controller.openMediaApp(n.pkg)
-                    }
+                    controller.launchPendingIntent(n.intent, n.pkg)
+                    if (n.autoCancel) CcNotificationStore.dismiss(n.key)
                 }
             }
             .pointerInput(n.key, n.clearable) {
@@ -303,6 +312,34 @@ private fun CcNotifCard(controller: ControlCenterController, n: CcNotif, shape: 
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (n.actions.isNotEmpty()) {
+                Row(
+                    Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    n.actions.forEach { action ->
+                        Box(
+                            Modifier
+                                .clip(CircleShape)
+                                .background(scheme.secondaryContainer.copy(alpha = 0.85f))
+                                .pointerInput(n.key, action.title) {
+                                    detectTapGestures {
+                                        controller.launchPendingIntent(action.intent, null)
+                                    }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                action.title,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = scheme.onSecondaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

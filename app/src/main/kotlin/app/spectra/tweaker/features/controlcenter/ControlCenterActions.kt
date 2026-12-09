@@ -199,6 +199,21 @@ object CcActions {
                     if (shell("cmd sensor_privacy ${if (on) "disable" else "enable"} 0 camera")) CcResult.OK
                     else needPriv("Camera access", Intent(Settings.ACTION_PRIVACY_SETTINGS))
 
+                CcTiles.RINGER_MODE -> {
+                    val am = context.getSystemService(AudioManager::class.java)
+                    val nextMode = when (am.ringerMode) {
+                        AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
+                        AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+                        else -> AudioManager.RINGER_MODE_NORMAL
+                    }
+                    val ok = runCatching { am.ringerMode = nextMode; true }.getOrDefault(false)
+                    if (ok) CcResult.OK else needPriv("Ringer mode", Intent(Settings.ACTION_SOUND_SETTINGS))
+                }
+
+                CcTiles.AUTO_BRIGHTNESS ->
+                    if (CcBrightness.setAuto(context, on)) CcResult.OK
+                    else needPriv("Adaptive brightness", Intent(Settings.ACTION_DISPLAY_SETTINGS))
+
                 else -> CcResult(false, "Unknown tile.")
             }
         } catch (e: Exception) {
@@ -257,7 +272,9 @@ object CcActions {
             CcTiles.BLUETOOTH -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
             CcTiles.DND -> Intent("android.settings.ZEN_MODE_SETTINGS")
             CcTiles.AIRPLANE -> Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)
-            CcTiles.ROTATE, CcTiles.DARK, CcTiles.FONT -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
+            CcTiles.ROTATE, CcTiles.DARK, CcTiles.FONT, CcTiles.AUTO_BRIGHTNESS -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
+            CcTiles.RINGER_MODE -> Intent(Settings.ACTION_SOUND_SETTINGS)
+            CcTiles.DREAM -> Intent(Settings.ACTION_DREAM_SETTINGS)
             CcTiles.LOCATION -> Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             CcTiles.HOTSPOT -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
             CcTiles.SAVER -> Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
@@ -277,7 +294,8 @@ object CcActions {
 
     /** Presses another app's Quick Settings tile through SystemUI (needs Shizuku, ADB or root). */
     suspend fun clickCustomTile(component: String): Boolean = withContext(Dispatchers.IO) {
-        shell("cmd statusbar click-tile $component")
+        if (shell("cmd statusbar click-tile $component")) return@withContext true
+        shell("cmd statusbar add-tile $component && cmd statusbar click-tile $component")
     }
 
     /** Presses a built-in SystemUI Quick Settings tile by spec name (e.g. "controls", "screenrecord"). */

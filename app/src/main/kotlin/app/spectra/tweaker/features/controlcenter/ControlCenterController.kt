@@ -757,6 +757,28 @@ class ControlCenterController(
         requestClose()
     }
 
+    fun launchPendingIntent(pi: android.app.PendingIntent?, fallbackPkg: String? = null) {
+        requestClose()
+        if (pi != null) {
+            val sent = runCatching {
+                val opts = android.app.ActivityOptions.makeBasic().apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        setPendingIntentBackgroundActivityStartMode(
+                            android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                        )
+                    }
+                }
+                pi.send(app, 0, null, null, null, null, opts.toBundle())
+            }.isSuccess
+            if (sent) return
+        }
+        if (!fallbackPkg.isNullOrBlank()) {
+            app.packageManager.getLaunchIntentForPackage(fallbackPkg)?.let {
+                runCatching { app.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+        }
+    }
+
     fun launch(intent: Intent) {
         closeThen {
             try {
@@ -831,7 +853,8 @@ class ControlCenterController(
             return
         }
         when (spec.id) {
-            CcTiles.CAST, CcTiles.ALARM -> CcActions.detailsIntent(spec.id)?.let { launch(it) }
+            CcTiles.CAST, CcTiles.ALARM, CcTiles.DREAM -> CcActions.detailsIntent(spec.id)?.let { launch(it) }
+            CcTiles.NOTES -> launch(Intent("android.intent.action.CREATE_NOTE"))
             CcTiles.SCREENSHOT -> closeThen(60L) {
                 val service = a11y
                 if (service != null) {
@@ -874,6 +897,24 @@ class ControlCenterController(
         if (spec?.hasDetails == true) {
             showDetails(id)
             return
+        }
+        CcTiles.customComponent(id)?.let { component ->
+            val pkg = component.substringBefore('/')
+            val cls = component.substringAfter('/', "")
+            val prefsIntent = Intent(android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES)
+                .setPackage(pkg)
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName(pkg, cls))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val resolved = app.packageManager.resolveActivity(prefsIntent, 0)
+            if (resolved != null) {
+                launch(prefsIntent)
+                return
+            }
+            val appIntent = app.packageManager.getLaunchIntentForPackage(pkg)
+            if (appIntent != null) {
+                launch(appIntent)
+                return
+            }
         }
         val intent = CcActions.detailsIntent(id)
         if (intent != null) launch(intent) else toast("Nothing more to show for this tile.")

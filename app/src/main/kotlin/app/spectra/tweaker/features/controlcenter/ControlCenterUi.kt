@@ -100,6 +100,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -1085,6 +1086,10 @@ private fun CcTileView(
     )
     val contentBounce = bounceState?.contentScale?.value ?: 1f
 
+    val currentOnClick by rememberUpdatedState(onClick)
+    val currentOnLongClick by rememberUpdatedState(onLongClick)
+    val currentOnDetails by rememberUpdatedState(onDetails)
+
     val base = modifier
         .fillMaxWidth()
         .height(height)
@@ -1092,22 +1097,25 @@ private fun CcTileView(
         .clip(RoundedCornerShape(radius.coerceAtLeast(0.dp)))
         .background(container)
     val touch = if (interactive) {
-        base.pointerInput(isDualTarget17) {
+        base.pointerInput(spec.id, isDualTarget17, enabled) {
             detectTapGestures(
                 onPress = {
                     pressed = true
-                    tryAwaitRelease()
-                    pressed = false
+                    try {
+                        tryAwaitRelease()
+                    } finally {
+                        pressed = false
+                    }
                 },
                 onTap = {
                     if (isDualTarget17) {
-                        onDetails?.invoke()
+                        currentOnDetails?.invoke()
                     } else {
                         uiScope.launch { bounceState?.triggerContentBounce() }
-                        onClick()
+                        currentOnClick()
                     }
                 },
-                onLongPress = { onLongClick() },
+                onLongPress = { currentOnLongClick() },
             )
         }
     } else base
@@ -1126,18 +1134,21 @@ private fun CcTileView(
                 .clip(RoundedCornerShape(iconRadius.coerceAtLeast(0.dp)))
                 .background(iconContainerColor)
             val iconBoxMod = if (interactive && isDualTarget17) {
-                iconBoxBase.pointerInput(Unit) {
+                iconBoxBase.pointerInput(spec.id, enabled) {
                     detectTapGestures(
                         onPress = {
                             pressed = true
-                            tryAwaitRelease()
-                            pressed = false
+                            try {
+                                tryAwaitRelease()
+                            } finally {
+                                pressed = false
+                            }
                         },
                         onTap = {
                             uiScope.launch { bounceState?.triggerContentBounce() }
-                            onClick()
+                            currentOnClick()
                         },
-                        onLongPress = { onLongClick() },
+                        onLongPress = { currentOnLongClick() },
                     )
                 }
             } else iconBoxBase
@@ -1698,10 +1709,22 @@ private fun CcEditor(
         }
 
         // Tiles that are not in the shade yet, grouped like the stock editor.
+        val context = LocalContext.current
+        val discoveredCustom by produceState(emptyList<CcTiles.DiscoveredCustomTile>()) {
+            value = withContext(Dispatchers.IO) { CcTiles.discoverInstalledTiles(context) }
+        }
         val available = CcTiles.all.filter { s -> state.isSupported(s.id) && items.none { it.id == s.id } }
-        CcTiles.categories.forEach { category ->
-            val inCategory = available.filter { CcTiles.categoryOf(it.id) == category }
-            if (inCategory.isEmpty()) return@forEach
+        val oemTiles = discoveredCustom.filter { it.isSystemOrOem && items.none { cur -> cur.id == it.id } }.map { it.spec }
+        val thirdPartyTiles = discoveredCustom.filter { !it.isSystemOrOem && items.none { cur -> cur.id == it.id } }.map { it.spec }
+        val sections = buildList {
+            CcTiles.categories.forEach { cat ->
+                val list = available.filter { CcTiles.categoryOf(it.id) == cat }
+                if (list.isNotEmpty()) add(cat to list)
+            }
+            if (oemTiles.isNotEmpty()) add("System & OEM Tiles" to oemTiles)
+            if (thirdPartyTiles.isNotEmpty()) add("App Tiles" to thirdPartyTiles)
+        }
+        sections.forEach { (category, inCategory) ->
             Column(
                 Modifier
                     .fillMaxWidth()

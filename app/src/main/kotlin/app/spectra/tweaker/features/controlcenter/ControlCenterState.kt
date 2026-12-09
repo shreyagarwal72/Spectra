@@ -78,6 +78,7 @@ data class CcSnapshot(
     val fontScale: Float = 1f,
     val brightness: Float = 0.5f,
     val autoBrightness: Boolean = false,
+    val ringerMode: Int = AudioManager.RINGER_MODE_NORMAL,
     val volume: Float = 0.5f,
     val batteryPercent: Int = 100,
     val charging: Boolean = false,
@@ -156,6 +157,8 @@ class CcStateHolder(context: Context) {
             CcTiles.NIGHT_LIGHT -> s.nightLightOn
             CcTiles.EXTRA_DIM -> s.extraDimOn
             CcTiles.ONE_HANDED -> s.oneHandedOn
+            CcTiles.RINGER_MODE -> s.ringerMode == AudioManager.RINGER_MODE_NORMAL
+            CcTiles.AUTO_BRIGHTNESS -> s.autoBrightness
             CcTiles.HOTSPOT -> hotspotOn.value
             CcTiles.PRIVATE_DNS -> runCatching {
                 Settings.Global.getString(app.contentResolver, "private_dns_mode").let { it != null && it != "off" }
@@ -177,6 +180,12 @@ class CcStateHolder(context: Context) {
             CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
             CcTiles.ALARM -> "Alarm: " + (s.nextAlarm ?: "No alarm set")
             CcTiles.DND -> if (on) (s.dndModeName ?: "On") else "Off"
+            CcTiles.RINGER_MODE -> when (s.ringerMode) {
+                AudioManager.RINGER_MODE_SILENT -> "Silent"
+                AudioManager.RINGER_MODE_VIBRATE -> "Vibrate"
+                else -> "Sound"
+            }
+            CcTiles.AUTO_BRIGHTNESS -> if (s.autoBrightness) "On" else "Off"
             CcTiles.SCREENSHOT -> "Capture screen"
             CcTiles.CAST -> "Tap to cast"
             CcTiles.SCREEN_RECORD -> "Tap to record"
@@ -313,6 +322,7 @@ class CcStateHolder(context: Context) {
             addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
             addAction(Intent.ACTION_CONFIGURATION_CHANGED)
             addAction("android.media.VOLUME_CHANGED_ACTION")
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -411,6 +421,7 @@ class CcStateHolder(context: Context) {
             fontScale = Settings.System.getFloat(cr, Settings.System.FONT_SCALE, 1f),
             brightness = if (brightnessHeld()) snapshot.value.brightness else CcBrightness.read(app),
             autoBrightness = CcBrightness.isAuto(app),
+            ringerMode = runCatching { audio.ringerMode }.getOrDefault(AudioManager.RINGER_MODE_NORMAL),
             volume = CcVolume.read(app),
             batteryPercent = if (level >= 0 && scale > 0) (level * 100 / scale) else 100,
             charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL,
