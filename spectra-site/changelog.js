@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.6.6", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.6",
+    body: "### Spectra v2.6.6 (266) - Control Center Edge Zone Fix\n\nFixes the invisible top-edge swipe zone shrinking to 18px (6dp) on realmeUI / ColorOS ROMs.\n\n- Removed false fullscreen shrink from `TYPE_ACCESSIBILITY_OVERLAY` window insets so the edge zone stays at full status-bar height (`~110px`).\n- Raised minimum fullscreen zone height from `6dp` to `20dp` so swipes remain reachable.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: prevent false 6dp edge-zone shrink from overlay window insets"
+  },
+  {
     version: "2.6.5", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.5",
     body: "### Spectra v2.6.5 (265) - Control Center Gesture & Shade Update\n\nSeamless Shizuku-powered gesture recognition and system shade suppression, plus upgraded Accessibility fallback.\n\n- Added **Hide system shade (Shizuku)** to disable the stock notification shade and Quick Settings while unlocked so they never flash underneath.\n- Completed **Pass-through touch (Shizuku)** with an `InputEventReceiver` gesture recognizer and `pilferPointers()` so top-edge swipes work without a blocking overlay.\n- Upgraded the Accessibility fallback with tap replay for status-bar icons and heads-up notifications, broader shade detection (including notification shade), and tighter pull slope filtering.\n- Added Control Center gesture diagnostics counters and unit tests for the pull recognizer and shade detector.\n\n#### ✨ New Features\n- **controlcenter**: implement Shizuku shade suppression, InputMonitor trigger, and Accessibility tier upgrades"
   },

@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.6.6] — 2026-12-09
+
+### Spectra v2.6.6 (266) - Control Center Edge Zone Fix
+
+Fixes the invisible top-edge swipe zone shrinking to 18px (6dp) on realmeUI / ColorOS ROMs.
+
+- Removed false fullscreen shrink from `TYPE_ACCESSIBILITY_OVERLAY` window insets so the edge zone stays at full status-bar height (`~110px`).
+- Raised minimum fullscreen zone height from `6dp` to `20dp` so swipes remain reachable.
+
+#### 🐛 Bug Fixes
+- **controlcenter**: prevent false 6dp edge-zone shrink from overlay window insets
+
+---
+
+
 ## [v2.6.5] — 2026-12-09
 
 ### Spectra v2.6.5 (265) - Control Center Gesture & Shade Update
