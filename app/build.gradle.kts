@@ -18,8 +18,8 @@ android {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 270
-        versionName = "2.7"
+        versionCode = 280
+        versionName = "2.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
@@ -192,14 +192,12 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 
-    // Hail App Freezer
+    // App Dependencies
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.biometric.ktx)
     implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.pinyin4j)
     implementation(libs.insetter)
-    implementation(libs.dhizuku.api)
     implementation(libs.appiconloader)
     implementation(libs.commons.text)
     implementation(libs.hiddenapibypass)
