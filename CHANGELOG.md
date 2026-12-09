@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v2.5.1] — 2026-12-09
+
+### Spectra v2.5.1 (251) - Polish & Bug Fixes Update
+
+The Control Center brightness slider now works smoothly and stays in sync with the system.
+
+- Brightness slider now uses Shizuku to control the display directly, so the screen follows your finger instantly
+- Slider stays in sync when brightness changes from the system panel, adaptive brightness or other apps
+- Fixed the slider jumping back after letting go
+- Fixed brightness not changing in adaptive mode
+
+#### 🐛 Bug Fixes
+- **controlcenter**: Shizuku IDisplayManager brightness slider & sync (v2.5.1)
+
+---
+
+
 ## [v2.4.9] — 2026-12-08
 
 ### Spectra v2.4.9 (249) - Control Center Editor Update

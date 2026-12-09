@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.5.1", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.5.1",
+    body: "### Spectra v2.5.1 (251) - Polish & Bug Fixes Update\n\nThe Control Center brightness slider now works smoothly and stays in sync with the system.\n\n- Brightness slider now uses Shizuku to control the display directly, so the screen follows your finger instantly\n- Slider stays in sync when brightness changes from the system panel, adaptive brightness or other apps\n- Fixed the slider jumping back after letting go\n- Fixed brightness not changing in adaptive mode\n\n#### 🐛 Bug Fixes\n- **controlcenter**: Shizuku IDisplayManager brightness slider & sync (v2.5.1)"
+  },
+  {
     version: "2.4.9", date: "2026-12-08", url: "https://github.com/" + REPO + "/releases/tag/v2.4.9",
     body: "### Spectra v2.4.9 (249) - Control Center Editor Update\n\nThe Control Center tile editor now follows the Android 16/17 \"Edit tiles\" screen.\n\n- Edit tiles opens as its own screen with a back arrow, title and Reset pill\n- Minus badge on every tile, selection ring, and Small / Wide / Large size picker\n- Drop-target highlight while dragging a tile\n- Missing tiles are grouped into Connectivity, Display, Privacy and Utilities\n- Page dots and the edit pencil share one row under the tiles\n\n#### 🎨 UI / Design\n- Android 16/17 style Edit tiles screen and one-row page dots + pencil in Control Center"
   },
