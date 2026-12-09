@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.6.4] — 2026-12-09
+
+### Spectra v2.6.4 (264) - Edge Zone & System Shade Cover Fix
+
+Fixed the edge swipe zone shrinking to 6dp when accessibility windows are empty and improved automatic hiding of OEM system Control Centers.
+
+- Fixed fullscreen detection so an empty AccessibilityService windows list no longer shrinks the swipe zone to 6dp
+- Added Control Center / OEM Quick Settings keywords to CcShadeDetector so system Control Center is automatically hidden and covered when enabled
+
+#### 🐛 Bug Fixes
+- **controlcenter**: fix edge zone 6dp false-fullscreen shrink and OEM Control Center cover detection
+
+---
+
+
 ## [v2.6.3] — 2026-12-09
 
 ### Spectra v2.6.3 (263) - Control Center UI Polish Update

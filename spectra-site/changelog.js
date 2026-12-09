@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.6.4", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.4",
+    body: "### Spectra v2.6.4 (264) - Edge Zone & System Shade Cover Fix\n\nFixed the edge swipe zone shrinking to 6dp when accessibility windows are empty and improved automatic hiding of OEM system Control Centers.\n\n- Fixed fullscreen detection so an empty AccessibilityService windows list no longer shrinks the swipe zone to 6dp\n- Added Control Center / OEM Quick Settings keywords to CcShadeDetector so system Control Center is automatically hidden and covered when enabled\n\n#### 🐛 Bug Fixes\n- **controlcenter**: fix edge zone 6dp false-fullscreen shrink and OEM Control Center cover detection"
+  },
+  {
     version: "2.6.3", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.3",
     body: "### Spectra v2.6.3 (263) - Control Center UI Polish Update\n\nFixed tile label clipping, slider corner alignment, and backdrop blur edge artifacts.\n\n- Replaced tile label marquee and fade mask with shrink-to-fit sizing and clean ellipsis so labels never clip mid-scroll\n- Rebuilt the Android 17 slider fill and track with single per-corner rounded paths to eliminate the corner bump\n- Clipped the fallback blur backdrop to bounds with Rectangle edge treatment and skipped zero-radius blur draws to prevent corner/bottom-right blur artifacts\n- Added horizontal clearance to page indicator dots so they never overlap the edit button\n\n#### ✨ New Features\n- **controlcenter**: load third-party and SystemUI tile icons and extend spec mappings\n- **controlcenter**: add Shizuku pass-through touch feasibility spike and fallback\n- **controlcenter**: real status bar height, zone height setting and fullscreen shrinking\n\n#### 🐛 Bug Fixes\n- **controlcenter**: shrink-to-fit labels, single-path slider corners and blur edge cleanup"
   },
