@@ -41,9 +41,17 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import android.widget.Toast
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -51,8 +59,11 @@ import kotlin.math.roundToInt
  * counts down with M3E scale transitions, then becomes a draggable recording timer pill.
  */
 object PixelScreenRecordOverlay {
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var rootView: FrameLayout? = null
     private var owner: OverlayLifecycleOwner? = null
+    private var recJob: Job? = null
+    private var lastOutPath: String? = null
 
     fun show(
         context: Context,
@@ -93,6 +104,14 @@ object PixelScreenRecordOverlay {
                             delay(900L)
                         }
                         countdown = 0
+                        if (ShizukuManager.isShizukuReady()) {
+                            val outPath = "/sdcard/Movies/Spectra_${System.currentTimeMillis() / 1000L}.mp4"
+                            lastOutPath = outPath
+                            recJob?.cancel()
+                            recJob = scope.launch(Dispatchers.IO) {
+                                ShizukuProcessHelper.runCommand("mkdir -p /sdcard/Movies && screenrecord --time-limit 180 $outPath")
+                            }
+                        }
                         while (true) {
                             delay(1000L)
                             elapsedSec++
@@ -141,6 +160,16 @@ object PixelScreenRecordOverlay {
                                 Row(
                                     modifier = Modifier
                                         .clickable {
+                                            if (ShizukuManager.isShizukuReady()) {
+                                                scope.launch(Dispatchers.IO) {
+                                                    ShizukuProcessHelper.runCommand("pkill -INT screenrecord")
+                                                }
+                                                lastOutPath?.let { p ->
+                                                    Toast.makeText(app, "Saved: $p", Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                            recJob?.cancel()
+                                            recJob = null
                                             onStop()
                                             dismiss(app)
                                         }

@@ -3,10 +3,12 @@ package app.spectra.tweaker.features.lockscreen
 
 import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
+import android.hardware.camera2.CameraManager
 import android.os.BatteryManager
 import android.provider.MediaStore
 import android.view.Gravity
@@ -231,8 +233,26 @@ fun LockscreenWidgetsContent(
     val media = mediaTracker.media.value
 
     var torchOn by remember { mutableStateOf(false) }
-    var dndOn by remember { mutableStateOf(false) }
+    var dndOn by remember {
+        mutableStateOf(
+            runCatching {
+                val nm = context.getSystemService(NotificationManager::class.java)
+                nm != null && nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+            }.getOrDefault(false),
+        )
+    }
     var hubOpen by remember { mutableStateOf(false) }
+
+    DisposableEffect(context) {
+        val cm = context.getSystemService(CameraManager::class.java)
+        val cb = object : CameraManager.TorchCallback() {
+            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+                torchOn = enabled
+            }
+        }
+        runCatching { cm?.registerTorchCallback(cb, null) }
+        onDispose { runCatching { cm?.unregisterTorchCallback(cb) } }
+    }
 
     val batteryIntent = remember { context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
     val batteryLevel = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, 100) ?: 100

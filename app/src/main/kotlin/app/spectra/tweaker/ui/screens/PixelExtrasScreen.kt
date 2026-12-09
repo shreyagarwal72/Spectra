@@ -46,6 +46,8 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.features.pixelui.PixelActionCornersOverlay
 import app.spectra.tweaker.features.pixelui.PixelClipboardOverlay
 import app.spectra.tweaker.features.pixelui.PixelCutoutRimOverlay
+import app.spectra.tweaker.features.pixelui.PixelExtrasConfig
+import app.spectra.tweaker.features.pixelui.PixelExtrasPrefs
 import app.spectra.tweaker.features.pixelui.PixelPrivacyChip
 import app.spectra.tweaker.features.pixelui.PixelQuickNoteOverlay
 import app.spectra.tweaker.features.pixelui.PixelRotationOverlay
@@ -56,7 +58,9 @@ import app.spectra.tweaker.features.volume.PixelMediaOutputSheet
 import app.spectra.tweaker.services.SpectraAccessibilityService
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
+import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
+import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
@@ -68,6 +72,12 @@ fun PixelExtrasScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showOutput by remember { mutableStateOf(false) }
+    var cfg by remember { mutableStateOf(PixelExtrasPrefs.load(context)) }
+    fun updateCfg(transform: (PixelExtrasConfig) -> PixelExtrasConfig) {
+        val next = transform(cfg)
+        cfg = next
+        PixelExtrasPrefs.save(context, next)
+    }
 
     Box(Modifier.fillMaxSize()) {
         SpectraScaffold(
@@ -85,11 +95,62 @@ fun PixelExtrasScreen(navController: NavController) {
                 item(key = "hero") {
                     PetalStatusHeroCard(
                         title = "Pixel Android 17 Overlays",
-                        subtitle = "Clipboard card, screenshot pill, privacy chip, media output & StandBy clock",
-                        statusText = "Ready",
+                        subtitle = "Real-time system triggers & Pixel floating UI overlays",
+                        statusText = if (SpectraAccessibilityService.instance != null) "Active" else "Enable Service",
                         icon = Icons.Rounded.AutoAwesome,
-                        statusActive = true,
+                        statusActive = SpectraAccessibilityService.instance != null,
                     )
+                }
+
+                item(key = "auto_triggers") {
+                    PetalSettingsSection(title = "Automatic Pixel Triggers") {
+                        PetalRowGroup {
+                            row { pos, variant ->
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.Videocam,
+                                    title = "Auto Privacy Chip",
+                                    subtitle = "Show top-right pill when camera or mic is active",
+                                    checked = cfg.autoPrivacyChip,
+                                    onCheckedChange = { on -> updateCfg { it.copy(autoPrivacyChip = on) } },
+                                    position = pos,
+                                    variant = variant,
+                                )
+                            }
+                            row { pos, variant ->
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.Face,
+                                    title = "Auto Cutout Scanning Rim",
+                                    subtitle = "Pulse camera cutout ring whenever camera opens",
+                                    checked = cfg.autoCutoutRim,
+                                    onCheckedChange = { on -> updateCfg { it.copy(autoCutoutRim = on) } },
+                                    position = pos,
+                                    variant = variant,
+                                )
+                            }
+                            row { pos, variant ->
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.ScreenRotation,
+                                    title = "Auto Rotate-Suggestion Pill",
+                                    subtitle = "Suggest rotation when tilted while Auto-Rotate is off",
+                                    checked = cfg.autoRotatePill,
+                                    onCheckedChange = { on -> updateCfg { it.copy(autoRotatePill = on) } },
+                                    position = pos,
+                                    variant = variant,
+                                )
+                            }
+                            row { pos, variant ->
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.Bedtime,
+                                    title = "StandBy Clock on Charge",
+                                    subtitle = "Launch StandBy clock when plugged in while locked",
+                                    checked = cfg.standbyOnCharge,
+                                    onCheckedChange = { on -> updateCfg { it.copy(standbyOnCharge = on) } },
+                                    position = pos,
+                                    variant = variant,
+                                )
+                            }
+                        }
+                    }
                 }
 
                 item(key = "overlays") {

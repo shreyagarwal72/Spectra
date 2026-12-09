@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,12 +96,20 @@ object PixelRotationOverlay {
                             onClick = {
                                 view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
                                 rotated = !rotated
+                                val cur = runCatching {
+                                    Settings.System.getInt(app.contentResolver, Settings.System.USER_ROTATION, Surface.ROTATION_0)
+                                }.getOrDefault(Surface.ROTATION_0)
+                                val next = if (cur == Surface.ROTATION_0) targetRotation else Surface.ROTATION_0
                                 if (Settings.System.canWrite(app)) {
                                     runCatching {
                                         Settings.System.putInt(app.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0)
-                                        val cur = Settings.System.getInt(app.contentResolver, Settings.System.USER_ROTATION, Surface.ROTATION_0)
-                                        val next = if (cur == Surface.ROTATION_0) targetRotation else Surface.ROTATION_0
                                         Settings.System.putInt(app.contentResolver, Settings.System.USER_ROTATION, next)
+                                    }
+                                } else if (ShizukuManager.isShizukuReady()) {
+                                    scope.launch(Dispatchers.IO) {
+                                        ShizukuProcessHelper.runCommand(
+                                            "settings put system accelerometer_rotation 0 && settings put system user_rotation $next",
+                                        )
                                     }
                                 }
                                 scope.launch {

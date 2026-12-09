@@ -17,10 +17,12 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.media.MediaPlayer
 import android.media.SoundPool
 import android.net.Uri
 import android.os.*
+import android.provider.Settings
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
@@ -29,6 +31,11 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.*
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.backtap.BackTapDetector
+import app.spectra.tweaker.features.pixelui.PixelCutoutRimOverlay
+import app.spectra.tweaker.features.pixelui.PixelExtrasPrefs
+import app.spectra.tweaker.features.pixelui.PixelPrivacyChip
+import app.spectra.tweaker.features.pixelui.PixelRotationOverlay
+import app.spectra.tweaker.features.pixelui.PixelStandbyActivity
 import app.spectra.tweaker.features.powermenu.FakeShutdownOverlay
 import app.spectra.tweaker.features.powermenu.PowerDialogDetector
 import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
@@ -176,6 +183,17 @@ class SpectraAccessibilityService : AccessibilityService() {
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
                 }
+                Intent.ACTION_POWER_CONNECTED -> {
+                    val cfg = PixelExtrasPrefs.load(ctx)
+                    if (cfg.standbyOnCharge && keyguardManager?.isKeyguardLocked == true) {
+                        runCatching {
+                            startActivity(
+                                Intent(ctx, PixelStandbyActivity::class.java)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    }
+                }
                 Intent.ACTION_SCREEN_ON -> {
                     isScreenOn = true
                     if (FakeShutdownOverlay.isActive(ctx) && !FakeShutdownOverlay.authInFlight) {
@@ -264,6 +282,128 @@ class SpectraAccessibilityService : AccessibilityService() {
         telephonyCallback = null
     }
 
+    // ---- Real-time Pixel SystemUI triggers (Privacy Chip, Cutout Rim, Rotate Pill) ----
+    private var pixelCameraInUse = false
+    private var pixelMicInUse = false
+    private val activeCameras = HashSet<String>()
+    private var pixelCamCallback: CameraManager.AvailabilityCallback? = null
+    private var pixelMicCallback: AudioManager.AudioRecordingCallback? = null
+    private var pixelOrientListener: OrientationEventListener? = null
+    private var pixelLastRotAt = 0L
+    private var pixelLastRotTarget = -1
+
+    private fun updatePrivacyChipFromSystem() {
+        val cfg = PixelExtrasPrefs.load(this)
+        if (!cfg.autoPrivacyChip) return
+        mainScope.launch {
+            PixelPrivacyChip.show(
+                this@SpectraAccessibilityService,
+                cameraActive = pixelCameraInUse,
+                micActive = pixelMicInUse,
+                windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            )
+        }
+    }
+
+    private fun registerPixelExtrasListeners() {
+        val mainHandler = Handler(Looper.getMainLooper())
+        val cm = getSystemService(CameraManager::class.java)
+        val camCb = object : CameraManager.AvailabilityCallback() {
+            override fun onCameraUnavailable(cameraId: String) {
+                if (activeCameras.add(cameraId) && !pixelCameraInUse) {
+                    pixelCameraInUse = true
+                    updatePrivacyChipFromSystem()
+                    if (PixelExtrasPrefs.load(this@SpectraAccessibilityService).autoCutoutRim) {
+                        mainScope.launch {
+                            PixelCutoutRimOverlay.show(
+                                this@SpectraAccessibilityService,
+                                durationMs = 3000L,
+                                windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                            )
+                        }
+                    }
+                }
+            }
+
+            override fun onCameraAvailable(cameraId: String) {
+                activeCameras.remove(cameraId)
+                val nowInUse = activeCameras.isNotEmpty()
+                if (nowInUse != pixelCameraInUse) {
+                    pixelCameraInUse = nowInUse
+                    updatePrivacyChipFromSystem()
+                }
+            }
+        }
+        pixelCamCallback = camCb
+        runCatching { cm?.registerAvailabilityCallback(camCb, mainHandler) }
+
+        val am = getSystemService(AudioManager::class.java)
+        val micCb = object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>?) {
+                val nowMic = !configs.isNullOrEmpty()
+                if (nowMic != pixelMicInUse) {
+                    pixelMicInUse = nowMic
+                    updatePrivacyChipFromSystem()
+                }
+            }
+        }
+        pixelMicCallback = micCb
+        runCatching { am?.registerAudioRecordingCallback(micCb, mainHandler) }
+
+        val orient = object : OrientationEventListener(this) {
+            override fun onOrientationChanged(orientation: Int) {
+                if (orientation == ORIENTATION_UNKNOWN || !isScreenOn) return
+                val cfg = PixelExtrasPrefs.load(this@SpectraAccessibilityService)
+                if (!cfg.autoRotatePill) return
+                val autoRot = runCatching {
+                    Settings.System.getInt(contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0)
+                }.getOrDefault(0)
+                if (autoRot != 0) return
+
+                val target = when (orientation) {
+                    in 70..110 -> Surface.ROTATION_270
+                    in 250..290 -> Surface.ROTATION_90
+                    in 0..20, in 340..359 -> Surface.ROTATION_0
+                    else -> return
+                }
+                val current = runCatching {
+                    Settings.System.getInt(contentResolver, Settings.System.USER_ROTATION, Surface.ROTATION_0)
+                }.getOrDefault(Surface.ROTATION_0)
+                if (target == current) {
+                    pixelLastRotTarget = -1
+                    return
+                }
+                val now = SystemClock.uptimeMillis()
+                if (target != pixelLastRotTarget || now - pixelLastRotAt > 6000L) {
+                    pixelLastRotTarget = target
+                    pixelLastRotAt = now
+                    mainScope.launch {
+                        PixelRotationOverlay.show(
+                            this@SpectraAccessibilityService,
+                            targetRotation = target,
+                            windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                        )
+                    }
+                }
+            }
+        }
+        pixelOrientListener = orient
+        runCatching { if (orient.canDetectOrientation()) orient.enable() }
+    }
+
+    private fun unregisterPixelExtrasListeners() {
+        pixelCamCallback?.let { cb ->
+            runCatching { getSystemService(CameraManager::class.java)?.unregisterAvailabilityCallback(cb) }
+        }
+        pixelCamCallback = null
+        pixelMicCallback?.let { cb ->
+            runCatching { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(cb) }
+        }
+        pixelMicCallback = null
+        pixelOrientListener?.disable()
+        pixelOrientListener = null
+    }
+
     // Vibration pattern table
     private val vibPatterns = mapOf(
         "Short Tap"     to longArrayOf(0, 60),
@@ -338,6 +478,7 @@ class SpectraAccessibilityService : AccessibilityService() {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_POWER_CONNECTED)
         }
         // API 33+ requires RECEIVER_NOT_EXPORTED or RECEIVER_EXPORTED flag
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -349,6 +490,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         // Telephony registration requires READ_PHONE_STATE — guard with try/catch
         // to prevent SecurityException from crashing the whole service
         registerCallVibration()
+        registerPixelExtrasListeners()
         observePreferences()
         FakeShutdownOverlay.restoreIfActive(this)
     }
@@ -1074,6 +1216,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         ccZone?.hide(); ccZone = null
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
+        unregisterPixelExtrasListeners()
         scope.cancel(); mainScope.cancel()
         soundPool?.release(); soundPool = null
         super.onDestroy()
