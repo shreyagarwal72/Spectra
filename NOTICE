@@ -10,8 +10,7 @@ substantial portion that was used.
 SystemUI Tuner (zacharee/Tweaker, package com.zacharee1.systemuituner)
 https://github.com/zacharee/Tweaker
 Used in: app/src/main/kotlin/app/spectra/tweaker/features/systemsettings/
-  (setting keys and groupings in SystemSettingSpec.kt, demo-mode command set in
-  DemoModeController.kt, the System Tuner / Raw settings / Demo mode feature design)
+  (setting keys and groupings in SystemSettingSpec.kt, System Tuner feature design)
 
 MIT License
 

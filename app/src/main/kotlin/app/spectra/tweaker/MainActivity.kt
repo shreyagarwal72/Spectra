@@ -153,11 +153,9 @@ class MainActivity : ComponentActivity() {
                 "app.spectra.tweaker.features.tiles.ShowTapsTileService" -> Screen.Shizuku.route
                 "app.spectra.tweaker.features.tiles.UniversalPipTileService" -> Screen.UniversalPip.route
                 "app.spectra.tweaker.features.tiles.CleanCacheTileService" -> Screen.CacheCleaner.route
-                "app.spectra.tweaker.features.tiles.PrivateDnsTileService" -> Screen.PrivateDns.route
                 "app.spectra.tweaker.features.tiles.RendererTileService" -> Screen.GpuRenderer.route
                 "app.spectra.tweaker.features.volume.VolumePanelTileService" -> Screen.VolumeStyles.route
                 "app.spectra.tweaker.features.keepon.KeepScreenOnTileService" -> Screen.CustomQSTiles.route
-                "com.aistra.hail.services.QSTileService" -> Screen.AppFreezer.route
                 else -> Screen.CustomQSTiles.route
             }
         } else if (intent?.getStringExtra("route") == "notifications") {

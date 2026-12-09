@@ -70,7 +70,6 @@ sealed class Screen(val route: String) {
     object CustomSounds        : Screen("custom_sounds")
     object VolumeStyles        : Screen("volume_styles")
     object ControlCenter       : Screen("control_center")
-    object PixelExtras         : Screen("pixel_extras")
     object LockscreenWidgets   : Screen("lockscreen_widgets")
     object LiveCaption         : Screen("live_caption")
     object DoubleTapBack       : Screen("double_tap_back")
@@ -86,13 +85,8 @@ sealed class Screen(val route: String) {
     object FakeShutdown        : Screen("fake_shutdown")
     object CustomQSTiles       : Screen("custom_qs_tiles")
     object ChargeLimit         : Screen("charge_limit")
-    object AppFreezer          : Screen("app_freezer")
-    object EyeDropper          : Screen("eye_dropper")
     object BatteryHealth       : Screen("battery_health")
-    object DeviceInfo          : Screen("device_info")
-    object SecondaryDisplay    : Screen("secondary_display")
     object ImageUpscaler       : Screen("image_upscaler")
-    object ScreenOffActions    : Screen("screen_off_actions")
     object Shizuku             : Screen("shizuku")
     object AccessibilityManager : Screen("accessibility_manager")
     object VisibleFeatures     : Screen("visible_features")
@@ -104,19 +98,12 @@ sealed class Screen(val route: String) {
     object DisplayScaling      : Screen("display_scaling")
     object LanInspector        : Screen("lan_inspector")
     object PrivacyGuard        : Screen("privacy_guard")
-    object Benchmark           : Screen("benchmark")
     object Debloater           : Screen("debloater")
     object ThemePatcher        : Screen("theme_patcher")
     object MixedAudio          : Screen("mixed_audio")
     object SoundMaster         : Screen("soundmaster")
-    object Lookback            : Screen("lookback")
-    object AppControls         : Screen("app_controls")
-    object AppPatcher          : Screen("app_patcher")
     object UniversalPip        : Screen("universal_pip")
-    object IntentShell         : Screen("intent_shell")
-    object PrivateDns          : Screen("private_dns")
     object GpuRenderer         : Screen("gpu_renderer")
-    object Chromatica          : Screen("chromatica")
     object HotspotManager      : Screen("hotspot_manager")
     object ExtraDim            : Screen("extra_dim")
     object SignalLock          : Screen("signal_lock")
@@ -129,9 +116,6 @@ sealed class Screen(val route: String) {
     object ActivityStudio      : Screen("activity_studio")
     object SettingsTimeMachine : Screen("settings_time_machine")
     object SystemTuner : Screen("system_tuner")
-    object RawSettings : Screen("raw_settings")
-    object DemoMode : Screen("demo_mode")
-    object InstallQuarantine : Screen("install_quarantine")
     object TempPermissions : Screen("temp_permissions")
     object Widgets : Screen("widgets")
     /** Beta bento home: one full page per category tile. */
@@ -303,7 +287,6 @@ fun SpectraNavHost(
         composable(Screen.LiveCaption.route)        { entry -> PredictiveScreen(navController, entry) { LiveCaptionScreen(navController) } }
         composable(Screen.VolumeStyles.route)       { entry -> PredictiveScreen(navController, entry) { VolumeStylesScreen(navController) } }
         composable(Screen.ControlCenter.route)      { entry -> PredictiveScreen(navController, entry) { ControlCenterScreen(navController) } }
-        composable(Screen.PixelExtras.route)        { entry -> PredictiveScreen(navController, entry) { PixelExtrasScreen(navController) } }
         composable(Screen.LockscreenWidgets.route)  { entry -> PredictiveScreen(navController, entry) { LockscreenWidgetsScreen(navController) } }
         composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry) { DoubleTapBackScreen(navController) } }
         composable(Screen.FlipToDnd.route)          { entry -> PredictiveScreen(navController, entry) { FlipToDndScreen(navController) } }
@@ -319,12 +302,7 @@ fun SpectraNavHost(
         composable(Screen.CustomQSTiles.route)      { entry -> PredictiveScreen(navController, entry) { CustomQSTilesScreen(navController) } }
         composable(Screen.Widgets.route)                 { entry -> PredictiveScreen(navController, entry) { WidgetSettingsContent(onBack = { navController.popBackStack() }) } }
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry) { ChargeLimitScreen(navController) } }
-        composable(Screen.AppFreezer.route)         { entry -> PredictiveScreen(navController, entry) { AppFreezerScreen(navController) } }
-        composable(Screen.EyeDropper.route)         { entry -> PredictiveScreen(navController, entry) { EyeDropperScreen(navController) } }
         composable(Screen.BatteryHealth.route)      { entry -> PredictiveScreen(navController, entry) { BatteryHealthScreen(navController) } }
-        composable(Screen.DeviceInfo.route)         { entry -> PredictiveScreen(navController, entry) { DeviceInfoScreen(navController) } }
-        composable(Screen.SecondaryDisplay.route)   { entry -> PredictiveScreen(navController, entry) { SecondaryDisplayScreen(navController) } }
-        composable(Screen.ScreenOffActions.route)   { entry -> PredictiveScreen(navController, entry) { ScreenOffActionsScreen(navController) } }
         composable(Screen.Shizuku.route)            { entry -> PredictiveScreen(navController, entry) { ShizukuScreen(navController) } }
         composable(Screen.AccessibilityManager.route) { entry -> PredictiveScreen(navController, entry) { AccessibilityManagerScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { entry -> PredictiveScreen(navController, entry) { ImageUpscalerScreen(navController) } }
@@ -337,23 +315,16 @@ fun SpectraNavHost(
         composable(Screen.DisplayScaling.route)     { entry -> PredictiveScreen(navController, entry) { DisplayScalingScreen(navController) } }
         composable(Screen.LanInspector.route)       { entry -> PredictiveScreen(navController, entry) { LanInspectorScreen(navController) } }
         composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry) { PrivacyGuardScreen(navController) } }
-        composable(Screen.Benchmark.route)          { entry -> PredictiveScreen(navController, entry) { BenchmarkScreen(navController) } }
         composable(Screen.Debloater.route)          { entry -> PredictiveScreen(navController, entry) { DebloaterScreen(navController) } }
         composable(Screen.ThemePatcher.route)       { entry -> PredictiveScreen(navController, entry) { ThemePatcherScreen(navController) } }
         composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry) { MixedAudioScreen(navController) } }
         composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(navController, entry) { SoundMasterScreen(navController) } }
-        composable(Screen.Lookback.route)           { entry -> PredictiveScreen(navController, entry) { LookbackScreen(navController) } }
-        composable(Screen.AppControls.route)        { entry -> PredictiveScreen(navController, entry) { AppControlsScreen(navController) } }
-        composable(Screen.AppPatcher.route)         { entry -> PredictiveScreen(navController, entry) { AppPatcherScreen(navController) } }
         composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(navController, entry) { UniversalPipScreen(navController) } }
-        composable(Screen.IntentShell.route)        { entry -> PredictiveScreen(navController, entry) { IntentShellScreen(navController) } }
-        composable(Screen.PrivateDns.route)         { entry -> PredictiveScreen(navController, entry) { PrivateDnsScreen(navController) } }
         composable(Screen.Flows.route)              { entry -> PredictiveScreen(navController, entry) { FlowsScreen(navController) } }
         composable(Screen.AppProfiles.route)        { entry -> PredictiveScreen(navController, entry) { SpectraStudioScreen(navController) } }
         composable(Screen.NotificationHub.route)    { entry -> PredictiveScreen(navController, entry) { NotificationHubScreen(navController) } }
         composable(Screen.ActivityStudio.route)     { entry -> PredictiveScreen(navController, entry) { ActivityStudioScreen(navController) } }
         composable(Screen.GpuRenderer.route)        { entry -> PredictiveScreen(navController, entry) { GpuRendererScreen(navController) } }
-        composable(Screen.Chromatica.route)         { entry -> PredictiveScreen(navController, entry) { ChromaticaScreen(navController) } }
         composable(Screen.HotspotManager.route)     { entry -> PredictiveScreen(navController, entry) { HotspotManagerScreen(navController) } }
         composable(Screen.ExtraDim.route)           { entry -> PredictiveScreen(navController, entry) { ExtraDimScreen(navController) } }
         composable(Screen.SignalLock.route)         { entry -> PredictiveScreen(navController, entry) { SignalLockScreen(navController) } }
@@ -362,9 +333,6 @@ fun SpectraNavHost(
         composable(Screen.Reviews.route)            { entry -> PredictiveScreen(navController, entry) { ReviewsScreen(navController) } }
         composable(Screen.SettingsTimeMachine.route) { entry -> PredictiveScreen(navController, entry) { SettingsTimeMachineScreen(navController) } }
         composable(Screen.SystemTuner.route)       { entry -> PredictiveScreen(navController, entry) { SystemTunerScreen(navController) } }
-        composable(Screen.RawSettings.route)       { entry -> PredictiveScreen(navController, entry) { RawSettingsEditorScreen(navController) } }
-        composable(Screen.DemoMode.route)          { entry -> PredictiveScreen(navController, entry) { DemoModeScreen(navController) } }
-        composable(Screen.InstallQuarantine.route) { entry -> PredictiveScreen(navController, entry) { InstallQuarantineScreen(navController) } }
         composable(Screen.TempPermissions.route) { entry -> PredictiveScreen(navController, entry) { TempPermissionsScreen(navController) } }
     }
     } }

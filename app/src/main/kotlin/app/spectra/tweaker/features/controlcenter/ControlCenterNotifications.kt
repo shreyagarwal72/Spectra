@@ -72,8 +72,8 @@ data class CcNotif(
 )
 
 /**
- * Active notifications for the Spectra notification panel. It is fed by the app's existing
- * notification listener (AutoFreezeService), so no extra permission is needed.
+ * Active notifications for the Spectra notification panel. It is fed by [app.spectra.tweaker.services.SpectraNotificationListenerService],
+ * so no extra permission is needed.
  */
 object CcNotificationStore {
     val items = MutableStateFlow<List<CcNotif>>(emptyList())

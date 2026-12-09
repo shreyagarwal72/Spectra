@@ -7,10 +7,8 @@ import com.google.gson.Gson
 enum class WidgetKind(val title: String, val receiver: Class<*>) {
     TOGGLES("Quick Toggles", SpectraQuickTogglesWidgetProvider::class.java),
     STATUS("Status & Cache", SpectraStatusWidgetProvider::class.java),
-    DNS("Private DNS", SpectraPrivateDnsWidgetProvider::class.java),
     SOUNDSCAPES("Soundscapes", SpectraSoundscapesWidgetProvider::class.java),
     BATTERY("Battery Ring", SpectraBatteryWidgetProvider::class.java),
-    FREEZER("App Freezer", SpectraFreezerWidgetProvider::class.java),
     LAUNCHER("Tool Launcher", SpectraLauncherWidgetProvider::class.java),
 }
 
@@ -18,7 +16,7 @@ enum class WidgetColorSource(val label: String) { SYSTEM("Material You"), APP("A
 enum class WidgetDarkMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
 enum class WidgetShape(val label: String) { PILL("Pill"), SQUIRCLE("Squircle"), COOKIE("Cookie"), FLOWER("Flower"), CLOVER("Clover"), GEM("Gem") }
 
-enum class WidgetToggle(val label: String) { TORCH("Torch"), DND("Flip DND"), SOUND("Sound"), DNS("DNS") }
+enum class WidgetToggle(val label: String) { TORCH("Torch"), DND("Flip DND"), SOUND("Sound") }
 
 /** Everything a user can change. One global copy, plus optional per-widget overrides. */
 data class WidgetConfig(
@@ -38,8 +36,7 @@ data class WidgetConfig(
     val showTemperature: Boolean = true,
     val showShizuku: Boolean = true,
     val showChargeLimit: Boolean = true,
-    val launcherRoutes: List<String> = listOf("private_dns", "app_freezer", "task_manager", "terminal"),
-    val freezerApps: List<String> = emptyList(),
+    val launcherRoutes: List<String> = listOf("cache_cleaner", "task_manager", "terminal", "focus_soundscapes"),
 )
 
 object WidgetConfigStore {

@@ -82,20 +82,10 @@
     <uses-feature android:name="android.hardware.sensor.proximity"     android:required="false" />
     <uses-feature android:name="android.hardware.telephony"            android:required="false" />
 
-    <!-- Hail App Freezer Permissions -->
-    <uses-sdk tools:overrideLibrary="rikka.shizuku.api, com.rosan.dhizuku.api"/>
-    <!-- Play-restricted: App Freezer, Cache Cleaner, and App Picker -->
+    <uses-sdk tools:overrideLibrary="rikka.shizuku.api"/>
+    <!-- Play-restricted: Cache Cleaner and App Picker -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission"/>
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
-    <!-- Shizuku/ADB-granted: App Freezer force-stop, icon alias switching, and app-ops freeze -->
-    <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES"
-        tools:ignore="ProtectedPermissions"/>
-    <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"
-        tools:ignore="ProtectedPermissions"/>
-    <uses-permission android:name="android.permission.MANAGE_APP_OPS_MODES"
-        tools:ignore="ProtectedPermissions"/>
-    <uses-permission android:name="com.oasisfeng.island.permission.FREEZE_PACKAGE"/>
     <uses-permission android:name="com.oasisfeng.island.permission.SUSPEND_PACKAGE"/>
 
     <permission
@@ -296,15 +286,6 @@
             android:exported="false"
             android:theme="@style/Theme.Spectra.Translucent"
             android:launchMode="singleTask" />
-        <activity android:name=".features.pixelui.PixelStandbyActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Spectra"
-            android:launchMode="singleTask" />
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize" />
         <activity android:name=".features.powermenu.FakeShutdownActivity"
             android:exported="false"
             android:theme="@style/Theme.Spectra"
@@ -410,15 +391,6 @@
         <service android:name=".features.tiles.AiTileService" android:icon="@drawable/ic_tile_ai" android:exported="true"
             android:label="Spectra AI" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
-        <service android:name=".features.systemsettings.DemoModeTileService" android:icon="@drawable/ic_tile_touch" android:exported="true"
-            android:label="Demo mode" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
-            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
-        <service android:name=".features.tiles.PrivateDnsTileService" android:icon="@drawable/ic_tile_dns" android:exported="true"
-            android:label="Private DNS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
-            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
-
         <!-- Intruder Selfie -->
         <service android:name=".features.intruder.IntruderService"
             android:exported="false"
@@ -470,68 +442,10 @@
             android:exported="false"
             android:foregroundServiceType="location" />
 
-        <!-- Hail App Freezer Integration -->
-        <activity
-            android:name="com.aistra.hail.ui.api.ApiActivity"
-            android:excludeFromRecents="true"
+        <service android:name="app.spectra.tweaker.services.SpectraNotificationListenerService"
             android:exported="true"
-            android:launchMode="singleInstance"
-            android:theme="@style/Theme.Spectra.Translucent">
-            <intent-filter>
-                <action android:name="android.intent.action.SHOW_APP_INFO"/>
-                <action android:name="app.spectra.tweaker.action.LAUNCH"/>
-                <action android:name="app.spectra.tweaker.action.FREEZE"/>
-                <action android:name="app.spectra.tweaker.action.UNFREEZE"/>
-                <action android:name="app.spectra.tweaker.action.FREEZE_TAG"/>
-                <action android:name="app.spectra.tweaker.action.UNFREEZE_TAG"/>
-                <action android:name="app.spectra.tweaker.action.FREEZE_ALL"/>
-                <action android:name="app.spectra.tweaker.action.UNFREEZE_ALL"/>
-                <action android:name="app.spectra.tweaker.action.FREEZE_NON_WHITELISTED"/>
-                <action android:name="app.spectra.tweaker.action.FREEZE_AUTO"/>
-                <action android:name="app.spectra.tweaker.action.LOCK"/>
-                <action android:name="app.spectra.tweaker.action.LOCK_FREEZE"/>
-                <action android:name="com.aistra.hail.action.LAUNCH"/>
-                <action android:name="com.aistra.hail.action.FREEZE"/>
-                <action android:name="com.aistra.hail.action.UNFREEZE"/>
-                <action android:name="com.aistra.hail.action.FREEZE_TAG"/>
-                <action android:name="com.aistra.hail.action.UNFREEZE_TAG"/>
-                <action android:name="com.aistra.hail.action.FREEZE_ALL"/>
-                <action android:name="com.aistra.hail.action.UNFREEZE_ALL"/>
-                <action android:name="com.aistra.hail.action.FREEZE_NON_WHITELISTED"/>
-                <action android:name="com.aistra.hail.action.FREEZE_AUTO"/>
-                <action android:name="com.aistra.hail.action.LOCK"/>
-                <action android:name="com.aistra.hail.action.LOCK_FREEZE"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <data android:scheme="hail"/>
-            </intent-filter>
-        </activity>
-        <receiver android:name="com.aistra.hail.receiver.DeviceAdminReceiver"
-            android:description="@string/action_lock"
-            android:exported="false"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data android:name="android.app.device_admin" android:resource="@xml/device_admin"/>
-            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
-        </receiver>
-        <receiver android:name="com.aistra.hail.receiver.ScreenOffReceiver" android:exported="false"/>
-        <receiver android:name="com.aistra.hail.receiver.UnsuspendedReceiver" android:exported="false">
-            <intent-filter><action android:name="android.intent.action.PACKAGE_UNSUSPENDED_MANUALLY"/></intent-filter>
-        </receiver>
-        <service android:name="com.aistra.hail.services.QSTileService" android:exported="true"
-            android:icon="@drawable/ic_round_frozen" android:label="@string/tile_action"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
-        </service>
-        <service android:name="com.aistra.hail.services.AutoFreezeService"
-            android:foregroundServiceType="specialUse" android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Automatically freezes background apps after screen lock" />
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
@@ -561,17 +475,6 @@
         <receiver
             android:name=".features.livecaption.CaptionAddonInstallReceiver"
             android:exported="false" />
-
-        <receiver
-            android:name=".features.intentshell.IntentShellReceiver"
-            android:enabled="true"
-            android:exported="true"
-            android:label="Spectra Intent Shell">
-            <intent-filter>
-                <action android:name="app.spectra.tweaker.EXECUTE_SHELL" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </receiver>
 
         <receiver
             android:name=".features.universalpip.PipReceiver"
@@ -611,18 +514,6 @@
         </receiver>
 
         <receiver
-            android:name=".features.widgets.SpectraPrivateDnsWidgetProvider"
-            android:exported="true"
-            android:label="Spectra Private DNS">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_spectra_dns_info" />
-        </receiver>
-
-        <receiver
             android:name=".features.widgets.SpectraSoundscapesWidgetProvider"
             android:exported="true"
             android:label="Spectra Soundscapes">
@@ -644,18 +535,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_spectra_battery_info" />
-        </receiver>
-
-        <receiver
-            android:name=".features.widgets.SpectraFreezerWidgetProvider"
-            android:exported="true"
-            android:label="Spectra App Freezer">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_spectra_freezer_info" />
         </receiver>
 
         <receiver

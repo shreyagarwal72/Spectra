@@ -13,10 +13,6 @@ import android.widget.Toast
 import androidx.annotation.DrawableRes
 import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
-import app.spectra.tweaker.features.privatedns.PrivateDnsHelper
-import app.spectra.tweaker.features.privatedns.PrivateDnsMode
-import app.spectra.tweaker.features.privatedns.PrivateDnsPresetStore
-import app.spectra.tweaker.features.privatedns.PrivateDnsSwitcher
 import app.spectra.tweaker.features.renderer.GpuRenderer
 import app.spectra.tweaker.features.renderer.RendererApplyResult
 import app.spectra.tweaker.features.renderer.RendererHelper
@@ -266,35 +262,6 @@ class CleanCacheTileService : SpectraTileService() {
         show(TileUi(Tile.STATE_ACTIVE, "Clean Caches", "Trimming…"))
         val ok = ShizukuProcessHelper.runCommand("pm trim-caches 999G")
         toast(if (ok) "App caches trimmed" else "Cache trim failed")
-    }
-}
-
-// PRIVATE DNS TILE — toggle or cycle through providers (see PrivateDnsSwitcher)
-class PrivateDnsTileService : SpectraTileService() {
-    override val iconRes = R.drawable.ic_tile_dns
-
-    override suspend fun currentUi(): TileUi {
-        val s = PrivateDnsHelper.readState(applicationContext)
-        val subtitle = when (s.mode) {
-            PrivateDnsMode.OFF -> "Off"
-            PrivateDnsMode.AUTOMATIC -> "Automatic"
-            PrivateDnsMode.HOSTNAME ->
-                PrivateDnsPresetStore.nameFor(PrivateDnsPresetStore.load(), s.hostname)
-                    ?: s.hostname.ifBlank { "Custom" }
-        }
-        return TileUi(
-            state = if (s.mode == PrivateDnsMode.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE,
-            label = "Private DNS",
-            subtitle = subtitle,
-            iconRes = if (s.mode == PrivateDnsMode.OFF) R.drawable.ic_tile_dns_off else R.drawable.ic_tile_dns,
-        )
-    }
-
-    override suspend fun onToggle() {
-        if (!PrivateDnsSwitcher.advance(applicationContext)) {
-            toast("Private DNS needs WRITE_SECURE_SETTINGS or Shizuku")
-            withContext(Dispatchers.Main) { openSpectra() }
-        }
     }
 }
 

@@ -188,21 +188,6 @@ fun SystemTunerScreen(navController: NavController) {
                 )
             }
 
-            item(key = "tools") {
-                PetalSettingsSection(title = "Tools") {
-                    PetalGroupNavigationRow(
-                        title = "Raw settings editor", subtitle = "Every system, secure and global key",
-                        position = PetalGroupPosition.TOP, icon = Icons.Rounded.DataObject,
-                        onClick = { navController.navigate(Screen.RawSettings.route) },
-                    )
-                    PetalGroupNavigationRow(
-                        title = "Demo mode", subtitle = "Clean status bar for screenshots",
-                        position = PetalGroupPosition.BOTTOM, icon = Icons.Rounded.Wallpaper,
-                        onClick = { navController.navigate(Screen.DemoMode.route) },
-                    )
-                }
-            }
-
             item(key = "persist") {
                 PetalSettingsSection(title = "Keep applied") {
                     PetalGroupToggleRow(

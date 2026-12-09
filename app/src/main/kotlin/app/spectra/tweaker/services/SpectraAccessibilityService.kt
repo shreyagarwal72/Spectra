@@ -31,11 +31,6 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.*
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.backtap.BackTapDetector
-import app.spectra.tweaker.features.pixelui.PixelCutoutRimOverlay
-import app.spectra.tweaker.features.pixelui.PixelExtrasPrefs
-import app.spectra.tweaker.features.pixelui.PixelPrivacyChip
-import app.spectra.tweaker.features.pixelui.PixelRotationOverlay
-import app.spectra.tweaker.features.pixelui.PixelStandbyActivity
 import app.spectra.tweaker.features.powermenu.FakeShutdownOverlay
 import app.spectra.tweaker.features.powermenu.PowerDialogDetector
 import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
@@ -155,19 +150,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var currentForegroundPkg: String? = null
     private var ccOpenedForegroundPkg: String? = null
 
-    // Screen-off long press actions
-    private var screenOffActionsEnabled  = false
-    private var screenOffPowerLongAction = "flashlight"
-    private var screenOffPowerLongApp    = ""
-    private var screenOffVolUpLongAction = "none"
-    private var screenOffVolUpLongApp    = ""
-    private var screenOffVolDownLongAction = "none"
-    private var screenOffVolDownLongApp  = ""
     private var isScreenOn               = true
-    private var powerKeyDownTime         = 0L
-    private var volUpKeyDownTime         = 0L
-    private var volDownKeyDownTime       = 0L
-    private val LONG_PRESS_MS            = 800L
     private val VOLUME_REPEAT_MS         = 80L
     private val MAX_VOLUME_REPEATS       = 160
 
@@ -189,17 +172,6 @@ class SpectraAccessibilityService : AccessibilityService() {
                     syncControlCenterZone()
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
-                }
-                Intent.ACTION_POWER_CONNECTED -> {
-                    val cfg = PixelExtrasPrefs.load(ctx)
-                    if (cfg.standbyOnCharge && keyguardManager?.isKeyguardLocked == true) {
-                        runCatching {
-                            startActivity(
-                                Intent(ctx, PixelStandbyActivity::class.java)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            )
-                        }
-                    }
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     isScreenOn = true
@@ -290,128 +262,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         telephonyCallback = null
     }
 
-    // ---- Real-time Pixel SystemUI triggers (Privacy Chip, Cutout Rim, Rotate Pill) ----
-    private var pixelCameraInUse = false
-    private var pixelMicInUse = false
-    private val activeCameras = HashSet<String>()
-    private var pixelCamCallback: CameraManager.AvailabilityCallback? = null
-    private var pixelMicCallback: AudioManager.AudioRecordingCallback? = null
-    private var pixelOrientListener: OrientationEventListener? = null
-    private var pixelLastRotAt = 0L
-    private var pixelLastRotTarget = -1
-
-    private fun updatePrivacyChipFromSystem() {
-        val cfg = PixelExtrasPrefs.load(this)
-        if (!cfg.autoPrivacyChip) return
-        mainScope.launch {
-            PixelPrivacyChip.show(
-                this@SpectraAccessibilityService,
-                cameraActive = pixelCameraInUse,
-                micActive = pixelMicInUse,
-                windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            )
-        }
-    }
-
-    private fun registerPixelExtrasListeners() {
-        val mainHandler = Handler(Looper.getMainLooper())
-        val cm = getSystemService(CameraManager::class.java)
-        val camCb = object : CameraManager.AvailabilityCallback() {
-            override fun onCameraUnavailable(cameraId: String) {
-                if (activeCameras.add(cameraId) && !pixelCameraInUse) {
-                    pixelCameraInUse = true
-                    updatePrivacyChipFromSystem()
-                    if (PixelExtrasPrefs.load(this@SpectraAccessibilityService).autoCutoutRim) {
-                        mainScope.launch {
-                            PixelCutoutRimOverlay.show(
-                                this@SpectraAccessibilityService,
-                                durationMs = 3000L,
-                                windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                            )
-                        }
-                    }
-                }
-            }
-
-            override fun onCameraAvailable(cameraId: String) {
-                activeCameras.remove(cameraId)
-                val nowInUse = activeCameras.isNotEmpty()
-                if (nowInUse != pixelCameraInUse) {
-                    pixelCameraInUse = nowInUse
-                    updatePrivacyChipFromSystem()
-                }
-            }
-        }
-        pixelCamCallback = camCb
-        runCatching { cm?.registerAvailabilityCallback(camCb, mainHandler) }
-
-        val am = getSystemService(AudioManager::class.java)
-        val micCb = object : AudioManager.AudioRecordingCallback() {
-            override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>?) {
-                val nowMic = !configs.isNullOrEmpty()
-                if (nowMic != pixelMicInUse) {
-                    pixelMicInUse = nowMic
-                    updatePrivacyChipFromSystem()
-                }
-            }
-        }
-        pixelMicCallback = micCb
-        runCatching { am?.registerAudioRecordingCallback(micCb, mainHandler) }
-
-        val orient = object : OrientationEventListener(this) {
-            override fun onOrientationChanged(orientation: Int) {
-                if (orientation == ORIENTATION_UNKNOWN || !isScreenOn) return
-                val cfg = PixelExtrasPrefs.load(this@SpectraAccessibilityService)
-                if (!cfg.autoRotatePill) return
-                val autoRot = runCatching {
-                    Settings.System.getInt(contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0)
-                }.getOrDefault(0)
-                if (autoRot != 0) return
-
-                val target = when (orientation) {
-                    in 70..110 -> Surface.ROTATION_270
-                    in 250..290 -> Surface.ROTATION_90
-                    in 0..20, in 340..359 -> Surface.ROTATION_0
-                    else -> return
-                }
-                val current = runCatching {
-                    Settings.System.getInt(contentResolver, Settings.System.USER_ROTATION, Surface.ROTATION_0)
-                }.getOrDefault(Surface.ROTATION_0)
-                if (target == current) {
-                    pixelLastRotTarget = -1
-                    return
-                }
-                val now = SystemClock.uptimeMillis()
-                if (target != pixelLastRotTarget || now - pixelLastRotAt > 6000L) {
-                    pixelLastRotTarget = target
-                    pixelLastRotAt = now
-                    mainScope.launch {
-                        PixelRotationOverlay.show(
-                            this@SpectraAccessibilityService,
-                            targetRotation = target,
-                            windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                        )
-                    }
-                }
-            }
-        }
-        pixelOrientListener = orient
-        runCatching { if (orient.canDetectOrientation()) orient.enable() }
-    }
-
-    private fun unregisterPixelExtrasListeners() {
-        pixelCamCallback?.let { cb ->
-            runCatching { getSystemService(CameraManager::class.java)?.unregisterAvailabilityCallback(cb) }
-        }
-        pixelCamCallback = null
-        pixelMicCallback?.let { cb ->
-            runCatching { getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(cb) }
-        }
-        pixelMicCallback = null
-        pixelOrientListener?.disable()
-        pixelOrientListener = null
-    }
-
     // Vibration pattern table
     private val vibPatterns = mapOf(
         "Short Tap"     to longArrayOf(0, 60),
@@ -498,7 +348,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         // Telephony registration requires READ_PHONE_STATE — guard with try/catch
         // to prevent SecurityException from crashing the whole service
         registerCallVibration()
-        registerPixelExtrasListeners()
         observePreferences()
         FakeShutdownOverlay.restoreIfActive(this)
     }
@@ -797,14 +646,6 @@ class SpectraAccessibilityService : AccessibilityService() {
             ) { pkg, cls, text -> PowerDialogDetector.Signature(pkg, cls, text) }
                 .collect { PowerDialogDetector.signature = it }
         }
-        // Screen-off actions
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_ACTIONS_ENABLED, false).collect { screenOffActionsEnabled = it } }
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_POWER_LONG, "flashlight").collect { screenOffPowerLongAction = it } }
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_POWER_LONG_APP, "").collect { screenOffPowerLongApp = it } }
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_UP_LONG, "none").collect { screenOffVolUpLongAction = it } }
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_UP_LONG_APP, "").collect { screenOffVolUpLongApp = it } }
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_DOWN_LONG, "none").collect { screenOffVolDownLongAction = it } }
-        scope.launch { AppPreferences.get(AppPreferences.SCREEN_OFF_VOL_DOWN_LONG_APP, "").collect { screenOffVolDownLongApp = it } }
     }
 
     // Key events
@@ -878,55 +719,6 @@ class SpectraAccessibilityService : AccessibilityService() {
             return false  // let first press pass through (screen off / lock normally)
         }
 
-        // Screen-off long press actions
-        // ROOT CAUSE: When screen is off, normal tap is not accessible.
-        // We track KEY_DOWN time and on KEY_UP, if elapsed > LONG_PRESS_MS, trigger action.
-        // Works with screen off because accessibility service is still running.
-        if (screenOffActionsEnabled && !isScreenOn) {
-            when (code) {
-                KeyEvent.KEYCODE_POWER -> {
-                    when (action) {
-                        KeyEvent.ACTION_DOWN -> powerKeyDownTime = System.currentTimeMillis()
-                        KeyEvent.ACTION_UP -> {
-                            val held = System.currentTimeMillis() - powerKeyDownTime
-                            powerKeyDownTime = 0L
-                            if (held >= LONG_PRESS_MS) {
-                                executeScreenOffAction(screenOffPowerLongAction, screenOffPowerLongApp)
-                                return true
-                            }
-                        }
-                    }
-                }
-                KeyEvent.KEYCODE_VOLUME_UP -> {
-                    if (screenOffVolUpLongAction == "none") return false
-                    when (action) {
-                        KeyEvent.ACTION_DOWN -> volUpKeyDownTime = System.currentTimeMillis()
-                        KeyEvent.ACTION_UP -> {
-                            val held = System.currentTimeMillis() - volUpKeyDownTime
-                            volUpKeyDownTime = 0L
-                            if (held >= LONG_PRESS_MS) {
-                                executeScreenOffAction(screenOffVolUpLongAction, screenOffVolUpLongApp)
-                                return true
-                            }
-                        }
-                    }
-                }
-                KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                    if (screenOffVolDownLongAction == "none") return false
-                    when (action) {
-                        KeyEvent.ACTION_DOWN -> volDownKeyDownTime = System.currentTimeMillis()
-                        KeyEvent.ACTION_UP -> {
-                            val held = System.currentTimeMillis() - volDownKeyDownTime
-                            volDownKeyDownTime = 0L
-                            if (held >= LONG_PRESS_MS) {
-                                executeScreenOffAction(screenOffVolDownLongAction, screenOffVolDownLongApp)
-                                return true
-                            }
-                        }
-                    }
-                }
-            }
-        }
         return false
     }
 
@@ -1016,14 +808,6 @@ class SpectraAccessibilityService : AccessibilityService() {
             "flashlight" -> toggleTorch()
             "dnd"        -> toggleDnd()
             "app"        -> launchApp(doublePowerApp)
-        }
-    }
-
-    private fun executeScreenOffAction(action: String, appPkg: String) {
-        when (action) {
-            "flashlight" -> toggleTorch()
-            "dnd"        -> toggleDnd()
-            "app"        -> launchApp(appPkg)
         }
     }
 
@@ -1399,7 +1183,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         app.spectra.tweaker.features.controlcenter.CcShadeSuppressor.stop(this)
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
-        unregisterPixelExtrasListeners()
         scope.cancel(); mainScope.cancel()
         soundPool?.release(); soundPool = null
         super.onDestroy()

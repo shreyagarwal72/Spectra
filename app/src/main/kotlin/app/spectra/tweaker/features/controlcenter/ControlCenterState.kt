@@ -44,7 +44,7 @@ import android.text.format.DateUtils
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import app.spectra.tweaker.features.hotspot.HotspotManagerHelper
-import com.aistra.hail.services.AutoFreezeService
+import app.spectra.tweaker.services.SpectraNotificationListenerService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -548,7 +548,7 @@ class CcMediaTracker(context: Context) {
     private val app: Context = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
     private val manager = app.getSystemService(MediaSessionManager::class.java)
-    private val component = ComponentName(app, AutoFreezeService::class.java)
+    private val component = ComponentName(app, SpectraNotificationListenerService::class.java)
 
     val media = mutableStateOf<CcMedia?>(null)
     val listenerMissing = mutableStateOf(false)

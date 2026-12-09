@@ -180,13 +180,11 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Flip to DND", "Flip face-down to enable Do Not Disturb", Icons.Rounded.DoNotDisturb, Screen.FlipToDnd.route, "Gestures", iconColor = 0xFF3F51B5L),
     FeatureItem("Charging Animation", "Expressive M3E animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
     // Power & Buttons
-    FeatureItem("Screen-Off Actions", "Long-press buttons while screen is off", Icons.Rounded.ScreenLockPortrait, Screen.ScreenOffActions.route, "Gestures", iconColor = 0xFF607D8BL),
     // Audio & Haptics
     FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),
     FeatureItem("Volume Booster", "Amplify audio beyond system limits", Icons.AutoMirrored.Rounded.VolumeUp, Screen.VolumeBooster.route, "Audio & Haptics", iconColor = 0xFFF44336L),
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
     FeatureItem("Control Center", "M3E replacement for the quick settings shade", Icons.Rounded.GridView, Screen.ControlCenter.route, "Customization", iconColor = 0xFF7C4DFFL),
-    FeatureItem("Pixel Extras", "StandBy clock, Clipboard, Privacy chip, Screenshot & Action corners", Icons.Rounded.AutoAwesome, Screen.PixelExtras.route, "Customization", iconColor = 0xFF7C4DFFL),
     FeatureItem("Lock Screen Widgets", "Glanceable Pixel lockscreen carousel, quick toggles & Hub", Icons.Rounded.ScreenLockPortrait, Screen.LockscreenWidgets.route, "Customization", iconColor = 0xFF00B8D4L),
     FeatureItem("Live Caption", "Offline, private captions for phone audio", Icons.Rounded.ClosedCaption, Screen.LiveCaption.route, "Audio & Haptics", iconColor = 0xFF3F51B5L),
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),
@@ -196,7 +194,6 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("SoundMaster", "Per-app volume, multi-output & EQ", Icons.Rounded.Equalizer, Screen.SoundMaster.route, "Audio & Haptics", iconColor = 0xFF7C4DFFL),
     // Customization
     FeatureItem("Custom QS Tiles", "Add Spectra Quick Settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
-    FeatureItem("Eye Dropper", "Pick any color from your screen", Icons.Rounded.Colorize, Screen.EyeDropper.route, "Customization", iconColor = 0xFF2196F3L),
     FeatureItem("AR Enabler", "Check ARCore support & install it on unlisted phones", Icons.Rounded.ViewInAr, Screen.ArEnabler.route, "Customization", iconColor = 0xFF00BCD4L),
     FeatureItem("OS Level Blur", "Toggle system-wide window & compositor blur", Icons.Rounded.BlurOn, Screen.OsBlur.route, "Customization", iconColor = 0xFF7E57C2L),
     FeatureItem("Theme Patcher", "Unlock Oppo/Realme/OnePlus Theme Store trials", Icons.Rounded.ColorLens, Screen.ThemePatcher.route, "Customization", iconColor = 0xFFE91E63L),
@@ -211,23 +208,15 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Notification Hub", "History log, auto-dismiss & snooze rules", Icons.Rounded.Notifications, Screen.NotificationHub.route, "Productivity", iconColor = 0xFFFF6D00L),
     FeatureItem("Spectra Studio", "Customization for your phone's OS", Icons.Rounded.Tune, Screen.AppProfiles.route, "Productivity", iconColor = 0xFF00B8D4L),
     FeatureItem("Spectra Flows", "Automate any trigger → action rule", Icons.Rounded.AutoAwesome, Screen.Flows.route, "Productivity", iconColor = 0xFF6200EAL),
-    FeatureItem("App Freezer", "Freeze, hide or suspend apps", Icons.Rounded.AcUnit, Screen.AppFreezer.route, "Productivity", iconColor = 0xFF2196F3L),
     FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
     // Device & System
     FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Developer & Power", iconColor = 0xFF2196F3L),
     FeatureItem("Terminal", "Run local or Shizuku shell commands", Icons.Rounded.Terminal, Screen.Terminal.route, "Developer & Power", iconColor = 0xFF1B5E20L),
-    FeatureItem("Intent Shell", "Run Shizuku commands from Tasker & MacroDroid", Icons.Rounded.Code, Screen.IntentShell.route, "Developer & Power", iconColor = 0xFF00897BL),
     FeatureItem("Debloater", "UAD-backed disabler & remover with undo", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Developer & Power", iconColor = 0xFFF44336L),
-    FeatureItem("LookBack", "Downgrade installed apps without losing data", Icons.Rounded.History, Screen.Lookback.route, "Developer & Power", iconColor = 0xFF3F51B5L),
-    FeatureItem("App Controls", "Background, battery optimisation & language per app", Icons.Rounded.Apps, Screen.AppControls.route, "Developer & Power", iconColor = 0xFF009688L),
-    FeatureItem("App Patcher", "Non-root Xposed APK patcher (NPatch)", Icons.Rounded.Apps, Screen.AppPatcher.route, "Developer & Power", iconColor = 0xFF3F51B5L),
     FeatureItem("Cache Cleaner", "App cache, junk files & scheduled cleaning", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "System controls", iconColor = 0xFFFF9800L),
-    FeatureItem("Secondary Display", "Text, teleprompter & desk clock on external screen", Icons.Rounded.Cast, Screen.SecondaryDisplay.route, "System controls", iconColor = 0xFF1565C0L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "System controls", iconColor = 0xFF7C4DFFL),
     FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Network", iconColor = 0xFF00897BL),
-    FeatureItem("Private DNS", "No-VPN system DNS-over-TLS controller (ADNS)", Icons.Rounded.Dns, Screen.PrivateDns.route, "Network", iconColor = 0xFF1565C0L),
     FeatureItem("GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", Icons.Rounded.DeveloperBoard, Screen.GpuRenderer.route, "System controls", iconColor = 0xFF6A1B9AL),
-    FeatureItem("Chromatica", "System-wide Monet colours, root & non-root, auto-applied on boot", Icons.Rounded.Palette, Screen.Chromatica.route, "System controls", iconColor = 0xFFD81B60L),
     FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Network", iconColor = 0xFF00897BL),
     FeatureItem("Signal Lock", "Lock Wi-Fi band and mobile network mode", Icons.Rounded.SignalCellularAlt, Screen.SignalLock.route, "Network", iconColor = 0xFF00BCD4L),
     FeatureItem("OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", Icons.Rounded.GridView, Screen.PixelGridSaver.route, "System controls", iconColor = 0xFF2E7D32L),
@@ -238,7 +227,6 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Intruder Selfie", "Photo of whoever tries to unlock your phone", Icons.Rounded.Security, Screen.IntruderSelfie.route, "Security", iconColor = 0xFFC62828L),
     FeatureItem("Fake Shutdown", "Simulate power-off while keeping anti-theft active", Icons.Rounded.PowerSettingsNew, Screen.FakeShutdown.route, "Security", iconColor = 0xFF37474FL),
     FeatureItem("APK & Permission Auditor", "Audit sensitive permissions & export APKs", Icons.Rounded.Security, Screen.ApkAuditor.route, "Security", iconColor = 0xFF00897BL),
-    FeatureItem("Install Quarantine", "Lock down new apps the moment they install", Icons.Rounded.Security, Screen.InstallQuarantine.route, "Security", iconColor = 0xFFD84315L),
     FeatureItem("Temporary Permissions", "Grant a permission for minutes, auto-revoked after", Icons.Rounded.Security, Screen.TempPermissions.route, "Security", iconColor = 0xFF00838FL),
     FeatureItem("Privacy & Standby Guard", "Clipboard wipe, cam/mic log & standby buckets", Icons.Rounded.Security, Screen.PrivacyGuard.route, "Security", iconColor = 0xFF673AB7L),
     // Communication
@@ -246,14 +234,10 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Fake Call", "Simulate an incoming call", Icons.Rounded.Call, Screen.FakeCall.route, "Communication", iconColor = 0xFF4CAF50L),
     // Sensors & Info
     FeatureItem("Battery Health", "Battery stats & OEM data", Icons.Rounded.BatteryFull, Screen.BatteryHealth.route, "Sensors", iconColor = 0xFF2E7D32L),
-    FeatureItem("Device Info", "Full hardware & software specs", Icons.Rounded.PhoneAndroid, Screen.DeviceInfo.route, "Sensors", iconColor = 0xFF1976D2L),
-    FeatureItem("Hardware Benchmark", "CPU, RAM, Storage, Display & Touch tester", Icons.Rounded.Speed, Screen.Benchmark.route, "Sensors", iconColor = 0xFF7C4DFFL),
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
     FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
     FeatureItem("System Tuner", "Hidden status bar, QS, display & radio settings with undo", Icons.Rounded.Tune, Screen.SystemTuner.route, "System controls", iconColor = 0xFF00897BL, badge = "New"),
-    FeatureItem("Raw Settings Editor", "Search, edit, export & import every settings key", Icons.Rounded.DataObject, Screen.RawSettings.route, "Developer & Power", iconColor = 0xFF546E7AL),
-    FeatureItem("Demo Mode", "Clean status bar for screenshots", Icons.Rounded.Wallpaper, Screen.DemoMode.route, "Customization", iconColor = 0xFFEC407AL),
     FeatureItem("Settings Time Machine", "Snapshot, diff & revert every system setting", Icons.Rounded.History, Screen.SettingsTimeMachine.route, "System controls", iconColor = 0xFF5E35B1L),
 )
 
@@ -395,7 +379,6 @@ fun HomeScreen(navController: NavController) {
                             }
                             listOf(
                                 Screen.FlagshipUnlocks.route to FeaturedCardVariant.PRIMARY,
-                                Screen.Chromatica.route to FeaturedCardVariant.TERTIARY,
                                 Screen.SettingsTimeMachine.route to FeaturedCardVariant.SECONDARY,
                                 Screen.Debloater.route to FeaturedCardVariant.PRIMARY,
                             ).forEach { (route, variant) ->

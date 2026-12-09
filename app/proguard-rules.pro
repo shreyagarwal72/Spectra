@@ -18,13 +18,11 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
-# Keep Shizuku, Dhizuku & HiddenApiBypass
+# Keep Shizuku & HiddenApiBypass
 -keep class rikka.shizuku.** { *; }
--keep class com.rosan.dhizuku.** { *; }
 -keep class org.lsposed.hiddenapibypass.** { *; }
 -dontwarn android.app.ActivityThread
 -dontwarn rikka.shizuku.**
--dontwarn com.rosan.dhizuku.**
 -dontwarn org.lsposed.hiddenapibypass.**
 
 # Specific reflection keeps for Spectra components instead of whole-package wildcard
@@ -32,13 +30,10 @@
 -keep class app.spectra.tweaker.features.controlcenter.CcInputMonitorService { *; }
 -keep class app.spectra.tweaker.features.controlcenter.CcInputMonitorService$* { *; }
 -keep class app.spectra.tweaker.features.controlcenter.CcShadeSuppressService { *; }
--keep class app.spectra.tweaker.features.intentshell.IntentShellReceiver { *; }
 -keep class app.spectra.tweaker.features.tiles.** { *; }
 -keepnames class app.spectra.tweaker.** extends android.app.Service
 -keepnames class app.spectra.tweaker.** extends android.content.BroadcastReceiver
 -keepnames class app.spectra.tweaker.** extends android.app.Activity
--keepnames class com.aistra.hail.ui.** { *; }
--keep class com.aistra.hail.work.** { <init>(...); }
 
 # Live Caption: Vosk binds to native code through JNA by name
 -keep class org.vosk.** { *; }

@@ -36,8 +36,8 @@ object WidgetRefresher {
     suspend fun refreshAll(context: Context) {
         tick.update { it + 1 }
         val widgets = listOf(
-            QuickTogglesWidget(), StatusWidget(), PrivateDnsWidget(), SoundscapesWidget(),
-            BatteryWidget(), FreezerWidget(), LauncherWidget(),
+            QuickTogglesWidget(), StatusWidget(), SoundscapesWidget(),
+            BatteryWidget(), LauncherWidget(),
         )
         widgets.forEach { widget ->
             runCatching { widget.updateAll(context) }
@@ -63,13 +63,6 @@ object WidgetRefresher {
             ) { torch, dnd, limit, playing, mode -> listOf(torch, dnd, limit, playing, mode) }
                 .distinctUntilChanged()
                 .collect { refreshAll(app) }
-        }
-        // Private DNS lives in system settings, so watch it there (covers the app, tile and system UI).
-        val dnsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = request(app)
-        }
-        listOf("private_dns_mode", "private_dns_specifier").forEach {
-            app.contentResolver.registerContentObserver(Settings.Global.getUriFor(it), false, dnsObserver)
         }
         schedule(app)
     }

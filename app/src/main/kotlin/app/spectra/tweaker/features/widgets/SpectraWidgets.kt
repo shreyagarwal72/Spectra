@@ -51,7 +51,6 @@ class QuickTogglesWidget : SpectraGlanceWidget() {
                         WidgetToggle.TORCH -> ShapeButton(R.drawable.widget_ic_torch, toggle.label, state.torch, widgetAction("torch"), modifier = cell)
                         WidgetToggle.DND -> ShapeButton(R.drawable.widget_ic_dnd, toggle.label, state.dnd, widgetAction("dnd"), modifier = cell)
                         WidgetToggle.SOUND -> ShapeButton(R.drawable.widget_ic_sound, toggle.label, state.playing, widgetAction("sound"), modifier = cell)
-                        WidgetToggle.DNS -> ShapeButton(R.drawable.widget_ic_dns, toggle.label, state.dnsOn, widgetAction("dns"), modifier = cell)
                     }
                 }
             }
@@ -72,24 +71,6 @@ class StatusWidget : SpectraGlanceWidget() {
                 if (details.isNotEmpty()) Label(details, color = colors.muted)
             }
             ShapeButton(R.drawable.widget_ic_clean, "Clean", true, widgetAction("trim"))
-        }
-    }
-}
-
-class PrivateDnsWidget : SpectraGlanceWidget() {
-    @Composable
-    override fun WidgetScope.Content() {
-        val width = LocalSize.current.width
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (width >= 140.dp) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    if (config.showHeader) Label("Private DNS", size = 13, bold = true)
-                    Label(state.dnsText, size = 11, color = colors.muted)
-                }
-                ShapeButton(R.drawable.widget_ic_dns, if (state.dnsOn) "On" else "Off", state.dnsOn, widgetAction("dns"))
-            } else {
-                ShapeButton(R.drawable.widget_ic_dns, "DNS", state.dnsOn, widgetAction("dns"), modifier = GlanceModifier.defaultWeight())
-            }
         }
     }
 }
@@ -174,37 +155,6 @@ class BatteryWidget : SpectraGlanceWidget() {
     }
 }
 
-class FreezerWidget : SpectraGlanceWidget() {
-    @Composable
-    override fun WidgetScope.Content() {
-        val pm = context.packageManager
-        val size = LocalSize.current
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = GlanceModifier.defaultWeight()) {
-                if (config.showHeader) Label("App Freezer", size = 13, bold = true)
-                Label("${config.freezerApps.size} apps selected", size = 11, color = colors.muted)
-            }
-            ShapeButton(R.drawable.widget_ic_freeze, "Stop all", true, widgetAction("freeze"))
-        }
-        if (size.height >= 110.dp) {
-            Row(modifier = GlanceModifier.fillMaxWidth().padding(top = 8.dp)) {
-                config.freezerApps.take((size.width.value / 52).toInt().coerceIn(1, 6)).forEach { pkg ->
-                    val launch = pm.getLaunchIntentForPackage(pkg)
-                    val icon = runCatching { pm.getApplicationIcon(pkg).toBitmapSized(96) }.getOrNull()
-                    if (launch != null && icon != null) {
-                        Image(
-                            provider = ImageProvider(icon),
-                            contentDescription = pkg,
-                            modifier = GlanceModifier.size(40.dp).clickable(actionStartActivity(launch)),
-                        )
-                        Spacer(GlanceModifier.width(8.dp))
-                    }
-                }
-            }
-        }
-    }
-}
-
 private fun android.graphics.drawable.Drawable.toBitmapSized(px: Int): Bitmap {
     val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
     setBounds(0, 0, px, px)
@@ -215,8 +165,6 @@ private fun android.graphics.drawable.Drawable.toBitmapSized(px: Int): Bitmap {
 data class LauncherTool(val route: String, val label: String, val icon: Int)
 
 val LauncherTools = listOf(
-    LauncherTool("private_dns", "DNS", R.drawable.widget_ic_dns),
-    LauncherTool("app_freezer", "Freezer", R.drawable.widget_ic_freeze),
     LauncherTool("cache_cleaner", "Cleaner", R.drawable.widget_ic_clean),
     LauncherTool("task_manager", "Tasks", R.drawable.widget_ic_tasks),
     LauncherTool("terminal", "Terminal", R.drawable.widget_ic_terminal),
@@ -252,17 +200,11 @@ class SpectraQuickTogglesWidgetProvider : GlanceAppWidgetReceiver() {
 class SpectraStatusWidgetProvider : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = StatusWidget()
 }
-class SpectraPrivateDnsWidgetProvider : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = PrivateDnsWidget()
-}
 class SpectraSoundscapesWidgetProvider : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SoundscapesWidget()
 }
 class SpectraBatteryWidgetProvider : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = BatteryWidget()
-}
-class SpectraFreezerWidgetProvider : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = FreezerWidget()
 }
 class SpectraLauncherWidgetProvider : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LauncherWidget()

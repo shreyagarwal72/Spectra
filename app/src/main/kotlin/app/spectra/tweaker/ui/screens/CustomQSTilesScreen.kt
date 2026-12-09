@@ -92,12 +92,6 @@ fun CustomQSTilesScreen(navController: NavController) {
                 serviceClassName = "app.spectra.tweaker.features.tiles.RendererTileService",
             ),
             SpectraTileEntry(
-                title = "Freeze All Apps (Hail)",
-                subtitle = "Freeze configured background apps",
-                icon = Icons.Rounded.AcUnit,
-                serviceClassName = "com.aistra.hail.services.QSTileService",
-            ),
-            SpectraTileEntry(
                 title = "Shake Torch",
                 subtitle = "Toggle shake-for-flashlight gesture",
                 icon = Icons.Rounded.FlashOn,
@@ -133,12 +127,6 @@ fun CustomQSTilesScreen(navController: NavController) {
                 icon = Icons.Rounded.CleaningServices,
                 serviceClassName = "app.spectra.tweaker.features.tiles.CleanCacheTileService",
             ),
-            SpectraTileEntry(
-                title = "Private DNS",
-                subtitle = "Toggle system DNS-over-TLS hostname",
-                icon = Icons.Rounded.Dns,
-                serviceClassName = "app.spectra.tweaker.features.tiles.PrivateDnsTileService",
-            ),
         )
     }
 
@@ -164,7 +152,6 @@ fun CustomQSTilesScreen(navController: NavController) {
         "MonoAudioTileService" -> R.drawable.ic_tile_mono
         "ShowTapsTileService" -> R.drawable.ic_tile_touch
         "CleanCacheTileService" -> R.drawable.ic_tile_clean
-        "PrivateDnsTileService" -> R.drawable.ic_tile_dns
         else -> R.drawable.ic_round_frozen
     }
 

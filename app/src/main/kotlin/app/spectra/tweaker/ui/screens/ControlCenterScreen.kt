@@ -295,18 +295,12 @@ fun ControlCenterScreen(navController: NavController) {
                                 save(AppPreferences.CC_ENABLED, true)
                                 SpectraAccessibilityService.instance?.openControlCenter()
                             },
-                            modifier = Modifier.weight(1f).height(52.dp),
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
                             enabled = accessibilityOn,
                         ) {
                             Icon(Icons.Rounded.GridView, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Open Control Center", maxLines = 1)
-                        }
-                        FilledTonalButton(
-                            onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.PixelExtras.route) },
-                            modifier = Modifier.height(52.dp),
-                        ) {
-                            Text("Pixel Suite", maxLines = 1)
                         }
                     }
                 }

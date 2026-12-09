@@ -18,7 +18,6 @@ import app.spectra.tweaker.features.flows.FlowEngine
 import app.spectra.tweaker.features.keepon.KeepScreenOnTileService
 import app.spectra.tweaker.features.musiclight.MusicLightManager
 import app.spectra.tweaker.features.musicleveler.MusicLevelerOverlayService
-import app.spectra.tweaker.features.quarantine.InstallQuarantineManager
 import app.spectra.tweaker.features.securitymotion.SecurityMotionManager
 import app.spectra.tweaker.features.sos.SecurityReceivers
 import app.spectra.tweaker.features.temppermissions.TempGrantCodec
@@ -41,7 +40,6 @@ class SpectraForegroundService : Service() {
     private lateinit var securityMotionManager: SecurityMotionManager
     private lateinit var chargeLimitManager:    ChargeLimitManager
     private lateinit var flowEngine:            FlowEngine
-    private lateinit var quarantineManager:     InstallQuarantineManager
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -60,7 +58,6 @@ class SpectraForegroundService : Service() {
         securityMotionManager = SecurityMotionManager(this)
         chargeLimitManager    = ChargeLimitManager(this)
         flowEngine            = FlowEngine(this)
-        quarantineManager     = InstallQuarantineManager(this)
         SecurityReceivers.register(this)
     }
 
@@ -183,7 +180,6 @@ class SpectraForegroundService : Service() {
             launch { AppPreferences.get(AppPreferences.FLOWS_JSON, "").collect { flowEngine.update(FlowCodec.decode(it)) } }
             // Retry revoking expired temporary permissions as soon as Shizuku is available
             launch { ShizukuManager.readyFlow.collect { if (it) TempPermissions.sweep(applicationContext) } }
-            launch { AppPreferences.get(AppPreferences.QUARANTINE_ENABLED, false).collect { if (it) quarantineManager.start() else quarantineManager.stop() } }
             launch { AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED, false).collect { if (it) chargeLimitManager.start() else chargeLimitManager.stop() } }
             launch { AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED, false).collect { if (it) MusicLevelerOverlayService.start(applicationContext) else MusicLevelerOverlayService.stop(applicationContext) } }
         }
@@ -194,7 +190,7 @@ class SpectraForegroundService : Service() {
         shakeTorchManager.stop(); twistCameraManager.stop(); musicLightManager.stop()
         chargingSoundManager.stop(); chargingAnimManager.stop(); flipToDndManager.stop()
         volumeBoosterManager.release(); securityMotionManager.stop(); chargeLimitManager.stop()
-        flowEngine.stop(); quarantineManager.stop()
+        flowEngine.stop()
         SecurityReceivers.unregister(this)
         KeepScreenOnTileService.releaseWakeLock()
     }
@@ -302,19 +298,6 @@ class BootReceiver : BroadcastReceiver() {
         }
 
 
-        // Re-apply the saved Chromatica theme (waits for Shizuku, so it runs in WorkManager).
-        try {
-            androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(
-                "chromatica_restore_on_boot",
-                androidx.work.ExistingWorkPolicy.REPLACE,
-                androidx.work.OneTimeWorkRequestBuilder<app.spectra.tweaker.features.chromatica.ChromaticaRestoreWorker>()
-                    .setInitialDelay(20, java.util.concurrent.TimeUnit.SECONDS)
-                    .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
-                    .build()
-            )
-        } catch (_: Exception) {
-        }
-
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
           try {
@@ -333,7 +316,6 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.CHARGE_LIMIT_ENABLED,       false).first(),
                 AppPreferences.get(AppPreferences.MUSIC_LEVELER_ENABLED,      false).first(),
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
-                AppPreferences.get(AppPreferences.QUARANTINE_ENABLED,         false).first(),
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
                 flowsEnabled,
             ).any { it }

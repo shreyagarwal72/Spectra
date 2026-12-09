@@ -3,10 +3,10 @@ package app.spectra.tweaker
 
 import app.spectra.tweaker.features.systemsettings.SettingsPersistence
 import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
+import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import com.aistra.hail.HailApp
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.appupdater.SelfUpdateNotifications
 import app.spectra.tweaker.features.appupdater.SelfUpdateScheduler
@@ -16,7 +16,7 @@ import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.adb.SpectraAdb
 import app.spectra.tweaker.utils.SpectraSounds
 
-class SpectraApp : HailApp() {
+class SpectraApp : Application() {
 
     override fun onCreate() {
         super.onCreate()

@@ -167,14 +167,6 @@ fun WidgetSettingsContent(widgetId: Int? = null, widgetKind: WidgetKind? = null,
                 }
             }
 
-            if (shows(WidgetKind.FREEZER)) {
-                item(key = "freezer_header") { Text("Apps for App Freezer", style = MaterialTheme.typography.titleMedium) }
-                items(apps.size, key = { apps[it].first }) { index ->
-                    val (pkg, label) = apps[index]
-                    SwitchLine(label, pkg in config.freezerApps) { update(config.copy(freezerApps = config.freezerApps.toggled(pkg))) }
-                }
-            }
-
             if (widgetId == null) {
                 item(key = "refresh") {
                     PetalSettingsSection(title = "Background refresh") {

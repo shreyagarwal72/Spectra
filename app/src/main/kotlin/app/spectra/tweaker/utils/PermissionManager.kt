@@ -92,7 +92,7 @@ object PermissionManager {
         runCatching {
             val cn = android.content.ComponentName(
                 context.packageName,
-                "com.aistra.hail.services.AutoFreezeService",
+                "app.spectra.tweaker.services.SpectraNotificationListenerService",
             )
             context.packageManager.setComponentEnabledSetting(
                 cn,
@@ -109,7 +109,7 @@ object PermissionManager {
         if (!ShizukuManager.isReady()) return false
         ensureNotificationListenerComponentEnabled(context)
         val ok = app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
-            "cmd notification allow_listener ${context.packageName}/com.aistra.hail.services.AutoFreezeService"
+            "cmd notification allow_listener ${context.packageName}/app.spectra.tweaker.services.SpectraNotificationListenerService"
         )
         if (ok) ensureNotificationListenerComponentEnabled(context)
         return ok
@@ -120,7 +120,7 @@ object PermissionManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val cn = android.content.ComponentName(
                 context.packageName,
-                "com.aistra.hail.services.AutoFreezeService",
+                "app.spectra.tweaker.services.SpectraNotificationListenerService",
             )
             val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, cn.flattenToString())
@@ -176,7 +176,7 @@ object PermissionManager {
         "appops set $packageName WRITE_SETTINGS allow",
         "appops set $packageName MANAGE_EXTERNAL_STORAGE allow",
         "appops set $packageName SCHEDULE_EXACT_ALARM allow",
-        "cmd notification allow_listener $packageName/com.aistra.hail.services.AutoFreezeService",
+        "cmd notification allow_listener $packageName/app.spectra.tweaker.services.SpectraNotificationListenerService",
         "cur=\$(settings get secure enabled_accessibility_services); svc=$packageName/.services.SpectraAccessibilityService; case \"\$cur\" in *\"\$svc\"*) ;; \"\"|null) settings put secure enabled_accessibility_services \"\$svc\" ;; *) settings put secure enabled_accessibility_services \"\$cur:\$svc\" ;; esac",
         "settings put secure accessibility_enabled 1",
     ).joinToString("; ")

@@ -11,10 +11,8 @@ The following upstream and third-party projects, libraries, and assets are used 
 - **Source**: https://github.com/hari161008/Everlasting-Android-Tweak-Source-Code-Repo
 - **Usage**: Original Android tweak suite base, forked and redesigned into Spectra with Material 3 Expressive (M3E) UI, Petal components, and expanded Shizuku/system utilities.
 
-## 1. Hail (`com.aistra.hail.*`)
-- **Source**: https://github.com/aistra0528/Hail
-- **License**: GPL-3.0-or-later
-- **Usage**: App Freezer backend (`AppManager`, `HailData`, `HailApi`, `HShizuku`, `HDhizuku`, `HPolicy`, `HIsland`, `AutoFreezeService`, `QSTileService`, `ApiActivity`, `BootReceiver`/`ScreenOffReceiver`).
+## 1. Reserved
+(Hail App Freezer removed)
 
 ## 2. FancySlider / Custom Slider (`ui/m3e/sliders/`)
 - **Copyright**: T8RIN and The Android Open Source Project (Google)
@@ -27,15 +25,14 @@ The following upstream and third-party projects, libraries, and assets are used 
 ## 4. ShizuTools (`legendsayantan/ShizuTools`)
 - **Source**: https://github.com/legendsayantan/ShizuTools
 - **License**: GPL-3.0
-- **Usage**: Debloater (UAD list integration), ThemePatcher, MixedAudio, SoundMaster, LookBack, UniversalPiP, Shizuku LocalShell, and IntentShell concepts and system-command workflows adapted to Spectra's Jetpack Compose M3E architecture.
+- **Usage**: Debloater (UAD list integration), ThemePatcher, MixedAudio, SoundMaster, UniversalPiP, and Shizuku LocalShell concepts and system-command workflows adapted to Spectra's Jetpack Compose M3E architecture.
 
 ## 5. Petal Browser (`SpectraWindowBlur.kt`)
 - **License**: MIT License
 - **Usage**: Adaptive System (`blurBehindRadius`) + In-App (`PixelCopy` + 3-pass box blur) live background blur engine for bottom sheets and dialogs.
 
-## 6. ADNS (`eyalm2000/adns`)
-- **Source**: https://github.com/eyalm2000/adns
-- **Usage**: Private DNS (`private_dns_mode` / `private_dns_specifier`) controller concepts, DoT provider presets, and Quick Settings toggle adapted into Spectra's M3E `PrivateDnsScreen`.
+## 6. Reserved
+(ADNS Private DNS removed)
 
 ## 7. Zenith (`1372Slash/Zenith`)
 - **Source**: https://github.com/1372Slash/Zenith
