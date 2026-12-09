@@ -159,17 +159,27 @@ import kotlin.math.roundToInt
 @Composable
 internal fun ControlCenterRoot(controller: ControlCenterController) {
     val cfg = controller.config.value ?: return
-    val dark = when (cfg.theme) {
-        CcPrefs.THEME_DARK -> true
-        CcPrefs.THEME_LIGHT -> false
-        else -> isSystemInDarkTheme()
+    val traced = remember(controller) { booleanArrayOf(false) }
+    val doTrace = !traced[0]
+    if (doTrace) {
+        traced[0] = true
+        android.os.Trace.beginSection("CcFirstComposition")
     }
-    SpectraExpressiveTheme(
-        darkTheme = dark,
-        dynamicColor = cfg.dynamicColor,
-        customPrimaryHex = if (cfg.dynamicColor) "" else cfg.customHex,
-    ) {
-        CcSurface(controller, cfg, dark)
+    try {
+        val dark = when (cfg.theme) {
+            CcPrefs.THEME_DARK -> true
+            CcPrefs.THEME_LIGHT -> false
+            else -> isSystemInDarkTheme()
+        }
+        SpectraExpressiveTheme(
+            darkTheme = dark,
+            dynamicColor = cfg.dynamicColor,
+            customPrimaryHex = if (cfg.dynamicColor) "" else cfg.customHex,
+        ) {
+            CcSurface(controller, cfg, dark)
+        }
+    } finally {
+        if (doTrace) android.os.Trace.endSection()
     }
 }
 

@@ -10,10 +10,14 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.Trace
 import android.provider.Settings
 import android.view.Choreographer
 import android.view.KeyEvent
+import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -41,6 +45,7 @@ import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
 import app.spectra.tweaker.features.taskmanager.ActiveAppsHelper
+import app.spectra.tweaker.utils.SpectraLog
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -128,6 +133,12 @@ class ControlCenterController(
 
     // True once the heavy listeners (receivers, observers, media...) are running.
     private var heavyStarted = false
+    private var sessionActive = false
+    private var firstDrawRecorded = false
+    private var sessionStartUptimeMs = 0L
+    private var lastDragUptimeMs = 0L
+    private var longestPullGapMs = 0L
+    private var preDrawListener: ViewTreeObserver.OnPreDrawListener? = null
 
     // Finger tracking: the panel's bottom edge sits exactly under the finger.
     private var dragging = false
@@ -151,7 +162,7 @@ class ControlCenterController(
     val progress = mutableFloatStateOf(0f)
     val openState = mutableStateOf(false)
     val editing = mutableStateOf(false)
-    val config = mutableStateOf<CcConfig?>(null)
+    val config = mutableStateOf<CcConfig?>(cachedConfig)
     val activeApps = mutableStateOf<List<ActiveAppInfo>>(emptyList())
     val showActiveAppsSheet = mutableStateOf(false)
 
@@ -180,97 +191,151 @@ class ControlCenterController(
 
     val isAnimating: Boolean get() = animJob?.isActive == true
     val isCaught: Boolean get() = caughtTarget != null
-    val isShowing: Boolean get() = root != null
+    val isSessionActive: Boolean get() = root != null && sessionActive
+    val isShowing: Boolean get() = root != null && sessionActive
     val isOpen: Boolean get() = openState.value
 
     // ---- window ----------------------------------------------------------------------------
 
-    /** Adds the (still invisible) window. Safe to call more than once. */
-    fun prepare(panelType: Int = PANEL_CONTROLS): Boolean {
+    /**
+     * Pre-composes and attaches the Control Center window in an INVISIBLE, untouchable warm state
+     * so opening or pulling is just a visibility flip + first draw without building views on DOWN.
+     */
+    fun warmUp(panelType: Int = PANEL_CONTROLS): Boolean {
         if (root != null) return true
+        Trace.beginSection("CcPrepare")
+        return try {
+            panel.intValue = panelType
+            if (panelHeightPx <= 0) panelHeightPx = lastMeasuredHeights[panelType.coerceIn(0, 1)]
+            qsExpansion.floatValue = if (panelType == PANEL_NOTIFICATIONS) 0f else 1f
+            CcTiles.labelResolver = { pkg, cls ->
+                runCatching {
+                    app.packageManager.getServiceInfo(android.content.ComponentName(pkg, cls), 0)
+                        .loadLabel(app.packageManager).toString()
+                }.getOrNull()
+            }
+
+            nativeBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                runCatching { windowManager.isCrossWindowBlurEnabled }.getOrDefault(false)
+
+            savedStateController.performRestore(null)
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+
+            val container = KeyRoot(context).apply {
+                visibility = View.INVISIBLE
+                setViewTreeLifecycleOwner(this@ControlCenterController)
+                setViewTreeSavedStateRegistryOwner(this@ControlCenterController)
+                isFocusableInTouchMode = true
+                onBack = {
+                    when {
+                        detailsTile.value != null -> detailsTile.value = null
+                        editing.value -> editing.value = false
+                        else -> requestClose()
+                    }
+                }
+            }
+            // Render-thread blur (hidden API); the window blur below is only the fallback.
+            if (nativeBlur) {
+                val layer = CcBlurLayer(context)
+                blurLayer = layer
+                container.addView(
+                    layer,
+                    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+                )
+            }
+            val compose = ComposeView(context).apply {
+                setContent { ControlCenterRoot(this@ControlCenterController) }
+            }
+            container.addView(
+                compose,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
+
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                windowType,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                title = "SpectraControlCenter"
+                if (nativeBlur) {
+                    flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                    blurBehindRadius = 0
+                }
+            }
+
+            try {
+                windowManager.addView(container, lp)
+            } catch (_: Exception) {
+                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+                return false
+            }
+            val drawListener = ViewTreeObserver.OnPreDrawListener {
+                if (sessionActive && !firstDrawRecorded && container.visibility == View.VISIBLE) {
+                    Trace.beginSection("CcFirstDraw")
+                    firstDrawRecorded = true
+                    val downRef = CcDebugState.lastActionDownUptimeMs
+                    val refMs = if (downRef > 0L && sessionStartUptimeMs - downRef in 0L..2000L) downRef else sessionStartUptimeMs
+                    val elapsed = (SystemClock.uptimeMillis() - refMs).coerceAtLeast(0L)
+                    CcDebugState.lastFirstFrameMs.value = elapsed
+                    if (CcDebugState.debugLogEnabled.value) {
+                        SpectraLog.d("ControlCenter", "firstVisibleFrame=${elapsed}ms")
+                    }
+                    Trace.endSection()
+                }
+                true
+            }
+            container.viewTreeObserver.addOnPreDrawListener(drawListener)
+            preDrawListener = drawListener
+            root = container
+            params = lp
+
+            scope.launch {
+                CcPrefs.configFlow().collect { cfg ->
+                    cachedConfig = cfg
+                    config.value = cfg
+                    if (heavyStarted) applyHeavyConfig(cfg)
+                }
+            }
+            true
+        } finally {
+            Trace.endSection()
+        }
+    }
+
+    /** Starts a visible Control Center session on the warm window (or warms it up if needed). */
+    fun beginSession(panelType: Int = PANEL_CONTROLS): Boolean {
+        if (!warmUp(panelType)) return false
+        val r = root ?: return false
+        sessionActive = true
+        firstDrawRecorded = false
+        sessionStartUptimeMs = SystemClock.uptimeMillis()
+        lastDragUptimeMs = 0L
+        longestPullGapMs = 0L
         panel.intValue = panelType
         if (panelHeightPx <= 0) panelHeightPx = lastMeasuredHeights[panelType.coerceIn(0, 1)]
         qsExpansion.floatValue = if (panelType == PANEL_NOTIFICATIONS) 0f else 1f
-        CcTiles.labelResolver = { pkg, cls ->
-            runCatching {
-                app.packageManager.getServiceInfo(android.content.ComponentName(pkg, cls), 0)
-                    .loadLabel(app.packageManager).toString()
-            }.getOrNull()
-        }
-
-        nativeBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            runCatching { windowManager.isCrossWindowBlurEnabled }.getOrDefault(false)
-
-        savedStateController.performRestore(null)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-
-        val container = KeyRoot(context).apply {
-            setViewTreeLifecycleOwner(this@ControlCenterController)
-            setViewTreeSavedStateRegistryOwner(this@ControlCenterController)
-            isFocusableInTouchMode = true
-            onBack = {
-                when {
-                    detailsTile.value != null -> detailsTile.value = null
-                    editing.value -> editing.value = false
-                    else -> requestClose()
-                }
-            }
-        }
-        // Render-thread blur (hidden API); the window blur below is only the fallback.
-        if (nativeBlur) {
-            val layer = CcBlurLayer(context)
-            blurLayer = layer
-            container.addView(
-                layer,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
-            )
-        }
-        val compose = ComposeView(context).apply {
-            setContent { ControlCenterRoot(this@ControlCenterController) }
-        }
-        container.addView(
-            compose,
-            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
-        )
-
-        val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            windowType,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            title = "SpectraControlCenter"
-            if (nativeBlur) {
-                flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-                blurBehindRadius = 0
-            }
-        }
-
-        try {
-            windowManager.addView(container, lp)
-        } catch (_: Exception) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-            return false
-        }
-        root = container
-        params = lp
-
-        scope.launch {
-            CcPrefs.configFlow().collect { cfg ->
-                config.value = cfg
-                if (heavyStarted) applyHeavyConfig(cfg)
-            }
-        }
+        editing.value = false
+        detailsTile.value = null
+        showActiveAppsSheet.value = false
+        openState.value = false
+        dragging = false
+        pullBase = 0f
+        lastDragDy = 0f
+        caughtTarget = null
+        settleTarget = null
+        progress.floatValue = 0f
+        r.visibility = View.VISIBLE
         scheduleHeavyStart()
-        if (!nativeBlur) {
+        if (!nativeBlur && backdrop.value == null) {
             // No window blur on this phone (or it is switched off): use a screenshot instead.
             scope.launch {
                 val result = PowerMenuBackdrop.prepare(windowManager, a11y, false)
@@ -279,6 +344,9 @@ class ControlCenterController(
         }
         return true
     }
+
+    /** Adds/shows the window and starts a session. Safe to call more than once. */
+    fun prepare(panelType: Int = PANEL_CONTROLS): Boolean = beginSession(panelType)
 
     /**
      * Starts the listeners (receivers, content observers, network, display, media, active apps)
@@ -298,7 +366,7 @@ class ControlCenterController(
     }
 
     private fun startHeavy() {
-        if (heavyStarted || root == null) return
+        if (heavyStarted || root == null || !sessionActive) return
         heavyStarted = true
         state.start()
         refreshActiveApps()
@@ -324,15 +392,25 @@ class ControlCenterController(
 
     /** Called with the finger's distance from where the pull began. */
     fun dragTo(dyPx: Float) {
-        if (root == null) return
-        cancelSettle()
-        dragging = true
-        lastDragDy = dyPx.coerceAtLeast(0f)
-        // Not measured yet (first ever pull): hold at 0 instead of guessing a height, the real
-        // measurement re-maps the same finger offset in onPanelMeasured.
-        if (panelHeightPx <= 0) return
-        // The panel's bottom edge sits exactly under the finger: bottom = progress * height.
-        progress.floatValue = (pullBase + lastDragDy / panelHeightPx).coerceIn(0f, 1f)
+        if (root == null || !sessionActive) return
+        Trace.beginSection("CcDragTo")
+        try {
+            val now = SystemClock.uptimeMillis()
+            if (lastDragUptimeMs > 0L) {
+                longestPullGapMs = maxOf(longestPullGapMs, now - lastDragUptimeMs)
+            }
+            lastDragUptimeMs = now
+            cancelSettle()
+            dragging = true
+            lastDragDy = dyPx.coerceAtLeast(0f)
+            // Not measured yet (first ever pull): hold at 0 instead of guessing a height, the real
+            // measurement re-maps the same finger offset in onPanelMeasured.
+            if (panelHeightPx <= 0) return
+            // The panel's bottom edge sits exactly under the finger: bottom = progress * height.
+            progress.floatValue = (pullBase + lastDragDy / panelHeightPx).coerceIn(0f, 1f)
+        } finally {
+            Trace.endSection()
+        }
     }
 
     /** Called when the open panel itself is dragged. [fraction] is a share of the panel height. */
@@ -345,45 +423,73 @@ class ControlCenterController(
     }
 
     /** [velocityY] in px/s, positive = down. [forceTarget] skips the fling logic. */
-    fun settle(velocityY: Float, forceTarget: Float? = null) {
-        if (root == null) return
-        dragging = false
-        pullBase = 0f
-        caughtTarget = null
-        val flung = forceTarget == null && abs(velocityY) > FLING_PX_PER_S
-        val target = forceTarget ?: when {
-            velocityY > FLING_PX_PER_S -> 1f
-            velocityY < -FLING_PX_PER_S -> 0f
-            progress.floatValue > 0.5f -> 1f
-            else -> 0f
+    fun settle(
+        velocityY: Float,
+        forceTarget: Float? = null,
+        distancePx: Float = 0f,
+        durationMs: Long = 0L,
+    ) {
+        if (root == null || !sessionActive) return
+        Trace.beginSection("CcSettle")
+        try {
+            if (longestPullGapMs > 0L) {
+                CcDebugState.lastLongestPullGapMs.value = longestPullGapMs
+                if (CcDebugState.debugLogEnabled.value) {
+                    SpectraLog.d("ControlCenter", "longestPullGap=${longestPullGapMs}ms")
+                }
+            }
+            lastDragUptimeMs = 0L
+            dragging = false
+            pullBase = 0f
+            caughtTarget = null
+            val minQuickSwipePx = maxOf(24f * density, ViewConfiguration.get(context).scaledTouchSlop * 1.5f)
+            val quickDownSwipe = forceTarget == null &&
+                velocityY >= 0f &&
+                distancePx >= minQuickSwipePx &&
+                durationMs in 1L..QUICK_SWIPE_MAX_MS
+            val flung = forceTarget == null && abs(velocityY) > FLING_PX_PER_S
+            val target = forceTarget ?: when {
+                velocityY < -FLING_PX_PER_S -> 0f
+                velocityY > FLING_PX_PER_S -> 1f
+                quickDownSwipe -> 1f
+                progress.floatValue > 0.5f -> 1f
+                else -> 0f
+            }
+            val h = if (panelHeightPx > 0) panelHeightPx.toFloat() else 520f * density
+            val from = progress.floatValue
+            val distanceLeftPx = abs(target - from) * h
+            val speed = abs(velocityY)
+            // Moving towards the target is "with" the fling; a slow release or a release that
+            // points away from where we settle is "against" it (Pixel uses a fixed 350 ms there).
+            val towardsTarget = (target > from && velocityY >= 0f) || (target < from && velocityY <= 0f)
+            when {
+                forceTarget != null || (!flung && !quickDownSwipe) -> {
+                    settleDurationMs = OPEN_DURATION_MS
+                    settleEasing = EmphasizedPath
+                }
+                !towardsTarget -> {
+                    settleDurationMs = AGAINST_FLING_DURATION_MS
+                    settleEasing = FastOutSlowIn
+                }
+                quickDownSwipe && !flung -> {
+                    val ms = if (speed > 400f) (distanceLeftPx / speed * 1000f * FLING_SLOWDOWN).toInt() else OPEN_DURATION_MS
+                    settleDurationMs = ms.coerceIn(MIN_FLING_DURATION_MS, OPEN_DURATION_MS)
+                    settleEasing = LinearOutSlowIn
+                }
+                else -> {
+                    // Velocity-based: the distance left at the release speed, kept in a sane window.
+                    val ms = (distanceLeftPx / speed * 1000f * FLING_SLOWDOWN).toInt()
+                    settleDurationMs = ms.coerceIn(MIN_FLING_DURATION_MS, OPEN_DURATION_MS)
+                    settleEasing = LinearOutSlowIn
+                }
+            }
+            settleTarget = target
+            if (target > 0f) makeTouchableWhileOpening()
+            startAnimation(target)
+            armWatchdog(target)
+        } finally {
+            Trace.endSection()
         }
-        val h = if (panelHeightPx > 0) panelHeightPx.toFloat() else 520f * density
-        val from = progress.floatValue
-        val distancePx = abs(target - from) * h
-        val speed = abs(velocityY)
-        // Moving towards the target is "with" the fling; a slow release or a release that
-        // points away from where we settle is "against" it (Pixel uses a fixed 350 ms there).
-        val towardsTarget = (target > from && velocityY >= 0f) || (target < from && velocityY <= 0f)
-        when {
-            forceTarget != null || !flung -> {
-                settleDurationMs = OPEN_DURATION_MS
-                settleEasing = EmphasizedPath
-            }
-            !towardsTarget -> {
-                settleDurationMs = AGAINST_FLING_DURATION_MS
-                settleEasing = FastOutSlowIn
-            }
-            else -> {
-                // Velocity-based: the distance left at the release speed, kept in a sane window.
-                val ms = (distancePx / speed * 1000f * FLING_SLOWDOWN).toInt()
-                settleDurationMs = ms.coerceIn(MIN_FLING_DURATION_MS, OPEN_DURATION_MS)
-                settleEasing = LinearOutSlowIn
-            }
-        }
-        settleTarget = target
-        if (target > 0f) makeTouchableWhileOpening()
-        startAnimation(target)
-        armWatchdog(target)
     }
 
     /**
@@ -558,28 +664,65 @@ class ControlCenterController(
         runCatching { windowManager.updateViewLayout(r, lp) }
     }
 
+    /** Ends the current visible session and returns the window to its warm, invisible, untouchable state. */
     fun dismissNow() {
         val r = root ?: return
+        if (!sessionActive) return
+        Trace.beginSection("CcDismissNow")
+        try {
+            sessionActive = false
+            watchdogSeq++
+            mainHandler.removeCallbacks(blurTrailing)
+            dragging = false
+            lastDragUptimeMs = 0L
+            animJob?.cancel()
+            animJob = null
+            caughtTarget = null
+            settleTarget = null
+            openState.value = false
+            editing.value = false
+            detailsTile.value = null
+            showActiveAppsSheet.value = false
+            progress.floatValue = 0f
+            applyBlur(0f)
+            backdrop.value = null
+            r.visibility = View.INVISIBLE
+            params?.let { lp ->
+                val wantFlags = lp.flags or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                if (wantFlags != lp.flags) {
+                    lp.flags = wantFlags
+                    runCatching { windowManager.updateViewLayout(r, lp) }
+                }
+            }
+            // The window is hidden: run what was waiting for the close, a couple of frames later so the
+            // compositor no longer shows the panel.
+            val pending = afterClose.toList()
+            afterClose.clear()
+            coverCallback = null
+            pending.forEach { (extra, block) -> mainHandler.postDelayed(block, extra + POST_CLOSE_SETTLE_MS) }
+            heavyStarted = false
+            runCatching { state.stop() }
+            runCatching { mediaTracker.stop() }
+            onClosed()
+        } finally {
+            Trace.endSection()
+        }
+    }
+
+    /** Permanently removes the warm window and releases all resources. */
+    fun release() {
+        dismissNow()
+        val r = root ?: return
         root = null
-        watchdogSeq++
-        mainHandler.removeCallbacks(blurTrailing)
-        dragging = false
-        animJob?.cancel()
-        animJob = null
+        params = null
+        preDrawListener?.let { l -> runCatching { r.viewTreeObserver.removeOnPreDrawListener(l) } }
+        preDrawListener = null
         blurLayer = null
-        openState.value = false
         runCatching { windowManager.removeView(r) }
-        // The window is gone: run what was waiting for the close, a couple of frames later so the
-        // compositor no longer shows the panel.
-        val pending = afterClose.toList()
-        afterClose.clear()
-        coverCallback = null
-        pending.forEach { (extra, block) -> mainHandler.postDelayed(block, extra + POST_CLOSE_SETTLE_MS) }
-        runCatching { state.stop() }
-        runCatching { mediaTracker.stop() }
         runCatching { lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY) }
         runCatching { scope.cancel() }
-        onClosed()
     }
 
     // ---- actions used by the UI ------------------------------------------------------------
@@ -816,6 +959,7 @@ class ControlCenterController(
         const val PANEL_NOTIFICATIONS = 1
 
         private const val FLING_PX_PER_S = 1200f
+        private const val QUICK_SWIPE_MAX_MS = 250L
 
         private const val COVER_HEAD_START = 0.45f
         private const val COVER_READY_PROGRESS = 0.7f
@@ -837,5 +981,6 @@ class ControlCenterController(
 
         /** Last measured panel height per panel type, so the next pull maps correctly from frame 0. */
         private val lastMeasuredHeights = IntArray(2)
+        @Volatile var cachedConfig: CcConfig? = null
     }
 }

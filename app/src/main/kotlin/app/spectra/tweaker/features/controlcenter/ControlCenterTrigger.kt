@@ -24,24 +24,30 @@ object CcDebugState {
     val savedZoneSide = MutableStateFlow(CcPrefs.ZONE_SPLIT)
     val zoneWindowAdded = MutableStateFlow(false)
     val lastPullStartPanel = MutableStateFlow("None")
+    val debugLogEnabled = MutableStateFlow(false)
+    val lastFirstFrameMs = MutableStateFlow(-1L)
+    val lastLongestPullGapMs = MutableStateFlow(-1L)
+    val blurPath = MutableStateFlow("Unknown")
+
+    @Volatile var lastActionDownUptimeMs: Long = 0L
 }
 
 /** Receives a pull-down that starts in the edge zone. */
 interface CcGestureSink {
-    /** A finger touched the edge zone. Pre-build the window here so the pull has no first-frame cost. */
+    /** A finger touched the edge zone. */
     fun onTouchDown(panel: Int) {}
 
-    /** The touch ended without becoming a pull. Drop whatever [onTouchDown] prepared. */
+    /** The touch ended without becoming a pull. */
     fun onTouchAbandoned() {}
 
     /** A downward pull began. [panel] is a ControlCenterController.PANEL_* value. Return false if it cannot be shown. */
     fun onPullStart(panel: Int): Boolean
 
-    /** [dyPx] is how far the finger has moved down since the pull began. */
+    /** [dyPx] is how far the finger has moved down since DOWN (with initial ease-in). */
     fun onPullProgress(dyPx: Float)
 
     /** [velocityY] is in px/s, positive = downward. */
-    fun onPullEnd(velocityY: Float)
+    fun onPullEnd(velocityY: Float, distancePx: Float = 0f, durationMs: Long = 0L)
 }
 
 /**
@@ -209,7 +215,8 @@ class ControlCenterEdgeZone(
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var downX = 0f
         private var downY = 0f
-        private var pullStartY = 0f
+        private var downEventTimeMs = 0L
+        private var pullStartDy = 0f
         private var pulling = false
         private var rejected = false
         private var tracker: VelocityTracker? = null
@@ -230,6 +237,9 @@ class ControlCenterEdgeZone(
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.rawX
                     downY = e.rawY
+                    downEventTimeMs = e.eventTime
+                    CcDebugState.lastActionDownUptimeMs = e.eventTime
+                    pullStartDy = 0f
                     pulling = false
                     rejected = false
                     tracker?.recycle()
@@ -241,22 +251,43 @@ class ControlCenterEdgeZone(
                     tracker?.addMovement(e)
                     val dy = e.rawY - downY
                     val dx = e.rawX - downX
-                    if (!pulling && !rejected && dy > slop * 0.7f && dy >= abs(dx) * 0.8f) {
+                    if (!pulling && !rejected && dy > slop * 0.5f && dy >= abs(dx) * 0.8f) {
                         pulling = sink.onPullStart(panelFor(downX))
                         rejected = !pulling
-                        pullStartY = e.rawY
+                        if (pulling) pullStartDy = dy
                     }
-                    if (pulling) sink.onPullProgress(e.rawY - pullStartY)
+                    if (pulling) {
+                        val ramp = ((dy - pullStartDy) / slop).coerceIn(0f, 1f)
+                        sink.onPullProgress((dy * ramp).coerceAtLeast(0f))
+                    }
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     tracker?.addMovement(e)
                     tracker?.computeCurrentVelocity(1000)
-                    val vy = tracker?.yVelocity ?: 0f
+                    val distancePx = e.rawY - downY
+                    val dx = e.rawX - downX
+                    val durationMs = (e.eventTime - downEventTimeMs).coerceAtLeast(1L)
+                    if (!pulling && !rejected && e.actionMasked == MotionEvent.ACTION_UP &&
+                        distancePx > slop * 0.5f && distancePx >= abs(dx) * 0.8f
+                    ) {
+                        pulling = sink.onPullStart(panelFor(downX))
+                        if (pulling) sink.onPullProgress(distancePx.coerceAtLeast(0f))
+                    }
+                    val trackerVy = tracker?.yVelocity ?: 0f
+                    val fallbackVy = distancePx * 1000f / durationMs
+                    val vy = if (abs(trackerVy) < 100f && abs(fallbackVy) > abs(trackerVy)) fallbackVy else trackerVy
                     tracker?.recycle()
                     tracker = null
-                    if (pulling) sink.onPullEnd(if (e.actionMasked == MotionEvent.ACTION_CANCEL) 0f else vy)
-                    else sink.onTouchAbandoned()
+                    if (pulling) {
+                        sink.onPullEnd(
+                            velocityY = if (e.actionMasked == MotionEvent.ACTION_CANCEL) 0f else vy,
+                            distancePx = distancePx,
+                            durationMs = durationMs,
+                        )
+                    } else {
+                        sink.onTouchAbandoned()
+                    }
                     pulling = false
                     return true
                 }

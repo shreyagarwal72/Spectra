@@ -48,7 +48,7 @@ import com.aistra.hail.services.AutoFreezeService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -100,7 +100,7 @@ class CcStateHolder(context: Context) {
             kotlinx.coroutines.CoroutineExceptionHandler { _, _ -> }
     )
 
-    val snapshot = mutableStateOf(CcSnapshot())
+    val snapshot = mutableStateOf(cachedSnapshot ?: CcSnapshot())
     val hotspotOn = mutableStateOf(false)
 
     /** Taps show their result at once; this holds that guess until the system confirms (or 2.5 s pass). */
@@ -368,7 +368,7 @@ class CcStateHolder(context: Context) {
         runCatching { camera.unregisterTorchCallback(torchCallback) }
         runCatching { audio.unregisterAudioDeviceCallback(audioDeviceCallback) }
         runCatching { app.getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener) }
-        scope.cancel()
+        scope.coroutineContext.cancelChildren()
     }
 
     /** Asks the hotspot state (a shell call, so off the main thread). Only call when the tile is in use. */
@@ -425,6 +425,7 @@ class CcStateHolder(context: Context) {
             },
         )
         snapshot.value = next
+        cachedSnapshot = next
 
         // The system confirmed a tap: drop the guess.
         for (id in overrides.keys.toList()) {
@@ -479,6 +480,7 @@ class CcStateHolder(context: Context) {
 
     private companion object {
         const val OPTIMISTIC_MS = 2500L
+        @Volatile var cachedSnapshot: CcSnapshot? = null
     }
 }
 

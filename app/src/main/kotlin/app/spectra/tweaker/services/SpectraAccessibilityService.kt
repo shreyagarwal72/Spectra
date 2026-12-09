@@ -505,12 +505,11 @@ class SpectraAccessibilityService : AccessibilityService() {
         coverSystemShade: Boolean = false,
     ) {
         mainScope.launch {
-            if (ccController != null) return@launch
+            if (ccController?.isSessionActive == true) return@launch
             ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
             ccOpenedAt = System.currentTimeMillis()
-            val c = newControlCenter()
-            if (c.prepare(panel)) {
-                ccController = c
+            val c = ensureWarmControlCenter() ?: return@launch
+            if (c.beginSession(panel)) {
                 if (coverSystemShade) {
                     // Cover the system Quick Settings: start part way down and collapse the
                     // system shade only once the panel hides it, instead of after fixed delays.
@@ -525,59 +524,44 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun ensureWarmControlCenter(): app.spectra.tweaker.features.controlcenter.ControlCenterController? {
+        ccController?.let { return it }
+        val c = newControlCenter()
+        return if (runCatching { c.warmUp() }.getOrDefault(false)) {
+            ccController = c
+            c
+        } else null
+    }
+
     private fun newControlCenter() = app.spectra.tweaker.features.controlcenter.ControlCenterController(
         context = this,
         windowType = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         a11y = this,
         onClosed = {
-            ccController = null
             ccPrewarmed = false
             ccQsDismissRetries = 0
             ccClosedAt = System.currentTimeMillis()
         },
     )
 
-    // True while the controller was pre-built on touch down and the pull has not started yet.
+    // Kept for backwards compatibility; warm window is pre-composed instead of built on DOWN.
     private var ccPrewarmed = false
 
     private val ccSink = object : app.spectra.tweaker.features.controlcenter.CcGestureSink {
         override fun onTouchDown(panel: Int) {
-            if (!ccEnabled || ccController != null) return
-            ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
-            ccOpenedAt = System.currentTimeMillis()
-            val c = newControlCenter()
-            if (runCatching { c.prepare(panel) }.getOrDefault(false)) {
-                ccController = c
-                ccPrewarmed = true
-            }
+            // Window is already pre-composed and warm; do nothing heavy on ACTION_DOWN.
         }
 
         override fun onTouchAbandoned() {
-            if (!ccPrewarmed) return
-            ccPrewarmed = false
-            // A touch that never became a pull must not look like a closed panel (the closed
-            // timestamp debounces the system shade cover).
-            val prev = ccClosedAt
-            runCatching { ccController?.dismissNow() }
-            ccClosedAt = prev
+            // Nothing was started on ACTION_DOWN.
         }
 
         override fun onPullStart(panel: Int): Boolean {
-            if (ccPrewarmed && ccController != null) {
-                ccPrewarmed = false
-                ccLastPullPanel = panel
-                ccLastPullAt = System.currentTimeMillis()
-                app.spectra.tweaker.features.controlcenter.CcDebugState.lastPullStartPanel.value =
-                    if (panel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS) {
-                        "Notifications"
-                    } else {
-                        "Controls"
-                    }
-                return true
-            }
             if (!ccEnabled) return false
             // A pull that starts while a session is still animating catches it mid-flight.
-            ccController?.let { existing -> return runCatching { existing.beginPull() }.getOrDefault(false) }
+            ccController?.takeIf { it.isSessionActive }?.let { existing ->
+                return runCatching { existing.beginPull() }.getOrDefault(false)
+            }
             ccLastPullPanel = panel
             ccLastPullAt = System.currentTimeMillis()
             app.spectra.tweaker.features.controlcenter.CcDebugState.lastPullStartPanel.value =
@@ -588,24 +572,28 @@ class SpectraAccessibilityService : AccessibilityService() {
                 }
             ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
             ccOpenedAt = System.currentTimeMillis()
-            val c = newControlCenter()
-            if (!runCatching { c.prepare(panel) }.getOrDefault(false)) return false
-            ccController = c
-            return true
+            val c = ensureWarmControlCenter() ?: return false
+            return runCatching { c.beginSession(panel) }.getOrDefault(false)
         }
 
         override fun onPullProgress(dyPx: Float) {
             runCatching { ccController?.dragTo(dyPx) }
         }
 
-        override fun onPullEnd(velocityY: Float) {
-            runCatching { ccController?.settle(velocityY) }
+        override fun onPullEnd(velocityY: Float, distancePx: Float, durationMs: Long) {
+            runCatching { ccController?.settle(velocityY, distancePx = distancePx, durationMs = durationMs) }
         }
     }
 
     private fun syncControlCenterZone() {
         mainScope.launch {
             app.spectra.tweaker.features.controlcenter.CcDebugState.savedZoneSide.value = ccZoneSide
+            if (ccEnabled) {
+                ensureWarmControlCenter()
+            } else {
+                ccController?.release()
+                ccController = null
+            }
             if (ccEnabled && ccEdgeZoneOn) {
                 val zone = ccZone ?: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone(
                     this@SpectraAccessibilityService, ccSink
@@ -1059,13 +1047,13 @@ class SpectraAccessibilityService : AccessibilityService() {
             System.currentTimeMillis() - ccLastPullAt < 1500L
         // The system shade can still be animating open when the cover collapses it: if it is
         // reported again while the panel is up, collapse it once more (event based, no timers).
-        if (ccQsDismissRetries > 0 && ccController != null && !ours &&
+        if (ccQsDismissRetries > 0 && ccController?.isSessionActive == true && !ours &&
             app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
         ) {
             ccQsDismissRetries--
             performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
         }
-        if (ccEnabled && ccCoverQs && !ours && ccController == null && !recentNotifPull &&
+        if (ccEnabled && ccCoverQs && !ours && ccController?.isSessionActive != true && !recentNotifPull &&
             System.currentTimeMillis() - ccClosedAt > 900L &&
             app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
         ) {
@@ -1249,8 +1237,10 @@ class SpectraAccessibilityService : AccessibilityService() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Rotation or a size change: close the panel so it never sits at the wrong size.
-        ccController?.dismissNow()
+        // Rotation, theme or a size change: release and re-warm at the new config/dimensions.
+        ccController?.release()
+        ccController = null
+        if (ccEnabled) mainScope.launch { ensureWarmControlCenter() }
     }
 
     private fun isDefaultHomePackage(pkg: String): Boolean = try {
@@ -1266,7 +1256,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         instance = null
         powerMenu?.dismiss(); powerMenu = null
-        ccController?.dismissNow(); ccController = null
+        ccController?.release(); ccController = null
         ccZone?.hide(); ccZone = null
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()

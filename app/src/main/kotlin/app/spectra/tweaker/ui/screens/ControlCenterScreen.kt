@@ -149,6 +149,8 @@ fun ControlCenterScreen(navController: NavController) {
     val debugSavedSide by CcDebugState.savedZoneSide.collectAsState()
     val debugZoneAdded by CcDebugState.zoneWindowAdded.collectAsState()
     val debugLastPull by CcDebugState.lastPullStartPanel.collectAsState()
+    val debugFirstFrameMs by CcDebugState.lastFirstFrameMs.collectAsState()
+    val debugMaxGapMs by CcDebugState.lastLongestPullGapMs.collectAsState()
     LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     DisposableEffect(lifecycleOwner) {
@@ -417,7 +419,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Text(
-                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"}, last pull=$debugLastPull",
+                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"}, last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
