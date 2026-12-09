@@ -8,11 +8,16 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -209,6 +214,12 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
     val editing = controller.editing.value
     val uiScope = rememberCoroutineScope()
     var showOutputSheet by remember { mutableStateOf(false) }
+    var brightnessMirrorActive by remember { mutableStateOf(false) }
+    val mirrorAlpha by animateFloatAsState(
+        targetValue = if (brightnessMirrorActive) 0.08f else 1f,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+        label = "ccBrightnessMirror",
+    )
 
     // The window's blur grows with the pull.
     LaunchedEffect(controller) {
@@ -271,7 +282,11 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 .padding(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!editing) Box(Modifier.ccContentFade(controller, 0.05f, 0.5f)) { CcHeader(snapshot) }
+            if (!editing) {
+                Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                    CcHeader(snapshot)
+                }
+            }
             if (controller.panel.intValue == ControlCenterController.PANEL_NOTIFICATIONS) {
                 // One shade: a compact quick settings strip on top. Pulling it down morphs the
                 // shade into the full quick settings (the "second pull").
@@ -299,17 +314,31 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     CcFooter(controller)
                 }
             } else {
-                if (!editing) Box(Modifier.ccContentFade(controller, 0.1f, 0.55f)) { CcSliders(controller, cfg, snapshot) }
+                if (!editing) {
+                    Box(Modifier.ccContentFade(controller, 0.1f, 0.55f, 12.dp)) {
+                        CcSliders(
+                            controller = controller,
+                            cfg = cfg,
+                            snapshot = snapshot,
+                            mirrorAlpha = mirrorAlpha,
+                            onBrightnessDragging = { brightnessMirrorActive = it },
+                        )
+                    }
+                }
 
                 if (editing) {
                     CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
                 } else {
-                    CcTileGrid(controller, cfg, cfg.layout, onEdit = { controller.editing.value = true })
-                    if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                    Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            CcTileGrid(controller, cfg, cfg.layout, onEdit = { controller.editing.value = true })
+                            if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                        }
+                    }
                 }
 
                 if (!editing && cfg.showMedia && media != null) {
-                    Box(Modifier.ccContentFade(controller, 0.25f, 0.7f)) {
+                    Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
                         CcMediaCard(
                             media,
                             cfg.style,
@@ -318,7 +347,11 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                         )
                     }
                 }
-                if (!editing) Box(Modifier.ccContentFade(controller, 0.3f, 0.75f)) { CcFooter(controller) }
+                if (!editing) {
+                    Box(Modifier.ccContentFade(controller, 0.3f, 0.75f, 28.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                        CcFooter(controller)
+                    }
+                }
             }
             CcGrabber()
         }
@@ -344,12 +377,24 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
 /** Share of the pull after which the dim and scrim are fully in. */
 private const val DIM_RAMP_END = 0.3f
 
-/** Content alpha curve, separate from the panel position: fades in between [start] and [end] of the pull. */
-private fun Modifier.ccContentFade(controller: ControlCenterController, start: Float, end: Float): Modifier =
+/**
+ * Pixel-style staggered shade reveal: modulates alpha and gently unfolds vertical offset
+ * between [start] and [end] of the pull without changing measured layout height.
+ */
+private fun Modifier.ccContentFade(
+    controller: ControlCenterController,
+    start: Float,
+    end: Float,
+    unfoldOffsetDp: Dp = 0.dp,
+): Modifier =
     graphicsLayer {
         compositingStrategy = CompositingStrategy.ModulateAlpha
         val t = ((controller.progress.floatValue - start) / (end - start)).coerceIn(0f, 1f)
-        alpha = t * t * (3f - 2f * t)
+        val eased = t * t * (3f - 2f * t)
+        alpha = eased
+        if (unfoldOffsetDp > 0.dp) {
+            translationY = -(1f - eased) * unfoldOffsetDp.toPx()
+        }
     }
 
 /** Tile squish: 0.55 of the height at the start of the pull up to full at about 80% of it. */
@@ -672,7 +717,13 @@ internal fun ccChargeEstimate(ms: Long): String? {
 // ---- sliders -------------------------------------------------------------------------------
 
 @Composable
-private fun CcSliders(controller: ControlCenterController, cfg: CcConfig, snapshot: CcSnapshot) {
+private fun CcSliders(
+    controller: ControlCenterController,
+    cfg: CcConfig,
+    snapshot: CcSnapshot,
+    mirrorAlpha: Float = 1f,
+    onBrightnessDragging: (Boolean) -> Unit = {},
+) {
     val view = LocalView.current
     val scheme = MaterialTheme.colorScheme
     var brightness by remember { mutableFloatStateOf(snapshot.brightness) }
@@ -709,8 +760,14 @@ private fun CcSliders(controller: ControlCenterController, cfg: CcConfig, snapsh
                     haptics = cfg.haptics,
                     modifier = Modifier.weight(1f),
                     onChange = { brightness = it; controller.onBrightnessChange(it) },
-                    onDragging = { draggingBrightness = it },
-                    onFinished = { controller.onBrightnessFinished(brightness) },
+                    onDragging = {
+                        draggingBrightness = it
+                        onBrightnessDragging(it)
+                    },
+                    onFinished = {
+                        onBrightnessDragging(false)
+                        controller.onBrightnessFinished(brightness)
+                    },
                 )
                 if (is17) {
                     val auto = snapshot.autoBrightness
@@ -738,17 +795,19 @@ private fun CcSliders(controller: ControlCenterController, cfg: CcConfig, snapsh
             }
         }
         if (cfg.showVolume) {
-            sliderRow {
-                CcSlider(
-                    value = volume,
-                    icon = Icons.Rounded.VolumeUp,
-                    style = cfg.style,
-                    haptics = cfg.haptics,
-                    modifier = Modifier.fillMaxWidth(),
-                    onChange = { volume = it; controller.onVolumeChange(it) },
-                    onDragging = { draggingVolume = it },
-                    onFinished = { controller.state.requestRefresh(100L) },
-                )
+            Box(Modifier.graphicsLayer { alpha = mirrorAlpha }) {
+                sliderRow {
+                    CcSlider(
+                        value = volume,
+                        icon = Icons.Rounded.VolumeUp,
+                        style = cfg.style,
+                        haptics = cfg.haptics,
+                        modifier = Modifier.fillMaxWidth(),
+                        onChange = { volume = it; controller.onVolumeChange(it) },
+                        onDragging = { draggingVolume = it },
+                        onFinished = { controller.state.requestRefresh(100L) },
+                    )
+                }
             }
         }
     }
@@ -1255,15 +1314,21 @@ private fun CcTileGrid(
         ) { page ->
             CcTileRows(controller, cfg, pages[page], rowOffset = 0)
         }
-        // Page dots in the middle, pencil at the end, on one row like the stock shade.
+        // Page dots in the middle, pencil at the end, on a 48dp Pixel FooterBar row.
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(40.dp)
+                .height(48.dp)
                 .padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (pages.size > 1) CcPageDots(count = pages.size, current = pager.currentPage)
+            if (pages.size > 1) {
+                CcPageDots(
+                    count = pages.size,
+                    current = pager.currentPage,
+                    offsetFraction = pager.currentPageOffsetFraction,
+                )
+            }
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
@@ -1284,22 +1349,29 @@ private fun CcTileGrid(
 }
 
 @Composable
-private fun CcPageDots(count: Int, current: Int) {
+private fun CcPageDots(count: Int, current: Int, offsetFraction: Float = 0f) {
     val scheme = MaterialTheme.colorScheme
+    val fractionalPage = (current + offsetFraction).coerceIn(0f, (count - 1).coerceAtLeast(0).toFloat())
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 44.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(count) { i ->
-            val selected = i == current
-            val w by animateDpAsState(if (selected) 18.dp else 6.dp, label = "ccDotW")
+            val distance = abs(fractionalPage - i).coerceIn(0f, 1f)
+            val weight = 1f - distance
+            val dotWidth = (6f + 14f * weight).dp
+            val dotColor by animateColorAsState(
+                targetValue = scheme.onSurface.copy(alpha = 0.32f + 0.68f * weight),
+                animationSpec = tween(120),
+                label = "ccDotColor",
+            )
             Box(
                 Modifier
                     .height(6.dp)
-                    .width(w)
+                    .width(dotWidth)
                     .clip(CircleShape)
-                    .background(if (selected) scheme.onSurface else scheme.onSurface.copy(alpha = 0.35f))
+                    .background(dotColor),
             )
         }
     }
@@ -1872,9 +1944,21 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
     val art = media.art
     val hasArt = art != null && style != CC_STYLE_15
     val artAccent = remember(art) { if (art != null) extractArtAccent(art) else null }
-    val fg = if (hasArt) Color.White else scheme.onSurface
-    val playPillBg = if (hasArt && artAccent != null) artAccent else scheme.primary
-    val playPillFg = if (hasArt && artAccent != null) Color.White else scheme.onPrimary
+    val fg by animateColorAsState(
+        targetValue = if (hasArt) Color.White else scheme.onSurface,
+        animationSpec = tween(350),
+        label = "ccMediaFg",
+    )
+    val playPillBg by animateColorAsState(
+        targetValue = if (hasArt && artAccent != null) artAccent else scheme.primary,
+        animationSpec = tween(350),
+        label = "ccMediaPlayBg",
+    )
+    val playPillFg by animateColorAsState(
+        targetValue = if (hasArt && artAccent != null) Color.White else scheme.onPrimary,
+        animationSpec = tween(350),
+        label = "ccMediaPlayFg",
+    )
 
     Box(
         Modifier
@@ -1935,27 +2019,35 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                         Icon(Icons.Rounded.MusicNote, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
                     }
                 }
-                Column(
-                    Modifier
+                AnimatedContent(
+                    targetState = media.title to media.artist,
+                    transitionSpec = {
+                        (fadeIn(tween(220, delayMillis = 80)) + slideInHorizontally(tween(240)) { it / 10 })
+                            .togetherWith(fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 10 })
+                    },
+                    label = "ccMediaMetadata",
+                    modifier = Modifier
                         .weight(1f)
                         .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
-                ) {
-                    Text(
-                        media.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = fg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (media.artist.isNotBlank()) {
+                ) { (title, artist) ->
+                    Column {
                         Text(
-                            media.artist,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = fg.copy(alpha = 0.78f),
+                            title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = fg,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        if (artist.isNotBlank()) {
+                            Text(
+                                artist,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = fg.copy(alpha = 0.78f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
                 // Output switcher chip.
@@ -2212,12 +2304,28 @@ private fun CcSquigglySeekBar(
 @Composable
 private fun CcRoundButton(icon: ImageVector, description: String, accent: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.91f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        label = "ccRoundBtnScale",
+    )
     Box(
         Modifier
             .size(40.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(CircleShape)
             .background(if (accent) scheme.primaryContainer else scheme.surfaceContainerHigh.copy(alpha = 0.72f))
-            .pointerInput(Unit) { detectTapGestures { onClick() } },
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        pressed = true
+                        tryAwaitRelease()
+                        pressed = false
+                    },
+                    onTap = { onClick() },
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -2233,12 +2341,19 @@ private fun CcRoundButton(icon: ImageVector, description: String, accent: Boolea
 private fun CcFooter(controller: ControlCenterController) {
     val scheme = MaterialTheme.colorScheme
     val activeCount = controller.activeApps.value.size
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (activeCount > 0) {
+    Column(
+        modifier = Modifier.animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AnimatedVisibility(
+            visible = activeCount > 0,
+            enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 2 },
+            exit = fadeOut(tween(150)) + slideOutVertically(tween(180)) { it / 2 },
+        ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(42.dp)
+                    .height(40.dp)
                     .clip(CircleShape)
                     .background(scheme.surfaceContainerHigh.copy(alpha = 0.78f))
                     .pointerInput(Unit) {
