@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v2.5.6] — 2026-12-09
+
+### Spectra v2.5.6 (256) - Shade Cover Polish Update
+
+Opening the Control Center from the system Quick Settings is now cleaner.
+
+- Less flash of the system shade when the Control Center covers it
+- No more double animation as the system shade collapses
+- Actions after closing (settings, notifications, screenshot) now wait for the panel to finish closing instead of a fixed delay
+
+#### ✨ New Features
+- **controlcenter**: smooth Pixel-style motion, catchable gestures, render-thread blur & shade cover polish
+
+---
+
+
 ## [v2.5.1] — 2026-12-09
 
 ### Spectra v2.5.1 (251) - Polish & Bug Fixes Update

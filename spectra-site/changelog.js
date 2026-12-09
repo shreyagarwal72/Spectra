@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.5.6", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.5.6",
+    body: "### Spectra v2.5.6 (256) - Shade Cover Polish Update\n\nOpening the Control Center from the system Quick Settings is now cleaner.\n\n- Less flash of the system shade when the Control Center covers it\n- No more double animation as the system shade collapses\n- Actions after closing (settings, notifications, screenshot) now wait for the panel to finish closing instead of a fixed delay\n\n#### ✨ New Features\n- **controlcenter**: smooth Pixel-style motion, catchable gestures, render-thread blur & shade cover polish"
+  },
+  {
     version: "2.5.1", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.5.1",
     body: "### Spectra v2.5.1 (251) - Polish & Bug Fixes Update\n\nThe Control Center brightness slider now works smoothly and stays in sync with the system.\n\n- Brightness slider now uses Shizuku to control the display directly, so the screen follows your finger instantly\n- Slider stays in sync when brightness changes from the system panel, adaptive brightness or other apps\n- Fixed the slider jumping back after letting go\n- Fixed brightness not changing in adaptive mode\n\n#### 🐛 Bug Fixes\n- **controlcenter**: Shizuku IDisplayManager brightness slider & sync (v2.5.1)"
   },
