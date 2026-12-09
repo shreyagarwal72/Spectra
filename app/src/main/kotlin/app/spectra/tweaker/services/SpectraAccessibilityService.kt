@@ -144,6 +144,8 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
     private var ccClosedAt = 0L
+    // Extra "collapse the system shade" attempts, used only if it is still reported after the cover.
+    private var ccQsDismissRetries = 0
     private var ccOpenedAt = 0L
     private var ccLastPullPanel = app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS
     private var ccLastPullAt = 0L
@@ -498,7 +500,10 @@ class SpectraAccessibilityService : AccessibilityService() {
     // ---- Control Center ----------------------------------------------------------------
 
     /** Opens the panel with the spring animation. No-op when it is already on screen. */
-    fun openControlCenter(panel: Int = app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS) {
+    fun openControlCenter(
+        panel: Int = app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS,
+        coverSystemShade: Boolean = false,
+    ) {
         mainScope.launch {
             if (ccController != null) return@launch
             ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
@@ -506,7 +511,16 @@ class SpectraAccessibilityService : AccessibilityService() {
             val c = newControlCenter()
             if (c.prepare(panel)) {
                 ccController = c
-                c.settle(0f, 1f)
+                if (coverSystemShade) {
+                    // Cover the system Quick Settings: start part way down and collapse the
+                    // system shade only once the panel hides it, instead of after fixed delays.
+                    c.coverOpen {
+                        ccQsDismissRetries = 2
+                        performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+                    }
+                } else {
+                    c.settle(0f, 1f)
+                }
             }
         }
     }
@@ -517,13 +531,53 @@ class SpectraAccessibilityService : AccessibilityService() {
         a11y = this,
         onClosed = {
             ccController = null
+            ccPrewarmed = false
+            ccQsDismissRetries = 0
             ccClosedAt = System.currentTimeMillis()
         },
     )
 
+    // True while the controller was pre-built on touch down and the pull has not started yet.
+    private var ccPrewarmed = false
+
     private val ccSink = object : app.spectra.tweaker.features.controlcenter.CcGestureSink {
+        override fun onTouchDown(panel: Int) {
+            if (!ccEnabled || ccController != null) return
+            ccOpenedForegroundPkg = currentForegroundPkg ?: runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
+            ccOpenedAt = System.currentTimeMillis()
+            val c = newControlCenter()
+            if (runCatching { c.prepare(panel) }.getOrDefault(false)) {
+                ccController = c
+                ccPrewarmed = true
+            }
+        }
+
+        override fun onTouchAbandoned() {
+            if (!ccPrewarmed) return
+            ccPrewarmed = false
+            // A touch that never became a pull must not look like a closed panel (the closed
+            // timestamp debounces the system shade cover).
+            val prev = ccClosedAt
+            runCatching { ccController?.dismissNow() }
+            ccClosedAt = prev
+        }
+
         override fun onPullStart(panel: Int): Boolean {
-            if (!ccEnabled || ccController != null) return false
+            if (ccPrewarmed && ccController != null) {
+                ccPrewarmed = false
+                ccLastPullPanel = panel
+                ccLastPullAt = System.currentTimeMillis()
+                app.spectra.tweaker.features.controlcenter.CcDebugState.lastPullStartPanel.value =
+                    if (panel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS) {
+                        "Notifications"
+                    } else {
+                        "Controls"
+                    }
+                return true
+            }
+            if (!ccEnabled) return false
+            // A pull that starts while a session is still animating catches it mid-flight.
+            ccController?.let { existing -> return runCatching { existing.beginPull() }.getOrDefault(false) }
             ccLastPullPanel = panel
             ccLastPullAt = System.currentTimeMillis()
             app.spectra.tweaker.features.controlcenter.CcDebugState.lastPullStartPanel.value =
@@ -1003,21 +1057,21 @@ class SpectraAccessibilityService : AccessibilityService() {
         // (but never when the notification shade opened or right after a notification-panel pull).
         val recentNotifPull = ccLastPullPanel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS &&
             System.currentTimeMillis() - ccLastPullAt < 1500L
+        // The system shade can still be animating open when the cover collapses it: if it is
+        // reported again while the panel is up, collapse it once more (event based, no timers).
+        if (ccQsDismissRetries > 0 && ccController != null && !ours &&
+            app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
+        ) {
+            ccQsDismissRetries--
+            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        }
         if (ccEnabled && ccCoverQs && !ours && ccController == null && !recentNotifPull &&
             System.currentTimeMillis() - ccClosedAt > 900L &&
             app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
         ) {
             val locked = (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
             if (!locked || ccAllowLocked) {
-                openControlCenter()
-                // The system shade is still open underneath: collapse it right away, and once more
-                // in case it was still animating open.
-                mainScope.launch {
-                    delay(30L)
-                    performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
-                    delay(280L)
-                    if (ccController != null) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
-                }
+                openControlCenter(coverSystemShade = true)
                 return
             }
         }

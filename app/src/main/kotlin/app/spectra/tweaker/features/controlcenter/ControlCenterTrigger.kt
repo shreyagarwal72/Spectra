@@ -28,6 +28,12 @@ object CcDebugState {
 
 /** Receives a pull-down that starts in the edge zone. */
 interface CcGestureSink {
+    /** A finger touched the edge zone. Pre-build the window here so the pull has no first-frame cost. */
+    fun onTouchDown(panel: Int) {}
+
+    /** The touch ended without becoming a pull. Drop whatever [onTouchDown] prepared. */
+    fun onTouchAbandoned() {}
+
     /** A downward pull began. [panel] is a ControlCenterController.PANEL_* value. Return false if it cannot be shown. */
     fun onPullStart(panel: Int): Boolean
 
@@ -213,6 +219,12 @@ class ControlCenterEdgeZone(
             onConfig()
         }
 
+        private fun panelFor(x: Float): Int {
+            val splitX = if (width > 0) width / 2f else resources.displayMetrics.widthPixels / 2f
+            return if (isSplit() && x < splitX) ControlCenterController.PANEL_NOTIFICATIONS
+            else ControlCenterController.PANEL_CONTROLS
+        }
+
         override fun onTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
@@ -222,6 +234,7 @@ class ControlCenterEdgeZone(
                     rejected = false
                     tracker?.recycle()
                     tracker = VelocityTracker.obtain().also { it.addMovement(e) }
+                    sink.onTouchDown(panelFor(downX))
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -229,10 +242,7 @@ class ControlCenterEdgeZone(
                     val dy = e.rawY - downY
                     val dx = e.rawX - downX
                     if (!pulling && !rejected && dy > slop * 0.7f && dy >= abs(dx) * 0.8f) {
-                        val splitX = if (width > 0) width / 2f else resources.displayMetrics.widthPixels / 2f
-                        val panel = if (isSplit() && downX < splitX)
-                            ControlCenterController.PANEL_NOTIFICATIONS else ControlCenterController.PANEL_CONTROLS
-                        pulling = sink.onPullStart(panel)
+                        pulling = sink.onPullStart(panelFor(downX))
                         rejected = !pulling
                         pullStartY = e.rawY
                     }
@@ -246,6 +256,7 @@ class ControlCenterEdgeZone(
                     tracker?.recycle()
                     tracker = null
                     if (pulling) sink.onPullEnd(if (e.actionMasked == MotionEvent.ACTION_CANCEL) 0f else vy)
+                    else sink.onTouchAbandoned()
                     pulling = false
                     return true
                 }

@@ -113,6 +113,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -134,6 +135,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -197,23 +199,6 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
         snapshotFlow { controller.progress.floatValue }.collect { controller.applyBlur(it) }
     }
 
-    // Spring to open or closed whenever the controller asks (release, tap, tile, Back).
-    val token = controller.settleToken.intValue
-    LaunchedEffect(token) {
-        val target = controller.settleTarget ?: return@LaunchedEffect
-        animate(
-            initialValue = controller.progress.floatValue,
-            targetValue = target,
-            initialVelocity = controller.settleVelocity,
-            animationSpec = spring(
-                dampingRatio = if (target > 0f) 0.82f else 1f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-        ) { value, _ -> controller.progress.floatValue = value }
-        controller.progress.floatValue = target
-        controller.onSettled(target)
-    }
-
     val scrimBase = if (dark) Color.Black else Color.White
     val dim = if (controller.hasBlur) cfg.dim else maxOf(cfg.dim, 0.6f)
 
@@ -229,7 +214,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = controller.progress.floatValue.coerceIn(0f, 1f)
+                        alpha = (controller.progress.floatValue / DIM_RAMP_END).coerceIn(0f, 1f)
                         scaleX = 1.1f
                         scaleY = 1.1f
                     }
@@ -242,7 +227,9 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             Modifier
                 .fillMaxSize()
                 .drawBehind {
-                    val a = (dim * controller.progress.floatValue).coerceIn(0f, 0.92f)
+                    // Dim and scrim are done after the first ~30% of the pull, like the Pixel shade.
+                    val ramp = (controller.progress.floatValue / DIM_RAMP_END).coerceIn(0f, 1f)
+                    val a = (dim * ramp).coerceIn(0f, 0.92f)
                     drawRect(scrimBase.copy(alpha = a))
                 }
                 .pointerInput(open) {
@@ -255,23 +242,19 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .widthIn(max = 600.dp)
-                .onSizeChanged { controller.panelHeightPx = it.height }
+                .onSizeChanged { controller.onPanelMeasured(it.height) }
                 .graphicsLayer {
                     val p = controller.progress.floatValue
+                    // Slides only: the bottom edge follows the finger 1:1, nothing is stretched or faded.
                     translationY = -(1f - p) * size.height
-                    alpha = (p * 2f).coerceIn(0f, 1f)
-                    // Subtle vertical squish as the shade pulls open/collapses, matching Pixel's SquishTile feel.
-                    val squish = (0.86f + 0.14f * p.coerceIn(0f, 1f)).coerceAtMost(1.03f)
-                    scaleY = squish
-                    transformOrigin = TransformOrigin(0.5f, 0f)
                 }
-                .ccSwipeToClose(open && !editing && scroll.maxValue == 0, controller)
+                .ccSwipeToClose(!editing && scroll.maxValue == 0, controller)
                 .heightIn(max = screenHeight)
                 .verticalScroll(scroll)
                 .padding(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!editing) CcHeader(snapshot)
+            if (!editing) Box(Modifier.ccContentFade(controller, 0.05f, 0.5f)) { CcHeader(snapshot) }
             if (controller.panel.intValue == ControlCenterController.PANEL_NOTIFICATIONS) {
                 // One shade: a compact quick settings strip on top. Pulling it down morphs the
                 // shade into the full quick settings (the "second pull").
@@ -299,7 +282,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     CcFooter(controller)
                 }
             } else {
-                if (!editing) CcSliders(controller, cfg, snapshot)
+                if (!editing) Box(Modifier.ccContentFade(controller, 0.1f, 0.55f)) { CcSliders(controller, cfg, snapshot) }
 
                 if (editing) {
                     CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
@@ -309,14 +292,16 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 }
 
                 if (!editing && cfg.showMedia && media != null) {
-                    CcMediaCard(
-                        media,
-                        cfg.style,
-                        onOpenApp = { controller.openMediaApp(media.packageName) },
-                        onOutput = { showOutputSheet = true },
-                    )
+                    Box(Modifier.ccContentFade(controller, 0.25f, 0.7f)) {
+                        CcMediaCard(
+                            media,
+                            cfg.style,
+                            onOpenApp = { controller.openMediaApp(media.packageName) },
+                            onOutput = { showOutputSheet = true },
+                        )
+                    }
                 }
-                if (!editing) CcFooter(controller)
+                if (!editing) Box(Modifier.ccContentFade(controller, 0.3f, 0.75f)) { CcFooter(controller) }
             }
             CcGrabber()
         }
@@ -339,10 +324,54 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
     }
 }
 
+/** Share of the pull after which the dim and scrim are fully in. */
+private const val DIM_RAMP_END = 0.3f
+
+/** Content alpha curve, separate from the panel position: fades in between [start] and [end] of the pull. */
+private fun Modifier.ccContentFade(controller: ControlCenterController, start: Float, end: Float): Modifier =
+    graphicsLayer {
+        val t = ((controller.progress.floatValue - start) / (end - start)).coerceIn(0f, 1f)
+        alpha = t * t * (3f - 2f * t)
+    }
+
+/** Tile squish: 0.55 of the height at the start of the pull up to full at about 80% of it. */
+private fun ccSquish(p: Float): Float {
+    val t = (p / 0.8f).coerceIn(0f, 1f)
+    return 0.55f + 0.45f * (1f - (1f - t) * (1f - t))
+}
+
+/** Full (unsquished) row heights, so the grid keeps its real size while the rows squish. */
+private class CcSquishHolder {
+    val full = HashMap<Int, Int>()
+}
+
 /**
- * Upward drag anywhere on the open panel closes it, following the finger. It watches in the
- * Initial pass so it can claim the drag before the tiles do, but only starts for a mostly
- * vertical, upward move, so sliders (horizontal) and taps are untouched.
+ * Shrinks the row's layout height with the content clipped, not scaled: icons and text are
+ * never stretched. Reading progress here re-lays out, it never recomposes.
+ */
+private fun Modifier.ccSquishRow(controller: ControlCenterController, holder: CcSquishHolder, key: Int): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        holder.full[key] = placeable.height
+        val h = (placeable.height * ccSquish(controller.progress.floatValue)).roundToInt()
+        layout(placeable.width, h) { placeable.place(0, 0) }
+    }.clipToBounds()
+
+/** Gives back the height the squished rows gave up, so the panel's own height (and the 1:1 pull) stays fixed. */
+private fun Modifier.ccSquishReserve(controller: ControlCenterController, holder: CcSquishHolder): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val full = holder.full.values.sum()
+        val deficit = ((1f - ccSquish(controller.progress.floatValue)) * full).roundToInt()
+        layout(placeable.width, placeable.height + deficit) { placeable.place(0, 0) }
+    }
+
+/**
+ * Drag anywhere on the panel, also while it is still animating open or closed. A finger that
+ * lands on a moving panel stops it (and takes over its velocity); dragging then follows the
+ * finger, up to close or, on a caught panel, down to reopen. It watches in the Initial pass so
+ * it can claim the drag before the tiles do, but only starts for a mostly vertical move, so
+ * sliders (horizontal) and taps are untouched.
  */
 private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterController): Modifier {
     if (!enabled) return this
@@ -350,6 +379,8 @@ private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterC
         val slop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            controller.catchPanel()
+            val caught = controller.isCaught
             val tracker = VelocityTracker()
             tracker.addPosition(down.uptimeMillis, down.position)
             var totalX = 0f
@@ -366,12 +397,14 @@ private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterC
                 val delta = change.positionChange()
                 totalX += delta.x
                 totalY += delta.y
-                if (!dragging && -totalY > slop && -totalY > abs(totalX)) dragging = true
+                if (!dragging && abs(totalY) > slop && abs(totalY) > abs(totalX) && (caught || totalY < 0f)) dragging = true
                 if (dragging) {
                     change.consume()
                     controller.dragBy(delta.y / controller.panelHeightPx.coerceAtLeast(1))
                 }
             }
+            // Lifted (or cancelled) without dragging: carry on to where the panel was heading.
+            controller.releaseCatch()
         }
     }
 }
@@ -864,9 +897,10 @@ private class CcBounceState {
 
     suspend fun setPressed(pressed: Boolean) {
         if (pressed) {
-            widthBounceDp.animateTo(8f, spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium))
+            // 8dp out in 167 ms, back in 167 ms (the 334 ms bounce), no spring wobble.
+            widthBounceDp.animateTo(8f, tween(167, easing = CcBounceStartEasing))
         } else {
-            widthBounceDp.animateTo(0f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow))
+            widthBounceDp.animateTo(0f, tween(167, easing = CcBounceStartEasing))
         }
     }
 
@@ -1245,15 +1279,20 @@ private fun CcTileRows(
 ) {
     val view = LocalView.current
     val is17 = cfg.style == CC_STYLE_17
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val holder = remember { CcSquishHolder() }
+    holder.full.keys.retainAll { it < rows.size }
+    Column(Modifier.ccSquishReserve(controller, holder), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         rows.forEachIndexed { rowIndex, row ->
-            // Staggered entrance: each row trails the pull a little more than the one above.
-            val lag = (rowIndex + rowOffset) * 0.08f
-            val rowMod = Modifier.graphicsLayer {
-                val p = ((controller.progress.floatValue - lag) / (1f - lag).coerceAtLeast(0.2f)).coerceIn(0f, 1f)
-                alpha = p
-                translationY = (1f - p) * 24.dp.toPx()
-            }
+            // Staggered entrance: each row starts a little after the one above and fades in
+            // over a short window, sliding only a few dp (Pixel's rows barely travel).
+            val lag = ((rowIndex + rowOffset) * 0.05f).coerceAtMost(0.3f)
+            val rowMod = Modifier
+                .graphicsLayer {
+                    val t = ((controller.progress.floatValue - lag) / 0.5f).coerceIn(0f, 1f)
+                    alpha = t * t * (3f - 2f * t)
+                    translationY = (1f - t) * 12.dp.toPx()
+                }
+                .ccSquishRow(controller, holder, rowIndex)
             if (CcTiles.isLargeRow(row)) {
                 Row(rowMod, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val big = row.first()

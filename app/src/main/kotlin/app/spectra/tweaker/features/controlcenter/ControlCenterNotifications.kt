@@ -178,7 +178,7 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
                     .background(scheme.surfaceContainerHigh.copy(alpha = 0.9f))
                     .pointerInput(Unit) {
                         detectTapGestures {
-                            controller.closeThen(220L) {
+                            controller.closeThen {
                                 app.spectra.tweaker.utils.PermissionManager.openNotificationListenerSettings(context)
                             }
                         }
@@ -233,7 +233,7 @@ private fun CcNotifCard(controller: ControlCenterController, n: CcNotif, shape: 
                 detectTapGestures {
                     val pi = n.intent
                     if (pi != null) {
-                        controller.closeThen(120L) { runCatching { pi.send() } }
+                        controller.closeThen { runCatching { pi.send() } }
                     } else {
                         controller.openMediaApp(n.pkg)
                     }
