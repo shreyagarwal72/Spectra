@@ -126,6 +126,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -165,22 +166,19 @@ internal fun ControlCenterRoot(controller: ControlCenterController) {
         traced[0] = true
         android.os.Trace.beginSection("CcFirstComposition")
     }
-    try {
-        val dark = when (cfg.theme) {
-            CcPrefs.THEME_DARK -> true
-            CcPrefs.THEME_LIGHT -> false
-            else -> isSystemInDarkTheme()
-        }
-        SpectraExpressiveTheme(
-            darkTheme = dark,
-            dynamicColor = cfg.dynamicColor,
-            customPrimaryHex = if (cfg.dynamicColor) "" else cfg.customHex,
-        ) {
-            CcSurface(controller, cfg, dark)
-        }
-    } finally {
-        if (doTrace) android.os.Trace.endSection()
+    val dark = when (cfg.theme) {
+        CcPrefs.THEME_DARK -> true
+        CcPrefs.THEME_LIGHT -> false
+        else -> isSystemInDarkTheme()
     }
+    SpectraExpressiveTheme(
+        darkTheme = dark,
+        dynamicColor = cfg.dynamicColor,
+        customPrimaryHex = if (cfg.dynamicColor) "" else cfg.customHex,
+    ) {
+        CcSurface(controller, cfg, dark)
+    }
+    if (doTrace) android.os.Trace.endSection()
 }
 
 private fun statusBarHeightDp(context: Context): Dp {
@@ -340,6 +338,7 @@ private const val DIM_RAMP_END = 0.3f
 /** Content alpha curve, separate from the panel position: fades in between [start] and [end] of the pull. */
 private fun Modifier.ccContentFade(controller: ControlCenterController, start: Float, end: Float): Modifier =
     graphicsLayer {
+        compositingStrategy = CompositingStrategy.ModulateAlpha
         val t = ((controller.progress.floatValue - start) / (end - start)).coerceIn(0f, 1f)
         alpha = t * t * (3f - 2f * t)
     }
@@ -350,30 +349,20 @@ private fun ccSquish(p: Float): Float {
     return 0.55f + 0.45f * (1f - (1f - t) * (1f - t))
 }
 
-/** Full (unsquished) row heights, so the grid keeps its real size while the rows squish. */
-private class CcSquishHolder {
-    val full = HashMap<Int, Int>()
-}
-
 /**
- * Shrinks the row's layout height with the content clipped, not scaled: icons and text are
- * never stretched. Reading progress here re-lays out, it never recomposes.
+ * Render-thread-only row squish: clips the bottom of the row without relayout so the panel's
+ * measured height stays fixed and 1:1 finger tracking never shifts.
  */
-private fun Modifier.ccSquishRow(controller: ControlCenterController, holder: CcSquishHolder, key: Int): Modifier =
-    layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        holder.full[key] = placeable.height
-        val h = (placeable.height * ccSquish(controller.progress.floatValue)).roundToInt()
-        layout(placeable.width, h) { placeable.place(0, 0) }
-    }.clipToBounds()
-
-/** Gives back the height the squished rows gave up, so the panel's own height (and the 1:1 pull) stays fixed. */
-private fun Modifier.ccSquishReserve(controller: ControlCenterController, holder: CcSquishHolder): Modifier =
-    layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val full = holder.full.values.sum()
-        val deficit = ((1f - ccSquish(controller.progress.floatValue)) * full).roundToInt()
-        layout(placeable.width, placeable.height + deficit) { placeable.place(0, 0) }
+private fun Modifier.ccRenderSquish(controller: ControlCenterController): Modifier =
+    drawWithContent {
+        val sq = ccSquish(controller.progress.floatValue)
+        if (sq >= 0.999f) {
+            drawContent()
+        } else {
+            clipRect(bottom = size.height * sq) {
+                this@drawWithContent.drawContent()
+            }
+        }
     }
 
 /**
@@ -1289,20 +1278,21 @@ private fun CcTileRows(
 ) {
     val view = LocalView.current
     val is17 = cfg.style == CC_STYLE_17
-    val holder = remember { CcSquishHolder() }
-    holder.full.keys.retainAll { it < rows.size }
-    Column(Modifier.ccSquishReserve(controller, holder), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         rows.forEachIndexed { rowIndex, row ->
             // Staggered entrance: each row starts a little after the one above and fades in
             // over a short window, sliding only a few dp (Pixel's rows barely travel).
             val lag = ((rowIndex + rowOffset) * 0.05f).coerceAtMost(0.3f)
             val rowMod = Modifier
                 .graphicsLayer {
-                    val t = ((controller.progress.floatValue - lag) / 0.5f).coerceIn(0f, 1f)
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                    val p = controller.progress.floatValue
+                    val t = ((p - lag) / 0.5f).coerceIn(0f, 1f)
+                    val sq = ccSquish(p)
                     alpha = t * t * (3f - 2f * t)
-                    translationY = (1f - t) * 12.dp.toPx()
+                    translationY = (1f - t) * 12.dp.toPx() - (1f - sq) * rowIndex * 14.dp.toPx()
                 }
-                .ccSquishRow(controller, holder, rowIndex)
+                .ccRenderSquish(controller)
             if (CcTiles.isLargeRow(row)) {
                 Row(rowMod, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val big = row.first()

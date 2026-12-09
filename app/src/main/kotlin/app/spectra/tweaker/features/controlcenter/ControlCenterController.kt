@@ -45,7 +45,6 @@ import app.spectra.tweaker.features.powermenu.PowerMenuBackdrop
 import app.spectra.tweaker.features.powermenu.PowerMenuLauncher
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
 import app.spectra.tweaker.features.taskmanager.ActiveAppsHelper
-import app.spectra.tweaker.utils.SpectraLog
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -238,12 +237,20 @@ class ControlCenterController(
             }
             // Render-thread blur (hidden API); the window blur below is only the fallback.
             if (nativeBlur) {
-                val layer = CcBlurLayer(context)
+                val layer = CcBlurLayer(context).apply {
+                    onBlurUnavailable = {
+                        CcDebugState.blurPath.value = "SteppedWindowBlur"
+                        mainHandler.post { applyBlur(progress.floatValue) }
+                    }
+                }
                 blurLayer = layer
                 container.addView(
                     layer,
                     FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
                 )
+                CcDebugState.blurPath.value = "BackgroundBlurDrawable"
+            } else {
+                CcDebugState.blurPath.value = "ScreenshotFallback"
             }
             val compose = ComposeView(context).apply {
                 setContent { ControlCenterRoot(this@ControlCenterController) }
@@ -287,7 +294,7 @@ class ControlCenterController(
                     val elapsed = (SystemClock.uptimeMillis() - refMs).coerceAtLeast(0L)
                     CcDebugState.lastFirstFrameMs.value = elapsed
                     if (CcDebugState.debugLogEnabled.value) {
-                        SpectraLog.d("ControlCenter", "firstVisibleFrame=${elapsed}ms")
+                        android.util.Log.d("ControlCenter", "firstVisibleFrame=${elapsed}ms")
                     }
                     Trace.endSection()
                 }
@@ -435,7 +442,7 @@ class ControlCenterController(
             if (longestPullGapMs > 0L) {
                 CcDebugState.lastLongestPullGapMs.value = longestPullGapMs
                 if (CcDebugState.debugLogEnabled.value) {
-                    SpectraLog.d("ControlCenter", "longestPullGap=${longestPullGapMs}ms")
+                    android.util.Log.d("ControlCenter", "longestPullGap=${longestPullGapMs}ms")
                 }
             }
             lastDragUptimeMs = 0L
@@ -629,7 +636,10 @@ class ControlCenterController(
      * a frame; a trailing update makes sure the last value always lands.
      */
     fun applyBlur(p: Float) {
-        if (!nativeBlur) return
+        if (!nativeBlur) {
+            CcDebugState.blurPath.value = "ScreenshotFallback"
+            return
+        }
         val r = root ?: return
         val lp = params ?: return
         val clamped = p.coerceIn(0f, 1f)
@@ -637,9 +647,11 @@ class ControlCenterController(
         // Preferred: change the radius of the blur drawable, no WindowManager call at all.
         val layer = blurLayer
         if (layer != null && layer.state != CcBlurLayer.FAILED) {
+            CcDebugState.blurPath.value = "BackgroundBlurDrawable"
             layer.setBlurRadius((maxPx * clamped).toInt())
             return
         }
+        CcDebugState.blurPath.value = "SteppedWindowBlur"
         val atEnd = clamped <= 0f || clamped >= 1f
         val step = maxOf(BLUR_STEP_PX, 8)
         val raw = (maxPx * clamped).toInt()
