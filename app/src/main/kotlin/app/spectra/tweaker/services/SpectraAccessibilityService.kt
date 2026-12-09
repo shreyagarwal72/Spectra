@@ -143,6 +143,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var ccZoneWidth = 0.5f
     private var ccZoneHeight = 1f
     private var ccPassThrough = false
+    private var ccHideSystemShade = false
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
     private var ccClosedAt = 0L
@@ -180,10 +181,12 @@ class SpectraAccessibilityService : AccessibilityService() {
                     ccController?.dismissNow()
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     isScreenOn = false
+                    syncControlCenterZone()
                     if (lockSoundEnabled) playLockSound(lockSoundUri)
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     isScreenOn = true
+                    syncControlCenterZone()
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
                 }
@@ -200,6 +203,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     isScreenOn = true
+                    syncControlCenterZone()
                     if (FakeShutdownOverlay.isActive(ctx) && !FakeShutdownOverlay.authInFlight) {
                         FakeShutdownOverlay.bringToFront(ctx)
                         fakeShutdownLockJob?.cancel()
@@ -587,6 +591,50 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun replayTapAt(x: Float, y: Float, onDone: () -> Unit) {
+        val path = android.graphics.Path().apply { moveTo(x, y) }
+        val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0L, 10L)
+        val gesture = android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build()
+        val dispatched = runCatching {
+            dispatchGesture(
+                gesture,
+                object : GestureResultCallback() {
+                    override fun onCompleted(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                        onDone()
+                    }
+
+                    override fun onCancelled(gestureDescription: android.accessibilityservice.GestureDescription?) {
+                        onDone()
+                    }
+                },
+                null,
+            )
+        }.getOrDefault(false)
+        if (!dispatched) onDone()
+    }
+
+    private fun buildCcTriggerConfig(): app.spectra.tweaker.features.controlcenter.CcTriggerConfig {
+        val existing = ccZone?.buildTriggerConfig()
+        if (existing != null) return existing
+        val metrics = windowManager.currentWindowMetrics
+        val insetsTop = runCatching {
+            metrics.windowInsets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.statusBars()).top
+        }.getOrDefault(0)
+        val px = if (insetsTop > 0) insetsTop else {
+            val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+            if (id > 0) resources.getDimensionPixelSize(id) else (24f * resources.displayMetrics.density).toInt()
+        }
+        val minPx = (6f * resources.displayMetrics.density).toInt()
+        val heightPx = (px * ccZoneHeight.coerceIn(0.5f, 1.5f)).toInt().coerceAtLeast(minPx)
+        return app.spectra.tweaker.features.controlcenter.CcTriggerConfig(
+            side = ccZoneSide,
+            widthFraction = ccZoneWidth.coerceIn(0.2f, 1f),
+            edgeHeightPx = heightPx,
+            screenWidthPx = metrics.bounds.width(),
+            touchSlopPx = android.view.ViewConfiguration.get(this).scaledTouchSlop.toFloat(),
+        )
+    }
+
     private fun syncControlCenterZone() {
         mainScope.launch {
             app.spectra.tweaker.features.controlcenter.CcDebugState.savedZoneSide.value = ccZoneSide
@@ -596,20 +644,36 @@ class SpectraAccessibilityService : AccessibilityService() {
                 ccController?.release()
                 ccController = null
             }
-            if (ccEnabled && ccEdgeZoneOn) {
+            val locked = keyguardManager?.isKeyguardLocked == true
+            val unlockedOrAllowed = !locked || ccAllowLocked
+            val passThroughLive = ccEnabled && ccPassThrough &&
+                app.spectra.tweaker.features.controlcenter.CcDebugState.passThroughActive.value
+
+            if (ccEnabled && ccEdgeZoneOn && !passThroughLive) {
                 val zone = ccZone ?: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone(
-                    this@SpectraAccessibilityService, ccSink
+                    context = this@SpectraAccessibilityService,
+                    sink = ccSink,
+                    onReplayTap = { x, y, onDone -> replayTapAt(x, y, onDone) },
                 ).also { ccZone = it }
                 zone.show(ccZoneSide, ccZoneWidth, ccAllowLocked, ccZoneHeight)
             } else {
                 ccZone?.hide()
                 ccZone = null
                 app.spectra.tweaker.features.controlcenter.CcDebugState.zoneWindowAdded.value = false
-                ccController?.dismissNow()
+                if (!ccEnabled) ccController?.dismissNow()
             }
+
+            val triggerCfg = buildCcTriggerConfig()
             app.spectra.tweaker.features.controlcenter.CcPassThroughTrigger.sync(
-                this@SpectraAccessibilityService,
-                ccEnabled && ccPassThrough,
+                context = this@SpectraAccessibilityService,
+                enabled = ccEnabled && ccPassThrough,
+                gestureSink = ccSink,
+                config = triggerCfg,
+                active = ccEnabled && isScreenOn && unlockedOrAllowed,
+            )
+            app.spectra.tweaker.features.controlcenter.CcShadeSuppressor.sync(
+                context = this@SpectraAccessibilityService,
+                shouldSuppress = ccEnabled && ccHideSystemShade && isScreenOn && unlockedOrAllowed,
             )
         }
     }
@@ -630,6 +694,22 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch {
             AppPreferences.get(AppPreferences.CC_PASSTHROUGH_TOUCH, false).collect {
                 ccPassThrough = it
+                syncControlCenterZone()
+            }
+        }
+        scope.launch {
+            AppPreferences.get(AppPreferences.CC_HIDE_SYSTEM_SHADE, false).collect {
+                ccHideSystemShade = it
+                syncControlCenterZone()
+            }
+        }
+        scope.launch {
+            app.spectra.tweaker.shizuku.ShizukuManager.readyFlow.collect {
+                syncControlCenterZone()
+            }
+        }
+        scope.launch {
+            app.spectra.tweaker.features.controlcenter.CcDebugState.passThroughActive.collect {
                 syncControlCenterZone()
             }
         }
@@ -911,8 +991,16 @@ class SpectraAccessibilityService : AccessibilityService() {
             "home"             -> performGlobalAction(GLOBAL_ACTION_HOME)
             "recents"          -> performGlobalAction(GLOBAL_ACTION_RECENTS)
             "screenshot"       -> performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
-            "notifications"    -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
-            "quick_settings"   -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+            "notifications"    -> if (ccEnabled) {
+                openControlCenter(app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS)
+            } else {
+                performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
+            }
+            "quick_settings"   -> if (ccEnabled) {
+                openControlCenter(app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS)
+            } else {
+                performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
+            }
             "volume_panel"     -> runCatching { startService(Intent(this, VolumeOverlayService::class.java)) }
             "media_play_pause" -> {
                 val am = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager
@@ -996,11 +1084,12 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
 
-        if (ccEnabled && ccEdgeZoneOn && !ours &&
-            (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-                event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED)
-        ) {
+        if (ccEnabled && ccEdgeZoneOn && !ours) {
             isStatusBarHiddenOrNull()?.let { ccZone?.setFullscreen(it) }
+        }
+        if (isSystemUi) {
+            app.spectra.tweaker.features.controlcenter.CcDebugState.lastSystemUiEvent.value =
+                "${pkg ?: "?"} / ${cls?.substringAfterLast('.') ?: "?"} / ${text.take(40)}"
         }
 
         // Our own overlay (while showing, or just closed) must not look like a foreground change.
@@ -1066,26 +1155,36 @@ class SpectraAccessibilityService : AccessibilityService() {
             if (PowerDialogDetector.matches(pkg, cls)) return
         }
 
-        // Control Center: cover the system Quick Settings when it opens by any route
-        // (but never when the notification shade opened or right after a notification-panel pull).
-        val recentNotifPull = ccLastPullPanel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS &&
-            System.currentTimeMillis() - ccLastPullAt < 1500L
-        // The system shade can still be animating open when the cover collapses it: if it is
-        // reported again while the panel is up, collapse it once more (event based, no timers).
-        if (ccQsDismissRetries > 0 && ccController?.isSessionActive == true && !ours &&
-            app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
-        ) {
-            ccQsDismissRetries--
-            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
-        }
-        if (ccEnabled && ccCoverQs && !ours && ccController?.isSessionActive != true && !recentNotifPull &&
-            System.currentTimeMillis() - ccClosedAt > 900L &&
-            app.spectra.tweaker.features.controlcenter.CcShadeDetector.isQuickSettings(pkg, cls, text, ccCoverKeyword)
-        ) {
-            val locked = (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked
-            if (!locked || ccAllowLocked) {
-                openControlCenter(coverSystemShade = true)
+        // Control Center: cover or dismiss the system shade when it opens by any route.
+        val shadeKind = app.spectra.tweaker.features.controlcenter.CcShadeDetector.classify(
+            pkg = pkg,
+            cls = cls,
+            text = text,
+            keyword = ccCoverKeyword,
+        )
+        if (ccEnabled && ccCoverQs && !ours && shadeKind != app.spectra.tweaker.features.controlcenter.CcShadeDetector.ShadeKind.NONE) {
+            if (ccController?.isSessionActive == true) {
+                // Dismiss any stock shade that appears while Spectra's panel is already active.
+                performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+                if (ccQsDismissRetries > 0) ccQsDismissRetries--
                 return
+            }
+            val recentNotifPull = ccLastPullPanel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS &&
+                System.currentTimeMillis() - ccLastPullAt < 500L
+            val echoGuard = System.currentTimeMillis() - ccClosedAt < 250L
+            if (!recentNotifPull && !echoGuard) {
+                val locked = keyguardManager?.isKeyguardLocked == true
+                if (!locked || ccAllowLocked) {
+                    val targetPanel = if (shadeKind == app.spectra.tweaker.features.controlcenter.CcShadeDetector.ShadeKind.NOTIFICATION_SHADE &&
+                        ccZoneSide == app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_SPLIT
+                    ) {
+                        app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS
+                    } else {
+                        app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_CONTROLS
+                    }
+                    openControlCenter(panel = targetPanel, coverSystemShade = true)
+                    return
+                }
             }
         }
 
@@ -1297,6 +1396,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         ccController?.release(); ccController = null
         ccZone?.hide(); ccZone = null
         app.spectra.tweaker.features.controlcenter.CcPassThroughTrigger.stop(this)
+        app.spectra.tweaker.features.controlcenter.CcShadeSuppressor.stop(this)
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         unregisterPixelExtrasListeners()

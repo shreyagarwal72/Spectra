@@ -974,7 +974,7 @@ class ControlCenterController(
         private const val FLING_PX_PER_S = 1200f
         private const val QUICK_SWIPE_MAX_MS = 250L
 
-        private const val COVER_HEAD_START = 0.45f
+        private const val COVER_HEAD_START = 0.62f
         private const val COVER_READY_PROGRESS = 0.7f
         private const val COVER_DURATION_MS = 220
         private const val POST_CLOSE_SETTLE_MS = 32L

@@ -3,14 +3,19 @@ package app.spectra.tweaker.features.controlcenter
 
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.ServiceConnection
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.os.Binder
 import android.os.Build
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
+import android.os.Parcel
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -19,6 +24,7 @@ import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowManager
 import kotlinx.coroutines.flow.MutableStateFlow
+import rikka.shizuku.Shizuku
 import kotlin.math.abs
 
 object CcDebugState {
@@ -30,12 +36,21 @@ object CcDebugState {
     val lastLongestPullGapMs = MutableStateFlow(-1L)
     val blurPath = MutableStateFlow("Unknown")
     val passThroughStatus = MutableStateFlow("Off")
+    val passThroughActive = MutableStateFlow(false)
+    val suppressStatus = MutableStateFlow("Off")
     val unmappedTileSpecs = MutableStateFlow<List<String>>(emptyList())
+
+    // Phase 0 diagnostic counters
+    val stripTouchesSeen = MutableStateFlow(0)
+    val stripTouchesRejected = MutableStateFlow(0)
+    val lastSystemUiEvent = MutableStateFlow("None")
+    val zoneBoundsText = MutableStateFlow("Unknown")
+    val crossWindowBlurEnabled = MutableStateFlow(false)
 
     @Volatile var lastActionDownUptimeMs: Long = 0L
 }
 
-/** Receives a pull-down that starts in the edge zone. */
+/** Receives a pull-down that starts in the edge zone or Shizuku input monitor. */
 interface CcGestureSink {
     /** A finger touched the edge zone. */
     fun onTouchDown(panel: Int) {}
@@ -54,44 +69,86 @@ interface CcGestureSink {
 }
 
 /**
- * Recognises the system Quick Settings window, so the Spectra panel can cover it when the user
- * opens it by any route (two-finger swipe, a second pull, another app asking for it).
+ * Classifies SystemUI window events into [ShadeKind.QUICK_SETTINGS], [ShadeKind.NOTIFICATION_SHADE],
+ * or [ShadeKind.NONE].
  *
- * The match is on the window's announced text or class: stock SystemUI announces
- * "Quick settings." for the expanded panel. [keyword] lets a phone with a translated or
- * customised SystemUI use its own word instead.
+ * Uses a Pixel / AOSP / OEM class and resource-id allow-list first, then falls back to localized
+ * text or user-supplied [keyword].
  */
 object CcShadeDetector {
-    fun isQuickSettings(pkg: String?, cls: String?, text: String, keyword: String): Boolean {
-        if (pkg.isNullOrBlank() || !pkg.contains("systemui", ignoreCase = true)) return false
-        val haystack = ((cls ?: "") + " " + text).lowercase()
-        val custom = keyword.trim().lowercase()
-        if (custom.isNotEmpty()) return haystack.contains(custom)
-        // Do not hijack the system notification shade as Quick Settings.
-        if (haystack.contains("notification shade") ||
-            (haystack.contains("notifications") && !haystack.contains("quick settings") && !haystack.contains("quicksettings"))
-        ) {
-            return false
+    enum class ShadeKind { NONE, NOTIFICATION_SHADE, QUICK_SETTINGS }
+
+    private val qsIdentifiers = listOf(
+        "quick settings",
+        "quicksettings",
+        "qspanel",
+        "qs_panel",
+        "quick_settings_panel",
+        "qs_container",
+        "qs_frame",
+        "control center",
+        "controlcenter",
+        "control_center",
+        "oplus_qs",
+    )
+
+    private val notifIdentifiers = listOf(
+        "notification shade",
+        "notificationshade",
+        "notification_shade",
+        "notification_panel",
+        "notificationpanel",
+        "notification_stack_scroller",
+        "shade_window",
+    )
+
+    fun classify(
+        pkg: String?,
+        cls: String?,
+        text: String,
+        viewId: String? = null,
+        keyword: String = "",
+    ): ShadeKind {
+        if (pkg.isNullOrBlank() || !pkg.contains("systemui", ignoreCase = true)) {
+            return ShadeKind.NONE
         }
-        return haystack.contains("quick settings") ||
-            haystack.contains("quicksettings") ||
-            haystack.contains("qspanel") ||
-            haystack.contains("qs_panel") ||
-            haystack.contains("control center") ||
-            haystack.contains("controlcenter") ||
-            haystack.contains("control_center")
+        val haystack = buildString {
+            if (!cls.isNullOrBlank()) append(cls).append(' ')
+            if (!viewId.isNullOrBlank()) append(viewId).append(' ')
+            if (text.isNotBlank()) append(text)
+        }.lowercase()
+
+        val custom = keyword.trim().lowercase()
+        if (custom.isNotEmpty() && haystack.contains(custom)) {
+            return ShadeKind.QUICK_SETTINGS
+        }
+        if (qsIdentifiers.any { haystack.contains(it) }) {
+            return ShadeKind.QUICK_SETTINGS
+        }
+        if (notifIdentifiers.any { haystack.contains(it) } ||
+            haystack.trim() == "notifications" ||
+            haystack.contains("notifications ")
+        ) {
+            return ShadeKind.NOTIFICATION_SHADE
+        }
+        return ShadeKind.NONE
     }
+
+    fun isQuickSettings(pkg: String?, cls: String?, text: String, keyword: String): Boolean =
+        classify(pkg, cls, text, null, keyword) == ShadeKind.QUICK_SETTINGS
 }
 
 /**
- * A thin invisible strip along the top edge (right half by default, like the iOS Control Center).
- * A downward swipe that starts on it pulls the Spectra panel down, following the finger. It is
- * an accessibility overlay, so it needs no extra permission. While the phone is locked it is
- * made untouchable (unless allowed), so the system's own lock screen shade keeps working.
+ * A thin invisible strip along the top edge (split left/right by default).
+ *
+ * A downward swipe that starts on it pulls the Spectra panel down, following the finger.
+ * Non-pull taps are optionally replayed underneath via [onReplayTap] (Accessibility gesture
+ * dispatch) so status-bar icons and heads-up notifications remain reachable in Tier A.
  */
 class ControlCenterEdgeZone(
     private val context: Context,
     private val sink: CcGestureSink,
+    private val onReplayTap: ((x: Float, y: Float, onDone: () -> Unit) -> Unit)? = null,
 ) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
@@ -103,6 +160,7 @@ class ControlCenterEdgeZone(
     private var heightScale = 1f
     private var allowLocked = false
     private var fullscreen = false
+    private var replayUntouchable = false
     private var receiverRegistered = false
 
     private val lockReceiver = object : BroadcastReceiver() {
@@ -120,18 +178,22 @@ class ControlCenterEdgeZone(
         this.heightScale = heightScale.coerceIn(0.5f, 1.5f)
         this.allowLocked = allowLocked
         CcDebugState.savedZoneSide.value = side
+        CcDebugState.crossWindowBlurEnabled.value = windowManager.isCrossWindowBlurEnabled
         if (view == null) {
             val v = ZoneView(
                 context = context,
                 sink = sink,
-                isSplit = { this.side == CcPrefs.ZONE_SPLIT },
+                getConfig = { buildTriggerConfig() },
                 onConfig = { handler.post(relayout) },
                 onStatusBarVisibility = { visible -> setFullscreen(!visible) },
+                onTapReplay = { x, y -> replayTap(x, y) },
             )
+            val lp = buildParams()
             try {
-                windowManager.addView(v, buildParams())
+                windowManager.addView(v, lp)
                 view = v
                 CcDebugState.zoneWindowAdded.value = true
+                updateBoundsDebug(lp)
             } catch (_: Exception) {
                 CcDebugState.zoneWindowAdded.value = false
                 return
@@ -153,6 +215,7 @@ class ControlCenterEdgeZone(
 
     fun hide() {
         handler.removeCallbacksAndMessages(null)
+        replayUntouchable = false
         if (receiverRegistered) {
             runCatching { context.unregisterReceiver(lockReceiver) }
             receiverRegistered = false
@@ -160,6 +223,25 @@ class ControlCenterEdgeZone(
         view?.let { runCatching { windowManager.removeView(it) } }
         view = null
         CcDebugState.zoneWindowAdded.value = false
+        CcDebugState.zoneBoundsText.value = "Hidden"
+    }
+
+    private fun replayTap(x: Float, y: Float) {
+        val replay = onReplayTap ?: return
+        replayUntouchable = true
+        applyTouchable()
+        var restored = false
+        val restore = {
+            if (!restored) {
+                restored = true
+                replayUntouchable = false
+                applyTouchable()
+            }
+        }
+        handler.postDelayed(restore, 300L)
+        replay(x, y) {
+            handler.post(restore)
+        }
     }
 
     private fun registerReceiver() {
@@ -178,6 +260,17 @@ class ControlCenterEdgeZone(
             receiverRegistered = true
         } catch (_: Exception) {
         }
+    }
+
+    fun buildTriggerConfig(): CcTriggerConfig {
+        val screenWidth = windowManager.currentWindowMetrics.bounds.width()
+        return CcTriggerConfig(
+            side = side,
+            widthFraction = widthFraction,
+            edgeHeightPx = statusBarHeightPx(),
+            screenWidthPx = screenWidth,
+            touchSlopPx = ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
+        )
     }
 
     private fun statusBarHeightPx(): Int {
@@ -226,34 +319,63 @@ class ControlCenterEdgeZone(
             lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         }
         runCatching { windowManager.updateViewLayout(v, lp) }
+        updateBoundsDebug(lp)
     }
 
     private fun applyTouchable() {
         val v = view ?: return
         val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
-        val blocked = !allowLocked && keyguard.isKeyguardLocked
+        val blocked = replayUntouchable || (!allowLocked && keyguard.isKeyguardLocked)
         val isBlocked = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE != 0
         if (blocked == isBlocked) return
         lp.flags = if (blocked) lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         else lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
         runCatching { windowManager.updateViewLayout(v, lp) }
+        updateBoundsDebug(lp)
+    }
+
+    private fun updateBoundsDebug(lp: WindowManager.LayoutParams) {
+        val wStr = if (lp.width == WindowManager.LayoutParams.MATCH_PARENT) "MATCH" else "${lp.width}px"
+        val touchable = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0
+        CcDebugState.zoneBoundsText.value = "${wStr}x${lp.height}px touch=$touchable fs=$fullscreen"
     }
 
     private class ZoneView(
         context: Context,
         private val sink: CcGestureSink,
-        private val isSplit: () -> Boolean,
+        private val getConfig: () -> CcTriggerConfig,
         private val onConfig: () -> Unit,
         private val onStatusBarVisibility: (Boolean) -> Unit,
+        private val onTapReplay: (x: Float, y: Float) -> Unit,
     ) : View(context) {
-        private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
         private var downX = 0f
         private var downY = 0f
-        private var downEventTimeMs = 0L
-        private var pullStartDy = 0f
-        private var pulling = false
-        private var rejected = false
+        private var downTimeMs = 0L
         private var tracker: VelocityTracker? = null
+
+        private val recognizer = CcPullRecognizer(object : CcPullRecognizer.Listener {
+            override fun onTouchDown(panel: Int) {
+                sink.onTouchDown(panel)
+            }
+
+            override fun onPullStart(panel: Int): Boolean = sink.onPullStart(panel)
+
+            override fun onPullProgress(dyPx: Float) {
+                sink.onPullProgress(dyPx)
+            }
+
+            override fun onPullEnd(velocityY: Float, distancePx: Float, durationMs: Long) {
+                sink.onPullEnd(velocityY, distancePx, durationMs)
+            }
+
+            override fun onTouchAbandoned(rejected: Boolean) {
+                if (rejected) {
+                    CcDebugState.stripTouchesRejected.value = CcDebugState.stripTouchesRejected.value + 1
+                }
+                sink.onTouchAbandoned()
+            }
+        })
 
         override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
             val statusVisible = insets.isVisible(WindowInsets.Type.statusBars()) ||
@@ -267,69 +389,53 @@ class ControlCenterEdgeZone(
             onConfig()
         }
 
-        private fun panelFor(x: Float): Int {
-            val splitX = if (width > 0) width / 2f else resources.displayMetrics.widthPixels / 2f
-            return if (isSplit() && x < splitX) ControlCenterController.PANEL_NOTIFICATIONS
-            else ControlCenterController.PANEL_CONTROLS
-        }
-
         override fun onTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.rawX
                     downY = e.rawY
-                    downEventTimeMs = e.eventTime
+                    downTimeMs = e.eventTime
                     CcDebugState.lastActionDownUptimeMs = e.eventTime
-                    pullStartDy = 0f
-                    pulling = false
-                    rejected = false
+                    CcDebugState.stripTouchesSeen.value = CcDebugState.stripTouchesSeen.value + 1
                     tracker?.recycle()
                     tracker = VelocityTracker.obtain().also { it.addMovement(e) }
-                    sink.onTouchDown(panelFor(downX))
+                    recognizer.onDown(
+                        x = e.rawX,
+                        y = e.rawY,
+                        eventTimeMs = e.eventTime,
+                        cfg = getConfig(),
+                        requireEdgeBounds = false,
+                    )
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     tracker?.addMovement(e)
-                    val dy = e.rawY - downY
-                    val dx = e.rawX - downX
-                    if (!pulling && !rejected && dy > slop * 0.5f && dy >= abs(dx) * 0.8f) {
-                        pulling = sink.onPullStart(panelFor(downX))
-                        rejected = !pulling
-                        if (pulling) pullStartDy = dy
-                    }
-                    if (pulling) {
-                        val ramp = ((dy - pullStartDy) / slop).coerceIn(0f, 1f)
-                        sink.onPullProgress((dy * ramp).coerceAtLeast(0f))
-                    }
+                    recognizer.onMove(e.rawX, e.rawY, e.eventTime, slop)
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     tracker?.addMovement(e)
                     tracker?.computeCurrentVelocity(1000)
-                    val distancePx = e.rawY - downY
-                    val dx = e.rawX - downX
-                    val durationMs = (e.eventTime - downEventTimeMs).coerceAtLeast(1L)
-                    if (!pulling && !rejected && e.actionMasked == MotionEvent.ACTION_UP &&
-                        distancePx > slop * 0.5f && distancePx >= abs(dx) * 0.8f
-                    ) {
-                        pulling = sink.onPullStart(panelFor(downX))
-                        if (pulling) sink.onPullProgress(distancePx.coerceAtLeast(0f))
-                    }
                     val trackerVy = tracker?.yVelocity ?: 0f
-                    val fallbackVy = distancePx * 1000f / durationMs
-                    val vy = if (abs(trackerVy) < 100f && abs(fallbackVy) > abs(trackerVy)) fallbackVy else trackerVy
                     tracker?.recycle()
                     tracker = null
-                    if (pulling) {
-                        sink.onPullEnd(
-                            velocityY = if (e.actionMasked == MotionEvent.ACTION_CANCEL) 0f else vy,
-                            distancePx = distancePx,
-                            durationMs = durationMs,
-                        )
-                    } else {
-                        sink.onTouchAbandoned()
+                    val wasPulling = recognizer.isPulling
+                    val isCancel = e.actionMasked == MotionEvent.ACTION_CANCEL
+                    recognizer.onUpOrCancel(
+                        x = e.rawX,
+                        y = e.rawY,
+                        eventTimeMs = e.eventTime,
+                        isCancel = isCancel,
+                        touchSlopPx = slop,
+                        velocityOverrideY = trackerVy,
+                    )
+                    if (!wasPulling && !isCancel) {
+                        val dist = maxOf(abs(e.rawX - downX), abs(e.rawY - downY))
+                        val dur = e.eventTime - downTimeMs
+                        if (dist < slop * 0.6f && dur < 350L) {
+                            onTapReplay(downX, downY)
+                        }
                     }
-                    pulling = false
                     return true
                 }
             }
@@ -338,33 +444,199 @@ class ControlCenterEdgeZone(
     }
 }
 
+/**
+ * Manages [CcShadeSuppressService] in the Shizuku shell-uid process to disable the system
+ * notification shade and Quick Settings via `IStatusBarService` while Control Center is active.
+ */
+object CcShadeSuppressor {
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var serviceBinder: IBinder? = null
+    private var bound = false
+    private var desiredSuppressed = false
+    private var conn: ServiceConnection? = null
+    private val bindTimeoutRunnable = Runnable {
+        if (bound && serviceBinder == null) {
+            CcDebugState.suppressStatus.value = "Error (bind timeout)"
+        }
+    }
+
+    fun sync(context: Context, shouldSuppress: Boolean) {
+        desiredSuppressed = shouldSuppress
+        if (!shouldSuppress) {
+            if (bound || serviceBinder != null) {
+                sendSuppressed(false)
+                stop(context)
+            }
+            CcDebugState.suppressStatus.value = "Off"
+            return
+        }
+        if (!app.spectra.tweaker.shizuku.ShizukuManager.isShizukuReady()) {
+            stop(context)
+            CcDebugState.suppressStatus.value = "Off (Shizuku not ready)"
+            return
+        }
+        if (serviceBinder != null) {
+            sendSuppressed(true)
+            return
+        }
+        if (bound) return
+
+        val args = Shizuku.UserServiceArgs(
+            ComponentName(context.applicationContext, CcShadeSuppressService::class.java),
+        )
+            .daemon(false)
+            .processNameSuffix("cc_suppress")
+            .debuggable(app.spectra.tweaker.BuildConfig.DEBUG)
+            .version(app.spectra.tweaker.BuildConfig.VERSION_CODE)
+
+        val connection = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                mainHandler.removeCallbacks(bindTimeoutRunnable)
+                serviceBinder = service
+                if (service == null) {
+                    CcDebugState.suppressStatus.value = "Error (null binder)"
+                    return
+                }
+                sendSuppressed(desiredSuppressed)
+            }
+
+            override fun onServiceDisconnected(name: ComponentName?) {
+                mainHandler.removeCallbacks(bindTimeoutRunnable)
+                serviceBinder = null
+                bound = false
+                CcDebugState.suppressStatus.value = "Off (disconnected)"
+            }
+
+            override fun onBindingDied(name: ComponentName?) {
+                mainHandler.removeCallbacks(bindTimeoutRunnable)
+                serviceBinder = null
+                bound = false
+                CcDebugState.suppressStatus.value = "Error (binding died)"
+            }
+        }
+        conn = connection
+        try {
+            Shizuku.bindUserService(args, connection)
+            bound = true
+            CcDebugState.suppressStatus.value = "Binding..."
+            mainHandler.removeCallbacks(bindTimeoutRunnable)
+            mainHandler.postDelayed(bindTimeoutRunnable, 5_000L)
+        } catch (t: Throwable) {
+            conn = null
+            bound = false
+            CcDebugState.suppressStatus.value = "Error (${t.javaClass.simpleName})"
+        }
+    }
+
+    private fun sendSuppressed(suppressed: Boolean) {
+        val b = serviceBinder ?: return
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(CcShadeSuppressService.DESCRIPTOR)
+            data.writeInt(if (suppressed) 1 else 0)
+            b.transact(CcShadeSuppressService.TRANSACTION_SET_SUPPRESSED, data, reply, 0)
+            reply.readException()
+            val ok = reply.readInt() == 1
+            val detail = reply.readString().orEmpty()
+            CcDebugState.suppressStatus.value = if (ok) detail else "Error ($detail)"
+        } catch (t: Throwable) {
+            CcDebugState.suppressStatus.value = "Error (${t.javaClass.simpleName})"
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
+    fun stop(context: Context) {
+        mainHandler.removeCallbacks(bindTimeoutRunnable)
+        if (serviceBinder != null) sendSuppressed(false)
+        serviceBinder = null
+        val c = conn
+        conn = null
+        if (bound && c != null) {
+            val args = Shizuku.UserServiceArgs(
+                ComponentName(context.applicationContext, CcShadeSuppressService::class.java),
+            ).processNameSuffix("cc_suppress")
+            runCatching { Shizuku.unbindUserService(args, c, true) }
+        }
+        bound = false
+        desiredSuppressed = false
+    }
+}
 
 /**
- * Experimental Shizuku input-monitor trigger (Phase 9).
+ * Shizuku `InputMonitor` trigger (Tier S).
  *
- * Binds [CcInputMonitorService] in the Shizuku shell-uid process to run the `monitorGestureInput`
- * feasibility spike. Until an `InputEventReceiver` bridge is available and verified on-device,
- * [ControlCenterEdgeZone] remains active as the automatic fallback trigger.
+ * Binds [CcInputMonitorService] in the shell-uid process, streams top-edge pulls over one-way
+ * binder callbacks into [CcGestureSink], and sets [CcDebugState.passThroughActive] when live.
+ * Automatically falls back to [ControlCenterEdgeZone] when unavailable or disconnected.
  */
 object CcPassThroughTrigger {
-    private var serviceBinder: android.os.IBinder? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var serviceBinder: IBinder? = null
     private var bound = false
-    private var conn: android.content.ServiceConnection? = null
+    private var conn: ServiceConnection? = null
+    @Volatile private var sink: CcGestureSink? = null
+    @Volatile private var lastConfig: CcTriggerConfig? = null
+    @Volatile private var lastActive = false
 
-    private val statusCallback = object : android.os.Binder() {
-        override fun onTransact(code: Int, data: android.os.Parcel, reply: android.os.Parcel?, flags: Int): Boolean {
-            if (code == CcInputMonitorService.CB_ON_STATUS) {
-                data.enforceInterface(CcInputMonitorService.CALLBACK_DESCRIPTOR)
-                val ok = data.readInt() == 1
-                val detail = data.readString().orEmpty()
-                CcDebugState.passThroughStatus.value = if (ok) "Probe OK ($detail)" else "Fallback ($detail)"
-                return true
+    private val bindTimeoutRunnable = Runnable {
+        if (bound && serviceBinder == null) {
+            CcDebugState.passThroughActive.value = false
+            CcDebugState.passThroughStatus.value = "Fallback (bind timeout)"
+        }
+    }
+
+    private val callback = object : Binder() {
+        override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+            when (code) {
+                CcInputMonitorService.CB_ON_STATUS -> {
+                    data.enforceInterface(CcInputMonitorService.CALLBACK_DESCRIPTOR)
+                    val ok = data.readInt() == 1
+                    val detail = data.readString().orEmpty()
+                    CcDebugState.passThroughActive.value = ok
+                    CcDebugState.passThroughStatus.value = if (ok) detail else "Fallback ($detail)"
+                    return true
+                }
+                CcInputMonitorService.CB_ON_PULL_START -> {
+                    data.enforceInterface(CcInputMonitorService.CALLBACK_DESCRIPTOR)
+                    val panel = data.readInt()
+                    mainHandler.post {
+                        CcDebugState.lastActionDownUptimeMs = android.os.SystemClock.uptimeMillis()
+                        sink?.onPullStart(panel)
+                    }
+                    return true
+                }
+                CcInputMonitorService.CB_ON_PULL_PROGRESS -> {
+                    data.enforceInterface(CcInputMonitorService.CALLBACK_DESCRIPTOR)
+                    val dyPx = data.readFloat()
+                    mainHandler.post { sink?.onPullProgress(dyPx) }
+                    return true
+                }
+                CcInputMonitorService.CB_ON_PULL_END -> {
+                    data.enforceInterface(CcInputMonitorService.CALLBACK_DESCRIPTOR)
+                    val velocityY = data.readFloat()
+                    val distancePx = data.readFloat()
+                    val durationMs = data.readLong()
+                    mainHandler.post { sink?.onPullEnd(velocityY, distancePx, durationMs) }
+                    return true
+                }
             }
             return super.onTransact(code, data, reply, flags)
         }
     }
 
-    fun sync(context: Context, enabled: Boolean) {
+    fun sync(
+        context: Context,
+        enabled: Boolean,
+        gestureSink: CcGestureSink,
+        config: CcTriggerConfig,
+        active: Boolean,
+    ) {
+        sink = gestureSink
+        lastConfig = config
+        lastActive = active
         if (!enabled) {
             stop(context)
             CcDebugState.passThroughStatus.value = "Off"
@@ -375,30 +647,40 @@ object CcPassThroughTrigger {
             CcDebugState.passThroughStatus.value = "Fallback (Shizuku not ready)"
             return
         }
+        if (serviceBinder != null) {
+            sendConfig(serviceBinder!!, config, active)
+            return
+        }
         if (bound) return
-        val args = rikka.shizuku.Shizuku.UserServiceArgs(
-            android.content.ComponentName(context.applicationContext, CcInputMonitorService::class.java),
+
+        val args = Shizuku.UserServiceArgs(
+            ComponentName(context.applicationContext, CcInputMonitorService::class.java),
         )
             .daemon(false)
             .processNameSuffix("cc_input")
             .debuggable(app.spectra.tweaker.BuildConfig.DEBUG)
             .version(app.spectra.tweaker.BuildConfig.VERSION_CODE)
 
-        val connection = object : android.content.ServiceConnection {
-            override fun onServiceConnected(name: android.content.ComponentName?, service: android.os.IBinder?) {
+        val connection = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                mainHandler.removeCallbacks(bindTimeoutRunnable)
                 serviceBinder = service
                 if (service == null) {
+                    CcDebugState.passThroughActive.value = false
                     CcDebugState.passThroughStatus.value = "Fallback (null binder)"
                     return
                 }
-                val data = android.os.Parcel.obtain()
-                val reply = android.os.Parcel.obtain()
+                val cfg = lastConfig ?: config
+                val data = Parcel.obtain()
+                val reply = Parcel.obtain()
                 try {
                     data.writeInterfaceToken(CcInputMonitorService.DESCRIPTOR)
-                    data.writeStrongBinder(statusCallback)
-                    service.transact(CcInputMonitorService.TRANSACTION_PROBE, data, reply, 0)
+                    data.writeStrongBinder(callback)
+                    writeConfig(data, cfg, lastActive)
+                    service.transact(CcInputMonitorService.TRANSACTION_START, data, reply, 0)
                     reply.readException()
                 } catch (t: Throwable) {
+                    CcDebugState.passThroughActive.value = false
                     CcDebugState.passThroughStatus.value = "Fallback (${t.javaClass.simpleName})"
                 } finally {
                     data.recycle()
@@ -406,27 +688,67 @@ object CcPassThroughTrigger {
                 }
             }
 
-            override fun onServiceDisconnected(name: android.content.ComponentName?) {
+            override fun onServiceDisconnected(name: ComponentName?) {
+                mainHandler.removeCallbacks(bindTimeoutRunnable)
                 serviceBinder = null
                 bound = false
+                CcDebugState.passThroughActive.value = false
                 CcDebugState.passThroughStatus.value = "Fallback (disconnected)"
+            }
+
+            override fun onBindingDied(name: ComponentName?) {
+                mainHandler.removeCallbacks(bindTimeoutRunnable)
+                serviceBinder = null
+                bound = false
+                CcDebugState.passThroughActive.value = false
+                CcDebugState.passThroughStatus.value = "Fallback (binding died)"
             }
         }
         conn = connection
         try {
-            rikka.shizuku.Shizuku.bindUserService(args, connection)
+            Shizuku.bindUserService(args, connection)
             bound = true
             CcDebugState.passThroughStatus.value = "Probing..."
+            mainHandler.removeCallbacks(bindTimeoutRunnable)
+            mainHandler.postDelayed(bindTimeoutRunnable, 5_000L)
         } catch (t: Throwable) {
             conn = null
+            bound = false
+            CcDebugState.passThroughActive.value = false
             CcDebugState.passThroughStatus.value = "Fallback (${t.javaClass.simpleName})"
         }
     }
 
+    private fun writeConfig(data: Parcel, cfg: CcTriggerConfig, active: Boolean) {
+        data.writeString(cfg.side)
+        data.writeFloat(cfg.widthFraction)
+        data.writeInt(cfg.edgeHeightPx)
+        data.writeInt(cfg.screenWidthPx)
+        data.writeFloat(cfg.touchSlopPx)
+        data.writeInt(if (active) 1 else 0)
+    }
+
+    private fun sendConfig(binder: IBinder, cfg: CcTriggerConfig, active: Boolean) {
+        val data = Parcel.obtain()
+        val reply = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(CcInputMonitorService.DESCRIPTOR)
+            writeConfig(data, cfg, active)
+            binder.transact(CcInputMonitorService.TRANSACTION_UPDATE_CONFIG, data, reply, 0)
+            reply.readException()
+        } catch (_: Throwable) {
+        } finally {
+            data.recycle()
+            reply.recycle()
+        }
+    }
+
     fun stop(context: Context) {
+        mainHandler.removeCallbacks(bindTimeoutRunnable)
+        CcDebugState.passThroughActive.value = false
         serviceBinder?.let { b ->
-            val data = android.os.Parcel.obtain()
-            val reply = android.os.Parcel.obtain()
+            val data = Parcel.obtain()
+            val reply = Parcel.obtain()
             try {
                 data.writeInterfaceToken(CcInputMonitorService.DESCRIPTOR)
                 b.transact(CcInputMonitorService.TRANSACTION_STOP, data, reply, 0)
@@ -440,10 +762,10 @@ object CcPassThroughTrigger {
         val c = conn
         conn = null
         if (bound && c != null) {
-            val args = rikka.shizuku.Shizuku.UserServiceArgs(
-                android.content.ComponentName(context.applicationContext, CcInputMonitorService::class.java),
+            val args = Shizuku.UserServiceArgs(
+                ComponentName(context.applicationContext, CcInputMonitorService::class.java),
             ).processNameSuffix("cc_input")
-            runCatching { rikka.shizuku.Shizuku.unbindUserService(args, c, true) }
+            runCatching { Shizuku.unbindUserService(args, c, true) }
         }
         bound = false
     }

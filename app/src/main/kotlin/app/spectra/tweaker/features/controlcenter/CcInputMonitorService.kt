@@ -2,51 +2,117 @@
 package app.spectra.tweaker.features.controlcenter
 
 import android.os.Binder
+import android.os.HandlerThread
 import android.os.IBinder
+import android.os.Looper
 import android.os.Parcel
 import android.util.Log
 import android.view.Display
+import android.view.InputChannel
+import android.view.InputEvent
+import android.view.InputEventReceiver
+import android.view.MotionEvent
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /**
- * Shizuku UserService (runs in shell uid) for the Phase 9 pass-through touch feasibility spike.
+ * Shizuku UserService (runs in shell uid) that monitors system-wide touch events via
+ * `InputManagerGlobal.monitorGestureInput` and an [InputEventReceiver] on a dedicated [HandlerThread].
  *
- * Tests whether the shell user can create a system-wide gesture [InputMonitor] via
- * `monitorGestureInput("spectra-cc", Display.DEFAULT_DISPLAY)` using [HiddenApiBypass], logs the
- * outcome, and reports the status back to the app process.
+ * Only touches starting inside the configured top-edge strip are tracked; once a downward pull
+ * is confirmed by [CcPullRecognizer], `pilferPointers()` cancels the underlying app/SystemUI
+ * touch stream and one-way binder callbacks drive the panel in the app process.
  */
 class CcInputMonitorService : Binder() {
 
     private var monitor: Any? = null
+    private var receiver: InputEventReceiver? = null
+    private var thread: HandlerThread? = null
+    @Volatile private var callback: IBinder? = null
+    @Volatile private var active = false
+    @Volatile private var triggerConfig = CcTriggerConfig(
+        side = CcPrefs.ZONE_SPLIT,
+        widthFraction = 0.5f,
+        edgeHeightPx = 96,
+        screenWidthPx = 1080,
+        touchSlopPx = 24f,
+    )
+
+    private val recognizer = CcPullRecognizer(object : CcPullRecognizer.Listener {
+        override fun onTouchDown(panel: Int) {}
+
+        override fun onPullStart(panel: Int): Boolean {
+            if (!active) return false
+            pilferPointers()
+            sendPullStart(panel)
+            return true
+        }
+
+        override fun onPullProgress(dyPx: Float) {
+            sendPullProgress(dyPx)
+        }
+
+        override fun onPullEnd(velocityY: Float, distancePx: Float, durationMs: Long) {
+            sendPullEnd(velocityY, distancePx, durationMs)
+        }
+
+        override fun onTouchAbandoned(rejected: Boolean) {}
+    })
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         when (code) {
-            TRANSACTION_PROBE -> {
+            TRANSACTION_START -> {
                 data.enforceInterface(DESCRIPTOR)
-                val callback = data.readStrongBinder()
-                val (ok, detail) = probeMonitor()
+                callback = data.readStrongBinder()
+                readConfig(data)
+                val (ok, detail) = startMonitor()
                 reply?.writeNoException()
                 reply?.writeInt(if (ok) 1 else 0)
                 reply?.writeString(detail)
-                notifyStatus(callback, ok, detail)
+                notifyStatus(ok, detail)
+                return true
+            }
+            TRANSACTION_UPDATE_CONFIG -> {
+                data.enforceInterface(DESCRIPTOR)
+                readConfig(data)
+                reply?.writeNoException()
                 return true
             }
             TRANSACTION_STOP -> {
                 data.enforceInterface(DESCRIPTOR)
-                disposeMonitor()
+                stopMonitor()
                 reply?.writeNoException()
                 return true
             }
             TRANSACTION_DESTROY -> {
-                disposeMonitor()
+                stopMonitor()
                 return true
             }
         }
         return super.onTransact(code, data, reply, flags)
     }
 
-    private fun probeMonitor(): Pair<Boolean, String> {
-        disposeMonitor()
+    private fun readConfig(data: Parcel) {
+        val side = data.readString() ?: CcPrefs.ZONE_SPLIT
+        val widthFraction = data.readFloat()
+        val edgeHeightPx = data.readInt()
+        val screenWidthPx = data.readInt()
+        val touchSlopPx = data.readFloat()
+        val isActive = data.readInt() == 1
+        triggerConfig = CcTriggerConfig(
+            side = side,
+            widthFraction = widthFraction,
+            edgeHeightPx = edgeHeightPx,
+            screenWidthPx = screenWidthPx,
+            touchSlopPx = touchSlopPx,
+        )
+        active = isActive
+    }
+
+    private fun startMonitor(): Pair<Boolean, String> {
+        if (monitor != null && receiver != null) {
+            return true to "Monitoring (shell uid)"
+        }
+        stopMonitor()
         return try {
             HiddenApiBypass.addHiddenApiExemptions(
                 "Landroid/hardware/input/",
@@ -71,27 +137,44 @@ class CcInputMonitorService : Binder() {
             )
             val created = method.invoke(im, "spectra-cc", Display.DEFAULT_DISPLAY)
                 ?: return false to "monitorGestureInput returned null"
+            val channel = created.javaClass.getMethod("getInputChannel").invoke(created) as? InputChannel
+                ?: run {
+                    runCatching { created.javaClass.getMethod("dispose").invoke(created) }
+                    return false to "InputChannel unavailable"
+                }
+
+            val ht = HandlerThread("cc-input-monitor").apply { start() }
+            thread = ht
             monitor = created
-            // Dispose immediately after the spike until an InputEventReceiver bridge is attached.
-            disposeMonitor()
-            val msg = "monitorGestureInput succeeded (shell uid)"
+            receiver = MonitorReceiver(channel, ht.looper)
+            val msg = "Monitoring (shell uid)"
             Log.i(TAG, msg)
             true to msg
         } catch (t: Throwable) {
+            stopMonitor()
             val cause = t.cause ?: t
-            val msg = "monitorGestureInput failed: ${cause.javaClass.simpleName}: ${cause.message}"
-            Log.w(TAG, msg)
+            val msg = "${cause.javaClass.simpleName}: ${cause.message}"
+            Log.w(TAG, "startMonitor failed: $msg")
             false to msg
         }
     }
 
-    private fun disposeMonitor() {
+    private fun pilferPointers() {
         val m = monitor ?: return
-        monitor = null
-        runCatching { m.javaClass.getMethod("dispose").invoke(m) }
+        runCatching { m.javaClass.getMethod("pilferPointers").invoke(m) }
     }
 
-    private fun notifyStatus(callback: IBinder?, ok: Boolean, detail: String) {
+    private fun stopMonitor() {
+        active = false
+        receiver?.let { r -> runCatching { r.dispose() } }
+        receiver = null
+        monitor?.let { m -> runCatching { m.javaClass.getMethod("dispose").invoke(m) } }
+        monitor = null
+        thread?.quitSafely()
+        thread = null
+    }
+
+    private fun notifyStatus(ok: Boolean, detail: String) {
         val cb = callback ?: return
         val p = Parcel.obtain()
         try {
@@ -105,14 +188,98 @@ class CcInputMonitorService : Binder() {
         }
     }
 
+    private fun sendPullStart(panel: Int) {
+        val cb = callback ?: return
+        val p = Parcel.obtain()
+        try {
+            p.writeInterfaceToken(CALLBACK_DESCRIPTOR)
+            p.writeInt(panel)
+            cb.transact(CB_ON_PULL_START, p, null, FLAG_ONEWAY)
+        } catch (_: Throwable) {
+        } finally {
+            p.recycle()
+        }
+    }
+
+    private fun sendPullProgress(dyPx: Float) {
+        val cb = callback ?: return
+        val p = Parcel.obtain()
+        try {
+            p.writeInterfaceToken(CALLBACK_DESCRIPTOR)
+            p.writeFloat(dyPx)
+            cb.transact(CB_ON_PULL_PROGRESS, p, null, FLAG_ONEWAY)
+        } catch (_: Throwable) {
+        } finally {
+            p.recycle()
+        }
+    }
+
+    private fun sendPullEnd(velocityY: Float, distancePx: Float, durationMs: Long) {
+        val cb = callback ?: return
+        val p = Parcel.obtain()
+        try {
+            p.writeInterfaceToken(CALLBACK_DESCRIPTOR)
+            p.writeFloat(velocityY)
+            p.writeFloat(distancePx)
+            p.writeLong(durationMs)
+            cb.transact(CB_ON_PULL_END, p, null, FLAG_ONEWAY)
+        } catch (_: Throwable) {
+        } finally {
+            p.recycle()
+        }
+    }
+
+    private inner class MonitorReceiver(
+        channel: InputChannel,
+        looper: Looper,
+    ) : InputEventReceiver(channel, looper) {
+        override fun onInputEvent(event: InputEvent) {
+            try {
+                if (active && event is MotionEvent) {
+                    val cfg = triggerConfig
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> recognizer.onDown(
+                            x = event.rawX,
+                            y = event.rawY,
+                            eventTimeMs = event.eventTime,
+                            cfg = cfg,
+                            requireEdgeBounds = true,
+                        )
+                        MotionEvent.ACTION_MOVE -> recognizer.onMove(
+                            x = event.rawX,
+                            y = event.rawY,
+                            eventTimeMs = event.eventTime,
+                            touchSlopPx = cfg.touchSlopPx,
+                        )
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> recognizer.onUpOrCancel(
+                            x = event.rawX,
+                            y = event.rawY,
+                            eventTimeMs = event.eventTime,
+                            isCancel = event.actionMasked == MotionEvent.ACTION_CANCEL,
+                            touchSlopPx = cfg.touchSlopPx,
+                        )
+                    }
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "onInputEvent error: ${t.message}")
+            } finally {
+                finishInputEvent(event, false)
+            }
+        }
+    }
+
     companion object {
         private const val TAG = "CcInputMonitor"
         const val DESCRIPTOR = "app.spectra.tweaker.features.controlcenter.ICcInputMonitor"
         const val CALLBACK_DESCRIPTOR = "app.spectra.tweaker.features.controlcenter.ICcInputCallback"
-        const val TRANSACTION_PROBE = FIRST_CALL_TRANSACTION + 1
-        const val TRANSACTION_STOP = FIRST_CALL_TRANSACTION + 2
-        // Shizuku's UserService destroy transaction code.
+        const val TRANSACTION_START = FIRST_CALL_TRANSACTION + 1
+        const val TRANSACTION_UPDATE_CONFIG = FIRST_CALL_TRANSACTION + 2
+        const val TRANSACTION_STOP = FIRST_CALL_TRANSACTION + 3
         private const val TRANSACTION_DESTROY = 16777114
+
         const val CB_ON_STATUS = FIRST_CALL_TRANSACTION + 1
+        const val CB_ON_PULL_START = FIRST_CALL_TRANSACTION + 2
+        const val CB_ON_PULL_PROGRESS = FIRST_CALL_TRANSACTION + 3
+        const val CB_ON_PULL_END = FIRST_CALL_TRANSACTION + 4
     }
 }

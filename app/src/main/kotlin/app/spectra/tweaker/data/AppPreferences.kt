@@ -453,6 +453,7 @@ object AppPreferences {
     val CC_ZONE_WIDTH = floatPreferencesKey("cc_zone_width") // share of the screen width, 0.2..1
     val CC_ZONE_HEIGHT = floatPreferencesKey("cc_zone_height") // multiplier of status bar height, 0.5..1.5
     val CC_PASSTHROUGH_TOUCH = booleanPreferencesKey("cc_passthrough_touch")
+    val CC_HIDE_SYSTEM_SHADE = booleanPreferencesKey("cc_hide_system_shade")
     val CC_COVER_QS = booleanPreferencesKey("cc_cover_qs")
     val CC_COVER_KEYWORD = stringPreferencesKey("cc_cover_keyword")
     val CC_LOCKSCREEN = booleanPreferencesKey("cc_lockscreen")

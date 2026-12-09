@@ -129,6 +129,7 @@ fun ControlCenterScreen(navController: NavController) {
     val coverKeyword by AppPreferences.get(AppPreferences.CC_COVER_KEYWORD, "").collectAsState("")
     val lockscreen by AppPreferences.get(AppPreferences.CC_LOCKSCREEN, false).collectAsState(false)
     val passThroughTouch by AppPreferences.get(AppPreferences.CC_PASSTHROUGH_TOUCH, false).collectAsState(false)
+    val hideSystemShade by AppPreferences.get(AppPreferences.CC_HIDE_SYSTEM_SHADE, false).collectAsState(false)
     val blurDp by AppPreferences.get(AppPreferences.CC_BLUR_DP, 28f).collectAsState(28f)
     val dim by AppPreferences.get(AppPreferences.CC_DIM, 0.25f).collectAsState(0.25f)
     val theme by AppPreferences.get(AppPreferences.CC_THEME, CcPrefs.THEME_SYSTEM).collectAsState(CcPrefs.THEME_SYSTEM)
@@ -155,7 +156,13 @@ fun ControlCenterScreen(navController: NavController) {
     val debugMaxGapMs by CcDebugState.lastLongestPullGapMs.collectAsState()
     val debugBlurPath by CcDebugState.blurPath.collectAsState()
     val debugPassThrough by CcDebugState.passThroughStatus.collectAsState()
+    val debugSuppress by CcDebugState.suppressStatus.collectAsState()
     val debugUnmapped by CcDebugState.unmappedTileSpecs.collectAsState()
+    val debugTouchesSeen by CcDebugState.stripTouchesSeen.collectAsState()
+    val debugTouchesRejected by CcDebugState.stripTouchesRejected.collectAsState()
+    val debugLastSysUi by CcDebugState.lastSystemUiEvent.collectAsState()
+    val debugZoneBounds by CcDebugState.zoneBoundsText.collectAsState()
+    val debugCrossBlur by CcDebugState.crossWindowBlurEnabled.collectAsState()
     LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     DisposableEffect(lifecycleOwner) {
@@ -356,10 +363,21 @@ fun ControlCenterScreen(navController: NavController) {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.Layers,
-                                title = "Pass-through touch (experimental)",
-                                subtitle = "Probes Shizuku gesture monitor; falls back to edge zone if unavailable",
+                                title = "Pass-through touch (Shizuku)",
+                                subtitle = "Reads top-edge pulls without an overlay; falls back to edge zone if unavailable",
                                 checked = passThroughTouch,
                                 onCheckedChange = { save(AppPreferences.CC_PASSTHROUGH_TOUCH, it) },
+                                position = pos,
+                                variant = variant,
+                            )
+                        }
+                        row { pos, variant ->
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.Layers,
+                                title = "Hide system shade (Shizuku)",
+                                subtitle = "Disables the stock shade while unlocked so it never flashes",
+                                checked = hideSystemShade,
+                                onCheckedChange = { save(AppPreferences.CC_HIDE_SYSTEM_SHADE, it) },
                                 position = pos,
                                 variant = variant,
                             )
@@ -442,7 +460,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Text(
-                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"}, last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms, blur=$debugBlurPath, passThrough=$debugPassThrough${if (debugUnmapped.isNotEmpty()) ", unmapped=${debugUnmapped.joinToString(",")}" else ""}",
+                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"} ($debugZoneBounds), touches=$debugTouchesSeen (rej=$debugTouchesRejected), last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms, blur=$debugBlurPath (crossBlur=$debugCrossBlur), passThrough=$debugPassThrough, suppress=$debugSuppress, lastSysUI=$debugLastSysUi${if (debugUnmapped.isNotEmpty()) ", unmapped=${debugUnmapped.joinToString(",")}" else ""}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

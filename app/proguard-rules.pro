@@ -29,6 +29,9 @@
 
 # Specific reflection keeps for Spectra components instead of whole-package wildcard
 -keep class app.spectra.tweaker.shizuku.** { *; }
+-keep class app.spectra.tweaker.features.controlcenter.CcInputMonitorService { *; }
+-keep class app.spectra.tweaker.features.controlcenter.CcInputMonitorService$* { *; }
+-keep class app.spectra.tweaker.features.controlcenter.CcShadeSuppressService { *; }
 -keep class app.spectra.tweaker.features.intentshell.IntentShellReceiver { *; }
 -keep class app.spectra.tweaker.features.tiles.** { *; }
 -keepnames class app.spectra.tweaker.** extends android.app.Service
