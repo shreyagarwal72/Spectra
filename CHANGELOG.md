@@ -1,5 +1,25 @@
 # Spectra Changelog
 
+## [v2.8.2] — 2026-12-09
+
+### Spectra v2.8.2 (282) - Fix System Control Center Shade Lockup
+
+- Fixed a Shizuku UserService lifecycle leak where `CcShadeSuppressService` (`:cc_suppress`) and `CcInputMonitorService` (`:cc_input`) could remain alive as zombie shell processes after unbinding or app updates, keeping `StatusBarManagerService` Quick Settings / Notification Shade disabled (`DISABLE_EXPAND` / `DISABLE2_QUICK_SETTINGS`).
+- Ensured `unbindUserService` uses the exact same `UserServiceArgs` (including `version` and `daemon(false)`) and `TRANSACTION_DESTROY` exits the helper process cleanly after clearing disable flags.
+
+#### ✨ New Features
+- **flows**: upgrade Spectra Flows with non-root Tasker triggers, conditions, multi-step tasks and variables
+
+#### 🐛 Bug Fixes
+- **controlcenter**: prevent zombie Shizuku user services from locking system shade
+- restore OverlayLifecycleOwner and remove remaining lockscreen/quarantine references
+
+#### 🔧 Chores
+- remove 16 requested features, unused permissions, and Hail/Dhizuku dependencies
+
+---
+
+
 ## [v2.7] — 2026-12-09
 
 ### Spectra v2.7 (270) - Control Center & Live Blur Update
