@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v2.6.7] — 2026-12-09
+
+### Spectra v2.6.7 (267) - Brightness Slider & Sync Fix
+
+Fixes Control Center brightness slider range and system sync on OEM multi-bit dimming displays (realmeUI / ColorOS / OnePlus).
+
+- Stopped clamping `Display.getBrightnessInfo()` min/max bounds to `0..1`, which broke displays using raw integer/nit scales (e.g. `6..9114`).
+- Fixed `screen_brightness` and `screen_auto_brightness_adj` read/write scaling for both standard AOSP `[0..1]` and OEM non-normalized brightness scales.
+- Synced `Settings.System` alongside `IDisplayManager` commits when `WRITE_SETTINGS` is granted, and added unit tests for both scales.
+
+#### 🐛 Bug Fixes
+- **controlcenter**: support non-normalized OEM brightness bounds and sync system settings
+
+---
+
+
 ## [v2.6.6] — 2026-12-09
 
 ### Spectra v2.6.6 (266) - Control Center Edge Zone Fix

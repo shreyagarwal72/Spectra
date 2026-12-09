@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.6.7", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.7",
+    body: "### Spectra v2.6.7 (267) - Brightness Slider & Sync Fix\n\nFixes Control Center brightness slider range and system sync on OEM multi-bit dimming displays (realmeUI / ColorOS / OnePlus).\n\n- Stopped clamping `Display.getBrightnessInfo()` min/max bounds to `0..1`, which broke displays using raw integer/nit scales (e.g. `6..9114`).\n- Fixed `screen_brightness` and `screen_auto_brightness_adj` read/write scaling for both standard AOSP `[0..1]` and OEM non-normalized brightness scales.\n- Synced `Settings.System` alongside `IDisplayManager` commits when `WRITE_SETTINGS` is granted, and added unit tests for both scales.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: support non-normalized OEM brightness bounds and sync system settings"
+  },
+  {
     version: "2.6.6", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.6",
     body: "### Spectra v2.6.6 (266) - Control Center Edge Zone Fix\n\nFixes the invisible top-edge swipe zone shrinking to 18px (6dp) on realmeUI / ColorOS ROMs.\n\n- Removed false fullscreen shrink from `TYPE_ACCESSIBILITY_OVERLAY` window insets so the edge zone stays at full status-bar height (`~110px`).\n- Raised minimum fullscreen zone height from `6dp` to `20dp` so swipes remain reachable.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: prevent false 6dp edge-zone shrink from overlay window insets"
   },
