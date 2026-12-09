@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.6.5", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.5",
+    body: "### Spectra v2.6.5 (265) - Control Center Gesture & Shade Update\n\nSeamless Shizuku-powered gesture recognition and system shade suppression, plus upgraded Accessibility fallback.\n\n- Added **Hide system shade (Shizuku)** to disable the stock notification shade and Quick Settings while unlocked so they never flash underneath.\n- Completed **Pass-through touch (Shizuku)** with an `InputEventReceiver` gesture recognizer and `pilferPointers()` so top-edge swipes work without a blocking overlay.\n- Upgraded the Accessibility fallback with tap replay for status-bar icons and heads-up notifications, broader shade detection (including notification shade), and tighter pull slope filtering.\n- Added Control Center gesture diagnostics counters and unit tests for the pull recognizer and shade detector.\n\n#### ✨ New Features\n- **controlcenter**: implement Shizuku shade suppression, InputMonitor trigger, and Accessibility tier upgrades"
+  },
+  {
     version: "2.6.4", date: "2026-12-09", url: "https://github.com/" + REPO + "/releases/tag/v2.6.4",
     body: "### Spectra v2.6.4 (264) - Edge Zone & System Shade Cover Fix\n\nFixed the edge swipe zone shrinking to 6dp when accessibility windows are empty and improved automatic hiding of OEM system Control Centers.\n\n- Fixed fullscreen detection so an empty AccessibilityService windows list no longer shrinks the swipe zone to 6dp\n- Added Control Center / OEM Quick Settings keywords to CcShadeDetector so system Control Center is automatically hidden and covered when enabled\n\n#### 🐛 Bug Fixes\n- **controlcenter**: fix edge zone 6dp false-fullscreen shrink and OEM Control Center cover detection"
   },

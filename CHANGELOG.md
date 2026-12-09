@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v2.6.5] — 2026-12-09
+
+### Spectra v2.6.5 (265) - Control Center Gesture & Shade Update
+
+Seamless Shizuku-powered gesture recognition and system shade suppression, plus upgraded Accessibility fallback.
+
+- Added **Hide system shade (Shizuku)** to disable the stock notification shade and Quick Settings while unlocked so they never flash underneath.
+- Completed **Pass-through touch (Shizuku)** with an `InputEventReceiver` gesture recognizer and `pilferPointers()` so top-edge swipes work without a blocking overlay.
+- Upgraded the Accessibility fallback with tap replay for status-bar icons and heads-up notifications, broader shade detection (including notification shade), and tighter pull slope filtering.
+- Added Control Center gesture diagnostics counters and unit tests for the pull recognizer and shade detector.
+
+#### ✨ New Features
+- **controlcenter**: implement Shizuku shade suppression, InputMonitor trigger, and Accessibility tier upgrades
+
+---
+
+
 ## [v2.6.4] — 2026-12-09
 
 ### Spectra v2.6.4 (264) - Edge Zone & System Shade Cover Fix
