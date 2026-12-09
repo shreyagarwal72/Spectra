@@ -142,6 +142,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var ccZoneSide = app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_SPLIT
     private var ccZoneWidth = 0.5f
     private var ccZoneHeight = 1f
+    private var ccPassThrough = false
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
     private var ccClosedAt = 0L
@@ -606,6 +607,10 @@ class SpectraAccessibilityService : AccessibilityService() {
                 app.spectra.tweaker.features.controlcenter.CcDebugState.zoneWindowAdded.value = false
                 ccController?.dismissNow()
             }
+            app.spectra.tweaker.features.controlcenter.CcPassThroughTrigger.sync(
+                this@SpectraAccessibilityService,
+                ccEnabled && ccPassThrough,
+            )
         }
     }
 
@@ -619,6 +624,12 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch {
             AppPreferences.get(AppPreferences.CC_ZONE_HEIGHT, 1f).collect {
                 ccZoneHeight = it
+                syncControlCenterZone()
+            }
+        }
+        scope.launch {
+            AppPreferences.get(AppPreferences.CC_PASSTHROUGH_TOUCH, false).collect {
+                ccPassThrough = it
                 syncControlCenterZone()
             }
         }
@@ -1284,6 +1295,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         powerMenu?.dismiss(); powerMenu = null
         ccController?.release(); ccController = null
         ccZone?.hide(); ccZone = null
+        app.spectra.tweaker.features.controlcenter.CcPassThroughTrigger.stop(this)
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         unregisterPixelExtrasListeners()

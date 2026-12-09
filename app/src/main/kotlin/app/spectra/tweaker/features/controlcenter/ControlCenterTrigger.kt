@@ -29,6 +29,7 @@ object CcDebugState {
     val lastFirstFrameMs = MutableStateFlow(-1L)
     val lastLongestPullGapMs = MutableStateFlow(-1L)
     val blurPath = MutableStateFlow("Unknown")
+    val passThroughStatus = MutableStateFlow("Off")
 
     @Volatile var lastActionDownUptimeMs: Long = 0L
 }
@@ -327,5 +328,116 @@ class ControlCenterEdgeZone(
             }
             return super.onTouchEvent(e)
         }
+    }
+}
+
+
+/**
+ * Experimental Shizuku input-monitor trigger (Phase 9).
+ *
+ * Binds [CcInputMonitorService] in the Shizuku shell-uid process to run the `monitorGestureInput`
+ * feasibility spike. Until an `InputEventReceiver` bridge is available and verified on-device,
+ * [ControlCenterEdgeZone] remains active as the automatic fallback trigger.
+ */
+object CcPassThroughTrigger {
+    private var serviceBinder: android.os.IBinder? = null
+    private var bound = false
+    private var conn: android.content.ServiceConnection? = null
+
+    private val statusCallback = object : android.os.Binder() {
+        override fun onTransact(code: Int, data: android.os.Parcel, reply: android.os.Parcel?, flags: Int): Boolean {
+            if (code == CcInputMonitorService.CB_ON_STATUS) {
+                data.enforceInterface(CcInputMonitorService.CALLBACK_DESCRIPTOR)
+                val ok = data.readInt() == 1
+                val detail = data.readString().orEmpty()
+                CcDebugState.passThroughStatus.value = if (ok) "Probe OK ($detail)" else "Fallback ($detail)"
+                return true
+            }
+            return super.onTransact(code, data, reply, flags)
+        }
+    }
+
+    fun sync(context: Context, enabled: Boolean) {
+        if (!enabled) {
+            stop(context)
+            CcDebugState.passThroughStatus.value = "Off"
+            return
+        }
+        if (!app.spectra.tweaker.shizuku.ShizukuManager.isShizukuReady()) {
+            stop(context)
+            CcDebugState.passThroughStatus.value = "Fallback (Shizuku not ready)"
+            return
+        }
+        if (bound) return
+        val args = rikka.shizuku.Shizuku.UserServiceArgs(
+            android.content.ComponentName(context.applicationContext, CcInputMonitorService::class.java),
+        )
+            .daemon(false)
+            .processNameSuffix("cc_input")
+            .debuggable(app.spectra.tweaker.BuildConfig.DEBUG)
+            .version(app.spectra.tweaker.BuildConfig.VERSION_CODE)
+
+        val connection = object : android.content.ServiceConnection {
+            override fun onServiceConnected(name: android.content.ComponentName?, service: android.os.IBinder?) {
+                serviceBinder = service
+                if (service == null) {
+                    CcDebugState.passThroughStatus.value = "Fallback (null binder)"
+                    return
+                }
+                val data = android.os.Parcel.obtain()
+                val reply = android.os.Parcel.obtain()
+                try {
+                    data.writeInterfaceToken(CcInputMonitorService.DESCRIPTOR)
+                    data.writeStrongBinder(statusCallback)
+                    service.transact(CcInputMonitorService.TRANSACTION_PROBE, data, reply, 0)
+                    reply.readException()
+                } catch (t: Throwable) {
+                    CcDebugState.passThroughStatus.value = "Fallback (${t.javaClass.simpleName})"
+                } finally {
+                    data.recycle()
+                    reply.recycle()
+                }
+            }
+
+            override fun onServiceDisconnected(name: android.content.ComponentName?) {
+                serviceBinder = null
+                bound = false
+                CcDebugState.passThroughStatus.value = "Fallback (disconnected)"
+            }
+        }
+        conn = connection
+        try {
+            rikka.shizuku.Shizuku.bindUserService(args, connection)
+            bound = true
+            CcDebugState.passThroughStatus.value = "Probing..."
+        } catch (t: Throwable) {
+            conn = null
+            CcDebugState.passThroughStatus.value = "Fallback (${t.javaClass.simpleName})"
+        }
+    }
+
+    fun stop(context: Context) {
+        serviceBinder?.let { b ->
+            val data = android.os.Parcel.obtain()
+            val reply = android.os.Parcel.obtain()
+            try {
+                data.writeInterfaceToken(CcInputMonitorService.DESCRIPTOR)
+                b.transact(CcInputMonitorService.TRANSACTION_STOP, data, reply, 0)
+            } catch (_: Throwable) {
+            } finally {
+                data.recycle()
+                reply.recycle()
+            }
+        }
+        serviceBinder = null
+        val c = conn
+        conn = null
+        if (bound && c != null) {
+            val args = rikka.shizuku.Shizuku.UserServiceArgs(
+                android.content.ComponentName(context.applicationContext, CcInputMonitorService::class.java),
+            ).processNameSuffix("cc_input")
+            runCatching { rikka.shizuku.Shizuku.unbindUserService(args, c, true) }
+        }
+        bound = false
     }
 }
