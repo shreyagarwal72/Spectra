@@ -35,6 +35,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.Display
+import android.hardware.display.DisplayManager
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.text.format.DateFormat
@@ -208,6 +210,48 @@ class CcStateHolder(context: Context) {
 
     private val refreshRunnable = Runnable { refreshNow() }
 
+    // ---- brightness sync -------------------------------------------------------------------
+
+    /** While the user drags (and briefly after release) our own value wins over system echoes. */
+    @Volatile private var brightnessHoldUntil = 0L
+
+    /** Call from the main thread with the slider value the user just set. */
+    fun holdBrightness(value: Float, holdMs: Long = 700L) {
+        brightnessHoldUntil = SystemClock.uptimeMillis() + holdMs
+        if (snapshot.value.brightness != value) snapshot.value = snapshot.value.copy(brightness = value)
+    }
+
+    private fun brightnessHeld() = SystemClock.uptimeMillis() < brightnessHoldUntil
+
+    /** Pulls brightness + adaptive mode from the system unless the user is mid-gesture. */
+    private fun syncBrightness() {
+        val auto = CcBrightness.isAuto(app)
+        val cur = snapshot.value
+        val b = if (brightnessHeld()) cur.brightness else CcBrightness.read(app)
+        if (b != cur.brightness || auto != cur.autoBrightness) {
+            snapshot.value = cur.copy(brightness = b, autoBrightness = auto)
+        }
+        // Re-check once the hold ends so we land on the system's final value.
+        if (brightnessHeld()) {
+            main.removeCallbacks(brightnessRecheck)
+            main.postDelayed(brightnessRecheck, (brightnessHoldUntil - SystemClock.uptimeMillis()).coerceAtLeast(0L) + 20L)
+        }
+    }
+
+    private val brightnessRecheck = Runnable { syncBrightness() }
+
+    /**
+     * Fires for every real brightness change on Android 12+ — including SystemUI's own slider,
+     * adaptive brightness moving on its own, and other apps — even when no setting is written.
+     */
+    private val displayListener = object : DisplayManager.DisplayListener {
+        override fun onDisplayAdded(displayId: Int) {}
+        override fun onDisplayRemoved(displayId: Int) {}
+        override fun onDisplayChanged(displayId: Int) {
+            if (displayId == Display.DEFAULT_DISPLAY) syncBrightness()
+        }
+    }
+
     fun requestRefresh(delayMs: Long = 60L) {
         main.removeCallbacks(refreshRunnable)
         main.postDelayed(refreshRunnable, delayMs)
@@ -226,10 +270,7 @@ class CcStateHolder(context: Context) {
                 key == Settings.System.SCREEN_BRIGHTNESS_MODE ||
                 key == "screen_auto_brightness_adj"
             ) {
-                snapshot.value = snapshot.value.copy(
-                    brightness = CcBrightness.read(app),
-                    autoBrightness = CcBrightness.isAuto(app),
-                )
+                syncBrightness()
             } else {
                 requestRefresh()
             }
@@ -301,6 +342,18 @@ class CcStateHolder(context: Context) {
         runCatching { connectivity.registerDefaultNetworkCallback(networkCallback, main) }
         runCatching { camera.registerTorchCallback(torchCallback, main) }
         runCatching { audio.registerAudioDeviceCallback(audioDeviceCallback, main) }
+        runCatching {
+            val dm = app.getSystemService(DisplayManager::class.java)
+            // Android 14+: brightness events are opt-in via a hidden flag overload
+            // (EVENT_FLAG_DISPLAY_CHANGED = 1<<2, EVENT_FLAG_DISPLAY_BRIGHTNESS = 1<<3).
+            val withFlags = Build.VERSION.SDK_INT >= 34 && runCatching {
+                org.lsposed.hiddenapibypass.HiddenApiBypass.invoke(
+                    DisplayManager::class.java, dm, "registerDisplayListener",
+                    displayListener, main, (1L shl 2) or (1L shl 3),
+                )
+            }.isSuccess
+            if (!withFlags) dm.registerDisplayListener(displayListener, main)
+        }
 
         refreshNow()
     }
@@ -314,6 +367,7 @@ class CcStateHolder(context: Context) {
         runCatching { connectivity.unregisterNetworkCallback(networkCallback) }
         runCatching { camera.unregisterTorchCallback(torchCallback) }
         runCatching { audio.unregisterAudioDeviceCallback(audioDeviceCallback) }
+        runCatching { app.getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener) }
         scope.cancel()
     }
 
@@ -355,7 +409,7 @@ class CcStateHolder(context: Context) {
             oneHandedOn = runCatching { Settings.Secure.getInt(cr, "one_handed_mode_enabled", 0) == 1 }.getOrDefault(false),
             nextAlarm = readNextAlarm(),
             fontScale = Settings.System.getFloat(cr, Settings.System.FONT_SCALE, 1f),
-            brightness = CcBrightness.read(app),
+            brightness = if (brightnessHeld()) snapshot.value.brightness else CcBrightness.read(app),
             autoBrightness = CcBrightness.isAuto(app),
             volume = CcVolume.read(app),
             batteryPercent = if (level >= 0 && scale > 0) (level * 100 / scale) else 100,

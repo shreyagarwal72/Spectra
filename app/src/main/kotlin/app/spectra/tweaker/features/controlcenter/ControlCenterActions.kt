@@ -424,6 +424,15 @@ object CcBrightness {
         return ret.coerceIn(0f, 1f)
     }
 
+    /** Slider position [0..1] (perceptual) → linear display brightness float. */
+    fun sliderToLinear(context: Context, slider: Float): Float {
+        val b = getBounds(context)
+        return gammaToLinear(slider, b.min, b.max)
+    }
+
+    /** Locale-safe, never scientific notation (shell `settings`/`cmd` can't parse "1.0E-4"). */
+    private fun f(v: Float): String = String.format(java.util.Locale.US, "%.6f", v)
+
     private fun intSettingFor(linear: Float, min: Float, max: Float): Int {
         val span = (max - min).coerceAtLeast(1e-4f)
         val norm = ((linear - min) / span).coerceIn(0f, 1f)
@@ -479,8 +488,8 @@ object CcBrightness {
             val cr = context.contentResolver
             if (isAuto(context)) {
                 val adj = (s * 2f - 1f).coerceIn(-1f, 1f)
+                // Private key: normal apps get IllegalArgumentException here → caller falls back to shell.
                 Settings.System.putFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, adj)
-                true
             } else {
                 val bounds = getBounds(context)
                 val linear = gammaToLinear(s, bounds.min, bounds.max)
@@ -500,14 +509,14 @@ object CcBrightness {
         val s = slider.coerceIn(0f, 1f)
         return if (isAuto(context)) {
             val adj = (s * 2f - 1f).coerceIn(-1f, 1f)
-            CcActions.shell("settings put system $KEY_AUTO_BRIGHTNESS_ADJ $adj")
+            CcActions.shell("settings put system $KEY_AUTO_BRIGHTNESS_ADJ ${f(adj)}")
         } else {
             val bounds = getBounds(context)
             val linear = gammaToLinear(s, bounds.min, bounds.max)
             val intVal = intSettingFor(linear, bounds.min, bounds.max)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                CcActions.shell("cmd display set-brightness $linear") ||
-                    CcActions.shell("settings put system $KEY_BRIGHTNESS_FLOAT $linear && settings put system screen_brightness $intVal")
+                CcActions.shell("cmd display set-brightness ${f(linear)}") ||
+                    CcActions.shell("settings put system $KEY_BRIGHTNESS_FLOAT ${f(linear)} && settings put system screen_brightness $intVal")
             } else {
                 CcActions.shell("settings put system screen_brightness $intVal")
             }

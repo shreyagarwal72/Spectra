@@ -447,14 +447,24 @@ class ControlCenterController(
     private var lastBrightnessShellMs = 0L
     @Volatile private var brightnessShellInFlight = false
 
+    /**
+     * Live drag. Order of preference:
+     *  1. Shizuku → IDisplayManager.setTemporaryBrightness (instant, same as SystemUI's slider).
+     *  2. WRITE_SETTINGS → Settings.System writes.
+     *  3. Shell (ADB / root), throttled.
+     */
     fun onBrightnessChange(value: Float) {
+        state.holdBrightness(value)
+        if (CcDisplayBrightness.isAvailable()) {
+            CcDisplayBrightness.setTemporary(CcBrightness.sliderToLinear(app, value))
+            return
+        }
         val now = SystemClock.uptimeMillis()
-        if (Settings.System.canWrite(app)) {
-            if (now - lastBrightnessWriteMs >= 32L) {
-                lastBrightnessWriteMs = now
-                CcBrightness.writeLive(app, value)
-            }
-        } else if (!brightnessShellInFlight && now - lastBrightnessShellMs >= 100L) {
+        if (Settings.System.canWrite(app) && now - lastBrightnessWriteMs >= 32L) {
+            lastBrightnessWriteMs = now
+            if (CcBrightness.writeLive(app, value)) return
+        }
+        if (!brightnessShellInFlight && now - lastBrightnessShellMs >= 100L) {
             lastBrightnessShellMs = now
             brightnessShellInFlight = true
             scope.launch(Dispatchers.IO) {
@@ -467,19 +477,23 @@ class ControlCenterController(
         }
     }
 
-    /** Always commits the final brightness value on release (live or via shell). */
+    /** Always commits the final brightness value on release. */
     fun onBrightnessFinished(value: Float) {
         lastBrightnessWriteMs = SystemClock.uptimeMillis()
-        if (Settings.System.canWrite(app)) {
-            CcBrightness.writeLive(app, value)
-        } else {
-            scope.launch(Dispatchers.IO) {
-                if (!CcBrightness.commitViaShell(app, value)) {
-                    toast("Allow \"Modify system settings\" or connect Shizuku to change brightness.")
-                }
+        state.holdBrightness(value)
+        if (CcDisplayBrightness.isAvailable()) {
+            CcDisplayBrightness.commit(CcBrightness.sliderToLinear(app, value)) { ok ->
+                if (!ok) scope.launch(Dispatchers.IO) { commitFallback(value) }
             }
+            return
         }
-        state.requestRefresh(150L)
+        scope.launch(Dispatchers.IO) { commitFallback(value) }
+    }
+
+    private fun commitFallback(value: Float) {
+        val ok = (Settings.System.canWrite(app) && CcBrightness.writeLive(app, value)) ||
+            CcBrightness.commitViaShell(app, value)
+        if (!ok) toast("Connect Shizuku (or allow \"Modify system settings\") to change brightness.")
     }
 
     fun onAutoBrightness(auto: Boolean) {
