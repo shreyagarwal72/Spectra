@@ -16,6 +16,7 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.abs
@@ -93,7 +94,9 @@ class ControlCenterEdgeZone(
     private var view: ZoneView? = null
     private var side = CcPrefs.ZONE_SPLIT
     private var widthFraction = 0.5f
+    private var heightScale = 1f
     private var allowLocked = false
+    private var fullscreen = false
     private var receiverRegistered = false
 
     private val lockReceiver = object : BroadcastReceiver() {
@@ -105,13 +108,20 @@ class ControlCenterEdgeZone(
 
     private val relayout = Runnable { place() }
 
-    fun show(side: String, widthFraction: Float, allowLocked: Boolean) {
+    fun show(side: String, widthFraction: Float, allowLocked: Boolean, heightScale: Float = 1f) {
         this.side = side
         this.widthFraction = widthFraction.coerceIn(0.2f, 1f)
+        this.heightScale = heightScale.coerceIn(0.5f, 1.5f)
         this.allowLocked = allowLocked
         CcDebugState.savedZoneSide.value = side
         if (view == null) {
-            val v = ZoneView(context, sink, { this.side == CcPrefs.ZONE_SPLIT }) { handler.post(relayout) }
+            val v = ZoneView(
+                context = context,
+                sink = sink,
+                isSplit = { this.side == CcPrefs.ZONE_SPLIT },
+                onConfig = { handler.post(relayout) },
+                onStatusBarVisibility = { visible -> setFullscreen(!visible) },
+            )
             try {
                 windowManager.addView(v, buildParams())
                 view = v
@@ -126,6 +136,13 @@ class ControlCenterEdgeZone(
         }
         registerReceiver()
         applyTouchable()
+    }
+
+    /** Shrinks the zone to a thin 6dp top handle in fullscreen/immersive apps so it never blocks app UI. */
+    fun setFullscreen(isFullscreen: Boolean) {
+        if (fullscreen == isFullscreen) return
+        fullscreen = isFullscreen
+        handler.post(relayout)
     }
 
     fun hide() {
@@ -158,10 +175,20 @@ class ControlCenterEdgeZone(
     }
 
     private fun statusBarHeightPx(): Int {
+        val insetsTop = runCatching {
+            windowManager.currentWindowMetrics.windowInsets
+                .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+        }.getOrDefault(0)
         val res = context.resources
-        val id = res.getIdentifier("status_bar_height", "dimen", "android")
-        val px = if (id > 0) res.getDimensionPixelSize(id) else 0
-        return px.coerceAtLeast((42 * res.displayMetrics.density).toInt())
+        val px = if (insetsTop > 0) insetsTop else {
+            val id = res.getIdentifier("status_bar_height", "dimen", "android")
+            if (id > 0) res.getDimensionPixelSize(id) else 0
+        }
+        if (fullscreen) {
+            return (6f * res.displayMetrics.density).toInt().coerceAtLeast(1)
+        }
+        val base = if (px > 0) px else (24f * res.displayMetrics.density).toInt()
+        return (base * heightScale).toInt().coerceAtLeast((6f * res.displayMetrics.density).toInt())
     }
 
     private fun buildParams(): WindowManager.LayoutParams {
@@ -211,6 +238,7 @@ class ControlCenterEdgeZone(
         private val sink: CcGestureSink,
         private val isSplit: () -> Boolean,
         private val onConfig: () -> Unit,
+        private val onStatusBarVisibility: (Boolean) -> Unit,
     ) : View(context) {
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var downX = 0f
@@ -220,6 +248,11 @@ class ControlCenterEdgeZone(
         private var pulling = false
         private var rejected = false
         private var tracker: VelocityTracker? = null
+
+        override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+            onStatusBarVisibility(insets.isVisible(WindowInsets.Type.statusBars()))
+            return super.onApplyWindowInsets(insets)
+        }
 
         override fun onConfigurationChanged(newConfig: Configuration?) {
             super.onConfigurationChanged(newConfig)

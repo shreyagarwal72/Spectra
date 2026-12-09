@@ -124,6 +124,7 @@ fun ControlCenterScreen(navController: NavController) {
     val edgeZone by AppPreferences.get(AppPreferences.CC_EDGE_ZONE, true).collectAsState(true)
     val zoneSide by AppPreferences.get(AppPreferences.CC_ZONE_SIDE, CcPrefs.ZONE_SPLIT).collectAsState(CcPrefs.ZONE_SPLIT)
     val zoneWidth by AppPreferences.get(AppPreferences.CC_ZONE_WIDTH, 0.5f).collectAsState(0.5f)
+    val zoneHeight by AppPreferences.get(AppPreferences.CC_ZONE_HEIGHT, 1f).collectAsState(1f)
     val coverQs by AppPreferences.get(AppPreferences.CC_COVER_QS, true).collectAsState(true)
     val coverKeyword by AppPreferences.get(AppPreferences.CC_COVER_KEYWORD, "").collectAsState("")
     val lockscreen by AppPreferences.get(AppPreferences.CC_LOCKSCREEN, false).collectAsState(false)
@@ -404,6 +405,13 @@ fun ControlCenterScreen(navController: NavController) {
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
+                            Text("Zone height ${(zoneHeight * 100).toInt()}% of status bar", style = MaterialTheme.typography.labelLarge)
+                            PetalSlider(
+                                value = zoneHeight,
+                                onValueChange = { save(AppPreferences.CC_ZONE_HEIGHT, it) },
+                                valueRange = 0.5f..1.5f,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             androidx.compose.material3.TextField(
                                 value = coverKeyword,
                                 onValueChange = { save(AppPreferences.CC_COVER_KEYWORD, it) },

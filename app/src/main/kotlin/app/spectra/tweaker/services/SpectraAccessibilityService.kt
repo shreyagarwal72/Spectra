@@ -141,6 +141,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var ccEdgeZoneOn = true
     private var ccZoneSide = app.spectra.tweaker.features.controlcenter.CcPrefs.ZONE_SPLIT
     private var ccZoneWidth = 0.5f
+    private var ccZoneHeight = 1f
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
     private var ccClosedAt = 0L
@@ -598,7 +599,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                 val zone = ccZone ?: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone(
                     this@SpectraAccessibilityService, ccSink
                 ).also { ccZone = it }
-                zone.show(ccZoneSide, ccZoneWidth, ccAllowLocked)
+                zone.show(ccZoneSide, ccZoneWidth, ccAllowLocked, ccZoneHeight)
             } else {
                 ccZone?.hide()
                 ccZone = null
@@ -614,6 +615,12 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
         scope.launch {
             AppPreferences.get(AppPreferences.CC_COVER_KEYWORD, "").collect { ccCoverKeyword = it }
+        }
+        scope.launch {
+            AppPreferences.get(AppPreferences.CC_ZONE_HEIGHT, 1f).collect {
+                ccZoneHeight = it
+                syncControlCenterZone()
+            }
         }
         scope.launch {
             kotlinx.coroutines.flow.combine(
@@ -978,6 +985,13 @@ class SpectraAccessibilityService : AccessibilityService() {
             }
         }
 
+        if (ccEnabled && ccEdgeZoneOn && !ours &&
+            (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+                event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED)
+        ) {
+            ccZone?.setFullscreen(isStatusBarHidden())
+        }
+
         // Our own overlay (while showing, or just closed) must not look like a foreground change.
         if (ours && (powerMenu?.isShowing == true || System.currentTimeMillis() - powerMenuClosedAt < 800L)) return
 
@@ -1241,6 +1255,18 @@ class SpectraAccessibilityService : AccessibilityService() {
         ccController?.release()
         ccController = null
         if (ccEnabled) mainScope.launch { ensureWarmControlCenter() }
+    }
+
+    private fun isStatusBarHidden(): Boolean {
+        val hasStatusBarWindow = runCatching {
+            windows.any { w ->
+                w.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM &&
+                    android.graphics.Rect().also { w.getBoundsInScreen(it) }.let { r ->
+                        r.top <= 4 && r.height() in 10..260 && r.width() > 200
+                    }
+            }
+        }.getOrDefault(true)
+        return !hasStatusBarWindow
     }
 
     private fun isDefaultHomePackage(pkg: String): Boolean = try {
