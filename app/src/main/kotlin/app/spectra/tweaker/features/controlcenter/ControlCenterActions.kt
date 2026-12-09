@@ -361,7 +361,10 @@ object CcBrightness {
     private const val KEY_BRIGHTNESS_FLOAT = "screen_brightness_float"
     private const val KEY_AUTO_BRIGHTNESS_ADJ = "screen_auto_brightness_adj"
 
-    data class Bounds(val min: Float, val max: Float, val currentBrightness: Float? = null)
+    data class Bounds(val min: Float, val max: Float, val currentBrightness: Float? = null) {
+        /** True for standard AOSP [0..1] float brightness; false for OEM raw scales (e.g. [6..9114]). */
+        val isNormalized: Boolean get() = max <= 1.01f
+    }
 
     fun getBounds(context: Context): Bounds {
         // 1. Try Display.getBrightnessInfo() on Android 11+ (provides exact min, max, and current float).
@@ -376,9 +379,9 @@ object CcBrightness {
                         val min = cls.getField("brightnessMinimum").getFloat(info)
                         val max = cls.getField("brightnessMaximum").getFloat(info)
                         val cur = cls.getField("brightness").getFloat(info)
-                        if (min.isFinite() && max.isFinite() && max > min) {
+                        if (min.isFinite() && max.isFinite() && min >= 0f && max > min) {
                             val validCur = if (cur.isFinite() && cur >= 0f) cur else null
-                            return Bounds(min.coerceIn(0f, 1f), max.coerceIn(0f, 1f), validCur)
+                            return Bounds(min, max, validCur)
                         }
                     }
                 }
@@ -397,8 +400,8 @@ object CcBrightness {
                 res.getValue(maxId, tvMax, true)
                 val min = tvMin.float
                 val max = tvMax.float
-                if (min.isFinite() && max.isFinite() && max > min) {
-                    return Bounds(min.coerceIn(0f, 1f), max.coerceIn(0f, 1f))
+                if (min.isFinite() && max.isFinite() && min >= 0f && max > min) {
+                    return Bounds(min, max)
                 }
             }
         } catch (_: Exception) {
@@ -406,7 +409,7 @@ object CcBrightness {
         return Bounds(0f, 1f)
     }
 
-    private fun gammaToLinear(gamma: Float, min: Float, max: Float): Float {
+    internal fun gammaToLinear(gamma: Float, min: Float, max: Float): Float {
         val g = gamma.coerceIn(0f, 1f)
         val ret = if (g <= R) {
             val n = g / R
@@ -418,7 +421,7 @@ object CcBrightness {
         return (min + (max - min) * norm).coerceIn(min, max)
     }
 
-    private fun linearToGamma(linear: Float, min: Float, max: Float): Float {
+    internal fun linearToGamma(linear: Float, min: Float, max: Float): Float {
         val span = (max - min).coerceAtLeast(1e-4f)
         val norm = ((linear - min) / span).coerceIn(0f, 1f) * 12f
         val ret = if (norm <= 1f) sqrt(norm) * R else A * ln(norm - B) + C
@@ -434,40 +437,65 @@ object CcBrightness {
     /** Locale-safe, never scientific notation (shell `settings`/`cmd` can't parse "1.0E-4"). */
     private fun f(v: Float): String = String.format(java.util.Locale.US, "%.6f", v)
 
-    private fun intSettingFor(linear: Float, min: Float, max: Float): Int {
-        val span = (max - min).coerceAtLeast(1e-4f)
-        val norm = ((linear - min) / span).coerceIn(0f, 1f)
+    internal fun intSettingFor(linear: Float, bounds: Bounds): Int {
+        if (!bounds.isNormalized) {
+            val lo = bounds.min.roundToInt().coerceAtLeast(1)
+            val hi = bounds.max.roundToInt().coerceAtLeast(lo)
+            return linear.roundToInt().coerceIn(lo, hi)
+        }
+        val span = (bounds.max - bounds.min).coerceAtLeast(1e-4f)
+        val norm = ((linear - bounds.min) / span).coerceIn(0f, 1f)
         return (1 + (norm * 254f).roundToInt()).coerceIn(1, 255)
+    }
+
+    internal fun sliderFromSystemValues(
+        bounds: Bounds,
+        sysFloat: Float,
+        intVal: Int,
+        auto: Boolean,
+        adj: Float,
+    ): Float {
+        if (bounds.currentBrightness != null) {
+            return linearToGamma(bounds.currentBrightness, bounds.min, bounds.max)
+        }
+        if (!bounds.isNormalized) {
+            val linear = if (auto && adj.isFinite() && adj >= bounds.min) {
+                adj
+            } else {
+                intVal.toFloat()
+            }
+            return linearToGamma(linear, bounds.min, bounds.max)
+        }
+        if (sysFloat.isFinite() && sysFloat >= 0f) {
+            return linearToGamma(sysFloat, bounds.min, bounds.max)
+        }
+        if (auto && adj.isFinite() && adj in -1f..1f) {
+            return ((adj + 1f) / 2f).coerceIn(0f, 1f)
+        }
+        return linearToGamma(((intVal - 1).coerceIn(0, 254)) / 254f, 0f, 1f)
     }
 
     fun read(context: Context): Float {
         val cr = context.contentResolver
         val bounds = getBounds(context)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val sysFloat = runCatching { Settings.System.getFloat(cr, KEY_BRIGHTNESS_FLOAT, Float.NaN) }
+        val sysFloat = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching { Settings.System.getFloat(cr, KEY_BRIGHTNESS_FLOAT, Float.NaN) }
                 .getOrDefault(Float.NaN)
-            val linear = when {
-                bounds.currentBrightness != null -> bounds.currentBrightness
-                sysFloat.isFinite() && sysFloat >= 0f -> sysFloat
-                else -> Float.NaN
-            }
-            if (linear.isFinite() && linear >= 0f) {
-                return linearToGamma(linear, bounds.min, bounds.max)
-            }
+        } else {
+            Float.NaN
         }
-        if (isAuto(context)) {
-            val adj = runCatching { Settings.System.getFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, Float.NaN) }
+        val auto = isAuto(context)
+        val adj = if (auto) {
+            runCatching { Settings.System.getFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, Float.NaN) }
                 .getOrDefault(Float.NaN)
-            if (adj.isFinite()) {
-                return ((adj + 1f) / 2f).coerceIn(0f, 1f)
-            }
+        } else {
+            Float.NaN
         }
-        val intVal = try {
+        val intVal = runCatching {
             Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS)
-        } catch (_: Exception) {
-            128
-        }
-        return linearToGamma(((intVal - 1).coerceIn(0, 254)) / 254f, 0f, 1f)
+        }.getOrDefault(if (bounds.isNormalized) 128 else ((bounds.min + bounds.max) * 0.4f).roundToInt())
+
+        return sliderFromSystemValues(bounds, sysFloat, intVal, auto, adj)
     }
 
     fun isAuto(context: Context): Boolean = try {
@@ -478,26 +506,30 @@ object CcBrightness {
     }
 
     /**
-     * Applies brightness live when WRITE_SETTINGS is granted. In adaptive mode it writes
-     * `screen_auto_brightness_adj` [-1..1] instead of forcing manual mode. Returns false if
-     * WRITE_SETTINGS is missing so the caller can use [commitViaShell].
+     * Applies brightness live when WRITE_SETTINGS is granted. In adaptive mode on standard AOSP
+     * it writes `screen_auto_brightness_adj` [-1..1]; on OEM non-normalized scales it writes the
+     * display-range integer to `screen_brightness` (and `screen_auto_brightness_adj` if permitted).
      */
     fun writeLive(context: Context, slider: Float): Boolean {
         if (!Settings.System.canWrite(context)) return false
         val s = slider.coerceIn(0f, 1f)
+        val bounds = getBounds(context)
         return try {
             val cr = context.contentResolver
-            if (isAuto(context)) {
+            if (isAuto(context) && bounds.isNormalized) {
                 val adj = (s * 2f - 1f).coerceIn(-1f, 1f)
                 // Private key: normal apps get IllegalArgumentException here → caller falls back to shell.
                 Settings.System.putFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, adj)
             } else {
-                val bounds = getBounds(context)
                 val linear = gammaToLinear(s, bounds.min, bounds.max)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val intVal = intSettingFor(linear, bounds)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && bounds.isNormalized) {
                     runCatching { Settings.System.putFloat(cr, KEY_BRIGHTNESS_FLOAT, linear) }
                 }
-                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, intSettingFor(linear, bounds.min, bounds.max))
+                if (isAuto(context) && !bounds.isNormalized) {
+                    runCatching { Settings.System.putFloat(cr, KEY_AUTO_BRIGHTNESS_ADJ, intVal.toFloat()) }
+                }
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, intVal)
                 true
             }
         } catch (_: Exception) {
@@ -508,16 +540,16 @@ object CcBrightness {
     /** Blocking; call off the main thread. Uses DisplayManager / Settings via Shizuku, ADB or root. */
     fun commitViaShell(context: Context, slider: Float): Boolean {
         val s = slider.coerceIn(0f, 1f)
-        return if (isAuto(context)) {
+        val bounds = getBounds(context)
+        return if (isAuto(context) && bounds.isNormalized) {
             val adj = (s * 2f - 1f).coerceIn(-1f, 1f)
             CcActions.shell("settings put system $KEY_AUTO_BRIGHTNESS_ADJ ${f(adj)}")
         } else {
-            val bounds = getBounds(context)
             val linear = gammaToLinear(s, bounds.min, bounds.max)
-            val intVal = intSettingFor(linear, bounds.min, bounds.max)
+            val intVal = intSettingFor(linear, bounds)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 CcActions.shell("cmd display set-brightness ${f(linear)}") ||
-                    CcActions.shell("settings put system $KEY_BRIGHTNESS_FLOAT ${f(linear)} && settings put system screen_brightness $intVal")
+                    CcActions.shell("settings put system screen_brightness $intVal")
             } else {
                 CcActions.shell("settings put system screen_brightness $intVal")
             }

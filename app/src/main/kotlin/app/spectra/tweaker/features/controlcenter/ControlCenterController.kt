@@ -919,7 +919,11 @@ class ControlCenterController(
         state.holdBrightness(value)
         if (CcDisplayBrightness.isAvailable()) {
             CcDisplayBrightness.commit(CcBrightness.sliderToLinear(app, value)) { ok ->
-                if (!ok) scope.launch(Dispatchers.IO) { commitFallback(value) }
+                if (!ok) {
+                    scope.launch(Dispatchers.IO) { commitFallback(value) }
+                } else if (Settings.System.canWrite(app)) {
+                    CcBrightness.writeLive(app, value)
+                }
             }
             return
         }
