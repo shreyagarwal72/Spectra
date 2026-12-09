@@ -24,7 +24,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -119,12 +118,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -223,12 +223,13 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
+                    .clipToBounds()
                     .graphicsLayer {
                         alpha = (controller.progress.floatValue / DIM_RAMP_END).coerceIn(0f, 1f)
                         scaleX = 1.1f
                         scaleY = 1.1f
                     }
-                    .blur((cfg.blurDp / 3f).dp, BlurredEdgeTreatment.Unbounded),
+                    .blur((cfg.blurDp / 3f).dp, BlurredEdgeTreatment.Rectangle),
             )
         }
 
@@ -773,6 +774,8 @@ private fun CcSlider(
     val fill = scheme.primary
     var lastStep by remember { mutableFloatStateOf(-1f) }
     var active by remember { mutableStateOf(false) }
+    val fillPath = remember { Path() }
+    val trackPath = remember { Path() }
     val handleWidth by animateDpAsState(
         if (active) 3.dp else 4.dp,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
@@ -818,9 +821,17 @@ private fun CcSlider(
                     // Filled track (40dp tall, vertically centered inside 52dp thumb height)
                     val fillW = (handleX - gap).coerceAtLeast(0f)
                     if (fillW > 0f) {
-                        drawRoundRect(fill, topLeft = Offset(0f, trackTop), size = Size(fillW, trackH), cornerRadius = outerRadius)
-                        val cap = minOf(fillW, trackH / 2f)
-                        drawRoundRect(fill, topLeft = Offset(fillW - cap, trackTop), size = Size(cap, trackH), cornerRadius = innerRadius)
+                        fillPath.rewind()
+                        fillPath.addRoundRect(
+                            RoundRect(
+                                rect = Rect(0f, trackTop, fillW, trackTop + trackH),
+                                topLeft = outerRadius,
+                                bottomLeft = outerRadius,
+                                topRight = innerRadius,
+                                bottomRight = innerRadius,
+                            ),
+                        )
+                        drawPath(fillPath, fill)
                     }
                     // Protruding vertical thumb (52dp tall)
                     drawRoundRect(fill, topLeft = Offset(handleX, 0f), size = Size(handleW, h), cornerRadius = CornerRadius(handleW / 2f))
@@ -828,9 +839,17 @@ private fun CcSlider(
                     val restX = handleX + handleW + gap
                     val restW = size.width - restX
                     if (restW > 0f) {
-                        drawRoundRect(track, topLeft = Offset(restX, trackTop), size = Size(restW, trackH), cornerRadius = outerRadius)
-                        val cap = minOf(restW, trackH / 2f)
-                        drawRoundRect(track, topLeft = Offset(restX, trackTop), size = Size(cap, trackH), cornerRadius = innerRadius)
+                        trackPath.rewind()
+                        trackPath.addRoundRect(
+                            RoundRect(
+                                rect = Rect(restX, trackTop, restX + restW, trackTop + trackH),
+                                topLeft = innerRadius,
+                                bottomLeft = innerRadius,
+                                topRight = outerRadius,
+                                bottomRight = outerRadius,
+                            ),
+                        )
+                        drawPath(trackPath, track)
                         val dotRadius = 3.dp.toPx()
                         val dotCenterX = size.width - 10.dp.toPx()
                         if (dotCenterX - dotRadius > restX + 2.dp.toPx()) {
@@ -1140,47 +1159,43 @@ private fun CcTileView(
             )
         }
         if (wide) {
-            val marqueeMod = if (interactive) {
-                Modifier
-                    .graphicsLayer {
-                        compositingStrategy = CompositingStrategy.Offscreen
-                        scaleX = contentBounce
-                        scaleY = contentBounce
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    }
-                    .drawWithContent {
-                        drawContent()
-                        val fadeW = 32.dp.toPx().coerceAtMost(size.width * 0.25f)
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(Color.Black, Color.Transparent),
-                                startX = size.width - fadeW,
-                                endX = size.width,
-                            ),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    }
+            val labelMod = if (interactive) {
+                Modifier.graphicsLayer {
+                    scaleX = contentBounce
+                    scaleY = contentBounce
+                    transformOrigin = TransformOrigin(0f, 0.5f)
+                }
             } else {
                 Modifier
             }
-            Column(Modifier.weight(1f).then(marqueeMod)) {
+            Column(Modifier.weight(1f).then(labelMod)) {
+                var titleSize by remember(spec.shortLabel) { mutableStateOf(14.sp) }
                 Text(
                     spec.shortLabel,
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = titleSize),
                     fontWeight = FontWeight.SemiBold,
                     color = content,
                     maxLines = 1,
-                    softWrap = false,
-                    modifier = if (interactive) Modifier.basicMarquee(iterations = 1) else Modifier,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { res ->
+                        if (res.hasVisualOverflow && titleSize.value > 10f) {
+                            titleSize = (titleSize.value - 1f).coerceAtLeast(10f).sp
+                        }
+                    },
                 )
                 if (subtitle.isNotBlank()) {
+                    var subSize by remember(subtitle) { mutableStateOf(12.sp) }
                     Text(
                         subtitle,
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = subSize),
                         color = content.copy(alpha = 0.78f),
                         maxLines = 1,
-                        softWrap = false,
-                        modifier = if (interactive) Modifier.basicMarquee(iterations = 1) else Modifier,
+                        overflow = TextOverflow.Ellipsis,
+                        onTextLayout = { res ->
+                            if (res.hasVisualOverflow && subSize.value > 9f) {
+                                subSize = (subSize.value - 1f).coerceAtLeast(9f).sp
+                            }
+                        },
                     )
                 }
             }
@@ -1256,7 +1271,7 @@ private fun CcTileGrid(
 private fun CcPageDots(count: Int, current: Int) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().padding(horizontal = 44.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

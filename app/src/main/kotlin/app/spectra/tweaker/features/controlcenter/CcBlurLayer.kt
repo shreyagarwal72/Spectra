@@ -106,7 +106,7 @@ class CcBlurLayer(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         val d = drawable ?: return
-        if (state != READY) return
+        if (state != READY || radius <= 0) return
         d.setBounds(0, 0, width, height)
         try {
             d.draw(canvas)
