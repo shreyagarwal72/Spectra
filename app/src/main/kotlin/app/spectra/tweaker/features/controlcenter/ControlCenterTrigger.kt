@@ -284,7 +284,7 @@ class ControlCenterEdgeZone(
             if (id > 0) res.getDimensionPixelSize(id) else 0
         }
         if (fullscreen) {
-            return (6f * res.displayMetrics.density).toInt().coerceAtLeast(1)
+            return (20f * res.displayMetrics.density).toInt().coerceAtLeast(1)
         }
         val base = if (px > 0) px else (24f * res.displayMetrics.density).toInt()
         return (base * heightScale).toInt().coerceAtLeast((6f * res.displayMetrics.density).toInt())
@@ -378,9 +378,9 @@ class ControlCenterEdgeZone(
         })
 
         override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-            val statusVisible = insets.isVisible(WindowInsets.Type.statusBars()) ||
-                insets.getInsets(WindowInsets.Type.statusBars()).top > 0
-            onStatusBarVisibility(statusVisible)
+            // Do not shrink the strip from overlay window insets: on OEM ROMs (e.g. realmeUI/ColorOS),
+            // TYPE_ACCESSIBILITY_OVERLAY receives statusBars=invisible even when the status bar is visible,
+            // which falsely shrinks the zone to 6dp (18px) and makes swipes miss it.
             return super.onApplyWindowInsets(insets)
         }
 
