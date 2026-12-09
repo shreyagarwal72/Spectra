@@ -1,16 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.flows
 
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.app.ActivityOptions
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
+import android.graphics.Path
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.net.Uri
+import android.net.wifi.WifiManager
+import android.os.BatteryManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.Settings
+import android.view.KeyEvent
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import app.spectra.tweaker.SpectraApp
+import app.spectra.tweaker.features.controlcenter.CcBrightness
+import app.spectra.tweaker.features.controlcenter.CcDisplayBrightness
+import app.spectra.tweaker.services.SpectraAccessibilityService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.shizuku.ShizukuProcessHelper
 import app.spectra.tweaker.utils.FlashlightUtil
@@ -19,85 +45,328 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+data class FlowLogEntry(
+    val timestampMs: Long,
+    val ruleName: String,
+    val triggerLabel: String,
+    val ok: Boolean,
+    val detail: String,
+)
+
+internal fun expandFlowVariables(template: String, vars: Map<String, String>): String {
+    if (!template.contains('%')) return template
+    var out = template
+    for ((k, v) in vars) {
+        out = out.replace("%$k", v)
+    }
+    return out
+}
+
+internal fun isTimeInFlowWindow(nowMinutes: Int, window: String): Boolean {
+    val parts = window.trim().split('-')
+    if (parts.size != 2) return false
+    fun parseMin(s: String): Int? {
+        val hm = s.trim().split(':')
+        if (hm.size != 2) return null
+        val h = hm[0].toIntOrNull() ?: return null
+        val m = hm[1].toIntOrNull() ?: return null
+        if (h !in 0..23 || m !in 0..59) return null
+        return h * 60 + m
+    }
+    val start = parseMin(parts[0]) ?: return false
+    val end = parseMin(parts[1]) ?: return false
+    return if (start <= end) {
+        nowMinutes in start..end
+    } else {
+        nowMinutes >= start || nowMinutes <= end
+    }
+}
 
 /**
- * Runs user-defined "Flows" (trigger → action). Hosted by SpectraForegroundService, which pushes
- * the current rule list through [update]. One dynamic receiver is registered for the union of
- * the enabled rules' triggers, so nothing is listening when no flow is enabled.
+ * Tasker-grade non-root automation engine for Spectra Flows.
+ *
+ * Supports broadcast triggers, Wi-Fi network callbacks, foreground-app and notification events,
+ * AND-gate conditions, multi-step sequential actions with delays, variable expansion (`%BATTERY`,
+ * `%TIME`, `%APP`, `%WIFI_SSID`, `%HTTP_RESP`, etc.), Accessibility gestures, and Shizuku/ADB actions.
  */
 class FlowEngine(private val context: Context) {
 
     private val appContext = context.applicationContext
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val lastRun = HashMap<String, Long>()
 
     @Volatile private var rules: List<FlowRule> = emptyList()
     private var receiver: BroadcastReceiver? = null
     private var registeredActions: Set<String> = emptySet()
+    private var wifiCallback: ConnectivityManager.NetworkCallback? = null
+    @Volatile private var lastForegroundPkg: String = ""
+    @Volatile private var lastNotifPkg: String = ""
+    @Volatile private var lastNotifTitle: String = ""
+
+    init {
+        activeEngine = this
+    }
 
     fun update(newRules: List<FlowRule>) {
         rules = newRules.filter { it.enabled }
-        val needed = rules.map { it.trigger.intentAction }.toSet()
-        if (needed == registeredActions && (receiver != null || needed.isEmpty())) return
-        unregister()
-        if (needed.isEmpty()) return
-        val r = object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context, intent: Intent) = handle(intent)
-        }
-        val filter = IntentFilter().apply { needed.forEach { addAction(it) } }
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                appContext.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
-            } else {
-                @Suppress("UnspecifiedRegisterReceiverFlag")
-                appContext.registerReceiver(r, filter)
+        val needed = rules.mapNotNull { it.trigger.intentAction }.toSet()
+        if (needed != registeredActions || (receiver == null && needed.isNotEmpty())) {
+            unregisterReceiverOnly()
+            if (needed.isNotEmpty()) {
+                val r = object : BroadcastReceiver() {
+                    override fun onReceive(ctx: Context, intent: Intent) = handleBroadcast(intent)
+                }
+                val filter = IntentFilter().apply { needed.forEach { addAction(it) } }
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        appContext.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
+                    } else {
+                        @Suppress("UnspecifiedRegisterReceiverFlag")
+                        appContext.registerReceiver(r, filter)
+                    }
+                    receiver = r
+                    registeredActions = needed
+                } catch (e: Exception) {
+                    SpectraLog.w(TAG, "Could not register flow receiver", e)
+                }
             }
-            receiver = r
-            registeredActions = needed
-        } catch (e: Exception) {
-            SpectraLog.w(TAG, "Could not register flow receiver", e)
+        }
+
+        val needsWifi = rules.any {
+            it.trigger == FlowTrigger.WIFI_CONNECTED || it.trigger == FlowTrigger.WIFI_DISCONNECTED
+        }
+        if (needsWifi && wifiCallback == null) {
+            registerWifiCallback()
+        } else if (!needsWifi && wifiCallback != null) {
+            unregisterWifiCallback()
         }
     }
 
     fun stop() {
-        unregister()
+        unregisterReceiverOnly()
+        unregisterWifiCallback()
         rules = emptyList()
+        if (activeEngine === this) activeEngine = null
         scope.cancel()
     }
 
-    private fun unregister() {
+    private fun unregisterReceiverOnly() {
         receiver?.let { try { appContext.unregisterReceiver(it) } catch (_: Exception) {} }
         receiver = null
         registeredActions = emptySet()
     }
 
-    private fun handle(intent: Intent) {
+    private fun registerWifiCallback() {
+        val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                val ssid = currentWifiSsid()
+                dispatchMatching(FlowTrigger.WIFI_CONNECTED) { rule ->
+                    val filter = rule.triggerParam.trim()
+                    filter.isEmpty() || ssid.equals(filter, ignoreCase = true)
+                }
+            }
+
+            override fun onLost(network: Network) {
+                dispatchMatching(FlowTrigger.WIFI_DISCONNECTED) { true }
+            }
+        }
+        val req = NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .build()
+        runCatching {
+            cm.registerNetworkCallback(req, cb)
+            wifiCallback = cb
+        }
+    }
+
+    private fun unregisterWifiCallback() {
+        val cb = wifiCallback ?: return
+        wifiCallback = null
+        runCatching {
+            appContext.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb)
+        }
+    }
+
+    private fun handleBroadcast(intent: Intent) {
         val action = intent.action ?: return
+        val cal = Calendar.getInstance()
+        val hhmm = String.format(Locale.US, "%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        val pct = if (level >= 0) (level * 100 / scale) else -1
+
         val matching = rules.filter { rule ->
             rule.trigger.intentAction == action && when (rule.trigger) {
                 FlowTrigger.HEADSET_PLUGGED -> intent.getIntExtra("state", -1) == 1
                 FlowTrigger.HEADSET_UNPLUGGED -> intent.getIntExtra("state", -1) == 0
+                FlowTrigger.TIME_TICK -> rule.triggerParam.trim() == hhmm
+                FlowTrigger.BATTERY_LEVEL_BELOW -> {
+                    val t = rule.triggerParam.trim().toIntOrNull()
+                    t != null && pct in 0 until t
+                }
+                FlowTrigger.BATTERY_LEVEL_ABOVE -> {
+                    val t = rule.triggerParam.trim().toIntOrNull()
+                    t != null && pct > t
+                }
                 else -> true
             }
         }
+        triggerList(matching, action)
+    }
+
+    private fun dispatchMatching(trigger: FlowTrigger, predicate: (FlowRule) -> Boolean) {
+        val matching = rules.filter { it.trigger == trigger && predicate(it) }
+        triggerList(matching, trigger.label)
+    }
+
+    private fun triggerList(matching: List<FlowRule>, triggerLabel: String) {
         val now = System.currentTimeMillis()
         for (rule in matching) {
-            // Debounce: some broadcasts (headset, ACL) can fire several times in a row.
+            val cooldownMs = maxOf(DEBOUNCE_MS, rule.cooldownSec * 1000L)
             val prev = lastRun[rule.id] ?: 0L
-            if (now - prev < DEBOUNCE_MS) continue
+            if (now - prev < cooldownMs) continue
+            if (!evaluateConditions(rule)) continue
             lastRun[rule.id] = now
             scope.launch {
-                try { execute(rule) } catch (e: Exception) {
-                    SpectraLog.w(TAG, "Flow '${rule.name}' failed", e)
-                }
+                runRuleInternal(rule, triggerLabel)
             }
         }
     }
 
-    private fun execute(rule: FlowRule) {
-        val param = rule.param.trim()
-        when (rule.action) {
+    private fun runManual(rule: FlowRule) {
+        scope.launch {
+            runRuleInternal(rule, "Manual")
+        }
+    }
+
+    private suspend fun runRuleInternal(rule: FlowRule, triggerLabel: String) {
+        val vars = buildVars(triggerLabel)
+        var lastDetail = "Completed ${rule.steps.size} step(s)"
+        var allOk = true
+        try {
+            for (step in rule.steps) {
+                val expanded = expandFlowVariables(step.param.trim(), vars)
+                val ok = executeStep(rule, step.action, expanded, vars)
+                if (!ok) {
+                    allOk = false
+                    lastDetail = "Step '${step.action.label}' skipped or failed"
+                }
+            }
+        } catch (e: Exception) {
+            allOk = false
+            lastDetail = e.message ?: "Execution error"
+            SpectraLog.w(TAG, "Flow '${rule.name}' failed", e)
+        }
+        appendLog(
+            FlowLogEntry(
+                timestampMs = System.currentTimeMillis(),
+                ruleName = rule.name,
+                triggerLabel = triggerLabel,
+                ok = allOk,
+                detail = lastDetail,
+            ),
+        )
+    }
+
+    private fun buildVars(triggerLabel: String): MutableMap<String, String> {
+        val bm = appContext.getSystemService(BatteryManager::class.java)
+        val battery = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 0
+        val charging = bm?.isCharging == true
+        val am = appContext.getSystemService(AudioManager::class.java)
+        val ringer = when (am?.ringerMode) {
+            AudioManager.RINGER_MODE_SILENT -> "silent"
+            AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
+            else -> "sound"
+        }
+        val now = Date()
+        return hashMapOf(
+            "BATTERY" to battery.toString(),
+            "CHARGING" to charging.toString(),
+            "TIME" to SimpleDateFormat("HH:mm", Locale.US).format(now),
+            "DATE" to SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now),
+            "APP" to lastForegroundPkg,
+            "WIFI_SSID" to currentWifiSsid(),
+            "RINGER" to ringer,
+            "TRIGGER" to triggerLabel,
+            "NOTIF_PKG" to lastNotifPkg,
+            "NOTIF_TITLE" to lastNotifTitle,
+            "HTTP_RESP" to "",
+        )
+    }
+
+    private fun evaluateConditions(rule: FlowRule): Boolean {
+        if (rule.conditions.isEmpty()) return true
+        val bm = appContext.getSystemService(BatteryManager::class.java)
+        val battery = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+        val charging = bm?.isCharging == true
+        val pm = appContext.getSystemService(PowerManager::class.java)
+        val cal = Calendar.getInstance()
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        return rule.conditions.all { cond ->
+            val p = cond.param.trim()
+            when (cond.type) {
+                FlowConditionType.BATTERY_BELOW -> p.toIntOrNull()?.let { battery in 0 until it } ?: false
+                FlowConditionType.BATTERY_ABOVE -> p.toIntOrNull()?.let { battery >= it } ?: false
+                FlowConditionType.IS_CHARGING -> charging
+                FlowConditionType.NOT_CHARGING -> !charging
+                FlowConditionType.TIME_BETWEEN -> isTimeInFlowWindow(nowMin, p)
+                FlowConditionType.WIFI_IS_CONNECTED -> isWifiConnected()
+                FlowConditionType.WIFI_SSID_EQUALS -> currentWifiSsid().equals(p, ignoreCase = true)
+                FlowConditionType.SCREEN_IS_ON -> pm?.isInteractive == true
+                FlowConditionType.HEADSET_IS_PLUGGED -> isHeadsetPlugged()
+                FlowConditionType.DARK_MODE_IS_ON ->
+                    (appContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+                FlowConditionType.SHIZUKU_READY -> ShizukuManager.isReady()
+                FlowConditionType.FOREGROUND_APP_IS -> lastForegroundPkg == p
+            }
+        }
+    }
+
+    private suspend fun executeStep(
+        rule: FlowRule,
+        action: FlowAction,
+        param: String,
+        vars: MutableMap<String, String>,
+    ): Boolean {
+        return when (action) {
+            FlowAction.WIFI_ON -> runShell("svc wifi enable")
+            FlowAction.WIFI_OFF -> runShell("svc wifi disable")
+            FlowAction.DATA_ON -> runShell("svc data enable")
+            FlowAction.DATA_OFF -> runShell("svc data disable")
+            FlowAction.BLUETOOTH_ON -> runShell("cmd bluetooth_manager enable") || runShell("svc bluetooth enable")
+            FlowAction.BLUETOOTH_OFF -> runShell("cmd bluetooth_manager disable") || runShell("svc bluetooth disable")
+            FlowAction.NFC_ON -> runShell("svc nfc enable")
+            FlowAction.NFC_OFF -> runShell("svc nfc disable")
+            FlowAction.AIRPLANE_ON -> runShell("cmd connectivity airplane-mode enable")
+            FlowAction.AIRPLANE_OFF -> runShell("cmd connectivity airplane-mode disable")
+            FlowAction.DARK_MODE_ON -> runShell("cmd uimode night yes")
+            FlowAction.DARK_MODE_OFF -> runShell("cmd uimode night no")
+            FlowAction.SAVER_ON -> runShell("cmd power set-mode 1")
+            FlowAction.SAVER_OFF -> runShell("cmd power set-mode 0")
+            FlowAction.ROTATE_ON -> putSystemInt(Settings.System.ACCELEROMETER_ROTATION, 1)
+            FlowAction.ROTATE_OFF -> putSystemInt(Settings.System.ACCELEROMETER_ROTATION, 0)
+            FlowAction.NIGHT_LIGHT_ON -> putSecureInt("night_display_activated", 1)
+            FlowAction.NIGHT_LIGHT_OFF -> putSecureInt("night_display_activated", 0)
+            FlowAction.EXTRA_DIM_ON -> putSecureInt("reduce_bright_colors_activated", 1)
+            FlowAction.EXTRA_DIM_OFF -> putSecureInt("reduce_bright_colors_activated", 0)
+            FlowAction.BRIGHTNESS_SET -> setBrightness(param.toFloatOrNull())
+            FlowAction.AUTO_BRIGHTNESS_ON -> CcBrightness.setAuto(appContext, true)
+            FlowAction.AUTO_BRIGHTNESS_OFF -> CcBrightness.setAuto(appContext, false)
             FlowAction.TORCH_ON -> setTorch(true)
             FlowAction.TORCH_OFF -> setTorch(false)
             FlowAction.RINGER_NORMAL -> setRinger(AudioManager.RINGER_MODE_NORMAL)
@@ -105,82 +374,290 @@ class FlowEngine(private val context: Context) {
             FlowAction.RINGER_SILENT -> setRinger(AudioManager.RINGER_MODE_SILENT)
             FlowAction.DND_ON -> setDnd(NotificationManager.INTERRUPTION_FILTER_NONE)
             FlowAction.DND_OFF -> setDnd(NotificationManager.INTERRUPTION_FILTER_ALL)
-            FlowAction.MEDIA_VOLUME -> setMediaVolume(param.toIntOrNull())
+            FlowAction.MEDIA_VOLUME -> setVolume(AudioManager.STREAM_MUSIC, param.toIntOrNull())
+            FlowAction.RING_VOLUME -> setVolume(AudioManager.STREAM_RING, param.toIntOrNull())
+            FlowAction.ALARM_VOLUME -> setVolume(AudioManager.STREAM_ALARM, param.toIntOrNull())
+            FlowAction.MEDIA_PLAY_PAUSE -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            FlowAction.MEDIA_NEXT -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+            FlowAction.MEDIA_PREV -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            FlowAction.GLOBAL_LOCK_SCREEN -> performGlobal(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
+            FlowAction.GLOBAL_HOME -> performGlobal(AccessibilityService.GLOBAL_ACTION_HOME)
+            FlowAction.GLOBAL_BACK -> performGlobal(AccessibilityService.GLOBAL_ACTION_BACK)
+            FlowAction.GLOBAL_RECENTS -> performGlobal(AccessibilityService.GLOBAL_ACTION_RECENTS)
+            FlowAction.GLOBAL_SCREENSHOT -> performGlobal(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
+            FlowAction.OPEN_CONTROL_CENTER -> {
+                val svc = SpectraAccessibilityService.instance ?: return false
+                mainHandler.post { svc.openControlCenter() }
+                true
+            }
+            FlowAction.OPEN_POWER_MENU -> {
+                val svc = SpectraAccessibilityService.instance ?: return false
+                mainHandler.post { svc.showPowerMenu("flow") }
+                true
+            }
+            FlowAction.TAP_SCREEN -> dispatchTap(param)
+            FlowAction.SWIPE_SCREEN -> dispatchSwipe(param)
+            FlowAction.WAIT_SECONDS -> {
+                val sec = param.toDoubleOrNull()?.coerceIn(0.05, 3600.0) ?: 1.0
+                delay((sec * 1000.0).toLong())
+                true
+            }
+            FlowAction.SET_CLIPBOARD -> {
+                withContext(Dispatchers.Main) {
+                    val cm = appContext.getSystemService(ClipboardManager::class.java)
+                    cm?.setPrimaryClip(ClipData.newPlainText("Spectra Flow", param))
+                }
+                true
+            }
+            FlowAction.VIBRATE -> {
+                val ms = (param.toLongOrNull() ?: 120L).coerceIn(10L, 5000L)
+                val vib = appContext.getSystemService(Vibrator::class.java)
+                vib?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+                true
+            }
+            FlowAction.TOAST -> {
+                if (param.isNotBlank()) {
+                    mainHandler.post { Toast.makeText(appContext, param, Toast.LENGTH_SHORT).show() }
+                }
+                true
+            }
+            FlowAction.NOTIFY -> {
+                notify(rule, param)
+                true
+            }
             FlowAction.LAUNCH_APP -> launchApp(param)
             FlowAction.LAUNCH_ACTIVITY -> launchActivity(param)
-            FlowAction.NOTIFY -> notify(rule, param)
+            FlowAction.OPEN_URL -> openUrl(param)
+            FlowAction.HTTP_GET -> httpGet(param, vars)
             FlowAction.SHELL -> runShell(param)
         }
     }
 
-    private fun setTorch(on: Boolean) {
+    private fun isWifiConnected(): Boolean {
+        val cm = appContext.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun currentWifiSsid(): String {
+        val wm = appContext.getSystemService(WifiManager::class.java) ?: return ""
+        val raw = runCatching { wm.connectionInfo?.ssid }.getOrNull().orEmpty()
+        return raw.removePrefix("\"").removeSuffix("\"").let { if (it == "<unknown ssid>") "" else it }
+    }
+
+    private fun isHeadsetPlugged(): Boolean {
+        val am = appContext.getSystemService(AudioManager::class.java) ?: return false
+        return am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+            it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                it.type == android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+                it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET
+        }
+    }
+
+    private fun putSystemInt(key: String, value: Int): Boolean {
+        if (Settings.System.canWrite(appContext) &&
+            runCatching { Settings.System.putInt(appContext.contentResolver, key, value) }.getOrDefault(false)
+        ) {
+            return true
+        }
+        return runShell("settings put system $key $value")
+    }
+
+    private fun putSecureInt(key: String, value: Int): Boolean {
+        if (runCatching { Settings.Secure.putInt(appContext.contentResolver, key, value) }.getOrDefault(false)) {
+            return true
+        }
+        return runShell("settings put secure $key $value")
+    }
+
+    private fun setBrightness(percent: Float?): Boolean {
+        if (percent == null) return false
+        val frac = (percent / 100f).coerceIn(0f, 1f)
+        if (CcDisplayBrightness.isAvailable()) {
+            CcDisplayBrightness.commit(CcBrightness.sliderToLinear(appContext, frac))
+            return true
+        }
+        return CcBrightness.writeLive(appContext, frac) || CcBrightness.commitViaShell(appContext, frac)
+    }
+
+    private fun setTorch(on: Boolean): Boolean {
         val cm = appContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        val id = FlashlightUtil.getTorchCameraId(appContext) ?: return
-        cm.setTorchMode(id, on)
+        val id = FlashlightUtil.getTorchCameraId(appContext) ?: return false
+        return runCatching { cm.setTorchMode(id, on); true }.getOrDefault(false)
     }
 
-    private fun setRinger(mode: Int) {
+    private fun setRinger(mode: Int): Boolean {
         val am = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        // Silent/vibrate can throw if DND policy access is missing; Normal is always allowed.
-        am.ringerMode = mode
+        return runCatching { am.ringerMode = mode; true }.getOrDefault(false)
     }
 
-    private fun setDnd(filter: Int) {
-        val nm = appContext.getSystemService(NotificationManager::class.java) ?: return
-        if (!nm.isNotificationPolicyAccessGranted) {
-            SpectraLog.w(TAG, "DND flow skipped: notification policy access not granted", null)
-            return
-        }
+    private fun setDnd(filter: Int): Boolean {
+        val nm = appContext.getSystemService(NotificationManager::class.java) ?: return false
+        if (!nm.isNotificationPolicyAccessGranted) return false
         nm.setInterruptionFilter(filter)
+        return true
     }
 
-    private fun setMediaVolume(percent: Int?) {
-        if (percent == null) return
+    private fun setVolume(stream: Int, percent: Int?): Boolean {
+        if (percent == null) return false
         val am = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, (max * percent.coerceIn(0, 100)) / 100, 0)
+        val max = am.getStreamMaxVolume(stream)
+        am.setStreamVolume(stream, (max * percent.coerceIn(0, 100)) / 100, 0)
+        return true
     }
 
-    private fun launchApp(pkg: String) {
-        if (pkg.isBlank()) return
-        val intent = appContext.packageManager.getLaunchIntentForPackage(pkg) ?: return
-        // Background launches need the "Display over other apps" permission Spectra already uses.
-        appContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    private fun sendMediaKey(keyCode: Int): Boolean {
+        val am = appContext.getSystemService(AudioManager::class.java) ?: return false
+        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        return true
     }
 
-    private fun launchActivity(component: String) {
-        val spec = app.spectra.tweaker.features.activitystudio.ActivityStudioHelper.parseComponent(component) ?: return
-        val result = app.spectra.tweaker.features.activitystudio.ActivityStudioHelper.launch(appContext, spec)
-        if (result is app.spectra.tweaker.features.activitystudio.LaunchResult.Failed) {
-            SpectraLog.w(TAG, "Launch activity flow failed: ${result.message}", null)
+    private fun performGlobal(action: Int): Boolean {
+        val svc = SpectraAccessibilityService.instance ?: return false
+        return svc.performGlobalAction(action)
+    }
+
+    private fun dispatchTap(param: String): Boolean {
+        val svc = SpectraAccessibilityService.instance ?: return false
+        val parts = param.split(',').mapNotNull { it.trim().toFloatOrNull() }
+        if (parts.size < 2) return false
+        val path = Path().apply { moveTo(parts[0], parts[1]) }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0L, 40L))
+            .build()
+        return svc.dispatchGesture(gesture, null, null)
+    }
+
+    private fun dispatchSwipe(param: String): Boolean {
+        val svc = SpectraAccessibilityService.instance ?: return false
+        val parts = param.split(',').mapNotNull { it.trim().toFloatOrNull() }
+        if (parts.size < 4) return false
+        val dur = parts.getOrNull(4)?.toLong()?.coerceIn(50L, 5000L) ?: 250L
+        val path = Path().apply {
+            moveTo(parts[0], parts[1])
+            lineTo(parts[2], parts[3])
         }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0L, dur))
+            .build()
+        return svc.dispatchGesture(gesture, null, null)
     }
+
+    private fun startActivityBal(intent: Intent): Boolean {
+        return runCatching {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val opts = ActivityOptions.makeBasic().apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    setPendingIntentBackgroundActivityStartMode(
+                        ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                    )
+                }
+            }
+            appContext.startActivity(intent, opts.toBundle())
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun launchApp(pkg: String): Boolean {
+        if (pkg.isBlank()) return false
+        val intent = appContext.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        return startActivityBal(intent)
+    }
+
+    private fun launchActivity(component: String): Boolean {
+        val cn = ComponentName.unflattenFromString(component) ?: return false
+        return startActivityBal(Intent().setComponent(cn))
+    }
+
+    private fun openUrl(url: String): Boolean {
+        if (url.isBlank()) return false
+        return startActivityBal(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    private suspend fun httpGet(urlStr: String, vars: MutableMap<String, String>): Boolean =
+        withContext(Dispatchers.IO) {
+            if (urlStr.isBlank()) return@withContext false
+            runCatching {
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    requestMethod = "GET"
+                }
+                try {
+                    val code = conn.responseCode
+                    val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                        ?.bufferedReader()?.use { it.readText() }?.take(1024).orEmpty()
+                    vars["HTTP_RESP"] = body
+                    code in 200..299
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrDefault(false)
+        }
 
     private fun notify(rule: FlowRule, text: String) {
-        val nm = appContext.getSystemService(NotificationManager::class.java) ?: return
-        nm.notify(
-            NOTIF_BASE + (rule.id.hashCode() and 0xFFFF),
-            NotificationCompat.Builder(appContext, SpectraApp.CHANNEL_ALERTS)
-                .setContentTitle(rule.name)
-                .setContentText(text.ifBlank { rule.trigger.label })
-                .setSmallIcon(android.R.drawable.ic_menu_manage)
-                .setAutoCancel(true)
-                .build()
-        )
+        val body = text.ifBlank { rule.name }
+        val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val n = NotificationCompat.Builder(appContext, SpectraApp.CHANNEL_ALERTS)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(rule.name)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .build()
+        nm.notify(rule.id.hashCode(), n)
     }
 
-    private fun runShell(command: String) {
-        if (command.isBlank()) return
-        if (!ShizukuManager.isReady()) {
-            SpectraLog.w(TAG, "Shell flow skipped: Shizuku not ready", null)
-            return
-        }
-        ShizukuProcessHelper.runCommand(command)
+    private fun runShell(command: String): Boolean {
+        if (command.isBlank() || !ShizukuManager.isReady()) return false
+        return ShizukuProcessHelper.runCommand(command)
     }
 
     companion object {
         private const val TAG = "FlowEngine"
-        private const val DEBOUNCE_MS = 1500L
-        private const val NOTIF_BASE = 41000
+        private const val DEBOUNCE_MS = 1_500L
+
+        @Volatile private var activeEngine: FlowEngine? = null
+        private val _logs = MutableStateFlow<List<FlowLogEntry>>(emptyList())
+        val logs: StateFlow<List<FlowLogEntry>> = _logs.asStateFlow()
+
+        private fun appendLog(entry: FlowLogEntry) {
+            _logs.value = (listOf(entry) + _logs.value).take(30)
+        }
+
+        fun onAppOpened(pkg: String) {
+            val eng = activeEngine ?: return
+            if (pkg == eng.lastForegroundPkg) return
+            eng.lastForegroundPkg = pkg
+            eng.dispatchMatching(FlowTrigger.APP_OPENED) { rule ->
+                val f = rule.triggerParam.trim()
+                f.isEmpty() || pkg.equals(f, ignoreCase = true)
+            }
+        }
+
+        fun onNotificationPosted(pkg: String, title: String) {
+            val eng = activeEngine ?: return
+            eng.lastNotifPkg = pkg
+            eng.lastNotifTitle = title
+            eng.dispatchMatching(FlowTrigger.NOTIFICATION_POSTED) { rule ->
+                val f = rule.triggerParam.trim()
+                f.isEmpty() || pkg.equals(f, ignoreCase = true) || title.contains(f, ignoreCase = true)
+            }
+        }
+
+        fun runFlowNow(context: Context, rule: FlowRule) {
+            val eng = activeEngine
+            if (eng != null) {
+                eng.runManual(rule)
+            } else {
+                FlowEngine(context.applicationContext).also { tmp ->
+                    tmp.scope.launch {
+                        tmp.runRuleInternal(rule, "Manual")
+                    }
+                }
+            }
+        }
     }
 }

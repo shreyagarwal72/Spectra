@@ -1,28 +1,35 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.FilterAlt
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,10 +37,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -41,7 +50,12 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.flows.FlowAction
 import app.spectra.tweaker.features.flows.FlowCodec
+import app.spectra.tweaker.features.flows.FlowCondition
+import app.spectra.tweaker.features.flows.FlowConditionType
+import app.spectra.tweaker.features.flows.FlowEngine
 import app.spectra.tweaker.features.flows.FlowRule
+import app.spectra.tweaker.features.flows.FlowStep
+import app.spectra.tweaker.features.flows.FlowTemplates
 import app.spectra.tweaker.features.flows.FlowTrigger
 import app.spectra.tweaker.services.SpectraForegroundService
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
@@ -54,9 +68,10 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
-import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
+import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.launch
+import java.util.Date
 
 @Composable
 fun FlowsScreen(navController: NavController) {
@@ -64,7 +79,10 @@ fun FlowsScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     val json by AppPreferences.get(AppPreferences.FLOWS_JSON, "").collectAsState("")
     val rules = remember(json) { FlowCodec.decode(json) }
-    var showEditor by remember { mutableStateOf(false) }
+    val logs by FlowEngine.logs.collectAsState()
+    var editingRule by remember { mutableStateOf<FlowRule?>(null) }
+    var creatingNew by remember { mutableStateOf(false) }
+    var showTemplates by remember { mutableStateOf(false) }
 
     fun save(newRules: List<FlowRule>) {
         scope.launch {
@@ -75,7 +93,7 @@ fun FlowsScreen(navController: NavController) {
 
     SpectraScaffold(
         title = "Spectra Flows",
-        subtitle = "Trigger → action automations",
+        subtitle = "Non-root triggers, conditions & multi-step tasks",
         pageKey = "flows",
         onBack = null,
         contentBehindNavBar = true,
@@ -91,18 +109,34 @@ fun FlowsScreen(navController: NavController) {
                 val active = rules.count { it.enabled }
                 PetalStatusHeroCard(
                     title = if (rules.isEmpty()) "No flows yet" else "$active of ${rules.size} flows active",
-                    subtitle = "Run Spectra actions automatically when something happens on your phone",
+                    subtitle = "Automate system toggles, gestures, apps, HTTP webhooks & shell commands without root",
                     statusText = if (active > 0) "Running" else "Idle",
                     icon = Icons.Rounded.AutoAwesome,
                     statusActive = active > 0,
                 )
             }
 
-            item(key = "add") {
-                PetalButton(onClick = { showEditor = true }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Add, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("New flow")
+            item(key = "actions") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PetalButton(
+                        onClick = { creatingNew = true },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.Add, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("New flow", maxLines = 1)
+                    }
+                    FilledTonalButton(
+                        onClick = { showTemplates = true },
+                        modifier = Modifier.height(48.dp),
+                    ) {
+                        Icon(Icons.Rounded.LibraryAdd, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Templates", maxLines = 1)
+                    }
                 }
             }
 
@@ -111,17 +145,23 @@ fun FlowsScreen(navController: NavController) {
                     PetalSettingsSection(title = "Your flows") {}
                 }
                 itemsIndexed(rules, key = { _, r -> r.id }) { index, rule ->
+                    val condSuffix = if (rule.conditions.isNotEmpty()) " • ${rule.conditions.size} cond" else ""
+                    val trigText = rule.trigger.label + if (rule.triggerParam.isNotBlank()) " (${rule.triggerParam})" else ""
                     PetalGroupRow(
                         icon = Icons.Rounded.Bolt,
                         title = rule.name,
-                        subtitle = "${rule.trigger.label} → ${rule.action.label}" +
-                            if (rule.param.isNotBlank()) " (${rule.param})" else "",
+                        subtitle = "$trigText$condSuffix → ${rule.stepsSummary()}",
                         position = petalGroupPositionFor(index, rules.size),
-                        onClick = {
-                            save(rules.map { if (it.id == rule.id) it.copy(enabled = !it.enabled) else it })
-                        },
+                        onClick = { editingRule = rule },
                         trailing = {
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { FlowEngine.runFlowNow(context, rule) }) {
+                                    Icon(
+                                        Icons.Rounded.PlayArrow,
+                                        contentDescription = "Run flow now",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                                 PetalSwitch(
                                     checked = rule.enabled,
                                     onCheckedChange = { on ->
@@ -141,111 +181,345 @@ fun FlowsScreen(navController: NavController) {
                 }
             }
 
+            if (logs.isNotEmpty()) {
+                item(key = "logs_header") {
+                    PetalSettingsSection(title = "Recent runs") {}
+                }
+                itemsIndexed(logs.take(8), key = { idx, e -> "${e.timestampMs}_$idx" }) { index, entry ->
+                    val timeStr = remember(entry.timestampMs) {
+                        DateFormat.getTimeFormat(context).format(Date(entry.timestampMs))
+                    }
+                    PetalGroupRow(
+                        icon = Icons.Rounded.History,
+                        title = "${entry.ruleName} ($timeStr)",
+                        subtitle = "${entry.triggerLabel} • ${entry.detail}",
+                        position = petalGroupPositionFor(index, logs.take(8).size),
+                        onClick = {},
+                    )
+                }
+            }
+
             item(key = "info") {
                 PetalInfoCard(
                     icon = Icons.Rounded.Info,
-                    title = "Permissions per action",
-                    subtitle = "Do Not Disturb needs notification-policy access, shell commands need Shizuku, " +
-                        "and launching apps from the background needs “Display over other apps”.",
+                    title = "Variables & Non-Root Power",
+                    subtitle = "Use %BATTERY, %CHARGING, %TIME, %DATE, %APP, %WIFI_SSID, %RINGER, %NOTIF_PKG, %NOTIF_TITLE, and %HTTP_RESP in action parameters. System toggles & shell commands use Shizuku/ADB; UI taps & global actions use Accessibility.",
                     isError = false,
                 )
             }
         }
     }
 
-    if (showEditor) {
+    if (creatingNew || editingRule != null) {
         FlowEditorSheet(
-            onDismiss = { showEditor = false },
-            onSave = { rule ->
-                save(rules + rule)
-                showEditor = false
+            initial = editingRule,
+            onDismiss = {
+                creatingNew = false
+                editingRule = null
+            },
+            onSave = { saved ->
+                val updated = if (editingRule != null) {
+                    rules.map { if (it.id == saved.id) saved else it }
+                } else {
+                    rules + saved
+                }
+                save(updated)
+                creatingNew = false
+                editingRule = null
+            },
+        )
+    }
+
+    if (showTemplates) {
+        FlowTemplatesSheet(
+            onDismiss = { showTemplates = false },
+            onSelect = { tpl ->
+                save(rules + tpl.copy(id = java.util.UUID.randomUUID().toString()))
+                showTemplates = false
             },
         )
     }
 }
 
 @Composable
-private fun FlowEditorSheet(onDismiss: () -> Unit, onSave: (FlowRule) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var trigger by remember { mutableStateOf(FlowTrigger.CHARGER_CONNECTED) }
-    var action by remember { mutableStateOf(FlowAction.TORCH_ON) }
-    var param by remember { mutableStateOf("") }
-
-    PetalBottomSheet(onDismissRequest = onDismiss, title = "New flow") {
+private fun FlowTemplatesSheet(onDismiss: () -> Unit, onSelect: (FlowRule) -> Unit) {
+    PetalBottomSheet(onDismissRequest = onDismiss, title = "Flow templates") {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            PetalSettingsSection(title = "Name") {
+            FlowTemplates.all.forEachIndexed { idx, tpl ->
+                PetalGroupRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = tpl.name,
+                    subtitle = "${tpl.trigger.label} → ${tpl.stepsSummary()}",
+                    position = petalGroupPositionFor(idx, FlowTemplates.all.size),
+                    onClick = { onSelect(tpl) },
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun FlowEditorSheet(
+    initial: FlowRule?,
+    onDismiss: () -> Unit,
+    onSave: (FlowRule) -> Unit,
+) {
+    var name by remember(initial) { mutableStateOf(initial?.name ?: "") }
+    var trigger by remember(initial) { mutableStateOf(initial?.trigger ?: FlowTrigger.CHARGER_CONNECTED) }
+    var triggerParam by remember(initial) { mutableStateOf(initial?.triggerParam ?: "") }
+    var cooldownText by remember(initial) { mutableStateOf((initial?.cooldownSec ?: 2).toString()) }
+
+    val conditions = remember(initial) {
+        mutableStateListOf<FlowCondition>().apply {
+            initial?.conditions?.let { addAll(it) }
+        }
+    }
+    val steps = remember(initial) {
+        mutableStateListOf<FlowStep>().apply {
+            if (initial != null && initial.steps.isNotEmpty()) addAll(initial.steps)
+            else add(FlowStep(action = FlowAction.TORCH_ON))
+        }
+    }
+
+    var showTriggerPicker by remember { mutableStateOf(false) }
+    var showConditionPicker by remember { mutableStateOf(false) }
+    var showActionPicker by remember { mutableStateOf(false) }
+
+    PetalBottomSheet(onDismissRequest = onDismiss, title = if (initial == null) "New flow" else "Edit flow") {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            PetalSettingsSection(title = "Details") {
                 PetalGroupTextFieldRow(
                     icon = Icons.Rounded.Tune,
                     label = "Flow name (optional)",
                     value = name,
                     onValueChange = { name = it },
-                    position = PetalGroupPosition.SINGLE,
+                    position = PetalGroupPosition.TOP,
+                )
+                PetalGroupTextFieldRow(
+                    icon = Icons.Rounded.History,
+                    label = "Cooldown seconds (default 2)",
+                    value = cooldownText,
+                    onValueChange = { cooldownText = it.filter { ch -> ch.isDigit() } },
+                    position = PetalGroupPosition.BOTTOM,
                 )
             }
 
-            PetalSettingsSection(title = "When…") {
-                val all = FlowTrigger.entries
-                all.forEachIndexed { i, t ->
-                    PetalGroupRow(
-                        icon = Icons.Rounded.Bolt,
-                        title = t.label,
-                        position = petalGroupPositionFor(i, all.size),
-                        onClick = { trigger = t },
-                        trailing = {
-                            if (t == trigger) Icon(Icons.Rounded.CheckCircle, "Selected", tint = MaterialTheme.colorScheme.primary)
-                        },
-                    )
-                }
-            }
-
-            PetalSettingsSection(title = "Then…") {
-                val all = FlowAction.entries
-                all.forEachIndexed { i, a ->
-                    PetalGroupRow(
-                        icon = Icons.Rounded.PlayArrow,
-                        title = a.label,
-                        position = petalGroupPositionFor(i, all.size),
-                        onClick = { action = a; param = "" },
-                        trailing = {
-                            if (a == action) Icon(Icons.Rounded.CheckCircle, "Selected", tint = MaterialTheme.colorScheme.primary)
-                        },
-                    )
-                }
-            }
-
-            action.paramHint?.let { hint ->
-                PetalSettingsSection(title = "Action value") {
+            PetalSettingsSection(title = "When (Trigger)") {
+                PetalGroupRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = trigger.label,
+                    subtitle = "${trigger.category} • Tap to change",
+                    position = if (trigger.paramHint != null) PetalGroupPosition.TOP else PetalGroupPosition.SINGLE,
+                    onClick = { showTriggerPicker = true },
+                )
+                trigger.paramHint?.let { hint ->
                     PetalGroupTextFieldRow(
                         icon = Icons.Rounded.Tune,
                         label = hint,
-                        value = param,
-                        onValueChange = { param = it },
-                        position = PetalGroupPosition.SINGLE,
+                        value = triggerParam,
+                        onValueChange = { triggerParam = it },
+                        position = PetalGroupPosition.BOTTOM,
                     )
                 }
             }
 
-            val needsParam = action.paramHint != null && param.isBlank()
+            PetalSettingsSection(title = "If (Conditions — optional)") {
+                conditions.forEachIndexed { idx, cond ->
+                    PetalGroupRow(
+                        icon = Icons.Rounded.FilterAlt,
+                        title = cond.type.label,
+                        subtitle = cond.param.ifBlank { cond.type.paramHint ?: "Required" },
+                        position = petalGroupPositionFor(idx, conditions.size + 1),
+                        onClick = {},
+                        trailing = {
+                            IconButton(onClick = { conditions.removeAt(idx) }) {
+                                Icon(Icons.Rounded.Delete, "Remove condition", tint = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                    )
+                    if (cond.type.paramHint != null) {
+                        PetalGroupTextFieldRow(
+                            icon = Icons.Rounded.Tune,
+                            label = cond.type.paramHint,
+                            value = cond.param,
+                            onValueChange = { conditions[idx] = cond.copy(param = it) },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                    }
+                }
+                PetalGroupRow(
+                    icon = Icons.Rounded.Add,
+                    title = "Add condition",
+                    position = if (conditions.isEmpty()) PetalGroupPosition.SINGLE else PetalGroupPosition.BOTTOM,
+                    onClick = { showConditionPicker = true },
+                )
+            }
+
+            PetalSettingsSection(title = "Then (Action steps)") {
+                steps.forEachIndexed { idx, step ->
+                    PetalGroupRow(
+                        icon = Icons.Rounded.PlayArrow,
+                        title = "${idx + 1}. ${step.action.label}",
+                        subtitle = step.action.category,
+                        position = PetalGroupPosition.MIDDLE,
+                        onClick = {},
+                        trailing = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (idx > 0) {
+                                    IconButton(onClick = {
+                                        val item = steps.removeAt(idx)
+                                        steps.add(idx - 1, item)
+                                    }) { Icon(Icons.Rounded.ArrowUpward, "Move up") }
+                                }
+                                if (idx < steps.lastIndex) {
+                                    IconButton(onClick = {
+                                        val item = steps.removeAt(idx)
+                                        steps.add(idx + 1, item)
+                                    }) { Icon(Icons.Rounded.ArrowDownward, "Move down") }
+                                }
+                                if (steps.size > 1) {
+                                    IconButton(onClick = { steps.removeAt(idx) }) {
+                                        Icon(Icons.Rounded.Delete, "Remove step", tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
+                        },
+                    )
+                    step.action.paramHint?.let { hint ->
+                        PetalGroupTextFieldRow(
+                            icon = Icons.Rounded.Tune,
+                            label = hint,
+                            value = step.param,
+                            onValueChange = { steps[idx] = step.copy(param = it) },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                    }
+                }
+                PetalGroupRow(
+                    icon = Icons.Rounded.Add,
+                    title = "Add action step",
+                    position = PetalGroupPosition.SINGLE,
+                    onClick = { showActionPicker = true },
+                )
+            }
+
+            val missingStepParam = steps.any { it.action.paramHint != null && it.param.isBlank() }
             PetalButton(
-                enabled = !needsParam,
+                enabled = steps.isNotEmpty() && !missingStepParam,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     onSave(
                         FlowRule(
-                            name = name.trim().ifBlank { "${trigger.label} → ${action.label}" },
+                            id = initial?.id ?: java.util.UUID.randomUUID().toString(),
+                            name = name.trim().ifBlank { "${trigger.label} → ${steps.first().action.label}" },
                             trigger = trigger,
-                            action = action,
-                            param = param.trim(),
-                        )
+                            triggerParam = triggerParam.trim(),
+                            conditions = conditions.toList(),
+                            steps = steps.map { it.copy(param = it.param.trim()) },
+                            cooldownSec = cooldownText.toIntOrNull()?.coerceIn(0, 86400) ?: 2,
+                            enabled = initial?.enabled ?: true,
+                        ),
                     )
                 },
             ) { Text("Save flow") }
-            Spacer(Modifier.padding(bottom = 16.dp))
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+
+    if (showTriggerPicker) {
+        PetalBottomSheet(onDismissRequest = { showTriggerPicker = false }, title = "Select trigger") {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                FlowTrigger.entries.groupBy { it.category }.forEach { (cat, list) ->
+                    PetalSettingsSection(title = cat) {
+                        list.forEachIndexed { i, t ->
+                            PetalGroupRow(
+                                icon = Icons.Rounded.Bolt,
+                                title = t.label,
+                                position = petalGroupPositionFor(i, list.size),
+                                onClick = {
+                                    trigger = t
+                                    triggerParam = ""
+                                    showTriggerPicker = false
+                                },
+                                trailing = {
+                                    if (t == trigger) Icon(Icons.Rounded.CheckCircle, "Selected", tint = MaterialTheme.colorScheme.primary)
+                                },
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+
+    if (showConditionPicker) {
+        PetalBottomSheet(onDismissRequest = { showConditionPicker = false }, title = "Add condition") {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                FlowConditionType.entries.forEachIndexed { i, c ->
+                    PetalGroupRow(
+                        icon = Icons.Rounded.FilterAlt,
+                        title = c.label,
+                        subtitle = c.paramHint ?: "Boolean gate",
+                        position = petalGroupPositionFor(i, FlowConditionType.entries.size),
+                        onClick = {
+                            conditions.add(FlowCondition(c))
+                            showConditionPicker = false
+                        },
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+
+    if (showActionPicker) {
+        PetalBottomSheet(onDismissRequest = { showActionPicker = false }, title = "Add action step") {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                FlowAction.entries.groupBy { it.category }.forEach { (cat, list) ->
+                    PetalSettingsSection(title = cat) {
+                        list.forEachIndexed { i, a ->
+                            PetalGroupRow(
+                                icon = Icons.Rounded.PlayArrow,
+                                title = a.label,
+                                subtitle = a.paramHint ?: "Instant action",
+                                position = petalGroupPositionFor(i, list.size),
+                                onClick = {
+                                    steps.add(FlowStep(action = a))
+                                    showActionPicker = false
+                                },
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
         }
     }
 }

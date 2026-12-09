@@ -974,6 +974,7 @@ class SpectraAccessibilityService : AccessibilityService() {
 
         if (!ours && !pkg.isNullOrBlank()) {
             app.spectra.tweaker.features.applock.AppLockManager.onForegroundPackageChanged(this, pkg)
+            app.spectra.tweaker.features.flows.FlowEngine.onAppOpened(pkg)
         }
 
     }

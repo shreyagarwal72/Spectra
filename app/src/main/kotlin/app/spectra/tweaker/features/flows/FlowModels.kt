@@ -5,70 +5,262 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-/** Events that can start a flow. [intentAction] is the system broadcast the engine listens to. */
-enum class FlowTrigger(val label: String, val intentAction: String) {
-    CHARGER_CONNECTED("Charger connected", "android.intent.action.ACTION_POWER_CONNECTED"),
-    CHARGER_DISCONNECTED("Charger disconnected", "android.intent.action.ACTION_POWER_DISCONNECTED"),
-    BATTERY_LOW("Battery low", "android.intent.action.BATTERY_LOW"),
-    BATTERY_OKAY("Battery okay again", "android.intent.action.BATTERY_OKAY"),
-    SCREEN_ON("Screen turns on", "android.intent.action.SCREEN_ON"),
-    SCREEN_OFF("Screen turns off", "android.intent.action.SCREEN_OFF"),
-    HEADSET_PLUGGED("Wired headset plugged in", "android.intent.action.HEADSET_PLUG"),
-    HEADSET_UNPLUGGED("Wired headset unplugged", "android.intent.action.HEADSET_PLUG"),
-    AIRPLANE_MODE_CHANGED("Airplane mode toggled", "android.intent.action.AIRPLANE_MODE");
+/** Events that can start a flow. [intentAction] is null for callback/listener-driven triggers. */
+enum class FlowTrigger(
+    val label: String,
+    val category: String,
+    val intentAction: String? = null,
+    val paramHint: String? = null,
+) {
+    // Power & Battery
+    CHARGER_CONNECTED("Charger connected", "Power", "android.intent.action.ACTION_POWER_CONNECTED"),
+    CHARGER_DISCONNECTED("Charger disconnected", "Power", "android.intent.action.ACTION_POWER_DISCONNECTED"),
+    BATTERY_LOW("Battery low", "Power", "android.intent.action.BATTERY_LOW"),
+    BATTERY_OKAY("Battery okay again", "Power", "android.intent.action.BATTERY_OKAY"),
+    BATTERY_LEVEL_BELOW("Battery drops below %", "Power", "android.intent.action.BATTERY_CHANGED", "Percent (1-99), e.g. 20"),
+    BATTERY_LEVEL_ABOVE("Battery reaches above %", "Power", "android.intent.action.BATTERY_CHANGED", "Percent (1-100), e.g. 80"),
+
+    // Screen & Device
+    SCREEN_ON("Screen turns on", "Device", "android.intent.action.SCREEN_ON"),
+    SCREEN_OFF("Screen turns off", "Device", "android.intent.action.SCREEN_OFF"),
+    DEVICE_UNLOCKED("Device unlocked", "Device", "android.intent.action.USER_PRESENT"),
+    AIRPLANE_MODE_CHANGED("Airplane mode toggled", "Connectivity", "android.intent.action.AIRPLANE_MODE"),
+
+    // Connectivity
+    WIFI_CONNECTED("Wi-Fi connected", "Connectivity", paramHint = "Optional SSID filter (blank = any)"),
+    WIFI_DISCONNECTED("Wi-Fi disconnected", "Connectivity"),
+    BLUETOOTH_CONNECTED("Bluetooth device connected", "Connectivity", "android.bluetooth.device.action.ACL_CONNECTED"),
+    BLUETOOTH_DISCONNECTED("Bluetooth device disconnected", "Connectivity", "android.bluetooth.device.action.ACL_DISCONNECTED"),
+
+    // Audio
+    HEADSET_PLUGGED("Wired headset plugged in", "Audio", "android.intent.action.HEADSET_PLUG"),
+    HEADSET_UNPLUGGED("Wired headset unplugged", "Audio", "android.intent.action.HEADSET_PLUG"),
+    RINGER_CHANGED("Ringer mode changed", "Audio", "android.media.RINGER_MODE_CHANGED"),
+
+    // Apps, Notifications & Time
+    APP_OPENED("App opened", "Apps & Time", paramHint = "Package name filter (blank = any)"),
+    NOTIFICATION_POSTED("Notification received", "Apps & Time", paramHint = "Package or keyword (blank = any)"),
+    TIME_TICK("Time of day (HH:MM)", "Apps & Time", "android.intent.action.TIME_TICK", "24h time, e.g. 22:30"),
+    MANUAL_ONLY("Manual / Shortcut only", "Apps & Time");
 
     companion object {
         fun fromName(name: String?): FlowTrigger? = entries.firstOrNull { it.name == name }
     }
 }
 
-/** What a flow does. [paramHint] is non-null when the action needs a user-supplied value. */
-enum class FlowAction(val label: String, val paramHint: String? = null) {
-    TORCH_ON("Turn flashlight on"),
-    TORCH_OFF("Turn flashlight off"),
-    RINGER_NORMAL("Ringer: sound"),
-    RINGER_VIBRATE("Ringer: vibrate"),
-    RINGER_SILENT("Ringer: silent"),
-    DND_ON("Do Not Disturb on"),
-    DND_OFF("Do Not Disturb off"),
-    MEDIA_VOLUME("Set media volume", "Volume percent (0-100)"),
-    LAUNCH_APP("Launch app", "Package name, e.g. com.spotify.music"),
-    LAUNCH_ACTIVITY("Launch activity", "Component, e.g. com.android.settings/.Settings"),
-    NOTIFY("Show notification", "Notification text"),
-    SHELL("Run shell command (Shizuku)", "Command, e.g. settings put global ...");
+/** Optional AND-gates evaluated before executing a flow's steps. */
+enum class FlowConditionType(
+    val label: String,
+    val paramHint: String? = null,
+) {
+    BATTERY_BELOW("Battery below %", "Percent (1-100), e.g. 30"),
+    BATTERY_ABOVE("Battery at or above %", "Percent (0-100), e.g. 80"),
+    IS_CHARGING("Device is charging"),
+    NOT_CHARGING("Device is not charging"),
+    TIME_BETWEEN("Time between (HH:MM-HH:MM)", "e.g. 22:00-07:00"),
+    WIFI_IS_CONNECTED("Wi-Fi is connected"),
+    WIFI_SSID_EQUALS("Wi-Fi SSID equals", "Network name (SSID)"),
+    SCREEN_IS_ON("Screen is on"),
+    HEADSET_IS_PLUGGED("Headset is plugged in"),
+    DARK_MODE_IS_ON("Dark theme is on"),
+    SHIZUKU_READY("Shizuku / ADB is ready"),
+    FOREGROUND_APP_IS("Foreground app is", "Package name");
+
+    companion object {
+        fun fromName(name: String?): FlowConditionType? = entries.firstOrNull { it.name == name }
+    }
+}
+
+data class FlowCondition(
+    val type: FlowConditionType,
+    val param: String = "",
+)
+
+/** Actions that a flow step can execute without root. */
+enum class FlowAction(
+    val label: String,
+    val category: String,
+    val paramHint: String? = null,
+) {
+    // Connectivity & System (Shizuku/ADB + Android APIs)
+    WIFI_ON("Turn Wi-Fi on (Shizuku)", "Connectivity"),
+    WIFI_OFF("Turn Wi-Fi off (Shizuku)", "Connectivity"),
+    DATA_ON("Turn Mobile Data on (Shizuku)", "Connectivity"),
+    DATA_OFF("Turn Mobile Data off (Shizuku)", "Connectivity"),
+    BLUETOOTH_ON("Turn Bluetooth on (Shizuku)", "Connectivity"),
+    BLUETOOTH_OFF("Turn Bluetooth off (Shizuku)", "Connectivity"),
+    NFC_ON("Turn NFC on (Shizuku)", "Connectivity"),
+    NFC_OFF("Turn NFC off (Shizuku)", "Connectivity"),
+    AIRPLANE_ON("Airplane mode on (Shizuku)", "Connectivity"),
+    AIRPLANE_OFF("Airplane mode off (Shizuku)", "Connectivity"),
+
+    // Display & System Modes
+    DARK_MODE_ON("Dark theme on (Shizuku)", "Display"),
+    DARK_MODE_OFF("Dark theme off (Shizuku)", "Display"),
+    SAVER_ON("Battery Saver on (Shizuku)", "Display"),
+    SAVER_OFF("Battery Saver off (Shizuku)", "Display"),
+    ROTATE_ON("Auto-rotate on", "Display"),
+    ROTATE_OFF("Auto-rotate off", "Display"),
+    NIGHT_LIGHT_ON("Night Light on", "Display"),
+    NIGHT_LIGHT_OFF("Night Light off", "Display"),
+    EXTRA_DIM_ON("Extra dim on", "Display"),
+    EXTRA_DIM_OFF("Extra dim off", "Display"),
+    BRIGHTNESS_SET("Set brightness %", "Display", "Percent (0-100)"),
+    AUTO_BRIGHTNESS_ON("Adaptive brightness on", "Display"),
+    AUTO_BRIGHTNESS_OFF("Adaptive brightness off", "Display"),
+    TORCH_ON("Turn flashlight on", "Display"),
+    TORCH_OFF("Turn flashlight off", "Display"),
+
+    // Audio & Media
+    RINGER_NORMAL("Ringer: sound", "Audio & Media"),
+    RINGER_VIBRATE("Ringer: vibrate", "Audio & Media"),
+    RINGER_SILENT("Ringer: silent", "Audio & Media"),
+    DND_ON("Do Not Disturb on", "Audio & Media"),
+    DND_OFF("Do Not Disturb off", "Audio & Media"),
+    MEDIA_VOLUME("Set media volume %", "Audio & Media", "Volume percent (0-100)"),
+    RING_VOLUME("Set ring volume %", "Audio & Media", "Volume percent (0-100)"),
+    ALARM_VOLUME("Set alarm volume %", "Audio & Media", "Volume percent (0-100)"),
+    MEDIA_PLAY_PAUSE("Media: Play / Pause", "Audio & Media"),
+    MEDIA_NEXT("Media: Next track", "Audio & Media"),
+    MEDIA_PREV("Media: Previous track", "Audio & Media"),
+
+    // Accessibility & UI Automation (No Root)
+    GLOBAL_LOCK_SCREEN("Lock screen", "Accessibility"),
+    GLOBAL_HOME("Press Home", "Accessibility"),
+    GLOBAL_BACK("Press Back", "Accessibility"),
+    GLOBAL_RECENTS("Open Recents", "Accessibility"),
+    GLOBAL_SCREENSHOT("Take screenshot", "Accessibility"),
+    OPEN_CONTROL_CENTER("Open Spectra Control Center", "Accessibility"),
+    OPEN_POWER_MENU("Open Spectra Power Menu", "Accessibility"),
+    TAP_SCREEN("Tap screen (x,y)", "Accessibility", "Coordinates, e.g. 540,1200"),
+    SWIPE_SCREEN("Swipe screen (x1,y1,x2,y2,ms)", "Accessibility", "e.g. 540,1800,540,600,250"),
+
+    // Apps, Scripting & Flow Control
+    WAIT_SECONDS("Wait (delay)", "Scripting", "Seconds, e.g. 3 or 0.5"),
+    SET_CLIPBOARD("Set clipboard text", "Scripting", "Text (supports %BATTERY, %TIME, %APP, etc.)"),
+    VIBRATE("Vibrate", "Scripting", "Duration in ms, e.g. 120"),
+    TOAST("Show toast", "Scripting", "Message (supports %VAR variables)"),
+    NOTIFY("Show notification", "Scripting", "Text (supports %VAR variables)"),
+    LAUNCH_APP("Launch app", "Apps & Web", "Package name, e.g. com.spotify.music"),
+    LAUNCH_ACTIVITY("Launch activity", "Apps & Web", "Component, e.g. com.android.settings/.Settings"),
+    OPEN_URL("Open URL", "Apps & Web", "URL, e.g. https://example.com"),
+    HTTP_GET("HTTP GET webhook", "Apps & Web", "URL (stores body in %HTTP_RESP)"),
+    SHELL("Run shell command (Shizuku)", "Scripting", "Command (supports %VAR variables)");
 
     companion object {
         fun fromName(name: String?): FlowAction? = entries.firstOrNull { it.name == name }
     }
 }
 
+data class FlowStep(
+    val id: String = UUID.randomUUID().toString(),
+    val action: FlowAction,
+    val param: String = "",
+)
+
 data class FlowRule(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val trigger: FlowTrigger,
-    val action: FlowAction,
-    val param: String = "",
+    val triggerParam: String = "",
+    val conditions: List<FlowCondition> = emptyList(),
+    val steps: List<FlowStep> = emptyList(),
+    val cooldownSec: Int = 2,
     val enabled: Boolean = true,
-)
+) {
+    /** Convenience summary for single-line subtitles. */
+    fun stepsSummary(): String {
+        if (steps.isEmpty()) return "No actions"
+        val first = steps.first().action.label + if (steps.first().param.isNotBlank()) " (${steps.first().param})" else ""
+        return if (steps.size == 1) first else "$first + ${steps.size - 1} more"
+    }
+}
+
+object FlowTemplates {
+    val all: List<FlowRule> = listOf(
+        FlowRule(
+            name = "Bedtime Quiet Mode (23:00)",
+            trigger = FlowTrigger.TIME_TICK,
+            triggerParam = "23:00",
+            steps = listOf(
+                FlowStep(action = FlowAction.DARK_MODE_ON),
+                FlowStep(action = FlowAction.DND_ON),
+                FlowStep(action = FlowAction.EXTRA_DIM_ON),
+                FlowStep(action = FlowAction.NOTIFY, param = "Bedtime mode enabled at %TIME"),
+            ),
+        ),
+        FlowRule(
+            name = "Headphones Music Ready",
+            trigger = FlowTrigger.HEADSET_PLUGGED,
+            steps = listOf(
+                FlowStep(action = FlowAction.MEDIA_VOLUME, param = "60"),
+                FlowStep(action = FlowAction.WAIT_SECONDS, param = "1"),
+                FlowStep(action = FlowAction.MEDIA_PLAY_PAUSE),
+            ),
+        ),
+        FlowRule(
+            name = "Battery 80% Charge Alert",
+            trigger = FlowTrigger.BATTERY_LEVEL_ABOVE,
+            triggerParam = "80",
+            conditions = listOf(FlowCondition(FlowConditionType.IS_CHARGING)),
+            steps = listOf(
+                FlowStep(action = FlowAction.VIBRATE, param = "250"),
+                FlowStep(action = FlowAction.NOTIFY, param = "Battery reached %BATTERY% — unplug to protect battery health"),
+            ),
+            cooldownSec = 300,
+        ),
+        FlowRule(
+            name = "Low Battery Power Saver (<20%)",
+            trigger = FlowTrigger.BATTERY_LEVEL_BELOW,
+            triggerParam = "20",
+            conditions = listOf(FlowCondition(FlowConditionType.NOT_CHARGING)),
+            steps = listOf(
+                FlowStep(action = FlowAction.SAVER_ON),
+                FlowStep(action = FlowAction.BRIGHTNESS_SET, param = "25"),
+                FlowStep(action = FlowAction.NOTIFY, param = "Power saver enabled at %BATTERY%"),
+            ),
+            cooldownSec = 300,
+        ),
+        FlowRule(
+            name = "Screen Off Cleanup",
+            trigger = FlowTrigger.SCREEN_OFF,
+            steps = listOf(
+                FlowStep(action = FlowAction.WAIT_SECONDS, param = "30"),
+                FlowStep(action = FlowAction.TORCH_OFF),
+            ),
+            cooldownSec = 10,
+        ),
+    )
+}
 
 object FlowCodec {
     fun encode(rules: List<FlowRule>): String {
         val arr = JSONArray()
-        rules.forEach {
+        rules.forEach { rule ->
+            val condArr = JSONArray()
+            rule.conditions.forEach { c ->
+                condArr.put(JSONObject().put("type", c.type.name).put("param", c.param))
+            }
+            val stepArr = JSONArray()
+            rule.steps.forEach { s ->
+                stepArr.put(JSONObject().put("id", s.id).put("action", s.action.name).put("param", s.param))
+            }
             arr.put(
                 JSONObject()
-                    .put("id", it.id)
-                    .put("name", it.name)
-                    .put("trigger", it.trigger.name)
-                    .put("action", it.action.name)
-                    .put("param", it.param)
-                    .put("enabled", it.enabled)
+                    .put("id", rule.id)
+                    .put("name", rule.name)
+                    .put("trigger", rule.trigger.name)
+                    .put("triggerParam", rule.triggerParam)
+                    .put("conditions", condArr)
+                    .put("steps", stepArr)
+                    .put("cooldownSec", rule.cooldownSec)
+                    .put("enabled", rule.enabled),
             )
         }
         return arr.toString()
     }
 
-    /** Tolerant parser: malformed entries are skipped instead of failing the whole list. */
+    /** Tolerant parser supporting both legacy single-action JSON and multi-step v2 rules. */
     fun decode(json: String?): List<FlowRule> {
         if (json.isNullOrBlank()) return emptyList()
         return try {
@@ -76,13 +268,43 @@ object FlowCodec {
             (0 until arr.length()).mapNotNull { i ->
                 val o = arr.optJSONObject(i) ?: return@mapNotNull null
                 val trigger = FlowTrigger.fromName(o.optString("trigger")) ?: return@mapNotNull null
-                val action = FlowAction.fromName(o.optString("action")) ?: return@mapNotNull null
+
+                val conditions = mutableListOf<FlowCondition>()
+                o.optJSONArray("conditions")?.let { cArr ->
+                    for (j in 0 until cArr.length()) {
+                        val co = cArr.optJSONObject(j) ?: continue
+                        val type = FlowConditionType.fromName(co.optString("type")) ?: continue
+                        conditions += FlowCondition(type, co.optString("param"))
+                    }
+                }
+
+                val steps = mutableListOf<FlowStep>()
+                val stepArr = o.optJSONArray("steps")
+                if (stepArr != null) {
+                    for (j in 0 until stepArr.length()) {
+                        val so = stepArr.optJSONObject(j) ?: continue
+                        val act = FlowAction.fromName(so.optString("action")) ?: continue
+                        steps += FlowStep(
+                            id = so.optString("id").ifBlank { UUID.randomUUID().toString() },
+                            action = act,
+                            param = so.optString("param"),
+                        )
+                    }
+                } else {
+                    // Legacy single-action migration.
+                    val legacyAction = FlowAction.fromName(o.optString("action")) ?: return@mapNotNull null
+                    steps += FlowStep(action = legacyAction, param = o.optString("param"))
+                }
+                if (steps.isEmpty()) return@mapNotNull null
+
                 FlowRule(
                     id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
-                    name = o.optString("name").ifBlank { "${trigger.label} → ${action.label}" },
+                    name = o.optString("name").ifBlank { "${trigger.label} → ${steps.first().action.label}" },
                     trigger = trigger,
-                    action = action,
-                    param = o.optString("param"),
+                    triggerParam = o.optString("triggerParam"),
+                    conditions = conditions,
+                    steps = steps,
+                    cooldownSec = o.optInt("cooldownSec", 2).coerceIn(0, 86400),
                     enabled = o.optBoolean("enabled", true),
                 )
             }

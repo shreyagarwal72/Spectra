@@ -36,6 +36,8 @@ class SpectraNotificationListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         runCatching { CcNotificationStore.refresh(this) }
         NotificationHub.onPosted(this, sbn)
+        val title = sbn.notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        app.spectra.tweaker.features.flows.FlowEngine.onNotificationPosted(sbn.packageName.orEmpty(), title)
         scope.launch {
             val svc = SpectraAccessibilityService.instance ?: return@launch
             if (sbn.notification?.category == Notification.CATEGORY_ALARM) {
