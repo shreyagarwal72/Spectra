@@ -18,8 +18,8 @@ android {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 264
-        versionName = "2.6.4"
+        versionCode = 265
+        versionName = "2.6.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
@@ -203,6 +203,7 @@ dependencies {
     implementation(libs.appiconloader)
     implementation(libs.commons.text)
     implementation(libs.hiddenapibypass)
+    compileOnly(project(":hidden-stubs"))
 
     // Utilities used by native Spectra features
     implementation(libs.gson)
