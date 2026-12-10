@@ -190,6 +190,12 @@ fun FakeCallScreen(navController: NavController) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
+    val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) {
+            config = config.copy(echoVoice = false)
+            SpectraSounds.toastText(context, "Microphone permission is needed for voice echo", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     val avatarOptions = listOf("M", "D", "S", "B", "G", "A", "F", "O", "DR", "EX", "AI", "VIP", "H", "W")
     val detectedStyle = remember { detectDeviceStyle() }
@@ -493,6 +499,18 @@ fun FakeCallScreen(navController: NavController) {
                                 onClick = { config = config.copy(voiceUri = "") },
                             )
                         }
+                        toggle(
+                            icon = Icons.Rounded.GraphicEq,
+                            title = "Voice echo",
+                            subtitle = "Repeats what you say back into the call",
+                            checked = config.echoVoice,
+                            onCheckedChange = { enabled ->
+                                if (enabled && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                    micPerm.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                                config = config.copy(echoVoice = enabled)
+                            },
+                        )
                         slider(
                             icon = Icons.Rounded.Timer,
                             title = "Auto-end Call",

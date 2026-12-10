@@ -2,9 +2,12 @@
 package app.spectra.tweaker.features.fakecall
 
 import app.spectra.tweaker.utils.SpectraSounds
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +35,7 @@ data class FakeCallState(
     val bluetoothAvailable: Boolean = false,
     val onHold: Boolean = false,
     val recording: Boolean = false,
+    val echoEnabled: Boolean = config.echoVoice,
     val silenced: Boolean = false,
     val endReason: EndReason = EndReason.NONE,
 )
@@ -85,6 +89,7 @@ object FakeCallController {
         audio?.stopRinging()
         audio?.enterCallMode()
         audio?.startVoice(s.config.voiceUri)
+        if (s.config.echoVoice) audio?.startEcho()
         connection?.setActive()
         answeredAt = SystemClock.elapsedRealtime()
         mutate { it.copy(phase = CallPhase.ACTIVE, elapsedSec = 0, silenced = false) }
@@ -163,7 +168,30 @@ object FakeCallController {
 
     // In-call actions
 
-    fun toggleMute() = mutate { it.copy(muted = !it.muted) }
+    fun toggleMute() {
+        val s = _state.value ?: return
+        val muted = !s.muted
+        audio?.setEchoMuted(muted || s.onHold)
+        mutate { it.copy(muted = muted) }
+    }
+
+    fun toggleEcho() {
+        val s = _state.value ?: return
+        if (s.phase != CallPhase.ACTIVE) return
+        val next = !s.echoEnabled
+        if (next) {
+            val app = appContext
+            if (app != null && ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                toast("Allow Microphone permission in Fake Call settings for voice echo")
+                return
+            }
+            audio?.setEchoMuted(s.muted || s.onHold)
+            audio?.startEcho()
+        } else {
+            audio?.stopEcho()
+        }
+        mutate { it.copy(echoEnabled = next) }
+    }
 
     fun toggleRecord() = mutate { it.copy(recording = !it.recording) }
 
@@ -184,6 +212,7 @@ object FakeCallController {
         if (s.phase != CallPhase.ACTIVE) return
         val hold = !s.onHold
         if (hold) { connection?.setOnHold(); audio?.pauseVoice() } else { connection?.setActive(); audio?.resumeVoice() }
+        audio?.setEchoMuted(hold || s.muted)
         mutate { it.copy(onHold = hold) }
     }
 
@@ -203,6 +232,7 @@ object FakeCallController {
     fun onSystemHold(conn: FakeConnection, hold: Boolean) {
         if (connection !== conn) return
         if (hold) audio?.pauseVoice() else audio?.resumeVoice()
+        audio?.setEchoMuted(hold || (_state.value?.muted == true))
         mutate { it.copy(onHold = hold) }
     }
 

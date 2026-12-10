@@ -1,18 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fakecall
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioRecord
+import android.media.AudioTrack
 import android.media.MediaPlayer
+import android.media.MediaRecorder
 import android.media.RingtoneManager
 import android.media.ToneGenerator
+import android.media.audiofx.AcousticEchoCanceler
 import android.net.Uri
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.core.content.ContextCompat
 
 /**
  * Ringing, vibration, DTMF tones and the optional "voice" audio for a fake call.
@@ -33,6 +41,9 @@ class FakeCallAudio(
     private var tone: ToneGenerator? = null
     private var focus: AudioFocusRequest? = null
     private var inCallMode = false
+    @Volatile private var echoRunning = false
+    @Volatile private var echoMuted = false
+    private var echoThread: Thread? = null
 
     // Ringing
 
@@ -138,6 +149,104 @@ class FakeCallAudio(
         voicePlayer = null
     }
 
+    /** Captures mic audio and plays it back after ~450ms into the call stream. */
+    fun startEcho() {
+        if (echoRunning) return
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        echoRunning = true
+        echoThread = Thread({
+            val sampleRate = 16000
+            val delaySamples = (sampleRate * 0.45f).toInt()
+            val minRec = AudioRecord.getMinBufferSize(
+                sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
+            ).coerceAtLeast(1024)
+            val minPlay = AudioTrack.getMinBufferSize(
+                sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+            ).coerceAtLeast(1024)
+
+            var record: AudioRecord? = null
+            var track: AudioTrack? = null
+            var aec: AcousticEchoCanceler? = null
+            try {
+                record = AudioRecord(
+                    MediaRecorder.AudioSource.VOICE_COMMUNICATION,
+                    sampleRate,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    minRec * 2,
+                )
+                if (record.state != AudioRecord.STATE_INITIALIZED) return@Thread
+                if (AcousticEchoCanceler.isAvailable()) {
+                    aec = runCatching {
+                        AcousticEchoCanceler.create(record.audioSessionId)?.apply { enabled = true }
+                    }.getOrNull()
+                }
+                track = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build(),
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(sampleRate)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build(),
+                    )
+                    .setBufferSizeInBytes(minPlay * 2)
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .build()
+                if (track.state != AudioTrack.STATE_INITIALIZED) return@Thread
+
+                val chunkSamples = 320
+                val inBuf = ShortArray(chunkSamples)
+                val outBuf = ShortArray(chunkSamples)
+                val delayRing = ShortArray(delaySamples)
+                var ringIdx = 0
+
+                record.startRecording()
+                track.play()
+                while (echoRunning && !Thread.currentThread().isInterrupted) {
+                    val read = record.read(inBuf, 0, chunkSamples)
+                    if (read <= 0) continue
+                    val muted = echoMuted
+                    for (i in 0 until read) {
+                        val delayed = delayRing[ringIdx]
+                        delayRing[ringIdx] = if (muted) 0 else (inBuf[i] * 0.85f).toInt().toShort()
+                        outBuf[i] = delayed
+                        ringIdx++
+                        if (ringIdx >= delaySamples) ringIdx = 0
+                    }
+                    track.write(outBuf, 0, read)
+                }
+            } catch (_: Throwable) {
+            } finally {
+                runCatching { aec?.release() }
+                runCatching { record?.stop() }
+                runCatching { record?.release() }
+                runCatching { track?.stop() }
+                runCatching { track?.release() }
+            }
+        }, "FakeCallEcho").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    fun setEchoMuted(muted: Boolean) {
+        echoMuted = muted
+    }
+
+    fun stopEcho() {
+        echoRunning = false
+        echoThread?.interrupt()
+        echoThread = null
+    }
+
     fun dtmf(c: Char) {
         val code = when (c) {
             in '0'..'9' -> ToneGenerator.TONE_DTMF_0 + (c - '0')
@@ -152,6 +261,7 @@ class FakeCallAudio(
     }
 
     fun release() {
+        stopEcho()
         stopRinging()
         stopVoice()
         runCatching { tone?.release() }

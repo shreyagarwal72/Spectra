@@ -45,6 +45,7 @@ data class FakeCallConfig(
     val ringtoneUri: String = "",
     val vibrate: Boolean = true,
     val voiceUri: String = "",
+    val echoVoice: Boolean = false,
     val swipeToAnswer: Boolean = false,
     val quickReplies: Boolean = true,
     val hdVoice: Boolean = true,
@@ -75,6 +76,7 @@ data class FakeCallConfig(
         put("ringtoneUri", ringtoneUri)
         put("vibrate", vibrate)
         put("voiceUri", voiceUri)
+        put("echoVoice", echoVoice)
         put("swipeToAnswer", swipeToAnswer)
         put("quickReplies", quickReplies)
         put("hdVoice", hdVoice)
@@ -105,6 +107,7 @@ data class FakeCallConfig(
                 ringtoneUri = o.optString("ringtoneUri", d.ringtoneUri),
                 vibrate = o.optBoolean("vibrate", d.vibrate),
                 voiceUri = o.optString("voiceUri", d.voiceUri),
+                echoVoice = o.optBoolean("echoVoice", d.echoVoice),
                 swipeToAnswer = o.optBoolean("swipeToAnswer", d.swipeToAnswer),
                 quickReplies = o.optBoolean("quickReplies", d.quickReplies),
                 hdVoice = o.optBoolean("hdVoice", d.hdVoice),
