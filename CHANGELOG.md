@@ -1,5 +1,19 @@
 # Spectra Changelog
 
+## [v2.9.4] — 2026-12-10
+
+### Spectra v2.9.4 (294) - Effortless Top-Edge Swipe-to-Open (InputMonitor + VelocityTracker)
+
+- Added `VelocityTracker` to `CcInputMonitorService.MonitorReceiver` so Tier-S Shizuku `InputMonitor` pulls report accurate release velocity instead of instantaneous last-move velocity.
+- Preserved downward velocity when `ACTION_CANCEL` arrives after `pulling` has already started (`distancePx > slop`), preventing other windows from zeroing out an opening flick.
+- Lowered pull-start threshold (`0.35 * slop`, `dy >= 0.75 * |dx|`) and ensured a minimum `48.dp` top-edge catch height in `buildTriggerConfig()`.
+
+#### 🐛 Bug Fixes
+- **controlcenter**: add VelocityTracker and preserve pull velocity in InputMonitor
+
+---
+
+
 ## [v2.9.3] — 2026-12-10
 
 ### Spectra v2.9.3 (293) - Simplified Settings & Guaranteed System Shade Restore

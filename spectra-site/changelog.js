@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.9.4", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.4",
+    body: "### Spectra v2.9.4 (294) - Effortless Top-Edge Swipe-to-Open (InputMonitor + VelocityTracker)\n\n- Added `VelocityTracker` to `CcInputMonitorService.MonitorReceiver` so Tier-S Shizuku `InputMonitor` pulls report accurate release velocity instead of instantaneous last-move velocity.\n- Preserved downward velocity when `ACTION_CANCEL` arrives after `pulling` has already started (`distancePx > slop`), preventing other windows from zeroing out an opening flick.\n- Lowered pull-start threshold (`0.35 * slop`, `dy >= 0.75 * |dx|`) and ensured a minimum `48.dp` top-edge catch height in `buildTriggerConfig()`.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: add VelocityTracker and preserve pull velocity in InputMonitor"
+  },
+  {
     version: "2.9.3", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.3",
     body: "### Spectra v2.9.3 (293) - Simplified Settings & Guaranteed System Shade Restore\n\n- Linked `CcShadeSuppressService` to the main app process via `IBinder.linkToDeath` and added orphaned `:cc_suppress` cleanup on disable/stop so turning off Control Center or \"Hide system shade\" always restores the stock system shade immediately.\n- Simplified Control Center Settings to 3 primary toggles (**Enable Control Center**, **Hide system shade**, **Allow on Lock Screen**) and tucked advanced edge/Shizuku/debug controls behind a collapsible **Advanced & Diagnostics** toggle.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: use background Thread for orphaned cc_suppress cleanup\n- **controlcenter**: simplify settings and guarantee system shade restore on disable\n- **controlcenter**: make top-edge swipe-to-open effortless and relax diagonal thumb slope"
   },
