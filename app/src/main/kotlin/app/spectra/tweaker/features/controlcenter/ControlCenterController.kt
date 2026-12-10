@@ -848,13 +848,21 @@ class ControlCenterController(
 
     fun onTileClick(spec: CcTileSpec) {
         CcTiles.customComponent(spec.id)?.let { component ->
-            scope.launch {
-                val pkg = component.substringBefore('/')
-                if (!CcActions.clickCustomTile(component)) {
-                    toast("${spec.label} needs Shizuku, wireless ADB or root. Opening its app instead.")
-                    app.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it) }
+            val lower = component.lowercase()
+            val isActionTile = listOf(
+                "screenrecorder", "camera", "scanner", "qr", "screenshot",
+                "picker", "search", "launcher", "applock", "dustclean", "systemopt", "virusscan",
+            ).any { it in lower }
+            val runClick: () -> Unit = {
+                scope.launch {
+                    val pkg = component.substringBefore('/')
+                    if (!CcActions.clickCustomTile(component)) {
+                        toast("${spec.label} needs Shizuku, wireless ADB or root. Opening its app instead.")
+                        app.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it) }
+                    }
                 }
             }
+            if (isActionTile) closeThen(60L, runClick) else runClick()
             return
         }
         if (spec.kind == CcKind.TOGGLE) {
@@ -897,12 +905,25 @@ class ControlCenterController(
                 }
                 state.requestRefresh(150L)
             }
-            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE,
+            CcTiles.SCREEN_RECORD -> closeThen(60L) {
+                scope.launch {
+                    val result = CcActions.performSystemTileAction(app, spec.id)
+                    if (!result.ok) {
+                        result.message?.let { toast(it) }
+                        result.fallback?.let {
+                            try {
+                                app.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            } catch (_: Exception) {
+                                toast("Could not open that page.")
+                            }
+                        }
+                    }
+                }
+            }
+            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.WORK_PROFILE,
             CcTiles.HEARING_DEVICES, CcTiles.WALLET, CcTiles.RECORD_ISSUE -> scope.launch {
                 val result = CcActions.performSystemTileAction(app, spec.id)
-                if (result.ok) {
-                    if (spec.id == CcTiles.SCREEN_RECORD) closeThen {}
-                } else {
+                if (!result.ok) {
                     result.message?.let { toast(it) }
                     result.fallback?.let { launch(it) }
                 }
