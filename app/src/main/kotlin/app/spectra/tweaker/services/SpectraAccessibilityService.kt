@@ -142,6 +142,9 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var ccController: app.spectra.tweaker.features.controlcenter.ControlCenterController? = null
     private var ccZone: app.spectra.tweaker.features.controlcenter.ControlCenterEdgeZone? = null
     private var ccClosedAt = 0L
+    // Last screen off / on / unlock broadcast. SystemUI re-emits keyguard and shade windows around
+    // these, and they must not be mistaken for the user pulling the shade down.
+    @Volatile private var ccScreenEventAt = 0L
     // Extra "collapse the system shade" attempts, used only if it is still reported after the cover.
     private var ccQsDismissRetries = 0
     private var ccOpenedAt = 0L
@@ -159,6 +162,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
+                    ccScreenEventAt = System.currentTimeMillis()
                     volumeRepeatJob?.cancel()
                     fakeShutdownLockJob?.cancel()
                     ccController?.dismissNow()
@@ -168,12 +172,14 @@ class SpectraAccessibilityService : AccessibilityService() {
                     if (lockSoundEnabled) playLockSound(lockSoundUri)
                 }
                 Intent.ACTION_USER_PRESENT -> {
+                    ccScreenEventAt = System.currentTimeMillis()
                     isScreenOn = true
                     syncControlCenterZone()
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
                 }
                 Intent.ACTION_SCREEN_ON -> {
+                    ccScreenEventAt = System.currentTimeMillis()
                     isScreenOn = true
                     syncControlCenterZone()
                     if (FakeShutdownOverlay.isActive(ctx) && !FakeShutdownOverlay.authInFlight) {
@@ -963,7 +969,12 @@ class SpectraAccessibilityService : AccessibilityService() {
             val recentNotifPull = ccLastPullPanel == app.spectra.tweaker.features.controlcenter.ControlCenterController.PANEL_NOTIFICATIONS &&
                 System.currentTimeMillis() - ccLastPullAt < 500L
             val echoGuard = System.currentTimeMillis() - ccClosedAt < 250L
-            if (!recentNotifPull && !echoGuard) {
+            // Locking, waking and unlocking all make SystemUI emit shade-looking windows (keyguard,
+            // lock screen -> launcher transition). Ignore them while the screen is off or settling.
+            val screenSettling = !isScreenOn ||
+                System.currentTimeMillis() - ccScreenEventAt < 2_000L ||
+                getSystemService(android.os.PowerManager::class.java)?.isInteractive == false
+            if (!recentNotifPull && !echoGuard && !screenSettling) {
                 val locked = keyguardManager?.isKeyguardLocked == true
                 if (!locked || ccAllowLocked) {
                     val targetPanel = if (shadeKind == app.spectra.tweaker.features.controlcenter.CcShadeDetector.ShadeKind.NOTIFICATION_SHADE &&
