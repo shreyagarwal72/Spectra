@@ -290,7 +290,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             ) {
                 if (!editing) {
                     Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                        CcHeader(snapshot)
+                        CcHeader(snapshot, controller)
                     }
                 }
                 AnimatedContent(
@@ -380,7 +380,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                         }
                     }
                 }
-                CcGrabber()
+                CcGrabber(controller)
             }
         }
 
@@ -491,8 +491,9 @@ private fun Modifier.ccSwipeToClose(
                 val delta = change.positionChange()
                 totalX += delta.x
                 totalY += delta.y
-                val atScrollBottom = scroll.maxValue == 0 || scroll.value >= scroll.maxValue - 2
-                if (!dragging && abs(totalY) > slop && abs(totalY) > abs(totalX) && (caught || (totalY < 0f && atScrollBottom))) {
+                val inEdgeHandle = down.position.y >= size.height - 84.dp.toPx() || down.position.y <= 96.dp.toPx()
+                val atScrollBottom = scroll.maxValue == 0 || scroll.value >= scroll.maxValue - 8 || inEdgeHandle
+                if (!dragging && abs(totalY) > slop * 0.75f && abs(totalY) > abs(totalX) && (caught || (totalY < 0f && atScrollBottom))) {
                     dragging = true
                 }
                 if (dragging) {
@@ -509,15 +510,32 @@ private fun Modifier.ccSwipeToClose(
 /** Vertical downward drag on the compact strip; [onRelease] settles the morph. */
 private fun Modifier.ccPullToExpand(controller: ControlCenterController, onRelease: () -> Unit): Modifier =
     pointerInput(controller) {
-        val full = 240.dp.toPx()
-        detectVerticalDragGestures(
-            onVerticalDrag = { change, dy ->
-                change.consume()
-                controller.qsExpansion.floatValue = (controller.qsExpansion.floatValue + dy / full).coerceIn(0f, 1f)
-            },
-            onDragEnd = onRelease,
-            onDragCancel = onRelease,
-        )
+        val full = 200.dp.toPx()
+        val slop = viewConfiguration.touchSlop * 0.75f
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var totalX = 0f
+            var totalY = 0f
+            var pulling = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) {
+                    if (pulling) onRelease()
+                    break
+                }
+                val delta = change.positionChange()
+                totalX += delta.x
+                totalY += delta.y
+                if (!pulling && totalY > slop && totalY > abs(totalX)) {
+                    pulling = true
+                }
+                if (pulling) {
+                    change.consume()
+                    controller.qsExpansion.floatValue = (controller.qsExpansion.floatValue + delta.y / full).coerceIn(0f, 1f)
+                }
+            }
+        }
     }
 
 /** The compact quick settings shown above the notifications: the first four tiles, tap to toggle. */
@@ -770,21 +788,53 @@ private fun rememberMinuteClock(): Long {
 }
 
 @Composable
-private fun CcHeader(snapshot: CcSnapshot) {
+private fun CcHeader(snapshot: CcSnapshot, controller: ControlCenterController) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val now = rememberMinuteClock()
     val time = remember(now) { DateFormat.getTimeFormat(context).format(Date(now)) }
     val date = remember(now) { SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Date(now)) }
+    val isNotif = controller.panel.intValue == ControlCenterController.PANEL_NOTIFICATIONS
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(time, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
             Text(date, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface.copy(alpha = 0.75f))
+        }
+        Row(
+            Modifier
+                .clip(CircleShape)
+                .background(scheme.surfaceContainerHigh.copy(alpha = 0.7f))
+                .pointerInput(isNotif) {
+                    detectTapGestures {
+                        controller.qsExpansion.floatValue = if (isNotif) 1f else 0f
+                        controller.panel.intValue = if (isNotif) {
+                            ControlCenterController.PANEL_CONTROLS
+                        } else {
+                            ControlCenterController.PANEL_NOTIFICATIONS
+                        }
+                    }
+                }
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                if (isNotif) Icons.Rounded.Tune else Icons.Rounded.Notifications,
+                contentDescription = if (isNotif) "Control Center" else "Notifications",
+                tint = scheme.primary,
+                modifier = Modifier.size(15.dp),
+            )
+            Text(
+                if (isNotif) "Controls" else "Notifications",
+                style = MaterialTheme.typography.labelMedium,
+                color = scheme.onSurface,
+            )
         }
         Row(
             Modifier
@@ -2678,8 +2728,18 @@ private fun CcActiveAppsSheet(
 }
 
 @Composable
-private fun CcGrabber() {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+private fun CcGrabber(controller: ControlCenterController? = null) {
+    val grabberMod = if (controller != null) {
+        Modifier
+            .fillMaxWidth()
+            .height(28.dp)
+            .pointerInput(controller) {
+                detectTapGestures { controller.requestClose() }
+            }
+    } else {
+        Modifier.fillMaxWidth()
+    }
+    Box(grabberMod, contentAlignment = Alignment.Center) {
         Spacer(
             Modifier
                 .width(36.dp)
