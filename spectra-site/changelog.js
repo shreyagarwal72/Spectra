@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.9.9", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.9",
+    body: "### Spectra v2.9.9 (299) - Flush Pixel Contained Notification Stack & 2x2 QQS Full Mode\n\n- Removed the double-nested outer container padding and idle `errorContainer` tint from `ControlCenterNotifications` so notification cards sit flush inside a `28.dp` Pixel stack with `2.dp` gaps and `28.dp`/`6.dp` connected corners.\n- Removed the mid-screen `CcGrabber()` from `CcQsPeek` and upgraded Full-mode QQS to Pixel's `2x2` wide-tile grid above Brightness, Media, and Notifications.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: flush Pixel notification stack and 2x2 wide QQS in Full mode"
+  },
+  {
     version: "2.9.8", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.8",
     body: "### Spectra v2.9.8 (298) - Pixel Contained Notifications Panel UI\n\n- Rebuilt `ControlCenterNotifications` with Pixel's M3 Expressive **contained notification stack** (`28.dp` outer `NotificationScrim` container, `2.dp` stacked card gaps, connected `24.dp`/`6.dp` card corner radii, and bottom **Manage** + **Clear all** `40.dp` pills).\n- Added same-app notification grouping with `+N` badge, `24.dp` rotating expand/collapse chevron (`animateContentSize` spring revealing `bigText` + action pills), `largeIcon` avatar support, and swipe-to-dismiss haptic + delete icon feedback.\n\n#### ✨ New Features\n- **site**: sync website with current app, Reviews in bottom nav\n- **controlcenter**: rebuild Notifications panel with Pixel contained stack UI\n- **controlcenter**: add Pixel combined shade UI for Full mode in portrait and landscape\n- **ui**: add Pixel Split-Shade 2-column landscape layout for Control Center and Volume Panel\n\n#### 🐛 Bug Fixes\n- **controlcenter**: expose zoneSide in CcConfig for Full combined mode"
   },

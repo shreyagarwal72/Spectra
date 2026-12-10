@@ -1,5 +1,18 @@
 # Spectra Changelog
 
+## [v2.9.9] — 2026-12-10
+
+### Spectra v2.9.9 (299) - Flush Pixel Contained Notification Stack & 2x2 QQS Full Mode
+
+- Removed the double-nested outer container padding and idle `errorContainer` tint from `ControlCenterNotifications` so notification cards sit flush inside a `28.dp` Pixel stack with `2.dp` gaps and `28.dp`/`6.dp` connected corners.
+- Removed the mid-screen `CcGrabber()` from `CcQsPeek` and upgraded Full-mode QQS to Pixel's `2x2` wide-tile grid above Brightness, Media, and Notifications.
+
+#### 🐛 Bug Fixes
+- **controlcenter**: flush Pixel notification stack and 2x2 wide QQS in Full mode
+
+---
+
+
 ## [v2.9.8] — 2026-12-10
 
 ### Spectra v2.9.8 (298) - Pixel Contained Notifications Panel UI
