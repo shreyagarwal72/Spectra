@@ -588,6 +588,12 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             onDismiss = { showOutputSheet = false },
             onOpenBluetoothSettings = { controller.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
         )
+
+        CcNotifShortDialog(
+            controller = controller,
+            notif = controller.selectedNotif.value,
+            onDismiss = { controller.selectedNotif.value = null },
+        )
     }
 }
 

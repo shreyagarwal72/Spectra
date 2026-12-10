@@ -104,6 +104,7 @@ class ControlCenterController(
 
     /** Tile whose details sheet is showing (long-press), or null. */
     val detailsTile = mutableStateOf<String?>(null)
+    val selectedNotif = mutableStateOf<CcNotif?>(null)
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController = SavedStateRegistryController.create(this)
@@ -719,6 +720,7 @@ class ControlCenterController(
             editing.value = false
             detailsTile.value = null
             showActiveAppsSheet.value = false
+            selectedNotif.value = null
             progress.floatValue = 0f
             applyBlur(0f)
             backdrop.value = null
