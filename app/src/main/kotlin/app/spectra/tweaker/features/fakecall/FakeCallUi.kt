@@ -414,17 +414,7 @@ private fun IncomingScreen(s: FakeCallState, p: CallPalette, actions: FakeCallAc
             }
             if (!s.silenced) AssistPill(Icons.Rounded.NotificationsOff, "Silence", p) { actions.silence() }
         }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            CallToggleTile(
-                if (state.echoEnabled) "Echo On" else "Echo",
-                Icons.Rounded.GraphicEq,
-                state.echoEnabled,
-                p,
-                Modifier.fillMaxWidth(0.36f),
-            ) { view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleEcho() }
-        }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
         if (c.swipeToAnswer) {
             SwipeToAnswer(
                 p = p,
@@ -662,17 +652,7 @@ private fun KeypadScreen(
                 CallActionButton("End", Icons.Rounded.CallEnd, p.end, p.onEnd, Modifier.weight(1f), 72.dp) { onEnd() }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            CallToggleTile(
-                if (state.echoEnabled) "Echo On" else "Echo",
-                Icons.Rounded.GraphicEq,
-                state.echoEnabled,
-                p,
-                Modifier.fillMaxWidth(0.36f),
-            ) { view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleEcho() }
-        }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -689,17 +669,7 @@ private fun EndedScreen(s: FakeCallState, p: CallPalette) {
         verticalArrangement = Arrangement.Center,
     ) {
         CallAvatar(s.config, 120.dp, p, pulsing = false)
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            CallToggleTile(
-                if (state.echoEnabled) "Echo On" else "Echo",
-                Icons.Rounded.GraphicEq,
-                state.echoEnabled,
-                p,
-                Modifier.fillMaxWidth(0.36f),
-            ) { view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleEcho() }
-        }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
         Text(s.config.displayName, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(label, style = MaterialTheme.typography.titleMedium, color = p.onBackgroundVariant)
