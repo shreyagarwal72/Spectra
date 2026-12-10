@@ -84,7 +84,7 @@ class CcPullRecognizer(private val listener: Listener) {
         val dy = y - downY
         val dx = x - downX
         if (!pulling && !rejected) {
-            if (abs(dx) > slop && abs(dx) > abs(dy) * 1.1f) {
+            if (abs(dx) > slop * 1.2f && abs(dx) > abs(dy) * 1.25f) {
                 rejected = true
                 return false
             }
@@ -92,8 +92,8 @@ class CcPullRecognizer(private val listener: Listener) {
                 rejected = true
                 return false
             }
-            // Require clearly downward motion (~38.6 deg max off vertical) to avoid stealing diagonal swipes.
-            if (dy > slop * 0.75f && dy >= abs(dx) * 1.25f) {
+            // Allow natural one-handed thumb pulls from top corners while avoiding horizontal swipes.
+            if (dy > slop * 0.5f && dy >= abs(dx) * 0.85f) {
                 pulling = listener.onPullStart(panel)
                 rejected = !pulling
                 if (pulling) pullStartDy = dy
@@ -122,7 +122,7 @@ class CcPullRecognizer(private val listener: Listener) {
         val durationMs = (eventTimeMs - downTimeMs).coerceAtLeast(1L)
 
         if (!pulling && !rejected && !isCancel &&
-            distancePx > slop * 0.75f && distancePx >= abs(dx) * 1.25f
+            distancePx > slop * 0.5f && distancePx >= abs(dx) * 0.85f
         ) {
             pulling = listener.onPullStart(panel)
             if (pulling) listener.onPullProgress(distancePx.coerceAtLeast(0f))

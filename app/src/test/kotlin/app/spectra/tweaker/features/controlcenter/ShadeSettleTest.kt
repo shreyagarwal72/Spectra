@@ -43,10 +43,25 @@ class ShadeSettleTest {
             distancePx = 140f,
             durationMs = 550L,
             minQuickSwipePx = 48f,
-            flingThresholdPxPerS = 1200f,
+            flingThresholdPxPerS = 380f,
             closeFlingThresholdPxPerS = 320f,
             quickSwipeMaxMs = 420L,
         )
         assertEquals(0f, target, 0.001f)
+    }
+
+    @Test
+    fun `easy downward swipe opens shade without hard fling`() {
+        val target = computeSettleTarget(
+            progress = 0.18f,
+            velocityY = 240f,
+            distancePx = 56f,
+            durationMs = 260L,
+            minQuickSwipePx = 48f,
+            flingThresholdPxPerS = 380f,
+            closeFlingThresholdPxPerS = 320f,
+            quickSwipeMaxMs = 420L,
+        )
+        assertEquals(1f, target, 0.001f)
     }
 }
