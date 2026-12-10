@@ -1,5 +1,24 @@
 # Spectra Changelog
 
+## [v2.9.8] — 2026-12-10
+
+### Spectra v2.9.8 (298) - Pixel Contained Notifications Panel UI
+
+- Rebuilt `ControlCenterNotifications` with Pixel's M3 Expressive **contained notification stack** (`28.dp` outer `NotificationScrim` container, `2.dp` stacked card gaps, connected `24.dp`/`6.dp` card corner radii, and bottom **Manage** + **Clear all** `40.dp` pills).
+- Added same-app notification grouping with `+N` badge, `24.dp` rotating expand/collapse chevron (`animateContentSize` spring revealing `bigText` + action pills), `largeIcon` avatar support, and swipe-to-dismiss haptic + delete icon feedback.
+
+#### ✨ New Features
+- **site**: sync website with current app, Reviews in bottom nav
+- **controlcenter**: rebuild Notifications panel with Pixel contained stack UI
+- **controlcenter**: add Pixel combined shade UI for Full mode in portrait and landscape
+- **ui**: add Pixel Split-Shade 2-column landscape layout for Control Center and Volume Panel
+
+#### 🐛 Bug Fixes
+- **controlcenter**: expose zoneSide in CcConfig for Full combined mode
+
+---
+
+
 ## [v2.9.5] — 2026-12-10
 
 ### Spectra v2.9.5 (295) - Background & Task-Removal Persistence

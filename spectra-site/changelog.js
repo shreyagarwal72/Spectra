@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.9.8", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.8",
+    body: "### Spectra v2.9.8 (298) - Pixel Contained Notifications Panel UI\n\n- Rebuilt `ControlCenterNotifications` with Pixel's M3 Expressive **contained notification stack** (`28.dp` outer `NotificationScrim` container, `2.dp` stacked card gaps, connected `24.dp`/`6.dp` card corner radii, and bottom **Manage** + **Clear all** `40.dp` pills).\n- Added same-app notification grouping with `+N` badge, `24.dp` rotating expand/collapse chevron (`animateContentSize` spring revealing `bigText` + action pills), `largeIcon` avatar support, and swipe-to-dismiss haptic + delete icon feedback.\n\n#### ✨ New Features\n- **site**: sync website with current app, Reviews in bottom nav\n- **controlcenter**: rebuild Notifications panel with Pixel contained stack UI\n- **controlcenter**: add Pixel combined shade UI for Full mode in portrait and landscape\n- **ui**: add Pixel Split-Shade 2-column landscape layout for Control Center and Volume Panel\n\n#### 🐛 Bug Fixes\n- **controlcenter**: expose zoneSide in CcConfig for Full combined mode"
+  },
+  {
     version: "2.9.5", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.5",
     body: "### Spectra v2.9.5 (295) - Background & Task-Removal Persistence\n\n- Added `android:stopWithTask=\"false\"` to `SpectraAccessibilityService`, `SpectraForegroundService`, `VolumeOverlayService`, `PowerMenuOverlayService`, and `SpectraNotificationListenerService` so closing Spectra from Recents no longer tears down Control Center, Volume Panel, or Power Menu.\n- Refreshed `ShizukuManager` in `SpectraAccessibilityService.onServiceConnected()` and added `onTaskRemoved()` recovery to re-sync the Control Center trigger and Shizuku services automatically.\n\n#### 🐛 Bug Fixes\n- **services**: keep Control Center and overlay services alive when app is closed from Recents"
   },
