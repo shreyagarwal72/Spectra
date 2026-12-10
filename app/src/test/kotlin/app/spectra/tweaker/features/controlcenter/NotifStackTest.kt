@@ -7,10 +7,10 @@ class NotifStackTest {
 
     @Test
     fun `notifCornerRadii returns Pixel connected stack radii`() {
-        assertEquals(24f to 24f, notifCornerRadii(0, 1))
-        assertEquals(24f to 6f, notifCornerRadii(0, 3))
+        assertEquals(28f to 28f, notifCornerRadii(0, 1))
+        assertEquals(28f to 6f, notifCornerRadii(0, 3))
         assertEquals(6f to 6f, notifCornerRadii(1, 3))
-        assertEquals(6f to 24f, notifCornerRadii(2, 3))
+        assertEquals(6f to 28f, notifCornerRadii(2, 3))
     }
 
     @Test

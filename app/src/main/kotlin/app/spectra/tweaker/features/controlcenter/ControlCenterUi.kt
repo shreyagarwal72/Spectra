@@ -671,7 +671,7 @@ private fun Modifier.ccPullToExpand(controller: ControlCenterController, onRelea
         }
     }
 
-/** The compact quick settings shown above the notifications: the first four tiles, tap to toggle. */
+/** The compact quick settings shown above the notifications: 2x2 wide tiles in Full mode, or 4 compact tiles in Split mode. */
 @Composable
 private fun CcQsPeek(
     controller: ControlCenterController,
@@ -681,22 +681,34 @@ private fun CcQsPeek(
 ) {
     val view = LocalView.current
     val state = controller.state
-    val tiles = remember(cfg.layout, snapshot) {
-        cfg.layout.filter { state.isSupported(it.id) }.take(4).map { it.copy(wide = false, large = false) }
+    val isFullCombined = cfg.zoneSide == CcPrefs.ZONE_FULL
+    val tiles = remember(cfg.layout, snapshot, isFullCombined) {
+        cfg.layout.filter { state.isSupported(it.id) }.take(4).map { it.copy(wide = isFullCombined, large = false) }
     }
     val expansion = controller.qsExpansion.floatValue
     Column(
         modifier.graphicsLayer { translationY = expansion * 24.dp.toPx() },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            tiles.forEach { item ->
-                val spec = CcTiles.get(item.id) ?: return@forEach
-                Box(Modifier.weight(1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+        if (isFullCombined) {
+            tiles.chunked(2).forEach { rowTiles ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowTiles.forEach { item ->
+                        val spec = CcTiles.get(item.id) ?: return@forEach
+                        Box(Modifier.weight(1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+                    }
+                    if (rowTiles.size < 2) Spacer(Modifier.weight(1f))
+                }
             }
-            if (tiles.size < 4) Spacer(Modifier.weight((4 - tiles.size).toFloat()))
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                tiles.forEach { item ->
+                    val spec = CcTiles.get(item.id) ?: return@forEach
+                    Box(Modifier.weight(1f)) { CcTileSlot(controller, cfg, spec, item, view) }
+                }
+                if (tiles.size < 4) Spacer(Modifier.weight((4 - tiles.size).toFloat()))
+            }
         }
-        CcGrabber()
     }
 }
 

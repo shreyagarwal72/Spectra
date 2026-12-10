@@ -86,9 +86,9 @@ data class CcNotif(
 
 /** Pixel M3 Expressive connected corner radii (topDp, bottomDp) for a stacked notification item. */
 internal fun notifCornerRadii(index: Int, total: Int): Pair<Float, Float> = when {
-    total <= 1 -> 24f to 24f
-    index <= 0 -> 24f to 6f
-    index >= total - 1 -> 6f to 24f
+    total <= 1 -> 28f to 28f
+    index <= 0 -> 28f to 6f
+    index >= total - 1 -> 6f to 28f
     else -> 6f to 6f
 }
 
@@ -193,13 +193,11 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
     val containerShape = RoundedCornerShape(28.dp)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // Pixel Contained Notification Stack (NotificationScrim)
+        // Pixel Flush Contained Notification Stack (no double outer padding)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(containerShape)
-                .background(scheme.surfaceContainerLow.copy(alpha = 0.72f))
-                .padding(6.dp)
                 .animateContentSize(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -374,7 +372,10 @@ private fun CcNotifCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(scheme.errorContainer.copy(alpha = 0.25f)),
+            .background(
+                if (abs(offset.value) > 4f) scheme.errorContainer.copy(alpha = 0.28f)
+                else androidx.compose.ui.graphics.Color.Transparent,
+            ),
     ) {
         if (abs(offset.value) > 12f) {
             Icon(
