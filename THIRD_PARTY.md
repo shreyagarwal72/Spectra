@@ -87,3 +87,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/zacharee/Tweaker
 - **License**: MIT (full notice in `NOTICE`)
 - **Usage**: System Tuner, Raw settings editor and Demo mode (`features/systemsettings/`) are rewritten in Spectra's Compose M3E style from SystemUI Tuner's feature set and setting keys. No XML preference fragments and no hidden-API SDK JAR are used; writes go through public APIs, WRITE_SECURE_SETTINGS, Shizuku, wireless ADB or root.
+
+## CustomAnimator (`AhmetCanArslan/CustomAnimator`)
+- **Source**: https://github.com/AhmetCanArslan/CustomAnimator
+- **License**: GPL-3.0 (compatible with Spectra's `GPL-3.0-or-later`)
+- **Usage**: Display Scaling (`features/displayscaling/`, `DisplayScalingScreen`) adapts CustomAnimator's Smallest Width (dp) <-> DPI scaling, dual Shizuku/`WRITE_SECURE_SETTINGS` backend, saved width presets, Quick Settings tile, and per-app Smallest Width overrides (`FORCE_RESIZE_APP` compat sync) in Spectra's M3E UI.

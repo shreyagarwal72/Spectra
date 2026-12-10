@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Add
@@ -369,7 +370,7 @@ fun DisplayScalingScreen(navController: NavController) {
                                 label = "Smallest Width (${DisplayScalingManager.MIN_SMALLEST_WIDTH}–${DisplayScalingManager.MAX_SMALLEST_WIDTH} dp)",
                                 value = widthInput,
                                 onValueChange = { widthInput = it.filter { ch -> ch.isDigit() } },
-                                keyboardType = KeyboardType.Number,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             )
                             Text(
                                 text = widthPreviewDpi?.let { "Equivalent density: $it DPI" }
@@ -391,7 +392,7 @@ fun DisplayScalingScreen(navController: NavController) {
                                 label = "Display Density (${DisplayScalingManager.MIN_DENSITY}–${DisplayScalingManager.MAX_DENSITY} DPI)",
                                 value = dpiInput,
                                 onValueChange = { dpiInput = it.filter { ch -> ch.isDigit() } },
-                                keyboardType = KeyboardType.Number,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             )
                             Text(
                                 text = dpiPreviewWidth?.let { "Equivalent smallest width: $it dp" }
@@ -540,7 +541,7 @@ private fun AddWidthPresetSheet(
                 label = "Smallest Width (${DisplayScalingManager.MIN_SMALLEST_WIDTH}–${DisplayScalingManager.MAX_SMALLEST_WIDTH} dp)",
                 value = widthText,
                 onValueChange = { widthText = it.filter { ch -> ch.isDigit() } },
-                keyboardType = KeyboardType.Number,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             previewDpi?.let {
                 Text("Equivalent density: $it DPI", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -626,7 +627,7 @@ private fun PerAppWidthEditSheet(
                 label = "Smallest Width (dp)",
                 value = widthText,
                 onValueChange = { widthText = it.filter { ch -> ch.isDigit() } },
-                keyboardType = KeyboardType.Number,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             previewDpi?.let {
                 Text("Equivalent density: $it DPI", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
