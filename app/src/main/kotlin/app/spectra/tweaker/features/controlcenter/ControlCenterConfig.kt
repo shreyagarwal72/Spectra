@@ -18,6 +18,7 @@ class CcConfig(
     val showMedia: Boolean,
     /** Layout of the style that is currently selected. */
     val layout: List<CcLayoutItem>,
+    val zoneSide: String = CcPrefs.ZONE_SPLIT,
 )
 
 object CcPrefs {
@@ -45,6 +46,7 @@ object CcPrefs {
             AppPreferences.get(AppPreferences.CC_SHOW_MEDIA, true),
             AppPreferences.get(AppPreferences.CC_LAYOUT_17, ""),
             AppPreferences.get(AppPreferences.CC_LAYOUT_15, ""),
+            AppPreferences.get(AppPreferences.CC_ZONE_SIDE, ZONE_SPLIT),
         )
         return combine(flows) { v ->
             val style = if (v[0] as String == CC_STYLE_15) CC_STYLE_15 else CC_STYLE_17
@@ -59,6 +61,7 @@ object CcPrefs {
                 showVolume = v[7] as Boolean,
                 showMedia = v[8] as Boolean,
                 layout = CcTiles.parse(if (style == CC_STYLE_15) v[10] as String else v[9] as String, style),
+                zoneSide = v[11] as String,
             )
         }
     }
