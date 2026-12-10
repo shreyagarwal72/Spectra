@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -269,6 +270,7 @@ class PowerMenuController(
 
         val solidDim = backdrop.kind == PowerMenuBackdrop.Kind.SOLID
         val dimAlpha = if (solidDim) maxOf(style.dim, 0.88f) else style.dim
+        val surfaceScheme = MaterialTheme.colorScheme
 
         Box(
             modifier = Modifier
@@ -293,30 +295,37 @@ class PowerMenuController(
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dimAlpha.coerceIn(0f, 0.95f))))
 
             Surface(
-                shape = RoundedCornerShape(36.dp),
-                // Solid card: never see-through, whatever is behind it.
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = RoundedCornerShape(40.dp),
+                color = surfaceScheme.surfaceContainerHigh.copy(alpha = 0.92f),
                 tonalElevation = 8.dp,
-                shadowElevation = 12.dp,
+                shadowElevation = 16.dp,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    surfaceScheme.outlineVariant.copy(alpha = 0.28f),
+                ),
                 modifier = Modifier
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
                         translationY = translateY.toPx()
                     }
-                    .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
+                    .animateContentSize(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow))
                     .pointerInput(Unit) { detectTapGestures { /* consume taps on the card */ } },
             ) {
                 AnimatedContent(
                     targetState = confirm,
                     transitionSpec = {
-                        (fadeIn(tween(180)) + scaleIn(initialScale = 0.94f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)))
-                            .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.94f))
+                        (fadeIn(tween(200, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) +
+                            scaleIn(initialScale = 0.93f, animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)))
+                            .togetherWith(
+                                fadeOut(tween(130)) + scaleOut(targetScale = 0.93f),
+                            )
                     },
                     label = "power_confirm_transition",
                 ) { pending ->
                     if (pending == null) {
                         MainCard(
+                            visible = visible,
                             onAction = { action ->
                                 if (action == PowerAction.EMERGENCY || action == PowerAction.LOCK) {
                                     runAction(action)
@@ -349,46 +358,66 @@ class PowerMenuController(
     }
 
     @Composable
-    private fun MainCard(onAction: (PowerAction) -> Unit, onSystemMenu: () -> Unit) {
+    private fun MainCard(visible: Boolean, onAction: (PowerAction) -> Unit, onSystemMenu: () -> Unit) {
+        val scheme = MaterialTheme.colorScheme
         Column(
-            modifier = Modifier.padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.padding(horizontal = 26.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 PowerActionTile(
                     label = "Power off",
                     icon = Icons.Rounded.PowerSettingsNew,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    iconTint = MaterialTheme.colorScheme.onSurface,
+                    containerColor = scheme.surfaceContainerHighest,
+                    iconTint = scheme.onSurface,
+                    visible = visible,
+                    staggerDelayMs = 0,
                     onClick = { onAction(PowerAction.POWER_OFF) },
                 )
                 PowerActionTile(
                     label = "Restart",
                     icon = Icons.Rounded.Refresh,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    iconTint = MaterialTheme.colorScheme.onSurface,
+                    containerColor = scheme.surfaceContainerHighest,
+                    iconTint = scheme.onSurface,
+                    visible = visible,
+                    staggerDelayMs = 35,
                     onClick = { onAction(PowerAction.RESTART) },
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 PowerActionTile(
                     label = "Emergency",
                     icon = Icons.Rounded.Emergency,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    iconTint = MaterialTheme.colorScheme.onErrorContainer,
+                    containerColor = scheme.errorContainer,
+                    iconTint = scheme.onErrorContainer,
+                    visible = visible,
+                    staggerDelayMs = 70,
                     onClick = { onAction(PowerAction.EMERGENCY) },
                 )
                 PowerActionTile(
                     label = "Lock",
                     icon = Icons.Rounded.Lock,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    iconTint = MaterialTheme.colorScheme.onSurface,
+                    containerColor = scheme.surfaceContainerHighest,
+                    iconTint = scheme.onSurface,
+                    visible = visible,
+                    staggerDelayMs = 105,
                     onClick = { onAction(PowerAction.LOCK) },
                 )
             }
-            TextButton(onClick = onSystemMenu) {
-                Text("System power menu")
+            Surface(
+                shape = CircleShape,
+                color = scheme.secondaryContainer.copy(alpha = 0.72f),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(onClick = onSystemMenu),
+            ) {
+                Text(
+                    "System power menu",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = scheme.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                )
             }
         }
     }
@@ -438,14 +467,26 @@ class PowerMenuController(
         icon: ImageVector,
         containerColor: Color,
         iconTint: Color,
+        visible: Boolean,
+        staggerDelayMs: Int,
         onClick: () -> Unit,
     ) {
         val view = LocalView.current
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
+        val enterScale by animateFloatAsState(
+            targetValue = if (visible) 1f else 0.84f,
+            animationSpec = tween(durationMillis = 220, delayMillis = staggerDelayMs, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+            label = "power_enter_scale",
+        )
+        val enterAlpha by animateFloatAsState(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = tween(durationMillis = 180, delayMillis = staggerDelayMs),
+            label = "power_enter_alpha",
+        )
         val tileScale by animateFloatAsState(
-            targetValue = if (pressed) 0.92f else 1f,
-            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+            targetValue = if (pressed) 0.91f else 1f,
+            animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
             label = "power_tile_scale",
         )
         val tileCorner by animateDpAsState(
@@ -454,7 +495,14 @@ class PowerMenuController(
             label = "power_tile_corner",
         )
         Column(
-            modifier = Modifier.width(96.dp),
+            modifier = Modifier
+                .width(96.dp)
+                .graphicsLayer {
+                    val s = enterScale
+                    scaleX = s
+                    scaleY = s
+                    alpha = enterAlpha
+                },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
