@@ -31,6 +31,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -976,13 +977,22 @@ private fun CcSliders(
     LaunchedEffect(snapshot.volume) { if (!draggingVolume) volume = snapshot.volume }
 
     val is17 = cfg.style == CC_STYLE_17
-    val sliderRow: @Composable (@Composable () -> Unit) -> Unit = { content ->
+    val brightnessContainerColor by animateColorAsState(
+        targetValue = if (draggingBrightness) {
+            scheme.surfaceContainerHighest.copy(alpha = 0.86f)
+        } else {
+            scheme.surfaceContainerHigh.copy(alpha = 0.55f)
+        },
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
+        label = "ccBrightnessContainer",
+    )
+    val sliderRow: @Composable (Color, @Composable () -> Unit) -> Unit = { bg, content ->
         if (is17) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
-                    .background(scheme.surfaceContainerHigh.copy(alpha = 0.55f))
+                    .background(bg)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 content()
@@ -992,7 +1002,7 @@ private fun CcSliders(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        sliderRow {
+        sliderRow(brightnessContainerColor) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CcSlider(
                     value = brightness,
@@ -1037,7 +1047,7 @@ private fun CcSliders(
         }
         if (cfg.showVolume) {
             Box(Modifier.graphicsLayer { alpha = mirrorAlpha }) {
-                sliderRow {
+                sliderRow(scheme.surfaceContainerHigh.copy(alpha = 0.55f)) {
                     CcSlider(
                         value = volume,
                         icon = Icons.Rounded.VolumeUp,
@@ -1493,6 +1503,7 @@ private fun CcTileView(
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.basicMarquee(),
                     onTextLayout = { res ->
                         if (res.hasVisualOverflow && titleSize.value > 10f) {
                             titleSize = (titleSize.value - 1f).coerceAtLeast(10f).sp
@@ -1507,6 +1518,7 @@ private fun CcTileView(
                         color = content.copy(alpha = 0.78f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.basicMarquee(),
                         onTextLayout = { res ->
                             if (res.hasVisualOverflow && subSize.value > 9f) {
                                 subSize = (subSize.value - 1f).coerceAtLeast(9f).sp
@@ -1515,7 +1527,21 @@ private fun CcTileView(
                     )
                 }
             }
-            if (is15 && spec.hasDetails && onDetails != null && interactive) {
+            if (isDualTarget17 && interactive) {
+                Box(
+                    Modifier
+                        .width(32.dp)
+                        .height(20.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = "${spec.label} details",
+                        tint = content.copy(alpha = 0.75f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            } else if (is15 && spec.hasDetails && onDetails != null && interactive) {
                 Icon(
                     Icons.Rounded.ChevronRight,
                     contentDescription = "${spec.label} details",
