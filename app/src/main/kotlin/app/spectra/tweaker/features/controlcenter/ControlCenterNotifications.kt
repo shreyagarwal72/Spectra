@@ -20,6 +20,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClearAll
@@ -55,6 +59,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -66,6 +71,8 @@ import kotlin.math.abs
 data class CcNotifAction(
     val title: String,
     val intent: PendingIntent,
+    /** The action's own glyph (media controls etc.); used when titles are too long for a segment. */
+    val icon: Bitmap? = null,
 )
 
 data class CcNotif(
@@ -144,7 +151,10 @@ object CcNotificationStore {
                 val actions = n.actions.orEmpty()
                     .filter { it.title != null && it.actionIntent != null && it.remoteInputs.isNullOrEmpty() }
                     .take(3)
-                    .map { CcNotifAction(it.title.toString(), it.actionIntent) }
+                    .map { a ->
+                        val glyph = runCatching { a.getIcon()?.loadDrawable(s)?.toBitmap(48, 48) }.getOrNull()
+                        CcNotifAction(a.title.toString(), a.actionIntent, glyph)
+                    }
                 val largeBmp = runCatching {
                     n.getLargeIcon()?.loadDrawable(s)?.toBitmap(96, 96)
                 }.getOrNull()
@@ -519,32 +529,7 @@ private fun CcNotifCard(
                     )
                 }
                 if (n.actions.isNotEmpty() && (expanded || displayBody.length <= 60)) {
-                    Row(
-                        Modifier.padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        n.actions.forEach { action ->
-                            Box(
-                                Modifier
-                                    .clip(CircleShape)
-                                    .background(scheme.secondaryContainer.copy(alpha = 0.88f))
-                                    .pointerInput(n.key, action.title) {
-                                        detectTapGestures {
-                                            controller.launchPendingIntent(action.intent, null)
-                                        }
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                            ) {
-                                Text(
-                                    action.title,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = scheme.onSecondaryContainer,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
+                    CcNotifActionRow(controller, n, Modifier.padding(top = 8.dp))
                 }
             }
             val avatar = n.largeIcon
@@ -556,6 +541,68 @@ private fun CcNotifCard(
                         .size(40.dp)
                         .clip(RoundedCornerShape(12.dp)),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Notification actions as an M3 Expressive connected (segmented) button group: one pill split into
+ * segments with 2dp gaps, full-round outer corners and small inner corners. Segments always share the
+ * row, so a long action never squeezes the next one into a sliver. When titles are too long for a
+ * segment (media controls such as "Rewind to previous item") and every action has its own glyph, the
+ * segments show the glyph with the title as its content description instead.
+ */
+@Composable
+private fun CcNotifActionRow(controller: ControlCenterController, n: CcNotif, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val actions = n.actions
+    val iconOnly = actions.all { it.icon != null } &&
+        (actions.size >= 3 || actions.any { it.title.length > 14 })
+    val inner = 6.dp
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        actions.forEachIndexed { i, action ->
+            val first = i == 0
+            val last = i == actions.lastIndex
+            val outer = CornerSize(50)
+            val mid = CornerSize(inner)
+            val shape = RoundedCornerShape(
+                topStart = if (first) outer else mid, bottomStart = if (first) outer else mid,
+                topEnd = if (last) outer else mid, bottomEnd = if (last) outer else mid,
+            )
+            Box(
+                Modifier
+                    .weight(if (iconOnly) 1f else (action.title.length + 6).toFloat())
+                    .fillMaxHeight()
+                    .heightIn(min = 36.dp)
+                    .clip(shape)
+                    .background(scheme.secondaryContainer.copy(alpha = 0.88f))
+                    .pointerInput(n.key, action.title) {
+                        detectTapGestures { controller.launchPendingIntent(action.intent, null) }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                val glyph = action.icon
+                if (iconOnly && glyph != null) {
+                    Icon(
+                        glyph.asImageBitmap(),
+                        contentDescription = action.title,
+                        tint = scheme.onSecondaryContainer,
+                        modifier = Modifier.size(20.dp),
+                    )
+                } else {
+                    Text(
+                        action.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = scheme.onSecondaryContainer,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
+                }
             }
         }
     }
