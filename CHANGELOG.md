@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v3.0.3] — 2026-12-10
+
+### Spectra v3.0.3 (303) - Polish & Bug Fixes Update
+
+Home tiles show full names and category pages close smoothly.
+
+- Fixed truncated titles on Home tiles (Customization, Audio & Haptics, Productivity, Communication)
+- Category pages now shrink back into their tile without the title re-wrapping
+
+#### 🐛 Bug Fixes
+- stop bento tile titles truncating and make category close animation scale like Orion Store
+
+---
+
+
 ## [v3.0.2] — 2026-12-10
 
 ### Spectra v3.0.2 (302) - Spectra v3.0.2 (Beta)
