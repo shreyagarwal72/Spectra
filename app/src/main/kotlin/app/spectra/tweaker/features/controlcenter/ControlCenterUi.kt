@@ -68,7 +68,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Bolt
@@ -77,6 +79,7 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
@@ -85,11 +88,14 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
@@ -2194,87 +2200,220 @@ private fun CcEditor(
             }
         }
 
-        // Tiles that are not in the shade yet, grouped like the stock editor.
+        // Tiles that are not in the shade yet, categorized & collapsible like Pixel EditMode.
         val context = LocalContext.current
         val discoveredCustom by produceState(emptyList<CcTiles.DiscoveredCustomTile>()) {
             value = withContext(Dispatchers.IO) { CcTiles.discoverInstalledTiles(context) }
         }
-        val available = CcTiles.all.filter { s -> state.isSupported(s.id) && items.none { it.id == s.id } }
-        val oemTiles = discoveredCustom.filter { it.isSystemOrOem && items.none { cur -> cur.id == it.id } }.map { it.spec }
-        val thirdPartyTiles = discoveredCustom.filter { !it.isSystemOrOem && items.none { cur -> cur.id == it.id } }.map { it.spec }
+        var tileQuery by remember { mutableStateOf("") }
+        val expandedCategories = remember {
+            mutableStateMapOf(
+                "Connectivity" to true,
+                "Utilities" to true,
+                "Display" to true,
+                "Privacy" to false,
+                "Accessibility" to false,
+                "From system apps" to false,
+                "From apps" to false,
+            )
+        }
+        val query = tileQuery.trim().lowercase()
+        val available = CcTiles.all.filter { s ->
+            state.isSupported(s.id) && items.none { it.id == s.id } &&
+                (query.isEmpty() || s.label.lowercase().contains(query) || s.shortLabel.lowercase().contains(query))
+        }
+        val oemTiles = discoveredCustom.filter {
+            it.isSystemOrOem && items.none { cur -> cur.id == it.id } &&
+                (query.isEmpty() || it.spec.label.lowercase().contains(query) || it.appLabel.lowercase().contains(query))
+        }
+        val thirdPartyTiles = discoveredCustom.filter {
+            !it.isSystemOrOem && items.none { cur -> cur.id == it.id } &&
+                (query.isEmpty() || it.spec.label.lowercase().contains(query) || it.appLabel.lowercase().contains(query))
+        }
+
+        androidx.compose.material3.TextField(
+            value = tileQuery,
+            onValueChange = { tileQuery = it },
+            placeholder = { Text("Search tiles or apps") },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            trailingIcon = {
+                if (tileQuery.isNotEmpty()) {
+                    IconButton(onClick = { tileQuery = "" }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = CircleShape,
+            colors = androidx.compose.material3.TextFieldDefaults.colors(
+                focusedContainerColor = scheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                unfocusedContainerColor = scheme.surfaceContainerHigh.copy(alpha = 0.65f),
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        data class EditorSection(
+            val title: String,
+            val icon: ImageVector,
+            val appGroups: List<Pair<String?, List<CcTileSpec>>>,
+        ) {
+            val totalCount: Int get() = appGroups.sumOf { it.second.size }
+        }
+
         val sections = buildList {
             CcTiles.categories.forEach { cat ->
                 val list = available.filter { CcTiles.categoryOf(it.id) == cat }
-                if (list.isNotEmpty()) add(cat to list)
+                if (list.isNotEmpty()) {
+                    val catIcon = when (cat) {
+                        "Connectivity" -> Icons.Rounded.Wifi
+                        "Display" -> Icons.Rounded.BrightnessMedium
+                        "Privacy" -> Icons.Rounded.Security
+                        "Accessibility" -> Icons.Rounded.AccessibilityNew
+                        else -> Icons.Rounded.Tune
+                    }
+                    add(EditorSection(cat, catIcon, listOf(null to list)))
+                }
             }
-            if (oemTiles.isNotEmpty()) add("System & OEM Tiles" to oemTiles)
-            if (thirdPartyTiles.isNotEmpty()) add("App Tiles" to thirdPartyTiles)
+            if (oemTiles.isNotEmpty()) {
+                val grouped = oemTiles.groupBy { it.appLabel.ifBlank { "System" } }
+                    .map { (app, list) -> app to list.map { it.spec } }
+                add(EditorSection("From system apps", Icons.Rounded.Settings, grouped))
+            }
+            if (thirdPartyTiles.isNotEmpty()) {
+                val grouped = thirdPartyTiles.groupBy { it.appLabel.ifBlank { "Apps" } }
+                    .map { (app, list) -> app to list.map { it.spec } }
+                add(EditorSection("From apps", Icons.Rounded.Apps, grouped))
+            }
         }
-        sections.forEach { (category, inCategory) ->
+
+        sections.forEach { section ->
+            val isExpanded = query.isNotEmpty() || (expandedCategories[section.title] == true)
+            val chevronRot by animateFloatAsState(
+                targetValue = if (isExpanded) 180f else 0f,
+                animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium),
+                label = "ccCatChevron_${section.title}",
+            )
             Column(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(28.dp))
                     .background(scheme.surfaceContainerHigh.copy(alpha = 0.6f))
+                    .animateContentSize(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow))
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(
-                    category,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.onSurface,
-                )
-                inCategory.chunked(4).forEach { chunk ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        chunk.forEach { spec ->
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .pointerInput(spec.id) {
-                                        detectTapGestures {
-                                            commit(items + CcLayoutItem(spec.id, spec.defaultWide && !allowLarge))
-                                            selectedId = spec.id
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .pointerInput(section.title) {
+                            detectTapGestures {
+                                expandedCategories[section.title] = !(expandedCategories[section.title] == true)
+                            }
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(scheme.secondaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(section.icon, contentDescription = null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                    }
+                    Text(
+                        section.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        Modifier
+                            .clip(CircleShape)
+                            .background(scheme.surfaceContainerHighest.copy(alpha = 0.7f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            section.totalCount.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(
+                        Icons.Rounded.ExpandMore,
+                        contentDescription = if (isExpanded) "Collapse" else "Expand",
+                        tint = scheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .graphicsLayer { rotationZ = chevronRot },
+                    )
+                }
+                if (isExpanded) {
+                    section.appGroups.forEach { (appName, inGroup) ->
+                        if (appName != null) {
+                            Text(
+                                appName,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = scheme.primary,
+                                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                            )
+                        }
+                        inGroup.chunked(4).forEach { chunk ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                chunk.forEach { spec ->
+                                    Column(
+                                        Modifier
+                                            .weight(1f)
+                                            .pointerInput(spec.id) {
+                                                detectTapGestures {
+                                                    commit(items + CcLayoutItem(spec.id, spec.defaultWide && !allowLarge))
+                                                    selectedId = spec.id
+                                                }
+                                            },
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(56.dp)
+                                                .clip(RoundedCornerShape(28.dp))
+                                                .background(scheme.secondaryContainer),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            CcTileIcon(
+                                                spec = spec,
+                                                on = true,
+                                                tint = scheme.onSecondaryContainer,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                            Icon(
+                                                Icons.Rounded.Add,
+                                                contentDescription = "Add ${spec.label}",
+                                                tint = scheme.primary,
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(top = 8.dp, end = 10.dp)
+                                                    .size(14.dp),
+                                            )
                                         }
-                                    },
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(56.dp)
-                                        .clip(RoundedCornerShape(28.dp))
-                                        .background(scheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CcTileIcon(
-                                        spec = spec,
-                                        on = true,
-                                        tint = scheme.onSecondaryContainer,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                    Icon(
-                                        Icons.Rounded.Add,
-                                        contentDescription = "Add ${spec.label}",
-                                        tint = scheme.primary,
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .padding(top = 8.dp, end = 10.dp)
-                                            .size(14.dp),
-                                    )
+                                        Text(
+                                            spec.shortLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = scheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
-                                Text(
-                                    spec.shortLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = scheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                repeat(4 - chunk.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
-                        repeat(4 - chunk.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }

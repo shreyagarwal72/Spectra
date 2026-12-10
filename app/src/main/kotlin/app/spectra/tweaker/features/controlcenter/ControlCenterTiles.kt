@@ -176,13 +176,14 @@ object CcTiles {
 
     private val byId: Map<String, CcTileSpec> = all.associateBy { it.id }
 
-    /** Section titles of the "Add tiles" area in the editor, in display order. */
-    val categories = listOf("Connectivity", "Display", "Privacy", "Utilities")
+    /** Section titles of the "Add tiles" area in the editor, matching Pixel TileCategory order. */
+    val categories = listOf("Connectivity", "Utilities", "Display", "Privacy", "Accessibility")
 
     fun categoryOf(id: String): String = when (id) {
         INTERNET, DATA, BLUETOOTH, HOTSPOT, NFC, AIRPLANE, CAST, PRIVATE_DNS -> "Connectivity"
-        DARK, NIGHT_LIGHT, EXTRA_DIM, AUTO_BRIGHTNESS, INVERSION, COLOR_CORRECTION, ROTATE, FONT, ONE_HANDED, DREAM -> "Display"
+        DARK, NIGHT_LIGHT, AUTO_BRIGHTNESS, ROTATE, DREAM -> "Display"
         DND, RINGER_MODE, LOCATION, MIC_ACCESS, CAMERA_ACCESS -> "Privacy"
+        INVERSION, COLOR_CORRECTION, EXTRA_DIM, FONT, ONE_HANDED -> "Accessibility"
         else -> "Utilities"
     }
 
@@ -190,6 +191,7 @@ object CcTiles {
         val id: String,
         val spec: CcTileSpec,
         val isSystemOrOem: Boolean,
+        val appLabel: String = "",
     )
 
     /** Discovers all installed 2nd-party (OEM/Google) and 3rd-party [TileService]s on the device. */
@@ -205,12 +207,15 @@ object CcTiles {
             val label = runCatching { ri.loadLabel(pm).toString() }.getOrNull()
                 ?.takeIf { it.isNotBlank() }
                 ?: si.name.substringAfterLast('.').removeSuffix("TileService").removeSuffix("Tile").ifBlank { si.packageName }
+            val appName = runCatching {
+                si.applicationInfo?.let { pm.getApplicationLabel(it).toString() }
+            }.getOrNull()?.takeIf { it.isNotBlank() } ?: si.packageName
             val spec = CcTileSpec(id, label, Icons.Rounded.Extension, kind = CcKind.ACTION)
             customCache[id] = spec
             val appFlags = si.applicationInfo?.flags ?: 0
             val isSys = (appFlags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
-            DiscoveredCustomTile(id = id, spec = spec, isSystemOrOem = isSys)
-        }.distinctBy { it.id }.sortedBy { it.spec.label.lowercase() }
+            DiscoveredCustomTile(id = id, spec = spec, isSystemOrOem = isSys, appLabel = appName)
+        }.distinctBy { it.id }.sortedWith(compareBy({ it.appLabel.lowercase() }, { it.spec.label.lowercase() }))
     }
 
     /** Set by the controller so other apps' tiles can show their real name. */
