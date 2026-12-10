@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -628,7 +629,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val classic = panelStyle == VOLUME_STYLE_ANDROID_15
         val ringMuted = ringerMode != AudioManager.RINGER_MODE_NORMAL
         val captionOn by CaptionAddonClient.isRunning.collectAsState()
-        val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * 0.84f).dp
+        val isLandscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val maxSheetHeight = (LocalConfiguration.current.screenHeightDp * (if (isLandscape) 0.92f else 0.84f)).dp
         val sheetShape = RoundedCornerShape(topStart = SHEET_CORNER_DP.dp, topEnd = SHEET_CORNER_DP.dp)
 
         // Overlay windows often report no insets to Compose, so the real ones are read from the
@@ -646,12 +648,14 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
 
         // The window itself is the frosted panel (blur layer and rounded outline are set on the
         // view), docked to the bottom edge; this surface only tints it.
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         Surface(
             shape = sheetShape,
             color = volumePanelColor(),
             tonalElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = if (isLandscape) 640.dp else 560.dp)
                 .heightIn(max = maxSheetHeight)
                 // Any touch keeps the panel open; it starts counting down again once the finger lifts.
                 .pointerInput(Unit) {
@@ -788,43 +792,77 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     }
 
                     if (!classic || moreExpanded) {
-                        SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
-                        SheetRow(
-                            "Ring",
-                            when {
-                                ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
-                                ringMuted -> Icons.Rounded.NotificationsOff
-                                else -> Icons.Rounded.NotificationsActive
-                            },
-                            ringFrac,
-                            AudioManager.STREAM_RING,
-                        ) { ringFrac = it }
-                        SheetRow(
-                            "Notification",
-                            if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
-                            notifFrac,
-                            AudioManager.STREAM_NOTIFICATION,
-                            enabled = !ringMuted,
-                        ) { notifFrac = it }
-                        if (ringMuted && !classic) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Info,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Text(
-                                    text = "Unavailable because ring is muted",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                        if (isLandscape) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Box(Modifier.weight(1f)) {
+                                    SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
+                                }
+                                Box(Modifier.weight(1f)) {
+                                    SheetRow(
+                                        "Ring",
+                                        when {
+                                            ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
+                                            ringMuted -> Icons.Rounded.NotificationsOff
+                                            else -> Icons.Rounded.NotificationsActive
+                                        },
+                                        ringFrac,
+                                        AudioManager.STREAM_RING,
+                                    ) { ringFrac = it }
+                                }
                             }
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Box(Modifier.weight(1f)) {
+                                    SheetRow(
+                                        "Notification",
+                                        if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                        notifFrac,
+                                        AudioManager.STREAM_NOTIFICATION,
+                                        enabled = !ringMuted,
+                                    ) { notifFrac = it }
+                                }
+                                Box(Modifier.weight(1f)) {
+                                    SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
+                                }
+                            }
+                        } else {
+                            SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
+                            SheetRow(
+                                "Ring",
+                                when {
+                                    ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
+                                    ringMuted -> Icons.Rounded.NotificationsOff
+                                    else -> Icons.Rounded.NotificationsActive
+                                },
+                                ringFrac,
+                                AudioManager.STREAM_RING,
+                            ) { ringFrac = it }
+                            SheetRow(
+                                "Notification",
+                                if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                notifFrac,
+                                AudioManager.STREAM_NOTIFICATION,
+                                enabled = !ringMuted,
+                            ) { notifFrac = it }
+                            if (ringMuted && !classic) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = "Unavailable because ring is muted",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
                         }
-                        SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
                     }
 
                     AnimatedVisibility(
@@ -907,6 +945,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                 }
                 }
             }
+        }
     }
 
     /** One system-stream row: sets only this stream while dragging, syncs once on lift. */

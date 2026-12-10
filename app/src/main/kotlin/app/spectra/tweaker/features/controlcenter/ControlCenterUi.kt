@@ -209,7 +209,10 @@ private fun statusBarHeightDp(context: Context): Dp {
 @Composable
 private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: Boolean) {
     val context = LocalContext.current
-    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val localConfig = LocalConfiguration.current
+    val isLandscape = localConfig.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ||
+        localConfig.screenWidthDp >= 600
+    val screenHeight = localConfig.screenHeightDp.dp
     val statusBar = remember { statusBarHeightDp(context) }
     val scroll = rememberScrollState()
     val snapshot = controller.state.snapshot.value
@@ -273,7 +276,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
             Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .widthIn(max = 600.dp)
+                .widthIn(max = if (isLandscape) 960.dp else 600.dp)
                 .ccSwipeToClose(!editing, scroll, controller),
         ) {
             Column(
@@ -287,11 +290,16 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     }
                     .heightIn(max = screenHeight)
                     .verticalScroll(scroll)
-                    .padding(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 12.dp)
+                    .padding(
+                        start = if (isLandscape) 24.dp else 16.dp,
+                        end = if (isLandscape) 24.dp else 16.dp,
+                        top = statusBar + 8.dp,
+                        bottom = 12.dp,
+                    )
                     .animateContentSize(spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (!editing) {
+                if (!editing && !isLandscape) {
                     Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
                         CcHeader(snapshot, controller)
                     }
@@ -312,7 +320,84 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     },
                     label = "ccPanelMorph",
                 ) { activePanel ->
-                    if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                    if (isLandscape && !editing) {
+                        // Pixel Split Shade: left column for header/sliders/media/footer, right column for tiles or notifications.
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                    CcHeader(snapshot, controller)
+                                }
+                                if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                                    CcQsPeek(
+                                        controller, cfg, snapshot,
+                                        modifier = Modifier.ccPullToExpand(controller) {
+                                            uiScope.launch {
+                                                val target = if (controller.qsExpansion.floatValue > 0.28f) 1f else 0f
+                                                animate(
+                                                    initialValue = controller.qsExpansion.floatValue,
+                                                    targetValue = target,
+                                                    animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                                                ) { v, _ -> controller.qsExpansion.floatValue = v }
+                                                controller.qsExpansion.floatValue = target
+                                                if (target >= 1f) controller.panel.intValue = ControlCenterController.PANEL_CONTROLS
+                                            }
+                                        },
+                                    )
+                                } else {
+                                    Box(Modifier.ccContentFade(controller, 0.1f, 0.55f, 12.dp)) {
+                                        CcSliders(
+                                            controller = controller,
+                                            cfg = cfg,
+                                            snapshot = snapshot,
+                                            mirrorAlpha = mirrorAlpha,
+                                            onBrightnessDragging = { brightnessMirrorActive = it },
+                                        )
+                                    }
+                                    if (cfg.showMedia && media != null) {
+                                        Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                            CcMediaCard(
+                                                media,
+                                                cfg.style,
+                                                onOpenApp = { controller.openMediaApp(media.packageName) },
+                                                onOutput = { showOutputSheet = true },
+                                            )
+                                        }
+                                    }
+                                }
+                                Box(Modifier.ccContentFade(controller, 0.3f, 0.75f, 28.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                    CcFooter(controller)
+                                }
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                                    CcNotificationPanel(controller, cfg)
+                                } else {
+                                    Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            CcTileGrid(
+                                                controller = controller,
+                                                cfg = cfg,
+                                                layout = cfg.layout,
+                                                isLandscape = true,
+                                                onEdit = { controller.editing.value = true },
+                                            )
+                                            if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
                         // One shade: a compact quick settings strip on top. Pulling it down morphs the
                         // shade into the full quick settings (the "second pull").
                         val expansion = controller.qsExpansion.floatValue
@@ -1560,6 +1645,7 @@ private fun CcTileGrid(
     controller: ControlCenterController,
     cfg: CcConfig,
     layout: List<CcLayoutItem>,
+    isLandscape: Boolean = false,
     onEdit: () -> Unit,
 ) {
     val state = controller.state
@@ -1570,7 +1656,10 @@ private fun CcTileGrid(
         CcTileRows(controller, cfg, rows, rowOffset = 0)
         return
     }
-    val pages = remember(visible) { CcTiles.packPages(visible) }
+    val rowsPerPage = if (isLandscape) 2 else CcTiles.ROWS_PER_PAGE
+    val pages = remember(visible, rowsPerPage) {
+        CcTiles.packRows(visible).chunked(rowsPerPage).ifEmpty { listOf(emptyList()) }
+    }
     val pager = rememberPagerState { pages.size }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalPager(
