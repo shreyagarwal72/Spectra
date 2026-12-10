@@ -125,6 +125,10 @@ object CcShadeDetector {
         if (qsIdentifiers.any { haystack.contains(it) }) {
             return ShadeKind.QUICK_SETTINGS
         }
+        // Lock screen (keyguard) windows carry the same notification-panel ids as the real shade.
+        if (haystack.contains("keyguard") || haystack.contains("lockscreen") || haystack.contains("lock_screen")) {
+            return ShadeKind.NONE
+        }
         if (notifIdentifiers.any { haystack.contains(it) } ||
             haystack.trim() == "notifications" ||
             haystack.contains("notifications ")
