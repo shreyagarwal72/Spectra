@@ -55,8 +55,13 @@ import app.spectra.tweaker.features.livecaption.AddonStatus
 import app.spectra.tweaker.features.livecaption.CaptionAddonClient
 import app.spectra.tweaker.features.livecaption.CaptionAddonInstaller
 import app.spectra.tweaker.ui.m3e.PetalDialog
+import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
+import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
+import app.spectra.tweaker.ui.m3e.PetalRowGroup
+import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalText
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
@@ -162,51 +167,55 @@ fun LiveCaptionScreen(navController: NavController) {
             item(key = "preview") {
                 var expandedPreview by remember { mutableStateOf(false) }
                 var musicTagPreview by remember { mutableStateOf(false) }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(MaterialTheme.colorScheme.inverseSurface)
-                            .clickable { expandedPreview = !expandedPreview }
-                            .animateContentSize()
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = if (musicTagPreview) {
-                                "♪ [Music / Audio]"
-                            } else {
-                                "Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition."
-                            },
-                            color = MaterialTheme.colorScheme.inverseOnSurface,
-                            maxLines = if (expandedPreview) 5 else 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.8f),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton(
-                            onClick = { expandedPreview = !expandedPreview },
-                            modifier = Modifier.weight(1f),
+                PetalSettingsSection(title = "Live Preview") {
+                    PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(if (expandedPreview) "Collapse (2 lines)" else "Expand (5 lines)")
-                        }
-                        FilledTonalButton(
-                            onClick = { musicTagPreview = !musicTagPreview },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Icon(Icons.Rounded.MusicNote, contentDescription = null)
-                            Text(if (musicTagPreview) " Show speech" else " Music tag")
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(MaterialTheme.colorScheme.inverseSurface)
+                                    .clickable { expandedPreview = !expandedPreview }
+                                    .animateContentSize()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    text = if (musicTagPreview) {
+                                        "♪ [Music / Audio]"
+                                    } else {
+                                        "Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition."
+                                    },
+                                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                                    maxLines = if (expandedPreview) 5 else 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.8f),
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                PetalTonalButton(
+                                    onClick = { expandedPreview = !expandedPreview },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(if (expandedPreview) "Collapse (2 lines)" else "Expand (5 lines)", style = PetalText.button)
+                                }
+                                PetalTonalButton(
+                                    onClick = { musicTagPreview = !musicTagPreview },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(Icons.Rounded.MusicNote, contentDescription = null)
+                                    Text(if (musicTagPreview) " Speech" else " Music tag", style = PetalText.button)
+                                }
+                            }
                         }
                     }
                 }
@@ -250,22 +259,25 @@ fun LiveCaptionScreen(navController: NavController) {
 
             if (addonStatus is AddonStatus.Ready) {
                 item(key = "setup") {
-                    PetalInfoCard(
-                        icon = Icons.Rounded.Settings,
-                        title = "Add-on Setup & Speech Model",
-                        subtitle = "Grant permissions, download or delete the ~40 MB offline Vosk model.",
-                        actionLabel = "Open",
-                        onAction = { CaptionAddonClient.openSetup(context) },
-                    )
-                }
-                item(key = "uninstall") {
-                    PetalInfoCard(
-                        icon = Icons.Rounded.Delete,
-                        title = "Uninstall Captions Add-on",
-                        subtitle = "Remove the optional add-on and its offline speech model.",
-                        actionLabel = "Uninstall",
-                        onAction = { CaptionAddonClient.uninstall(context) },
-                    )
+                    PetalSettingsSection(title = "Add-on & Speech Model") {
+                        PetalRowGroup {
+                            action(
+                                icon = Icons.Rounded.Settings,
+                                title = "Add-on Setup & Appearance",
+                                subtitle = "Permissions, position, text size & offline Vosk model (~40 MB)",
+                                actionLabel = "Open",
+                                onClick = { CaptionAddonClient.openSetup(context) },
+                            )
+                            action(
+                                icon = Icons.Rounded.Delete,
+                                title = "Uninstall Captions Add-on",
+                                subtitle = "Remove the optional add-on and its offline speech model",
+                                actionLabel = "Uninstall",
+                                danger = true,
+                                onClick = { CaptionAddonClient.uninstall(context) },
+                            )
+                        }
+                    }
                 }
             }
         }

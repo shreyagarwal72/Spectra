@@ -13,13 +13,23 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AlignHorizontalCenter
 import androidx.compose.material.icons.rounded.Close
@@ -161,7 +171,7 @@ private fun CaptionAddonSetupScreen() {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "hero") {
                 val ready = modelReady && hasOverlay && hasAudio
@@ -176,11 +186,47 @@ private fun CaptionAddonSetupScreen() {
                 )
             }
 
+            item(key = "live_preview") {
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Caption Box Preview", style = PetalText.rowTitle)
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth(widthPct / 100f)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(Color(20, 20, 24).copy(alpha = opacity))
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = "Live captions appear here as media plays on your device.",
+                                    color = Color.White,
+                                    fontSize = textSp.sp,
+                                    lineHeight = (textSp * 1.3f).sp,
+                                    maxLines = maxLines,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (showClose) {
+                                    Text("✕", color = Color.White.copy(alpha = 0.8f), fontSize = 16.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // ---------- Permissions ----------
-            item(key = "sec_perms") { PetalSectionLabel("Permissions") }
             item(key = "perms") {
                 val count = if (needsNotif) 3 else 2
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    PetalSectionLabel("Permissions")
+                    Spacer(Modifier.height(4.dp))
                     PetalGroupActionRow(
                         icon = Icons.Rounded.Layers,
                         title = "Display over other apps",
@@ -221,9 +267,10 @@ private fun CaptionAddonSetupScreen() {
             }
 
             // ---------- Position remapping ----------
-            item(key = "sec_position") { PetalSectionLabel("Caption position") }
             item(key = "position") {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    PetalSectionLabel("Caption position")
+                    Spacer(Modifier.height(4.dp))
                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
                         Text("Place on screen", style = PetalText.rowTitle)
                         Text(
@@ -302,9 +349,10 @@ private fun CaptionAddonSetupScreen() {
             }
 
             // ---------- Appearance ----------
-            item(key = "sec_look") { PetalSectionLabel("Appearance") }
             item(key = "look") {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    PetalSectionLabel("Appearance")
+                    Spacer(Modifier.height(4.dp))
                     PetalGroupSliderRow(
                         icon = Icons.Rounded.TextFields,
                         title = "Text size",
@@ -370,10 +418,11 @@ private fun CaptionAddonSetupScreen() {
             }
 
             // ---------- Speech model ----------
-            item(key = "sec_model") { PetalSectionLabel("Speech model") }
             item(key = "model") {
                 val current = progress
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(bottom = 24.dp)) {
+                    PetalSectionLabel("Speech model")
+                    Spacer(Modifier.height(4.dp))
                     when {
                         current != null -> PetalGroupProgressRow(
                             icon = Icons.Rounded.Download,

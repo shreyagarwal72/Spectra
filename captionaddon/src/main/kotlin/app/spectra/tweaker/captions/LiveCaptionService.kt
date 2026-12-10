@@ -190,9 +190,10 @@ class LiveCaptionService : Service() {
             maxLines = if (expandedLines) maxOf(baseLines + 3, 5) else baseLines
         }
         closeView?.visibility = if (CaptionPrefs.showClose(p)) View.VISIBLE else View.GONE
-        (box.background as? GradientDrawable)?.setColor(
-            Color.argb((CaptionPrefs.opacity(p) * 255).toInt(), 20, 20, 24),
-        )
+        (box.background as? GradientDrawable)?.apply {
+            setColor(Color.argb((CaptionPrefs.opacity(p) * 255).toInt(), 20, 20, 24))
+            setStroke((1f * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.argb(48, 255, 255, 255))
+        }
         params.width = metrics.widthPixels * CaptionPrefs.widthPct(p) / 100
         when (CaptionPrefs.anchor(p)) {
             CaptionAnchor.TOP -> {
