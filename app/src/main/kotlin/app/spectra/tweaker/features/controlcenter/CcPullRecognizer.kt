@@ -158,10 +158,11 @@ class CcPullRecognizer(private val listener: Listener) {
 
         fun panelForX(x: Float, cfg: CcTriggerConfig): Int {
             val splitX = cfg.screenWidthPx / 2f
-            return if (cfg.side == CcPrefs.ZONE_SPLIT && x < splitX) {
-                ControlCenterController.PANEL_NOTIFICATIONS
-            } else {
-                ControlCenterController.PANEL_CONTROLS
+            return when {
+                cfg.side == CcPrefs.ZONE_FULL -> ControlCenterController.PANEL_NOTIFICATIONS
+                cfg.side == CcPrefs.ZONE_LEFT -> ControlCenterController.PANEL_NOTIFICATIONS
+                cfg.side == CcPrefs.ZONE_SPLIT && x < splitX -> ControlCenterController.PANEL_NOTIFICATIONS
+                else -> ControlCenterController.PANEL_CONTROLS
             }
         }
     }

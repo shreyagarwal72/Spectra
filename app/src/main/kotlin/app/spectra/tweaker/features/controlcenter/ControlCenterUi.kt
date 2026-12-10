@@ -320,8 +320,9 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     },
                     label = "ccPanelMorph",
                 ) { activePanel ->
+                    val isFullCombined = cfg.zoneSide == CcPrefs.ZONE_FULL
                     if (isLandscape && !editing) {
-                        // Pixel Split Shade: left column for header/sliders/media/footer, right column for tiles or notifications.
+                        // Pixel Split Shade: left column for header/sliders/tiles/footer, right column for media/notifications.
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -334,7 +335,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                                 Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
                                     CcHeader(snapshot, controller)
                                 }
-                                if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                                if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS && !isFullCombined) {
                                     CcQsPeek(
                                         controller, cfg, snapshot,
                                         modifier = Modifier.ccPullToExpand(controller) {
@@ -360,7 +361,17 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                                             onBrightnessDragging = { brightnessMirrorActive = it },
                                         )
                                     }
-                                    if (cfg.showMedia && media != null) {
+                                    if (isFullCombined) {
+                                        Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                            CcTileGrid(
+                                                controller = controller,
+                                                cfg = cfg,
+                                                layout = cfg.layout,
+                                                isLandscape = true,
+                                                onEdit = { controller.editing.value = true },
+                                            )
+                                        }
+                                    } else if (cfg.showMedia && media != null) {
                                         Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
                                             CcMediaCard(
                                                 media,
@@ -379,7 +390,17 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                                if (isFullCombined || activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                                    if (isFullCombined && cfg.showMedia && media != null) {
+                                        Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                            CcMediaCard(
+                                                media,
+                                                cfg.style,
+                                                onOpenApp = { controller.openMediaApp(media.packageName) },
+                                                onOutput = { showOutputSheet = true },
+                                            )
+                                        }
+                                    }
                                     CcNotificationPanel(controller, cfg)
                                 } else {
                                     Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
@@ -421,8 +442,32 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                                 Modifier.graphicsLayer { alpha = 1f - expansion; translationY = expansion * 48.dp.toPx() },
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                CcNotificationPanel(controller, cfg)
-                                CcFooter(controller)
+                                if (isFullCombined) {
+                                    CcSliders(
+                                        controller = controller,
+                                        cfg = cfg,
+                                        snapshot = snapshot,
+                                        mirrorAlpha = mirrorAlpha,
+                                        forceHideVolume = true,
+                                        onBrightnessDragging = { brightnessMirrorActive = it },
+                                    )
+                                    if (cfg.showMedia && media != null) {
+                                        Box(Modifier.graphicsLayer { alpha = mirrorAlpha }) {
+                                            CcMediaCard(
+                                                media,
+                                                cfg.style,
+                                                onOpenApp = { controller.openMediaApp(media.packageName) },
+                                                onOutput = { showOutputSheet = true },
+                                            )
+                                        }
+                                    }
+                                }
+                                Box(Modifier.graphicsLayer { alpha = mirrorAlpha }) {
+                                    CcNotificationPanel(controller, cfg)
+                                }
+                                Box(Modifier.graphicsLayer { alpha = mirrorAlpha }) {
+                                    CcFooter(controller)
+                                }
                             }
                         }
                     } else {
@@ -1049,6 +1094,7 @@ private fun CcSliders(
     cfg: CcConfig,
     snapshot: CcSnapshot,
     mirrorAlpha: Float = 1f,
+    forceHideVolume: Boolean = false,
     onBrightnessDragging: (Boolean) -> Unit = {},
 ) {
     val view = LocalView.current
@@ -1130,7 +1176,7 @@ private fun CcSliders(
                 }
             }
         }
-        if (cfg.showVolume) {
+        if (cfg.showVolume && !forceHideVolume) {
             Box(Modifier.graphicsLayer { alpha = mirrorAlpha }) {
                 sliderRow(scheme.surfaceContainerHigh.copy(alpha = 0.55f)) {
                     CcSlider(

@@ -64,4 +64,20 @@ class ShadeSettleTest {
         )
         assertEquals(1f, target, 0.001f)
     }
+
+    @Test
+    fun `full mode routes to combined notifications shade and split mode splits left and right`() {
+        val fullCfg = CcTriggerConfig(
+            side = CcPrefs.ZONE_FULL,
+            widthFraction = 1f,
+            edgeHeightPx = 96,
+            screenWidthPx = 1080,
+            touchSlopPx = 24f,
+        )
+        assertEquals(ControlCenterController.PANEL_NOTIFICATIONS, CcPullRecognizer.panelForX(900f, fullCfg))
+
+        val splitCfg = fullCfg.copy(side = CcPrefs.ZONE_SPLIT)
+        assertEquals(ControlCenterController.PANEL_NOTIFICATIONS, CcPullRecognizer.panelForX(200f, splitCfg))
+        assertEquals(ControlCenterController.PANEL_CONTROLS, CcPullRecognizer.panelForX(900f, splitCfg))
+    }
 }
