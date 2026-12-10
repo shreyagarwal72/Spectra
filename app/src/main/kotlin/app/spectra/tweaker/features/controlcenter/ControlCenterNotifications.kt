@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -58,7 +57,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -455,30 +453,24 @@ private fun CcNotifCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         "${n.app} · $time",
-                        // Pixel header line is 12sp (measured on a Pixel shade at 3px/dp).
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         color = scheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     if (extraCount > 0) {
-                        // Pixel "+N" pill: 18dp tall, >=26dp wide, 8dp side padding, centred on the header row.
                         Box(
                             Modifier
-                                .height(18.dp)
-                                .widthIn(min = 26.dp)
                                 .clip(CircleShape)
                                 .background(scheme.secondaryContainer)
-                                .padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.Center,
+                                .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
                             Text(
                                 "+$extraCount",
-                                style = MaterialTheme.typography.labelSmall.copy(lineHeight = 16.sp),
+                                style = MaterialTheme.typography.labelSmall,
                                 color = scheme.onSecondaryContainer,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
                             )
                         }
                     }
@@ -501,7 +493,7 @@ private fun CcNotifCard(
                                 contentDescription = if (expanded) "Collapse" else "Expand",
                                 tint = scheme.onSurfaceVariant,
                                 modifier = Modifier
-                                    .size(18.dp)
+                                    .size(16.dp)
                                     .graphicsLayer { rotationZ = chevronRot },
                             )
                         }
