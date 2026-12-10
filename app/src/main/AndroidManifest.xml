@@ -172,6 +172,7 @@
         <service
             android:name=".services.SpectraAccessibilityService"
             android:exported="true"
+            android:stopWithTask="false"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             tools:ignore="AccessibilityPolicy">
             <intent-filter>
@@ -192,6 +193,7 @@
 
         <service android:name=".services.SpectraForegroundService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="specialUse|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -205,9 +207,11 @@
                 android:value="Draws a music level visualizer overlay on screen" />
         </service>
         <service android:name=".features.volume.VolumeOverlayService"
-            android:exported="false" />
+            android:exported="false"
+            android:stopWithTask="false" />
         <service android:name=".features.volume.PowerMenuOverlayService"
-            android:exported="false" />
+            android:exported="false"
+            android:stopWithTask="false" />
         <!-- Spectra power menu: backup Quick Settings trigger -->
         <service
             android:name=".features.powermenu.PowerMenuTileService"
@@ -444,6 +448,7 @@
 
         <service android:name="app.spectra.tweaker.services.SpectraNotificationListenerService"
             android:exported="true"
+            android:stopWithTask="false"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>

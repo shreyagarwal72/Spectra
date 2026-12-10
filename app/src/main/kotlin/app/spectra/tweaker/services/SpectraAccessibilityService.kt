@@ -348,8 +348,15 @@ class SpectraAccessibilityService : AccessibilityService() {
         // Telephony registration requires READ_PHONE_STATE — guard with try/catch
         // to prevent SecurityException from crashing the whole service
         registerCallVibration()
+        app.spectra.tweaker.shizuku.ShizukuManager.refreshState()
         observePreferences()
         FakeShutdownOverlay.restoreIfActive(this)
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        app.spectra.tweaker.shizuku.ShizukuManager.refreshState()
+        syncControlCenterZone()
     }
 
     // ---- Control Center ----------------------------------------------------------------
