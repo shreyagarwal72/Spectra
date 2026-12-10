@@ -1725,12 +1725,20 @@ private fun CcTileGrid(
         CcTiles.packRows(visible).chunked(rowsPerPage).ifEmpty { listOf(emptyList()) }
     }
     val pager = rememberPagerState { pages.size }
+    // A pager is only as tall as the page on screen, so a shorter page (fewer rows) made the
+    // whole panel fold up while swiping and jump back on return. Pin the pager to the tallest
+    // page: non-15 tiles are 72dp (large rows 154dp) with 10dp between rows, as in CcTileRows.
+    val pagerHeight = remember(pages) {
+        pages.maxOfOrNull { rows ->
+            rows.sumOf { if (CcTiles.isLargeRow(it)) 154 else 72 } + 10 * (rows.size - 1).coerceAtLeast(0)
+        }?.dp ?: 0.dp
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalPager(
             state = pager,
             pageSpacing = 16.dp,
             verticalAlignment = Alignment.Top,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(pagerHeight),
         ) { page ->
             CcTileRows(controller, cfg, pages[page], rowOffset = 0)
         }
