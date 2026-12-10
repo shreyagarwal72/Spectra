@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.9.5", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.5",
+    body: "### Spectra v2.9.5 (295) - Background & Task-Removal Persistence\n\n- Added `android:stopWithTask=\"false\"` to `SpectraAccessibilityService`, `SpectraForegroundService`, `VolumeOverlayService`, `PowerMenuOverlayService`, and `SpectraNotificationListenerService` so closing Spectra from Recents no longer tears down Control Center, Volume Panel, or Power Menu.\n- Refreshed `ShizukuManager` in `SpectraAccessibilityService.onServiceConnected()` and added `onTaskRemoved()` recovery to re-sync the Control Center trigger and Shizuku services automatically.\n\n#### 🐛 Bug Fixes\n- **services**: keep Control Center and overlay services alive when app is closed from Recents"
+  },
+  {
     version: "2.9.4", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.4",
     body: "### Spectra v2.9.4 (294) - Effortless Top-Edge Swipe-to-Open (InputMonitor + VelocityTracker)\n\n- Added `VelocityTracker` to `CcInputMonitorService.MonitorReceiver` so Tier-S Shizuku `InputMonitor` pulls report accurate release velocity instead of instantaneous last-move velocity.\n- Preserved downward velocity when `ACTION_CANCEL` arrives after `pulling` has already started (`distancePx > slop`), preventing other windows from zeroing out an opening flick.\n- Lowered pull-start threshold (`0.35 * slop`, `dy >= 0.75 * |dx|`) and ensured a minimum `48.dp` top-edge catch height in `buildTriggerConfig()`.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: add VelocityTracker and preserve pull velocity in InputMonitor"
   },

@@ -1,5 +1,18 @@
 # Spectra Changelog
 
+## [v2.9.5] — 2026-12-10
+
+### Spectra v2.9.5 (295) - Background & Task-Removal Persistence
+
+- Added `android:stopWithTask="false"` to `SpectraAccessibilityService`, `SpectraForegroundService`, `VolumeOverlayService`, `PowerMenuOverlayService`, and `SpectraNotificationListenerService` so closing Spectra from Recents no longer tears down Control Center, Volume Panel, or Power Menu.
+- Refreshed `ShizukuManager` in `SpectraAccessibilityService.onServiceConnected()` and added `onTaskRemoved()` recovery to re-sync the Control Center trigger and Shizuku services automatically.
+
+#### 🐛 Bug Fixes
+- **services**: keep Control Center and overlay services alive when app is closed from Recents
+
+---
+
+
 ## [v2.9.4] — 2026-12-10
 
 ### Spectra v2.9.4 (294) - Effortless Top-Edge Swipe-to-Open (InputMonitor + VelocityTracker)
