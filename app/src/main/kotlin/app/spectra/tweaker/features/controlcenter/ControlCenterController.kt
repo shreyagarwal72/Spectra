@@ -453,7 +453,7 @@ class ControlCenterController(
             pullBase = 0f
             caughtTarget = null
             val minQuickSwipePx = maxOf(24f * density, ViewConfiguration.get(context).scaledTouchSlop * 1.5f)
-            val minQuickClosePx = maxOf(16f * density, ViewConfiguration.get(context).scaledTouchSlop)
+            val minQuickClosePx = maxOf(16f * density, ViewConfiguration.get(context).scaledTouchSlop.toFloat())
             val flung = forceTarget == null && (abs(velocityY) > FLING_PX_PER_S || velocityY < -CLOSE_FLING_PX_PER_S)
             val target = computeSettleTarget(
                 progress = progress.floatValue,
