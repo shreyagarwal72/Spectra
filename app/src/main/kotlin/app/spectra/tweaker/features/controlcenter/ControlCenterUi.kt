@@ -11,8 +11,12 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -318,7 +322,11 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     .animateContentSize(spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (!editing && !isLandscape) {
+                AnimatedVisibility(
+                    visible = !editing && !isLandscape,
+                    enter = fadeIn(tween(200, delayMillis = 40)) + expandVertically(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
+                    exit = fadeOut(tween(140)) + shrinkVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)),
+                ) {
                     Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
                         CcHeader(snapshot, controller)
                     }
@@ -328,12 +336,14 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                     transitionSpec = {
                         val toControls = targetState == ControlCenterController.PANEL_CONTROLS
                         val enter = fadeIn(tween(240, delayMillis = 40, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) +
-                            slideInVertically(tween(280, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) {
-                                if (toControls) -it / 6 else it / 6
-                            }
-                        val exit = fadeOut(tween(170, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))) +
-                            slideOutVertically(tween(180)) {
+                            scaleIn(initialScale = 0.96f, animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)) +
+                            slideInHorizontally(tween(260, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) {
                                 if (toControls) it / 8 else -it / 8
+                            }
+                        val exit = fadeOut(tween(150, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))) +
+                            scaleOut(targetScale = 0.96f, animationSpec = tween(150)) +
+                            slideOutHorizontally(tween(160)) {
+                                if (toControls) -it / 10 else it / 10
                             }
                         enter.togetherWith(exit)
                     },
@@ -491,7 +501,11 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                         }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (!editing) {
+                            AnimatedVisibility(
+                                visible = !editing,
+                                enter = fadeIn(tween(220, delayMillis = 30)) + expandVertically(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
+                                exit = fadeOut(tween(140)) + shrinkVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)),
+                            ) {
                                 Box(Modifier.ccContentFade(controller, 0.1f, 0.55f, 12.dp)) {
                                     CcSliders(
                                         controller = controller,
@@ -503,28 +517,51 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                                 }
                             }
 
-                            if (editing) {
-                                CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
-                            } else {
-                                Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        CcTileGrid(controller, cfg, cfg.layout, onEdit = { controller.editing.value = true })
-                                        if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                            AnimatedContent(
+                                targetState = editing,
+                                transitionSpec = {
+                                    val enter = fadeIn(tween(240, delayMillis = 50, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) +
+                                        scaleIn(initialScale = 0.94f, animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)) +
+                                        slideInVertically(tween(260, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) { it / 16 }
+                                    val exit = fadeOut(tween(150)) +
+                                        scaleOut(targetScale = 0.96f, animationSpec = tween(150))
+                                    enter.togetherWith(exit)
+                                },
+                                label = "ccEditModeMorph",
+                            ) { isEditing ->
+                                if (isEditing) {
+                                    CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
+                                } else {
+                                    Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            CcTileGrid(controller, cfg, cfg.layout, onEdit = { controller.editing.value = true })
+                                            if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                                        }
                                     }
                                 }
                             }
 
-                            if (!editing && cfg.showMedia && media != null) {
-                                Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                                    CcMediaCard(
-                                        media,
-                                        cfg.style,
-                                        onOpenApp = { controller.openMediaApp(media.packageName) },
-                                        onOutput = { showOutputSheet = true },
-                                    )
+                            AnimatedVisibility(
+                                visible = !editing && cfg.showMedia && media != null,
+                                enter = fadeIn(tween(220, delayMillis = 40)) + expandVertically(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
+                                exit = fadeOut(tween(140)) + shrinkVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)),
+                            ) {
+                                if (media != null) {
+                                    Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                        CcMediaCard(
+                                            media,
+                                            cfg.style,
+                                            onOpenApp = { controller.openMediaApp(media.packageName) },
+                                            onOutput = { showOutputSheet = true },
+                                        )
+                                    }
                                 }
                             }
-                            if (!editing) {
+                            AnimatedVisibility(
+                                visible = !editing,
+                                enter = fadeIn(tween(220, delayMillis = 50)) + expandVertically(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
+                                exit = fadeOut(tween(140)) + shrinkVertically(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium)),
+                            ) {
                                 Box(Modifier.ccContentFade(controller, 0.3f, 0.75f, 28.dp).graphicsLayer { alpha = mirrorAlpha }) {
                                     CcFooter(controller)
                                 }
@@ -2111,23 +2148,31 @@ private fun CcEditor(
                                 interactive = false,
                             )
                             val isSelected = selectedId == item.id && !dragging
+                            val ringWidth by animateDpAsState(
+                                targetValue = if (isSelected || hover == item.id) 2.dp else 0.dp,
+                                animationSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium),
+                                label = "ccEditRing",
+                            )
                             // Selection / drop-target ring (Pixel SelectionDefaults: 2dp primary border).
                             Box(
                                 Modifier
                                     .matchParentSize()
                                     .border(
-                                        width = if (isSelected || hover == item.id) 2.dp else 0.dp,
+                                        width = ringWidth,
                                         color = outline,
                                         shape = RoundedCornerShape(34.dp),
                                     )
                             )
-                            if (isSelected) {
+                            AnimatedVisibility(
+                                visible = isSelected,
+                                enter = fadeIn(tween(140)) + scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)),
+                                exit = fadeOut(tween(100)) + scaleOut(targetScale = 0.6f, animationSpec = tween(100)),
+                                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 2.dp),
+                            ) {
                                 // Pixel ResizingHandle: 8dp x 16dp primary pill on right edge; drag horizontally to resize 1x1 <-> 2x1.
                                 var resizeAccum by remember(item.id, item.wide) { mutableFloatStateOf(0f) }
                                 Box(
                                     Modifier
-                                        .align(Alignment.CenterEnd)
-                                        .padding(end = 2.dp)
                                         .size(width = 24.dp, height = 40.dp)
                                         .pointerInput(item.id, item.wide) {
                                             detectHorizontalDragGestures(
