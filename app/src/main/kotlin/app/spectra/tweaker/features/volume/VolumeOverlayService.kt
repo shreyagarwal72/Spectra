@@ -429,7 +429,9 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
      */
     private fun updateBarBlur() {
         val view = composeView ?: return
-        if (!blurEnabled) {
+        val systemDisabled = app.spectra.tweaker.features.controlcenter.CcSurfaceBlur.isSystemBlurDisabled(this)
+        if (systemDisabled) {
+            app.spectra.tweaker.features.controlcenter.CcSurfaceBlur.apply(view, 0)
             view.background = null
             view.clipToOutline = false
             view.outlineProvider = ViewOutlineProvider.BACKGROUND
@@ -440,22 +442,22 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val shape = if (isExpanded) 2 else 1
         val barWidth = if (panelStyle == VOLUME_STYLE_ANDROID_15) ClassicBarWidth else BarWidth
         val cornerPx = if (shape == 2) dpToPx(SHEET_CORNER_DP).toFloat() else barWidth.value * resources.displayMetrics.density / 2f
-        if (view.background == null || blurShape != shape) {
+        val radiusPx = dpToPx(BLUR_RADIUS_DP)
+        if (blurEnabled && (view.background == null || blurShape != shape)) {
             view.background = null
             view.background = if (shape == 2) {
-                // Docked sheet: rounded on top, square where it meets the screen edge.
-                createShapedBlur(view, dpToPx(BLUR_RADIUS_DP), cornerPx, 0f)
+                createShapedBlur(view, radiusPx, cornerPx, 0f)
             } else {
-                createPillBlur(view, radiusPx = dpToPx(BLUR_RADIUS_DP), cornerPx = cornerPx)
+                createPillBlur(view, radiusPx = radiusPx, cornerPx = cornerPx)
             }
             blurShape = shape
         }
-        barBlurActive = view.background != null
+        val surfaceBlurOk = app.spectra.tweaker.features.controlcenter.CcSurfaceBlur.apply(view, radiusPx)
+        barBlurActive = surfaceBlurOk || view.background != null
         if (barBlurActive) {
-            // The blur layer is a plain rectangle on some ROMs, so the window itself is cut to the shape.
+            // Cut the window itself to the pill or top-rounded sheet shape so live blur never bleeds outside.
             view.outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(v: View, outline: Outline) {
-                    // For the sheet the bottom corners are pushed below the window so only the top rounds.
                     val extra = if (shape == 2) cornerPx.toInt() else 0
                     outline.setRoundRect(0, 0, v.width, v.height + extra, cornerPx)
                 }
@@ -494,7 +496,10 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             }
             x = if (isExpanded) 0 else dpToPx(12)
             y = 0
-            if (isExpanded) dimAmount = if (blurEnabled) 0.2f else 0.32f
+            if (isExpanded) {
+                dimAmount = if (blurEnabled || barBlurActive) 0.22f else 0.34f
+                applyBlurBehind(windowManager, dpToPx(BLUR_RADIUS_DP))
+            }
         }
     }
 
@@ -637,6 +642,8 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
         val padEnd = with(density) { maxOf(composeInsets.getRight(density, layoutDirection), realInsets.right).toDp() }
         val padBottom = with(density) { maxOf(composeInsets.getBottom(density), realInsets.bottom).toDp() }
 
+        val scrollState = rememberScrollState()
+
         // The window itself is the frosted panel (blur layer and rounded outline are set on the
         // view), docked to the bottom edge; this surface only tints it.
         Surface(
@@ -659,35 +666,56 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         }
                     }
                 }
+                .pointerInput(scrollState) {
+                    var total = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = { if (scrollState.value == 0 && total > 42.dp.toPx()) dismiss() },
+                        onDragCancel = {},
+                        onVerticalDrag = { _, amount -> if (scrollState.value == 0 && amount > 0f) total += amount },
+                    )
+                }
                 .pointerInput(Unit) { detectTapGestures { /* consume */ } },
         ) {
                 Column(modifier = Modifier.animateContentSize()) {
                 Column(
                     modifier = Modifier
                         .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 24.dp + padStart, end = 24.dp + padEnd, top = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(if (classic) 12.dp else 8.dp),
+                        .verticalScroll(scrollState)
+                        .padding(start = 24.dp + padStart, end = 24.dp + padEnd, top = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (classic) 12.dp else 10.dp),
                 ) {
+                    // Pixel top drag handle
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier
+                                .width(32.dp)
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                        )
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            // Dragging the header down closes the sheet.
-                            .pointerInput(Unit) {
-                                var total = 0f
-                                detectVerticalDragGestures(
-                                    onDragStart = { total = 0f },
-                                    onDragEnd = { if (total > 48.dp.toPx()) dismiss() },
-                                    onDragCancel = {},
-                                    onVerticalDrag = { _, amount -> total += amount },
-                                )
+                            .clip(RoundedCornerShape(24.dp))
+                            .clickable {
+                                runCatching {
+                                    startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                }
+                                removeOverlay()
+                                stopSelf()
                             }
                             .then(
                                 if (classic) Modifier
-                                    .clip(RoundedCornerShape(28.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = if (LocalVolumeBlur.current) 0.5f else 1f))
                                     .padding(horizontal = 20.dp, vertical = 14.dp)
-                                else Modifier,
+                                else Modifier.padding(vertical = 4.dp),
                             ),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,

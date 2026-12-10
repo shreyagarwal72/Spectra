@@ -101,11 +101,11 @@ val LocalVolumeBlur = staticCompositionLocalOf { false }
 /** Panel background: see-through over blur, solid when the system cannot blur. */
 @Composable
 fun volumePanelColor(): Color =
-    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (LocalVolumeBlur.current) 0.55f else 1f)
+    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (LocalVolumeBlur.current) 0.62f else 1f)
 
 @Composable
 private fun volumeTrackColor(): Color =
-    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (LocalVolumeBlur.current) 0.5f else 1f)
+    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (LocalVolumeBlur.current) 0.52f else 1f)
 internal val ClassicBarWidth = 56.dp
 private val ClassicSliderHeight = 192.dp
 
@@ -587,13 +587,25 @@ fun M3EStreamRow(
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "${(shown * 100f).roundToInt().coerceIn(0, 100)}%",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()

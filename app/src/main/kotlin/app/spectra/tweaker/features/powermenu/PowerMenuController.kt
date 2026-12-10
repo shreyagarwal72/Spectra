@@ -299,10 +299,6 @@ class PowerMenuController(
                 color = surfaceScheme.surfaceContainerHigh.copy(alpha = 0.92f),
                 tonalElevation = 8.dp,
                 shadowElevation = 16.dp,
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    surfaceScheme.outlineVariant.copy(alpha = 0.28f),
-                ),
                 modifier = Modifier
                     .graphicsLayer {
                         scaleX = scale
