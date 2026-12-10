@@ -1,5 +1,24 @@
 # Spectra Changelog
 
+## [v3.0.4] — 2026-12-10
+
+### Spectra v3.0.4 (304) - Polish & Bug Fixes Update
+
+Control Center notification actions are now a connected button group.
+
+- Notification actions share the row as one segmented group, so a long action no longer squeezes the next into a sliver
+- Media controls with long names show their icons instead
+
+#### 🎨 UI / Design
+- segmented connected button group for Control Center notification actions
+- match Pixel notification badge (+N pill, chevron) sizing in Control Center
+
+#### 🗒 Other
+- Revert "ui: match Pixel notification badge (+N pill, chevron) sizing in Control Center"
+
+---
+
+
 ## [v3.0.3] — 2026-12-10
 
 ### Spectra v3.0.3 (303) - Polish & Bug Fixes Update

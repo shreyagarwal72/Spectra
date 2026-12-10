@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "3.0.4", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.4",
+    body: "### Spectra v3.0.4 (304) - Polish & Bug Fixes Update\n\nControl Center notification actions are now a connected button group.\n\n- Notification actions share the row as one segmented group, so a long action no longer squeezes the next into a sliver\n- Media controls with long names show their icons instead\n\n#### 🎨 UI / Design\n- segmented connected button group for Control Center notification actions\n- match Pixel notification badge (+N pill, chevron) sizing in Control Center\n\n#### 🗒 Other\n- Revert \"ui: match Pixel notification badge (+N pill, chevron) sizing in Control Center\""
+  },
+  {
     version: "3.0.3", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.3",
     body: "### Spectra v3.0.3 (303) - Polish & Bug Fixes Update\n\nHome tiles show full names and category pages close smoothly.\n\n- Fixed truncated titles on Home tiles (Customization, Audio & Haptics, Productivity, Communication)\n- Category pages now shrink back into their tile without the title re-wrapping\n\n#### 🐛 Bug Fixes\n- stop bento tile titles truncating and make category close animation scale like Orion Store"
   },
