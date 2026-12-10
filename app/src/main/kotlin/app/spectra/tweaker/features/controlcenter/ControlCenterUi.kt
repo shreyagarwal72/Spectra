@@ -76,6 +76,7 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MusicNote
@@ -657,77 +658,156 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                                         )
                                     }
                                 }
-                                // Pixel Android 17 Beam-Shaped Flashlight Slider (22dp -> 80dp flaring beam)
-                                val animBeamFrac by animateFloatAsState(
+                                // Pixel M3 Expressive Flashlight Slider (40dp track, 52dp x 4dp protruding thumb, 6dp gap, step dots)
+                                val animFrac by animateFloatAsState(
                                     targetValue = frac,
                                     animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMedium),
-                                    label = "ccBeamFrac_${variant.cameraId}",
+                                    label = "ccTorchFrac_${variant.cameraId}",
+                                )
+                                val torchIconAlpha by animateFloatAsState(
+                                    targetValue = if (animFrac <= 0.03f) 0f else 1f,
+                                    animationSpec = if (animFrac <= 0.03f) tween(50) else tween(100, delayMillis = 33),
+                                    label = "ccTorchIconAlpha_${variant.cameraId}",
                                 )
                                 Box(
-                                    modifier = Modifier
+                                    Modifier
                                         .fillMaxWidth()
-                                        .height(84.dp)
                                         .clip(RoundedCornerShape(24.dp))
-                                        .background(scheme.surfaceContainerHighest)
-                                        .pointerInput(variant.cameraId, variant.maxLevel) {
-                                            detectHorizontalDragGestures { change, _ ->
-                                                change.consume()
-                                                val f = (change.position.x / size.width).coerceIn(0f, 1f)
-                                                frac = f
-                                                val lvl = (f * variant.maxLevel).roundToInt()
-                                                if (lvl != lastLevel) {
-                                                    lastLevel = lvl
-                                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                                    CcActions.setFlashlightStrength(context, lvl, variant.cameraId)
-                                                    controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
-                                                }
-                                            }
-                                        }
-                                        .pointerInput(variant.cameraId, variant.maxLevel) {
-                                            detectTapGestures { offset ->
-                                                val f = (offset.x / size.width).coerceIn(0f, 1f)
-                                                frac = f
-                                                val lvl = (f * variant.maxLevel).roundToInt()
-                                                lastLevel = lvl
-                                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                                CcActions.setFlashlightStrength(context, lvl, variant.cameraId)
-                                                controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
-                                            }
-                                        },
-                                    contentAlignment = Alignment.CenterStart,
+                                        .background(scheme.surfaceContainerHighest.copy(alpha = 0.65f))
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(animBeamFrac.coerceIn(0.06f, 1f))
-                                            .height((22f + 58f * animBeamFrac).dp)
-                                            .clip(
-                                                RoundedCornerShape(
-                                                    topStart = 20.dp,
-                                                    bottomStart = 20.dp,
-                                                    topEnd = 14.dp,
-                                                    bottomEnd = 14.dp,
-                                                ),
-                                            )
-                                            .background(scheme.primary),
-                                    )
                                     Row(
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
-                                        Text(
-                                            text = if (lastLevel <= 0) "Off" else "${CcActions.torchPercentage(lastLevel, variant.maxLevel)}%",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (animBeamFrac > 0.2f) scheme.onPrimary else scheme.onSurface,
-                                        )
-                                        if (multiLevelVariants.size == 1) {
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(52.dp)
+                                                .pointerInput(variant.cameraId, variant.maxLevel) {
+                                                    detectHorizontalDragGestures { change, _ ->
+                                                        change.consume()
+                                                        val f = (change.position.x / size.width).coerceIn(0f, 1f)
+                                                        frac = f
+                                                        val lvl = (f * variant.maxLevel).roundToInt()
+                                                        if (lvl != lastLevel) {
+                                                            lastLevel = lvl
+                                                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                                            CcActions.setFlashlightStrength(context, lvl, variant.cameraId)
+                                                            controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                                                        }
+                                                    }
+                                                }
+                                                .pointerInput(variant.cameraId, variant.maxLevel) {
+                                                    detectTapGestures { offset ->
+                                                        val f = (offset.x / size.width).coerceIn(0f, 1f)
+                                                        frac = f
+                                                        val lvl = (f * variant.maxLevel).roundToInt()
+                                                        lastLevel = lvl
+                                                        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                                        CcActions.setFlashlightStrength(context, lvl, variant.cameraId)
+                                                        controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                                                    }
+                                                },
+                                            contentAlignment = Alignment.CenterStart,
+                                        ) {
+                                            val cornerOuter = 20.dp
+                                            val cornerInner = 12.dp
+                                            val thumbWidth = 4.dp
+                                            val thumbGap = 6.dp
+                                            Canvas(Modifier.fillMaxSize()) {
+                                                val trackH = 40.dp.toPx()
+                                                val top = (size.height - trackH) / 2f
+                                                val thumbW = thumbWidth.toPx()
+                                                val gapPx = thumbGap.toPx()
+                                                val thumbH = 52.dp.toPx()
+                                                val maxThumbX = (size.width - thumbW).coerceAtLeast(0f)
+                                                val thumbX = (animFrac * maxThumbX).coerceIn(0f, maxThumbX)
+
+                                                // Active left track
+                                                val activeRight = (thumbX - gapPx).coerceAtLeast(0f)
+                                                if (activeRight > 2f) {
+                                                    val path = Path().apply {
+                                                        addRoundRect(
+                                                            RoundRect(
+                                                                left = 0f,
+                                                                top = top,
+                                                                right = activeRight,
+                                                                bottom = top + trackH,
+                                                                topLeftCornerRadius = CornerRadius(cornerOuter.toPx()),
+                                                                bottomLeftCornerRadius = CornerRadius(cornerOuter.toPx()),
+                                                                topRightCornerRadius = CornerRadius(cornerInner.toPx()),
+                                                                bottomRightCornerRadius = CornerRadius(cornerInner.toPx()),
+                                                            ),
+                                                        )
+                                                    }
+                                                    drawPath(path, color = scheme.primary)
+                                                }
+
+                                                // Inactive right track
+                                                val inactiveLeft = (thumbX + thumbW + gapPx).coerceAtMost(size.width)
+                                                if (size.width - inactiveLeft > 2f) {
+                                                    val path = Path().apply {
+                                                        addRoundRect(
+                                                            RoundRect(
+                                                                left = inactiveLeft,
+                                                                top = top,
+                                                                right = size.width,
+                                                                bottom = top + trackH,
+                                                                topLeftCornerRadius = CornerRadius(cornerInner.toPx()),
+                                                                bottomLeftCornerRadius = CornerRadius(cornerInner.toPx()),
+                                                                topRightCornerRadius = CornerRadius(cornerOuter.toPx()),
+                                                                bottomRightCornerRadius = CornerRadius(cornerOuter.toPx()),
+                                                            ),
+                                                        )
+                                                    }
+                                                    drawPath(path, color = scheme.secondaryContainer)
+                                                }
+
+                                                // Discrete step stop dots on inactive track
+                                                for (step in 1..variant.maxLevel) {
+                                                    val sx = (step.toFloat() / variant.maxLevel.toFloat()) * maxThumbX
+                                                    if (sx > inactiveLeft + 8.dp.toPx() && sx < size.width - 8.dp.toPx()) {
+                                                        drawCircle(
+                                                            color = scheme.onSecondaryContainer.copy(alpha = 0.45f),
+                                                            radius = 2.dp.toPx(),
+                                                            center = Offset(sx, size.height / 2f),
+                                                        )
+                                                    }
+                                                }
+
+                                                // Protruding 52dp x 4dp vertical pill thumb
+                                                drawRoundRect(
+                                                    color = scheme.primary,
+                                                    topLeft = Offset(thumbX, (size.height - thumbH) / 2f),
+                                                    size = Size(thumbW, thumbH),
+                                                    cornerRadius = CornerRadius(thumbW / 2f),
+                                                )
+                                            }
+                                            Icon(
+                                                imageVector = Icons.Rounded.FlashlightOn,
+                                                contentDescription = null,
+                                                tint = scheme.onPrimary,
+                                                modifier = Modifier
+                                                    .padding(start = 10.dp)
+                                                    .size(24.dp)
+                                                    .graphicsLayer { alpha = torchIconAlpha },
+                                            )
+                                        }
+                                        Box(
+                                            Modifier
+                                                .widthIn(min = 52.dp)
+                                                .height(40.dp)
+                                                .clip(CircleShape)
+                                                .background(if (lastLevel > 0) scheme.primaryContainer else scheme.surfaceContainerHigh),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
                                             Text(
-                                                text = if (lastLevel <= 0) "Tap or slide" else "Level $lastLevel/${variant.maxLevel}",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = if (animBeamFrac > 0.8f) scheme.onPrimary.copy(alpha = 0.85f) else scheme.onSurfaceVariant,
+                                                text = if (lastLevel <= 0) "Off" else "${CcActions.torchPercentage(lastLevel, variant.maxLevel)}%",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (lastLevel > 0) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 10.dp),
                                             )
                                         }
                                     }
