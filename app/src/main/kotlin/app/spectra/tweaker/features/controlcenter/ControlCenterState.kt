@@ -3,6 +3,7 @@ package app.spectra.tweaker.features.controlcenter
 
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.app.UiModeManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
@@ -63,7 +64,9 @@ data class CcSnapshot(
     val wifiSsid: String? = null,
     val dataOn: Boolean = false,
     val bluetoothOn: Boolean = false,
+    val bluetoothConnecting: Boolean = false,
     val bluetoothDevice: String? = null,
+    val bluetoothDeviceCount: Int = 0,
     val dndOn: Boolean = false,
     val torchOn: Boolean = false,
     val torchAvailable: Boolean = true,
@@ -76,6 +79,7 @@ data class CcSnapshot(
     val locationOn: Boolean = false,
     val saverOn: Boolean = false,
     val darkOn: Boolean = false,
+    val darkScheduleLabel: String? = null,
     val nfcOn: Boolean = false,
     val inversionOn: Boolean = false,
     val colorCorrectionOn: Boolean = false,
@@ -115,6 +119,8 @@ class CcStateHolder(context: Context) {
 
     val snapshot = mutableStateOf(cachedSnapshot ?: CcSnapshot())
     val hotspotOn = mutableStateOf(false)
+    val hotspotDeviceCount = mutableStateOf(0)
+    @Volatile private var btConnecting = false
 
     /** Taps show their result at once; this holds that guess until the system confirms (or 2.5 s pass). */
     private val overrides = mutableStateMapOf<String, Boolean>()
@@ -223,7 +229,19 @@ class CcStateHolder(context: Context) {
                 s.airplaneOn -> "Airplane mode"
                 else -> "Off"
             }
-            CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
+            CcTiles.BLUETOOTH -> when {
+                s.bluetoothConnecting -> "Connecting..."
+                on && s.bluetoothDeviceCount > 1 -> "${s.bluetoothDeviceCount} devices"
+                on -> s.bluetoothDevice ?: "On"
+                else -> "Off"
+            }
+            CcTiles.DARK -> s.darkScheduleLabel ?: if (on) "On" else "Off"
+            CcTiles.HOTSPOT -> when {
+                on && hotspotDeviceCount.value == 1 -> "1 device"
+                on && hotspotDeviceCount.value > 1 -> "${hotspotDeviceCount.value} devices"
+                on -> "On"
+                else -> "Off"
+            }
             CcTiles.FLASHLIGHT -> if (on) {
                 if (s.torchMaxLevel > 1 && s.torchStrengthPercent > 0) "${s.torchStrengthPercent}%" else "On"
             } else "Off"
@@ -318,7 +336,13 @@ class CcStateHolder(context: Context) {
     }
 
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = requestRefresh()
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED) {
+                val state = intent.getIntExtra(BluetoothAdapter.EXTRA_CONNECTION_STATE, -1)
+                btConnecting = state == BluetoothAdapter.STATE_CONNECTING
+            }
+            requestRefresh()
+        }
     }
 
     private val observer = object : ContentObserver(main) {
@@ -454,7 +478,11 @@ class CcStateHolder(context: Context) {
     fun refreshHotspot() {
         scope.launch(Dispatchers.IO) {
             val on = runCatching { HotspotManagerHelper.isHotspotEnabledAsync(app) }.getOrDefault(false)
-            launch(Dispatchers.Main) { hotspotOn.value = on }
+            val count = if (on) runCatching { HotspotManagerHelper.getConnectedDevicesAsync().size }.getOrDefault(0) else 0
+            launch(Dispatchers.Main) {
+                hotspotOn.value = on
+                hotspotDeviceCount.value = count
+            }
         }
     }
 
@@ -478,12 +506,19 @@ class CcStateHolder(context: Context) {
         val micBlock = readSensorBlocked(SensorPrivacyManager.Sensors.MICROPHONE)
         val camBlock = readSensorBlocked(SensorPrivacyManager.Sensors.CAMERA)
 
+        val btDevices = readBluetoothDevices()
+        val darkOnNow = (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val locationOnNow = runCatching { location.isLocationEnabled }.getOrDefault(false)
+
         val next = CcSnapshot(
             wifiOn = runCatching { wifi.isWifiEnabled }.getOrDefault(false),
             wifiSsid = readSsid(),
             dataOn = readDataOn(),
             bluetoothOn = runCatching { bluetooth?.isEnabled == true }.getOrDefault(false),
-            bluetoothDevice = readBluetoothDevice(),
+            bluetoothConnecting = btConnecting,
+            bluetoothDevice = btDevices.firstOrNull(),
+            bluetoothDeviceCount = btDevices.size,
             dndOn = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL &&
                 notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
             torchOn = torch,
@@ -494,10 +529,10 @@ class CcStateHolder(context: Context) {
             airplaneOn = Settings.Global.getInt(cr, Settings.Global.AIRPLANE_MODE_ON, 0) == 1,
             dataSaverOn = dataSaver,
             autoRotateOn = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 0) == 1,
-            locationOn = runCatching { location.isLocationEnabled }.getOrDefault(false),
+            locationOn = locationOnNow,
             saverOn = power.isPowerSaveMode,
-            darkOn = (Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                Configuration.UI_MODE_NIGHT_YES,
+            darkOn = darkOnNow,
+            darkScheduleLabel = readDarkScheduleLabel(darkOnNow, locationOnNow),
             nfcOn = runCatching { nfc?.isEnabled == true }.getOrDefault(false),
             inversionOn = runCatching { Settings.Secure.getInt(cr, Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED, 0) == 1 }.getOrDefault(false),
             colorCorrectionOn = runCatching { Settings.Secure.getInt(cr, "accessibility_display_daltonizer_enabled", 0) == 1 }.getOrDefault(false),
@@ -555,18 +590,50 @@ class CcStateHolder(context: Context) {
         }
     }
 
-    /** The connected Bluetooth audio device. Needs no Bluetooth permission this way. */
-    private fun readBluetoothDevice(): String? = try {
+    /** Connected Bluetooth audio devices. Needs no Bluetooth permission this way. */
+    private fun readBluetoothDevices(): List<String> = try {
         audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .firstOrNull {
+            .filter {
                 it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
                     it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                     it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
                     it.type == AudioDeviceInfo.TYPE_HEARING_AID
             }
-            ?.productName?.toString()?.takeIf { it.isNotBlank() }
+            .mapNotNull { it.productName?.toString()?.takeIf { n -> n.isNotBlank() } }
+            .distinct()
     } catch (_: Exception) {
-        null
+        emptyList()
+    }
+
+    private fun readDarkScheduleLabel(darkOn: Boolean, locationOn: Boolean): String? {
+        return runCatching {
+            val uiMode = app.getSystemService(UiModeManager::class.java) ?: return null
+            when (uiMode.nightMode) {
+                UiModeManager.MODE_NIGHT_AUTO ->
+                    if (locationOn) (if (darkOn) "Until sunrise" else "On at sunset") else null
+                UiModeManager.MODE_NIGHT_CUSTOM -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        when (uiMode.nightModeCustomType) {
+                            UiModeManager.MODE_NIGHT_CUSTOM_TYPE_SCHEDULE -> {
+                                val lt = if (darkOn) uiMode.customNightModeEnd else uiMode.customNightModeStart
+                                val formatted = if (DateFormat.is24HourFormat(app)) {
+                                    String.format(Locale.getDefault(), "%02d:%02d", lt.hour, lt.minute)
+                                } else {
+                                    val h12 = if (lt.hour % 12 == 0) 12 else lt.hour % 12
+                                    val ampm = if (lt.hour < 12) "AM" else "PM"
+                                    String.format(Locale.getDefault(), "%d:%02d %s", h12, lt.minute, ampm)
+                                }
+                                if (darkOn) "Until $formatted" else "On at $formatted"
+                            }
+                            UiModeManager.MODE_NIGHT_CUSTOM_TYPE_BEDTIME ->
+                                if (darkOn) "Until bedtime ends" else "On at bedtime"
+                            else -> null
+                        }
+                    } else null
+                }
+                else -> null
+            }
+        }.getOrNull()
     }
 
     private fun readWorkProfileState(): Pair<Boolean, Boolean> {
