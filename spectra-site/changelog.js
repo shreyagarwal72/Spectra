@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "3.0.2", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.2",
+    body: "### Spectra v3.0.2 (302) - Spectra v3.0.2 (Beta)\n\n- **Hammer-style Fake Power Off**: Recreated the exact Hammer Security fake shutdown flow with `FLAG_SECURE`, full-black `Power off / Tap again to turn off your phone` confirmation prompt, 2.5s shutdown animation, 1200ms vibration, DND/audio mute, `0f` brightness, and lock-screen enforcement (while preserving 5-tap PIN/biometric exit).\n- **Dedicated Custom Power Menu Page**: Created `PowerMenuScreen` (`Custom Power Menu`) under Customization and migrated all Power Menu launcher, blur, dim, and trigger settings out of `VolumeStylesScreen`.\n- **Clean Volume Styles**: Removed Fake Shutdown and Custom Power Menu controls from the Volume Styles screen.\n\n#### ✨ New Features\n- **powermenu**: recreate Hammer Fake Power Off and add dedicated PowerMenuScreen\n- **controlcenter**: categorize Edit Mode tiles like Pixel with collapsible app groups and search\n\n#### 🐛 Bug Fixes\n- **powermenu**: use PermissionManager.hasOverlayPermission in PowerMenuScreen"
+  },
+  {
     version: "2.9.9", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.9",
     body: "### Spectra v2.9.9 (299) - Flush Pixel Contained Notification Stack & 2x2 QQS Full Mode\n\n- Removed the double-nested outer container padding and idle `errorContainer` tint from `ControlCenterNotifications` so notification cards sit flush inside a `28.dp` Pixel stack with `2.dp` gaps and `28.dp`/`6.dp` connected corners.\n- Removed the mid-screen `CcGrabber()` from `CcQsPeek` and upgraded Full-mode QQS to Pixel's `2x2` wide-tile grid above Brightness, Media, and Notifications.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: flush Pixel notification stack and 2x2 wide QQS in Full mode"
   },

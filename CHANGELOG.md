@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v3.0.2] — 2026-12-10
+
+### Spectra v3.0.2 (302) - Spectra v3.0.2 (Beta)
+
+- **Hammer-style Fake Power Off**: Recreated the exact Hammer Security fake shutdown flow with `FLAG_SECURE`, full-black `Power off / Tap again to turn off your phone` confirmation prompt, 2.5s shutdown animation, 1200ms vibration, DND/audio mute, `0f` brightness, and lock-screen enforcement (while preserving 5-tap PIN/biometric exit).
+- **Dedicated Custom Power Menu Page**: Created `PowerMenuScreen` (`Custom Power Menu`) under Customization and migrated all Power Menu launcher, blur, dim, and trigger settings out of `VolumeStylesScreen`.
+- **Clean Volume Styles**: Removed Fake Shutdown and Custom Power Menu controls from the Volume Styles screen.
+
+#### ✨ New Features
+- **powermenu**: recreate Hammer Fake Power Off and add dedicated PowerMenuScreen
+- **controlcenter**: categorize Edit Mode tiles like Pixel with collapsible app groups and search
+
+#### 🐛 Bug Fixes
+- **powermenu**: use PermissionManager.hasOverlayPermission in PowerMenuScreen
+
+---
+
+
 ## [v2.9.9] — 2026-12-10
 
 ### Spectra v2.9.9 (299) - Flush Pixel Contained Notification Stack & 2x2 QQS Full Mode
