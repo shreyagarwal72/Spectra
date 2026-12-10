@@ -15,6 +15,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.database.ContentObserver
 import android.graphics.Bitmap
+import android.hardware.SensorPrivacyManager
 import android.hardware.camera2.CameraManager
 import android.location.LocationManager
 import android.media.AudioDeviceInfo
@@ -35,6 +36,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.UserManager
 import android.view.Display
 import android.hardware.display.DisplayManager
 import android.provider.Settings
@@ -64,10 +66,12 @@ data class CcSnapshot(
     val bluetoothDevice: String? = null,
     val dndOn: Boolean = false,
     val torchOn: Boolean = false,
+    val torchAvailable: Boolean = true,
     val torchLevel: Int = 0,
     val torchMaxLevel: Int = 1,
     val torchStrengthPercent: Int = 0,
     val airplaneOn: Boolean = false,
+    val dataSaverOn: Boolean = false,
     val autoRotateOn: Boolean = false,
     val locationOn: Boolean = false,
     val saverOn: Boolean = false,
@@ -78,6 +82,10 @@ data class CcSnapshot(
     val nightLightOn: Boolean = false,
     val extraDimOn: Boolean = false,
     val oneHandedOn: Boolean = false,
+    val micBlocked: Boolean = false,
+    val cameraBlocked: Boolean = false,
+    val hasWorkProfile: Boolean = false,
+    val workProfileOn: Boolean = false,
     val nextAlarm: String? = null,
     val fontScale: Float = 1f,
     val brightness: Float = 0.5f,
@@ -131,6 +139,7 @@ class CcStateHolder(context: Context) {
     private var started = false
     @Volatile private var torch = false
     private val activeTorchIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val unavailableTorchIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private val torchLevels = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     fun isSupported(id: String): Boolean = when (id) {
@@ -139,6 +148,32 @@ class CcStateHolder(context: Context) {
         CcTiles.FLASHLIGHT -> hasFlash
         CcTiles.BLUETOOTH -> bluetooth != null
         else -> true
+    }
+
+    /** Pixel SystemUI runtime availability conditions (Tile.STATE_UNAVAILABLE). */
+    fun isAvailable(id: String): Boolean {
+        val s = snapshot.value
+        return when (id) {
+            CcTiles.SAVER -> !s.charging
+            CcTiles.DARK -> !s.saverOn
+            CcTiles.HOTSPOT -> !s.airplaneOn && !s.dataSaverOn
+            CcTiles.DATA -> hasTelephony && !s.airplaneOn
+            CcTiles.FLASHLIGHT -> hasFlash && s.torchAvailable
+            CcTiles.NFC -> nfc != null
+            CcTiles.BLUETOOTH -> bluetooth != null
+            CcTiles.MIC_ACCESS, CcTiles.CAMERA_ACCESS -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            CcTiles.WORK_PROFILE -> s.hasWorkProfile
+            else -> true
+        }
+    }
+
+    fun unavailableSubtitle(id: String): String {
+        val s = snapshot.value
+        return when (id) {
+            CcTiles.DARK -> if (s.saverOn) "Battery Saver" else "Unavailable"
+            CcTiles.HOTSPOT -> if (s.dataSaverOn && !s.airplaneOn) "Data saver is on" else "Unavailable"
+            else -> "Unavailable"
+        }
     }
 
     // ---- reading ---------------------------------------------------------------------------
@@ -164,6 +199,9 @@ class CcStateHolder(context: Context) {
             CcTiles.NIGHT_LIGHT -> s.nightLightOn
             CcTiles.EXTRA_DIM -> s.extraDimOn
             CcTiles.ONE_HANDED -> s.oneHandedOn
+            CcTiles.MIC_ACCESS -> !s.micBlocked
+            CcTiles.CAMERA_ACCESS -> !s.cameraBlocked
+            CcTiles.WORK_PROFILE -> s.workProfileOn
             CcTiles.RINGER_MODE -> s.ringerMode == AudioManager.RINGER_MODE_NORMAL
             CcTiles.AUTO_BRIGHTNESS -> s.autoBrightness
             CcTiles.HOTSPOT -> hotspotOn.value
@@ -182,6 +220,7 @@ class CcStateHolder(context: Context) {
             CcTiles.INTERNET -> when {
                 on -> s.wifiSsid ?: "On"
                 s.dataOn && !s.airplaneOn -> "Mobile data"
+                s.airplaneOn -> "Airplane mode"
                 else -> "Off"
             }
             CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
@@ -200,8 +239,10 @@ class CcStateHolder(context: Context) {
             CcTiles.CAST -> "Tap to cast"
             CcTiles.SCREEN_RECORD -> "Tap to record"
             CcTiles.FONT -> "${(s.fontScale * 100f).roundToInt()}%"
+            CcTiles.MIC_ACCESS, CcTiles.CAMERA_ACCESS -> if (on) "Available" else "Blocked"
+            CcTiles.WORK_PROFILE -> if (on) "On" else "Paused"
             CcTiles.LOCK, CcTiles.POWER,
-            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.WORK_PROFILE -> ""
+            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER -> ""
             else -> if (on) "On" else "Off"
         }
     }
@@ -304,7 +345,15 @@ class CcStateHolder(context: Context) {
 
     private val torchCallback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            unavailableTorchIds.remove(cameraId)
             if (enabled) activeTorchIds.add(cameraId) else activeTorchIds.remove(cameraId)
+            torch = activeTorchIds.isNotEmpty()
+            requestRefresh(0L)
+        }
+
+        override fun onTorchModeUnavailable(cameraId: String) {
+            unavailableTorchIds.add(cameraId)
+            activeTorchIds.remove(cameraId)
             torch = activeTorchIds.isNotEmpty()
             requestRefresh(0L)
         }
@@ -339,6 +388,9 @@ class CcStateHolder(context: Context) {
             addAction(Intent.ACTION_CONFIGURATION_CHANGED)
             addAction("android.media.VOLUME_CHANGED_ACTION")
             addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+            addAction(ConnectivityManager.ACTION_RESTRICT_BACKGROUND_CHANGED)
+            addAction(Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
+            addAction(Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
         }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -360,6 +412,7 @@ class CcStateHolder(context: Context) {
             Settings.Global.getUriFor("mobile_data"),
             Settings.Global.getUriFor("low_power"),
             Settings.Secure.getUriFor(Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED),
+            Settings.Secure.getUriFor("accessibility_display_daltonizer_enabled"),
             Settings.Secure.getUriFor("night_display_activated"),
             Settings.Secure.getUriFor("reduce_bright_colors_activated"),
             Settings.Secure.getUriFor("one_handed_mode_enabled"),
@@ -417,6 +470,13 @@ class CcStateHolder(context: Context) {
         val torchMax = primaryTorch?.maxLevel ?: 1
         val torchLvl = if (torch) (primaryTorch?.currentLevel ?: 1) else 0
         val torchPct = if (torch) CcActions.torchPercentage(torchLvl, torchMax) else 0
+        val torchAvail = torch || primaryTorch == null || primaryTorch.cameraId !in unavailableTorchIds
+        val dataSaver = runCatching {
+            connectivity.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+        }.getOrDefault(false)
+        val (hasWork, workOn) = readWorkProfileState()
+        val micBlock = readSensorBlocked(SensorPrivacyManager.Sensors.MICROPHONE)
+        val camBlock = readSensorBlocked(SensorPrivacyManager.Sensors.CAMERA)
 
         val next = CcSnapshot(
             wifiOn = runCatching { wifi.isWifiEnabled }.getOrDefault(false),
@@ -427,10 +487,12 @@ class CcStateHolder(context: Context) {
             dndOn = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL &&
                 notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
             torchOn = torch,
+            torchAvailable = torchAvail,
             torchLevel = torchLvl,
             torchMaxLevel = torchMax,
             torchStrengthPercent = torchPct,
             airplaneOn = Settings.Global.getInt(cr, Settings.Global.AIRPLANE_MODE_ON, 0) == 1,
+            dataSaverOn = dataSaver,
             autoRotateOn = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 0) == 1,
             locationOn = runCatching { location.isLocationEnabled }.getOrDefault(false),
             saverOn = power.isPowerSaveMode,
@@ -442,6 +504,10 @@ class CcStateHolder(context: Context) {
             nightLightOn = runCatching { Settings.Secure.getInt(cr, "night_display_activated", 0) == 1 }.getOrDefault(false),
             extraDimOn = runCatching { Settings.Secure.getInt(cr, "reduce_bright_colors_activated", 0) == 1 }.getOrDefault(false),
             oneHandedOn = runCatching { Settings.Secure.getInt(cr, "one_handed_mode_enabled", 0) == 1 }.getOrDefault(false),
+            micBlocked = micBlock,
+            cameraBlocked = camBlock,
+            hasWorkProfile = hasWork,
+            workProfileOn = workOn,
             nextAlarm = readNextAlarm(),
             fontScale = Settings.System.getFloat(cr, Settings.System.FONT_SCALE, 1f),
             brightness = if (brightnessHeld()) snapshot.value.brightness else CcBrightness.read(app),
@@ -501,6 +567,25 @@ class CcStateHolder(context: Context) {
             ?.productName?.toString()?.takeIf { it.isNotBlank() }
     } catch (_: Exception) {
         null
+    }
+
+    private fun readWorkProfileState(): Pair<Boolean, Boolean> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false to false
+        return runCatching {
+            val um = app.getSystemService(UserManager::class.java) ?: return false to false
+            val profile = um.userProfiles.firstOrNull { it != android.os.Process.myUserHandle() } ?: return false to false
+            true to !um.isQuietModeEnabled(profile)
+        }.getOrDefault(false to false)
+    }
+
+    private fun readSensorBlocked(sensor: Int): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        return runCatching {
+            val spm = app.getSystemService(SensorPrivacyManager::class.java) ?: return false
+            (org.lsposed.hiddenapibypass.HiddenApiBypass.invoke(
+                SensorPrivacyManager::class.java, spm, "isSensorPrivacyEnabled", 1, sensor,
+            ) as? Boolean) ?: false
+        }.getOrDefault(false)
     }
 
     private fun readNextAlarm(): String? = try {

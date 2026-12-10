@@ -1886,14 +1886,13 @@ private fun CcTileSlot(
     bounceState: CcBounceState? = null,
 ) {
     val state = controller.state
-    val snapshot = state.snapshot.value
-    val available = !(snapshot.airplaneOn && spec.id == CcTiles.HOTSPOT)
+    val available = state.isAvailable(spec.id)
     CcTileView(
         spec = spec,
         wide = item.wide,
         large = item.large,
         on = available && state.isOn(spec.id),
-        subtitle = if (item.wide) (if (available) state.subtitle(spec.id) else "Unavailable") else "",
+        subtitle = if (item.wide) (if (available) state.subtitle(spec.id) else state.unavailableSubtitle(spec.id)) else "",
         style = cfg.style,
         enabled = available,
         bounceState = bounceState,
