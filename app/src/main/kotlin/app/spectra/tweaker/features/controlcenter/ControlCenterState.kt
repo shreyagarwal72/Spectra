@@ -612,24 +612,29 @@ class CcStateHolder(context: Context) {
                 UiModeManager.MODE_NIGHT_AUTO ->
                     if (locationOn) (if (darkOn) "Until sunrise" else "On at sunset") else null
                 UiModeManager.MODE_NIGHT_CUSTOM -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        when (uiMode.nightModeCustomType) {
-                            UiModeManager.MODE_NIGHT_CUSTOM_TYPE_SCHEDULE -> {
-                                val lt = if (darkOn) uiMode.customNightModeEnd else uiMode.customNightModeStart
-                                val formatted = if (DateFormat.is24HourFormat(app)) {
-                                    String.format(Locale.getDefault(), "%02d:%02d", lt.hour, lt.minute)
-                                } else {
-                                    val h12 = if (lt.hour % 12 == 0) 12 else lt.hour % 12
-                                    val ampm = if (lt.hour < 12) "AM" else "PM"
-                                    String.format(Locale.getDefault(), "%d:%02d %s", h12, lt.minute, ampm)
-                                }
-                                if (darkOn) "Until $formatted" else "On at $formatted"
+                    val customType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        runCatching {
+                            org.lsposed.hiddenapibypass.HiddenApiBypass.invoke(
+                                UiModeManager::class.java, uiMode, "getNightModeCustomType",
+                            ) as? Int
+                        }.getOrNull() ?: 0
+                    } else 0
+                    when (customType) {
+                        0 -> { // MODE_NIGHT_CUSTOM_TYPE_SCHEDULE
+                            val lt = if (darkOn) uiMode.customNightModeEnd else uiMode.customNightModeStart
+                            val formatted = if (DateFormat.is24HourFormat(app)) {
+                                String.format(Locale.getDefault(), "%02d:%02d", lt.hour, lt.minute)
+                            } else {
+                                val h12 = if (lt.hour % 12 == 0) 12 else lt.hour % 12
+                                val ampm = if (lt.hour < 12) "AM" else "PM"
+                                String.format(Locale.getDefault(), "%d:%02d %s", h12, lt.minute, ampm)
                             }
-                            UiModeManager.MODE_NIGHT_CUSTOM_TYPE_BEDTIME ->
-                                if (darkOn) "Until bedtime ends" else "On at bedtime"
-                            else -> null
+                            if (darkOn) "Until $formatted" else "On at $formatted"
                         }
-                    } else null
+                        1 -> // MODE_NIGHT_CUSTOM_TYPE_BEDTIME
+                            if (darkOn) "Until bedtime ends" else "On at bedtime"
+                        else -> null
+                    }
                 }
                 else -> null
             }
