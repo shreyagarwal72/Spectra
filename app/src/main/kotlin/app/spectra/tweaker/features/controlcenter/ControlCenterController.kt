@@ -945,20 +945,49 @@ class ControlCenterController(
             return
         }
         CcTiles.customComponent(id)?.let { component ->
-            val pkg = component.substringBefore('/')
-            val cls = component.substringAfter('/', "")
+            val cn = android.content.ComponentName.unflattenFromString(component)
+                ?: android.content.ComponentName(component.substringBefore('/'), component.substringAfter('/', ""))
+            val pkg = cn.packageName
             val prefsIntent = Intent(android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES)
                 .setPackage(pkg)
-                .putExtra(Intent.EXTRA_COMPONENT_NAME, android.content.ComponentName(pkg, cls))
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, cn)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val resolved = app.packageManager.resolveActivity(prefsIntent, 0)
-            if (resolved != null) {
-                launch(prefsIntent)
+            val resolved = runCatching { app.packageManager.resolveActivity(prefsIntent, 0) }.getOrNull()
+            val fallbackAppIntent = app.packageManager.getLaunchIntentForPackage(pkg)
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (resolved?.activityInfo != null) {
+                val ai = resolved.activityInfo
+                prefsIntent.setClassName(ai.packageName, ai.name)
+                closeThen {
+                    val launchedDirect = if (ai.exported) {
+                        runCatching {
+                            app.startActivity(prefsIntent)
+                            true
+                        }.getOrDefault(false)
+                    } else false
+                    if (!launchedDirect) {
+                        scope.launch(Dispatchers.IO) {
+                            val flat = "${ai.packageName}/${ai.name}"
+                            val launchedShell = CcActions.shell(
+                                "am start -a ${android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES} -n $flat"
+                            ) || CcActions.shell("am start -n $flat")
+                            if (!launchedShell) {
+                                withContext(Dispatchers.Main) {
+                                    if (fallbackAppIntent != null) {
+                                        runCatching { app.startActivity(fallbackAppIntent) }
+                                            .onFailure { toast("Could not open that page.") }
+                                    } else {
+                                        toast("Could not open that page.")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 return
             }
-            val appIntent = app.packageManager.getLaunchIntentForPackage(pkg)
-            if (appIntent != null) {
-                launch(appIntent)
+            if (fallbackAppIntent != null) {
+                launch(fallbackAppIntent)
                 return
             }
         }

@@ -362,7 +362,7 @@ object CcActions {
             CcTiles.RINGER_MODE -> Intent(Settings.ACTION_SOUND_SETTINGS)
             CcTiles.DREAM -> Intent(Settings.ACTION_DREAM_SETTINGS)
             CcTiles.LOCATION -> Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
-            CcTiles.HOTSPOT -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
+            CcTiles.HOTSPOT, CcTiles.PRIVATE_DNS -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
             CcTiles.SAVER -> Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
             CcTiles.NFC -> Intent(Settings.ACTION_NFC_SETTINGS)
             CcTiles.CAST -> Intent(Settings.ACTION_CAST_SETTINGS)
@@ -400,7 +400,7 @@ object CcActions {
                         "com.oplus.screenrecorder/com.oplus.screenrecorder.floatwindow.services.QuickPanelService",
                         "com.coloros.screenrecorder/com.coloros.screenrecorder.floatwindow.services.QuickPanelService",
                     ),
-                    packageHints = listOf("screenrecorder"),
+                    packageHints = listOf("screenrecorder", "screenrecord", "screen_record"),
                 )
                 if (tileComp != null && clickCustomTile(tileComp)) {
                     return@withContext CcResult.OK
@@ -415,7 +415,7 @@ object CcActions {
                     ),
                 )
                 if (fallback != null) CcResult(false, fallback = fallback)
-                else CcResult(false, "Screen recorder is not available on this device.")
+                else CcResult(false, "System Screen Record tile is internal to SystemUI on this device.")
             }
 
             CcTiles.QR_SCANNER -> {
@@ -532,8 +532,7 @@ object CcActions {
             if (normalized in available) return normalized
         }
         return available.firstOrNull { comp ->
-            val pkg = comp.substringBefore('/')
-            packageHints.any { hint -> pkg.contains(hint, ignoreCase = true) }
+            packageHints.any { hint -> comp.contains(hint, ignoreCase = true) }
         }
     }
 

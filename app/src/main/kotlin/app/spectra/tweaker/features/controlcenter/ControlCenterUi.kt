@@ -1519,6 +1519,8 @@ private fun CcTileView(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
     onDetails: (() -> Unit)? = null,
+    iconSpecOverride: CcTileSpec? = null,
+    iconOnOverride: Boolean? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val is15 = style == CC_STYLE_15
@@ -1669,8 +1671,8 @@ private fun CcTileView(
             } else iconBoxBase
             Box(iconBoxMod, contentAlignment = Alignment.Center) {
                 CcTileIcon(
-                    spec = spec,
-                    on = on,
+                    spec = iconSpecOverride ?: spec,
+                    on = iconOnOverride ?: on,
                     tint = iconTint,
                     contentDescription = spec.label,
                     modifier = Modifier
@@ -1680,8 +1682,8 @@ private fun CcTileView(
             }
         } else {
             CcTileIcon(
-                spec = spec,
-                on = on,
+                spec = iconSpecOverride ?: spec,
+                on = iconOnOverride ?: on,
                 tint = content,
                 contentDescription = spec.label,
                 modifier = Modifier
@@ -1708,7 +1710,6 @@ private fun CcTileView(
                     color = content,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.basicMarquee(),
                     onTextLayout = { res ->
                         if (res.hasVisualOverflow && titleSize.value > 10f) {
                             titleSize = (titleSize.value - 1f).coerceAtLeast(10f).sp
@@ -1723,7 +1724,7 @@ private fun CcTileView(
                         color = content.copy(alpha = 0.78f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.basicMarquee(),
+                        modifier = Modifier.basicMarquee(iterations = 1, initialDelayMillis = 1500),
                         onTextLayout = { res ->
                             if (res.hasVisualOverflow && subSize.value > 9f) {
                                 subSize = (subSize.value - 1f).coerceAtLeast(9f).sp
@@ -1949,6 +1950,8 @@ private fun CcTileSlot(
 ) {
     val state = controller.state
     val available = state.isAvailable(spec.id)
+    val snap = state.snapshot.value
+    val internetOnData = spec.id == CcTiles.INTERNET && !snap.wifiOn && snap.dataOn && !snap.airplaneOn
     CcTileView(
         spec = spec,
         wide = item.wide,
@@ -1958,6 +1961,8 @@ private fun CcTileSlot(
         style = cfg.style,
         enabled = available,
         bounceState = bounceState,
+        iconSpecOverride = if (internetOnData) CcTiles.get(CcTiles.DATA) else null,
+        iconOnOverride = if (internetOnData) true else null,
         onClick = {
             if (!available) return@CcTileView
             if (cfg.haptics) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)

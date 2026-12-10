@@ -558,7 +558,7 @@ object CcTileIconCache {
         CcTiles.INTERNET -> if (on) {
             listOf("ic_qs_wifi_4", "ic_wifi_signal_4", "ic_qs_internet", "qs_tile_internet_icon")
         } else {
-            listOf("ic_qs_wifi_0", "ic_qs_no_internet_available", "ic_wifi_signal_0")
+            emptyList()
         }
         CcTiles.BLUETOOTH -> if (on) {
             listOf("qs_bluetooth_icon_on", "ic_qs_bluetooth", "ic_bluetooth")

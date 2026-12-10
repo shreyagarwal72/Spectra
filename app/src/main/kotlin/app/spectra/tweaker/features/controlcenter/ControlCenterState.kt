@@ -63,6 +63,7 @@ data class CcSnapshot(
     val wifiOn: Boolean = false,
     val wifiSsid: String? = null,
     val dataOn: Boolean = false,
+    val dataNetworkLabel: String? = null,
     val bluetoothOn: Boolean = false,
     val bluetoothConnecting: Boolean = false,
     val bluetoothDevice: String? = null,
@@ -225,8 +226,13 @@ class CcStateHolder(context: Context) {
         return when (id) {
             CcTiles.INTERNET -> when {
                 on -> s.wifiSsid ?: "On"
-                s.dataOn && !s.airplaneOn -> "Mobile data"
+                s.dataOn && !s.airplaneOn -> s.dataNetworkLabel ?: "Mobile data"
                 s.airplaneOn -> "Airplane mode"
+                else -> "Off"
+            }
+            CcTiles.DATA -> when {
+                s.airplaneOn -> "Airplane mode"
+                on -> s.dataNetworkLabel ?: "On"
                 else -> "Off"
             }
             CcTiles.BLUETOOTH -> when {
@@ -255,7 +261,13 @@ class CcStateHolder(context: Context) {
             CcTiles.AUTO_BRIGHTNESS -> if (s.autoBrightness) "On" else "Off"
             CcTiles.SCREENSHOT -> "Capture screen"
             CcTiles.CAST -> "Tap to cast"
-            CcTiles.SCREEN_RECORD -> "Tap to record"
+            CcTiles.SCREEN_RECORD -> {
+                val recording = CcNotificationStore.items.value.any {
+                    it.pkg == "com.android.systemui" &&
+                        (it.title.contains("Recording", ignoreCase = true) || it.text.contains("Recording", ignoreCase = true))
+                }
+                if (recording) "Recording" else "Tap to record"
+            }
             CcTiles.FONT -> "${(s.fontScale * 100f).roundToInt()}%"
             CcTiles.MIC_ACCESS, CcTiles.CAMERA_ACCESS -> if (on) "Available" else "Blocked"
             CcTiles.WORK_PROFILE -> if (on) "On" else "Paused"
@@ -515,6 +527,7 @@ class CcStateHolder(context: Context) {
             wifiOn = runCatching { wifi.isWifiEnabled }.getOrDefault(false),
             wifiSsid = readSsid(),
             dataOn = readDataOn(),
+            dataNetworkLabel = readDataNetworkLabel(),
             bluetoothOn = runCatching { bluetooth?.isEnabled == true }.getOrDefault(false),
             bluetoothConnecting = btConnecting,
             bluetoothDevice = btDevices.firstOrNull(),
@@ -574,6 +587,24 @@ class CcStateHolder(context: Context) {
         telephony.isDataEnabled
     } catch (_: Exception) {
         Settings.Global.getInt(app.contentResolver, "mobile_data", 1) == 1
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readDataNetworkLabel(): String? = try {
+        when (telephony.dataNetworkType) {
+            android.telephony.TelephonyManager.NETWORK_TYPE_NR -> "5G"
+            android.telephony.TelephonyManager.NETWORK_TYPE_LTE -> "LTE"
+            android.telephony.TelephonyManager.NETWORK_TYPE_HSPAP,
+            android.telephony.TelephonyManager.NETWORK_TYPE_HSPA,
+            android.telephony.TelephonyManager.NETWORK_TYPE_HSDPA,
+            android.telephony.TelephonyManager.NETWORK_TYPE_HSUPA,
+            android.telephony.TelephonyManager.NETWORK_TYPE_UMTS -> "3G"
+            android.telephony.TelephonyManager.NETWORK_TYPE_EDGE,
+            android.telephony.TelephonyManager.NETWORK_TYPE_GPRS -> "2G"
+            else -> null
+        }
+    } catch (_: Exception) {
+        null
     }
 
     @Suppress("DEPRECATION")
