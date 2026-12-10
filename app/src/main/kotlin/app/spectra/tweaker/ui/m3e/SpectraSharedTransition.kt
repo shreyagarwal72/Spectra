@@ -14,7 +14,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -68,8 +70,10 @@ fun Modifier.spectraContainer(key: String, isPage: Boolean): Modifier {
         this@spectraContainer.sharedBounds(
             sharedContentState = rememberSharedContentState(key = "spectra_container_$key"),
             animatedVisibilityScope = animated,
-            enter = fadeIn(tween(if (isPage) 220 else 160, delayMillis = if (isPage) 90 else 120)),
-            exit = fadeOut(tween(if (isPage) 120 else 90)),
+            // Cross-fade through the whole morph (like Orion Store): on close the page stays visible while it
+            // shrinks and the tile fades in underneath, instead of the page vanishing first.
+            enter = fadeIn(tween(if (isPage) 200 else 220, delayMillis = if (isPage) 60 else 40)),
+            exit = fadeOut(tween(if (isPage) 220 else 160, delayMillis = if (isPage) 60 else 0)),
             boundsTransform = { _, _ ->
                 if (reduce || SpectraPredictiveJunction.gestureDismissed) {
                     snap()
@@ -77,11 +81,9 @@ fun Modifier.spectraContainer(key: String, isPage: Boolean): Modifier {
                     spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
                 }
             },
-            resizeMode = if (isPage) {
-                SharedTransitionScope.ResizeMode.RemeasureToBounds
-            } else {
-                SharedTransitionScope.ResizeMode.scaleToBounds()
-            },
+            // Measure once and scale (both sides). Remeasuring the page at tile width re-wrapped its title
+            // ("Customizat/ion") on every frame of the open/close animation.
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
             zIndexInOverlay = if (isPage) 1f else 0f,
             clipInOverlayDuringTransition = clip,
         )

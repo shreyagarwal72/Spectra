@@ -45,7 +45,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +58,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.screens.FeatureItem
@@ -152,6 +157,31 @@ fun SpectraBentoSpinner(
     )
 }
 
+/**
+ * Tile title that never shows an ellipsis. Full-size tiles may wrap multi-word titles onto a second line; if any single word is still wider than the tile, the text steps down in size until it fits.
+ */
+@Composable
+private fun SpectraBentoTitle(text: String, style: TextStyle, allowWrap: Boolean, modifier: Modifier = Modifier) {
+    val wrap = allowWrap && text.contains(' ')
+    var scale by remember(text, style) { mutableFloatStateOf(1f) }
+    val base = style.fontSize
+    Text(
+        text,
+        modifier = modifier,
+        style = style.copy(
+            fontSize = if (base.isSpecified) base * scale else base,
+            lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * scale else style.lineHeight,
+        ),
+        maxLines = if (wrap) 2 else 1,
+        softWrap = wrap,
+        overflow = TextOverflow.Clip,
+        onTextLayout = { r ->
+            // didOverflowWidth is true when a word (or the whole one-line title) is wider than the slot.
+            if (r.didOverflowWidth && scale > 0.55f) scale *= 0.92f
+        },
+    )
+}
+
 @Composable
 fun SpectraBentoTile(
     category: SpectraBentoCategory,
@@ -186,11 +216,10 @@ fun SpectraBentoTile(
                     Icon(category.icon, contentDescription = null, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.weight(1f))
-                Text(
+                SpectraBentoTitle(
                     category.title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                    allowWrap = !compact,
                 )
                 if (!compact) {
                     Text(
