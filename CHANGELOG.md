@@ -1,5 +1,19 @@
 # Spectra Changelog
 
+## [v2.9.1] — 2026-12-10
+
+### Spectra v2.9.1 (291) - Pixel Live Blur Volume Panel & Borderless Expressive UI
+
+- Added **live `SurfaceControl` blur (`CcSurfaceBlur`)** + `applyBlurBehind` fallback to `VolumeOverlayService` for both the collapsed side pill and expanded bottom sheet, with rounded outline clipping and `0.62f` frosted glass surfaces.
+- Redesigned the expanded **Volume Main Menu** with a Pixel top drag handle (`32.dp x 4.dp`), full-sheet swipe-down-to-dismiss, interactive **Audio Output** card (opens Bluetooth/output settings), and live `%` readouts on `M3EStreamRow` sliders.
+- Removed any card borders (`BorderStroke`) across Power Menu and Volume Panel for a clean borderless Pixel M3 Expressive look.
+
+#### ✨ New Features
+- **volume**: add live SurfaceControl blur and borderless Pixel volume main menu
+
+---
+
+
 ## [v2.8.9] — 2026-12-10
 
 ### Spectra v2.8.9 (289) - Pixel M3 Expressive Power Menu Polish

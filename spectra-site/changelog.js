@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.9.1", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.1",
+    body: "### Spectra v2.9.1 (291) - Pixel Live Blur Volume Panel & Borderless Expressive UI\n\n- Added **live `SurfaceControl` blur (`CcSurfaceBlur`)** + `applyBlurBehind` fallback to `VolumeOverlayService` for both the collapsed side pill and expanded bottom sheet, with rounded outline clipping and `0.62f` frosted glass surfaces.\n- Redesigned the expanded **Volume Main Menu** with a Pixel top drag handle (`32.dp x 4.dp`), full-sheet swipe-down-to-dismiss, interactive **Audio Output** card (opens Bluetooth/output settings), and live `%` readouts on `M3EStreamRow` sliders.\n- Removed any card borders (`BorderStroke`) across Power Menu and Volume Panel for a clean borderless Pixel M3 Expressive look.\n\n#### ✨ New Features\n- **volume**: add live SurfaceControl blur and borderless Pixel volume main menu"
+  },
+  {
     version: "2.8.9", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.8.9",
     body: "### Spectra v2.8.9 (289) - Pixel M3 Expressive Power Menu Polish\n\n- Upgraded Power Menu (`PowerMenuController`) with a translucent Pixel-style container (`40.dp` rounded corners, subtle `outlineVariant` border), staggered tile entrance animations (`0ms`/`35ms`/`70ms`/`105ms`), `0.91f` spring press-scale + `44.dp -> 22.dp` corner morph, and a `CircleShape` tonal pill for **System power menu**.\n\n#### ✨ New Features\n- **powermenu**: add Pixel M3 Expressive translucent card, staggered entrance and pill actions\n- **controlcenter**: add Pixel ContainerColors mirror transition, tile marquee and dual-target chevron\n- **controlcenter**: use Pixel M3 Expressive slider UI for torch variants\n\n#### 🐛 Bug Fixes\n- **controlcenter**: fix Float maxOf and missing Notifications icon import\n- **controlcenter**: make swipe-to-close effortless and add bidirectional panel switch"
   },
