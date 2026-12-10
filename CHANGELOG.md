@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v3.0.6] — 2026-12-10
+
+### Spectra v3.0.6 (306) - Polish & Bug Fixes Update
+
+Control Center no longer folds up when you swipe to a page with fewer tiles.
+
+- Fixed the panel shrinking and jumping while swiping between tile pages of different lengths
+- The tile area now keeps the height of the tallest page
+
+#### 🐛 Bug Fixes
+- keep Control Center tile pager at the tallest page height
+
+---
+
+
 ## [v3.0.5] — 2026-12-10
 
 ### Spectra v3.0.5 (305) - Polish & Bug Fixes Update

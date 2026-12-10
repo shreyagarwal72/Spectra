@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "3.0.6", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.6",
+    body: "### Spectra v3.0.6 (306) - Polish & Bug Fixes Update\n\nControl Center no longer folds up when you swipe to a page with fewer tiles.\n\n- Fixed the panel shrinking and jumping while swiping between tile pages of different lengths\n- The tile area now keeps the height of the tallest page\n\n#### 🐛 Bug Fixes\n- keep Control Center tile pager at the tallest page height"
+  },
+  {
     version: "3.0.5", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.5",
     body: "### Spectra v3.0.5 (305) - Polish & Bug Fixes Update\n\nControl Center no longer opens by itself when locking or unlocking.\n\n- Fixed Control Center opening when the screen turns off or on, or when unlocking to the launcher\n- Lock screen windows are no longer mistaken for the system shade\n\n#### 🐛 Bug Fixes\n- stop Control Center opening on lock, wake and unlock"
   },
