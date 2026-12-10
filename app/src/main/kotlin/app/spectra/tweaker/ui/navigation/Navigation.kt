@@ -69,6 +69,7 @@ sealed class Screen(val route: String) {
     object Haptics             : Screen("haptics")
     object CustomSounds        : Screen("custom_sounds")
     object VolumeStyles        : Screen("volume_styles")
+    object PowerMenu           : Screen("power_menu")
     object ControlCenter       : Screen("control_center")
     object LockscreenWidgets   : Screen("lockscreen_widgets")
     object LiveCaption         : Screen("live_caption")
@@ -286,6 +287,7 @@ fun SpectraNavHost(
         composable(Screen.CustomSounds.route)       { entry -> PredictiveScreen(navController, entry) { CustomSoundsScreen(navController) } }
         composable(Screen.LiveCaption.route)        { entry -> PredictiveScreen(navController, entry) { LiveCaptionScreen(navController) } }
         composable(Screen.VolumeStyles.route)       { entry -> PredictiveScreen(navController, entry) { VolumeStylesScreen(navController) } }
+        composable(Screen.PowerMenu.route)          { entry -> PredictiveScreen(navController, entry) { PowerMenuScreen(navController) } }
         composable(Screen.ControlCenter.route)      { entry -> PredictiveScreen(navController, entry) { ControlCenterScreen(navController) } }
         composable(Screen.LockscreenWidgets.route)  { entry -> PredictiveScreen(navController, entry) { LockscreenWidgetsScreen(navController) } }
         composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry) { DoubleTapBackScreen(navController) } }

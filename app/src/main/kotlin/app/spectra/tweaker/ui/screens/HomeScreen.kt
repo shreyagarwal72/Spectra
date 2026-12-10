@@ -185,6 +185,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Volume Booster", "Amplify audio beyond system limits", Icons.AutoMirrored.Rounded.VolumeUp, Screen.VolumeBooster.route, "Audio & Haptics", iconColor = 0xFFF44336L),
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
     FeatureItem("Control Center", "M3E replacement for the quick settings shade", Icons.Rounded.GridView, Screen.ControlCenter.route, "Customization", iconColor = 0xFF7C4DFFL),
+    FeatureItem("Custom Power Menu", "Pixel-style blurred power dialog, triggers & shortcuts", Icons.Rounded.PowerSettingsNew, Screen.PowerMenu.route, "Customization", iconColor = 0xFFE53935L),
     FeatureItem("Lock Screen Widgets", "Glanceable Pixel lockscreen carousel, quick toggles & Hub", Icons.Rounded.ScreenLockPortrait, Screen.LockscreenWidgets.route, "Customization", iconColor = 0xFF00B8D4L),
     FeatureItem("Live Caption", "Offline, private captions for phone audio", Icons.Rounded.ClosedCaption, Screen.LiveCaption.route, "Audio & Haptics", iconColor = 0xFF3F51B5L),
     FeatureItem("Custom Haptics", "Customize tap & scroll vibration", Icons.Rounded.Vibration, Screen.Haptics.route, "Audio & Haptics", iconColor = 0xFF9C27B0L),

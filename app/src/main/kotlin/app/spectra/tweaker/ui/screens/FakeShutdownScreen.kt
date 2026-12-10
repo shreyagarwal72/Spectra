@@ -78,7 +78,7 @@ fun FakeShutdownScreen(navController: NavController) {
     val autoTrigger by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_AUTO_TRIGGER, false).collectAsState(false)
     val alwaysActive by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ALWAYS_ACTIVE, false).collectAsState(false)
     val routePowerMenu by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ROUTE_POWER_MENU, false).collectAsState(false)
-    val style by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_STYLE, "pixel").collectAsState("pixel")
+    val style by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_STYLE, "hammer").collectAsState("hammer")
     val allowAlarms by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ALLOW_ALARMS, true).collectAsState(true)
     val hideCalls by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_HIDE_CALLS, true).collectAsState(true)
     val chargingUi by AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_CHARGING_UI, true).collectAsState(true)
@@ -257,6 +257,7 @@ fun FakeShutdownScreen(navController: NavController) {
                                 Text("Shutdown animation style", style = MaterialTheme.typography.labelLarge)
                                 ExpressiveButtonGroup(
                                     items = listOf(
+                                        ExpressiveSegmentItem("hammer", "Hammer"),
                                         ExpressiveSegmentItem("pixel", "Pixel"),
                                         ExpressiveSegmentItem("samsung", "One UI"),
                                         ExpressiveSegmentItem("minimal", "Minimal"),

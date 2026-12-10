@@ -39,6 +39,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -102,6 +104,7 @@ class FakeShutdownActivity : FragmentActivity() {
     }
 
     private var poweredOff by mutableStateOf(false)
+    private var shuttingDown by mutableStateOf(false)
     private var showPinPad by mutableStateOf(false)
     private var pinInput by mutableStateOf("")
     private var pinError by mutableStateOf<String?>(null)
@@ -132,7 +135,10 @@ class FakeShutdownActivity : FragmentActivity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_SECURE,
+        )
         hideSystemBars()
 
         val resumed = FakeShutdownOverlay.isActive(this) && FakeShutdownOverlay.isBlack(this)
@@ -143,10 +149,11 @@ class FakeShutdownActivity : FragmentActivity() {
             chargingUiEnabled = intent.getBooleanExtra(FakeShutdownOverlay.EXTRA_CHARGING_UI, true)
         }
         poweredOff = resumed && savedInstanceState == null
+        shuttingDown = false
 
         lifecycleScope.launch {
             if (intent?.getStringExtra(FakeShutdownOverlay.EXTRA_STYLE).isNullOrBlank()) {
-                style = AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_STYLE, "pixel").first()
+                style = AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_STYLE, "hammer").first()
             }
             allowAlarms = AppPreferences.get(AppPreferences.FAKE_SHUTDOWN_ALLOW_ALARMS, true).first()
             if (intent?.hasExtra(FakeShutdownOverlay.EXTRA_CHARGING_UI) != true) {
@@ -167,12 +174,12 @@ class FakeShutdownActivity : FragmentActivity() {
 
         setContent {
             SpectraExpressiveTheme {
-                LaunchedEffect(poweredOff) {
-                    if (!poweredOff) {
+                LaunchedEffect(poweredOff, shuttingDown) {
+                    if (poweredOff) {
+                        applyBlack()
+                    } else if (shuttingDown) {
                         delay(2500L)
                         goBlack()
-                    } else {
-                        applyBlack()
                     }
                 }
 
@@ -188,8 +195,8 @@ class FakeShutdownActivity : FragmentActivity() {
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black)
-                        .pointerInput(showPinPad) {
-                            if (!showPinPad) detectTapGestures(onTap = { onTapped() })
+                        .pointerInput(showPinPad, poweredOff) {
+                            if (!showPinPad && poweredOff) detectTapGestures(onTap = { onTapped() })
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -211,7 +218,11 @@ class FakeShutdownActivity : FragmentActivity() {
                                 launchBiometricPrompt()
                             },
                         )
-                        !poweredOff -> PoweringOffAnimation(style = style, testMode = testMode)
+                        !poweredOff && !shuttingDown -> HammerPowerOffPrompt(
+                            testMode = testMode,
+                            onConfirmPowerOff = { shuttingDown = true },
+                        )
+                        !poweredOff && shuttingDown -> PoweringOffAnimation(style = style, testMode = testMode)
                         chargingUiEnabled && isCharging -> ChargingDeadPhoneIndicator(batteryPct)
                     }
                 }
@@ -269,7 +280,7 @@ class FakeShutdownActivity : FragmentActivity() {
                 @Suppress("DEPRECATION")
                 getSystemService(Vibrator::class.java)
             }
-            v?.vibrate(VibrationEffect.createOneShot(600L, VibrationEffect.DEFAULT_AMPLITUDE))
+            v?.vibrate(VibrationEffect.createOneShot(1200L, VibrationEffect.DEFAULT_AMPLITUDE))
         }
     }
 
@@ -400,6 +411,62 @@ class FakeShutdownActivity : FragmentActivity() {
         // Destroyed by something other than an authenticated exit leaves persisted state active
         // so the accessibility service restores the black screen.
         super.onDestroy()
+    }
+}
+
+@Composable
+private fun HammerPowerOffPrompt(
+    testMode: Boolean,
+    onConfirmPowerOff: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.92f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 32.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(70.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .clickable(onClick = onConfirmPowerOff),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.PowerSettingsNew,
+                    contentDescription = "Power off",
+                    tint = Color.White,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Power off",
+                color = Color.White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Tap again to turn off your phone",
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 16.sp,
+            )
+            if (testMode) {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    "Test mode · auto-exits in 3 min",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.45f),
+                )
+            }
+        }
     }
 }
 

@@ -311,12 +311,6 @@ fun PowerMenuTriggerSection() {
                         variant = variant,
                     )
                 }
-                action(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = "Test Fake Shutdown",
-                    subtitle = "3-minute auto-ending test (tap 5 times to exit early). Configure in Security → Fake Shutdown",
-                    onClick = { app.spectra.tweaker.features.powermenu.FakeShutdownOverlay.show(context, testMode = true) },
-                )
             }
         }
     }
