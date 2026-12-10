@@ -248,12 +248,12 @@ fun SpectraNavHost(
         },
         // Every pop (system back, bar back button, Home tab) uses the same motion as the gesture.
         popEnterTransition = {
-            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeIn(tween(240)) else {
+            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeIn(tween(220)) else {
             if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else PetalMotion.backEnter()
             }
         },
         popExitTransition = {
-            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeOut(tween(160, delayMillis = 120)) else {
+            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeOut(tween(220, delayMillis = 60)) else {
             if (SpectraPredictiveJunction.gestureDismissed) {
                 // The gesture already animated the card; this is only a hold (1px, invisible) that
                 // keeps it composed while its release tail plays, since the pop happens at release.
