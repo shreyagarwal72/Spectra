@@ -264,10 +264,11 @@ class ControlCenterEdgeZone(
 
     fun buildTriggerConfig(): CcTriggerConfig {
         val screenWidth = windowManager.currentWindowMetrics.bounds.width()
+        val minEdgePx = (48f * context.resources.displayMetrics.density).toInt()
         return CcTriggerConfig(
             side = side,
             widthFraction = widthFraction,
-            edgeHeightPx = statusBarHeightPx(),
+            edgeHeightPx = maxOf(statusBarHeightPx(), minEdgePx),
             screenWidthPx = screenWidth,
             touchSlopPx = ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
         )

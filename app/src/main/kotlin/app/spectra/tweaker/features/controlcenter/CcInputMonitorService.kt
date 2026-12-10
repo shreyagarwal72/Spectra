@@ -12,6 +12,7 @@ import android.view.InputChannel
 import android.view.InputEvent
 import android.view.InputEventReceiver
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /**
@@ -238,31 +239,48 @@ class CcInputMonitorService : Binder() {
         channel: InputChannel,
         looper: Looper,
     ) : InputEventReceiver(channel, looper) {
+        private var tracker: VelocityTracker? = null
+
         override fun onInputEvent(event: InputEvent) {
             try {
                 if (active && event is MotionEvent) {
                     val cfg = triggerConfig
                     when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> recognizer.onDown(
-                            x = event.rawX,
-                            y = event.rawY,
-                            eventTimeMs = event.eventTime,
-                            cfg = cfg,
-                            requireEdgeBounds = true,
-                        )
-                        MotionEvent.ACTION_MOVE -> recognizer.onMove(
-                            x = event.rawX,
-                            y = event.rawY,
-                            eventTimeMs = event.eventTime,
-                            touchSlopPx = cfg.touchSlopPx,
-                        )
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> recognizer.onUpOrCancel(
-                            x = event.rawX,
-                            y = event.rawY,
-                            eventTimeMs = event.eventTime,
-                            isCancel = event.actionMasked == MotionEvent.ACTION_CANCEL,
-                            touchSlopPx = cfg.touchSlopPx,
-                        )
+                        MotionEvent.ACTION_DOWN -> {
+                            tracker?.recycle()
+                            tracker = VelocityTracker.obtain().also { it.addMovement(event) }
+                            recognizer.onDown(
+                                x = event.rawX,
+                                y = event.rawY,
+                                eventTimeMs = event.eventTime,
+                                cfg = cfg,
+                                requireEdgeBounds = true,
+                            )
+                        }
+                        MotionEvent.ACTION_MOVE -> {
+                            tracker?.addMovement(event)
+                            recognizer.onMove(
+                                x = event.rawX,
+                                y = event.rawY,
+                                eventTimeMs = event.eventTime,
+                                touchSlopPx = cfg.touchSlopPx,
+                            )
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                            tracker?.addMovement(event)
+                            tracker?.computeCurrentVelocity(1000)
+                            val vy = tracker?.yVelocity ?: 0f
+                            tracker?.recycle()
+                            tracker = null
+                            recognizer.onUpOrCancel(
+                                x = event.rawX,
+                                y = event.rawY,
+                                eventTimeMs = event.eventTime,
+                                isCancel = event.actionMasked == MotionEvent.ACTION_CANCEL,
+                                touchSlopPx = cfg.touchSlopPx,
+                                velocityOverrideY = vy,
+                            )
+                        }
                     }
                 }
             } catch (t: Throwable) {
