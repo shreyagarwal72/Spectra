@@ -901,7 +901,7 @@ class ControlCenterController(
             CcTiles.HEARING_DEVICES, CcTiles.WALLET, CcTiles.RECORD_ISSUE -> scope.launch {
                 val result = CcActions.performSystemTileAction(app, spec.id)
                 if (result.ok) {
-                    if (spec.id == CcTiles.SCREEN_RECORD) close()
+                    if (spec.id == CcTiles.SCREEN_RECORD) closeThen {}
                 } else {
                     result.message?.let { toast(it) }
                     result.fallback?.let { launch(it) }
