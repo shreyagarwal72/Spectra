@@ -571,13 +571,13 @@ object CcShadeSuppressor {
 
     private fun killOrphanedSuppressProcesses() {
         if (!app.spectra.tweaker.shizuku.ShizukuManager.isReady()) return
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        Thread {
             runCatching {
                 app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
                     "for p in \$(ps -A -o PID,NAME | awk '/com\\.spectra\\.tweaker:cc_suppress/{print \$1}'); do kill -9 \$p; done",
                 )
             }
-        }
+        }.start()
     }
 }
 
