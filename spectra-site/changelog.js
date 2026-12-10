@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "2.9.3", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.3",
+    body: "### Spectra v2.9.3 (293) - Simplified Settings & Guaranteed System Shade Restore\n\n- Linked `CcShadeSuppressService` to the main app process via `IBinder.linkToDeath` and added orphaned `:cc_suppress` cleanup on disable/stop so turning off Control Center or \"Hide system shade\" always restores the stock system shade immediately.\n- Simplified Control Center Settings to 3 primary toggles (**Enable Control Center**, **Hide system shade**, **Allow on Lock Screen**) and tucked advanced edge/Shizuku/debug controls behind a collapsible **Advanced & Diagnostics** toggle.\n\n#### 🐛 Bug Fixes\n- **controlcenter**: use background Thread for orphaned cc_suppress cleanup\n- **controlcenter**: simplify settings and guarantee system shade restore on disable\n- **controlcenter**: make top-edge swipe-to-open effortless and relax diagonal thumb slope"
+  },
+  {
     version: "2.9.1", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v2.9.1",
     body: "### Spectra v2.9.1 (291) - Pixel Live Blur Volume Panel & Borderless Expressive UI\n\n- Added **live `SurfaceControl` blur (`CcSurfaceBlur`)** + `applyBlurBehind` fallback to `VolumeOverlayService` for both the collapsed side pill and expanded bottom sheet, with rounded outline clipping and `0.62f` frosted glass surfaces.\n- Redesigned the expanded **Volume Main Menu** with a Pixel top drag handle (`32.dp x 4.dp`), full-sheet swipe-down-to-dismiss, interactive **Audio Output** card (opens Bluetooth/output settings), and live `%` readouts on `M3EStreamRow` sliders.\n- Removed any card borders (`BorderStroke`) across Power Menu and Volume Panel for a clean borderless Pixel M3 Expressive look.\n\n#### ✨ New Features\n- **volume**: add live SurfaceControl blur and borderless Pixel volume main menu"
   },

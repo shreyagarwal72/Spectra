@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v2.9.3] — 2026-12-10
+
+### Spectra v2.9.3 (293) - Simplified Settings & Guaranteed System Shade Restore
+
+- Linked `CcShadeSuppressService` to the main app process via `IBinder.linkToDeath` and added orphaned `:cc_suppress` cleanup on disable/stop so turning off Control Center or "Hide system shade" always restores the stock system shade immediately.
+- Simplified Control Center Settings to 3 primary toggles (**Enable Control Center**, **Hide system shade**, **Allow on Lock Screen**) and tucked advanced edge/Shizuku/debug controls behind a collapsible **Advanced & Diagnostics** toggle.
+
+#### 🐛 Bug Fixes
+- **controlcenter**: use background Thread for orphaned cc_suppress cleanup
+- **controlcenter**: simplify settings and guarantee system shade restore on disable
+- **controlcenter**: make top-edge swipe-to-open effortless and relax diagonal thumb slope
+
+---
+
+
 ## [v2.9.1] — 2026-12-10
 
 ### Spectra v2.9.1 (291) - Pixel Live Blur Volume Panel & Borderless Expressive UI
