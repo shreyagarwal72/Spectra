@@ -121,14 +121,32 @@ object CcActions {
                 }
 
                 CcTiles.FLASHLIGHT -> {
-                    val cm = context.getSystemService(CameraManager::class.java)
-                    val camId = cm.cameraIdList.firstOrNull {
-                        cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-                    }
-                    if (camId == null) CcResult(false, "This phone has no flashlight.")
+                    val variants = torchVariants(context)
+                    if (variants.isEmpty()) CcResult(false, "This phone has no flashlight.")
                     else {
-                        cm.setTorchMode(camId, on)
-                        CcResult.OK
+                        var anyOk = false
+                        var lastErr: Throwable? = null
+                        for (v in variants) {
+                            val ok = runCatching {
+                                if (on) {
+                                    val target = (preferredTorchLevels[v.cameraId] ?: v.defaultLevel).coerceIn(1, v.maxLevel)
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && v.maxLevel > 1) {
+                                        context.getSystemService(CameraManager::class.java)
+                                            .turnOnTorchWithStrengthLevel(v.cameraId, target)
+                                    } else {
+                                        context.getSystemService(CameraManager::class.java)
+                                            .setTorchMode(v.cameraId, true)
+                                    }
+                                } else {
+                                    context.getSystemService(CameraManager::class.java)
+                                        .setTorchMode(v.cameraId, false)
+                                }
+                            }.onFailure { lastErr = it }.isSuccess
+                            if (ok) anyOk = true
+                        }
+                        if (anyOk) CcResult.OK
+                        else if (shell("cmd statusbar click-tile flashlight")) CcResult.OK
+                        else CcResult(false, lastErr?.message ?: "Unable to toggle flashlight.")
                     }
                 }
 
@@ -230,36 +248,99 @@ object CcActions {
         return needPriv(label, fallback)
     }
 
-    /** Returns (currentLevel, maxLevel) for API 33+ torch strength, or null if unsupported. */
-    fun flashlightStrength(context: Context): Pair<Int, Int>? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+    data class TorchVariant(
+        val cameraId: String,
+        val label: String,
+        val facing: Int,
+        val maxLevel: Int,
+        val defaultLevel: Int,
+        val currentLevel: Int,
+        val isOn: Boolean,
+    )
+
+    private val preferredTorchLevels = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    fun torchPercentage(level: Int, maxLevel: Int): Int {
+        if (maxLevel <= 0 || level <= 0) return 0
+        return ((level.coerceIn(0, maxLevel).toFloat() / maxLevel.toFloat()) * 100f).roundToInt().coerceIn(1, 100)
+    }
+
+    /** Enumerates all distinct flash-capable camera variants (e.g. Rear, Front, Secondary). */
+    fun torchVariants(
+        context: Context,
+        activeIds: Set<String> = emptySet(),
+        levels: Map<String, Int> = emptyMap(),
+    ): List<TorchVariant> {
         return runCatching {
             val cm = context.getSystemService(CameraManager::class.java)
-            val camId = cm.cameraIdList.firstOrNull {
-                cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            } ?: return null
-            val max = cm.getCameraCharacteristics(camId)
-                .get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
-            if (max <= 1) return null
-            val current = cm.getTorchStrengthLevel(camId)
-            current to max
-        }.getOrNull()
+            val seen = mutableSetOf<String>()
+            val out = mutableListOf<TorchVariant>()
+            for (camId in cm.cameraIdList) {
+                val chars = cm.getCameraCharacteristics(camId)
+                if (chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) != true) continue
+                val facing = chars.get(CameraCharacteristics.LENS_FACING) ?: CameraCharacteristics.LENS_FACING_BACK
+                val max = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    (chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1).coerceAtLeast(1)
+                } else 1
+                val def = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    (chars.get(CameraCharacteristics.FLASH_INFO_STRENGTH_DEFAULT_LEVEL) ?: 1).coerceIn(1, max)
+                } else 1
+                val key = "$facing:$max"
+                if (!seen.add(key)) continue
+                val cur = levels[camId] ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && max > 1) {
+                    runCatching { cm.getTorchStrengthLevel(camId) }.getOrDefault(def)
+                } else def
+                val label = when (facing) {
+                    CameraCharacteristics.LENS_FACING_BACK -> "Rear Flashlight"
+                    CameraCharacteristics.LENS_FACING_FRONT -> "Front Flashlight"
+                    else -> "Secondary Flashlight"
+                }
+                out += TorchVariant(
+                    cameraId = camId,
+                    label = label,
+                    facing = facing,
+                    maxLevel = max,
+                    defaultLevel = def,
+                    currentLevel = cur.coerceIn(1, max),
+                    isOn = camId in activeIds,
+                )
+            }
+            out
+        }.getOrDefault(emptyList())
+    }
+
+    /** Returns (currentLevel, maxLevel) for API 33+ torch strength, or null if unsupported. */
+    fun flashlightStrength(context: Context): Pair<Int, Int>? {
+        val primary = torchVariants(context).firstOrNull() ?: return null
+        if (primary.maxLevel <= 1) return null
+        return primary.currentLevel to primary.maxLevel
     }
 
     /** Sets torch strength level (API 33+) or turns torch off when level <= 0. */
-    fun setFlashlightStrength(context: Context, level: Int): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    fun setFlashlightStrength(context: Context, level: Int, cameraId: String? = null): Boolean {
         return runCatching {
             val cm = context.getSystemService(CameraManager::class.java)
-            val camId = cm.cameraIdList.firstOrNull {
+            val camId = cameraId ?: cm.cameraIdList.firstOrNull {
                 cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
             } ?: return false
             if (level <= 0) {
-                cm.setTorchMode(camId, false)
+                val ok = runCatching { cm.setTorchMode(camId, false) }.isSuccess
+                if (!ok) return shell("cmd statusbar click-tile flashlight")
             } else {
-                val max = cm.getCameraCharacteristics(camId)
-                    .get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1
-                cm.turnOnTorchWithStrengthLevel(camId, level.coerceIn(1, max))
+                val max = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    (cm.getCameraCharacteristics(camId)
+                        .get(CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL) ?: 1).coerceAtLeast(1)
+                } else 1
+                val clamped = level.coerceIn(1, max)
+                preferredTorchLevels[camId] = clamped
+                val ok = runCatching {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && max > 1) {
+                        cm.turnOnTorchWithStrengthLevel(camId, clamped)
+                    } else {
+                        cm.setTorchMode(camId, true)
+                    }
+                }.isSuccess
+                if (!ok) return shell("cmd statusbar click-tile flashlight")
             }
             true
         }.getOrDefault(false)

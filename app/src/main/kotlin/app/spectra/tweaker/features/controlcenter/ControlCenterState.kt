@@ -64,6 +64,9 @@ data class CcSnapshot(
     val bluetoothDevice: String? = null,
     val dndOn: Boolean = false,
     val torchOn: Boolean = false,
+    val torchLevel: Int = 0,
+    val torchMaxLevel: Int = 1,
+    val torchStrengthPercent: Int = 0,
     val airplaneOn: Boolean = false,
     val autoRotateOn: Boolean = false,
     val locationOn: Boolean = false,
@@ -126,6 +129,8 @@ class CcStateHolder(context: Context) {
 
     private var started = false
     @Volatile private var torch = false
+    private val activeTorchIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val torchLevels = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     fun isSupported(id: String): Boolean = when (id) {
         CcTiles.NFC -> nfc != null
@@ -178,6 +183,9 @@ class CcStateHolder(context: Context) {
                 else -> "Off"
             }
             CcTiles.BLUETOOTH -> if (on) (s.bluetoothDevice ?: "On") else "Off"
+            CcTiles.FLASHLIGHT -> if (on) {
+                if (s.torchMaxLevel > 1 && s.torchStrengthPercent > 0) "${s.torchStrengthPercent}%" else "On"
+            } else "Off"
             CcTiles.ALARM -> "Alarm: " + (s.nextAlarm ?: "No alarm set")
             CcTiles.DND -> if (on) (s.dndModeName ?: "On") else "Off"
             CcTiles.RINGER_MODE -> when (s.ringerMode) {
@@ -294,7 +302,13 @@ class CcStateHolder(context: Context) {
 
     private val torchCallback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
-            torch = enabled
+            if (enabled) activeTorchIds.add(cameraId) else activeTorchIds.remove(cameraId)
+            torch = activeTorchIds.isNotEmpty()
+            requestRefresh(0L)
+        }
+
+        override fun onTorchStrengthLevelChanged(cameraId: String, newStrengthLevel: Int) {
+            torchLevels[cameraId] = newStrengthLevel
             requestRefresh(0L)
         }
     }
@@ -397,6 +411,11 @@ class CcStateHolder(context: Context) {
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
         val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
 
+        val primaryTorch = CcActions.torchVariants(app, activeTorchIds, torchLevels).firstOrNull()
+        val torchMax = primaryTorch?.maxLevel ?: 1
+        val torchLvl = if (torch) (primaryTorch?.currentLevel ?: 1) else 0
+        val torchPct = if (torch) CcActions.torchPercentage(torchLvl, torchMax) else 0
+
         val next = CcSnapshot(
             wifiOn = runCatching { wifi.isWifiEnabled }.getOrDefault(false),
             wifiSsid = readSsid(),
@@ -406,6 +425,9 @@ class CcStateHolder(context: Context) {
             dndOn = notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL &&
                 notifications.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
             torchOn = torch,
+            torchLevel = torchLvl,
+            torchMaxLevel = torchMax,
+            torchStrengthPercent = torchPct,
             airplaneOn = Settings.Global.getInt(cr, Settings.Global.AIRPLANE_MODE_ON, 0) == 1,
             autoRotateOn = Settings.System.getInt(cr, Settings.System.ACCELEROMETER_ROTATION, 0) == 1,
             locationOn = runCatching { location.isLocationEnabled }.getOrDefault(false),

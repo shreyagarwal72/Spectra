@@ -557,54 +557,120 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
             }
             if (id == CcTiles.FLASHLIGHT) {
                 val context = LocalContext.current
-                val strengthInfo = remember(on) { CcActions.flashlightStrength(context) }
-                if (strengthInfo != null) {
-                    val (curLevel, maxLevel) = strengthInfo
-                    var frac by remember(on, curLevel) {
-                        mutableFloatStateOf(if (on) curLevel.toFloat() / maxLevel.toFloat() else 0f)
+                val view = LocalView.current
+                val variants = remember(on, snapshot.torchLevel) {
+                    CcActions.torchVariants(context).map { v ->
+                        v.copy(isOn = on && v.cameraId == CcActions.torchVariants(context).firstOrNull()?.cameraId || v.isOn)
                     }
-                    // Pixel Android 17 Beam-Shaped Flashlight Slider (22dp -> 80dp flaring beam)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(84.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(scheme.surfaceContainerHighest)
-                            .pointerInput(maxLevel) {
-                                detectHorizontalDragGestures { change, _ ->
-                                    change.consume()
-                                    val f = (change.position.x / size.width).coerceIn(0f, 1f)
-                                    frac = f
-                                    val lvl = (f * maxLevel).roundToInt()
-                                    CcActions.setFlashlightStrength(context, lvl)
-                                    controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                }
+                val multiLevelVariants = variants.filter { it.maxLevel > 1 }
+                if (multiLevelVariants.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        multiLevelVariants.forEach { variant ->
+                            var frac by remember(variant.cameraId, on, variant.currentLevel) {
+                                mutableFloatStateOf(
+                                    if (on) variant.currentLevel.toFloat() / variant.maxLevel.toFloat() else 0f,
+                                )
+                            }
+                            var lastLevel by remember(variant.cameraId, on, variant.currentLevel) {
+                                mutableIntStateOf(if (on) variant.currentLevel else 0)
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (multiLevelVariants.size > 1) {
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            variant.label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = scheme.onSurfaceVariant,
+                                        )
+                                        Text(
+                                            if (lastLevel <= 0) "Off" else "Level $lastLevel / ${variant.maxLevel}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = scheme.primary,
+                                        )
+                                    }
+                                }
+                                // Pixel Android 17 Beam-Shaped Flashlight Slider (22dp -> 80dp flaring beam)
+                                val animBeamFrac by animateFloatAsState(
+                                    targetValue = frac,
+                                    animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMedium),
+                                    label = "ccBeamFrac_${variant.cameraId}",
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(84.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(scheme.surfaceContainerHighest)
+                                        .pointerInput(variant.cameraId, variant.maxLevel) {
+                                            detectHorizontalDragGestures { change, _ ->
+                                                change.consume()
+                                                val f = (change.position.x / size.width).coerceIn(0f, 1f)
+                                                frac = f
+                                                val lvl = (f * variant.maxLevel).roundToInt()
+                                                if (lvl != lastLevel) {
+                                                    lastLevel = lvl
+                                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                                    CcActions.setFlashlightStrength(context, lvl, variant.cameraId)
+                                                    controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                                                }
+                                            }
+                                        }
+                                        .pointerInput(variant.cameraId, variant.maxLevel) {
+                                            detectTapGestures { offset ->
+                                                val f = (offset.x / size.width).coerceIn(0f, 1f)
+                                                frac = f
+                                                val lvl = (f * variant.maxLevel).roundToInt()
+                                                lastLevel = lvl
+                                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                                CcActions.setFlashlightStrength(context, lvl, variant.cameraId)
+                                                controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
+                                            }
+                                        },
+                                    contentAlignment = Alignment.CenterStart,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(animBeamFrac.coerceIn(0.06f, 1f))
+                                            .height((22f + 58f * animBeamFrac).dp)
+                                            .clip(
+                                                RoundedCornerShape(
+                                                    topStart = 20.dp,
+                                                    bottomStart = 20.dp,
+                                                    topEnd = 14.dp,
+                                                    bottomEnd = 14.dp,
+                                                ),
+                                            )
+                                            .background(scheme.primary),
+                                    )
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = if (lastLevel <= 0) "Off" else "${CcActions.torchPercentage(lastLevel, variant.maxLevel)}%",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (animBeamFrac > 0.2f) scheme.onPrimary else scheme.onSurface,
+                                        )
+                                        if (multiLevelVariants.size == 1) {
+                                            Text(
+                                                text = if (lastLevel <= 0) "Tap or slide" else "Level $lastLevel/${variant.maxLevel}",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (animBeamFrac > 0.8f) scheme.onPrimary.copy(alpha = 0.85f) else scheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                            .pointerInput(maxLevel) {
-                                detectTapGestures { offset ->
-                                    val f = (offset.x / size.width).coerceIn(0f, 1f)
-                                    frac = f
-                                    val lvl = (f * maxLevel).roundToInt()
-                                    CcActions.setFlashlightStrength(context, lvl)
-                                    controller.state.setOptimistic(CcTiles.FLASHLIGHT, lvl > 0)
-                                }
-                            },
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(frac.coerceIn(0.06f, 1f))
-                                .height((22f + 58f * frac).dp)
-                                .clip(RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 12.dp, bottomEnd = 12.dp))
-                                .background(scheme.primary),
-                        )
-                        Text(
-                            text = if (frac <= 0.02f) "Off" else "${(frac * 100).roundToInt()}%",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (frac > 0.2f) scheme.onPrimary else scheme.onSurface,
-                            modifier = Modifier.padding(start = 16.dp),
-                        )
+                        }
                     }
                 }
                 FilledTonalButton(onClick = { controller.onTileClick(spec) }, modifier = Modifier.fillMaxWidth()) {

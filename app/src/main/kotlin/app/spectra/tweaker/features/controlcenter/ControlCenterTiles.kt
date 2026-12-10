@@ -139,7 +139,7 @@ object CcTiles {
         CcTileSpec(BLUETOOTH, "Bluetooth", Icons.Rounded.Bluetooth, Icons.Rounded.BluetoothDisabled, defaultWide = true, hasDetails = true),
         CcTileSpec(DND, "Do Not Disturb", Icons.Rounded.DoNotDisturbOn, defaultWide = true, hasDetails = true, shortLabel = "DND"),
         CcTileSpec(DARK, "Dark theme", Icons.Rounded.DarkMode, defaultWide = true, shortLabel = "Dark"),
-        CcTileSpec(FLASHLIGHT, "Flashlight", Icons.Rounded.FlashlightOn, Icons.Rounded.FlashlightOff),
+        CcTileSpec(FLASHLIGHT, "Flashlight", Icons.Rounded.FlashlightOn, Icons.Rounded.FlashlightOff, hasDetails = true),
         CcTileSpec(AIRPLANE, "Airplane mode", Icons.Rounded.AirplanemodeActive, shortLabel = "Airplane"),
         CcTileSpec(ROTATE, "Auto-rotate", Icons.Rounded.ScreenRotation),
         CcTileSpec(SAVER, "Battery Saver", Icons.Rounded.BatterySaver, shortLabel = "Saver"),
