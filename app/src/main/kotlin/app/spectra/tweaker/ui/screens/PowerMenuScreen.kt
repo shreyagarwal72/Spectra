@@ -39,7 +39,7 @@ fun PowerMenuScreen(navController: NavController) {
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
 
-    val hasOverlay = remember(refresh) { PermissionManager.canDrawOverlays(context) }
+    val hasOverlay = remember(refresh) { PermissionManager.hasOverlayPermission(context) }
     val accessibilityEnabled = remember(refresh) { PermissionManager.isAccessibilityEnabled(context) }
     val ready = hasOverlay || accessibilityEnabled
 
