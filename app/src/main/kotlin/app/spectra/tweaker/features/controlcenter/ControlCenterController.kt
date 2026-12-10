@@ -1027,6 +1027,40 @@ class ControlCenterController(
     private class KeyRoot(context: Context) : FrameLayout(context) {
         var onBack: (() -> Unit)? = null
 
+        // Gesture back on near-stock Android (Motorola etc.) is delivered through the window's
+        // OnBackInvokedDispatcher once the app opts in (enableOnBackInvokedCallback), and NOT as a
+        // KEYCODE_BACK key event. ColorOS still sends the key event, which is why it only worked
+        // there. Overlay windows have no Activity, so register the callback on the root view's own
+        // dispatcher.
+        private var backCallback: android.window.OnBackInvokedCallback? = null
+        private var backDispatcher: android.window.OnBackInvokedDispatcher? = null
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val dispatcher = findOnBackInvokedDispatcher() ?: return
+                val cb = android.window.OnBackInvokedCallback { onBack?.invoke() }
+                backCallback = cb
+                backDispatcher = dispatcher
+                runCatching {
+                    dispatcher.registerOnBackInvokedCallback(
+                        android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                        cb,
+                    )
+                }
+            }
+        }
+
+        override fun onDetachedFromWindow() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val cb = backCallback
+                if (cb != null) runCatching { backDispatcher?.unregisterOnBackInvokedCallback(cb) }
+            }
+            backCallback = null
+            backDispatcher = null
+            super.onDetachedFromWindow()
+        }
+
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
             if (event.keyCode == KeyEvent.KEYCODE_BACK) {
                 if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onBack?.invoke()
