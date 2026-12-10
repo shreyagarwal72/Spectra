@@ -457,14 +457,22 @@ class ControlCenterController(
                 velocityY >= 0f &&
                 distancePx >= minQuickSwipePx &&
                 durationMs in 1L..QUICK_SWIPE_MAX_MS
-            val flung = forceTarget == null && abs(velocityY) > FLING_PX_PER_S
-            val target = forceTarget ?: when {
-                velocityY < -FLING_PX_PER_S -> 0f
-                velocityY > FLING_PX_PER_S -> 1f
-                quickDownSwipe -> 1f
-                progress.floatValue > 0.5f -> 1f
-                else -> 0f
-            }
+            val quickUpSwipe = forceTarget == null &&
+                velocityY <= 0f &&
+                distancePx >= minQuickSwipePx &&
+                durationMs in 1L..QUICK_SWIPE_MAX_MS
+            val flung = forceTarget == null && (abs(velocityY) > FLING_PX_PER_S || velocityY < -CLOSE_FLING_PX_PER_S)
+            val target = computeSettleTarget(
+                progress = progress.floatValue,
+                velocityY = velocityY,
+                distancePx = distancePx,
+                durationMs = durationMs,
+                minQuickSwipePx = minQuickSwipePx,
+                flingThresholdPxPerS = FLING_PX_PER_S,
+                closeFlingThresholdPxPerS = CLOSE_FLING_PX_PER_S,
+                quickSwipeMaxMs = QUICK_SWIPE_MAX_MS,
+                forceTarget = forceTarget,
+            )
             val h = if (panelHeightPx > 0) panelHeightPx.toFloat() else 520f * density
             val from = progress.floatValue
             val distanceLeftPx = abs(target - from) * h
@@ -480,6 +488,11 @@ class ControlCenterController(
                 !towardsTarget -> {
                     settleDurationMs = AGAINST_FLING_DURATION_MS
                     settleEasing = FastOutSlowIn
+                }
+                quickUpSwipe && !flung -> {
+                    val ms = if (speed > 350f) (distanceLeftPx / speed * 1000f * FLING_SLOWDOWN).toInt() else OPEN_DURATION_MS
+                    settleDurationMs = ms.coerceIn(MIN_FLING_DURATION_MS, OPEN_DURATION_MS)
+                    settleEasing = LinearOutSlowIn
                 }
                 quickDownSwipe && !flung -> {
                     val ms = if (speed > 400f) (distanceLeftPx / speed * 1000f * FLING_SLOWDOWN).toInt() else OPEN_DURATION_MS
@@ -1027,7 +1040,8 @@ class ControlCenterController(
         const val PANEL_NOTIFICATIONS = 1
 
         private const val FLING_PX_PER_S = 1200f
-        private const val QUICK_SWIPE_MAX_MS = 250L
+        private const val CLOSE_FLING_PX_PER_S = 680f
+        private const val QUICK_SWIPE_MAX_MS = 280L
 
         private const val COVER_HEAD_START = 0.62f
         private const val COVER_READY_PROGRESS = 0.7f
@@ -1050,5 +1064,34 @@ class ControlCenterController(
         /** Last measured panel height per panel type, so the next pull maps correctly from frame 0. */
         private val lastMeasuredHeights = IntArray(2)
         @Volatile var cachedConfig: CcConfig? = null
+    }
+}
+
+internal fun computeSettleTarget(
+    progress: Float,
+    velocityY: Float,
+    distancePx: Float,
+    durationMs: Long,
+    minQuickSwipePx: Float,
+    flingThresholdPxPerS: Float,
+    closeFlingThresholdPxPerS: Float,
+    quickSwipeMaxMs: Long,
+    forceTarget: Float? = null,
+): Float {
+    if (forceTarget != null) return forceTarget
+    val quickDownSwipe = velocityY >= 0f &&
+        distancePx >= minQuickSwipePx &&
+        durationMs in 1L..quickSwipeMaxMs
+    val quickUpSwipe = velocityY <= 0f &&
+        distancePx >= minQuickSwipePx &&
+        durationMs in 1L..quickSwipeMaxMs
+    return when {
+        velocityY < -closeFlingThresholdPxPerS -> 0f
+        velocityY > flingThresholdPxPerS -> 1f
+        quickUpSwipe -> 0f
+        quickDownSwipe -> 1f
+        progress < 0.72f && velocityY < -180f -> 0f
+        progress > 0.5f -> 1f
+        else -> 0f
     }
 }

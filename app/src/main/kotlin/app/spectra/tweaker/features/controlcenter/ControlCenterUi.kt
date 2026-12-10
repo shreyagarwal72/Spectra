@@ -266,95 +266,122 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                 }
         )
 
-        Column(
+        Box(
             Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .widthIn(max = 600.dp)
-                .onSizeChanged { controller.onPanelMeasured(it.height) }
-                .graphicsLayer {
-                    val p = controller.progress.floatValue
-                    // Slides only: the bottom edge follows the finger 1:1, nothing is stretched or faded.
-                    translationY = -(1f - p) * size.height
-                }
-                .ccSwipeToClose(!editing && scroll.maxValue == 0, controller)
-                .heightIn(max = screenHeight)
-                .verticalScroll(scroll)
-                .padding(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .ccSwipeToClose(!editing, scroll, controller),
         ) {
-            if (!editing) {
-                Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                    CcHeader(snapshot)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { controller.onPanelMeasured(it.height) }
+                    .graphicsLayer {
+                        val p = controller.progress.floatValue
+                        // Slides only: the bottom edge follows the finger 1:1, nothing is stretched or faded.
+                        translationY = -(1f - p) * size.height
+                    }
+                    .heightIn(max = screenHeight)
+                    .verticalScroll(scroll)
+                    .padding(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 12.dp)
+                    .animateContentSize(spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (!editing) {
+                    Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                        CcHeader(snapshot)
+                    }
                 }
-            }
-            if (controller.panel.intValue == ControlCenterController.PANEL_NOTIFICATIONS) {
-                // One shade: a compact quick settings strip on top. Pulling it down morphs the
-                // shade into the full quick settings (the "second pull").
-                val expansion = controller.qsExpansion.floatValue
-                CcQsPeek(
-                    controller, cfg, snapshot,
-                    modifier = Modifier.ccPullToExpand(controller) {
-                        uiScope.launch {
-                            val target = if (controller.qsExpansion.floatValue > 0.35f) 1f else 0f
-                            animate(
-                                initialValue = controller.qsExpansion.floatValue,
-                                targetValue = target,
-                                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
-                            ) { v, _ -> controller.qsExpansion.floatValue = v }
-                            controller.qsExpansion.floatValue = target
-                            if (target >= 1f) controller.panel.intValue = ControlCenterController.PANEL_CONTROLS
-                        }
+                AnimatedContent(
+                    targetState = controller.panel.intValue,
+                    transitionSpec = {
+                        val toControls = targetState == ControlCenterController.PANEL_CONTROLS
+                        val enter = fadeIn(tween(240, delayMillis = 40, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) +
+                            slideInVertically(tween(280, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) {
+                                if (toControls) -it / 6 else it / 6
+                            }
+                        val exit = fadeOut(tween(170, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))) +
+                            slideOutVertically(tween(180)) {
+                                if (toControls) it / 8 else -it / 8
+                            }
+                        enter.togetherWith(exit)
                     },
-                )
-                Column(
-                    Modifier.graphicsLayer { alpha = 1f - expansion; translationY = expansion * 48.dp.toPx() },
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    CcNotificationPanel(controller, cfg)
-                    CcFooter(controller)
-                }
-            } else {
-                if (!editing) {
-                    Box(Modifier.ccContentFade(controller, 0.1f, 0.55f, 12.dp)) {
-                        CcSliders(
-                            controller = controller,
-                            cfg = cfg,
-                            snapshot = snapshot,
-                            mirrorAlpha = mirrorAlpha,
-                            onBrightnessDragging = { brightnessMirrorActive = it },
-                        )
-                    }
-                }
+                    label = "ccPanelMorph",
+                ) { activePanel ->
+                    if (activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
+                        // One shade: a compact quick settings strip on top. Pulling it down morphs the
+                        // shade into the full quick settings (the "second pull").
+                        val expansion = controller.qsExpansion.floatValue
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CcQsPeek(
+                                controller, cfg, snapshot,
+                                modifier = Modifier.ccPullToExpand(controller) {
+                                    uiScope.launch {
+                                        val target = if (controller.qsExpansion.floatValue > 0.28f) 1f else 0f
+                                        animate(
+                                            initialValue = controller.qsExpansion.floatValue,
+                                            targetValue = target,
+                                            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                                        ) { v, _ -> controller.qsExpansion.floatValue = v }
+                                        controller.qsExpansion.floatValue = target
+                                        if (target >= 1f) controller.panel.intValue = ControlCenterController.PANEL_CONTROLS
+                                    }
+                                },
+                            )
+                            Column(
+                                Modifier.graphicsLayer { alpha = 1f - expansion; translationY = expansion * 48.dp.toPx() },
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                CcNotificationPanel(controller, cfg)
+                                CcFooter(controller)
+                            }
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (!editing) {
+                                Box(Modifier.ccContentFade(controller, 0.1f, 0.55f, 12.dp)) {
+                                    CcSliders(
+                                        controller = controller,
+                                        cfg = cfg,
+                                        snapshot = snapshot,
+                                        mirrorAlpha = mirrorAlpha,
+                                        onBrightnessDragging = { brightnessMirrorActive = it },
+                                    )
+                                }
+                            }
 
-                if (editing) {
-                    CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
-                } else {
-                    Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CcTileGrid(controller, cfg, cfg.layout, onEdit = { controller.editing.value = true })
-                            if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                            if (editing) {
+                                CcEditor(controller, cfg, cfg.layout) { controller.editing.value = false }
+                            } else {
+                                Box(Modifier.ccContentFade(controller, 0.15f, 0.65f, 18.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        CcTileGrid(controller, cfg, cfg.layout, onEdit = { controller.editing.value = true })
+                                        if (cfg.style == CC_STYLE_15) CcEditRow(controller, cfg)
+                                    }
+                                }
+                            }
+
+                            if (!editing && cfg.showMedia && media != null) {
+                                Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                    CcMediaCard(
+                                        media,
+                                        cfg.style,
+                                        onOpenApp = { controller.openMediaApp(media.packageName) },
+                                        onOutput = { showOutputSheet = true },
+                                    )
+                                }
+                            }
+                            if (!editing) {
+                                Box(Modifier.ccContentFade(controller, 0.3f, 0.75f, 28.dp).graphicsLayer { alpha = mirrorAlpha }) {
+                                    CcFooter(controller)
+                                }
+                            }
                         }
                     }
                 }
-
-                if (!editing && cfg.showMedia && media != null) {
-                    Box(Modifier.ccContentFade(controller, 0.25f, 0.7f, 24.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                        CcMediaCard(
-                            media,
-                            cfg.style,
-                            onOpenApp = { controller.openMediaApp(media.packageName) },
-                            onOutput = { showOutputSheet = true },
-                        )
-                    }
-                }
-                if (!editing) {
-                    Box(Modifier.ccContentFade(controller, 0.3f, 0.75f, 28.dp).graphicsLayer { alpha = mirrorAlpha }) {
-                        CcFooter(controller)
-                    }
-                }
+                CcGrabber()
             }
-            CcGrabber()
         }
 
         CcTileDetailsSheet(controller)
@@ -427,9 +454,13 @@ private fun Modifier.ccRenderSquish(controller: ControlCenterController): Modifi
  * it can claim the drag before the tiles do, but only starts for a mostly vertical move, so
  * sliders (horizontal) and taps are untouched.
  */
-private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterController): Modifier {
+private fun Modifier.ccSwipeToClose(
+    enabled: Boolean,
+    scroll: androidx.compose.foundation.ScrollState,
+    controller: ControlCenterController,
+): Modifier {
     if (!enabled) return this
-    return pointerInput(controller) {
+    return pointerInput(controller, scroll) {
         val slop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -437,6 +468,8 @@ private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterC
             val caught = controller.isCaught
             val tracker = VelocityTracker()
             tracker.addPosition(down.uptimeMillis, down.position)
+            val downTime = down.uptimeMillis
+            var lastTime = downTime
             var totalX = 0f
             var totalY = 0f
             var dragging = false
@@ -444,21 +477,31 @@ private fun Modifier.ccSwipeToClose(enabled: Boolean, controller: ControlCenterC
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                 if (!change.pressed) {
-                    if (dragging) controller.settle(tracker.calculateVelocity().y)
+                    if (dragging) {
+                        controller.settle(
+                            velocityY = tracker.calculateVelocity().y,
+                            distancePx = abs(totalY),
+                            durationMs = (lastTime - downTime).coerceAtLeast(1L),
+                        )
+                    }
                     break
                 }
+                lastTime = change.uptimeMillis
                 tracker.addPosition(change.uptimeMillis, change.position)
                 val delta = change.positionChange()
                 totalX += delta.x
                 totalY += delta.y
-                if (!dragging && abs(totalY) > slop && abs(totalY) > abs(totalX) && (caught || totalY < 0f)) dragging = true
+                val atScrollBottom = scroll.maxValue == 0 || scroll.value >= scroll.maxValue - 2
+                if (!dragging && abs(totalY) > slop && abs(totalY) > abs(totalX) && (caught || (totalY < 0f && atScrollBottom))) {
+                    dragging = true
+                }
                 if (dragging) {
                     change.consume()
                     controller.dragBy(delta.y / controller.panelHeightPx.coerceAtLeast(1))
                 }
             }
             // Lifted (or cancelled) without dragging: carry on to where the panel was heading.
-            controller.releaseCatch()
+            if (!dragging) controller.releaseCatch()
         }
     }
 }
