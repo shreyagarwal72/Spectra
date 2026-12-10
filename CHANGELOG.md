@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v2.8.9] — 2026-12-10
+
+### Spectra v2.8.9 (289) - Pixel M3 Expressive Power Menu Polish
+
+- Upgraded Power Menu (`PowerMenuController`) with a translucent Pixel-style container (`40.dp` rounded corners, subtle `outlineVariant` border), staggered tile entrance animations (`0ms`/`35ms`/`70ms`/`105ms`), `0.91f` spring press-scale + `44.dp -> 22.dp` corner morph, and a `CircleShape` tonal pill for **System power menu**.
+
+#### ✨ New Features
+- **powermenu**: add Pixel M3 Expressive translucent card, staggered entrance and pill actions
+- **controlcenter**: add Pixel ContainerColors mirror transition, tile marquee and dual-target chevron
+- **controlcenter**: use Pixel M3 Expressive slider UI for torch variants
+
+#### 🐛 Bug Fixes
+- **controlcenter**: fix Float maxOf and missing Notifications icon import
+- **controlcenter**: make swipe-to-close effortless and add bidirectional panel switch
+
+---
+
+
 ## [v2.8.5] — 2026-12-10
 
 ### Spectra v2.8.5 (285) - Pixel Seamless Shade Transitions & Effortless Close
