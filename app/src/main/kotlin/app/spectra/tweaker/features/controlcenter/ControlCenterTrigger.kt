@@ -413,6 +413,10 @@ class ControlCenterEdgeZone(
                     )
                     return true
                 }
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    recognizer.onPointerDown(e.pointerCount)
+                    return true
+                }
                 MotionEvent.ACTION_MOVE -> {
                     tracker?.addMovement(e)
                     recognizer.onMove(e.rawX, e.rawY, e.eventTime, slop)

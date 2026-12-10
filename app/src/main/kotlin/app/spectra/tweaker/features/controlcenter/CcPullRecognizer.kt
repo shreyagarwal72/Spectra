@@ -70,6 +70,12 @@ class CcPullRecognizer(private val listener: Listener) {
         return true
     }
 
+    fun onPointerDown(pointerCount: Int) {
+        if (active && !pulling && pointerCount >= 2) {
+            panel = ControlCenterController.PANEL_CONTROLS
+        }
+    }
+
     fun onMove(x: Float, y: Float, eventTimeMs: Long, touchSlopPx: Float): Boolean {
         if (!active) return false
         val slop = touchSlopPx.coerceAtLeast(1f)

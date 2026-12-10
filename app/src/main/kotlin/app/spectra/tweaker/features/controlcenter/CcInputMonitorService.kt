@@ -257,6 +257,9 @@ class CcInputMonitorService : Binder() {
                                 requireEdgeBounds = true,
                             )
                         }
+                        MotionEvent.ACTION_POINTER_DOWN -> {
+                            recognizer.onPointerDown(event.pointerCount)
+                        }
                         MotionEvent.ACTION_MOVE -> {
                             tracker?.addMovement(event)
                             recognizer.onMove(

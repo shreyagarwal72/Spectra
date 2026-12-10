@@ -451,22 +451,22 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                         // One shade: a compact quick settings strip on top. Pulling it down morphs the
                         // shade into the full quick settings (the "second pull").
                         val expansion = controller.qsExpansion.floatValue
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            CcQsPeek(
-                                controller, cfg, snapshot,
-                                modifier = Modifier.ccPullToExpand(controller) {
-                                    uiScope.launch {
-                                        val target = if (controller.qsExpansion.floatValue > 0.28f) 1f else 0f
-                                        animate(
-                                            initialValue = controller.qsExpansion.floatValue,
-                                            targetValue = target,
-                                            animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
-                                        ) { v, _ -> controller.qsExpansion.floatValue = v }
-                                        controller.qsExpansion.floatValue = target
-                                        if (target >= 1f) controller.panel.intValue = ControlCenterController.PANEL_CONTROLS
-                                    }
-                                },
-                            )
+                        Column(
+                            modifier = Modifier.ccPullToExpand(controller, canStart = { scroll.value <= 4 }) {
+                                uiScope.launch {
+                                    val target = if (controller.qsExpansion.floatValue > 0.28f) 1f else 0f
+                                    animate(
+                                        initialValue = controller.qsExpansion.floatValue,
+                                        targetValue = target,
+                                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                                    ) { v, _ -> controller.qsExpansion.floatValue = v }
+                                    controller.qsExpansion.floatValue = target
+                                    if (target >= 1f) controller.panel.intValue = ControlCenterController.PANEL_CONTROLS
+                                }
+                            },
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            CcQsPeek(controller, cfg, snapshot)
                             Column(
                                 Modifier.graphicsLayer { alpha = 1f - expansion; translationY = expansion * 48.dp.toPx() },
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -702,8 +702,12 @@ private fun Modifier.ccSwipeToClose(
     }
 }
 
-/** Vertical downward drag on the compact strip; [onRelease] settles the morph. */
-private fun Modifier.ccPullToExpand(controller: ControlCenterController, onRelease: () -> Unit): Modifier =
+/** Vertical downward drag on the shade; [onRelease] settles the morph into full QS. */
+private fun Modifier.ccPullToExpand(
+    controller: ControlCenterController,
+    canStart: () -> Boolean = { true },
+    onRelease: () -> Unit,
+): Modifier =
     pointerInput(controller) {
         val full = 200.dp.toPx()
         val slop = viewConfiguration.touchSlop * 0.75f
@@ -722,7 +726,7 @@ private fun Modifier.ccPullToExpand(controller: ControlCenterController, onRelea
                 val delta = change.positionChange()
                 totalX += delta.x
                 totalY += delta.y
-                if (!pulling && totalY > slop && totalY > abs(totalX)) {
+                if (!pulling && totalY > slop && totalY > abs(totalX) && canStart()) {
                     pulling = true
                 }
                 if (pulling) {
@@ -1095,7 +1099,7 @@ private fun CcHeader(snapshot: CcSnapshot, controller: ControlCenterController) 
         Row(
             Modifier
                 .clip(CircleShape)
-                .background(scheme.surfaceContainerHigh.copy(alpha = 0.7f))
+                .background(if (isNotif) scheme.secondaryContainer else scheme.surfaceContainerHigh.copy(alpha = 0.7f))
                 .pointerInput(isNotif) {
                     detectTapGestures {
                         controller.qsExpansion.floatValue = if (isNotif) 1f else 0f
@@ -1125,7 +1129,7 @@ private fun CcHeader(snapshot: CcSnapshot, controller: ControlCenterController) 
         Row(
             Modifier
                 .clip(CircleShape)
-                .background(scheme.surfaceContainerHigh.copy(alpha = 0.7f))
+                .background(if (isNotif) scheme.secondaryContainer else scheme.surfaceContainerHigh.copy(alpha = 0.7f))
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
