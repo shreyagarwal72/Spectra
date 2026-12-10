@@ -1,5 +1,20 @@
 # Spectra Changelog
 
+## [v3.0.5] — 2026-12-10
+
+### Spectra v3.0.5 (305) - Polish & Bug Fixes Update
+
+Control Center no longer opens by itself when locking or unlocking.
+
+- Fixed Control Center opening when the screen turns off or on, or when unlocking to the launcher
+- Lock screen windows are no longer mistaken for the system shade
+
+#### 🐛 Bug Fixes
+- stop Control Center opening on lock, wake and unlock
+
+---
+
+
 ## [v3.0.4] — 2026-12-10
 
 ### Spectra v3.0.4 (304) - Polish & Bug Fixes Update

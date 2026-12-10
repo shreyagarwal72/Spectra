@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "3.0.5", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.5",
+    body: "### Spectra v3.0.5 (305) - Polish & Bug Fixes Update\n\nControl Center no longer opens by itself when locking or unlocking.\n\n- Fixed Control Center opening when the screen turns off or on, or when unlocking to the launcher\n- Lock screen windows are no longer mistaken for the system shade\n\n#### 🐛 Bug Fixes\n- stop Control Center opening on lock, wake and unlock"
+  },
+  {
     version: "3.0.4", date: "2026-12-10", url: "https://github.com/" + REPO + "/releases/tag/v3.0.4",
     body: "### Spectra v3.0.4 (304) - Polish & Bug Fixes Update\n\nControl Center notification actions are now a connected button group.\n\n- Notification actions share the row as one segmented group, so a long action no longer squeezes the next into a sliver\n- Media controls with long names show their icons instead\n\n#### 🎨 UI / Design\n- segmented connected button group for Control Center notification actions\n- match Pixel notification badge (+N pill, chevron) sizing in Control Center\n\n#### 🗒 Other\n- Revert \"ui: match Pixel notification badge (+N pill, chevron) sizing in Control Center\""
   },
