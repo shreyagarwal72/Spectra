@@ -188,7 +188,7 @@ object LockscreenWidgetsOverlay {
                         onUpdateConfig = { next ->
                             liveCfg = next
                             LockscreenWidgetsPrefs.save(app, next)
-                            layoutParams?.let { lp ->
+                            LockscreenWidgetsOverlay.layoutParams?.let { lp ->
                                 lp.x = (next.posX * density).toInt()
                                 lp.y = (next.topOffsetDp * density).toInt()
                                 runCatching { wm.updateViewLayout(container, lp) }

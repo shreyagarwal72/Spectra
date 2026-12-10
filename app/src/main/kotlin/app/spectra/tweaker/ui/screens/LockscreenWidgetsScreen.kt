@@ -80,7 +80,7 @@ import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalSettingsToggleRow
-import app.spectra.tweaker.ui.m3e.PetalSlider
+import app.spectra.tweaker.ui.m3e.PetalSliderRow
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
@@ -498,32 +498,37 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                     }
                     PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PetalSlider(
-                                label = "Frame Width (${cfg.frameWidthDp} dp)",
+                            PetalSliderRow(
+                                title = "Frame Width",
+                                valueLabel = "${cfg.frameWidthDp} dp",
                                 value = cfg.frameWidthDp.toFloat(),
                                 onValueChange = { v -> update { it.copy(frameWidthDp = v.roundToInt()) } },
                                 valueRange = 220f..440f,
                             )
-                            PetalSlider(
-                                label = "Top Offset (${cfg.topOffsetDp} dp)",
+                            PetalSliderRow(
+                                title = "Top Offset",
+                                valueLabel = "${cfg.topOffsetDp} dp",
                                 value = cfg.topOffsetDp.toFloat(),
                                 onValueChange = { v -> update { it.copy(topOffsetDp = v.roundToInt()) } },
                                 valueRange = 40f..560f,
                             )
-                            PetalSlider(
-                                label = "Frame Corner Radius (${cfg.cornerRadiusDp} dp)",
+                            PetalSliderRow(
+                                title = "Frame Corner Radius",
+                                valueLabel = "${cfg.cornerRadiusDp} dp",
                                 value = cfg.cornerRadiusDp.toFloat(),
                                 onValueChange = { v -> update { it.copy(cornerRadiusDp = v.roundToInt()) } },
                                 valueRange = 0f..36f,
                             )
-                            PetalSlider(
-                                label = "Widget Corner Radius (${cfg.widgetCornerRadiusDp} dp)",
+                            PetalSliderRow(
+                                title = "Widget Corner Radius",
+                                valueLabel = "${cfg.widgetCornerRadiusDp} dp",
                                 value = cfg.widgetCornerRadiusDp.toFloat(),
                                 onValueChange = { v -> update { it.copy(widgetCornerRadiusDp = v.roundToInt()) } },
                                 valueRange = 0f..28f,
                             )
-                            PetalSlider(
-                                label = "Opacity (${(cfg.alpha * 100).roundToInt()}%)",
+                            PetalSliderRow(
+                                title = "Opacity",
+                                valueLabel = "${(cfg.alpha * 100).roundToInt()}%",
                                 value = cfg.alpha,
                                 onValueChange = { v -> update { it.copy(alpha = v) } },
                                 valueRange = 0.25f..1.0f,
@@ -618,14 +623,16 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                                 selectedId = cfg.drawerHandleSide,
                                 onItemSelected = { side -> update { it.copy(drawerHandleSide = side) } },
                             )
-                            PetalSlider(
-                                label = "Handle Vertical Position (${(cfg.drawerHandleYPercent * 100).roundToInt()}%)",
+                            PetalSliderRow(
+                                title = "Handle Vertical Position",
+                                valueLabel = "${(cfg.drawerHandleYPercent * 100).roundToInt()}%",
                                 value = cfg.drawerHandleYPercent,
                                 onValueChange = { v -> update { it.copy(drawerHandleYPercent = v) } },
                                 valueRange = 0.15f..0.85f,
                             )
-                            PetalSlider(
-                                label = "Handle Height (${cfg.drawerHandleHeightDp} dp)",
+                            PetalSliderRow(
+                                title = "Handle Height",
+                                valueLabel = "${cfg.drawerHandleHeightDp} dp",
                                 value = cfg.drawerHandleHeightDp.toFloat(),
                                 onValueChange = { v -> update { it.copy(drawerHandleHeightDp = v.roundToInt()) } },
                                 valueRange = 48f..180f,
