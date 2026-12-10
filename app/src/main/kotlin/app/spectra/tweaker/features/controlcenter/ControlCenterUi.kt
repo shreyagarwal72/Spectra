@@ -239,6 +239,19 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
         snapshotFlow { controller.progress.floatValue }.collect { controller.applyBlur(it) }
     }
 
+    // Match Pixel NotificationPanelViewController.resetViews(): reset scroll and transient sheets
+    // on close so every reopen starts at the top.
+    LaunchedEffect(open) {
+        if (!open) {
+            scroll.scrollTo(0)
+            showOutputSheet = false
+            brightnessMirrorActive = false
+        }
+    }
+    LaunchedEffect(controller.panel.intValue) {
+        scroll.scrollTo(0)
+    }
+
     val scrimBase = if (dark) Color.Black else Color.White
     val dim = if (controller.hasBlur) cfg.dim else maxOf(cfg.dim, 0.6f)
 
@@ -1725,6 +1738,12 @@ private fun CcTileGrid(
         CcTiles.packRows(visible).chunked(rowsPerPage).ifEmpty { listOf(emptyList()) }
     }
     val pager = rememberPagerState { pages.size }
+    val open = controller.openState.value
+    LaunchedEffect(open) {
+        if (!open && pager.currentPage != 0) {
+            pager.scrollToPage(0)
+        }
+    }
     // A pager is only as tall as the page on screen, so a shorter page (fewer rows) made the
     // whole panel fold up while swiping and jump back on return. Pin the pager to the tallest
     // page: non-15 tiles are 72dp (large rows 154dp) with 10dp between rows, as in CcTileRows.
