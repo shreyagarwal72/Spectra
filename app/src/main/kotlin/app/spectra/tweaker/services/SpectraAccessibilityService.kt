@@ -323,6 +323,9 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        scope.launch(Dispatchers.IO) {
+            app.spectra.tweaker.features.displayscaling.PerAppDisplayScalingWatcher.recoverStaleState(this@SpectraAccessibilityService)
+        }
 
         // Do NOT override serviceInfo here — the XML config already sets all flags correctly.
         // Dynamically re-assigning serviceInfo with a bare AccessibilityServiceInfo() strips
@@ -862,7 +865,15 @@ class SpectraAccessibilityService : AccessibilityService() {
                 cls.contains("BottomSheet", ignoreCase = true)
             )
         if (!ours && !pkg.isNullOrBlank() && !isSystemUi && !isIme && !isTransient) {
-            currentForegroundPkg = pkg
+            if (currentForegroundPkg != pkg) {
+                currentForegroundPkg = pkg
+                scope.launch(Dispatchers.IO) {
+                    app.spectra.tweaker.features.displayscaling.PerAppDisplayScalingWatcher.onForegroundAppChanged(
+                        this@SpectraAccessibilityService,
+                        pkg,
+                    )
+                }
+            }
         }
 
         // Only close Control Center on real navigation (Home, Recents, or a new app launch).
@@ -1200,6 +1211,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         ccZone?.hide(); ccZone = null
         app.spectra.tweaker.features.controlcenter.CcPassThroughTrigger.stop(this)
         app.spectra.tweaker.features.controlcenter.CcShadeSuppressor.stop(this)
+        app.spectra.tweaker.features.displayscaling.PerAppDisplayScalingWatcher.restoreBaseline(this)
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         scope.cancel(); mainScope.cancel()
