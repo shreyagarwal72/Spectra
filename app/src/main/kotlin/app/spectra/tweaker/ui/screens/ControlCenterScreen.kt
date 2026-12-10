@@ -178,8 +178,15 @@ fun ControlCenterScreen(navController: NavController) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
+    var showAdvanced by remember { mutableStateOf(false) }
+
     fun <T> save(key: androidx.datastore.preferences.core.Preferences.Key<T>, value: T) {
-        scope.launch { AppPreferences.set(key, value) }
+        scope.launch {
+            AppPreferences.set(key, value)
+            if (value == false && (key == AppPreferences.CC_ENABLED || key == AppPreferences.CC_HIDE_SYSTEM_SHADE)) {
+                app.spectra.tweaker.features.controlcenter.CcShadeSuppressor.sync(context, false)
+            }
+        }
     }
 
     SpectraScaffold(
@@ -323,21 +330,10 @@ fun ControlCenterScreen(navController: NavController) {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
                                 icon = Icons.Rounded.Layers,
-                                title = "Cover System Quick Settings",
-                                subtitle = "Closes the system shade the moment it appears and opens this one",
-                                checked = coverQs,
-                                onCheckedChange = { save(AppPreferences.CC_COVER_QS, it) },
-                                position = pos,
-                                variant = variant,
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Layers,
-                                title = "Edge Swipe Zone",
-                                subtitle = "A thin strip at the top of the screen that follows your finger",
-                                checked = edgeZone,
-                                onCheckedChange = { save(AppPreferences.CC_EDGE_ZONE, it) },
+                                title = "Hide system shade (Shizuku)",
+                                subtitle = "Disables the stock shade while unlocked so it never flashes",
+                                checked = hideSystemShade,
+                                onCheckedChange = { save(AppPreferences.CC_HIDE_SYSTEM_SHADE, it) },
                                 position = pos,
                                 variant = variant,
                             )
@@ -349,28 +345,6 @@ fun ControlCenterScreen(navController: NavController) {
                                 subtitle = "Off keeps the system shade while the device is locked",
                                 checked = lockscreen,
                                 onCheckedChange = { save(AppPreferences.CC_LOCKSCREEN, it) },
-                                position = pos,
-                                variant = variant,
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Layers,
-                                title = "Pass-through touch (Shizuku)",
-                                subtitle = "Reads top-edge pulls without an overlay; falls back to edge zone if unavailable",
-                                checked = passThroughTouch,
-                                onCheckedChange = { save(AppPreferences.CC_PASSTHROUGH_TOUCH, it) },
-                                position = pos,
-                                variant = variant,
-                            )
-                        }
-                        row { pos, variant ->
-                            PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Layers,
-                                title = "Hide system shade (Shizuku)",
-                                subtitle = "Disables the stock shade while unlocked so it never flashes",
-                                checked = hideSystemShade,
-                                onCheckedChange = { save(AppPreferences.CC_HIDE_SYSTEM_SHADE, it) },
                                 position = pos,
                                 variant = variant,
                             )
@@ -430,33 +404,63 @@ fun ControlCenterScreen(navController: NavController) {
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
-                            Text("Zone height ${(zoneHeight * 100).toInt()}% of status bar", style = MaterialTheme.typography.labelLarge)
-                            PetalSlider(
-                                value = zoneHeight,
-                                onValueChange = { save(AppPreferences.CC_ZONE_HEIGHT, it) },
-                                valueRange = 0.5f..1.5f,
-                                modifier = Modifier.fillMaxWidth(),
+                            PetalSettingsToggleRow(
+                                icon = Icons.Rounded.Layers,
+                                title = "Advanced & Diagnostics",
+                                subtitle = "Edge zone tuning, Shizuku pass-through, and live debug stats",
+                                checked = showAdvanced,
+                                onCheckedChange = { showAdvanced = it },
                             )
-                            androidx.compose.material3.TextField(
-                                value = coverKeyword,
-                                onValueChange = { save(AppPreferences.CC_COVER_KEYWORD, it) },
-                                label = { Text("Shade keyword (optional)") },
-                                supportingText = { Text("Only if your language or OEM labels the system shade differently") },
-                                singleLine = true,
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                                colors = androidx.compose.material3.TextFieldDefaults.colors(
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                ),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Text(
-                                "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"} ($debugZoneBounds), touches=$debugTouchesSeen (rej=$debugTouchesRejected), last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms, blur=$debugBlurPath (crossBlur=$debugCrossBlur), passThrough=$debugPassThrough, suppress=$debugSuppress, lastSysUI=$debugLastSysUi${if (debugUnmapped.isNotEmpty()) ", unmapped=${debugUnmapped.joinToString(",")}" else ""}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            if (showAdvanced) {
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.Layers,
+                                    title = "Cover System Quick Settings",
+                                    subtitle = "Closes the system shade the moment it appears and opens this one",
+                                    checked = coverQs,
+                                    onCheckedChange = { save(AppPreferences.CC_COVER_QS, it) },
+                                )
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.Layers,
+                                    title = "Edge Swipe Zone",
+                                    subtitle = "A thin strip at the top of the screen that follows your finger",
+                                    checked = edgeZone,
+                                    onCheckedChange = { save(AppPreferences.CC_EDGE_ZONE, it) },
+                                )
+                                PetalSettingsToggleRow(
+                                    icon = Icons.Rounded.Layers,
+                                    title = "Pass-through touch (Shizuku)",
+                                    subtitle = "Reads top-edge pulls without an overlay; falls back to edge zone if unavailable",
+                                    checked = passThroughTouch,
+                                    onCheckedChange = { save(AppPreferences.CC_PASSTHROUGH_TOUCH, it) },
+                                )
+                                Text("Zone height ${(zoneHeight * 100).toInt()}% of status bar", style = MaterialTheme.typography.labelLarge)
+                                PetalSlider(
+                                    value = zoneHeight,
+                                    onValueChange = { save(AppPreferences.CC_ZONE_HEIGHT, it) },
+                                    valueRange = 0.5f..1.5f,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                androidx.compose.material3.TextField(
+                                    value = coverKeyword,
+                                    onValueChange = { save(AppPreferences.CC_COVER_KEYWORD, it) },
+                                    label = { Text("Shade keyword (optional)") },
+                                    supportingText = { Text("Only if your language or OEM labels the system shade differently") },
+                                    singleLine = true,
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                    colors = androidx.compose.material3.TextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                        unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    ),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Text(
+                                    "Debug: saved=$zoneSide (active=$debugSavedSide), window=${if (debugZoneAdded) "added" else "not added"} ($debugZoneBounds), touches=$debugTouchesSeen (rej=$debugTouchesRejected), last pull=$debugLastPull, firstFrame=${debugFirstFrameMs}ms, maxGap=${debugMaxGapMs}ms, blur=$debugBlurPath (crossBlur=$debugCrossBlur), passThrough=$debugPassThrough, suppress=$debugSuppress, lastSysUI=$debugLastSysUi${if (debugUnmapped.isNotEmpty()) ", unmapped=${debugUnmapped.joinToString(",")}" else ""}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

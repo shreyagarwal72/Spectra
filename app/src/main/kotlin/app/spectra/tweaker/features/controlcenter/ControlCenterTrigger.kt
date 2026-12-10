@@ -450,6 +450,7 @@ class ControlCenterEdgeZone(
  */
 object CcShadeSuppressor {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val clientDeathToken = android.os.Binder()
     private var serviceBinder: IBinder? = null
     private var bound = false
     private var desiredSuppressed = false
@@ -475,6 +476,8 @@ object CcShadeSuppressor {
             if (bound || serviceBinder != null) {
                 sendSuppressed(false)
                 stop(context)
+            } else {
+                killOrphanedSuppressProcesses()
             }
             CcDebugState.suppressStatus.value = "Off"
             return
@@ -538,6 +541,7 @@ object CcShadeSuppressor {
         try {
             data.writeInterfaceToken(CcShadeSuppressService.DESCRIPTOR)
             data.writeInt(if (suppressed) 1 else 0)
+            data.writeStrongBinder(clientDeathToken)
             b.transact(CcShadeSuppressService.TRANSACTION_SET_SUPPRESSED, data, reply, 0)
             reply.readException()
             val ok = reply.readInt() == 1
@@ -562,6 +566,18 @@ object CcShadeSuppressor {
         }
         bound = false
         desiredSuppressed = false
+        killOrphanedSuppressProcesses()
+    }
+
+    private fun killOrphanedSuppressProcesses() {
+        if (!app.spectra.tweaker.shizuku.ShizukuManager.isReady()) return
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching {
+                app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                    "for p in \$(ps -A -o PID,NAME | awk '/com\\.spectra\\.tweaker:cc_suppress/{print \$1}'); do kill -9 \$p; done",
+                )
+            }
+        }
     }
 }
 
@@ -574,6 +590,7 @@ object CcShadeSuppressor {
  */
 object CcPassThroughTrigger {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val clientDeathToken = android.os.Binder()
     private var serviceBinder: IBinder? = null
     private var bound = false
     private var conn: ServiceConnection? = null

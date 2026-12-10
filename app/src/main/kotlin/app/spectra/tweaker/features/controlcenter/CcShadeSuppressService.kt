@@ -18,12 +18,25 @@ class CcShadeSuppressService : Binder() {
 
     private val token = Binder()
     private var currentlySuppressed = false
+    private var linkedClient: IBinder? = null
+    private val clientDeathRecipient = IBinder.DeathRecipient {
+        applyFlags(false)
+        System.exit(0)
+    }
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         when (code) {
             TRANSACTION_SET_SUPPRESSED -> {
                 data.enforceInterface(DESCRIPTOR)
                 val suppress = data.readInt() == 1
+                if (data.dataAvail() > 0) {
+                    val client = data.readStrongBinder()
+                    if (client != null && client !== linkedClient) {
+                        runCatching { linkedClient?.unlinkToDeath(clientDeathRecipient, 0) }
+                        linkedClient = client
+                        runCatching { client.linkToDeath(clientDeathRecipient, 0) }
+                    }
+                }
                 val (ok, detail) = applyFlags(suppress)
                 reply?.writeNoException()
                 reply?.writeInt(if (ok) 1 else 0)
