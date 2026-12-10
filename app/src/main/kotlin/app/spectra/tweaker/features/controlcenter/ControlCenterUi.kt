@@ -2163,7 +2163,7 @@ private fun CcEditor(
                                         shape = RoundedCornerShape(34.dp),
                                     )
                             )
-                            AnimatedVisibility(
+                            androidx.compose.animation.AnimatedVisibility(
                                 visible = isSelected,
                                 enter = fadeIn(tween(140)) + scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)),
                                 exit = fadeOut(tween(100)) + scaleOut(targetScale = 0.6f, animationSpec = tween(100)),
@@ -2202,12 +2202,16 @@ private fun CcEditor(
                                             .background(scheme.primary)
                                     )
                                 }
-                            } else {
+                            }
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = !isSelected,
+                                enter = fadeIn(tween(140)) + scaleIn(initialScale = 0.6f, animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)),
+                                exit = fadeOut(tween(100)) + scaleOut(targetScale = 0.6f, animationSpec = tween(100)),
+                                modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp),
+                            ) {
                                 // Pixel removal badge: 24dp primaryContainer circle at (-4dp, 4dp) offset.
                                 Box(
                                     Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(top = 4.dp, end = 4.dp)
                                         .size(24.dp)
                                         .clip(CircleShape)
                                         .background(scheme.primaryContainer)
