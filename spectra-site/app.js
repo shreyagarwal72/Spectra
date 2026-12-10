@@ -10,8 +10,8 @@
   var RELEASES = "https://github.com/" + REPO + "/releases/latest";
   var API = "https://api.github.com/repos/" + REPO + "/releases/latest";
   var FALLBACK = {
-    version: "1.0.0",
-    date: "2026-11-01",
+    version: "2.9.7",
+    date: "2026-12-10",
     url: "https://github.com/" + REPO + "/releases/latest",
     size: null,
     sha: null

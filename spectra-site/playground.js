@@ -8,28 +8,6 @@
   var toast = function (m) { if (window.spToast) window.spToast(m); };
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Eye Dropper ---------- */
-  (function () {
-    var hex = "#006960", chip = $("#dp-chip"), out = $("#dp-hex"), msg = $("#dp-msg");
-    function set(h) { hex = h.toUpperCase(); chip.style.background = hex; out.textContent = hex; }
-    $("#dp-pick").addEventListener("click", function () {
-      if (!("EyeDropper" in window)) {
-        var i = document.createElement("input"); i.type = "color"; i.value = hex.toLowerCase();
-        i.addEventListener("input", function () { set(i.value); }); i.click();
-        msg.textContent = "Your browser has no screen picker, so here is a color chooser instead."; return;
-      }
-      new window.EyeDropper().open().then(function (r) { set(r.sRGBHex); msg.textContent = "Picked from your screen."; }).catch(function () {});
-    });
-    $("#dp-copy").addEventListener("click", function () { navigator.clipboard && navigator.clipboard.writeText(hex).then(function () { toast("Copied " + hex); }); });
-    $("#dp-seed").addEventListener("click", function () {
-      var r = document.documentElement.style;
-      r.setProperty("--primary", hex); r.setProperty("--on-primary", lum(hex) > .5 ? "#000" : "#fff");
-      r.setProperty("--primary-container", "color-mix(in srgb," + hex + " 26%, var(--sc))");
-      toast("Seed color applied to this page");
-    });
-    function lum(h) { var n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; }
-  })();
-
   /* ---------- Focus Soundscapes (Web Audio) ---------- */
   (function () {
     var btn = $("#snd-toggle"), ctx = null, gains = {}, playing = false;
@@ -74,30 +52,6 @@
     });
   })();
 
-  /* ---------- Device Info ---------- */
-  (function () {
-    var kv = $("#dev-kv"), n = navigator, rows = [];
-    function add(k, v) { if (v !== undefined && v !== null && v !== "") rows.push("<dt>" + k + "</dt><dd>" + String(v).replace(/</g, "&lt;") + "</dd>"); }
-    function render() { kv.innerHTML = rows.join(""); }
-    var ua = n.userAgentData;
-    add("Platform", (ua && ua.platform) || n.platform);
-    add("Browser", ua && ua.brands ? ua.brands.filter(function (b) { return !/Not/.test(b.brand); }).map(function (b) { return b.brand + " " + b.version; }).slice(-1)[0] : null);
-    add("CPU threads", n.hardwareConcurrency);
-    add("Memory", n.deviceMemory ? "≥ " + n.deviceMemory + " GB" : null);
-    add("Screen", screen.width + " × " + screen.height + " @" + (devicePixelRatio || 1).toFixed(2) + "x");
-    add("Color depth", screen.colorDepth + "-bit");
-    add("Touch points", n.maxTouchPoints);
-    add("Network", n.connection ? (n.connection.effectiveType || "").toUpperCase() + (n.connection.downlink ? " · " + n.connection.downlink + " Mb/s" : "") : null);
-    add("Language", n.language);
-    add("Time zone", Intl.DateTimeFormat().resolvedOptions().timeZone);
-    render();
-    if (ua && ua.getHighEntropyValues) ua.getHighEntropyValues(["model", "platformVersion"]).then(function (h) {
-      if (h.model) { rows.unshift("<dt>Model</dt><dd>" + h.model.replace(/</g, "&lt;") + "</dd>"); }
-      if (h.platformVersion && /Android/i.test(ua.platform)) rows.splice(1, 0, "<dt>Android</dt><dd>" + h.platformVersion + "</dd>");
-      render();
-    }).catch(function () {});
-  })();
-
   /* ---------- Charging animation + Battery API ---------- */
   (function () {
     var el = $("#chg"), pct = $("#chg-pct"), note = $("#chg-note");
@@ -132,47 +86,6 @@
     });
     // idle demo sway
     if (!reduce) { var t = 0, idle = setInterval(function () { if (btn.disabled) return clearInterval(idle); t += .05; needle.style.rotate = Math.sin(t) * 25 + "deg"; bub.style.left = 50 + Math.sin(t * 1.3) * 12 + "%"; }, 60); }
-  })();
-
-  /* ---------- Benchmark ---------- */
-  (function () {
-    var btn = $("#bench-run"), out = $("#bench-score"), bar = $("#bench-bar"), note = $("#bench-note");
-    function pass() { var t0 = performance.now(), x = 0; for (var i = 1; i < 6e6; i++) { x += Math.sqrt(i) * Math.sin(i) / i; } var dt = performance.now() - t0; return { dt: dt, x: x }; }
-    btn.addEventListener("click", function () {
-      btn.setAttribute("aria-busy", "true"); out.textContent = "…"; bar.style.width = "0";
-      var times = [], k = 0;
-      (function step() {
-        setTimeout(function () {
-          times.push(pass().dt); k++; bar.style.width = (k / 3 * 100) + "%";
-          if (k < 3) return step();
-          var best = Math.min.apply(null, times), score = Math.round(600000 / best);
-          out.textContent = score.toLocaleString(); btn.removeAttribute("aria-busy");
-          note.textContent = "Best pass " + best.toFixed(0) + " ms. Flagship phones score about 8,000+. The app also tests RAM and storage.";
-        }, 60);
-      })();
-    });
-  })();
-
-  /* ---------- Touch Hz + dead pixel ---------- */
-  (function () {
-    var pad = $("#touch-pad"), hz = $("#touch-hz"), stamps = [];
-    pad.addEventListener("pointermove", function (e) {
-      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      evs.forEach(function (c) { stamps.push(c.timeStamp); });
-      var now = e.timeStamp; while (stamps.length && now - stamps[0] > 500) stamps.shift();
-      hz.textContent = Math.round(stamps.length * 2) + " Hz";
-    });
-    pad.addEventListener("pointerleave", function () { stamps = []; setTimeout(function () { hz.textContent = "0 Hz"; }, 400); });
-    $("#pixel-btn").addEventListener("click", function () {
-      var cols = ["#ff0000", "#00ff00", "#0000ff", "#ffffff", "#000000"], i = 0, d = document.createElement("div");
-      d.style.cssText = "position:fixed;inset:0;z-index:999;cursor:pointer;background:" + cols[0];
-      d.setAttribute("role", "button"); d.setAttribute("aria-label", "Dead pixel test. Tap to change color, Escape to close.");
-      function close() { d.remove(); document.removeEventListener("keydown", key); if (document.fullscreenElement) document.exitFullscreen(); }
-      function key(e) { if (e.key === "Escape") close(); }
-      d.addEventListener("click", function () { i++; if (i >= cols.length) close(); else d.style.background = cols[i]; });
-      document.addEventListener("keydown", key); document.body.appendChild(d);
-      if (d.requestFullscreen) d.requestFullscreen().catch(function () {});
-    });
   })();
 
   /* ---------- Screensaver ---------- */

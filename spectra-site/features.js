@@ -48,49 +48,60 @@
   window.SP_FI = FI;
   // [name, subtitle, category, icon, hue, privilege, detail]
   var F = [
-    ["Flagship Unlocks", "Z Tweaks blur, glow, 120Hz & OEM overrides", "Flagship Unlocks", "star", "#7c4dff", "Shizuku", "Per-OEM and cross-device feature, FPS and AI unlocks, with a SystemUI soft-restart through Shizuku."],
     ["Shake for Torch", "Shake phone to toggle flashlight", "Gestures", "bolt", "#ff9800", "None", "Instant flashlight toggle with adjustable shake sensitivity."],
     ["Twist for Camera", "Twist wrist to open camera", "Gestures", "camera", "#009688", "None", "A double-twist wrist gesture launches the camera."],
     ["Double Tap Back", "Double-tap back for torch or app", "Gestures", "touch", "#673ab7", "Accessibility", "Double-tap the back of the device to trigger the torch, a screenshot or any app."],
     ["Flip to DND", "Flip face-down to enable Do Not Disturb", "Gestures", "dnd", "#3f51b5", "DND access", "Place the device face-down to toggle Do Not Disturb."],
     ["Charging Animation", "Expressive M3E animation when charger connects", "Gestures", "battery", "#ffb300", "Overlay", "M3E Bloom, M3E Pill, Lightning, Ripple, Pulse and Fire charging overlays."],
-    ["Screen-Off Actions", "Long-press buttons while screen is off", "Power & Buttons", "lock", "#607d8b", "Accessibility", "Fast hardware volume and power shortcuts while the screen is off."],
     ["Built-in Equalizer", "Tune audio with 5-band EQ", "Audio & Haptics", "eq", "#4caf50", "None", "5-band audio EQ with presets and bass boost."],
     ["Volume Booster", "Amplify audio beyond system limits", "Audio & Haptics", "volume", "#f44336", "None", "Gain boost beyond the default media limits."],
     ["Volume Styles", "Custom volume panel styles", "Audio & Haptics", "tune", "#00bcd4", "Overlay", "Custom on-screen volume panel themes."],
+    ["Live Caption", "Offline, private captions for phone audio", "Audio & Haptics", "eq", "#3f51b5", "", "Offline, private captions for phone audio."],
     ["Custom Haptics", "Customize tap & scroll vibration", "Audio & Haptics", "vibe", "#9c27b0", "Accessibility", "Fine-tuned haptic feedback for taps and scrolling."],
     ["Custom Sounds", "Lock, unlock, tap & charging sounds", "Audio & Haptics", "volume", "#ffc107", "Modify settings", "Replace lock, unlock, tap and charger sounds."],
     ["Focus Soundscapes", "Offline noise & binaural beats", "Audio & Haptics", "wave", "#00897b", "None", "Procedural ambient mixer: rain, brown and pink noise, wind and binaural beats."],
     ["Mixed Audio", "Simultaneous media & per-app mute", "Audio & Haptics", "music", "#00bcd4", "Shizuku", "Control PLAY_AUDIO and TAKE_AUDIO_FOCUS per app so multiple media apps play together or stay muted."],
     ["SoundMaster", "Per-app volume, multi-output & EQ", "Audio & Haptics", "eq", "#7c4dff", "Shizuku + Mic", "Independent per-app volume (0–200% boost), multi-device routing, stereo balance, 3-band EQ and auto-profile persistence."],
-    ["Custom QS Tiles", "12 Quick Settings tiles & 3 M3E widgets", "Customization", "tiles", "#00897b", "Modify settings", "12 QS tiles (Private DNS, Universal PiP, Mono Audio, Show Taps, Clean Caches, Torch, DND, Soundscapes, Hail) plus 3 dynamic Monet home widgets."],
-    ["Eye Dropper", "Pick any color from your screen", "Customization", "drop", "#2196f3", "Overlay", "On-screen pixel color sampler."],
+    ["Flagship Unlocks", "Z Tweaks blur, glow, 120Hz & OEM overrides", "Customization", "star", "#7c4dff", "Shizuku", "Per-OEM and cross-device feature, FPS and AI unlocks, with a SystemUI soft-restart through Shizuku."],
+    ["Control Center", "M3E replacement for the quick settings shade", "Customization", "tiles", "#7c4dff", "", "M3E replacement for the quick settings shade."],
+    ["Lock Screen Widgets", "Glanceable Pixel lockscreen carousel, quick toggles & Hub", "Customization", "tiles", "#00b8d4", "", "Glanceable Pixel lockscreen carousel, quick toggles & Hub."],
+    ["Custom QS Tiles", "Add Spectra Quick Settings tiles", "Customization", "tiles", "#00897b", "Modify settings", "Add Spectra Quick Settings tiles."],
+    ["AR Enabler", "Check ARCore support & install it on unlisted phones", "Customization", "tiles", "#00bcd4", "", "Check ARCore support & install it on unlisted phones."],
+    ["OS Level Blur", "Toggle system-wide window & compositor blur", "Customization", "tiles", "#7e57c2", "", "Toggle system-wide window & compositor blur."],
     ["Theme Patcher", "Unlock Oppo/Realme/OnePlus Theme Store trials", "Customization", "magic", "#e91e63", "Shizuku", "Monitors trial flags for themes, fonts and live wallpapers on OPlus devices and clears expiration."],
-    ["Sensor Lab", "Compass, magnetometer, level & lux meter", "Sensors", "compass", "#f44336", "None", "Animated compass, magnetometer, bubble level, lux light meter and dB sound meter."],
     ["Screensaver", "Beautiful screensaver themes", "Visuals", "moonstar", "#1565c0", "None", "Interactive DreamService: clock, matrix rain, orbs, space and retro themes."],
     ["Media Lab", "Upscale, strip EXIF & compress WebP", "Visuals", "magic", "#7c4dff", "None", "Offline 2×/4×/8× upscaling, EXIF stripper, WebP converter and wallpaper color extractor."],
     ["Universal PiP", "Force Picture-in-Picture for any app", "Visuals", "cast", "#009688", "Shizuku", "Creates a virtual overlay display via Shizuku with a floating media and ad-skip remote."],
-    ["App Freezer", "Freeze, hide or suspend apps", "Productivity", "snow", "#2196f3", "Shizuku", "The Hail engine: freeze, hide or suspend apps via Shizuku, Dhizuku, root or Device Owner."],
+    ["Extra Dim", "Dim screen beyond minimum brightness", "Visuals", "moonstar", "#5c6bc0", "", "Dim screen beyond minimum brightness."],
+    ["Notification Hub", "History log, auto-dismiss & snooze rules", "Productivity", "star", "#ff6d00", "", "History log, auto-dismiss & snooze rules."],
+    ["Spectra Studio", "Customization for your phone's OS", "Productivity", "star", "#00b8d4", "", "Customization for your phone's OS."],
+    ["Spectra Flows", "Automate any trigger → action rule", "Productivity", "star", "#6200ea", "", "Automate any trigger → action rule."],
     ["Charge Limit Alarm", "Alert when battery hits your set limit", "Productivity", "alarm", "#ff9800", "Notifications", "Threshold alarms so you can unplug at your chosen charge level."],
-    ["Task Manager", "View & kill running processes", "Device & System", "chip", "#2196f3", "Shizuku", "Live process and RAM inspector with pull-to-refresh."],
-    ["Terminal", "Run local or Shizuku shell commands", "Device & System", "term", "#1b5e20", "Optional Shizuku", "Local and Shizuku ADB shell runner with 10 themes."],
-    ["Intent Shell", "Run Shizuku commands from Tasker & MacroDroid", "Device & System", "term", "#00897b", "Shizuku", "Key-authenticated broadcast receiver for Tasker, MacroDroid and Automate with 5-minute brute-force lockout."],
-    ["Debloater", "UAD-backed system app disabler & remover", "Device & System", "broom", "#f44336", "Shizuku", "Universal Android Debloater database with safety tiers, multi-select batch disable/uninstall and JSON profile export/import."],
-    ["LookBack", "Downgrade installed apps without losing data", "Device & System", "device", "#3f51b5", "Shizuku", "Pick an APK and install an older version in-place using pm install -r -d."],
-    ["Cache Cleaner", "Clear app caches via Shizuku", "Device & System", "broom", "#ff9800", "Shizuku", "One-pass cache cleanup across installed apps."],
-    ["Secondary Display", "Text, teleprompter & desk clock on external screen", "Device & System", "cast", "#1565c0", "None", "External display projection and virtual screens."],
-    ["Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", "Device & System", "ratio", "#7c4dff", "Shizuku", "DPI and resolution overrides that revert after 15 seconds unless you confirm."],
-    ["LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", "Device & System", "wifi", "#00897b", "None", "Local network scanner with link speed and DNS latency."],
-    ["Private DNS", "No-VPN system DNS-over-TLS controller (ADNS)", "Device & System", "wifi", "#1565c0", "Shizuku", "Configure Android Private DNS (AdGuard, Cloudflare, Quad9, Google, OpenDNS, NextDNS or custom hostname) with per-Wi-Fi rules, QS tile and widget."],
-    ["Shizuku Bridge", "Manage privileged shell access", "Device & System", "key", "#00897b", "Shizuku", "Check, request and manage Shizuku privileges in one place."],
+    ["Cache Cleaner", "App cache, junk files & scheduled cleaning", "System controls", "broom", "#ff9800", "Shizuku", "One-pass cache cleanup across installed apps."],
+    ["Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", "System controls", "ratio", "#7c4dff", "Shizuku", "DPI and resolution overrides that revert after 15 seconds unless you confirm."],
+    ["GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", "System controls", "tune", "#6a1b9a", "", "Switch the system graphics API between Vulkan and OpenGL."],
+    ["OLED Pixel Saver", "Hardware-level subpixel black grid saving 11% to 50% battery", "System controls", "tune", "#2e7d32", "", "Hardware-level subpixel black grid saving 11% to 50% battery."],
+    ["Accessibility Manager", "Toggle & keep-alive accessibility services", "System controls", "tune", "#3949ab", "", "Toggle & keep-alive accessibility services."],
+    ["System Tuner", "Hidden status bar, QS, display & radio settings with undo", "System controls", "tune", "#00897b", "", "Hidden status bar, QS, display & radio settings with undo."],
+    ["Settings Time Machine", "Snapshot, diff & revert every system setting", "System controls", "tune", "#5e35b1", "", "Snapshot, diff & revert every system setting."],
+    ["LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", "Network", "wifi", "#00897b", "None", "Local network scanner with link speed and DNS latency."],
+    ["Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", "Network", "wifi", "#00897b", "", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list."],
+    ["Signal Lock", "Lock Wi-Fi band and mobile network mode", "Network", "wifi", "#00bcd4", "", "Lock Wi-Fi band and mobile network mode."],
+    ["Activity Studio", "Launch any activity, pin shortcuts & run with extras", "Developer & Power", "term", "#5e35b1", "", "Launch any activity, pin shortcuts & run with extras."],
+    ["Task Manager", "View & kill running processes", "Developer & Power", "chip", "#2196f3", "Shizuku", "Live process and RAM inspector with pull-to-refresh."],
+    ["Terminal", "Run local or Shizuku shell commands", "Developer & Power", "term", "#1b5e20", "Optional Shizuku", "Local and Shizuku ADB shell runner with 10 themes."],
+    ["Debloater", "UAD-backed disabler & remover with undo", "Developer & Power", "broom", "#f44336", "Shizuku", "Universal Android Debloater database with safety tiers, multi-select batch disable/uninstall and JSON profile export/import."],
+    ["Shizuku Bridge", "Manage privileged shell access", "Developer & Power", "key", "#00897b", "Shizuku", "Check, request and manage Shizuku privileges in one place."],
     ["Security Motion Alert", "Alert when device is moved", "Security", "shield", "#f44336", "None", "Anti-theft siren that fires when the phone is moved."],
+    ["Intruder Selfie", "Photo of whoever tries to unlock your phone", "Security", "shield", "#c62828", "", "Photo of whoever tries to unlock your phone."],
+    ["Fake Shutdown", "Simulate power-off while keeping anti-theft active", "Security", "shield", "#37474f", "", "Simulate power-off while keeping anti-theft active."],
     ["APK & Permission Auditor", "Audit sensitive permissions & export APKs", "Security", "shield", "#00897b", "None", "Inspect APKs for permissions, signatures, SDK targets and security flags."],
+    ["Temporary Permissions", "Grant a permission for minutes, auto-revoked after", "Security", "shield", "#00838f", "", "Grant a permission for minutes, auto-revoked after."],
     ["Privacy & Standby Guard", "Clipboard wipe, cam/mic log & standby buckets", "Security", "shield", "#673ab7", "Optional Shizuku", "Clipboard auto-clear, permission audits and FLAG_SECURE screenshot blocking."],
     ["Walkie Talkie", "Push-to-talk over Wi-Fi Direct", "Communication", "mic", "#009688", "None", "Local push-to-talk between nearby phones, no internet needed."],
     ["Fake Call", "Simulate an incoming call", "Communication", "phone", "#4caf50", "None", "OEM-styled simulated incoming calls."],
+    ["Sensor Lab", "Compass, magnetometer, level & lux meter", "Sensors", "compass", "#f44336", "None", "Animated compass, magnetometer, bubble level, lux light meter and dB sound meter."],
     ["Battery Health", "Battery stats & OEM data", "Sensors", "battery", "#2e7d32", "Optional Shizuku", "Maximum capacity measurement, cycle count and health stats."],
-    ["Device Info", "Full hardware & software specs", "Sensors", "device", "#1976d2", "None", "Hardware, SoC and software diagnostics plus a hidden activity launcher."],
-    ["Hardware Benchmark", "CPU, RAM, Storage, Display & Touch tester", "Sensors", "speed", "#7c4dff", "None", "Clean-room CPU, RAM and storage benchmarks plus dead-pixel and touch-Hz testers."],
     ["Music Reactive Light", "Flash & vibrate to music beats", "Music & Light", "music", "#ff5722", "None", "Beat-synced flashlight pulse and vibration."],
     ["Music Leveler", "Animated equalizer bar across screen", "Music & Light", "bars", "#03a9f4", "Overlay", "Animated overlay bars that dance to your music."]
   ];
@@ -144,9 +155,9 @@
       row: function (f) {
         return '<details class="frow" id="' + slug(f[0]) + '"><summary>' + badge(f) +
           '<span class="frow__txt"><strong>' + esc(f[0]) + "</strong><span>" + esc(f[1]) + "</span></span>" +
-          '<span class="priv priv--' + slug(f[5]) + '">' + esc(f[5] === "None" ? "No setup" : f[5]) + "</span>" +
+          (f[5] ? '<span class="priv priv--' + slug(f[5]) + '">' + esc(f[5] === "None" ? "No setup" : f[5]) + "</span>" : "") +
           '<svg class="icon frow__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>' +
-          '<div class="frow__body"><p>' + esc(f[6]) + '</p><p class="meta">Category: ' + esc(f[2]) + " · Needs: " + esc(f[5] === "None" ? "nothing extra" : f[5]) +
+          '<div class="frow__body"><p>' + esc(f[6]) + '</p><p class="meta">Category: ' + esc(f[2]) + (f[5] ? " · Needs: " + esc(f[5] === "None" ? "nothing extra" : f[5]) : "") +
           (f[5].indexOf("Shizuku") > -1 || f[5] === "Accessibility" || f[5] === "Overlay" ? ' · <a href="permissions.html">How to grant</a>' : "") + "</p></div></details>";
       }
     });
@@ -170,7 +181,7 @@
           '<svg class="icon" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span>' + esc(f[0]) + "</span></div>" +
           '<div class="mhero">' + badge(f) + "<strong>" + esc(f[0]) + "</strong><span>" + esc(f[6]) + "</span></div>" +
           '<div class="group mgroup"><label class="mtoggle"><span>Enable<small>' + esc(f[1]) + '</small></span><input type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>' +
-          '<div class="mline"><span>Needs</span><b>' + esc(f[5] === "None" ? "No setup" : f[5]) + "</b></div>" +
+          (f[5] ? '<div class="mline"><span>Needs</span><b>' + esc(f[5] === "None" ? "No setup" : f[5]) + "</b></div>" : "") +
           '<div class="mline"><span>Category</span><b>' + esc(f[2]) + "</b></div></div>" +
           '<a class="btn btn--sm mmore" href="features.html#' + slug(f[0]) + '">Read more</a>';
         mini.classList.add("is-detail");

@@ -1,17 +1,17 @@
 # Spectra
 
-> Spectra is a free, open-source (GPL-3.0-or-later) Android app for Android 12+ that bundles 45+ system tweaks and utilities into one Material 3 Expressive interface. Most tools work without root; power tools use Shizuku (or Dhizuku / Device Owner). No ads, no analytics, no tracking.
+> Spectra is a free, open-source (GPL-3.0-or-later) Android app for Android 12+ that bundles 56 system tweaks and utilities into one Material 3 Expressive interface. Most tools work without root; power tools use Shizuku. No ads, no analytics, no tracking.
 
 Key facts:
-- Latest version: 1.1.0
+- Latest version: 2.9.7
 - Platform: Android 12 (SDK 31) or newer; built with Kotlin and Jetpack Compose
 - Get it: https://github.com/shreyagarwal72/Spectra/releases/latest (APK)
 - Source: https://github.com/shreyagarwal72/Spectra
 
 ## Pages
-- [Spectra: Free Android Tweaks & Utilities, No Root (Shizuku)](https://spectra-tweaker.pages.dev/): Spectra packs 45+ Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Private DNS, blur and more.
-- [All Spectra Features: 45+ Android Tweaks & Tools](https://spectra-tweaker.pages.dev/features): Search and filter every Spectra tool by category and the permission it needs: gestures, audio, display, privacy, Shizuku power tools and widgets.
-- [Live Playground: Try Spectra Tools in Your Browser](https://spectra-tweaker.pages.dev/playground): Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.
+- [Spectra: Free Android Tweaks & Utilities, No Root (Shizuku)](https://spectra-tweaker.pages.dev/): Spectra packs 56 Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Control Center, blur and more.
+- [All Spectra Features: 56 Android Tweaks & Tools](https://spectra-tweaker.pages.dev/features): Search and filter every Spectra tool by category and the permission it needs: gestures, audio, display, privacy, Shizuku power tools and widgets.
+- [Live Playground: Try Spectra Tools in Your Browser](https://spectra-tweaker.pages.dev/playground): Try web versions of Spectra tools right in your browser: soundscapes, sensors, charging animation, screensaver and more. No install needed.
 - [Download Spectra APK for Android (Free, Open Source)](https://spectra-tweaker.pages.dev/download): Download the latest Spectra APK for Android 12+ from GitHub Releases, verify the file and keep it updated with the built-in updater.
 - [Spectra Changelog: New Features & Fixes](https://spectra-tweaker.pages.dev/changelog): Every Spectra release with its new tools, fixes and improvements, fetched live from GitHub Releases. See what changed in the latest version.
 - [Rate Spectra · Ratings & Reviews](https://spectra-tweaker.pages.dev/reviews): Loving Spectra? Leave an honest rating and review, no account needed. Read what others think of the free Material 3 Expressive Android tweak app.
@@ -19,7 +19,7 @@ Key facts:
 - [Spectra Permissions & Shizuku Setup Guide](https://spectra-tweaker.pages.dev/permissions): What each Spectra permission does, which features need it, and a step-by-step guide to setting up Shizuku over wireless debugging, no root needed.
 - [Spectra Support: Get Help & Report Bugs](https://spectra-tweaker.pages.dev/support): Get help with Spectra, report bugs on GitHub, request features and join the Telegram community. What to include for a fast fix.
 - [Spectra Design Language: Material 3 Expressive](https://spectra-tweaker.pages.dev/design): Spectra's Material 3 Expressive and Petal design language, live: shapes, colour palettes, typography, motion and components you can try.
-- [Spectra Architecture: How the App Is Built](https://spectra-tweaker.pages.dev/architecture): How Spectra is built: Kotlin and Jetpack Compose UI, background services, Shizuku and Dhizuku privilege bridges and the Hail freeze engine.
+- [Spectra Architecture: How the App Is Built](https://spectra-tweaker.pages.dev/architecture): How Spectra is built: Kotlin and Jetpack Compose UI, background services, Shizuku, root and wireless ADB privilege bridges.
 - [Spectra Privacy Policy](https://spectra-tweaker.pages.dev/privacy): Spectra has no ads, analytics or tracking and keeps your data on your phone. The only exception is an optional public review you choose to post.
 - [Spectra Terms of Use](https://spectra-tweaker.pages.dev/terms): Terms of use for the Spectra Android app and website: GPL-3.0 licence, no warranty, acceptable use of power tools and how to contact us.
 - [Spectra Licenses & Open-Source Credits](https://spectra-tweaker.pages.dev/licenses): Spectra's GPL-3.0-or-later licence and the open-source projects, libraries and fonts it builds on, with credits to their authors.
@@ -28,10 +28,10 @@ Key facts:
 ## FAQ
 
 ### What is Spectra?
-Spectra is a free, open-source Android app that bundles 40-plus system tweaks and utilities into one Material 3 Expressive interface: gestures, audio tools, Shizuku-powered system controls, diagnostics and privacy tools.
+Spectra is a free, open-source Android app that bundles 56 system tweaks and utilities into one Material 3 Expressive interface: gestures, audio tools, Shizuku-powered system controls, diagnostics and privacy tools.
 
 ### Which Android versions are supported?
-Android 12 (SDK 31) or newer. Spectra targets Android 16 (SDK 36). Predictive back needs Android 14+.
+Android 12 (SDK 31) or newer. Spectra targets Android SDK 37. Predictive back needs Android 14+.
 
 ### Is it really free? Are there ads?
 Yes, it is free, with no ads, no in-app purchases and no tracking. It is licensed under GPL-3.0-or-later.
@@ -40,7 +40,7 @@ Yes, it is free, with no ads, no in-app purchases and no tracking. It is license
 Tools only run when you enable them. Gesture tools use low-power sensor batching, and you can turn off any tool from its screen or hide it from Home with Visible Features.
 
 ### Do I need root?
-No. Most tools work on a stock phone. Power tools such as App Freezer, Cache Cleaner, Task Manager, Display Scaling and Flagship Unlocks need elevated access, which Shizuku provides without root.
+No. Most tools work on a stock phone. Power tools such as Debloater, Cache Cleaner, Task Manager, Display Scaling and Flagship Unlocks need elevated access, which Shizuku provides without root.
 
 ### How do I set up Shizuku?
 Install Shizuku. Turn on Developer options and Wireless debugging, pair, then tap Start in Shizuku. Open Spectra → Shizuku Bridge and tap Request permission. Full guide on the permissions page.
@@ -48,14 +48,8 @@ Install Shizuku. Turn on Developer options and Wireless debugging, pair, then ta
 ### Shizuku stopped after a reboot. Why?
 Shizuku started over Wireless debugging stops when the phone restarts. Start it again in the Shizuku app. With root, Shizuku can start itself on boot.
 
-### What is Dhizuku and Device Owner?
-Alternative privilege providers supported by App Freezer (the Hail engine). Dhizuku shares Device Owner rights; Device Owner mode can freeze apps without Shizuku but must be set via ADB on a phone without accounts.
-
 ### Can Display Scaling break my phone?
 It uses safe presets only, and every change reverts after 15 seconds unless you confirm it. If the screen becomes unusable, just wait.
-
-### What does App Freezer actually do?
-It disables, hides or suspends apps you choose so they cannot run in the background. Unfreeze any time from App Freezer, the Quick Settings tile or a home-screen shortcut. Avoid freezing system apps you do not recognize.
 
 ### Are Flagship Unlocks safe?
 They change system settings flags through Shizuku and can soft-restart SystemUI. Settings are reversible from the same screen. Some OEM firmwares ignore or reset certain flags.

@@ -11,9 +11,9 @@ TODAY = datetime.date.today().isoformat()
 PAGES = {
     # page id: (title, description, extra scripts)
     "index": ("Spectra: Free Android Tweaks & Utilities, No Root (Shizuku)",
-              "Spectra packs 45+ Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Private DNS, blur and more.", ["features.js"]),
-    "features": ("All Spectra Features: 45+ Android Tweaks & Tools", "Search and filter every Spectra tool by category and the permission it needs: gestures, audio, display, privacy, Shizuku power tools and widgets.", ["features.js"]),
-    "playground": ("Live Playground: Try Spectra Tools in Your Browser", "Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.", ["playground.js"]),
+              "Spectra packs 56 Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Control Center, blur and more.", ["features.js"]),
+    "features": ("All Spectra Features: 56 Android Tweaks & Tools", "Search and filter every Spectra tool by category and the permission it needs: gestures, audio, display, privacy, Shizuku power tools and widgets.", ["features.js"]),
+    "playground": ("Live Playground: Try Spectra Tools in Your Browser", "Try web versions of Spectra tools right in your browser: soundscapes, sensors, charging animation, screensaver and more. No install needed.", ["playground.js"]),
     "download": ("Download Spectra APK for Android (Free, Open Source)", "Download the latest Spectra APK for Android 12+ from GitHub Releases, verify the file and keep it updated with the built-in updater.", []),
     "changelog": ("Spectra Changelog: New Features & Fixes", "Every Spectra release with its new tools, fixes and improvements, fetched live from GitHub Releases. See what changed in the latest version.", ["changelog.js"]),
     "reviews": ("Rate Spectra · Ratings & Reviews", "Loving Spectra? Leave an honest rating and review, no account needed. Read what others think of the free Material 3 Expressive Android tweak app.", ["reviews-config.js"]),
@@ -21,7 +21,7 @@ PAGES = {
     "permissions": ("Spectra Permissions & Shizuku Setup Guide", "What each Spectra permission does, which features need it, and a step-by-step guide to setting up Shizuku over wireless debugging, no root needed.", []),
     "support": ("Spectra Support: Get Help & Report Bugs", "Get help with Spectra, report bugs on GitHub, request features and join the Telegram community. What to include for a fast fix.", []),
     "design": ("Spectra Design Language: Material 3 Expressive", "Spectra's Material 3 Expressive and Petal design language, live: shapes, colour palettes, typography, motion and components you can try.", []),
-    "architecture": ("Spectra Architecture: How the App Is Built", "How Spectra is built: Kotlin and Jetpack Compose UI, background services, Shizuku and Dhizuku privilege bridges and the Hail freeze engine.", []),
+    "architecture": ("Spectra Architecture: How the App Is Built", "How Spectra is built: Kotlin and Jetpack Compose UI, background services, Shizuku, root and wireless ADB privilege bridges.", []),
     "privacy": ("Spectra Privacy Policy", "Spectra has no ads, analytics or tracking and keeps your data on your phone. The only exception is an optional public review you choose to post.", []),
     "terms": ("Spectra Terms of Use", "Terms of use for the Spectra Android app and website: GPL-3.0 licence, no warranty, acceptable use of power tools and how to contact us.", []),
     "licenses": ("Spectra Licenses & Open-Source Credits", "Spectra's GPL-3.0-or-later licence and the open-source projects, libraries and fonts it builds on, with credits to their authors.", []),
@@ -36,7 +36,7 @@ HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="keywords" content="Spectra, Android tweaks, Material 3 Expressive, M3E, Shizuku, App Freezer, Android utility, Jetpack Compose, open source, battery health, equalizer">
+<meta name="keywords" content="Spectra, Android tweaks, Material 3 Expressive, M3E, Shizuku, Control Center, Android utility, Jetpack Compose, open source, battery health, equalizer">
 <meta name="author" content="Vanshu (@shreyagarwal72)">
 <meta name="application-name" content="Spectra">
 <meta name="robots" content="{robots}">
@@ -119,8 +119,8 @@ def build_json_ld(pid, title, desc, url):
             "license": "https://www.gnu.org/licenses/gpl-3.0.html",
             "isAccessibleForFree": True,
             "downloadUrl": "https://github.com/shreyagarwal72/Spectra/releases/latest",
-            "featureList": ["45+ Android tweaks and utilities", "Shizuku and Dhizuku power tools without root",
-                            "App Freezer (Hail engine)", "Gesture tools", "Audio tools", "Private DNS",
+            "featureList": ["56 Android tweaks and utilities", "Shizuku power tools without root",
+                            "Material 3 Expressive Control Center", "Gesture tools", "Audio tools", "Offline Live Caption",
                             "Display scaling with safe auto-revert", "Material 3 Expressive design"],
             "author": {"@type": "Person", "name": "Vanshu", "url": "https://github.com/shreyagarwal72"},
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -142,7 +142,7 @@ def build_json_ld(pid, title, desc, url):
 def build_llms_txt():
     lines = [
         "# Spectra", "",
-        "> Spectra is a free, open-source (GPL-3.0-or-later) Android app for Android 12+ that bundles 45+ system tweaks and utilities into one Material 3 Expressive interface. Most tools work without root; power tools use Shizuku (or Dhizuku / Device Owner). No ads, no analytics, no tracking.", "",
+        "> Spectra is a free, open-source (GPL-3.0-or-later) Android app for Android 12+ that bundles 56 system tweaks and utilities into one Material 3 Expressive interface. Most tools work without root; power tools use Shizuku. No ads, no analytics, no tracking.", "",
         "Key facts:",
         f"- Latest version: {app_version()}",
         "- Platform: Android 12 (SDK 31) or newer; built with Kotlin and Jetpack Compose",

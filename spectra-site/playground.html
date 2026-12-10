@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Live Playground: Try Spectra Tools in Your Browser</title>
-<meta name="description" content="Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.">
-<meta name="keywords" content="Spectra, Android tweaks, Material 3 Expressive, M3E, Shizuku, App Freezer, Android utility, Jetpack Compose, open source, battery health, equalizer">
+<meta name="description" content="Try web versions of Spectra tools right in your browser: soundscapes, sensors, charging animation, screensaver and more. No install needed.">
+<meta name="keywords" content="Spectra, Android tweaks, Material 3 Expressive, M3E, Shizuku, Control Center, Android utility, Jetpack Compose, open source, battery health, equalizer">
 <meta name="author" content="Vanshu (@shreyagarwal72)">
 <meta name="application-name" content="Spectra">
 <meta name="robots" content="index, follow">
@@ -22,7 +22,7 @@
 <meta property="og:site_name" content="Spectra">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Live Playground: Try Spectra Tools in Your Browser">
-<meta property="og:description" content="Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.">
+<meta property="og:description" content="Try web versions of Spectra tools right in your browser: soundscapes, sensors, charging animation, screensaver and more. No install needed.">
 <meta property="og:url" content="https://spectra-tweaker.pages.dev/playground">
 <meta property="og:image" content="https://spectra-tweaker.pages.dev/assets/icons/icon-512.png">
 <meta property="og:image:type" content="image/png">
@@ -31,10 +31,10 @@
 <meta property="og:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Live Playground: Try Spectra Tools in Your Browser">
-<meta name="twitter:description" content="Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.">
+<meta name="twitter:description" content="Try web versions of Spectra tools right in your browser: soundscapes, sensors, charging animation, screensaver and more. No install needed.">
 <meta name="twitter:image" content="https://spectra-tweaker.pages.dev/assets/icons/icon-512.png">
 <meta name="twitter:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Live Playground: Try Spectra Tools in Your Browser","description":"Try web versions of Spectra tools right in your browser: eye dropper, soundscapes, sensors, benchmark, touch tester and more. No install needed.","url":"https://spectra-tweaker.pages.dev/playground","isPartOf":{"@type":"WebSite","@id":"https://spectra-tweaker.pages.dev/#website","name":"Spectra","url":"https://spectra-tweaker.pages.dev/","inLanguage":"en"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://spectra-tweaker.pages.dev/"},{"@type":"ListItem","position":2,"name":"Live Playground","item":"https://spectra-tweaker.pages.dev/playground"}]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Live Playground: Try Spectra Tools in Your Browser","description":"Try web versions of Spectra tools right in your browser: soundscapes, sensors, charging animation, screensaver and more. No install needed.","url":"https://spectra-tweaker.pages.dev/playground","isPartOf":{"@type":"WebSite","@id":"https://spectra-tweaker.pages.dev/#website","name":"Spectra","url":"https://spectra-tweaker.pages.dev/","inLanguage":"en"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://spectra-tweaker.pages.dev/"},{"@type":"ListItem","position":2,"name":"Live Playground","item":"https://spectra-tweaker.pages.dev/playground"}]}}</script>
 <script>/* apply saved theme before paint */(function(){window.__spT0=performance.now();var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")})();</script>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -45,12 +45,8 @@
 <main id="main" tabindex="-1">
 <section class="page-hero"><div class="container"><h1>Live playground</h1><p class="lead">Web versions of Spectra tools that run right here in your browser. The real ones go much further on your phone, but these show the idea.</p></div></section>
 <section class="section--tight"><div class="container">
-<div class="callout callout--info" style="margin-bottom:20px"><i data-i="info"></i><div><p>Nothing here leaves your browser. Some demos depend on browser support: Eye Dropper needs Chrome or Edge on desktop, sensors need a phone, battery info needs Chrome.</p></div></div>
+<div class="callout callout--info" style="margin-bottom:20px"><i data-i="info"></i><div><p>Nothing here leaves your browser. Some demos depend on browser support: sensors need a phone, battery info needs Chrome.</p></div></div>
 <div class="pg-grid">
-
-<article class="pg" id="pg-dropper"><div class="pg__head"><span class="shape shape--sm shape--cookie" aria-hidden="true"><i data-i="brush"></i></span><div><h2>Eye Dropper</h2><p>Pick any color from your screen</p></div></div>
-<div class="pg__stage"><div class="swatch-out"><span class="chipc" id="dp-chip"></span><div><code id="dp-hex">#006960</code><p class="pg__note" id="dp-msg">Tap Pick, then click anywhere on screen.</p></div></div></div>
-<div class="pg__actions"><button class="btn" type="button" id="dp-pick">Pick a color</button><button class="btn btn--tonal" type="button" id="dp-copy"><i data-i="copy"></i>Copy</button><button class="btn btn--text" type="button" id="dp-seed">Use as site color</button></div></article>
 
 <article class="pg" id="pg-sound"><div class="pg__head"><span class="shape shape--sm shape--sunny" aria-hidden="true"><i data-i="support"></i></span><div><h2>Focus Soundscapes</h2><p>Procedural noise, generated live</p></div></div>
 <div class="pg__stage"><div class="mix">
@@ -59,9 +55,6 @@
 <label>Pink noise<input type="range" min="0" max="100" value="0" data-snd="pink"></label>
 <label>Binaural 10&nbsp;Hz<input type="range" min="0" max="100" value="0" data-snd="bin"></label></div></div>
 <div class="pg__actions"><button class="btn" type="button" id="snd-toggle" aria-pressed="false">Play</button></div><p class="pg__note">Use headphones for binaural beats.</p></article>
-
-<article class="pg" id="pg-device"><div class="pg__head"><span class="shape shape--sm shape--clover" aria-hidden="true"><i data-i="home"></i></span><div><h2>Device Info</h2><p>What this device tells the web</p></div></div>
-<div class="pg__stage"><dl class="kv" id="dev-kv"></dl></div></article>
 
 <article class="pg" id="pg-battery"><div class="pg__head"><span class="shape shape--sm shape--flower" aria-hidden="true"><i data-i="check"></i></span><div><h2>Charging Animation</h2><p>M3E Bloom, Pill and Pulse styles</p></div></div>
 <div class="pg__stage"><div class="charge" id="chg" data-style="bloom"><span class="charge__ring"></span><span class="charge__ring"></span><span class="charge__ring"></span><span class="charge__shape"></span><span class="charge__pct" id="chg-pct">—</span></div></div>
@@ -73,14 +66,6 @@
 <div class="level" aria-hidden="true"><span class="level__bubble" id="lvl-bubble"></span></div>
 <p class="pg__note" id="sens-read" aria-live="polite">Heading —°, tilt —°</p></div>
 <div class="pg__actions"><button class="btn btn--tonal" type="button" id="sens-start">Start sensors</button></div></article>
-
-<article class="pg" id="pg-bench"><div class="pg__head"><span class="shape shape--sm shape--sunny" aria-hidden="true"><i data-i="flow"></i></span><div><h2>Hardware Benchmark</h2><p>Quick single-thread CPU score</p></div></div>
-<div class="pg__stage"><div style="text-align:center;width:100%"><div class="bench-out" id="bench-score">—</div><div class="meter" style="margin-top:12px"><i id="bench-bar"></i></div><p class="pg__note" id="bench-note" style="margin-top:8px">Runs 3 short math passes. Higher is faster.</p></div></div>
-<div class="pg__actions"><button class="btn" type="button" id="bench-run"><span class="loader loader--sm" aria-hidden="true"></span><span>Run benchmark</span></button></div></article>
-
-<article class="pg" id="pg-touch"><div class="pg__head"><span class="shape shape--sm shape--clover" aria-hidden="true"><i data-i="check"></i></span><div><h2>Touch-Hz Tester</h2><p>How often your screen reports input</p></div></div>
-<div class="touch-pad" id="touch-pad"><div><b id="touch-hz">0 Hz</b>Move a finger or mouse here</div></div>
-<div class="pg__actions"><button class="btn btn--tonal" type="button" id="pixel-btn">Dead-pixel test</button></div><p class="pg__note">The pixel test fills the screen with solid colors. Tap to cycle, Esc to exit.</p></article>
 
 <article class="pg" id="pg-saver"><div class="pg__head"><span class="shape shape--sm shape--flower" aria-hidden="true"><i data-i="moon"></i></span><div><h2>Screensaver</h2><p>Clock over live themes</p></div></div>
 <div class="saver"><canvas id="saver-cv"></canvas><div class="saver__clock" id="saver-clock">00:00</div></div>

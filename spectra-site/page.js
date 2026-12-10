@@ -46,10 +46,10 @@
     ["features.html", "Features", "grid", "features"],
     ["download.html", "Download", "download", "download"],
     ["playground.html", "Playground", "spark", "playground"],
-    ["changelog.html", "Changelog", "log", "changelog"]
+    ["reviews.html", "Reviews", "star", "reviews"]
   ];
   var MORE = [
-    ["reviews.html", "Ratings & reviews", "star", "reviews"],
+    ["changelog.html", "Changelog", "log", "changelog"],
     ["faq.html", "FAQ", "faq", "faq"],
     ["permissions.html", "Permissions & Shizuku", "key", "permissions"],
     ["support.html", "Support", "support", "support"],
@@ -116,7 +116,7 @@
   var footer =
     '<footer class="site-footer"><div class="container"><div class="footer-grid">' +
     '<div class="footer-brand"><a class="brand" href="index.html"><img src="assets/icons/icon-192.png" width="44" height="44" alt="" loading="lazy"><span>Spectra</span></a>' +
-    '<p>A Material 3 Expressive tweak and utility suite for Android. 41 tools, one app. Free and open source under GPL-3.0-or-later.</p></div>' +
+    '<p>A Material 3 Expressive tweak and utility suite for Android. 56 tools, one app. Free and open source under GPL-3.0-or-later.</p></div>' +
     '<div class="footer-col"><h2>App</h2><ul><li><a href="features.html">All features</a></li><li><a href="playground.html">Live playground</a></li><li><a href="download.html">Download</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="permissions.html">Permissions &amp; Shizuku</a></li></ul></div>' +
     '<div class="footer-col"><h2>Project</h2><ul><li><a href="design.html">Design language</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="licenses.html">Licenses and credits</a></li><li><a href="code-of-conduct.html">Code of conduct</a></li></ul></div>' +
     '<div class="footer-col"><h2>Help</h2><ul><li><a href="reviews.html">Ratings &amp; reviews</a></li><li><a href="faq.html">FAQ</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/' + REPO + '" rel="noopener">Source on GitHub</a></li><li><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></li></ul></div>' +
