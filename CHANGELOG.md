@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v2.8.5] — 2026-12-10
+
+### Spectra v2.8.5 (285) - Pixel Seamless Shade Transitions & Effortless Close
+
+- Moved `ccSwipeToClose` to a non-translating outer wrapper so `VelocityTracker` measures true screen-space finger velocity without `translationY` dampening.
+- Made swipe-to-close scroll-aware (works whenever scrolled to bottom or non-scrollable) and added symmetric `quickUpSwipe` + responsive close thresholds (`computeSettleTarget`) so a light upward flick closes both Notification Panel and Control Center effortlessly.
+- Added Pixel-style `AnimatedContent` + `animateContentSize` spring transitions when morphing between Notification Panel (`CcQsPeek`) and full Control Center.
+
+#### ✨ New Features
+- **controlcenter**: seamless Pixel panel morph and effortless swipe-to-close
+- **controlcenter**: add multi-variant torch sliders, Shizuku fallback and Pixel dual-target tile
+
+#### 🐛 Bug Fixes
+- **controlcenter**: import mutableIntStateOf for torch level slider state
+
+---
+
+
 ## [v2.8.3] — 2026-12-09
 
 ### Spectra v2.8.3 (283) - Pixel Flagship Control Center Animations & UX
