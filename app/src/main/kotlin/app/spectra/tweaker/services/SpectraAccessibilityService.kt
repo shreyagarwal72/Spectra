@@ -176,6 +176,11 @@ class SpectraAccessibilityService : AccessibilityService() {
                     isScreenOn = true
                     syncControlCenterZone()
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
+                    app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.closeDrawer(ctx)
+                    app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.syncHandle(
+                        ctx,
+                        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    )
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
                 }
                 Intent.ACTION_SCREEN_ON -> {
@@ -195,10 +200,18 @@ class SpectraAccessibilityService : AccessibilityService() {
                         app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isEnabled(ctx) &&
                         keyguardManager?.isKeyguardLocked == true
                     ) {
-                        app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.show(
-                            ctx,
-                            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                        )
+                        val lwCfg = app.spectra.tweaker.features.lockscreen.LockscreenWidgetsPrefs.load(ctx)
+                        val isLand = ctx.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                        val hasNotifs = app.spectra.tweaker.features.controlcenter.CcNotificationStore.items.value.isNotEmpty()
+                        val hideNow = (!lwCfg.showOnMainLockScreen) ||
+                            (lwCfg.hideInLandscape && isLand) ||
+                            (lwCfg.hideOnNotifications && hasNotifs)
+                        if (!hideNow) {
+                            app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.show(
+                                ctx,
+                                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                            )
+                        }
                     }
                 }
             }
@@ -325,6 +338,12 @@ class SpectraAccessibilityService : AccessibilityService() {
         instance = this
         scope.launch(Dispatchers.IO) {
             app.spectra.tweaker.features.displayscaling.PerAppDisplayScalingWatcher.recoverStaleState(this@SpectraAccessibilityService)
+        }
+        mainScope.launch {
+            app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.syncHandle(
+                this@SpectraAccessibilityService,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            )
         }
 
         // Do NOT override serviceInfo here — the XML config already sets all flags correctly.
@@ -873,6 +892,36 @@ class SpectraAccessibilityService : AccessibilityService() {
                         pkg,
                     )
                 }
+                val lwCfg = app.spectra.tweaker.features.lockscreen.LockscreenWidgetsPrefs.load(this)
+                if (pkg in lwCfg.hideOnApps) {
+                    app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.dismissHandle(this)
+                } else {
+                    app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.syncHandle(
+                        this,
+                        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    )
+                }
+            }
+        }
+        if (isSystemUi && keyguardManager?.isKeyguardLocked == true &&
+            app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isEnabled(this)
+        ) {
+            val lwCfg = app.spectra.tweaker.features.lockscreen.LockscreenWidgetsPrefs.load(this)
+            val clsLower = cls.orEmpty().lowercase()
+            val isSecurity = "bouncer" in clsLower || "pin" in clsLower || "password" in clsLower ||
+                "pattern" in clsLower || "biometric" in clsLower
+            val isShade = "shade" in clsLower || "notificationpanel" in clsLower
+            if ((lwCfg.hideOnSecurityPage && isSecurity) ||
+                (lwCfg.hideOnNotificationShade && isShade && !lwCfg.showInNotificationCenter)
+            ) {
+                app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(this)
+            } else if (lwCfg.showInNotificationCenter && isShade &&
+                !app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isShowing()
+            ) {
+                app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.show(
+                    this,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                )
             }
         }
 
@@ -1212,6 +1261,10 @@ class SpectraAccessibilityService : AccessibilityService() {
         app.spectra.tweaker.features.controlcenter.CcPassThroughTrigger.stop(this)
         app.spectra.tweaker.features.controlcenter.CcShadeSuppressor.stop(this)
         app.spectra.tweaker.features.displayscaling.PerAppDisplayScalingWatcher.restoreBaseline(this)
+        app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(this)
+        app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.dismissHandle(this)
+        app.spectra.tweaker.features.lockscreen.LockscreenDrawerOverlay.closeDrawer(this)
+        app.spectra.tweaker.features.lockscreen.LockscreenAppWidgetHost.stopListening(this)
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         scope.cancel(); mainScope.cancel()

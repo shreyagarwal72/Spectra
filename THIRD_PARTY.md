@@ -92,3 +92,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/AhmetCanArslan/CustomAnimator
 - **License**: GPL-3.0 (compatible with Spectra's `GPL-3.0-or-later`)
 - **Usage**: Display Scaling (`features/displayscaling/`, `DisplayScalingScreen`) adapts CustomAnimator's Smallest Width (dp) <-> DPI scaling, dual Shizuku/`WRITE_SECURE_SETTINGS` backend, saved width presets, Quick Settings tile, and per-app Smallest Width overrides (`FORCE_RESIZE_APP` compat sync) in Spectra's M3E UI.
+
+## LockscreenWidgets (`zacharee/LockscreenWidgets`)
+- **Source**: https://github.com/zacharee/LockscreenWidgets
+- **License**: MIT
+- **Usage**: Lock Screen Widgets (`features/lockscreen/`, `LockscreenWidgetsScreen`) adapts LockscreenWidgets' hosted `AppWidgetHost` frame & side widget drawer, on-screen drag/resize edit mode, touch protection, masked mode, blur, and smart visibility rules in Spectra's M3E UI.
