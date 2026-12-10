@@ -5,6 +5,7 @@ import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
 import app.spectra.tweaker.features.systemsettings.SettingsNamespace
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -15,8 +16,10 @@ import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.os.UserManager
 import android.provider.AlarmClock
 import android.provider.Settings
+import android.service.quicksettings.TileService
 import android.util.TypedValue
 import android.view.Display
 import app.spectra.tweaker.features.hotspot.HotspotManagerHelper
@@ -145,7 +148,6 @@ object CcActions {
                             if (ok) anyOk = true
                         }
                         if (anyOk) CcResult.OK
-                        else if (shell("cmd statusbar click-tile flashlight")) CcResult.OK
                         else CcResult(false, lastErr?.message ?: "Unable to toggle flashlight.")
                     }
                 }
@@ -199,6 +201,9 @@ object CcActions {
 
                 CcTiles.INVERSION ->
                     putSecureToggle(context, Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED, v, "Color inversion", Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
+                CcTiles.COLOR_CORRECTION ->
+                    putSecureToggle(context, "accessibility_display_daltonizer_enabled", v, "Color correction", Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 
                 CcTiles.NIGHT_LIGHT ->
                     putSecureToggle(context, "night_display_activated", v, "Night Light", Intent("android.settings.NIGHT_DISPLAY_SETTINGS"))
@@ -325,7 +330,7 @@ object CcActions {
             } ?: return false
             if (level <= 0) {
                 val ok = runCatching { cm.setTorchMode(camId, false) }.isSuccess
-                if (!ok) return shell("cmd statusbar click-tile flashlight")
+                if (!ok) return false
             } else {
                 val max = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     (cm.getCameraCharacteristics(camId)
@@ -340,7 +345,7 @@ object CcActions {
                         cm.setTorchMode(camId, true)
                     }
                 }.isSuccess
-                if (!ok) return shell("cmd statusbar click-tile flashlight")
+                if (!ok) return false
             }
             true
         }.getOrDefault(false)
@@ -375,13 +380,161 @@ object CcActions {
 
     /** Presses another app's Quick Settings tile through SystemUI (needs Shizuku, ADB or root). */
     suspend fun clickCustomTile(component: String): Boolean = withContext(Dispatchers.IO) {
-        if (shell("cmd statusbar click-tile $component")) return@withContext true
-        shell("cmd statusbar add-tile $component && cmd statusbar click-tile $component")
+        // Never pass a bare spec name to `cmd statusbar click-tile`: ColorOS SystemUI crashes
+        // with NullPointerException when ComponentName.unflattenFromString returns null.
+        val flat = ComponentName.unflattenFromString(component)?.flattenToString() ?: return@withContext false
+        if (shell("cmd statusbar click-tile $flat")) return@withContext true
+        shell("cmd statusbar add-tile $flat && cmd statusbar click-tile $flat")
     }
 
-    /** Presses a built-in SystemUI Quick Settings tile by spec name (e.g. "controls", "screenrecord"). */
-    suspend fun clickSystemTile(spec: String): Boolean = withContext(Dispatchers.IO) {
-        shell("cmd statusbar click-tile $spec")
+    /**
+     * Runs a built-in action tile without passing bare spec names to `cmd statusbar click-tile`
+     * (which crashes SystemUI on ColorOS/Oplus when ComponentName.unflattenFromString returns null).
+     */
+    suspend fun performSystemTileAction(context: Context, id: String): CcResult = withContext(Dispatchers.IO) {
+        when (id) {
+            CcTiles.SCREEN_RECORD -> {
+                val tileComp = findTileServiceComponent(
+                    context,
+                    candidates = listOf(
+                        "com.oplus.screenrecorder/com.oplus.screenrecorder.floatwindow.services.QuickPanelService",
+                        "com.coloros.screenrecorder/com.coloros.screenrecorder.floatwindow.services.QuickPanelService",
+                    ),
+                    packageHints = listOf("screenrecorder"),
+                )
+                if (tileComp != null && clickCustomTile(tileComp)) {
+                    return@withContext CcResult.OK
+                }
+                val fallback = resolveFirstActivity(
+                    context,
+                    listOfNotNull(
+                        Intent("oplus.intent.action.SCREEN_RECORDER_JUMP"),
+                        Intent().setClassName("com.android.systemui", "com.android.systemui.screenrecord.ScreenRecordDialogActivity"),
+                        Intent().setClassName("com.oplus.screenrecorder", "com.oplus.screenrecorder.MainActivity"),
+                        Intent("oplus.intent.action.SCREENRECORDER_SETTINGS"),
+                    ),
+                )
+                if (fallback != null) CcResult(false, fallback = fallback)
+                else CcResult(false, "Screen recorder is not available on this device.")
+            }
+
+            CcTiles.QR_SCANNER -> {
+                val fallback = resolveFirstActivity(
+                    context,
+                    listOfNotNull(
+                        Intent("com.android.systemui.qs.tiles.QRCodeScannerTile"),
+                        Intent("com.google.android.gms.action.SHOW_QR_CODE_SCANNER"),
+                        context.packageManager.getLaunchIntentForPackage("com.coloros.ocrscanner"),
+                    ),
+                )
+                if (fallback != null) CcResult(false, fallback = fallback)
+                else CcResult(false, "QR scanner is not available on this device.")
+            }
+
+            CcTiles.DEVICE_CONTROLS -> {
+                val fallback = resolveFirstActivity(
+                    context,
+                    listOfNotNull(
+                        Intent("android.service.controls.action.CONTROLS"),
+                        Intent().setClassName("com.android.systemui", "com.android.systemui.controls.ui.ControlsActivity"),
+                        context.packageManager.getLaunchIntentForPackage("com.google.android.apps.chromecast.app"),
+                    ),
+                ) ?: detailsIntent(id)
+                if (fallback != null) CcResult(false, fallback = fallback)
+                else CcResult(false, "Device controls are not available on this device.")
+            }
+
+            CcTiles.WALLET -> {
+                val fallback = resolveFirstActivity(
+                    context,
+                    listOfNotNull(
+                        Intent("android.service.quickaccesswallet.QuickAccessWalletService"),
+                        Intent().setClassName("com.android.systemui", "com.android.systemui.wallet.ui.WalletActivity"),
+                        context.packageManager.getLaunchIntentForPackage("com.google.android.apps.walletnfcrel"),
+                        context.packageManager.getLaunchIntentForPackage("com.finshell.wallet"),
+                    ),
+                ) ?: detailsIntent(id)
+                if (fallback != null) CcResult(false, fallback = fallback)
+                else CcResult(false, "Wallet app is not installed.")
+            }
+
+            CcTiles.HEARING_DEVICES -> {
+                val fallback = resolveFirstActivity(
+                    context,
+                    listOf(
+                        Intent("android.settings.HEARING_DEVICES_SETTINGS"),
+                        Intent("android.settings.HEARING_AIDS_SETTINGS"),
+                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                    ),
+                ) ?: detailsIntent(id)
+                CcResult(false, fallback = fallback)
+            }
+
+            CcTiles.WORK_PROFILE -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val um = context.getSystemService(UserManager::class.java)
+                    val workProfile = runCatching {
+                        um?.userProfiles?.firstOrNull { it != android.os.Process.myUserHandle() }
+                    }.getOrNull()
+                    if (um != null && workProfile != null) {
+                        val toggled = runCatching {
+                            um.requestQuietModeEnabled(!um.isQuietModeEnabled(workProfile), workProfile)
+                        }.getOrDefault(false)
+                        if (toggled) return@withContext CcResult.OK
+                    }
+                }
+                CcResult(false, fallback = detailsIntent(id))
+            }
+
+            CcTiles.RECORD_ISSUE -> {
+                val fallback = resolveFirstActivity(
+                    context,
+                    listOf(
+                        Intent().setClassName("com.android.systemui", "com.android.systemui.recordissue.RecordIssueDialog"),
+                        Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+                        Intent(Settings.ACTION_SETTINGS),
+                    ),
+                ) ?: detailsIntent(id)
+                CcResult(false, fallback = fallback)
+            }
+
+            else -> CcResult(false, fallback = detailsIntent(id))
+        }
+    }
+
+    private fun resolveFirstActivity(context: Context, candidates: List<Intent>): Intent? {
+        val pm = context.packageManager
+        for (intent in candidates) {
+            if (runCatching { pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) }.getOrNull() != null) {
+                return newTask(intent)
+            }
+        }
+        return null
+    }
+
+    private fun findTileServiceComponent(
+        context: Context,
+        candidates: List<String>,
+        packageHints: List<String>,
+    ): String? {
+        val services = runCatching {
+            context.packageManager.queryIntentServices(
+                Intent(TileService.ACTION_QS_TILE),
+                PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_DEFAULT_ONLY,
+            )
+        }.getOrDefault(emptyList())
+        val available = services.mapNotNull { ri ->
+            val si = ri.serviceInfo ?: return@mapNotNull null
+            ComponentName(si.packageName, si.name).flattenToString()
+        }
+        for (c in candidates) {
+            val normalized = ComponentName.unflattenFromString(c)?.flattenToString() ?: continue
+            if (normalized in available) return normalized
+        }
+        return available.firstOrNull { comp ->
+            val pkg = comp.substringBefore('/')
+            packageHints.any { hint -> pkg.contains(hint, ignoreCase = true) }
+        }
     }
 
     /**

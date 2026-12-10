@@ -74,6 +74,7 @@ data class CcSnapshot(
     val darkOn: Boolean = false,
     val nfcOn: Boolean = false,
     val inversionOn: Boolean = false,
+    val colorCorrectionOn: Boolean = false,
     val nightLightOn: Boolean = false,
     val extraDimOn: Boolean = false,
     val oneHandedOn: Boolean = false,
@@ -159,6 +160,7 @@ class CcStateHolder(context: Context) {
             CcTiles.DARK -> s.darkOn
             CcTiles.NFC -> s.nfcOn
             CcTiles.INVERSION -> s.inversionOn
+            CcTiles.COLOR_CORRECTION -> s.colorCorrectionOn
             CcTiles.NIGHT_LIGHT -> s.nightLightOn
             CcTiles.EXTRA_DIM -> s.extraDimOn
             CcTiles.ONE_HANDED -> s.oneHandedOn
@@ -199,7 +201,7 @@ class CcStateHolder(context: Context) {
             CcTiles.SCREEN_RECORD -> "Tap to record"
             CcTiles.FONT -> "${(s.fontScale * 100f).roundToInt()}%"
             CcTiles.LOCK, CcTiles.POWER,
-            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE -> ""
+            CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.WORK_PROFILE -> ""
             else -> if (on) "On" else "Off"
         }
     }
@@ -436,6 +438,7 @@ class CcStateHolder(context: Context) {
                 Configuration.UI_MODE_NIGHT_YES,
             nfcOn = runCatching { nfc?.isEnabled == true }.getOrDefault(false),
             inversionOn = runCatching { Settings.Secure.getInt(cr, Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED, 0) == 1 }.getOrDefault(false),
+            colorCorrectionOn = runCatching { Settings.Secure.getInt(cr, "accessibility_display_daltonizer_enabled", 0) == 1 }.getOrDefault(false),
             nightLightOn = runCatching { Settings.Secure.getInt(cr, "night_display_activated", 0) == 1 }.getOrDefault(false),
             extraDimOn = runCatching { Settings.Secure.getInt(cr, "reduce_bright_colors_activated", 0) == 1 }.getOrDefault(false),
             oneHandedOn = runCatching { Settings.Secure.getInt(cr, "one_handed_mode_enabled", 0) == 1 }.getOrDefault(false),

@@ -158,7 +158,7 @@ object CcTiles {
         CcTileSpec(QR_SCANNER, "QR scanner", Icons.Rounded.QrCodeScanner, kind = CcKind.ACTION, shortLabel = "QR scan"),
         CcTileSpec(SCREEN_RECORD, "Screen record", Icons.Rounded.FiberManualRecord, kind = CcKind.ACTION, shortLabel = "Record"),
         CcTileSpec(WORK_PROFILE, "Work profile", Icons.Rounded.Work, kind = CcKind.ACTION, shortLabel = "Work"),
-        CcTileSpec(COLOR_CORRECTION, "Color correction", Icons.Rounded.Contrast, kind = CcKind.ACTION, shortLabel = "Colors"),
+        CcTileSpec(COLOR_CORRECTION, "Color correction", Icons.Rounded.Contrast, shortLabel = "Colors"),
         CcTileSpec(HEARING_DEVICES, "Hearing devices", Icons.Rounded.Hearing, kind = CcKind.ACTION, shortLabel = "Hearing"),
         CcTileSpec(WALLET, "Wallet", Icons.Rounded.Wallet, kind = CcKind.ACTION),
         CcTileSpec(RECORD_ISSUE, "Record issue", Icons.Rounded.BugReport, kind = CcKind.ACTION, shortLabel = "Bug"),

@@ -898,14 +898,13 @@ class ControlCenterController(
                 state.requestRefresh(150L)
             }
             CcTiles.DEVICE_CONTROLS, CcTiles.QR_SCANNER, CcTiles.SCREEN_RECORD, CcTiles.WORK_PROFILE,
-            CcTiles.COLOR_CORRECTION, CcTiles.HEARING_DEVICES, CcTiles.WALLET, CcTiles.RECORD_ISSUE -> scope.launch {
-                if (!CcActions.clickSystemTile(spec.id)) {
-                    val fallback = CcActions.detailsIntent(spec.id)
-                    if (fallback != null) {
-                        launch(fallback)
-                    } else {
-                        toast("${spec.label} needs Shizuku, wireless ADB or root.")
-                    }
+            CcTiles.HEARING_DEVICES, CcTiles.WALLET, CcTiles.RECORD_ISSUE -> scope.launch {
+                val result = CcActions.performSystemTileAction(app, spec.id)
+                if (result.ok) {
+                    if (spec.id == CcTiles.SCREEN_RECORD) close()
+                } else {
+                    result.message?.let { toast(it) }
+                    result.fallback?.let { launch(it) }
                 }
             }
         }
