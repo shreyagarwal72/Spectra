@@ -4,10 +4,17 @@ package app.spectra.tweaker.features.controlcenter
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
+import android.text.format.DateFormat
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -16,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,15 +32,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClearAll
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,17 +53,15 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import android.text.format.DateFormat
 import java.util.Date
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 data class CcNotifAction(
     val title: String,
@@ -63,13 +74,32 @@ data class CcNotif(
     val app: String,
     val title: String,
     val text: String,
+    val bigText: String = "",
     val time: Long,
     val icon: Bitmap?,
+    val largeIcon: Bitmap? = null,
     val clearable: Boolean,
     val autoCancel: Boolean,
     val intent: PendingIntent?,
     val actions: List<CcNotifAction> = emptyList(),
 )
+
+/** Pixel M3 Expressive connected corner radii (topDp, bottomDp) for a stacked notification item. */
+internal fun notifCornerRadii(index: Int, total: Int): Pair<Float, Float> = when {
+    total <= 1 -> 24f to 24f
+    index <= 0 -> 24f to 6f
+    index >= total - 1 -> 6f to 24f
+    else -> 6f to 6f
+}
+
+/** Preserves first-seen order while grouping consecutive or matching keys together. */
+internal fun <T> groupNotifsByKey(items: List<T>, keySelector: (T) -> String): List<List<T>> {
+    val map = LinkedHashMap<String, MutableList<T>>()
+    for (item in items) {
+        map.getOrPut(keySelector(item)) { mutableListOf() }.add(item)
+    }
+    return map.values.toList()
+}
 
 /**
  * Active notifications for the Spectra notification panel. It is fed by [app.spectra.tweaker.services.SpectraNotificationListenerService],
@@ -102,23 +132,32 @@ object CcNotificationStore {
                 if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return@mapNotNull null
                 val extras = n.extras
                 val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-                val text = (extras.getCharSequence(Notification.EXTRA_TEXT)
-                    ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty()
-                if (title.isBlank() && text.isBlank()) return@mapNotNull null
+                val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+                val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                    ?.joinToString("\n") { it.toString() }.orEmpty()
+                val big = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: "")
+                    .ifBlank { lines }
+                val primaryText = text.ifBlank { big }
+                if (title.isBlank() && primaryText.isBlank()) return@mapNotNull null
                 val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(sbn.packageName, 0)).toString() }
                     .getOrDefault(sbn.packageName)
                 val actions = n.actions.orEmpty()
                     .filter { it.title != null && it.actionIntent != null && it.remoteInputs.isNullOrEmpty() }
                     .take(3)
                     .map { CcNotifAction(it.title.toString(), it.actionIntent) }
+                val largeBmp = runCatching {
+                    n.getLargeIcon()?.loadDrawable(s)?.toBitmap(96, 96)
+                }.getOrNull()
                 CcNotif(
                     key = sbn.key,
                     pkg = sbn.packageName,
                     app = label,
                     title = title,
-                    text = text,
+                    text = primaryText,
+                    bigText = big,
                     time = if (n.`when` > 0L) n.`when` else sbn.postTime,
                     icon = icon(s, sbn.packageName),
+                    largeIcon = largeBmp,
                     clearable = sbn.isClearable,
                     autoCancel = (n.flags and Notification.FLAG_AUTO_CANCEL) != 0,
                     intent = n.contentIntent,
@@ -151,195 +190,371 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
     val context = LocalContext.current
     val connected by CcNotificationStore.connected.collectAsState()
     val items by CcNotificationStore.items.collectAsState()
-    val is15 = cfg.style == CC_STYLE_15
-    val cardShape = RoundedCornerShape(if (is15) 24.dp else 28.dp)
+    val containerShape = RoundedCornerShape(28.dp)
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Pixel Contained Notification Stack (NotificationScrim)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(containerShape)
+                .background(scheme.surfaceContainerLow.copy(alpha = 0.72f))
+                .padding(6.dp)
+                .animateContentSize(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(
-                "Notifications",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            if (items.any { it.clearable }) {
-                Row(
+            if (!connected) {
+                Column(
                     Modifier
-                        .height(40.dp)
-                        .clip(CircleShape)
-                        .background(scheme.secondaryContainer)
-                        .pointerInput(Unit) { detectTapGestures { CcNotificationStore.clearAll() } }
-                        .padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(scheme.surfaceContainerHigh.copy(alpha = 0.9f))
+                        .pointerInput(Unit) {
+                            detectTapGestures {
+                                controller.closeThen {
+                                    app.spectra.tweaker.utils.PermissionManager.openNotificationListenerSettings(context)
+                                }
+                            }
+                        }
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(Icons.Rounded.ClearAll, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
-                    Text("Clear all", style = MaterialTheme.typography.labelLarge, color = scheme.onSecondaryContainer)
+                    Text("Allow notification access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                    Text("Tap to turn it on for Spectra so notifications can show here.", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.75f))
+                }
+            } else if (items.isEmpty()) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(scheme.surfaceContainerHigh.copy(alpha = 0.75f))
+                        .padding(vertical = 26.dp, horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Notifications, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                    Text("No notifications", style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
+                }
+            } else {
+                val groups = remember(items) { groupNotifsByKey(items.take(60)) { it.pkg } }
+                groups.forEachIndexed { idx, group ->
+                    val (topDp, bottomDp) = notifCornerRadii(idx, groups.size)
+                    val cardShape = RoundedCornerShape(
+                        topStart = topDp.dp,
+                        topEnd = topDp.dp,
+                        bottomStart = bottomDp.dp,
+                        bottomEnd = bottomDp.dp,
+                    )
+                    androidx.compose.runtime.key(group.first().key) {
+                        CcNotifGroupCard(
+                            controller = controller,
+                            group = group,
+                            shape = cardShape,
+                        )
+                    }
                 }
             }
         }
 
-        if (!connected) {
-            Column(
-                Modifier
+        // Pixel FooterView: Manage on left, Clear all on right
+        if (connected) {
+            Row(
+                modifier = Modifier
                     .fillMaxWidth()
-                    .clip(cardShape)
-                    .background(scheme.surfaceContainerHigh.copy(alpha = 0.9f))
-                    .pointerInput(Unit) {
-                        detectTapGestures {
-                            controller.closeThen {
-                                app.spectra.tweaker.utils.PermissionManager.openNotificationListenerSettings(context)
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    Modifier
+                        .height(40.dp)
+                        .clip(CircleShape)
+                        .background(scheme.surfaceContainerHigh.copy(alpha = 0.78f))
+                        .pointerInput(Unit) {
+                            detectTapGestures {
+                                controller.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                             }
                         }
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(16.dp))
+                    Text("Manage", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
+                }
+                if (items.any { it.clearable }) {
+                    Row(
+                        Modifier
+                            .height(40.dp)
+                            .clip(CircleShape)
+                            .background(scheme.secondaryContainer)
+                            .pointerInput(Unit) { detectTapGestures { CcNotificationStore.clearAll() } }
+                            .padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(Icons.Rounded.ClearAll, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                        Text("Clear all", style = MaterialTheme.typography.labelLarge, color = scheme.onSecondaryContainer)
                     }
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text("Allow notification access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
-                Text("Tap to turn it on for Spectra so notifications can show here.", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.75f))
-            }
-        } else if (items.isEmpty()) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(cardShape)
-                    .background(scheme.surfaceContainerHigh.copy(alpha = 0.9f))
-                    .padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(Icons.Rounded.Notifications, null, tint = scheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.size(32.dp))
-                Text("No notifications", style = MaterialTheme.typography.titleSmall, color = scheme.onSurface.copy(alpha = 0.8f))
-            }
-        } else {
-            items.take(60).forEach { n ->
-                androidx.compose.runtime.key(n.key) { CcNotifCard(controller, n, cardShape) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CcNotifCard(controller: ControlCenterController, n: CcNotif, shape: RoundedCornerShape) {
+private fun CcNotifGroupCard(
+    controller: ControlCenterController,
+    group: List<CcNotif>,
+    shape: RoundedCornerShape,
+) {
+    var groupExpanded by remember(group.first().pkg) { mutableStateOf(false) }
+    if (group.size == 1 || !groupExpanded) {
+        CcNotifCard(
+            controller = controller,
+            n = group.first(),
+            shape = shape,
+            extraCount = (group.size - 1).coerceAtLeast(0),
+            onExpandGroup = if (group.size > 1) {
+                { groupExpanded = true }
+            } else null,
+        )
+    } else {
+        Column(
+            modifier = Modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow)),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            group.forEachIndexed { idx, item ->
+                val (tDp, bDp) = notifCornerRadii(idx, group.size)
+                CcNotifCard(
+                    controller = controller,
+                    n = item,
+                    shape = RoundedCornerShape(
+                        topStart = tDp.dp,
+                        topEnd = tDp.dp,
+                        bottomStart = bDp.dp,
+                        bottomEnd = bDp.dp,
+                    ),
+                    extraCount = if (idx == 0) -1 else 0,
+                    onExpandGroup = if (idx == 0) {
+                        { groupExpanded = false }
+                    } else null,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CcNotifCard(
+    controller: ControlCenterController,
+    n: CcNotif,
+    shape: RoundedCornerShape,
+    extraCount: Int = 0,
+    onExpandGroup: (() -> Unit)? = null,
+) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     var widthPx = 1f
+    var hapticFired by remember(n.key) { mutableStateOf(false) }
+    var expanded by remember(n.key) { mutableStateOf(false) }
+    val chevronRot by animateFloatAsState(
+        targetValue = if (expanded || extraCount < 0) 180f else 0f,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMedium),
+        label = "notifChevron",
+    )
     val time = remember(n.time) { DateFormat.getTimeFormat(context).format(Date(n.time)) }
+    val hasExpandable = n.bigText.length > n.text.length + 12 || n.text.length > 90 || n.actions.isNotEmpty() || onExpandGroup != null
+    val displayBody = if (expanded && n.bigText.isNotBlank()) n.bigText else n.text
 
-    Row(
-        Modifier
+    Box(
+        modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                widthPx = size.width.coerceAtLeast(1f)
-                translationX = offset.value
-                alpha = (1f - abs(offset.value) / widthPx).coerceIn(0f, 1f)
-            }
             .clip(shape)
-            .background(scheme.surfaceContainerHigh.copy(alpha = 0.92f))
-            .pointerInput(n.key, n.intent, n.autoCancel) {
-                detectTapGestures {
-                    controller.launchPendingIntent(n.intent, n.pkg)
-                    if (n.autoCancel) CcNotificationStore.dismiss(n.key)
+            .background(scheme.errorContainer.copy(alpha = 0.25f)),
+    ) {
+        if (abs(offset.value) > 12f) {
+            Icon(
+                Icons.Rounded.DeleteOutline,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(if (offset.value > 0f) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(horizontal = 20.dp)
+                    .size(20.dp),
+            )
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    widthPx = size.width.coerceAtLeast(1f)
+                    translationX = offset.value
+                    alpha = (1f - abs(offset.value) / widthPx).coerceIn(0f, 1f)
+                }
+                .clip(shape)
+                .background(scheme.surfaceContainerHigh.copy(alpha = 0.94f))
+                .animateContentSize(spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow))
+                .pointerInput(n.key, n.intent, n.autoCancel) {
+                    detectTapGestures {
+                        controller.launchPendingIntent(n.intent, n.pkg)
+                        if (n.autoCancel) CcNotificationStore.dismiss(n.key)
+                    }
+                }
+                .pointerInput(n.key, n.clearable) {
+                    if (!n.clearable) return@pointerInput
+                    detectHorizontalDragGestures(
+                        onDragStart = { hapticFired = false },
+                        onDragEnd = {
+                            scope.launch {
+                                if (abs(offset.value) > widthPx * 0.35f) {
+                                    offset.animateTo(if (offset.value > 0) widthPx else -widthPx)
+                                    CcNotificationStore.dismiss(n.key)
+                                } else {
+                                    offset.animateTo(0f)
+                                }
+                            }
+                        },
+                        onDragCancel = { scope.launch { offset.animateTo(0f) } },
+                        onHorizontalDrag = { change, dx ->
+                            change.consume()
+                            val next = offset.value + dx
+                            if (!hapticFired && abs(next) > widthPx * 0.35f) {
+                                hapticFired = true
+                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            }
+                            scope.launch { offset.snapTo(next) }
+                        },
+                    )
+                }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(scheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                val icon = n.icon
+                if (icon != null) {
+                    Image(icon.asImageBitmap(), null, modifier = Modifier.size(22.dp))
+                } else {
+                    Icon(Icons.Rounded.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                 }
             }
-            .pointerInput(n.key, n.clearable) {
-                if (!n.clearable) return@pointerInput
-                detectHorizontalDragGestures(
-                    onDragEnd = {
-                        scope.launch {
-                            if (abs(offset.value) > widthPx * 0.35f) {
-                                offset.animateTo(if (offset.value > 0) widthPx else -widthPx)
-                                CcNotificationStore.dismiss(n.key)
-                            } else {
-                                offset.animateTo(0f)
-                            }
-                        }
-                    },
-                    onDragCancel = { scope.launch { offset.animateTo(0f) } },
-                    onHorizontalDrag = { change, dx ->
-                        change.consume()
-                        scope.launch { offset.snapTo(offset.value + dx) }
-                    },
-                )
-            }
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            Modifier.size(40.dp).clip(CircleShape).background(scheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            val icon = n.icon
-            if (icon != null) {
-                Image(icon.asImageBitmap(), null, modifier = Modifier.size(26.dp))
-            } else {
-                Icon(Icons.Rounded.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
-            }
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    n.app,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.onSurface.copy(alpha = 0.7f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(time, style = MaterialTheme.typography.labelSmall, color = scheme.onSurface.copy(alpha = 0.6f))
-            }
-            if (n.title.isNotBlank()) {
-                Text(
-                    n.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (n.text.isNotBlank()) {
-                Text(
-                    n.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurface.copy(alpha = 0.85f),
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (n.actions.isNotEmpty()) {
-                Row(
-                    Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    n.actions.forEach { action ->
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "${n.app} · $time",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (extraCount > 0) {
                         Box(
                             Modifier
                                 .clip(CircleShape)
-                                .background(scheme.secondaryContainer.copy(alpha = 0.85f))
-                                .pointerInput(n.key, action.title) {
-                                    detectTapGestures {
-                                        controller.launchPendingIntent(action.intent, null)
-                                    }
-                                }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                .background(scheme.secondaryContainer)
+                                .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
                             Text(
-                                action.title,
-                                style = MaterialTheme.typography.labelMedium,
+                                "+$extraCount",
+                                style = MaterialTheme.typography.labelSmall,
                                 color = scheme.onSecondaryContainer,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                    if (hasExpandable) {
+                        Box(
+                            Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(scheme.surfaceContainerHighest.copy(alpha = 0.7f))
+                                .pointerInput(onExpandGroup, expanded) {
+                                    detectTapGestures {
+                                        if (onExpandGroup != null) onExpandGroup()
+                                        else expanded = !expanded
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.ExpandMore,
+                                contentDescription = if (expanded) "Collapse" else "Expand",
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .graphicsLayer { rotationZ = chevronRot },
                             )
                         }
                     }
                 }
+                if (n.title.isNotBlank()) {
+                    Text(
+                        n.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface,
+                        maxLines = if (expanded) 3 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (displayBody.isNotBlank()) {
+                    Text(
+                        displayBody,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurface.copy(alpha = 0.85f),
+                        maxLines = if (expanded) 12 else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (n.actions.isNotEmpty() && (expanded || displayBody.length <= 60)) {
+                    Row(
+                        Modifier.padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        n.actions.forEach { action ->
+                            Box(
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(scheme.secondaryContainer.copy(alpha = 0.88f))
+                                    .pointerInput(n.key, action.title) {
+                                        detectTapGestures {
+                                            controller.launchPendingIntent(action.intent, null)
+                                        }
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    action.title,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = scheme.onSecondaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            val avatar = n.largeIcon
+            if (avatar != null) {
+                Image(
+                    avatar.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                )
             }
         }
     }
