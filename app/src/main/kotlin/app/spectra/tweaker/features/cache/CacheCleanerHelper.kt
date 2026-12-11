@@ -202,9 +202,11 @@ object CacheCleanerHelper {
         val looksFailed = code != 0 || msg.contains("Exception", ignoreCase = true) ||
             msg.contains("Error", ignoreCase = true)
         if (!looksFailed) {
+            val total = knownEntries.size.coerceAtLeast(1)
+            onProgress(total, total)
             return@withContext CacheCleanResult(
-                requested = knownEntries.size.coerceAtLeast(1),
-                succeeded = knownEntries.size.coerceAtLeast(1),
+                requested = total,
+                succeeded = total,
                 measuredFreedBytes = (freeBytes() - before).coerceAtLeast(0L),
                 estimatedFreedBytes = estimated,
             )
