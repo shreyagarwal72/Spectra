@@ -74,6 +74,7 @@ sealed class Screen(val route: String) {
     object LockscreenWidgets   : Screen("lockscreen_widgets")
     object LiveCaption         : Screen("live_caption")
     object DoubleTapBack       : Screen("double_tap_back")
+    object LiveFps             : Screen("live_fps")
     object FlipToDnd           : Screen("flip_to_dnd")
     object ChargingAnimation   : Screen("charging_animation")
     object VolumeBooster       : Screen("volume_booster")
@@ -291,6 +292,7 @@ fun SpectraNavHost(
         composable(Screen.ControlCenter.route)      { entry -> PredictiveScreen(navController, entry) { ControlCenterScreen(navController) } }
         composable(Screen.LockscreenWidgets.route)  { entry -> PredictiveScreen(navController, entry) { LockscreenWidgetsScreen(navController) } }
         composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry) { DoubleTapBackScreen(navController) } }
+        composable(Screen.LiveFps.route)            { entry -> PredictiveScreen(navController, entry) { LiveFpsScreen(navController) } }
         composable(Screen.FlipToDnd.route)          { entry -> PredictiveScreen(navController, entry) { FlipToDndScreen(navController) } }
         composable(Screen.ChargingAnimation.route)  { entry -> PredictiveScreen(navController, entry) { ChargingAnimationScreen(navController) } }
         composable(Screen.VolumeBooster.route)      { entry -> PredictiveScreen(navController, entry) { VolumeBoosterScreen(navController) } }

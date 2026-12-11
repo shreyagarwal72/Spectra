@@ -172,11 +172,12 @@ data class FeatureItem(
 
 val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Flagship Unlocks
+    FeatureItem("Live FPS Monitor", "Floating real-time FPS & frame time overlay", Icons.Rounded.Speed, Screen.LiveFps.route, "Developer", iconColor = 0xFF00BCD4L),
     FeatureItem("Flagship Unlocks", "Z Tweaks blur, glow, 120Hz & OEM overrides", Icons.Rounded.AutoAwesome, Screen.FlagshipUnlocks.route, "Customization", iconColor = 0xFF7C4DFFL),
     // Gestures
     FeatureItem("Shake for Torch", "Shake phone to toggle flashlight", Icons.Rounded.FlashOn, Screen.ShakeTorch.route, "Gestures", iconColor = 0xFFFF9800L),
     FeatureItem("Twist for Camera", "Twist wrist to open camera", Icons.Rounded.CameraAlt, Screen.TwistCamera.route, "Gestures", iconColor = 0xFF009688L),
-    FeatureItem("Double Tap Back", "Double-tap back for torch or app", Icons.Rounded.TouchApp, Screen.DoubleTapBack.route, "Gestures", iconColor = 0xFF673AB7L),
+    FeatureItem("Back Tap", "Double & triple-tap back for actions", Icons.Rounded.TouchApp, Screen.DoubleTapBack.route, "Gestures", iconColor = 0xFF673AB7L),
     FeatureItem("Flip to DND", "Flip face-down to enable Do Not Disturb", Icons.Rounded.DoNotDisturb, Screen.FlipToDnd.route, "Gestures", iconColor = 0xFF3F51B5L),
     FeatureItem("Charging Animation", "Expressive M3E animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
     // Power & Buttons
