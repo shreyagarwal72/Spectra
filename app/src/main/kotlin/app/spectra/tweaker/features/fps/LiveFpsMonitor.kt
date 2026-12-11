@@ -152,8 +152,34 @@ object LiveFpsOverlay {
         owner = null
     }
 
+    private var lastSfCount: Long = -1L
+    private var lastSfTimeNs: Long = 0L
+
     private suspend fun sampleSurfaceFlinger(): Pair<Int, Float>? = withContext(Dispatchers.IO) {
         if (!ShizukuManager.isReady()) return@withContext null
+
+        // Primary: `service call SurfaceFlinger 1013` returns total page-flip count in Parcel word 2.
+        val (scCode, scOut, _) = ShizukuProcessHelper.runCommandDetailed("service call SurfaceFlinger 1013")
+        if (scCode == 0 && scOut.isNotBlank()) {
+            val match = Regex("""Parcel\(\s*[0-9a-fA-F]+\s+([0-9a-fA-F]+)""").find(scOut)
+            val count = match?.groupValues?.getOrNull(1)?.toLongOrNull(16)
+            if (count != null) {
+                val nowNs = System.nanoTime()
+                val prevCount = lastSfCount
+                val prevTime = lastSfTimeNs
+                lastSfCount = count
+                lastSfTimeNs = nowNs
+                if (prevCount >= 0L && nowNs > prevTime) {
+                    val dtSec = (nowNs - prevTime) / 1_000_000_000.0
+                    val fps = ((count - prevCount) / dtSec).roundToInt().coerceIn(0, 240)
+                    val ms = if (fps > 0) 1000f / fps else 0f
+                    return@withContext fps to ms
+                }
+                return@withContext 0 to 0f
+            }
+        }
+
+        // Fallback: `dumpsys SurfaceFlinger --latency`
         val (code, out, _) = ShizukuProcessHelper.runCommandDetailed("dumpsys SurfaceFlinger --latency")
         if (code != 0 || out.isBlank()) return@withContext null
 
