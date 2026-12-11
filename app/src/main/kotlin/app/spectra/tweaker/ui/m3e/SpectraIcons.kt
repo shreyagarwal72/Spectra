@@ -401,8 +401,6 @@ object SpectraIcons {
         @Composable get() = if (LocalIconStyleSolid.current) Icons.Rounded.Sensors else Icons.Outlined.Sensors
     val Settings: ImageVector
         @Composable get() = if (LocalIconStyleSolid.current) Icons.Rounded.Settings else Icons.Outlined.Settings
-    val SettingsIcon: ImageVector
-        @Composable get() = if (LocalIconStyleSolid.current) Icons.Rounded.SettingsIcon else Icons.Outlined.SettingsIcon
     val SettingsInputAntenna: ImageVector
         @Composable get() = if (LocalIconStyleSolid.current) Icons.Rounded.SettingsInputAntenna else Icons.Outlined.SettingsInputAntenna
     val SettingsVoice: ImageVector
