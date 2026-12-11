@@ -359,8 +359,10 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                             verticalAlignment = Alignment.Top,
                         ) {
                             Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Box(Modifier.ccContentFade(controller, 0.05f, 0.5f, 8.dp).graphicsLayer { alpha = mirrorAlpha }) {
                                     CcHeader(snapshot, controller)
@@ -417,8 +419,10 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
                                 }
                             }
                             Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 if (isFullCombined || activePanel == ControlCenterController.PANEL_NOTIFICATIONS) {
                                     if (isFullCombined && cfg.showMedia && media != null) {
