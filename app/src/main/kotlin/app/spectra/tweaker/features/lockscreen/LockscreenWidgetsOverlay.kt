@@ -147,9 +147,10 @@ object LockscreenWidgetsOverlay {
         context: Context,
         windowType: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
     ) {
+        val wmContext = if (windowType == WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY) context else context.applicationContext
         val app = context.applicationContext
-        val wm = app.getSystemService(WindowManager::class.java) ?: return
-        dismiss(app)
+        val wm = wmContext.getSystemService(WindowManager::class.java) ?: return
+        dismiss(wmContext)
 
         val cfg = LockscreenWidgetsPrefs.load(app)
         LockscreenAppWidgetHost.startListening(app)
@@ -163,6 +164,8 @@ object LockscreenWidgetsOverlay {
             windowType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                @Suppress("DEPRECATION")
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                 (if (cfg.blurBackground && Build.VERSION.SDK_INT >= 31) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0),
             PixelFormat.TRANSLUCENT,
         ).apply {

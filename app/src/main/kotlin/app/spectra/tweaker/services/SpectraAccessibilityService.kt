@@ -915,13 +915,15 @@ class SpectraAccessibilityService : AccessibilityService() {
                 (lwCfg.hideOnNotificationShade && isShade && !lwCfg.showInNotificationCenter)
             ) {
                 app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(this)
-            } else if (lwCfg.showInNotificationCenter && isShade &&
-                !app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isShowing()
+            } else if ((lwCfg.showInNotificationCenter && isShade) ||
+                (lwCfg.showOnMainLockScreen && !isSecurity && !isShade)
             ) {
-                app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.show(
-                    this,
-                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                )
+                if (!app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isShowing()) {
+                    app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.show(
+                        this,
+                        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    )
+                }
             }
         }
 
