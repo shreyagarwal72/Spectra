@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
+import androidx.compose.foundation.basicMarquee
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -227,7 +228,7 @@ fun SpectraBentoTile(
                         style = MaterialTheme.typography.bodySmall,
                         color = fg.copy(alpha = .8f),
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                     )
                 }
                 Text(
