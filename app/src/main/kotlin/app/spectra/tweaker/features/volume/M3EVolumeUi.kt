@@ -1153,9 +1153,8 @@ internal fun M3EOfficialActions(
             Surface(
                 onClick = { press(onSettings) },
                 shape = CircleShape,
-                color = Color.Transparent,
-                contentColor = scheme.primary,
-                border = BorderStroke(1.dp, scheme.outline),
+                color = scheme.secondaryContainer,
+                contentColor = scheme.onSecondaryContainer,
             ) {
                 Text(
                     "Settings",
