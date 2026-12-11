@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.foundation.basicMarquee
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
@@ -213,7 +214,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     style = PetalText.sheetTitle,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                     modifier = Modifier.weight(1f),
                 )
                 if (!showSettings && !showLog) {
@@ -519,7 +520,7 @@ private fun CollapsedErrorRow(
                     item.text,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -1206,7 +1207,7 @@ private fun ModelPickerRow(
                     model.name,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                 )
                 if (model.name != model.id) {
                     Text(
@@ -1214,7 +1215,7 @@ private fun ModelPickerRow(
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                         color = subFg,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                     )
                 }
                 val tags = buildList {
