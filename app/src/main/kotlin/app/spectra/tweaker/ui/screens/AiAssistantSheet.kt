@@ -214,8 +214,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     style = PetalText.sheetTitle,
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                 )
                 if (!showSettings && !showLog) {
                     Spacer(Modifier.width(12.dp))
@@ -520,8 +519,7 @@ private fun CollapsedErrorRow(
                     item.text,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                 )
             }
         }
