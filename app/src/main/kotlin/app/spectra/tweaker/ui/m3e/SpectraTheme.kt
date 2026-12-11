@@ -42,6 +42,7 @@ val LocalBloomEnabled = compositionLocalOf { false }
 val LocalAmoledEnabled = compositionLocalOf { false }
 val LocalColorStyle = compositionLocalOf { ColorStyle.EXPRESSIVE }
 val LocalIconStyleSolid = compositionLocalOf { true }
+val LocalLegacySliderUi = compositionLocalOf { false }
 
 private val SpectraDarkFallback = darkColorScheme(
     primary = Color(0xFFD0BCFF),
@@ -167,6 +168,7 @@ fun SpectraExpressiveTheme(
     expressiveShapesEnabled: Boolean = true,
     expressiveHeaderEnabled: Boolean = true,
     iconStyleSolid: Boolean = true,
+    legacySliderUi: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -245,6 +247,7 @@ fun SpectraExpressiveTheme(
         LocalAmoledEnabled provides (darkTheme && useAmoled),
         LocalColorStyle provides colorStyle,
         LocalIconStyleSolid provides iconStyleSolid,
+        LocalLegacySliderUi provides legacySliderUi,
         LocalContentColor provides colorScheme.onBackground,
     ) {
         MaterialTheme(

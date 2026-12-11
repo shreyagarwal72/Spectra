@@ -159,6 +159,7 @@ fun SettingsScreen(navController: NavController) {
     val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
     val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
     val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
+    val legacySliderUi by AppPreferences.get(AppPreferences.LEGACY_SLIDER_UI, false).collectAsState(false)
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
     val headerBlur by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
@@ -221,6 +222,7 @@ fun SettingsScreen(navController: NavController) {
                     put("color_style", colorStyleName)
                     put("custom_primary_color", customPrimary)
                     put("icon_style_solid", iconStyleSolid)
+                    put("legacy_slider_ui", legacySliderUi)
                     put("shake_torch_enabled", AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first())
                     put("twist_camera_enabled", AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first())
                     put("custom_haptics_enabled", AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first())
@@ -256,6 +258,7 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("color_style")) AppPreferences.set(AppPreferences.COLOR_STYLE, json.getString("color_style"))
                 if (json.has("custom_primary_color")) AppPreferences.set(AppPreferences.CUSTOM_PRIMARY_COLOR, json.getString("custom_primary_color"))
                 if (json.has("icon_style_solid")) AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, json.getBoolean("icon_style_solid"))
+                if (json.has("legacy_slider_ui")) AppPreferences.set(AppPreferences.LEGACY_SLIDER_UI, json.getBoolean("legacy_slider_ui"))
                 if (json.has("shake_torch_enabled")) AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, json.getBoolean("shake_torch_enabled"))
                 if (json.has("twist_camera_enabled")) AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, json.getBoolean("twist_camera_enabled"))
                 if (json.has("custom_haptics_enabled")) AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, json.getBoolean("custom_haptics_enabled"))
@@ -750,6 +753,15 @@ fun SettingsScreen(navController: NavController) {
                         icon = SpectraIcons.Palette,
                         checked = iconStyleSolid,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
+                    PetalSettingsToggleRow(
+                        title = "Legacy Slider UI",
+                        subtitle = "Use the old star-thumb slider instead of the pill slider",
+                        icon = SpectraIcons.Tune,
+                        checked = legacySliderUi,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LEGACY_SLIDER_UI, it) } },
                         position = PetalGroupPosition.BOTTOM,
                     )
                 }

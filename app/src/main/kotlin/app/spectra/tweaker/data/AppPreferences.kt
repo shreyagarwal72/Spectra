@@ -302,6 +302,7 @@ object AppPreferences {
     val UPDATER_INCLUDE_PRE = booleanPreferencesKey("updater_include_pre")
     val ALLOW_EXTERNAL_AUTOMATION = booleanPreferencesKey("allow_external_automation")
     val ICON_STYLE_SOLID = booleanPreferencesKey("icon_style_solid")  // true=solid, false=translucent
+    val LEGACY_SLIDER_UI = booleanPreferencesKey("legacy_slider_ui")  // false=CC pill slider, true=legacy FancySlider
     // App-Freeze tab pills: true = solid surface, false = frosted-glass (semi-transparent + blur)
     val FREEZE_TAB_PILL_SOLID = booleanPreferencesKey("freeze_tab_pill_solid")
     // home pill style: 0=match UI, 1=blur, 2=system default

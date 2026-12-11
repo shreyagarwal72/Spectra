@@ -182,6 +182,7 @@ class MainActivity : ComponentActivity() {
             val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
             val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
             val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
+            val legacySliderUi by AppPreferences.get(AppPreferences.LEGACY_SLIDER_UI, false).collectAsState(false)
             val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
             val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
             val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
@@ -230,6 +231,7 @@ class MainActivity : ComponentActivity() {
                 expressiveShapesEnabled = shapesEnabled,
                 expressiveHeaderEnabled = expressiveHeaderEnabled,
                 iconStyleSolid = iconStyleSolid,
+                legacySliderUi = legacySliderUi,
             ) {
                 var showSplash by remember { mutableStateOf(false) }
                 // Saveable so that rotation or a theme change keeps the screen after its prefs are written.
