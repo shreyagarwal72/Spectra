@@ -3,14 +3,21 @@ package app.spectra.tweaker.ui.m3e
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -282,7 +289,7 @@ private fun PetalPillSlider(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
-            .androidx.compose.ui.draw.drawBehind {
+            .drawBehind {
                 val h = size.height
                 val trackH = 40.dp.toPx()
                 val trackTop = (h - trackH) / 2f
@@ -330,17 +337,17 @@ private fun PetalPillSlider(
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(handleW / 2f),
                 )
             }
-            .androidx.compose.ui.input.pointer.pointerInput(enabled, valueRange, steps) {
+            .pointerInput(enabled, valueRange, steps) {
                 if (!enabled) return@pointerInput
-                androidx.compose.foundation.gestures.detectTapGestures { offset ->
+                detectTapGestures { offset ->
                     val w = size.width.toFloat().coerceAtLeast(1f)
                     emitFraction(offset.x / w)
                     onValueChangeFinished?.invoke()
                 }
             }
-            .androidx.compose.ui.input.pointer.pointerInput(enabled, valueRange, steps) {
+            .pointerInput(enabled, valueRange, steps) {
                 if (!enabled) return@pointerInput
-                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { offset ->
                         active = true
                         val w = size.width.toFloat().coerceAtLeast(1f)
