@@ -1,5 +1,21 @@
 # Spectra Changelog
 
+## [v3.0.7] — 2026-12-11
+
+### Spectra v3.0.7 (307) - UI & Feature Polish Update
+
+#### ✨ New Features
+- **Adaptive Solid & Non-Solid Icons**: Every icon across the app now supports both solid (`Rounded`) and non-solid (`Outlined`) variants controlled by the **Solid Icons** toggle in Settings (`SpectraIcons`).
+- **Control Center Pill Slider UI**: Replaced the app-wide slider UI with the Control Center brightness pill slider (`PetalPillSlider`), with a **Legacy Slider UI** toggle in Settings to switch back to the star-thumb slider.
+
+#### 🐛 Bug Fixes
+- **Lock Screen Widgets**: Fixed `TYPE_ACCESSIBILITY_OVERLAY` window token handling, added `FLAG_SHOW_WHEN_LOCKED`, and wired SystemUI lock screen triggers so widgets reliably appear on the lock screen.
+- **Control Center Tiles**: Filtered out unsupported system tiles on the current device, improved Screen Record tile detection (MIUI, Samsung, SystemUI fallback), and added `ACTION_QS_TILE_PREFERENCES` fallback for 3rd-party/system tiles.
+- **Cache Manager**: Reported completion progress in `CacheCleanerHelper.clearAllCaches` when `pm trim-caches` succeeds.
+- **Undo Snackbar UI**: Updated `PetalSnackbarHost` to a high-contrast M3E pill (`inverseSurface` / `inverseOnSurface`) with single-line ellipsized text.
+
+---
+
 ## [v3.0.6] — 2026-12-10
 
 ### Spectra v3.0.6 (306) - Polish & Bug Fixes Update
