@@ -599,8 +599,7 @@ fun M3EStreamRow(
                 style = MaterialTheme.typography.labelLarge,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
             )
             Text(
                 text = "${(shown * 100f).roundToInt().coerceIn(0, 100)}%",

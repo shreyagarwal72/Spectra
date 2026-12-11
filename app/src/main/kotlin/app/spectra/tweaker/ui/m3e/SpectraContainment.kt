@@ -639,8 +639,7 @@ fun PetalStatusHeroCard(
                             text = statusText,
                             style = PetalText.badge,
                             maxLines = 1,
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                         )
                     }
                 }
@@ -1213,8 +1212,7 @@ fun PetalGroupStatRow(
                     fontWeight = FontWeight.Bold,
                 ),
                 maxLines = 1,
-                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
             )
         }
     }
