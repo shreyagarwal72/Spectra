@@ -1012,7 +1012,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
-        private const val BLUR_RADIUS_DP = 32
+        private const val BLUR_RADIUS_DP = 48
         private const val SHEET_CORNER_DP = 32
         private const val EXIT_ANIMATION_MS = 220L
 

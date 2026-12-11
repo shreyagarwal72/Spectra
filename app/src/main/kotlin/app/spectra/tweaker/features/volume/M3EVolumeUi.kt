@@ -102,7 +102,7 @@ val LocalVolumeBlur = staticCompositionLocalOf { false }
 /** Panel background: see-through over blur, solid when the system cannot blur. */
 @Composable
 fun volumePanelColor(): Color =
-    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (LocalVolumeBlur.current) 0.62f else 1f)
+    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (LocalVolumeBlur.current) 0.72f else 1f)
 
 @Composable
 private fun volumeTrackColor(): Color =
