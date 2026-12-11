@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Adapted from Zenith's FeaturedCarousel (https://github.com/1372Slash/Zenith, GPL-3.0).
 package app.spectra.tweaker.ui.m3e
+import androidx.compose.foundation.basicMarquee
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -317,14 +318,14 @@ private fun RowScope.FeaturedStepCard(
                             text = item.title,
                             style = PetalText.rowTitle.copy(color = content),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                         )
                         Text(
                             text = item.subtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = content.copy(alpha = 0.7f),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                         )
                     }
                 }
