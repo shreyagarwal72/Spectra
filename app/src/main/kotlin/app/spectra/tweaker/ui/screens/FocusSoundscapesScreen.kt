@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,7 +52,7 @@ fun FocusSoundscapesScreen(navController: NavController) {
                     title = currentMode.label,
                     subtitle = currentMode.subtitle,
                     statusText = if (isPlaying) "Playing" else "Stopped",
-                    icon = Icons.Rounded.GraphicEq,
+                    icon = SpectraIcons.GraphicEq,
                     statusActive = isPlaying,
                     actionLabel = if (isPlaying) "Stop" else "Play",
                     onActionClick = {
@@ -65,7 +66,7 @@ fun FocusSoundscapesScreen(navController: NavController) {
                 PetalSettingsSection(title = "Output Level") {
                     PetalRowGroup {
                         slider(
-                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                            icon = SpectraIcons.AutoMirrored.VolumeUp,
                             title = "Soundscape Volume",
                             valueLabel = "${(volume * 100).toInt()}%",
                             value = volume,
@@ -80,7 +81,7 @@ fun FocusSoundscapesScreen(navController: NavController) {
                     PetalRowGroup {
                         SoundscapeMode.entries.forEach { mode ->
                             radio(
-                                icon = if (mode.name.contains("HZ")) Icons.Rounded.Headphones else Icons.Rounded.GraphicEq,
+                                icon = if (mode.name.contains("HZ")) SpectraIcons.Headphones else SpectraIcons.GraphicEq,
                                 title = mode.label,
                                 subtitle = mode.subtitle,
                                 selected = currentMode == mode,
@@ -100,7 +101,7 @@ fun FocusSoundscapesScreen(navController: NavController) {
                     PetalRowGroup {
                         timers.forEach { (mins, label) ->
                             radio(
-                                icon = Icons.Rounded.Timer,
+                                icon = SpectraIcons.Timer,
                                 title = label,
                                 selected = timerMinutes == mins,
                                 onClick = { SoundscapesManager.setTimerMinutes(mins) },
@@ -112,7 +113,7 @@ fun FocusSoundscapesScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Zero-Asset Audio Synthesis",
                     subtitle = "Generated in real time on-device with zero network or storage overhead. Use stereo headphones for binaural beats.",
                     isError = false,

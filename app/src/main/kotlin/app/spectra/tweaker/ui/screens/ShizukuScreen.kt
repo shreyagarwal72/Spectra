@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
@@ -79,11 +80,11 @@ private data class ShizukuFeatureInfo(
 )
 
 private val SHIZUKU_POWERED_FEATURES = listOf(
-    ShizukuFeatureInfo("App Freezer", "Force-stop any app instantly via shell", Icons.Rounded.AcUnit),
-    ShizukuFeatureInfo("Cache Cleaner", "Clear app caches with elevated access", Icons.Rounded.CleaningServices),
-    ShizukuFeatureInfo("Maps Power Saving", "Launch Maps MinMode via privileged am start", Icons.Rounded.Map),
-    ShizukuFeatureInfo("Task Manager", "Kill background processes with am kill", Icons.Rounded.Memory),
-    ShizukuFeatureInfo("Terminal", "Run any shell command at adb privilege level", Icons.Rounded.Terminal),
+    ShizukuFeatureInfo("App Freezer", "Force-stop any app instantly via shell", SpectraIcons.AcUnit),
+    ShizukuFeatureInfo("Cache Cleaner", "Clear app caches with elevated access", SpectraIcons.CleaningServices),
+    ShizukuFeatureInfo("Maps Power Saving", "Launch Maps MinMode via privileged am start", SpectraIcons.Map),
+    ShizukuFeatureInfo("Task Manager", "Kill background processes with am kill", SpectraIcons.Memory),
+    ShizukuFeatureInfo("Terminal", "Run any shell command at adb privilege level", SpectraIcons.Terminal),
 )
 
 @Composable
@@ -176,7 +177,7 @@ fun ShizukuScreen(navController: NavController) {
                         isRunning -> "Permission Needed"
                         else -> "Stopped"
                     },
-                    icon = Icons.Rounded.Terminal,
+                    icon = SpectraIcons.Terminal,
                     statusActive = isReady,
                     actionLabel = when {
                         isRunning && !hasPermission -> "Grant"
@@ -197,13 +198,13 @@ fun ShizukuScreen(navController: NavController) {
                 PetalSettingsSection(title = "Bridge Status") {
                     PetalRowGroup {
                         stat(
-                            icon = Icons.Rounded.Settings,
+                            icon = SpectraIcons.Settings,
                             label = "Service",
                             value = if (isRunning) "Running" else "Stopped",
                             valueColor = if (isRunning) statusColors.success else statusColors.danger,
                         )
                         stat(
-                            icon = Icons.Rounded.VpnKey,
+                            icon = SpectraIcons.VpnKey,
                             label = "Permission",
                             value = if (hasPermission) "Granted" else "Not granted",
                             valueColor = if (hasPermission) statusColors.success else statusColors.warning,
@@ -217,7 +218,7 @@ fun ShizukuScreen(navController: NavController) {
                     PetalRowGroup {
                         if (!isRunning) {
                             action(
-                                icon = Icons.Rounded.Download,
+                                icon = SpectraIcons.Download,
                                 title = "Install / Open Shizuku App",
                                 subtitle = "Download or launch Shizuku from Play Store",
                                 actionLabel = "Open",
@@ -226,7 +227,7 @@ fun ShizukuScreen(navController: NavController) {
                         }
                         if (isRunning && !hasPermission) {
                             action(
-                                icon = Icons.Rounded.VpnKey,
+                                icon = SpectraIcons.VpnKey,
                                 title = "Grant Permission",
                                 subtitle = "Allow Spectra to use Shizuku privileged APIs",
                                 actionLabel = "Grant",
@@ -235,7 +236,7 @@ fun ShizukuScreen(navController: NavController) {
                         }
                         if (isRunning) {
                             action(
-                                icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                                icon = SpectraIcons.AutoMirrored.OpenInNew,
                                 title = "Open Shizuku App",
                                 subtitle = "Manage authorized apps and service status",
                                 actionLabel = "Launch",
@@ -256,26 +257,26 @@ fun ShizukuScreen(navController: NavController) {
                     ) {
                         PetalRowGroup {
                             action(
-                                icon = Icons.Rounded.Download,
+                                icon = SpectraIcons.Download,
                                 title = "1. Install Shizuku",
                                 subtitle = "Download from Google Play or GitHub and open once.",
                                 actionLabel = "Get",
                                 onClick = { openShizukuPlayStore(context) },
                             )
                             stat(
-                                icon = Icons.Rounded.Terminal,
+                                icon = SpectraIcons.Terminal,
                                 label = "2a. Start via ADB",
                                 subtitle = "adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh",
                                 value = "PC",
                             )
                             stat(
-                                icon = Icons.Rounded.PhoneAndroid,
+                                icon = SpectraIcons.PhoneAndroid,
                                 label = "2b. Wireless ADB (Android 11+)",
                                 subtitle = "Developer Options → Wireless Debugging → Pair in Shizuku.",
                                 value = "Wireless",
                             )
                             stat(
-                                icon = Icons.Rounded.VpnKey,
+                                icon = SpectraIcons.VpnKey,
                                 label = "3. Grant Permission",
                                 subtitle = "Tap Grant Permission above and allow in Shizuku.",
                                 value = "Allow",
@@ -289,7 +290,7 @@ fun ShizukuScreen(navController: NavController) {
                 PetalSettingsSection(title = "Built-in ADB") {
                     PetalRowGroup {
                         stat(
-                            icon = Icons.Rounded.Terminal,
+                            icon = SpectraIcons.Terminal,
                             label = "ADB connection",
                             subtitle = "Spectra's own ADB client. No PC and no Shizuku app needed.",
                             value = when (adbState) {
@@ -301,14 +302,14 @@ fun ShizukuScreen(navController: NavController) {
                         )
                         if (!adbOn) {
                             action(
-                                icon = Icons.Rounded.VpnKey,
+                                icon = SpectraIcons.VpnKey,
                                 title = "Pair with Wireless debugging",
                                 subtitle = "Needs Wi-Fi (internet not required). A notification lets you type the pairing code.",
                                 actionLabel = "Pair",
                                 onClick = { startAdbPairing(context) },
                             )
                             action(
-                                icon = Icons.Rounded.Wifi,
+                                icon = SpectraIcons.Wifi,
                                 title = "Connect (Wireless debugging)",
                                 subtitle = "After pairing, with Wireless debugging switched on.",
                                 actionLabel = if (adbBusy) "…" else "Connect",
@@ -322,7 +323,7 @@ fun ShizukuScreen(navController: NavController) {
                                 },
                             )
                             action(
-                                icon = Icons.Rounded.Usb,
+                                icon = SpectraIcons.Usb,
                                 title = "Connect with no Wi-Fi",
                                 subtitle = "Run `adb tcpip 5555` once from a PC over USB. Spectra then connects locally until the next reboot.",
                                 actionLabel = if (adbBusy) "…" else "Connect",
@@ -338,7 +339,7 @@ fun ShizukuScreen(navController: NavController) {
                         } else {
                             if (!isRunning) {
                                 action(
-                                    icon = Icons.Rounded.PowerSettingsNew,
+                                    icon = SpectraIcons.PowerSettingsNew,
                                     title = "Start Shizuku via ADB",
                                     subtitle = "Optional. Uses the start script the Shizuku app creates.",
                                     actionLabel = if (adbBusy) "…" else "Start",
@@ -355,7 +356,7 @@ fun ShizukuScreen(navController: NavController) {
                                 )
                             }
                             action(
-                                icon = Icons.Rounded.LinkOff,
+                                icon = SpectraIcons.LinkOff,
                                 title = "Disconnect",
                                 subtitle = "Close Spectra's ADB connection",
                                 actionLabel = "Disconnect",
@@ -372,7 +373,7 @@ fun ShizukuScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Reconnect after reboot",
                         subtitle = "ADB sessions end on reboot. Needs Wi-Fi on, or an earlier adb tcpip 5555.",
-                        icon = Icons.Rounded.Wifi,
+                        icon = SpectraIcons.Wifi,
                         checked = autoAdb,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ADB_AUTO_CONNECT, it) } },
                         position = PetalGroupPosition.TOP,
@@ -380,14 +381,14 @@ fun ShizukuScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Start Shizuku after reconnecting",
                         subtitle = "Only if the Shizuku app is installed",
-                        icon = Icons.Rounded.PowerSettingsNew,
+                        icon = SpectraIcons.PowerSettingsNew,
                         checked = autoShizuku,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ADB_START_SHIZUKU, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
                     PetalRowGroup {
                         stat(
-                            icon = Icons.Rounded.VpnKey,
+                            icon = SpectraIcons.VpnKey,
                             label = "Turn on debugging at boot",
                             subtitle = if (hasSecure) "WRITE_SECURE_SETTINGS is granted once, so Spectra can switch debugging on itself."
                             else "Grant once from ADB: pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS",
@@ -423,7 +424,7 @@ fun ShizukuScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.BatterySaver,
+                                icon = SpectraIcons.BatterySaver,
                                 label = "Force Deep Doze",
                                 subtitle = "Put device into idle mode immediately",
                                 value = if (isReady) "Run" else "Locked",
@@ -442,7 +443,7 @@ fun ShizukuScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.Speed,
+                                icon = SpectraIcons.Speed,
                                 label = "0.5x Animation Scales",
                                 subtitle = "Set window, transition & animator to 0.5x",
                                 value = if (isReady) "Apply" else "Locked",
@@ -467,7 +468,7 @@ fun ShizukuScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.Wifi,
+                                icon = SpectraIcons.Wifi,
                                 label = "Disable Captive Portal",
                                 subtitle = "Bypass restrictive Wi-Fi login checks",
                                 value = if (isReady) "Apply" else "Locked",
@@ -486,7 +487,7 @@ fun ShizukuScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.TouchApp,
+                                icon = SpectraIcons.TouchApp,
                                 label = "Toggle Show Touches",
                                 subtitle = "Show visual feedback for taps",
                                 value = if (isReady) "Toggle" else "Locked",
@@ -513,7 +514,7 @@ fun ShizukuScreen(navController: NavController) {
 
             item(key = "about") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "About Shizuku",
                     subtitle = "Shizuku by RikkaApps lets apps use system APIs with shell (ADB) privileges without root. API 13.1.5.",
                 )

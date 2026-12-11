@@ -331,8 +331,8 @@ private fun RowScope.FeaturedStepCard(
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = if (isToTheLeft) Icons.AutoMirrored.Rounded.KeyboardArrowLeft
-                        else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        imageVector = if (isToTheLeft) SpectraIcons.AutoMirrored.KeyboardArrowLeft
+                        else SpectraIcons.AutoMirrored.KeyboardArrowRight,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
                         tint = content.copy(alpha = 0.6f),

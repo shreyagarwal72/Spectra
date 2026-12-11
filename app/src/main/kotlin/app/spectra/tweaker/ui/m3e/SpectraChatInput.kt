@@ -79,7 +79,7 @@ fun SpectraChatInput(
             ),
         ) {
             Icon(
-                imageVector = if (busy) Icons.Rounded.Stop else Icons.Rounded.ArrowUpward,
+                imageVector = if (busy) SpectraIcons.Stop else SpectraIcons.ArrowUpward,
                 contentDescription = if (busy) "Stop" else "Send",
             )
         }

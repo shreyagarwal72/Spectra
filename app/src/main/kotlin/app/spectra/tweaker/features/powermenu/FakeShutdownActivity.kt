@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.powermenu
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
@@ -439,7 +440,7 @@ private fun HammerPowerOffPrompt(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.PowerSettingsNew,
+                    imageVector = SpectraIcons.PowerSettingsNew,
                     contentDescription = "Power off",
                     tint = Color.White,
                     modifier = Modifier.size(36.dp),
@@ -570,7 +571,7 @@ private fun ChargingDeadPhoneIndicator(percent: Int) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Rounded.BatteryChargingFull,
+            imageVector = SpectraIcons.BatteryChargingFull,
             contentDescription = null,
             tint = Color.White.copy(alpha = 0.28f),
             modifier = Modifier.size(44.dp),
@@ -646,7 +647,7 @@ private fun PinExitOverlay(
                                 .clickable { onBiometric() },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Rounded.Fingerprint, contentDescription = "Biometric", tint = Color.White)
+                            Icon(SpectraIcons.Fingerprint, contentDescription = "Biometric", tint = Color.White)
                         }
                     } else {
                         Spacer(Modifier.size(64.dp))
@@ -660,7 +661,7 @@ private fun PinExitOverlay(
                             .clickable { onBackspace() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Backspace, contentDescription = "Backspace", tint = Color.White)
+                        Icon(SpectraIcons.AutoMirrored.Backspace, contentDescription = "Backspace", tint = Color.White)
                     }
                 }
             }

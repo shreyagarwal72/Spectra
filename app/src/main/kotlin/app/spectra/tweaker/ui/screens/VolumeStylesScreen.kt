@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
 import android.media.AudioManager
@@ -135,7 +136,7 @@ fun VolumeStylesScreen(navController: NavController) {
                     title = if (panelStyle == VOLUME_STYLE_ANDROID_15) "Android 15 M3E Panel" else "Android 17 M3E Panel",
                     subtitle = "Interactive expressive volume bar, multi-stream sheet & 2x2 power menu",
                     statusText = if (volumeStylesEnabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     statusActive = volumeStylesEnabled,
                 )
             }
@@ -143,7 +144,7 @@ fun VolumeStylesScreen(navController: NavController) {
             if (!hasOverlay) {
                 item(key = "overlay_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Layers,
+                        icon = SpectraIcons.Layers,
                         title = "Display Over Other Apps Required",
                         subtitle = "Needed to render the M3E volume & power overlays.",
                         isError = true,
@@ -156,7 +157,7 @@ fun VolumeStylesScreen(navController: NavController) {
             if (!accessibilityEnabled) {
                 item(key = "a11y_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.AccessibilityNew,
+                        icon = SpectraIcons.AccessibilityNew,
                         title = "Accessibility Service Required",
                         subtitle = "Needed to intercept hardware volume key presses.",
                         isError = true,
@@ -259,7 +260,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                                 contentAlignment = Alignment.Center,
                                             ) {
                                                 Icon(
-                                                    Icons.Rounded.Smartphone,
+                                                    SpectraIcons.Smartphone,
                                                     contentDescription = "Output device",
                                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                                     modifier = Modifier.size(24.dp),
@@ -274,7 +275,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                         ) {
                                             M3EStreamRow(
                                                 label = "Media",
-                                                icon = Icons.Rounded.MusicNote,
+                                                icon = SpectraIcons.MusicNote,
                                                 fraction = previewMedia,
                                                 hapticsEnabled = hapticsEnabled,
                                                 style = panelStyle,
@@ -291,7 +292,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                         }
                                         M3EStreamRow(
                                             label = "Call",
-                                            icon = Icons.Rounded.PhoneInTalk,
+                                            icon = SpectraIcons.PhoneInTalk,
                                             fraction = previewCall,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
@@ -300,7 +301,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                         )
                                         M3EStreamRow(
                                             label = "Ring",
-                                            icon = if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                            icon = if (ringMuted) SpectraIcons.NotificationsOff else SpectraIcons.Notifications,
                                             fraction = if (ringMuted) 0f else previewRing,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
@@ -312,7 +313,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                         )
                                         M3EStreamRow(
                                             label = "Notification",
-                                            icon = if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                            icon = if (ringMuted) SpectraIcons.NotificationsOff else SpectraIcons.Notifications,
                                             fraction = previewNotif,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
@@ -326,7 +327,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             ) {
                                                 Icon(
-                                                    Icons.Rounded.Info,
+                                                    SpectraIcons.Info,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(16.dp),
@@ -340,7 +341,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                         }
                                         M3EStreamRow(
                                             label = "Alarm",
-                                            icon = Icons.Rounded.Alarm,
+                                            icon = SpectraIcons.Alarm,
                                             fraction = previewAlarm,
                                             hapticsEnabled = hapticsEnabled,
                                             style = panelStyle,
@@ -377,7 +378,7 @@ fun VolumeStylesScreen(navController: NavController) {
                                 contentPadding = PaddingValues(horizontal = 12.dp),
                                 enabled = hasOverlay,
                             ) {
-                                Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(SpectraIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Test volume", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -391,7 +392,7 @@ fun VolumeStylesScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Tune,
+                                icon = SpectraIcons.Tune,
                                 title = "Enable M3E Volume Panel",
                                 subtitle = "Replaces the system volume panel",
                                 checked = volumeStylesEnabled,
@@ -402,7 +403,7 @@ fun VolumeStylesScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Vibration,
+                                icon = SpectraIcons.Vibration,
                                 title = "Haptic Feedback",
                                 subtitle = "Tick when dragging or tapping",
                                 checked = hapticsEnabled,
@@ -413,7 +414,7 @@ fun VolumeStylesScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.UnfoldMore,
+                                icon = SpectraIcons.UnfoldMore,
                                 title = "Open More Options by Default",
                                 subtitle = "Off keeps the panel compact; expand it from the panel any time",
                                 checked = moreOptionsDefault,
@@ -461,7 +462,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             )
 
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                                Icon(SpectraIcons.Timer, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                                 Text("Auto-Dismiss Timeout", style = MaterialTheme.typography.labelLarge)
                             }
                             ExpressiveButtonGroup(
@@ -486,7 +487,7 @@ fun VolumeStylesScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Palette,
+                                icon = SpectraIcons.Palette,
                                 title = "Dynamic Monet Colors",
                                 subtitle = "Follow your wallpaper colors",
                                 checked = useDynamicColor,

@@ -28,7 +28,7 @@ private fun PreviewPetalGroupNavigationRow() {
             subtitle = "Opens a detail screen",
             position = PetalGroupPosition.SINGLE,
             onClick = {},
-            icon = Icons.Rounded.Settings,
+            icon = SpectraIcons.Settings,
             modifier = Modifier.padding(12.dp),
         )
     }
@@ -39,7 +39,7 @@ private fun PreviewPetalGroupNavigationRow() {
 private fun PreviewPetalGroupToggleRow() {
     SpectraExpressiveTheme {
         PetalGroupToggleRow(
-            icon = Icons.Rounded.FlashOn,
+            icon = SpectraIcons.FlashOn,
             title = "Toggle Row",
             subtitle = "With PetalSwitch trailing",
             checked = true,
@@ -55,7 +55,7 @@ private fun PreviewPetalGroupToggleRow() {
 private fun PreviewPetalGroupSliderRow() {
     SpectraExpressiveTheme {
         PetalGroupSliderRow(
-            icon = Icons.Rounded.Tune,
+            icon = SpectraIcons.Tune,
             title = "Slider Row",
             subtitle = "Adjust threshold",
             valueLabel = "65%",
@@ -72,7 +72,7 @@ private fun PreviewPetalGroupSliderRow() {
 private fun PreviewPetalGroupRadioRow() {
     SpectraExpressiveTheme {
         PetalGroupRadioRow(
-            icon = Icons.Rounded.RadioButtonChecked,
+            icon = SpectraIcons.RadioButtonChecked,
             title = "Radio Row",
             subtitle = "Selected option",
             selected = true,
@@ -88,7 +88,7 @@ private fun PreviewPetalGroupRadioRow() {
 private fun PreviewPetalGroupCheckboxRow() {
     SpectraExpressiveTheme {
         PetalGroupCheckboxRow(
-            icon = Icons.Rounded.CheckBox,
+            icon = SpectraIcons.CheckBox,
             title = "Checkbox Row",
             subtitle = "Multi-select item",
             checked = true,
@@ -104,7 +104,7 @@ private fun PreviewPetalGroupCheckboxRow() {
 private fun PreviewPetalGroupTextFieldRow() {
     SpectraExpressiveTheme {
         PetalGroupTextFieldRow(
-            icon = Icons.Rounded.Edit,
+            icon = SpectraIcons.Edit,
             label = "Text Field Row",
             value = "192.168.1.5",
             onValueChange = {},
@@ -119,7 +119,7 @@ private fun PreviewPetalGroupTextFieldRow() {
 private fun PreviewPetalGroupProgressRow() {
     SpectraExpressiveTheme {
         PetalGroupProgressRow(
-            icon = Icons.Rounded.BatteryFull,
+            icon = SpectraIcons.BatteryFull,
             title = "Progress Row",
             subtitle = "Charging toward limit",
             progress = 0.78f,
@@ -135,7 +135,7 @@ private fun PreviewPetalGroupProgressRow() {
 private fun PreviewPetalGroupActionRow() {
     SpectraExpressiveTheme {
         PetalGroupActionRow(
-            icon = Icons.Rounded.Bolt,
+            icon = SpectraIcons.Bolt,
             title = "Action Row",
             subtitle = "Triggers an immediate action",
             actionLabel = "Run",
@@ -152,7 +152,7 @@ private fun PreviewPetalGroupStatRow() {
     SpectraExpressiveTheme {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             PetalGroupStatRow(
-                icon = Icons.Rounded.Info,
+                icon = SpectraIcons.Info,
                 label = "Stat Row",
                 value = "Active",
                 position = PetalGroupPosition.SINGLE,

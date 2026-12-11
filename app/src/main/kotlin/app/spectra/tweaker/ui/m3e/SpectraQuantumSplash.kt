@@ -97,22 +97,22 @@ private data class SpectraQuantumGlyph(
 
 // Curated system-toolkit, hardware, audio, sensor & M3E icon set for Spectra
 private val spectraGlyphIcons = listOf(
-    Icons.Rounded.AutoAwesome,
-    Icons.Rounded.Bolt,
-    Icons.Rounded.Memory,
-    Icons.Rounded.BatteryChargingFull,
-    Icons.Rounded.Tune,
-    Icons.Rounded.Speed,
-    Icons.Rounded.TouchApp,
-    Icons.Rounded.Vibration,
-    Icons.Rounded.GraphicEq,
-    Icons.Rounded.Sensors,
-    Icons.Rounded.Terminal,
-    Icons.Rounded.DashboardCustomize,
-    Icons.Rounded.Security,
-    Icons.Rounded.DisplaySettings,
-    Icons.Rounded.AcUnit,
-    Icons.Rounded.Palette,
+    SpectraIcons.AutoAwesome,
+    SpectraIcons.Bolt,
+    SpectraIcons.Memory,
+    SpectraIcons.BatteryChargingFull,
+    SpectraIcons.Tune,
+    SpectraIcons.Speed,
+    SpectraIcons.TouchApp,
+    SpectraIcons.Vibration,
+    SpectraIcons.GraphicEq,
+    SpectraIcons.Sensors,
+    SpectraIcons.Terminal,
+    SpectraIcons.DashboardCustomize,
+    SpectraIcons.Security,
+    SpectraIcons.DisplaySettings,
+    SpectraIcons.AcUnit,
+    SpectraIcons.Palette,
 )
 
 @Composable

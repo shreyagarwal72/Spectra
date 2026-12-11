@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
@@ -221,7 +222,7 @@ fun FakeCallScreen(navController: NavController) {
                         !perms.notifications -> "Notifications Off"
                         else -> "Ready"
                     },
-                    icon = Icons.Rounded.PhoneInTalk,
+                    icon = SpectraIcons.PhoneInTalk,
                     statusActive = perms.notifications,
                 )
             }
@@ -231,7 +232,7 @@ fun FakeCallScreen(navController: NavController) {
             if (!perms.notifications) {
                 item(key = "perm_notif") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Notifications,
+                        icon = SpectraIcons.Notifications,
                         title = "Notifications Required",
                         subtitle = "The call runs as a call notification, which also shows the call chip in the status bar.",
                         isError = true,
@@ -253,7 +254,7 @@ fun FakeCallScreen(navController: NavController) {
             if (perms.notifications && !perms.fullScreen) {
                 item(key = "perm_fullscreen") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Full-Screen Calls Off",
                         subtitle = "Without this the call can't open over the lock screen.",
                         isError = true,
@@ -270,7 +271,7 @@ fun FakeCallScreen(navController: NavController) {
             if (!perms.overlay) {
                 item(key = "perm_overlay") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Layers,
+                        icon = SpectraIcons.Layers,
                         title = "Display Over Other Apps (Recommended)",
                         subtitle = "Lets the call screen open straight away while you're using another app.",
                         isError = false,
@@ -289,7 +290,7 @@ fun FakeCallScreen(navController: NavController) {
                 PetalSettingsSection(title = "Caller Details") {
                     PetalRowGroup {
                         action(
-                            icon = Icons.Rounded.Contacts,
+                            icon = SpectraIcons.Contacts,
                             title = "Pick from Contacts",
                             subtitle = "Auto-fill name, number and photo",
                             actionLabel = "Pick",
@@ -299,7 +300,7 @@ fun FakeCallScreen(navController: NavController) {
                             },
                         )
                         action(
-                            icon = Icons.Rounded.Image,
+                            icon = SpectraIcons.Image,
                             title = "Caller Photo",
                             subtitle = if (config.avatarPath.isBlank()) "Using the letter avatar below" else "Custom photo set",
                             actionLabel = "Choose",
@@ -307,7 +308,7 @@ fun FakeCallScreen(navController: NavController) {
                         )
                         if (config.avatarPath.isNotBlank()) {
                             action(
-                                icon = Icons.Rounded.Delete,
+                                icon = SpectraIcons.Delete,
                                 title = "Remove Photo",
                                 actionLabel = "Remove",
                                 danger = true,
@@ -341,40 +342,40 @@ fun FakeCallScreen(navController: NavController) {
                             }
                         }
                         textField(
-                            icon = Icons.Rounded.Person,
+                            icon = SpectraIcons.Person,
                             label = "Caller Name",
                             value = config.name,
                             onValueChange = { config = config.copy(name = it) },
                             supportingText = "Leave empty to show just the number",
                         )
                         textField(
-                            icon = Icons.Rounded.Phone,
+                            icon = SpectraIcons.Phone,
                             label = "Phone Number",
                             value = config.number,
                             onValueChange = { config = config.copy(number = it) },
                         )
                         textField(
-                            icon = Icons.AutoMirrored.Rounded.Label,
+                            icon = SpectraIcons.AutoMirrored.Label,
                             label = "Call Label",
                             value = config.label,
                             onValueChange = { config = config.copy(label = it) },
                             placeholder = "Mobile, Work, Home…",
                         )
                         toggle(
-                            icon = Icons.Rounded.SimCard,
+                            icon = SpectraIcons.SimCard,
                             title = "Second SIM",
                             subtitle = "Show \"SIM 2\" instead of \"SIM 1\"",
                             checked = config.simSlot == 2,
                             onCheckedChange = { config = config.copy(simSlot = if (it) 2 else 1) },
                         )
                         toggle(
-                            icon = Icons.Rounded.HighQuality,
+                            icon = SpectraIcons.HighQuality,
                             title = "HD Voice Badge",
                             checked = config.hdVoice,
                             onCheckedChange = { config = config.copy(hdVoice = it) },
                         )
                         toggle(
-                            icon = Icons.Rounded.Warning,
+                            icon = SpectraIcons.Warning,
                             title = "Spam Warning",
                             subtitle = "Show \"Suspected spam caller\"",
                             checked = config.spamLikely,
@@ -389,7 +390,7 @@ fun FakeCallScreen(navController: NavController) {
                     PetalRowGroup {
                         FakeCallStyles.all.forEach { style ->
                             radio(
-                                icon = Icons.Rounded.PhoneInTalk,
+                                icon = SpectraIcons.PhoneInTalk,
                                 title = style,
                                 subtitle = when {
                                     style == FakeCallStyles.M3E -> "Material 3 Expressive, follows your theme"
@@ -408,14 +409,14 @@ fun FakeCallScreen(navController: NavController) {
                 PetalSettingsSection(title = "Call Engine") {
                     PetalRowGroup {
                         radio(
-                            icon = Icons.Rounded.Call,
+                            icon = SpectraIcons.Call,
                             title = "Standalone",
                             subtitle = "Spectra rings and plays the call itself",
                             selected = config.engine == CallEngine.STANDALONE,
                             onClick = { config = config.copy(engine = CallEngine.STANDALONE) },
                         )
                         radio(
-                            icon = Icons.Rounded.PhoneInTalk,
+                            icon = SpectraIcons.PhoneInTalk,
                             title = "System call (Telecom)",
                             subtitle = "A real self-managed call: system audio routing, Bluetooth and headset buttons",
                             selected = config.engine == CallEngine.TELECOM,
@@ -434,7 +435,7 @@ fun FakeCallScreen(navController: NavController) {
                             Triple(FakeCallRingtone.SILENT, "Silent", "No sound or vibration"),
                         ).forEach { (type, title, sub) ->
                             radio(
-                                icon = Icons.Rounded.Notifications,
+                                icon = SpectraIcons.Notifications,
                                 title = title,
                                 subtitle = sub,
                                 selected = config.ringtoneType == type,
@@ -442,20 +443,20 @@ fun FakeCallScreen(navController: NavController) {
                             )
                         }
                         action(
-                            icon = Icons.Rounded.MusicNote,
+                            icon = SpectraIcons.MusicNote,
                             title = "Custom ringtone",
                             subtitle = if (config.ringtoneType == FakeCallRingtone.CUSTOM) "Custom file selected" else "Pick an audio file",
                             actionLabel = "Choose",
                             onClick = { ringtonePicker.launch(arrayOf("audio/*")) },
                         )
                         toggle(
-                            icon = Icons.Rounded.Vibration,
+                            icon = SpectraIcons.Vibration,
                             title = "Vibrate while ringing",
                             checked = config.vibrate,
                             onCheckedChange = { config = config.copy(vibrate = it) },
                         )
                         slider(
-                            icon = Icons.Rounded.AccessTime,
+                            icon = SpectraIcons.AccessTime,
                             title = "Ring Timeout",
                             subtitle = "Unanswered calls become a missed call",
                             valueLabel = "${config.ringTimeoutSeconds}s",
@@ -471,20 +472,20 @@ fun FakeCallScreen(navController: NavController) {
                 PetalSettingsSection(title = "Answering") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.SwipeRight,
+                            icon = SpectraIcons.SwipeRight,
                             title = "Swipe to answer",
                             subtitle = "Use a slide track instead of two buttons",
                             checked = config.swipeToAnswer,
                             onCheckedChange = { config = config.copy(swipeToAnswer = it) },
                         )
                         toggle(
-                            icon = Icons.Rounded.Sms,
+                            icon = SpectraIcons.Sms,
                             title = "Reply & remind options",
                             checked = config.quickReplies,
                             onCheckedChange = { config = config.copy(quickReplies = it) },
                         )
                         action(
-                            icon = Icons.Rounded.GraphicEq,
+                            icon = SpectraIcons.GraphicEq,
                             title = "Voice audio",
                             subtitle = if (config.voiceUri.isBlank()) "Play a recording after you answer" else "Audio file selected",
                             actionLabel = "Choose",
@@ -492,7 +493,7 @@ fun FakeCallScreen(navController: NavController) {
                         )
                         if (config.voiceUri.isNotBlank()) {
                             action(
-                                icon = Icons.Rounded.Close,
+                                icon = SpectraIcons.Close,
                                 title = "Remove voice audio",
                                 actionLabel = "Remove",
                                 danger = true,
@@ -500,7 +501,7 @@ fun FakeCallScreen(navController: NavController) {
                             )
                         }
                         toggle(
-                            icon = Icons.Rounded.GraphicEq,
+                            icon = SpectraIcons.GraphicEq,
                             title = "Voice echo",
                             subtitle = "Repeats what you say back into the call",
                             checked = config.echoVoice,
@@ -512,7 +513,7 @@ fun FakeCallScreen(navController: NavController) {
                             },
                         )
                         slider(
-                            icon = Icons.Rounded.Timer,
+                            icon = SpectraIcons.Timer,
                             title = "Auto-end Call",
                             subtitle = "End the call by itself after answering",
                             valueLabel = if (config.autoEndSeconds == 0) "Never" else "${config.autoEndSeconds}s",
@@ -528,7 +529,7 @@ fun FakeCallScreen(navController: NavController) {
                 PetalSettingsSection(title = "Trigger") {
                     PetalRowGroup {
                         slider(
-                            icon = Icons.Rounded.AlarmOn,
+                            icon = SpectraIcons.AlarmOn,
                             title = "Trigger Delay",
                             subtitle = if (perms.exactAlarm) "Works even if you close the app or lock the phone" else "Exact alarms are off, timing may drift a little",
                             valueLabel = if (config.delaySeconds == 0) "Instant" else "${config.delaySeconds}s",
@@ -545,13 +546,13 @@ fun FakeCallScreen(navController: NavController) {
                     PetalSettingsSection(title = "Scheduled") {
                         PetalRowGroup {
                             progress(
-                                icon = Icons.Rounded.PhoneInTalk,
+                                icon = SpectraIcons.PhoneInTalk,
                                 title = "Incoming call in ${countdown}s…",
                                 progress = if (config.delaySeconds > 0) 1f - countdown.toFloat() / config.delaySeconds else 1f,
                                 valueLabel = "${countdown}s",
                             )
                             action(
-                                icon = Icons.Rounded.Close,
+                                icon = SpectraIcons.Close,
                                 title = "Cancel Scheduled Call",
                                 actionLabel = "Cancel",
                                 danger = true,
@@ -581,7 +582,7 @@ fun FakeCallScreen(navController: NavController) {
                         modifier = Modifier.fillMaxWidth(),
                         enabled = config.number.isNotBlank() || config.name.isNotBlank(),
                     ) {
-                        Icon(Icons.Rounded.Call, null)
+                        Icon(SpectraIcons.Call, null)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             if (config.delaySeconds == 0) "Trigger Fake Call Now" else "Schedule Fake Call (${config.delaySeconds}s)",
@@ -593,7 +594,7 @@ fun FakeCallScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "How It Works",
                     subtitle = "The call opens as a full-screen call screen (over the lock screen too) and stays in the status bar as a call chip when minimized. If your phone is on silent or vibrate, the ringer follows that, just like a real call.",
                     isError = false,

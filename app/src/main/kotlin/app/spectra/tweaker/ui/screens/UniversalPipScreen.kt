@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
@@ -96,7 +97,7 @@ fun UniversalPipScreen(navController: NavController) {
                     title = if (pipActive) "Overlay Display Active" else "Universal PiP Ready",
                     subtitle = "Creates a virtual overlay display via Shizuku for any app",
                     statusText = if (pipActive) "Active" else if (shizukuReady) "Ready" else "Shizuku Needed",
-                    icon = Icons.Rounded.PictureInPictureAlt,
+                    icon = SpectraIcons.PictureInPictureAlt,
                     statusActive = shizukuReady,
                 )
             }
@@ -104,7 +105,7 @@ fun UniversalPipScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Required",
                         subtitle = "Grant Shizuku permission to manage overlay display devices.",
                         isError = true,
@@ -117,7 +118,7 @@ fun UniversalPipScreen(navController: NavController) {
             item(key = "controls") {
                 PetalSettingsSection(title = "PiP Controls") {
                     PetalGroupTextFieldRow(
-                        icon = Icons.Rounded.PictureInPictureAlt,
+                        icon = SpectraIcons.PictureInPictureAlt,
                         label = "Package Name (optional)",
                         placeholder = "e.g. com.google.android.youtube",
                         value = targetPackage,
@@ -148,7 +149,7 @@ fun UniversalPipScreen(navController: NavController) {
                                     },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Icon(Icons.Rounded.PlayArrow, null)
+                                    Icon(SpectraIcons.PlayArrow, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text("Start PiP")
                                 }
@@ -162,7 +163,7 @@ fun UniversalPipScreen(navController: NavController) {
                                     },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Icon(Icons.Rounded.Close, null)
+                                    Icon(SpectraIcons.Close, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text("Stop PiP")
                                 }
@@ -172,7 +173,7 @@ fun UniversalPipScreen(navController: NavController) {
                                 onClick = { PipHelper.launchControlOverlay(context) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Rounded.Tune, null)
+                                Icon(SpectraIcons.Tune, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Open Floating Media Remote")
                             }
@@ -221,7 +222,7 @@ fun UniversalPipScreen(navController: NavController) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Rounded.NotificationsActive, null)
+                                Icon(SpectraIcons.NotificationsActive, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Show PiP Toggle Notification")
                             }

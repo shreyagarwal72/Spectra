@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,7 +77,7 @@ fun VisibleFeaturesScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = if (allVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                icon = if (allVisible) SpectraIcons.VisibilityOff else SpectraIcons.Visibility,
                 contentDescription = if (allVisible) "Hide All" else "Show All",
                 onClick = {
                     scope.launch {
@@ -108,7 +109,7 @@ fun VisibleFeaturesScreen(navController: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         PetalGroupIconBadge(
-                            icon = Icons.Rounded.GridView,
+                            icon = SpectraIcons.GridView,
                             container = MaterialTheme.colorScheme.primary,
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )

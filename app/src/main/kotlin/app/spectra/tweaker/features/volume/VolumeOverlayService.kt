@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.app.Service
@@ -274,10 +275,10 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
     }
 
     private fun activeStreamIcon(): androidx.compose.ui.graphics.vector.ImageVector = when (activeStream) {
-        AudioManager.STREAM_VOICE_CALL -> Icons.Rounded.Call
-        AudioManager.STREAM_RING -> Icons.Rounded.Notifications
-        AudioManager.STREAM_ALARM -> Icons.Rounded.Alarm
-        else -> Icons.Rounded.MusicNote
+        AudioManager.STREAM_VOICE_CALL -> SpectraIcons.Call
+        AudioManager.STREAM_RING -> SpectraIcons.Notifications
+        AudioManager.STREAM_ALARM -> SpectraIcons.Alarm
+        else -> SpectraIcons.MusicNote
     }
 
     private fun outputDeviceName(): String {
@@ -746,7 +747,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Smartphone,
+                                imageVector = SpectraIcons.Smartphone,
                                 contentDescription = null,
                                 tint = if (classic) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary,
                             )
@@ -759,7 +760,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Box(modifier = Modifier.weight(1f)) {
-                                SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                                SheetRow("Media", SpectraIcons.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
                             }
                             Box(
                                 modifier = Modifier
@@ -770,7 +771,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    if (moreExpanded) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
+                                    if (moreExpanded) SpectraIcons.ArrowDropUp else SpectraIcons.ArrowDropDown,
                                     contentDescription = if (moreExpanded) "Show fewer options" else "Show more options",
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                 )
@@ -779,7 +780,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(modifier = Modifier.weight(1f)) {
-                                SheetRow("Media", Icons.Rounded.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
+                                SheetRow("Media", SpectraIcons.MusicNote, mediaFrac, AudioManager.STREAM_MUSIC) { mediaFrac = it }
                             }
                             // Sits level with the track, under the label.
                             M3EChevronButton(
@@ -795,15 +796,15 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         if (isLandscape) {
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Box(Modifier.weight(1f)) {
-                                    SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
+                                    SheetRow("Call", SpectraIcons.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
                                 }
                                 Box(Modifier.weight(1f)) {
                                     SheetRow(
                                         "Ring",
                                         when {
-                                            ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
-                                            ringMuted -> Icons.Rounded.NotificationsOff
-                                            else -> Icons.Rounded.NotificationsActive
+                                            ringerMode == AudioManager.RINGER_MODE_VIBRATE -> SpectraIcons.Vibration
+                                            ringMuted -> SpectraIcons.NotificationsOff
+                                            else -> SpectraIcons.NotificationsActive
                                         },
                                         ringFrac,
                                         AudioManager.STREAM_RING,
@@ -814,31 +815,31 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                 Box(Modifier.weight(1f)) {
                                     SheetRow(
                                         "Notification",
-                                        if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                        if (ringMuted) SpectraIcons.NotificationsOff else SpectraIcons.Notifications,
                                         notifFrac,
                                         AudioManager.STREAM_NOTIFICATION,
                                         enabled = !ringMuted,
                                     ) { notifFrac = it }
                                 }
                                 Box(Modifier.weight(1f)) {
-                                    SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
+                                    SheetRow("Alarm", SpectraIcons.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
                                 }
                             }
                         } else {
-                            SheetRow("Call", Icons.Rounded.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
+                            SheetRow("Call", SpectraIcons.Call, callFrac, AudioManager.STREAM_VOICE_CALL) { callFrac = it }
                             SheetRow(
                                 "Ring",
                                 when {
-                                    ringerMode == AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
-                                    ringMuted -> Icons.Rounded.NotificationsOff
-                                    else -> Icons.Rounded.NotificationsActive
+                                    ringerMode == AudioManager.RINGER_MODE_VIBRATE -> SpectraIcons.Vibration
+                                    ringMuted -> SpectraIcons.NotificationsOff
+                                    else -> SpectraIcons.NotificationsActive
                                 },
                                 ringFrac,
                                 AudioManager.STREAM_RING,
                             ) { ringFrac = it }
                             SheetRow(
                                 "Notification",
-                                if (ringMuted) Icons.Rounded.NotificationsOff else Icons.Rounded.Notifications,
+                                if (ringMuted) SpectraIcons.NotificationsOff else SpectraIcons.Notifications,
                                 notifFrac,
                                 AudioManager.STREAM_NOTIFICATION,
                                 enabled = !ringMuted,
@@ -849,7 +850,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Icon(
-                                        Icons.Rounded.Info,
+                                        SpectraIcons.Info,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(14.dp),
@@ -861,7 +862,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                                     )
                                 }
                             }
-                            SheetRow("Alarm", Icons.Rounded.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
+                            SheetRow("Alarm", SpectraIcons.Alarm, alarmFrac, AudioManager.STREAM_ALARM) { alarmFrac = it }
                         }
                     }
 
@@ -916,7 +917,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                         items = listOf(
                             M3EActionItem(
                                 label = "Settings",
-                                icon = Icons.Rounded.SettingsIcon,
+                                icon = SpectraIcons.SettingsIcon,
                                 contentDescription = "Sound settings",
                                 onClick = {
                                     val intent = Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -927,7 +928,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             ),
                             M3EActionItem(
                                 label = null,
-                                icon = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                                icon = if (captionOn) SpectraIcons.ClosedCaption else SpectraIcons.ClosedCaptionOff,
                                 contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
                                 selected = captionOn,
                                 weight = 0.55f,
@@ -935,7 +936,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             ),
                             M3EActionItem(
                                 label = "Done",
-                                icon = Icons.Rounded.Check,
+                                icon = SpectraIcons.Check,
                                 contentDescription = "Done",
                                 emphasized = true,
                                 onClick = { dismiss() },

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -101,7 +102,7 @@ fun MusicLevelerScreen(navController: NavController) {
                     title = "Music Leveler",
                     subtitle = if (enabled) "Active — auto-hides when silent" else "Animated 32-bar equalizer overlay",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.MusicNote,
+                    icon = SpectraIcons.MusicNote,
                     statusActive = enabled,
                 )
             }
@@ -109,7 +110,7 @@ fun MusicLevelerScreen(navController: NavController) {
             if (!hasOverlay) {
                 item(key = "overlay_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Layers,
+                        icon = SpectraIcons.Layers,
                         title = "Overlay Permission Required",
                         subtitle = "Display Over Other Apps must be granted first.",
                         isError = true,
@@ -122,7 +123,7 @@ fun MusicLevelerScreen(navController: NavController) {
             if (!hasAudio) {
                 item(key = "audio_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.MusicNote,
+                        icon = SpectraIcons.MusicNote,
                         title = "Microphone Permission Required",
                         subtitle = "Android requires Record Audio permission to read live Visualizer waveforms.",
                         isError = true,
@@ -136,7 +137,7 @@ fun MusicLevelerScreen(navController: NavController) {
                 PetalSettingsSection(title = "Overlay Controls") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.BarChart,
+                            icon = SpectraIcons.BarChart,
                             title = "Show Music Leveler",
                             subtitle = "Animated 32-bar equalizer overlay",
                             checked = enabled,
@@ -150,7 +151,7 @@ fun MusicLevelerScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = Icons.Rounded.VisibilityOff,
+                            icon = SpectraIcons.VisibilityOff,
                             title = "Auto-Hide When Silent",
                             subtitle = "Hides when no audio is playing",
                             checked = autoHide,
@@ -170,7 +171,7 @@ fun MusicLevelerScreen(navController: NavController) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
-                                    PetalGroupIconBadge(icon = Icons.Rounded.Layers, container = bg, tint = fg)
+                                    PetalGroupIconBadge(icon = SpectraIcons.Layers, container = bg, tint = fg)
                                     Column(Modifier.weight(1f)) {
                                         Text("Position", style = PetalText.rowTitle)
                                         Text("Edge of screen", style = PetalText.rowSubtitle)
@@ -201,7 +202,7 @@ fun MusicLevelerScreen(navController: NavController) {
                 PetalSettingsSection(title = "Size & Opacity") {
                     PetalRowGroup {
                         slider(
-                            icon = Icons.Rounded.Height,
+                            icon = SpectraIcons.Height,
                             title = "Bar Height",
                             valueLabel = "${barHeight.toInt()}dp",
                             value = barHeight,
@@ -216,7 +217,7 @@ fun MusicLevelerScreen(navController: NavController) {
                             valueRange = 24f..120f,
                         )
                         slider(
-                            icon = Icons.Rounded.Opacity,
+                            icon = SpectraIcons.Opacity,
                             title = "Opacity",
                             valueLabel = "${(opacity * 100).toInt()}%",
                             value = opacity,
@@ -249,7 +250,7 @@ fun MusicLevelerScreen(navController: NavController) {
                             }
                         }
                         action(
-                            icon = Icons.Rounded.Refresh,
+                            icon = SpectraIcons.Refresh,
                             title = "Apply Changes",
                             subtitle = "Restart overlay with updated settings",
                             actionLabel = "Apply",

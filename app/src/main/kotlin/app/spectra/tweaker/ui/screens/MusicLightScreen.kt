@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.Manifest
 import androidx.compose.foundation.layout.Arrangement
@@ -99,7 +100,7 @@ fun MusicLightScreen(navController: NavController) {
                     title = "Glyph-Style Reactive Light",
                     subtitle = "Flashlight and vibration pulses in sync with music",
                     statusText = if (isActive) "Active" else "Disabled",
-                    icon = Icons.Rounded.MusicNote,
+                    icon = SpectraIcons.MusicNote,
                     statusActive = isActive,
                 )
             }
@@ -108,7 +109,7 @@ fun MusicLightScreen(navController: NavController) {
                 PetalSettingsSection(title = "Controls") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.FlashOn,
+                            icon = SpectraIcons.FlashOn,
                             title = "Flash with Music",
                             subtitle = "Pulse torch to the music beat",
                             checked = lightEnabled,
@@ -121,7 +122,7 @@ fun MusicLightScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = Icons.Rounded.Vibration,
+                            icon = SpectraIcons.Vibration,
                             title = "Vibrate with Music",
                             subtitle = "Vibration pulses match the music rhythm",
                             checked = vibrateEnabled,
@@ -157,7 +158,7 @@ fun MusicLightScreen(navController: NavController) {
                 PetalSettingsSection(title = "Beat Tuning") {
                     PetalRowGroup {
                         slider(
-                            icon = Icons.Rounded.GraphicEq,
+                            icon = SpectraIcons.GraphicEq,
                             title = "Sensitivity ($sensDesc)",
                             subtitle = "Low = quiet audio · High = loud beats",
                             valueLabel = "$pct%",
@@ -169,7 +170,7 @@ fun MusicLightScreen(navController: NavController) {
                             valueRange = 0f..0.9f,
                         )
                         slider(
-                            icon = Icons.Rounded.Speed,
+                            icon = SpectraIcons.Speed,
                             title = "Flash/Vibrate Speed ($speedLabel)",
                             subtitle = "Low = slow blink · High = rapid flash",
                             valueLabel = "${String.format("%.1f", speed)}×",
@@ -181,7 +182,7 @@ fun MusicLightScreen(navController: NavController) {
                             valueRange = 0.2f..2.0f,
                         )
                         slider(
-                            icon = Icons.Rounded.Timer,
+                            icon = SpectraIcons.Timer,
                             title = "Blink Duration ($durLabel)",
                             subtitle = "Short = sharp strobe · Long = sustained glow",
                             valueLabel = "${blinkDur}ms",
@@ -193,7 +194,7 @@ fun MusicLightScreen(navController: NavController) {
                             valueRange = 20f..300f,
                         )
                         slider(
-                            icon = Icons.Rounded.Vibration,
+                            icon = SpectraIcons.Vibration,
                             title = "Vibration Intensity",
                             subtitle = "Beat vibration amplitude",
                             valueLabel = "$vibIntensity/255",

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
@@ -160,7 +161,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                     title = if (ready) "Shizuku active" else "Shizuku required",
                     subtitle = "Capture every system, secure and global setting, then see exactly what changed",
                     statusText = if (ready) "${snapshots.size} snapshots" else "Needs Shizuku",
-                    icon = Icons.Rounded.History,
+                    icon = SpectraIcons.History,
                     statusActive = ready,
                 )
             }
@@ -171,7 +172,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                     enabled = ready && !busy,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.Rounded.Add, null)
+                    Icon(SpectraIcons.Add, null)
                     Spacer(Modifier.width(8.dp))
                     Text(if (busy) "Working…" else "Take snapshot now", style = PetalText.button)
                 }
@@ -182,7 +183,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                     PetalSettingsSection(title = "Snapshots") {
                         snapshots.forEachIndexed { index, meta ->
                             PetalGroupRow(
-                                icon = Icons.Rounded.History,
+                                icon = SpectraIcons.History,
                                 title = meta.label,
                                 subtitle = "${meta.keyCount} settings · tap to compare with now",
                                 position = petalGroupPositionFor(index, snapshots.size),
@@ -199,7 +200,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                                             reload()
                                         }
                                     }) {
-                                        Icon(Icons.Rounded.Delete, "Delete snapshot", tint = MaterialTheme.colorScheme.error)
+                                        Icon(SpectraIcons.Delete, "Delete snapshot", tint = MaterialTheme.colorScheme.error)
                                     }
                                 },
                             )
@@ -212,7 +213,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
             if (base != null) {
                 item(key = "summary") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         title = if (changes.isEmpty()) "Nothing changed" else "${changes.size} settings differ",
                         subtitle = "Compared with “${base.label}”. Values that change on their own (clocks, counters) " +
                             "show up too, so revert only what you recognise.",
@@ -228,7 +229,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                                 enabled = revertable > 0 && !busy,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Icon(Icons.Rounded.Restore, null)
+                                Icon(SpectraIcons.Restore, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Revert all ($revertable)", style = PetalText.button)
                             }
@@ -237,7 +238,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
 
                     item(key = "search") {
                         PetalGroupTextFieldRow(
-                            icon = Icons.Rounded.Search,
+                            icon = SpectraIcons.Search,
                             label = "Filter by key or namespace",
                             value = query,
                             onValueChange = { query = it },
@@ -251,7 +252,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                             rows.forEachIndexed { index, change ->
                                 val locked = SettingsTimeMachine.isProtected(change)
                                 PetalGroupRow(
-                                    icon = if (locked) Icons.Rounded.Lock else Icons.Rounded.Restore,
+                                    icon = if (locked) SpectraIcons.Lock else SpectraIcons.Restore,
                                     title = "${change.namespace} · ${change.key}",
                                     subtitle = "${(change.before ?: "(missing)").take(40)} → ${(change.after ?: "(removed)").take(40)}",
                                     position = petalGroupPositionFor(index, rows.size),
@@ -276,7 +277,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Safety net",
                     subtitle = "Keys that control USB debugging, accessibility, notification access and keyboards are " +
                         "protected and can never be reverted from here. Snapshots stay on this device.",

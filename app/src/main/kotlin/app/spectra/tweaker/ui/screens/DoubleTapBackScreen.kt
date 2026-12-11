@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,15 +82,15 @@ fun DoubleTapBackScreen(navController: NavController) {
     }
 
     val actionOptions = listOf(
-        Triple("torch", "Toggle Flashlight", Icons.Rounded.FlashlightOn),
-        Triple("screenshot", "Take Screenshot", Icons.Rounded.Screenshot),
-        Triple("notifications", "Expand Notifications", Icons.Rounded.Notifications),
-        Triple("quick_settings", "Quick Settings", Icons.Rounded.Settings),
-        Triple("media_play_pause", "Play / Pause Media", Icons.Rounded.PlayArrow),
-        Triple("volume_panel", "Open Volume Panel", Icons.Rounded.Tune),
-        Triple("home", "Go Home", Icons.Rounded.Home),
-        Triple("recents", "Recents", Icons.Rounded.Apps),
-        Triple("app", if (savedAppName.isNotEmpty()) "Launch: $savedAppName" else "Launch App", Icons.Rounded.Apps),
+        Triple("torch", "Toggle Flashlight", SpectraIcons.FlashlightOn),
+        Triple("screenshot", "Take Screenshot", SpectraIcons.Screenshot),
+        Triple("notifications", "Expand Notifications", SpectraIcons.Notifications),
+        Triple("quick_settings", "Quick Settings", SpectraIcons.Settings),
+        Triple("media_play_pause", "Play / Pause Media", SpectraIcons.PlayArrow),
+        Triple("volume_panel", "Open Volume Panel", SpectraIcons.Tune),
+        Triple("home", "Go Home", SpectraIcons.Home),
+        Triple("recents", "Recents", SpectraIcons.Apps),
+        Triple("app", if (savedAppName.isNotEmpty()) "Launch: $savedAppName" else "Launch App", SpectraIcons.Apps),
     )
 
     SpectraScaffold(
@@ -109,7 +110,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                     title = "Back Tap Gestures",
                     subtitle = "Tap the back of your phone to trigger actions",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.TouchApp,
+                    icon = SpectraIcons.TouchApp,
                     statusActive = enabled,
                 )
             }
@@ -117,7 +118,7 @@ fun DoubleTapBackScreen(navController: NavController) {
             if (!a11yEnabled) {
                 item(key = "a11y") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.AccessibilityNew,
+                        icon = SpectraIcons.AccessibilityNew,
                         title = "Accessibility Service Required",
                         subtitle = "Enable Spectra Accessibility to run back-tap actions.",
                         isError = true,
@@ -132,7 +133,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.TouchApp,
+                                icon = SpectraIcons.TouchApp,
                                 title = "Enable Back Tap",
                                 subtitle = "Detect double & triple taps on the back of your device",
                                 checked = enabled,
@@ -186,7 +187,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalGroupRadioRow(
-                                icon = Icons.Rounded.TouchApp,
+                                icon = SpectraIcons.TouchApp,
                                 title = "Disabled",
                                 selected = tripleAction == "none",
                                 onClick = { scope.launch { AppPreferences.set(AppPreferences.TRIPLE_TAP_BACK_ACTION, "none") } },
@@ -217,7 +218,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.ScreenLockPortrait,
+                                icon = SpectraIcons.ScreenLockPortrait,
                                 title = "Block When Screen Is Off",
                                 subtitle = "Prevent accidental taps while locked",
                                 checked = gateScreenOff,
@@ -228,7 +229,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Call,
+                                icon = SpectraIcons.Call,
                                 title = "Block During Phone Call",
                                 subtitle = "Ignore taps while in an active call",
                                 checked = gateCall,
@@ -239,7 +240,7 @@ fun DoubleTapBackScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.PhoneAndroid,
+                                icon = SpectraIcons.PhoneAndroid,
                                 title = "Block In Pocket",
                                 subtitle = "Use proximity sensor to block pocket triggers",
                                 checked = gatePocket,

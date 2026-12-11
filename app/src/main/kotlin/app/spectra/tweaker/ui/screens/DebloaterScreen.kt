@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
@@ -250,7 +251,7 @@ fun DebloaterScreen(navController: NavController) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                        Icon(SpectraIcons.AutoMirrored.OpenInNew, contentDescription = null)
                         Text(
                             text = url,
                             maxLines = 1,
@@ -279,7 +280,7 @@ fun DebloaterScreen(navController: NavController) {
                             },
                             modifier = Modifier.weight(1f),
                         ) {
-                            Icon(if (item.isDisabled) Icons.Rounded.CheckCircle else Icons.Rounded.Block, null)
+                            Icon(if (item.isDisabled) SpectraIcons.CheckCircle else SpectraIcons.Block, null)
                             Spacer(Modifier.width(8.dp))
                             Text(if (item.isDisabled) "Enable" else "Disable")
                         }
@@ -291,7 +292,7 @@ fun DebloaterScreen(navController: NavController) {
                             },
                             modifier = Modifier.weight(1f),
                         ) {
-                            Icon(Icons.Rounded.DeleteSweep, null)
+                            Icon(SpectraIcons.DeleteSweep, null)
                             Spacer(Modifier.width(8.dp))
                             Text("Uninstall")
                         }
@@ -310,7 +311,7 @@ fun DebloaterScreen(navController: NavController) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Rounded.RestoreFromTrash, null)
+                            Icon(SpectraIcons.RestoreFromTrash, null)
                             Spacer(Modifier.width(8.dp))
                             Text("Restore (install-existing)")
                         }
@@ -326,13 +327,13 @@ fun DebloaterScreen(navController: NavController) {
         pageKey = "debloater",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Rounded.FileUpload, "Export JSON", onClick = {
+            HeaderActionIcon(SpectraIcons.FileUpload, "Export JSON", onClick = {
                 exportLauncher.launch("spectra-debloat-backup.json")
             })
-            HeaderActionIcon(Icons.Rounded.FileDownload, "Import JSON", onClick = {
+            HeaderActionIcon(SpectraIcons.FileDownload, "Import JSON", onClick = {
                 importLauncher.launch(arrayOf("application/json", "*/*"))
             })
-            HeaderActionIcon(Icons.Rounded.Refresh, "Refresh UAD Database", onClick = { reload(true) })
+            HeaderActionIcon(SpectraIcons.Refresh, "Refresh UAD Database", onClick = { reload(true) })
         },
         contentBehindNavBar = true,
     ) { padding ->
@@ -348,7 +349,7 @@ fun DebloaterScreen(navController: NavController) {
                     title = "${itemsList.size} Packages",
                     subtitle = "${uadMap.size} UAD signatures loaded",
                     statusText = if (shizukuReady) "Shizuku Ready" else "Shizuku Needed",
-                    icon = Icons.Rounded.DeleteSweep,
+                    icon = SpectraIcons.DeleteSweep,
                     statusActive = shizukuReady,
                 )
             }
@@ -356,7 +357,7 @@ fun DebloaterScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Required",
                         subtitle = "Grant Shizuku permission to disable, uninstall, or restore system apps.",
                         isError = true,
@@ -368,7 +369,7 @@ fun DebloaterScreen(navController: NavController) {
 
             item(key = "search") {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Search,
+                    icon = SpectraIcons.Search,
                     label = "Search apps or packages",
                     value = query,
                     onValueChange = { query = it },
@@ -420,7 +421,7 @@ fun DebloaterScreen(navController: NavController) {
             if (undoAvailable) {
                 item(key = "undo") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.RestoreFromTrash,
+                        icon = SpectraIcons.RestoreFromTrash,
                         title = "Last batch can be undone",
                         subtitle = "Re-enables or restores the apps from your most recent disable/uninstall.",
                         actionLabel = "Undo",
@@ -438,7 +439,7 @@ fun DebloaterScreen(navController: NavController) {
 
             running?.let { (d, t) ->
                 item(key = "running") {
-                    PetalInfoCard(icon = Icons.Rounded.DeleteSweep, title = "Working…", subtitle = "$d of $t")
+                    PetalInfoCard(icon = SpectraIcons.DeleteSweep, title = "Working…", subtitle = "$d of $t")
                 }
             }
 
@@ -460,7 +461,7 @@ fun DebloaterScreen(navController: NavController) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Icon(Icons.Rounded.SelectAll, null)
+                        Icon(SpectraIcons.SelectAll, null)
                         Column(Modifier.weight(1f)) {
                             Text("Select all in view (${selectable.size})", style = PetalText.rowTitle)
                             Text("Skips protected apps and the Unsafe tier • ${filtered.size} shown", style = PetalText.rowSubtitle)

@@ -146,7 +146,7 @@ fun ExpressiveHeader(
                                 }
                             ) {
                                 ExpressiveIconButton(
-                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    icon = SpectraIcons.AutoMirrored.ArrowBack,
                                     contentDescription = backContentDescription,
                                     onClick = { onBack?.invoke() },
                                     size = 44.dp,

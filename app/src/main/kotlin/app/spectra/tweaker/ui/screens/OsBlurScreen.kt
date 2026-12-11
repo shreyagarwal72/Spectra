@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.os.Build
 import android.view.WindowManager
@@ -111,7 +112,7 @@ fun OsBlurScreen(navController: NavController) {
                         active -> "Enabled"
                         else -> "Disabled"
                     },
-                    icon = if (active) Icons.Rounded.BlurOn else Icons.Rounded.BlurOff,
+                    icon = if (active) SpectraIcons.BlurOn else SpectraIcons.BlurOff,
                     statusActive = supported && active,
                 )
             }
@@ -119,7 +120,7 @@ fun OsBlurScreen(navController: NavController) {
             if (message != null) {
                 item {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         title = "Status",
                         subtitle = message!!,
                     )
@@ -129,7 +130,7 @@ fun OsBlurScreen(navController: NavController) {
             if (current != null && !current.canToggle && current.isSupported) {
                 item {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Privilege Required",
                         subtitle = "Grant Shizuku or WRITE_SECURE_SETTINGS to toggle global window blurs.",
                         isError = true,
@@ -142,7 +143,7 @@ fun OsBlurScreen(navController: NavController) {
             item {
                 PetalSettingsSection(title = "Controls") {
                     PetalGroupToggleRow(
-                        icon = Icons.Rounded.BlurOn,
+                        icon = SpectraIcons.BlurOn,
                         title = "Enable OS Level Blur",
                         subtitle = "Toggles global disable_window_blurs setting",
                         checked = current?.settingEnabled == true,
@@ -164,7 +165,7 @@ fun OsBlurScreen(navController: NavController) {
                         },
                     )
                     PetalGroupRow(
-                        icon = Icons.Rounded.Refresh,
+                        icon = SpectraIcons.Refresh,
                         title = "Refresh Status",
                         subtitle = "Re-check WindowManager & SurfaceFlinger state",
                         position = petalGroupPositionFor(1, 2),
@@ -186,7 +187,7 @@ fun OsBlurScreen(navController: NavController) {
                         null -> "Unavailable"
                     }
                     PetalInfoCard(
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         title = "Diagnostics",
                         subtitle = "SurfaceFlinger: $sfText • WindowManager: $wmText • Global setting: ${if (current.settingEnabled) "Enabled (0)" else "Disabled (1)"}",
                     )

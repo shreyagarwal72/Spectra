@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.app.NotificationManager
@@ -137,23 +138,23 @@ fun VolumePanelExtras(style: String, hapticsEnabled: Boolean, onLeave: () -> Uni
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FilledTonalIconButton(onClick = { sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS) }) {
-                Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous track")
+                Icon(SpectraIcons.SkipPrevious, contentDescription = "Previous track")
             }
             FilledIconButton(
                 onClick = { sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) },
                 modifier = Modifier.size(56.dp),
             ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Play or pause")
+                Icon(SpectraIcons.PlayArrow, contentDescription = "Play or pause")
             }
             FilledTonalIconButton(onClick = { sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_NEXT) }) {
-                Icon(Icons.Rounded.SkipNext, contentDescription = "Next track")
+                Icon(SpectraIcons.SkipNext, contentDescription = "Next track")
             }
         }
 
         // Left end is off. Boosting also raises media volume to maximum.
         M3EStreamRow(
             label = "Volume boost (sets media to max)",
-            icon = Icons.Rounded.VolumeUp,
+            icon = SpectraIcons.VolumeUp,
             fraction = pendingBoost ?: if (boostEnabled) (boostLevel / MAX_PANEL_BOOST_MB).coerceIn(0f, 1f) else 0f,
             hapticsEnabled = hapticsEnabled,
             style = style,
@@ -170,7 +171,7 @@ fun VolumePanelExtras(style: String, hapticsEnabled: Boolean, onLeave: () -> Uni
         )
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ExtraButton(if (dndOn) "DND on" else "DND off", Icons.Rounded.DoNotDisturbOn, Modifier.weight(1f)) {
+            ExtraButton(if (dndOn) "DND on" else "DND off", SpectraIcons.DoNotDisturbOn, Modifier.weight(1f)) {
                 if (notifications.isNotificationPolicyAccessGranted) {
                     notifications.setInterruptionFilter(
                         if (dndOn) NotificationManager.INTERRUPTION_FILTER_ALL
@@ -181,12 +182,12 @@ fun VolumePanelExtras(style: String, hapticsEnabled: Boolean, onLeave: () -> Uni
                     open(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                 }
             }
-            ExtraButton("Output", Icons.Rounded.SpeakerGroup, Modifier.weight(1f)) {
+            ExtraButton("Output", SpectraIcons.SpeakerGroup, Modifier.weight(1f)) {
                 open(Intent("com.android.settings.panel.action.MEDIA_OUTPUT"), Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ExtraButton("Per-app", Icons.Rounded.Equalizer, Modifier.weight(1f)) {
+            ExtraButton("Per-app", SpectraIcons.Equalizer, Modifier.weight(1f)) {
                 open(
                     Intent(context, MainActivity::class.java)
                         .putExtra("route", "soundmaster")
@@ -195,7 +196,7 @@ fun VolumePanelExtras(style: String, hapticsEnabled: Boolean, onLeave: () -> Uni
             }
             ExtraButton(
                 if (sleepMinutes == 0) "Sleep off" else "Sleep ${sleepMinutes}m",
-                Icons.Rounded.Bedtime,
+                SpectraIcons.Bedtime,
                 Modifier.weight(1f),
             ) {
                 sleepMinutes = SleepTimer.cycle(context)

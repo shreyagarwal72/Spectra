@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
@@ -248,7 +249,7 @@ private fun HeroBadge() {
                 .background(MaterialTheme.colorScheme.primaryContainer),
         )
         Icon(
-            imageVector = Icons.Rounded.AutoAwesome,
+            imageVector = SpectraIcons.AutoAwesome,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(48.dp),
@@ -304,10 +305,10 @@ internal fun VersionCard(
 private fun ChangeRow(change: ReleaseChange) {
     val colors = MaterialTheme.colorScheme
     val icon = when (change.type) {
-        ChangeType.NEW -> Icons.Rounded.AutoAwesome
-        ChangeType.FIXED -> Icons.Rounded.BugReport
-        ChangeType.IMPROVED -> Icons.Rounded.Tune
-        ChangeType.OTHER -> Icons.Rounded.Check
+        ChangeType.NEW -> SpectraIcons.AutoAwesome
+        ChangeType.FIXED -> SpectraIcons.BugReport
+        ChangeType.IMPROVED -> SpectraIcons.Tune
+        ChangeType.OTHER -> SpectraIcons.Check
     }
     val (container, tint) = when (change.type) {
         ChangeType.NEW -> colors.primaryContainer to colors.onPrimaryContainer
@@ -333,9 +334,9 @@ private fun ChangeRow(change: ReleaseChange) {
 private fun Highlights() {
     PetalGroup(rowCount = 3) { index, position ->
         val (icon, title, subtitle) = when (index) {
-            0 -> Triple(Icons.Rounded.TouchApp, "Gestures & Haptics", "Shake torch, twist camera & custom haptics")
-            1 -> Triple(Icons.Rounded.GraphicEq, "Audio & Equalizer", "System-wide EQ, leveler & mixed audio")
-            else -> Triple(Icons.Rounded.Terminal, "System & Shizuku", "Private DNS, Debloater, Chromatica & QS tiles")
+            0 -> Triple(SpectraIcons.TouchApp, "Gestures & Haptics", "Shake torch, twist camera & custom haptics")
+            1 -> Triple(SpectraIcons.GraphicEq, "Audio & Equalizer", "System-wide EQ, leveler & mixed audio")
+            else -> Triple(SpectraIcons.Terminal, "System & Shizuku", "Private DNS, Debloater, Chromatica & QS tiles")
         }
         StaggeredItem(index + 3) {
             PetalGroupRow(

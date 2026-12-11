@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.NotificationManager
 import android.content.Context
@@ -206,7 +207,7 @@ fun ControlCenterScreen(navController: NavController) {
                     title = if (style == CC_STYLE_15) "Android 15 Control Center" else "Android 17 Control Center",
                     subtitle = "Live-blur quick settings that replace the system shade",
                     statusText = if (enabled && accessibilityOn) "Active" else "Disabled",
-                    icon = Icons.Rounded.GridView,
+                    icon = SpectraIcons.GridView,
                     statusActive = enabled && accessibilityOn,
                 )
             }
@@ -237,7 +238,7 @@ fun ControlCenterScreen(navController: NavController) {
                         ) {
                             M3EStreamRow(
                                 label = "Brightness",
-                                icon = Icons.Rounded.BrightnessMedium,
+                                icon = SpectraIcons.BrightnessMedium,
                                 fraction = previewBrightness,
                                 hapticsEnabled = haptics,
                                 style = if (style == CC_STYLE_15) VOLUME_STYLE_ANDROID_15 else VOLUME_STYLE_ANDROID_17,
@@ -250,7 +251,7 @@ fun ControlCenterScreen(navController: NavController) {
                             ) {
                                 CcPreviewMiniTile(
                                     label = "Internet",
-                                    icon = Icons.Rounded.Wifi,
+                                    icon = SpectraIcons.Wifi,
                                     on = previewWifi,
                                     is15 = style == CC_STYLE_15,
                                     modifier = Modifier.weight(2f),
@@ -258,7 +259,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 )
                                 CcPreviewMiniTile(
                                     label = "BT",
-                                    icon = Icons.Rounded.Bluetooth,
+                                    icon = SpectraIcons.Bluetooth,
                                     on = previewBt,
                                     is15 = style == CC_STYLE_15,
                                     modifier = Modifier.weight(1f),
@@ -266,7 +267,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 )
                                 CcPreviewMiniTile(
                                     label = "Torch",
-                                    icon = Icons.Rounded.FlashlightOn,
+                                    icon = SpectraIcons.FlashlightOn,
                                     on = previewTorch,
                                     is15 = style == CC_STYLE_15,
                                     modifier = Modifier.weight(1f),
@@ -281,7 +282,7 @@ fun ControlCenterScreen(navController: NavController) {
             if (!accessibilityOn) {
                 item(key = "a11y_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.AccessibilityNew,
+                        icon = SpectraIcons.AccessibilityNew,
                         title = "Accessibility Service Required",
                         subtitle = "Hosts the overlay, detects the system shade and handles the Back gesture.",
                         isError = true,
@@ -305,7 +306,7 @@ fun ControlCenterScreen(navController: NavController) {
                             modifier = Modifier.fillMaxWidth().height(52.dp),
                             enabled = accessibilityOn,
                         ) {
-                            Icon(Icons.Rounded.GridView, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(SpectraIcons.GridView, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Open Control Center", maxLines = 1)
                         }
@@ -318,7 +319,7 @@ fun ControlCenterScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.GridView,
+                                icon = SpectraIcons.GridView,
                                 title = "Enable Control Center",
                                 subtitle = "Swipe down to open it instead of the system shade",
                                 checked = enabled,
@@ -329,7 +330,7 @@ fun ControlCenterScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Layers,
+                                icon = SpectraIcons.Layers,
                                 title = "Hide system shade (Shizuku)",
                                 subtitle = "Disables the stock shade while unlocked so it never flashes",
                                 checked = hideSystemShade,
@@ -340,7 +341,7 @@ fun ControlCenterScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Layers,
+                                icon = SpectraIcons.Layers,
                                 title = "Allow on Lock Screen",
                                 subtitle = "Off keeps the system shade while the device is locked",
                                 checked = lockscreen,
@@ -405,7 +406,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 )
                             }
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Layers,
+                                icon = SpectraIcons.Layers,
                                 title = "Advanced & Diagnostics",
                                 subtitle = "Edge zone tuning, Shizuku pass-through, and live debug stats",
                                 checked = showAdvanced,
@@ -413,21 +414,21 @@ fun ControlCenterScreen(navController: NavController) {
                             )
                             if (showAdvanced) {
                                 PetalSettingsToggleRow(
-                                    icon = Icons.Rounded.Layers,
+                                    icon = SpectraIcons.Layers,
                                     title = "Cover System Quick Settings",
                                     subtitle = "Closes the system shade the moment it appears and opens this one",
                                     checked = coverQs,
                                     onCheckedChange = { save(AppPreferences.CC_COVER_QS, it) },
                                 )
                                 PetalSettingsToggleRow(
-                                    icon = Icons.Rounded.Layers,
+                                    icon = SpectraIcons.Layers,
                                     title = "Edge Swipe Zone",
                                     subtitle = "A thin strip at the top of the screen that follows your finger",
                                     checked = edgeZone,
                                     onCheckedChange = { save(AppPreferences.CC_EDGE_ZONE, it) },
                                 )
                                 PetalSettingsToggleRow(
-                                    icon = Icons.Rounded.Layers,
+                                    icon = SpectraIcons.Layers,
                                     title = "Pass-through touch (Shizuku)",
                                     subtitle = "Reads top-edge pulls without an overlay; falls back to edge zone if unavailable",
                                     checked = passThroughTouch,
@@ -509,7 +510,7 @@ fun ControlCenterScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Palette,
+                                icon = SpectraIcons.Palette,
                                 title = "Dynamic Monet Colors",
                                 subtitle = "Follow your wallpaper colors",
                                 checked = dynamic,
@@ -520,7 +521,7 @@ fun ControlCenterScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Vibration,
+                                icon = SpectraIcons.Vibration,
                                 title = "Haptic Feedback",
                                 subtitle = "Tick on taps, drags and reorder",
                                 checked = haptics,
@@ -531,7 +532,7 @@ fun ControlCenterScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.Tune,
+                                icon = SpectraIcons.Tune,
                                 title = "Volume Slider",
                                 subtitle = "Show a media volume slider under brightness",
                                 checked = showVolume,
@@ -542,7 +543,7 @@ fun ControlCenterScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalSettingsToggleRow(
-                                icon = Icons.Rounded.MusicNote,
+                                icon = SpectraIcons.MusicNote,
                                 title = "Media Card",
                                 subtitle = "Now playing with controls (needs notification access)",
                                 checked = showMedia,
@@ -574,7 +575,7 @@ fun ControlCenterScreen(navController: NavController) {
                 PetalSettingsSection(title = "Tile Permissions") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Tune,
+                            icon = SpectraIcons.Tune,
                             title = if (shizukuReady) "Shizuku / ADB ready" else "Shizuku not connected",
                             subtitle = "Lets Wi-Fi, Bluetooth, mobile data, airplane mode, location and more toggle exactly like the system.",
                             isError = !shizukuReady,
@@ -584,7 +585,7 @@ fun ControlCenterScreen(navController: NavController) {
                             },
                         )
                         PetalInfoCard(
-                            icon = Icons.Rounded.Opacity,
+                            icon = SpectraIcons.Opacity,
                             title = if (writeSettings) "Modify system settings granted" else "Modify system settings needed",
                             subtitle = "Live brightness, auto-rotate and font scale.",
                             isError = !writeSettings,
@@ -592,7 +593,7 @@ fun ControlCenterScreen(navController: NavController) {
                             onAction = if (writeSettings) null else { { openWriteSettings(context) } },
                         )
                         PetalInfoCard(
-                            icon = Icons.Rounded.Layers,
+                            icon = SpectraIcons.Layers,
                             title = if (dndAccess) "Do Not Disturb access granted" else "Do Not Disturb access needed",
                             subtitle = "Needed for the Do Not Disturb tile without Shizuku.",
                             isError = !dndAccess,
@@ -600,7 +601,7 @@ fun ControlCenterScreen(navController: NavController) {
                             onAction = if (dndAccess) null else { { openDndSettings(context) } },
                         )
                         PetalInfoCard(
-                            icon = Icons.Rounded.MusicNote,
+                            icon = SpectraIcons.MusicNote,
                             title = if (listenerOn) "Notification access granted" else "Notification access needed",
                             subtitle = "Lets the media card read the current player.",
                             isError = !listenerOn,

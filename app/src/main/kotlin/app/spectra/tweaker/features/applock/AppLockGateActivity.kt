@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.applock
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
 import android.os.Bundle
@@ -80,7 +81,7 @@ class AppLockGateActivity : FragmentActivity() {
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Lock,
+                            imageVector = SpectraIcons.Lock,
                             contentDescription = null,
                             modifier = Modifier.size(56.dp),
                             tint = MaterialTheme.colorScheme.primary,

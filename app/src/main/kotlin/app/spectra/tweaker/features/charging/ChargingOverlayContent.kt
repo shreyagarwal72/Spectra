@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.charging
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.graphics.Matrix
 import android.graphics.RectF
@@ -191,7 +192,7 @@ private fun PixelRippleStyle(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Bolt,
+                    imageVector = SpectraIcons.Bolt,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(unit * 0.13f),
@@ -350,7 +351,7 @@ private fun Readout(
         Pct(value, unit, color, weight, scale)
     } else {
         Icon(
-            imageVector = Icons.Rounded.Bolt,
+            imageVector = SpectraIcons.Bolt,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.size(unit * 0.24f),
@@ -429,7 +430,7 @@ private fun LoaderRingStyle(accent: Color, state: ChargingUiState, showPercent: 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(16.dp))
+                Icon(SpectraIcons.Bolt, null, tint = accent, modifier = Modifier.size(16.dp))
                 Text(state.speedLabel, color = onTile, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
 
@@ -456,7 +457,7 @@ private fun LoaderRingStyle(accent: Color, state: ChargingUiState, showPercent: 
                                 .clip(PetalMaterialShapes.Cookie9Sided.toShape())
                                 .background(container),
                         )
-                        Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(badge * 0.55f))
+                        Icon(SpectraIcons.Bolt, null, tint = accent, modifier = Modifier.size(badge * 0.55f))
                     }
                 }
             }
@@ -680,7 +681,7 @@ private fun PillStyle(accent: Color, state: ChargingUiState, showPercent: Boolea
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(40.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Bolt, null, tint = onAccent, modifier = Modifier.size(24.dp))
+            Icon(SpectraIcons.Bolt, null, tint = onAccent, modifier = Modifier.size(24.dp))
         }
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -722,7 +723,7 @@ private fun MinimalStyle(accent: Color, state: ChargingUiState, showPercent: Boo
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(22.dp))
+            Icon(SpectraIcons.Bolt, null, tint = accent, modifier = Modifier.size(22.dp))
             if (showPercent) {
                 Pct(level.value.roundToInt(), unit, Color.White, FontWeight.Light, 0.16f)
             }

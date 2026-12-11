@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.NotificationManager
 import android.content.Context
@@ -88,7 +89,7 @@ fun ChargeLimitScreen(navController: NavController) {
                     title = "Battery Health Guard",
                     subtitle = if (hitLimit) "UNPLUG NOW — Target ${sliderVal.toInt()}% reached" else "Now: $battLevel% · Limit: ${sliderVal.toInt()}%",
                     statusText = if (enabled) "Armed at ${sliderVal.toInt()}%" else "Disabled",
-                    icon = Icons.Rounded.BatteryChargingFull,
+                    icon = SpectraIcons.BatteryChargingFull,
                     statusActive = enabled,
                 )
             }
@@ -97,21 +98,21 @@ fun ChargeLimitScreen(navController: NavController) {
                 PetalSettingsSection(title = "Charge Limit") {
                     PetalRowGroup {
                         progress(
-                            icon = Icons.Rounded.BatteryFull,
+                            icon = SpectraIcons.BatteryFull,
                             title = "Current Battery Level",
                             subtitle = if (hitLimit) "Limit reached — unplug charger" else "Charging toward ${sliderVal.toInt()}%",
                             progress = battLevel / 100f,
                             valueLabel = "$battLevel%",
                         )
                         toggle(
-                            icon = Icons.Rounded.BatteryAlert,
+                            icon = SpectraIcons.BatteryAlert,
                             title = "Enable Charge Limit Alarm",
                             subtitle = "Alarm + notification at set %",
                             checked = enabled,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGE_LIMIT_ENABLED, it) } },
                         )
                         slider(
-                            icon = Icons.Rounded.BatteryChargingFull,
+                            icon = SpectraIcons.BatteryChargingFull,
                             title = "Charge Limit",
                             subtitle = "50% – 100% (80% ideal)",
                             valueLabel = "${sliderVal.toInt()}%",
@@ -123,7 +124,7 @@ fun ChargeLimitScreen(navController: NavController) {
                             valueRange = 50f..100f,
                         )
                         toggle(
-                            icon = Icons.Rounded.Repeat,
+                            icon = SpectraIcons.Repeat,
                             title = "Repeat Alarm",
                             subtitle = "Keep playing until phone is unplugged",
                             checked = repeat,
@@ -137,7 +138,7 @@ fun ChargeLimitScreen(navController: NavController) {
                 PetalSettingsSection(title = "Alarm Sound") {
                     PetalRowGroup {
                         action(
-                            icon = Icons.Rounded.FolderOpen,
+                            icon = SpectraIcons.FolderOpen,
                             title = "Custom Ringtone",
                             subtitle = if (ringtoneUri.isEmpty()) "Default alarm ringtone" else Uri.parse(ringtoneUri).lastPathSegment ?: "Custom file",
                             actionLabel = "Browse",
@@ -145,7 +146,7 @@ fun ChargeLimitScreen(navController: NavController) {
                         )
                         if (ringtoneUri.isNotEmpty()) {
                             action(
-                                icon = Icons.Rounded.RestartAlt,
+                                icon = SpectraIcons.RestartAlt,
                                 title = "Reset Ringtone",
                                 subtitle = "Use system default alarm",
                                 actionLabel = "Reset",
@@ -153,7 +154,7 @@ fun ChargeLimitScreen(navController: NavController) {
                             )
                         }
                         action(
-                            icon = Icons.Rounded.Notifications,
+                            icon = SpectraIcons.Notifications,
                             title = "Preview Alarm",
                             subtitle = "Send test notification and vibration",
                             actionLabel = "Preview",
@@ -183,7 +184,7 @@ fun ChargeLimitScreen(navController: NavController) {
 
             item(key = "tip") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.BatteryFull,
+                    icon = SpectraIcons.BatteryFull,
                     title = "Battery Health Tip",
                     subtitle = "Keeping battery between 20–80% can almost double total battery lifespan. Charging to 100% regularly degrades capacity faster.",
                     isError = false,

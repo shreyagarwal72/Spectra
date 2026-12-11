@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.NotificationManager
 import android.content.Intent
@@ -120,7 +121,7 @@ fun FakeShutdownScreen(navController: NavController) {
                         style = MaterialTheme.typography.bodySmall,
                     )
                     PetalGroupTextFieldRow(
-                        icon = Icons.Rounded.Pin,
+                        icon = SpectraIcons.Pin,
                         label = "Digits (4–12)",
                         value = pinDraft,
                         onValueChange = { next -> if (next.length <= 12 && next.all { it.isDigit() }) pinDraft = next },
@@ -176,7 +177,7 @@ fun FakeShutdownScreen(navController: NavController) {
                     title = "Fake Shutdown",
                     subtitle = "Intercepts the power menu, silences alerts, locks the screen and keeps tracking running.",
                     statusText = status,
-                    icon = Icons.Rounded.PowerSettingsNew,
+                    icon = SpectraIcons.PowerSettingsNew,
                     statusActive = enabled && (!autoTrigger || a11yOn),
                 )
             }
@@ -199,7 +200,7 @@ fun FakeShutdownScreen(navController: NavController) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                            Icon(SpectraIcons.PlayArrow, contentDescription = null)
                             Text("  Test Fake Shutdown (3 min auto-end)")
                         }
                         Text(
@@ -215,28 +216,28 @@ fun FakeShutdownScreen(navController: NavController) {
                 PetalSettingsSection(title = "Trigger & Interception") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.PowerSettingsNew,
+                            icon = SpectraIcons.PowerSettingsNew,
                             title = "Enable Fake Shutdown",
                             subtitle = "Allow Fake Shutdown from triggers and the Spectra power menu",
                             checked = enabled,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.FAKE_SHUTDOWN_ENABLED, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.Security,
+                            icon = SpectraIcons.Security,
                             title = "Auto-trigger on power menu",
                             subtitle = "Close the system power dialog and start Fake Shutdown automatically",
                             checked = autoTrigger,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.FAKE_SHUTDOWN_AUTO_TRIGGER, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.Lock,
+                            icon = SpectraIcons.Lock,
                             title = "Always active (even when unlocked)",
                             subtitle = "Off = only intercepts when the lock screen is active",
                             checked = alwaysActive,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.FAKE_SHUTDOWN_ALWAYS_ACTIVE, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.PowerSettingsNew,
+                            icon = SpectraIcons.PowerSettingsNew,
                             title = "Route Spectra Power Off to Fake Shutdown",
                             subtitle = "Tapping Power off in Spectra's own power menu triggers Fake Shutdown instead of reboot -p",
                             checked = routePowerMenu,
@@ -270,21 +271,21 @@ fun FakeShutdownScreen(navController: NavController) {
                         }
                         PetalRowGroup {
                             toggle(
-                                icon = Icons.Rounded.NotificationsOff,
+                                icon = SpectraIcons.NotificationsOff,
                                 title = "Allow alarms during Fake Shutdown",
                                 subtitle = "Keep alarm clock sounds active while muting calls, media and notifications",
                                 checked = allowAlarms,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.FAKE_SHUTDOWN_ALLOW_ALARMS, it) } },
                             )
                             toggle(
-                                icon = Icons.Rounded.Call,
+                                icon = SpectraIcons.Call,
                                 title = "Hide incoming call screen",
                                 subtitle = "Pull the black screen back over incoming calls so the phone stays looking off",
                                 checked = hideCalls,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.FAKE_SHUTDOWN_HIDE_CALLS, it) } },
                             )
                             toggle(
-                                icon = Icons.Rounded.BatteryChargingFull,
+                                icon = SpectraIcons.BatteryChargingFull,
                                 title = "Offline charging indicator",
                                 subtitle = "Show a dim battery percentage when plugged in while faked off",
                                 checked = chargingUi,
@@ -300,14 +301,14 @@ fun FakeShutdownScreen(navController: NavController) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         PetalRowGroup {
                             toggle(
-                                icon = Icons.Rounded.Security,
+                                icon = SpectraIcons.Security,
                                 title = "Biometric / screen-lock exit",
                                 subtitle = "Prompt for fingerprint or device PIN after 5 taps",
                                 checked = biometricExit,
                                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.FAKE_SHUTDOWN_BIOMETRIC_EXIT, it) } },
                             )
                             action(
-                                icon = Icons.Rounded.Pin,
+                                icon = SpectraIcons.Pin,
                                 title = "Custom Spectra PIN",
                                 subtitle = if (pin.isNotBlank()) "Configured (${pin.length} digits)" else "Not set (uses device lock)",
                                 actionLabel = if (pin.isNotBlank()) "Change" else "Set",
@@ -317,7 +318,7 @@ fun FakeShutdownScreen(navController: NavController) {
                                 },
                             )
                             action(
-                                icon = Icons.Rounded.Warning,
+                                icon = SpectraIcons.Warning,
                                 title = "Duress PIN (Silent SOS)",
                                 subtitle = if (duressPin.isNotBlank()) "Configured · sends SOS on exit" else "Optional secondary PIN that triggers SOS",
                                 actionLabel = if (duressPin.isNotBlank()) "Change" else "Set",
@@ -327,7 +328,7 @@ fun FakeShutdownScreen(navController: NavController) {
                                 },
                             )
                             toggle(
-                                icon = Icons.Rounded.Security,
+                                icon = SpectraIcons.Security,
                                 title = "Intruder Selfie on wrong PIN",
                                 subtitle = "Capture an intruder event after 3 wrong PIN attempts",
                                 checked = intruderOnFail,
@@ -344,7 +345,7 @@ fun FakeShutdownScreen(navController: NavController) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Icon(Icons.Rounded.Timer, contentDescription = null)
+                                    Icon(SpectraIcons.Timer, contentDescription = null)
                                     Text("Maximum duration", style = MaterialTheme.typography.labelLarge)
                                 }
                                 ExpressiveButtonGroup(
@@ -432,7 +433,7 @@ fun FakeShutdownScreen(navController: NavController) {
 
             item(key = "note") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.AccessibilityNew,
+                    icon = SpectraIcons.AccessibilityNew,
                     title = "How Fake Shutdown protects you",
                     subtitle = "Once triggered, Spectra dismisses the real power dialog, plays a short shutdown animation, " +
                         "mutes streams & enables DND, and locks the screen via Accessibility. Any attempt to wake the phone " +
@@ -457,7 +458,7 @@ private fun DiagStatusRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(
-            imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
+            imageVector = if (ok) SpectraIcons.CheckCircle else SpectraIcons.Error,
             contentDescription = null,
             tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )

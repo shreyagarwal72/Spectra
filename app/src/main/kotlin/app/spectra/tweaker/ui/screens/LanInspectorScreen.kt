@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
@@ -117,7 +118,7 @@ fun LanInspectorScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.Refresh,
+                icon = SpectraIcons.Refresh,
                 contentDescription = "Refresh network",
                 onClick = { refreshNetwork() },
             )
@@ -137,7 +138,7 @@ fun LanInspectorScreen(navController: NavController) {
                     title = localIp,
                     subtitle = "$wifiBand · $linkSpeed",
                     statusText = if (localIp != "—") "Connected" else "Offline",
-                    icon = Icons.Rounded.Wifi,
+                    icon = SpectraIcons.Wifi,
                     statusActive = localIp != "—",
                 )
             }
@@ -145,13 +146,13 @@ fun LanInspectorScreen(navController: NavController) {
             item(key = "details") {
                 PetalSettingsSection(title = "Network Interface") {
                     PetalRowGroup {
-                        stat(icon = Icons.Rounded.Lan, label = "Local IPv4", value = localIp)
-                        stat(icon = Icons.Rounded.Router, label = "Gateway", value = gatewayIp)
-                        stat(icon = Icons.Rounded.Dns, label = "DNS Servers", value = dnsServers)
-                        stat(icon = Icons.Rounded.Speed, label = "Wi-Fi Link Speed", value = linkSpeed)
-                        stat(icon = Icons.Rounded.Wifi, label = "Radio Band", value = wifiBand)
+                        stat(icon = SpectraIcons.Lan, label = "Local IPv4", value = localIp)
+                        stat(icon = SpectraIcons.Router, label = "Gateway", value = gatewayIp)
+                        stat(icon = SpectraIcons.Dns, label = "DNS Servers", value = dnsServers)
+                        stat(icon = SpectraIcons.Speed, label = "Wi-Fi Link Speed", value = linkSpeed)
+                        stat(icon = SpectraIcons.Wifi, label = "Radio Band", value = wifiBand)
                         action(
-                            icon = Icons.Rounded.Dns,
+                            icon = SpectraIcons.Dns,
                             title = "Measure DNS / TCP Latency",
                             subtitle = "1.1.1.1:443 · Last: $dnsLatencyMs",
                             actionLabel = "Ping",
@@ -169,7 +170,7 @@ fun LanInspectorScreen(navController: NavController) {
                             },
                         )
                         action(
-                            icon = Icons.Rounded.ContentCopy,
+                            icon = SpectraIcons.ContentCopy,
                             title = "Copy Network Summary",
                             subtitle = "Copy IP, gateway & DNS to clipboard",
                             actionLabel = "Copy",
@@ -193,7 +194,7 @@ fun LanInspectorScreen(navController: NavController) {
 
                 item(key = "arp_integrity") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Lan,
+                        icon = SpectraIcons.Lan,
                         title = if (duplicateMacs.isEmpty()) "ARP Integrity: Clean" else "ARP Anomaly Detected",
                         subtitle = if (duplicateMacs.isEmpty()) {
                             "No duplicate MAC addresses found across ${arpDevices.size} neighbor entries."
@@ -208,7 +209,7 @@ fun LanInspectorScreen(navController: NavController) {
                     PetalSettingsSection(title = "Neighbor Cache (${arpDevices.size})") {
                         PetalRowGroup {
                             arpDevices.forEach { (ip, mac) ->
-                                stat(icon = Icons.Rounded.Lan, label = ip, value = mac)
+                                stat(icon = SpectraIcons.Lan, label = ip, value = mac)
                             }
                         }
                     }
@@ -217,7 +218,7 @@ fun LanInspectorScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Zero-Permission Network Diagnostics",
                     subtitle = "Inspects active Wi-Fi link speed, frequency band, gateway, DNS servers, and TCP latency locally.",
                     isError = false,

@@ -90,19 +90,19 @@ private val DevToolRoutes = setOf(
 
 val SpectraBentoCategories: List<SpectraBentoCategory> by lazy {
     listOf(
-        SpectraBentoCategory("gestures", "Gestures", "Shake, twist, tap and flip actions", Icons.Rounded.Gesture, Color(0xFFFF9800), PetalMaterialShapes.Flower, setOf("Gestures")),
-        SpectraBentoCategory("audio", "Audio & Haptics", "Equalizer, volume, sounds and vibration", Icons.Rounded.GraphicEq, Color(0xFF4CAF50), PetalMaterialShapes.Pill, setOf("Audio & Haptics")),
-        SpectraBentoCategory("customization", "Customization", "Colors, blur, tiles and theme tools", Icons.Rounded.ColorLens, Color(0xFF9C27B0), PetalMaterialShapes.Cookie9Sided, setOf("Customization")),
-        SpectraBentoCategory("visuals", "Visuals", "Screensaver, media lab, PiP and dimming", Icons.Rounded.Slideshow, Color(0xFF1E88E5), PetalMaterialShapes.Clover4Leaf, setOf("Visuals")),
-        SpectraBentoCategory("productivity", "Productivity", "Flows, studio, freezer and notifications", Icons.Rounded.AutoAwesome, Color(0xFF00B8D4), PetalMaterialShapes.Sunny, setOf("Productivity")),
-        SpectraBentoCategory("system", "System controls", "Cleaner, DPI, GPU, pixel saver and more", Icons.Rounded.Settings, Color(0xFF26A69A), PetalMaterialShapes.Gem, setOf("System controls")),
-        SpectraBentoCategory("network", "Network", "Wi-Fi, DNS, hotspot and signal", Icons.Rounded.Wifi, Color(0xFF29B6F6), PetalMaterialShapes.Clover4Leaf, setOf("Network")),
-        SpectraBentoCategory("devtools", "Developer tools", "Terminal, intents, patcher and Shizuku", Icons.Rounded.Code, Color(0xFFFBC02D), PetalMaterialShapes.SoftBurst, setOf("Developer & Power"), DevToolRoutes),
-        SpectraBentoCategory("appcontrol", "App & process control", "Debloat, downgrade, kill and manage apps", Icons.Rounded.Build, Color(0xFFEF6C00), PetalMaterialShapes.Cookie7Sided, setOf("Developer & Power")),
-        SpectraBentoCategory("security", "Security", "Audit, quarantine and intruder alerts", Icons.Rounded.Security, Color(0xFF43A047), PetalMaterialShapes.Cookie12Sided, setOf("Security")),
-        SpectraBentoCategory("communication", "Communication", "Walkie talkie and fake calls", Icons.Rounded.Call, Color(0xFFEC407A), PetalMaterialShapes.Cookie4Sided, setOf("Communication")),
-        SpectraBentoCategory("sensors", "Sensors & info", "Battery, device info and benchmarks", Icons.Rounded.Explore, Color(0xFF5C6BC0), PetalMaterialShapes.Puffy, setOf("Sensors")),
-        SpectraBentoCategory("music", "Music & light", "Beat-reactive light and level bars", Icons.Rounded.LibraryMusic, Color(0xFFFF5722), PetalMaterialShapes.Burst, setOf("Music & Light")),
+        SpectraBentoCategory("gestures", "Gestures", "Shake, twist, tap and flip actions", SpectraIcons.Gesture, Color(0xFFFF9800), PetalMaterialShapes.Flower, setOf("Gestures")),
+        SpectraBentoCategory("audio", "Audio & Haptics", "Equalizer, volume, sounds and vibration", SpectraIcons.GraphicEq, Color(0xFF4CAF50), PetalMaterialShapes.Pill, setOf("Audio & Haptics")),
+        SpectraBentoCategory("customization", "Customization", "Colors, blur, tiles and theme tools", SpectraIcons.ColorLens, Color(0xFF9C27B0), PetalMaterialShapes.Cookie9Sided, setOf("Customization")),
+        SpectraBentoCategory("visuals", "Visuals", "Screensaver, media lab, PiP and dimming", SpectraIcons.Slideshow, Color(0xFF1E88E5), PetalMaterialShapes.Clover4Leaf, setOf("Visuals")),
+        SpectraBentoCategory("productivity", "Productivity", "Flows, studio, freezer and notifications", SpectraIcons.AutoAwesome, Color(0xFF00B8D4), PetalMaterialShapes.Sunny, setOf("Productivity")),
+        SpectraBentoCategory("system", "System controls", "Cleaner, DPI, GPU, pixel saver and more", SpectraIcons.Settings, Color(0xFF26A69A), PetalMaterialShapes.Gem, setOf("System controls")),
+        SpectraBentoCategory("network", "Network", "Wi-Fi, DNS, hotspot and signal", SpectraIcons.Wifi, Color(0xFF29B6F6), PetalMaterialShapes.Clover4Leaf, setOf("Network")),
+        SpectraBentoCategory("devtools", "Developer tools", "Terminal, intents, patcher and Shizuku", SpectraIcons.Code, Color(0xFFFBC02D), PetalMaterialShapes.SoftBurst, setOf("Developer & Power"), DevToolRoutes),
+        SpectraBentoCategory("appcontrol", "App & process control", "Debloat, downgrade, kill and manage apps", SpectraIcons.Build, Color(0xFFEF6C00), PetalMaterialShapes.Cookie7Sided, setOf("Developer & Power")),
+        SpectraBentoCategory("security", "Security", "Audit, quarantine and intruder alerts", SpectraIcons.Security, Color(0xFF43A047), PetalMaterialShapes.Cookie12Sided, setOf("Security")),
+        SpectraBentoCategory("communication", "Communication", "Walkie talkie and fake calls", SpectraIcons.Call, Color(0xFFEC407A), PetalMaterialShapes.Cookie4Sided, setOf("Communication")),
+        SpectraBentoCategory("sensors", "Sensors & info", "Battery, device info and benchmarks", SpectraIcons.Explore, Color(0xFF5C6BC0), PetalMaterialShapes.Puffy, setOf("Sensors")),
+        SpectraBentoCategory("music", "Music & light", "Beat-reactive light and level bars", SpectraIcons.LibraryMusic, Color(0xFFFF5722), PetalMaterialShapes.Burst, setOf("Music & Light")),
     )
 }
 

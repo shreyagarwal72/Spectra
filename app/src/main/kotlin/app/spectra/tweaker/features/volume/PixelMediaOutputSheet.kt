@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import android.content.Intent
@@ -75,12 +76,12 @@ private fun queryOutputDevices(context: Context): List<OutputDeviceUi> {
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
             AudioDeviceInfo.TYPE_BLE_HEADSET,
             AudioDeviceInfo.TYPE_BLE_SPEAKER,
-            -> Icons.Rounded.BluetoothAudio to "Bluetooth"
+            -> SpectraIcons.BluetoothAudio to "Bluetooth"
             AudioDeviceInfo.TYPE_WIRED_HEADSET,
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
             AudioDeviceInfo.TYPE_USB_HEADSET,
-            -> Icons.Rounded.Headphones to "Wired"
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> Icons.Rounded.Smartphone to "This phone"
+            -> SpectraIcons.Headphones to "Wired"
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> SpectraIcons.Smartphone to "This phone"
             else -> continue
         }
         val name = d.productName?.toString()?.takeIf { it.isNotBlank() } ?: sub
@@ -151,7 +152,7 @@ fun PixelMediaOutputSheet(
                             Text("Choose where audio plays", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close")
+                            Icon(SpectraIcons.Close, contentDescription = "Close")
                         }
                     }
 
@@ -188,7 +189,7 @@ fun PixelMediaOutputSheet(
                                     Modifier.size(24.dp).clip(CircleShape).background(scheme.primary),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(Icons.Rounded.Check, contentDescription = "Active", tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
+                                    Icon(SpectraIcons.Check, contentDescription = "Active", tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -201,7 +202,7 @@ fun PixelMediaOutputSheet(
                         },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) {
-                        Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text("Pair new device")
                     }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.graphics.Bitmap
 import android.widget.Toast
@@ -144,7 +145,7 @@ fun TaskManagerScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.Refresh,
+                icon = SpectraIcons.Refresh,
                 contentDescription = "Refresh",
                 onClick = { refresh() },
             )
@@ -172,7 +173,7 @@ fun TaskManagerScreen(navController: NavController) {
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Icon(Icons.Rounded.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(SpectraIcons.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Text("Memory", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
                             Text(
@@ -197,7 +198,7 @@ fun TaskManagerScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "shizuku_needed") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Memory,
+                        icon = SpectraIcons.Memory,
                         title = "Shizuku is not ready",
                         subtitle = "Android blocks apps from reading other running processes. Connect Shizuku (or wireless ADB) to list active apps with exact PSS/RSS memory, foreground services, CPU, and force-stop controls.",
                         isError = true,
@@ -211,7 +212,7 @@ fun TaskManagerScreen(navController: NavController) {
                 item(key = "controls") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PetalGroupTextFieldRow(
-                            icon = Icons.Rounded.Search,
+                            icon = SpectraIcons.Search,
                             label = "Search",
                             value = query,
                             onValueChange = { query = it },
@@ -219,7 +220,7 @@ fun TaskManagerScreen(navController: NavController) {
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
                                     IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Rounded.Clear, contentDescription = "Clear")
+                                        Icon(SpectraIcons.Clear, contentDescription = "Clear")
                                     }
                                 }
                             },
@@ -249,7 +250,7 @@ fun TaskManagerScreen(navController: NavController) {
                 } else if (filtered.isEmpty()) {
                     item(key = "empty") {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Memory,
+                            icon = SpectraIcons.Memory,
                             title = "No matching active apps",
                             subtitle = if (query.isNotBlank()) "Try clearing your search filter." else "Tap refresh to query running processes.",
                         )
@@ -314,7 +315,7 @@ fun TaskManagerScreen(navController: NavController) {
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.Info, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("App info")
                     }
@@ -336,7 +337,7 @@ fun TaskManagerScreen(navController: NavController) {
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.StopCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.StopCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Stop")
                     }
@@ -396,7 +397,7 @@ private fun ActiveAppRow(
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                    Icon(SpectraIcons.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
 
@@ -445,7 +446,7 @@ private fun ActiveAppRow(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(onClick = onAppInfo, modifier = Modifier.size(30.dp)) {
-                        Icon(Icons.Rounded.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
                     }
                     Button(
                         onClick = onStop,

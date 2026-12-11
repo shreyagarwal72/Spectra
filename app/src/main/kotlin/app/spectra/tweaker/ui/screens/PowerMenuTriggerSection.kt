@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import android.content.Intent
@@ -150,7 +151,7 @@ fun PowerMenuTriggerSection() {
 
             message?.let {
                 PetalInfoCard(
-                    icon = if (it.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
+                    icon = if (it.ok) SpectraIcons.CheckCircle else SpectraIcons.Error,
                     title = if (it.ok) "Done" else "Could not change the trigger",
                     subtitle = it.message,
                     isError = !it.ok,
@@ -159,7 +160,7 @@ fun PowerMenuTriggerSection() {
 
             if (trigger == PowerMenuTrigger.ASSISTANT && phoneValue != null && phoneValue != "5") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Error,
+                    icon = SpectraIcons.Error,
                     title = "The phone is not using the assistant action",
                     subtitle = "power_button_long_press reads $phoneValue instead of 5. Some phones reset or ignore it. Select Assistant again, and if it keeps reverting, use Cover system menu.",
                     isError = true,
@@ -220,7 +221,7 @@ fun PowerMenuTriggerSection() {
                         onClick = { testMessage = PowerMenuLauncher.show(context, "test") },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text("  Show power menu now")
                     }
                     testMessage?.let {
@@ -302,7 +303,7 @@ fun PowerMenuTriggerSection() {
             PetalRowGroup {
                 row { pos, variant ->
                     PetalSettingsToggleRow(
-                        icon = Icons.Rounded.PowerSettingsNew,
+                        icon = SpectraIcons.PowerSettingsNew,
                         title = "Always blur from a screenshot",
                         subtitle = "Use if the background looks only dimmed. Skips the system blur and blurs a screenshot instead",
                         checked = forceShot,
@@ -330,7 +331,7 @@ private fun StatusRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(
-            imageVector = if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error,
+            imageVector = if (ok) SpectraIcons.CheckCircle else SpectraIcons.Error,
             contentDescription = if (ok) "OK" else "Missing",
             tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             modifier = Modifier.size(22.dp),

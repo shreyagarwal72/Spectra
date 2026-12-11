@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.NotificationManager
 import android.content.Intent
@@ -55,7 +56,7 @@ fun FlipToDndScreen(navController: NavController) {
                     title = "Flip to Silence",
                     subtitle = "Place your phone face-down to activate Do Not Disturb",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.DoNotDisturb,
+                    icon = SpectraIcons.DoNotDisturb,
                     statusActive = enabled,
                 )
             }
@@ -63,7 +64,7 @@ fun FlipToDndScreen(navController: NavController) {
             if (!hasDnd) {
                 item(key = "dnd_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Do Not Disturb Access Required",
                         subtitle = "Tap Grant to allow this app to manage DND mode.",
                         isError = true,
@@ -84,7 +85,7 @@ fun FlipToDndScreen(navController: NavController) {
                 PetalSettingsSection(title = "Flip to DND") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.DoNotDisturb,
+                            icon = SpectraIcons.DoNotDisturb,
                             title = "Enable Flip to DND",
                             subtitle = "Flip face-down → DND on, flip back → DND off",
                             checked = enabled,
@@ -99,7 +100,7 @@ fun FlipToDndScreen(navController: NavController) {
 
             item(key = "how") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "How it Works",
                     subtitle = "The accelerometer detects when the Z-axis reads below -7 m/s² (face-down). DND is activated immediately and disabled when you flip the phone back up.",
                     isError = false,

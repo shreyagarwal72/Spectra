@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.universalpip
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.os.Bundle
 import android.view.KeyEvent
@@ -86,23 +87,23 @@ class PipControlActivity : ComponentActivity() {
                             Text("Universal PiP Remote", style = MaterialTheme.typography.titleMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 IconButton(onClick = { dispatchKeys(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }) {
-                                    Icon(Icons.Rounded.SkipPrevious, "Previous")
+                                    Icon(SpectraIcons.SkipPrevious, "Previous")
                                 }
                                 IconButton(onClick = {
                                     dispatchKeys(KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_DPAD_LEFT)
                                 }) {
-                                    Icon(Icons.Rounded.FastRewind, "Rewind")
+                                    Icon(SpectraIcons.FastRewind, "Rewind")
                                 }
                                 FilledTonalIconButton(onClick = { dispatchKeys(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }) {
-                                    Icon(Icons.Rounded.PlayArrow, "Play/Pause")
+                                    Icon(SpectraIcons.PlayArrow, "Play/Pause")
                                 }
                                 IconButton(onClick = {
                                     dispatchKeys(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_DPAD_RIGHT)
                                 }) {
-                                    Icon(Icons.Rounded.FastForward, "Forward")
+                                    Icon(SpectraIcons.FastForward, "Forward")
                                 }
                                 IconButton(onClick = { dispatchKeys(KeyEvent.KEYCODE_MEDIA_NEXT) }) {
-                                    Icon(Icons.Rounded.SkipNext, "Next")
+                                    Icon(SpectraIcons.SkipNext, "Next")
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -119,14 +120,14 @@ class PipControlActivity : ComponentActivity() {
                                         )
                                     }.start()
                                 }) {
-                                    Icon(Icons.Rounded.TouchApp, null)
+                                    Icon(SpectraIcons.TouchApp, null)
                                     Text(" Skip Ad", modifier = Modifier.padding(start = 4.dp))
                                 }
                                 TextButton(onClick = {
                                     Thread { PipHelper.disablePip() }.start()
                                     finish()
                                 }) {
-                                    Icon(Icons.Rounded.Fullscreen, null)
+                                    Icon(SpectraIcons.Fullscreen, null)
                                     Text(" Exit PiP", modifier = Modifier.padding(start = 4.dp))
                                 }
                             }

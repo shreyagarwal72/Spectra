@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
@@ -107,7 +108,7 @@ fun NotificationsScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = if (shizukuReady) Icons.Rounded.CheckCircle else Icons.Rounded.Warning,
+                                icon = if (shizukuReady) SpectraIcons.CheckCircle else SpectraIcons.Warning,
                                 label = "Shizuku Service",
                                 subtitle = if (shizukuReady) "Running & authorized" else "Tap to set up Shizuku",
                                 value = if (shizukuReady) "Ready" else "Setup",
@@ -119,7 +120,7 @@ fun NotificationsScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = if (hasOverlay) Icons.Rounded.Security else Icons.Rounded.Build,
+                                icon = if (hasOverlay) SpectraIcons.Security else SpectraIcons.Build,
                                 label = "Overlay Permission",
                                 subtitle = if (hasOverlay) "Granted for Volume & Power overlays" else "Required for Volume Panel & overlays",
                                 value = if (hasOverlay) "OK" else "Fix",
@@ -138,7 +139,7 @@ fun NotificationsScreen(navController: NavController) {
                     PetalRowGroup {
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.Campaign,
+                                icon = SpectraIcons.Campaign,
                                 label = "Telegram Channel",
                                 subtitle = "Announcements & releases",
                                 value = "Join",
@@ -153,7 +154,7 @@ fun NotificationsScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.Groups,
+                                icon = SpectraIcons.Groups,
                                 label = "Telegram Support Group",
                                 subtitle = "Get help & chat",
                                 value = "Join",
@@ -168,7 +169,7 @@ fun NotificationsScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.Forum,
+                                icon = SpectraIcons.Forum,
                                 label = "GitHub Discussions",
                                 subtitle = "Share feedback, ideas & questions",
                                 value = "Open",
@@ -183,7 +184,7 @@ fun NotificationsScreen(navController: NavController) {
                         }
                         row { pos, variant ->
                             PetalGroupStatRow(
-                                icon = Icons.Rounded.Coffee,
+                                icon = SpectraIcons.Coffee,
                                 label = "Buy Me a Coffee",
                                 subtitle = "Support Spectra development",
                                 value = "Support",

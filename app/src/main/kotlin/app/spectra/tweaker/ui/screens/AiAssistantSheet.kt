@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
 import android.net.Uri
@@ -204,7 +205,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showSettings || showLog) {
                     IconButton(onClick = { if (showLog) showLog = false else showSettings = false }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(SpectraIcons.AutoMirrored.ArrowBack, contentDescription = "Back")
                     }
                 }
                 Text(
@@ -222,7 +223,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                         // Compact chip: a wide button here squeezed the title onto two lines.
                         HeaderChip(
                             text = "%d:%02d".format(left / 60, left % 60),
-                            icon = Icons.Rounded.Close,
+                            icon = SpectraIcons.Close,
                             active = true,
                             description = "End trusted session",
                             onClick = { AiTrustSession.end("Ended by you") },
@@ -230,17 +231,17 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                     } else {
                         HeaderChip(
                             text = "Trust",
-                            icon = Icons.Rounded.Timer,
+                            icon = SpectraIcons.Timer,
                             active = false,
                             description = "Start trusted session",
                             onClick = { showStart = true },
                         )
                     }
                     IconButton(onClick = { showSettings = true }) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "AI settings")
+                        Icon(SpectraIcons.Settings, contentDescription = "AI settings")
                     }
                 }
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+                IconButton(onClick = onDismiss) { Icon(SpectraIcons.Close, contentDescription = "Close") }
             }
             AiTrustSession.endReason?.let { reason ->
                 if (sessionEnds == 0L && !showSettings && !showLog) {
@@ -426,7 +427,7 @@ private fun SuggestionPicker(onSuggestion: (String) -> Unit) {
             ) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(prompt, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(SpectraIcons.AutoMirrored.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -513,7 +514,7 @@ private fun CollapsedErrorRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Rounded.ErrorOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(SpectraIcons.ErrorOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                 Text(
                     item.text,
                     style = MaterialTheme.typography.bodySmall,
@@ -544,7 +545,7 @@ private fun ErrorCard(
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Rounded.ErrorOutline, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(SpectraIcons.ErrorOutline, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(item.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -604,7 +605,7 @@ private fun AiLogPage(modifier: Modifier = Modifier) {
         if (entries.isEmpty()) Text("No actions yet.", style = PetalText.rowSubtitle)
         entries.forEachIndexed { i, e ->
             PetalGroupRow(
-                icon = Icons.Rounded.Build,
+                icon = SpectraIcons.Build,
                 title = "${e.tool} · ${e.mode}",
                 subtitle = "${fmt.format(java.util.Date(e.time))}\n${e.args}\n${e.result}",
                 position = petalGroupPositionFor(i, entries.size),
@@ -673,12 +674,12 @@ private fun ToolRow(item: AiChatItem.Tool) {
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Rounded.Build, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
+                Icon(SpectraIcons.Build, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
                 Text(item.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 when (item.status) {
                     AiToolStatus.RUNNING -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    AiToolStatus.DONE -> Icon(Icons.Rounded.Check, contentDescription = "Done", modifier = Modifier.size(18.dp), tint = scheme.primary)
-                    AiToolStatus.FAILED -> Icon(Icons.Rounded.Close, contentDescription = "Failed", modifier = Modifier.size(18.dp), tint = scheme.error)
+                    AiToolStatus.DONE -> Icon(SpectraIcons.Check, contentDescription = "Done", modifier = Modifier.size(18.dp), tint = scheme.primary)
+                    AiToolStatus.FAILED -> Icon(SpectraIcons.Close, contentDescription = "Failed", modifier = Modifier.size(18.dp), tint = scheme.error)
                 }
             }
             if (expanded) {
@@ -754,14 +755,14 @@ private fun AiSettingsPage(
         PetalSettingsSection(title = "API key") {
             if (keySaved) {
                 PetalGroupRow(
-                    icon = Icons.Rounded.VpnKey,
+                    icon = SpectraIcons.VpnKey,
                     title = "Key saved",
                     subtitle = "Encrypted on this device and excluded from backups",
                     position = PetalGroupPosition.TOP,
                     onClick = {},
                 )
                 PetalGroupRow(
-                    icon = Icons.Rounded.Delete,
+                    icon = SpectraIcons.Delete,
                     title = "Remove key",
                     position = PetalGroupPosition.BOTTOM,
                     danger = true,
@@ -776,7 +777,7 @@ private fun AiSettingsPage(
                 Spacer(Modifier.height(8.dp))
             }
             PetalGroupTextFieldRow(
-                icon = Icons.Rounded.VpnKey,
+                icon = SpectraIcons.VpnKey,
                 label = if (keySaved) "Replace key" else "API key",
                 value = keyDraft,
                 onValueChange = { keyDraft = it; keyStatus = null },
@@ -812,7 +813,7 @@ private fun AiSettingsPage(
             if (provider == AiProvider.CUSTOM) {
                 val badEndpoint = endpoint.isNotBlank() && !endpoint.trim().startsWith("https://")
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.SmartToy,
+                    icon = SpectraIcons.SmartToy,
                     label = "Endpoint (https only)",
                     value = endpoint,
                     onValueChange = { endpointDraft = it; scope.launch { AppPreferences.set(AppPreferences.AI_CUSTOM_ENDPOINT, it.trim()) } },
@@ -825,7 +826,7 @@ private fun AiSettingsPage(
             val knownModel = fetchedModels.firstOrNull { it.id == model.trim() }
             val lacksTools = knownModel?.supportsTools == false || (pickedNoToolsId != null && pickedNoToolsId == model.trim())
             PetalGroupTextFieldRow(
-                icon = Icons.Rounded.SmartToy,
+                icon = SpectraIcons.SmartToy,
                 label = "Model name",
                 value = model,
                 onValueChange = {
@@ -853,7 +854,7 @@ private fun AiSettingsPage(
                 Spacer(Modifier.height(8.dp))
                 provider.models.forEachIndexed { i, m ->
                     PetalGroupRow(
-                        icon = Icons.Rounded.SmartToy,
+                        icon = SpectraIcons.SmartToy,
                         title = m,
                         position = petalGroupPositionFor(i, provider.models.size),
                         onClick = {
@@ -861,7 +862,7 @@ private fun AiSettingsPage(
                             pickedNoToolsId = null
                             scope.launch { AppPreferences.set(modelKey, m) }
                         },
-                        trailing = { if (m == model) Icon(Icons.Rounded.Check, contentDescription = "Selected") },
+                        trailing = { if (m == model) Icon(SpectraIcons.Check, contentDescription = "Selected") },
                     )
                 }
             }
@@ -914,7 +915,7 @@ private fun AiSettingsPage(
             )
             Spacer(Modifier.height(8.dp))
             PetalGroupRow(
-                icon = Icons.Rounded.Timer,
+                icon = SpectraIcons.Timer,
                 title = "End when app goes to background",
                 position = PetalGroupPosition.SINGLE,
                 onClick = { scope.launch { AppPreferences.set(AppPreferences.AI_END_SESSION_ON_BACKGROUND, !endOnBackground) } },
@@ -924,7 +925,7 @@ private fun AiSettingsPage(
 
         PetalSettingsSection(title = "Access") {
             PetalGroupRow(
-                icon = Icons.Rounded.Terminal,
+                icon = SpectraIcons.Terminal,
                 title = "Full shell access",
                 subtitle = "Lets the AI propose raw shell commands. Each one is checked against a denylist and needs your approval.",
                 position = PetalGroupPosition.TOP,
@@ -934,7 +935,7 @@ private fun AiSettingsPage(
                 trailing = { PetalSwitch(checked = fullShell, onCheckedChange = null) },
             )
             PetalGroupRow(
-                icon = Icons.Rounded.Visibility,
+                icon = SpectraIcons.Visibility,
                 title = "Share screen and notifications with AI",
                 subtitle = "Off by default. Lets the AI read your screen and notifications, tap and type, and take screenshots (vision models). Content is sent to your provider.",
                 position = PetalGroupPosition.BOTTOM,
@@ -947,20 +948,20 @@ private fun AiSettingsPage(
 
         PetalSettingsSection(title = "Data") {
             PetalGroupRow(
-                icon = Icons.Rounded.Build,
+                icon = SpectraIcons.Build,
                 title = "View action log",
                 subtitle = "Recent tool calls, with undo where possible",
                 position = PetalGroupPosition.TOP,
                 onClick = onOpenLog,
             )
             PetalGroupRow(
-                icon = Icons.Rounded.Delete,
+                icon = SpectraIcons.Delete,
                 title = "Clear chat",
                 position = PetalGroupPosition.MIDDLE,
                 onClick = onClearChat,
             )
             PetalGroupRow(
-                icon = Icons.Rounded.Delete,
+                icon = SpectraIcons.Delete,
                 title = "Clear all AI data",
                 subtitle = "Removes saved keys, settings and the action log",
                 position = PetalGroupPosition.BOTTOM,
@@ -1122,11 +1123,11 @@ private fun ModelPickerDialog(
                         Text(countLabel, style = PetalText.rowSubtitle)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close")
+                        Icon(SpectraIcons.Close, contentDescription = "Close")
                     }
                 }
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Search,
+                    icon = SpectraIcons.Search,
                     label = "Search models",
                     value = query,
                     onValueChange = { query = it },
@@ -1231,7 +1232,7 @@ private fun ModelPickerRow(
                 }
             }
             if (selected) {
-                Icon(Icons.Rounded.Check, contentDescription = "Selected", modifier = Modifier.size(20.dp))
+                Icon(SpectraIcons.Check, contentDescription = "Selected", modifier = Modifier.size(20.dp))
             }
         }
     }

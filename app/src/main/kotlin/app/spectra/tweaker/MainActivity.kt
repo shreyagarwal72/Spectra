@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -353,7 +354,7 @@ class MainActivity : ComponentActivity() {
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Star,
+                                        imageVector = SpectraIcons.Star,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     )

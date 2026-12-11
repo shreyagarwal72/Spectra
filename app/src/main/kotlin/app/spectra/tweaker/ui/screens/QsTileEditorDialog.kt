@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -83,7 +84,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Rounded.DragHandle,
+                        SpectraIcons.DragHandle,
                         contentDescription = "Drag ${tile.label}",
                         modifier = Modifier
                             .size(40.dp)
@@ -112,7 +113,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
                         Text(tile.label, style = PetalText.rowTitle, maxLines = 1)
                         Text(tile.spec, style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
-                    IconButton(onClick = { tiles.remove(tile) }) { Icon(Icons.Rounded.Close, "Remove ${tile.label}") }
+                    IconButton(onClick = { tiles.remove(tile) }) { Icon(SpectraIcons.Close, "Remove ${tile.label}") }
                 }
             }
         }
@@ -120,7 +121,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
             selected = showAdd,
             onClick = { showAdd = !showAdd },
             label = { Text(if (showAdd) "Hide tile list" else "Add tiles", style = PetalText.chip) },
-            leadingIcon = { Icon(Icons.Rounded.Add, null, Modifier.size(18.dp)) },
+            leadingIcon = { Icon(SpectraIcons.Add, null, Modifier.size(18.dp)) },
         )
         if (showAdd) {
             val present = tiles.map { it.spec }.toSet()
@@ -135,7 +136,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
                             Text(c.label, style = PetalText.rowSubtitle, maxLines = 1)
                             if (c.isCustom) Text("App tile", style = PetalText.caption)
                         }
-                        IconButton(onClick = { tiles.add(c) }) { Icon(Icons.Rounded.Add, "Add ${c.label}") }
+                        IconButton(onClick = { tiles.add(c) }) { Icon(SpectraIcons.Add, "Add ${c.label}") }
                     }
                 }
             }

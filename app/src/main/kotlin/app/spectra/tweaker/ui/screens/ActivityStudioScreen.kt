@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
@@ -139,7 +140,7 @@ fun ActivityStudioScreen(navController: NavController) {
                     subtitle = "${favorites.size} favorites · private activities " +
                         if (shizukuReady) "unlocked" else "need Shizuku",
                     statusText = if (shizukuReady) "Shizuku on" else "Public only",
-                    icon = Icons.Rounded.RocketLaunch,
+                    icon = SpectraIcons.RocketLaunch,
                     statusActive = shizukuReady,
                 )
             }
@@ -147,7 +148,7 @@ fun ActivityStudioScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "shizuku") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku unlocks private activities",
                         subtitle = "Exported activities launch normally. Private ones (marked with a lock) are started with " +
                             "shell privileges, so grant Shizuku to use them.",
@@ -163,14 +164,14 @@ fun ActivityStudioScreen(navController: NavController) {
                 itemsIndexed(favorites, key = { _, c -> "fav-$c" }) { index, comp ->
                     val spec = ActivityStudioHelper.parseComponent(comp)
                     PetalGroupRow(
-                        icon = Icons.Rounded.Star,
+                        icon = SpectraIcons.Star,
                         title = comp.substringAfterLast('.'),
                         subtitle = (spec?.packageName?.let { labelByPkg[it] ?: it } ?: comp),
                         position = petalGroupPositionFor(index, favorites.size),
                         onClick = { spec?.let { runLaunch(it) } },
                         trailing = {
                             IconButton(onClick = { setFavorite(comp, false) }) {
-                                Icon(Icons.Rounded.StarBorder, "Remove favorite")
+                                Icon(SpectraIcons.StarBorder, "Remove favorite")
                             }
                         },
                     )
@@ -180,14 +181,14 @@ fun ActivityStudioScreen(navController: NavController) {
             item(key = "filters") {
                 PetalSettingsSection(title = "Apps") {
                     PetalGroupTextFieldRow(
-                        icon = Icons.Rounded.Search,
+                        icon = SpectraIcons.Search,
                         label = "Search apps or package names",
                         value = query,
                         onValueChange = { query = it },
                         position = PetalGroupPosition.TOP,
                     )
                     PetalGroupToggleRow(
-                        icon = Icons.Rounded.Apps,
+                        icon = SpectraIcons.Apps,
                         title = "Show system apps",
                         checked = includeSystem,
                         onCheckedChange = { includeSystem = it },
@@ -203,7 +204,7 @@ fun ActivityStudioScreen(navController: NavController) {
             } else if (filtered.isEmpty()) {
                 item(key = "empty") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Search,
+                        icon = SpectraIcons.Search,
                         title = "No apps found",
                         subtitle = "Try a different search, or turn on system apps.",
                         isError = false,
@@ -213,7 +214,7 @@ fun ActivityStudioScreen(navController: NavController) {
 
             itemsIndexed(filtered, key = { _, a -> a.packageName }) { index, app ->
                 PetalGroupRow(
-                    icon = Icons.Rounded.Apps,
+                    icon = SpectraIcons.Apps,
                     title = app.label,
                     subtitle = app.packageName,
                     position = petalGroupPositionFor(index, filtered.size),
@@ -273,7 +274,7 @@ private fun ActivityListSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             PetalGroupTextFieldRow(
-                icon = Icons.Rounded.Search,
+                icon = SpectraIcons.Search,
                 label = "Search ${activities.size} activities",
                 value = query,
                 onValueChange = { query = it },
@@ -300,14 +301,14 @@ private fun ActivityListSheet(
                 ) {
                     itemsIndexed(shown, key = { _, a -> a.className }) { index, a ->
                         PetalGroupRow(
-                            icon = if (a.directlyLaunchable) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                            icon = if (a.directlyLaunchable) SpectraIcons.LockOpen else SpectraIcons.Lock,
                             title = a.label,
                             subtitle = a.className,
                             position = petalGroupPositionFor(index, shown.size),
                             onClick = { selected = a },
                             trailing = {
                                 if (a.component in favorites) {
-                                    Icon(Icons.Rounded.Star, "Favorite", tint = MaterialTheme.colorScheme.primary)
+                                    Icon(SpectraIcons.Star, "Favorite", tint = MaterialTheme.colorScheme.primary)
                                 }
                             },
                         )
@@ -377,21 +378,21 @@ private fun LaunchDialog(
             )
             PetalSettingsSection(title = "Optional launch details") {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Code,
+                    icon = SpectraIcons.Code,
                     label = "Action, e.g. android.intent.action.VIEW",
                     value = action,
                     onValueChange = { action = it },
                     position = PetalGroupPosition.TOP,
                 )
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Code,
+                    icon = SpectraIcons.Code,
                     label = "Data URI",
                     value = data,
                     onValueChange = { data = it },
                     position = PetalGroupPosition.MIDDLE,
                 )
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     label = "String extras, one key=value per line",
                     value = extras,
                     onValueChange = { extras = it },
@@ -401,7 +402,7 @@ private fun LaunchDialog(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PetalTonalButton(onClick = { onPin(spec()) }, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Rounded.PushPin, null)
+                    Icon(SpectraIcons.PushPin, null)
                     Spacer(Modifier.width(6.dp))
                     Text("Shortcut")
                 }
@@ -409,7 +410,7 @@ private fun LaunchDialog(
                     onClick = { fav = !fav; onFavorite(fav) },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Icon(if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, null)
+                    Icon(if (fav) SpectraIcons.Star else SpectraIcons.StarBorder, null)
                     Spacer(Modifier.width(6.dp))
                     Text(if (fav) "Favorited" else "Favorite")
                 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -151,7 +152,7 @@ fun ChargingAnimationScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.Settings,
+                icon = SpectraIcons.Settings,
                 contentDescription = "Settings",
                 onClick = { navController.navigate(Screen.Settings.route) },
             )
@@ -168,7 +169,7 @@ fun ChargingAnimationScreen(navController: NavController) {
                     title = "Charging Animation",
                     subtitle = "Shows expressive animation when charger connects",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.BatteryChargingFull,
+                    icon = SpectraIcons.BatteryChargingFull,
                     statusActive = enabled,
                 )
             }
@@ -176,7 +177,7 @@ fun ChargingAnimationScreen(navController: NavController) {
             if (!hasOverlay) {
                 item(key = "overlay_perm") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Layers,
+                        icon = SpectraIcons.Layers,
                         title = "Overlay Permission Required",
                         subtitle = "Display Over Other Apps must be granted for the animation to appear.",
                         isError = true,
@@ -200,7 +201,7 @@ fun ChargingAnimationScreen(navController: NavController) {
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                        Icon(SpectraIcons.PlayArrow, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("Test on screen")
                     }
@@ -211,7 +212,7 @@ fun ChargingAnimationScreen(navController: NavController) {
                 PetalSettingsSection(title = "Animation Controls") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.BatteryChargingFull,
+                            icon = SpectraIcons.BatteryChargingFull,
                             title = "Enable Charging Animation",
                             subtitle = "Show animation overlay when charger is connected",
                             checked = enabled,
@@ -224,7 +225,7 @@ fun ChargingAnimationScreen(navController: NavController) {
                             },
                         )
                         slider(
-                            icon = Icons.Rounded.Timer,
+                            icon = SpectraIcons.Timer,
                             title = "Display Duration",
                             subtitle = "0s = Until unplugged",
                             valueLabel = if (sliderVal == 0f) "Until unplugged" else "${sliderVal.toInt()}s",
@@ -236,14 +237,14 @@ fun ChargingAnimationScreen(navController: NavController) {
                             valueRange = 0f..15f,
                         )
                         toggle(
-                            icon = Icons.Rounded.Percent,
+                            icon = SpectraIcons.Percent,
                             title = "Show Battery Percentage",
                             subtitle = "Display current % inside the animation",
                             checked = showPct,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_SHOW_PCT, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.Speed,
+                            icon = SpectraIcons.Speed,
                             title = "Show Charging Details",
                             subtitle = "Charging speed, watts, time to full and temperature",
                             checked = showInfo,
@@ -273,7 +274,7 @@ fun ChargingAnimationScreen(navController: NavController) {
                 PetalSettingsSection(title = "Animation Color") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.Palette,
+                            icon = SpectraIcons.Palette,
                             title = "Use Dynamic Color",
                             subtitle = "Match your wallpaper colors instead of a custom color",
                             checked = dynamicColor,
@@ -296,28 +297,28 @@ fun ChargingAnimationScreen(navController: NavController) {
                 PetalSettingsSection(title = "Behavior") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.TouchApp,
+                            icon = SpectraIcons.TouchApp,
                             title = "Tap or Swipe Up to Dismiss",
                             subtitle = "Full-screen styles only. The Pill never blocks touches.",
                             checked = tapDismiss,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_TAP_DISMISS, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.Visibility,
+                            icon = SpectraIcons.Visibility,
                             title = "Only When Screen Is On",
                             subtitle = "If you plug in with the screen off, show it when you wake the phone",
                             checked = onlyScreenOn,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_ONLY_SCREEN_ON, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.Vibration,
+                            icon = SpectraIcons.Vibration,
                             title = "Haptic Feedback",
                             subtitle = "A short tick when the animation appears",
                             checked = haptic,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_ANIMATION_HAPTIC, it) } },
                         )
                         toggle(
-                            icon = Icons.Rounded.Lock,
+                            icon = SpectraIcons.Lock,
                             title = "Show on Lock Screen",
                             subtitle = "When the phone is locked, shows a full-screen version above the lock screen. It never unlocks the phone.",
                             checked = lockscreen,
@@ -329,7 +330,7 @@ fun ChargingAnimationScreen(navController: NavController) {
 
             item(key = "battery_impact") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Battery Impact",
                     subtitle = "The animation runs briefly (default 4 seconds), stops when you unplug or turn the screen off, and uses minimal battery.",
                     isError = false,

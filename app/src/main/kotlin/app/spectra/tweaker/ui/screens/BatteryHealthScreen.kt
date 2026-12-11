@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import android.content.Intent
@@ -227,7 +228,7 @@ fun BatteryHealthScreen(navController: NavController) {
                     title = "$pct% — $statusStr",
                     subtitle = "Health: $healthStr · $plugStr",
                     statusText = "${temp}°C · ${voltage} mV",
-                    icon = Icons.Rounded.BatteryChargingFull,
+                    icon = SpectraIcons.BatteryChargingFull,
                     statusActive = pct > 15,
                 )
             }
@@ -236,25 +237,25 @@ fun BatteryHealthScreen(navController: NavController) {
                 PetalSettingsSection(title = "Battery Details") {
                     PetalRowGroup {
                         progress(
-                            icon = Icons.Rounded.BatteryFull,
+                            icon = SpectraIcons.BatteryFull,
                             title = "Charge Level",
                             subtitle = statusStr,
                             progress = pct / 100f,
                             valueLabel = "$pct%",
                         )
-                        stat(icon = Icons.Rounded.Info, label = "Health", value = healthStr)
-                        stat(icon = Icons.Rounded.Thermostat, label = "Temperature", value = "${temp}°C", valueColor = tempColor)
-                        stat(icon = Icons.Rounded.ElectricBolt, label = "Voltage", value = "$voltage mV")
-                        stat(icon = Icons.Rounded.Speed, label = "Live Current", value = "$liveCurrentMa mA")
+                        stat(icon = SpectraIcons.Info, label = "Health", value = healthStr)
+                        stat(icon = SpectraIcons.Thermostat, label = "Temperature", value = "${temp}°C", valueColor = tempColor)
+                        stat(icon = SpectraIcons.ElectricBolt, label = "Voltage", value = "$voltage mV")
+                        stat(icon = SpectraIcons.Speed, label = "Live Current", value = "$liveCurrentMa mA")
                         stat(
-                            icon = Icons.Rounded.ElectricBolt,
+                            icon = SpectraIcons.ElectricBolt,
                             label = "Live Power",
                             subtitle = "Peak ${"%.1f".format(peakWatts)} W",
                             value = "${"%.1f".format(liveWatts)} W",
                         )
-                        stat(icon = Icons.Rounded.Memory, label = "Technology", value = techStr)
-                        stat(icon = Icons.Rounded.Power, label = "Power Source", value = plugStr)
-                        stat(icon = Icons.Rounded.Speed, label = "Charge Counter", value = capacityInfo ?: "—")
+                        stat(icon = SpectraIcons.Memory, label = "Technology", value = techStr)
+                        stat(icon = SpectraIcons.Power, label = "Power Source", value = plugStr)
+                        stat(icon = SpectraIcons.Speed, label = "Charge Counter", value = capacityInfo ?: "—")
                     }
                 }
             }
@@ -265,7 +266,7 @@ fun BatteryHealthScreen(navController: NavController) {
                         PetalRowGroup {
                             if (maxCapacityPct > 0f) {
                                 progress(
-                                    icon = Icons.Rounded.BatteryChargingFull,
+                                    icon = SpectraIcons.BatteryChargingFull,
                                     title = "Maximum Capacity",
                                     subtitle = if (fullChargeMah > 0 && designCapacityMah > 0) {
                                         "$fullChargeMah mAh / $designCapacityMah mAh"
@@ -277,24 +278,24 @@ fun BatteryHealthScreen(navController: NavController) {
                                 )
                             }
                             if (designCapacityMah > 0) {
-                                stat(icon = Icons.Rounded.BatteryFull, label = "Design Capacity", value = "$designCapacityMah mAh")
+                                stat(icon = SpectraIcons.BatteryFull, label = "Design Capacity", value = "$designCapacityMah mAh")
                             }
                             if (fullChargeMah > 0) {
-                                stat(icon = Icons.Rounded.BatteryFull, label = "Current Full Charge", value = "$fullChargeMah mAh")
+                                stat(icon = SpectraIcons.BatteryFull, label = "Current Full Charge", value = "$fullChargeMah mAh")
                             }
                             if (cycleCount >= 0) {
-                                stat(icon = Icons.Rounded.Speed, label = "Cycle Count", value = "$cycleCount cycles")
+                                stat(icon = SpectraIcons.Speed, label = "Cycle Count", value = "$cycleCount cycles")
                             }
                             firstUsageDate?.let {
-                                stat(icon = Icons.Rounded.Info, label = "First Usage Date", value = it)
+                                stat(icon = SpectraIcons.Info, label = "First Usage Date", value = it)
                             }
                             mfgDate?.let {
-                                stat(icon = Icons.Rounded.Info, label = "Manufacturing Date", value = it)
+                                stat(icon = SpectraIcons.Info, label = "Manufacturing Date", value = it)
                             }
                         }
                     } else {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Info,
+                            icon = SpectraIcons.Info,
                             title = if (shizukuReady) "Kernel Nodes Restricted" else "Shizuku Recommended",
                             subtitle = if (shizukuReady) {
                                 "This kernel does not expose charge_full / charge_full_design."
@@ -311,7 +312,7 @@ fun BatteryHealthScreen(navController: NavController) {
                 PetalSettingsSection(title = "OEM Battery Data") {
                     if (shizukuRows.isEmpty()) {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Info,
+                            icon = SpectraIcons.Info,
                             title = "OEM Data Unavailable",
                             subtitle = "Grant Shizuku to read full dumpsys battery diagnostics.",
                             isError = false,
@@ -319,7 +320,7 @@ fun BatteryHealthScreen(navController: NavController) {
                     } else {
                         PetalRowGroup {
                             shizukuRows.forEach { (key, value) ->
-                                stat(icon = Icons.Rounded.BatteryFull, label = key, value = value)
+                                stat(icon = SpectraIcons.BatteryFull, label = key, value = value)
                             }
                         }
                     }
@@ -328,7 +329,7 @@ fun BatteryHealthScreen(navController: NavController) {
 
             item(key = "tip") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.BatteryFull,
+                    icon = SpectraIcons.BatteryFull,
                     title = "Keep Battery Healthy",
                     subtitle = "Stay between 20–80% charge, avoid overnight charging, and keep temperature below 35°C for maximum battery lifespan.",
                     isError = false,

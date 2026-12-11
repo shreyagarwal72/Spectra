@@ -180,7 +180,7 @@ fun PetalSettingsSection(
             PetalSectionLabel(title, modifier = Modifier.weight(1f))
             if (collapsible) {
                 Icon(
-                    imageVector = Icons.Rounded.ExpandMore,
+                    imageVector = SpectraIcons.ExpandMore,
                     contentDescription = if (expanded) "Collapse $title" else "Expand $title",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 4.dp).size(20.dp).rotate(chevronRotation),
@@ -341,7 +341,7 @@ fun PetalGroupRow(
                 trailing()
             } else {
                 Icon(
-                    Icons.Rounded.ChevronRight,
+                    SpectraIcons.ChevronRight,
                     contentDescription = null,
                     tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -405,7 +405,7 @@ fun PetalSettingsToggleRow(
         trailing = {
             IconSwitch(
                 checked = checked,
-                icon = Icons.Rounded.Check,
+                icon = SpectraIcons.Check,
                 onCheckedChange = if (enabled) onCheckedChange else null,
                 enabled = enabled,
             )
@@ -439,7 +439,7 @@ fun PetalGroupToggleRow(
         trailing = {
             IconSwitch(
                 checked = checked,
-                icon = Icons.Rounded.Check,
+                icon = SpectraIcons.Check,
                 onCheckedChange = if (enabled) onCheckedChange else null,
                 enabled = enabled,
             )
@@ -713,7 +713,7 @@ fun PetalSelectableOptionCard(
                     Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+                    Icon(SpectraIcons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -858,7 +858,7 @@ fun PetalToggleRow(
     position: PetalGroupPosition = PetalGroupPosition.SINGLE,
 ) {
     PetalGroupToggleRow(
-        icon = icon ?: Icons.Rounded.Tune,
+        icon = icon ?: SpectraIcons.Tune,
         title = title,
         subtitle = subtitle.takeIf { it.isNotBlank() },
         checked = checked,
@@ -1510,7 +1510,7 @@ fun SpectraSignatureFooter(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
+                        imageVector = SpectraIcons.AutoAwesome,
                         contentDescription = null,
                         tint = colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(15.dp),
@@ -1625,7 +1625,7 @@ fun PetalSwipeActionRow(
                 ) {
                     if (isFavSwipe) {
                         Icon(
-                            imageVector = if (currentIsFavorite) Icons.Rounded.StarBorder else Icons.Rounded.Star,
+                            imageVector = if (currentIsFavorite) SpectraIcons.StarBorder else SpectraIcons.Star,
                             contentDescription = null,
                             tint = fgColor,
                             modifier = Modifier.size(22.dp).scale(iconScale),
@@ -1642,7 +1642,7 @@ fun PetalSwipeActionRow(
                             color = fgColor,
                         )
                         Icon(
-                            imageVector = Icons.Rounded.VisibilityOff,
+                            imageVector = SpectraIcons.VisibilityOff,
                             contentDescription = null,
                             tint = fgColor,
                             modifier = Modifier.size(22.dp).scale(iconScale),

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
@@ -128,7 +129,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                         title = if (isTalking) "Transmitting…" else "Ready — Tap to Talk",
                         subtitle = if (targetIp.isBlank()) "Broadcasting to all devices on network" else "Targeting: $targetIp",
                         statusText = if (isTalking) "Live" else "Standby",
-                        icon = if (isTalking) Icons.Rounded.GraphicEq else Icons.Rounded.Mic,
+                        icon = if (isTalking) SpectraIcons.GraphicEq else SpectraIcons.Mic,
                         statusActive = isTalking,
                     )
 
@@ -137,7 +138,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                             onClick = { audioPerm.launch(Manifest.permission.RECORD_AUDIO) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Rounded.Mic, null)
+                            Icon(SpectraIcons.Mic, null)
                             Spacer(Modifier.width(6.dp))
                             Text("Grant Microphone", style = PetalText.button)
                         }
@@ -157,14 +158,14 @@ fun WalkieTalkieScreen(navController: NavController) {
                             enabled = hasAudio,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(if (isTalking) Icons.Rounded.MicOff else Icons.Rounded.Mic, null, Modifier.size(40.dp))
+                                Icon(if (isTalking) SpectraIcons.MicOff else SpectraIcons.Mic, null, Modifier.size(40.dp))
                                 Text(if (isTalking) "Release" else "Push & Talk", style = PetalText.badge)
                             }
                         }
                     }
 
                     PetalInfoCard(
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         title = if (!hasAudio) "Microphone Required" else "Same-Network Broadcast",
                         subtitle = if (!hasAudio) "Grant microphone permission to transmit audio." else "Both phones must be on the same Wi-Fi network or hotspot.",
                         isError = !hasAudio,
@@ -181,7 +182,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                             item {
                                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Icon(Icons.Rounded.Forum, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+                                        Icon(SpectraIcons.Forum, null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
                                         Spacer(Modifier.height(6.dp))
                                         Text(
                                             "Messages appear here when received",
@@ -244,7 +245,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                             modifier = Modifier.size(48.dp),
                             containerColor = MaterialTheme.colorScheme.primary,
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.Send, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
+                            Icon(SpectraIcons.AutoMirrored.Send, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -256,7 +257,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                 ) {
                     item(key = "auto_connect") {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Wifi,
+                            icon = SpectraIcons.Wifi,
                             title = "Auto-Connect",
                             subtitle = "No IP setup needed by default. Both phones must be on the same Wi-Fi or hotspot. Voice broadcasts to everyone on the network.",
                             isError = false,
@@ -266,7 +267,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                         PetalSettingsSection(title = "Network") {
                             PetalRowGroup {
                                 action(
-                                    icon = Icons.Rounded.Devices,
+                                    icon = SpectraIcons.Devices,
                                     title = "Your IP Address",
                                     subtitle = if (myIp.isEmpty()) "Detecting…" else myIp,
                                     actionLabel = "Copy",
@@ -277,7 +278,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                                     },
                                 )
                                 textField(
-                                    icon = Icons.Rounded.Wifi,
+                                    icon = SpectraIcons.Wifi,
                                     label = "Target IP (Optional)",
                                     value = targetIp,
                                     onValueChange = { targetIp = it },
@@ -286,7 +287,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                                     trailingIcon = if (targetIp.isNotBlank()) {
                                         {
                                             IconButton(onClick = { targetIp = "" }) {
-                                                Icon(Icons.Rounded.Clear, null)
+                                                Icon(SpectraIcons.Clear, null)
                                             }
                                         }
                                     } else null,

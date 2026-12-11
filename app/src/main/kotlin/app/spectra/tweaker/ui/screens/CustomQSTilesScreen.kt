@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.app.StatusBarManager
@@ -64,67 +65,67 @@ fun CustomQSTilesScreen(navController: NavController) {
             SpectraTileEntry(
                 title = "Keep Screen On",
                 subtitle = "Wake-lock tile to inhibit display sleep",
-                icon = Icons.Rounded.Lightbulb,
+                icon = SpectraIcons.Lightbulb,
                 serviceClassName = "app.spectra.tweaker.features.keepon.KeepScreenOnTileService",
             ),
             SpectraTileEntry(
                 title = "Flip to DND",
                 subtitle = "Toggle face-down Do Not Disturb",
-                icon = Icons.Rounded.DoNotDisturb,
+                icon = SpectraIcons.DoNotDisturb,
                 serviceClassName = "app.spectra.tweaker.features.tiles.FlipDndTileService",
             ),
             SpectraTileEntry(
                 title = "Volume Boost",
                 subtitle = "Toggle media gain booster",
-                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                icon = SpectraIcons.AutoMirrored.VolumeUp,
                 serviceClassName = "app.spectra.tweaker.features.tiles.VolumeBoostTileService",
             ),
             SpectraTileEntry(
                 title = "Focus Soundscapes",
                 subtitle = "Start or stop offline noise & binaural beats",
-                icon = Icons.Rounded.GraphicEq,
+                icon = SpectraIcons.GraphicEq,
                 serviceClassName = "app.spectra.tweaker.features.tiles.SoundscapesTileService",
             ),
             SpectraTileEntry(
                 title = "GPU Renderer",
                 subtitle = "Switch Vulkan / OpenGL in one tap (Shizuku)",
-                icon = Icons.Rounded.Memory,
+                icon = SpectraIcons.Memory,
                 serviceClassName = "app.spectra.tweaker.features.tiles.RendererTileService",
             ),
             SpectraTileEntry(
                 title = "Shake Torch",
                 subtitle = "Toggle shake-for-flashlight gesture",
-                icon = Icons.Rounded.FlashOn,
+                icon = SpectraIcons.FlashOn,
                 serviceClassName = "app.spectra.tweaker.features.tiles.ShakeTorchTileService",
             ),
             SpectraTileEntry(
                 title = "Twist Camera",
                 subtitle = "Toggle twist-to-launch camera gesture",
-                icon = Icons.Rounded.CameraAlt,
+                icon = SpectraIcons.CameraAlt,
                 serviceClassName = "app.spectra.tweaker.features.tiles.TwistCameraTileService",
             ),
             SpectraTileEntry(
                 title = "Universal PiP",
                 subtitle = "Toggle virtual display PiP via Shizuku",
-                icon = Icons.Rounded.PictureInPictureAlt,
+                icon = SpectraIcons.PictureInPictureAlt,
                 serviceClassName = "app.spectra.tweaker.features.tiles.UniversalPipTileService",
             ),
             SpectraTileEntry(
                 title = "Mono Audio",
                 subtitle = "Toggle system-wide mono audio via Shizuku",
-                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                icon = SpectraIcons.AutoMirrored.VolumeUp,
                 serviceClassName = "app.spectra.tweaker.features.tiles.MonoAudioTileService",
             ),
             SpectraTileEntry(
                 title = "Show Taps",
                 subtitle = "Toggle touch feedback dots via Shizuku",
-                icon = Icons.Rounded.TouchApp,
+                icon = SpectraIcons.TouchApp,
                 serviceClassName = "app.spectra.tweaker.features.tiles.ShowTapsTileService",
             ),
             SpectraTileEntry(
                 title = "Clean Caches",
                 subtitle = "Trim app caches via Shizuku",
-                icon = Icons.Rounded.CleaningServices,
+                icon = SpectraIcons.CleaningServices,
                 serviceClassName = "app.spectra.tweaker.features.tiles.CleanCacheTileService",
             ),
         )
@@ -198,7 +199,7 @@ fun CustomQSTilesScreen(navController: NavController) {
                     title = "Quick Settings Tiles",
                     subtitle = "Spectra-exclusive tiles for your notification shade",
                     statusText = "$enabledCount of ${tiles.size} active",
-                    icon = Icons.Rounded.GridView,
+                    icon = SpectraIcons.GridView,
                     statusActive = enabledCount > 0,
                     actionLabel = "QS Settings",
                     onActionClick = {
@@ -261,7 +262,7 @@ fun CustomQSTilesScreen(navController: NavController) {
                 PetalSettingsSection(title = "M3E Home Widgets") {
                     PetalRowGroup {
                         action(
-                            icon = Icons.Rounded.Widgets,
+                            icon = SpectraIcons.Widgets,
                             title = "Spectra Widgets",
                             subtitle = "Add and customise home screen widgets",
                             actionLabel = "Open",
@@ -273,7 +274,7 @@ fun CustomQSTilesScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "One-Tap Add (Android 13+)",
                     subtitle = "Tap Add on any tile to pin it directly to your Quick Settings panel, or toggle components off to keep your QS editor uncluttered.",
                     isError = false,

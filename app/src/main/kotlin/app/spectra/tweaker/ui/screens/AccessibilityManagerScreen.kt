@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
@@ -67,7 +68,7 @@ fun AccessibilityManagerScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.Refresh,
+                icon = SpectraIcons.Refresh,
                 contentDescription = "Refresh",
                 onClick = { reload() },
             )
@@ -81,7 +82,7 @@ fun AccessibilityManagerScreen(navController: NavController) {
         ) {
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Shield,
+                    icon = SpectraIcons.Shield,
                     title = "Toggle & Keep-Alive",
                     subtitle = "Enable or disable any Accessibility Service via WRITE_SECURE_SETTINGS or Shizuku, and pin services to Keep-Alive.",
                 )
@@ -104,7 +105,7 @@ fun AccessibilityManagerScreen(navController: NavController) {
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Rounded.Lock, contentDescription = null)
+                        Icon(SpectraIcons.Lock, contentDescription = null)
                         Text(" Enforce Keep-Alive ($keepAliveCount)", style = PetalText.button)
                     }
                 }
@@ -125,7 +126,7 @@ fun AccessibilityManagerScreen(navController: NavController) {
                                 PetalSettingsToggleRow(
                                     title = svc.label,
                                     subtitle = svc.id,
-                                    icon = Icons.Rounded.AccessibilityNew,
+                                    icon = SpectraIcons.AccessibilityNew,
                                     checked = svc.isEnabled,
                                     position = if (pos == PetalGroupPosition.SINGLE) PetalGroupPosition.SINGLE else pos,
                                     onCheckedChange = { enable ->

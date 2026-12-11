@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,7 +61,7 @@ fun PowerMenuScreen(navController: NavController) {
                     title = "Custom Power Menu",
                     subtitle = "Replace or augment the system power dialog with live blur, lock, emergency & restart actions.",
                     statusText = if (ready) "Ready" else "Needs Permission",
-                    icon = Icons.Rounded.PowerSettingsNew,
+                    icon = SpectraIcons.PowerSettingsNew,
                     statusActive = ready,
                 )
             }
@@ -76,7 +77,7 @@ fun PowerMenuScreen(navController: NavController) {
                             modifier = Modifier.fillMaxWidth(),
                             enabled = ready,
                         ) {
-                            Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null)
+                            Icon(SpectraIcons.PowerSettingsNew, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text("Test Power Menu")
                         }

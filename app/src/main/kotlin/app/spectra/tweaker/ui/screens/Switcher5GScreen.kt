@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ComponentName
@@ -208,7 +209,7 @@ fun Switcher5GScreen(navController: NavController) {
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = { openUrl(SWITCHER_5G_URL) }) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(SpectraIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Install Dedicated App")
                         }
@@ -225,7 +226,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "mode_nr_only") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.SignalCellularAlt,
+                    icon = SpectraIcons.SignalCellularAlt,
                     title = "5G Only (NR Only)",
                     subtitle = "Lock cellular radio strictly to 5G NR",
                     position = PetalGroupPosition.TOP,
@@ -235,7 +236,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "mode_nr_lte") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.CellTower,
+                    icon = SpectraIcons.CellTower,
                     title = "5G / LTE Auto",
                     subtitle = "Prefer 5G NR with LTE fallback",
                     position = PetalGroupPosition.MIDDLE,
@@ -245,7 +246,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "mode_lte_only") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.SettingsInputAntenna,
+                    icon = SpectraIcons.SettingsInputAntenna,
                     title = "4G LTE Only",
                     subtitle = "Lock cellular radio to 4G LTE",
                     position = PetalGroupPosition.BOTTOM,
@@ -262,7 +263,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "radio_info") {
                 PetalGroupRow(
-                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    icon = SpectraIcons.AutoMirrored.OpenInNew,
                     title = "Open Phone Radio Info",
                     subtitle = "Launch hidden *#*#4636#*#* network testing menu",
                     position = PetalGroupPosition.SINGLE,
@@ -279,7 +280,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "wifi_5ghz") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.Wifi,
+                    icon = SpectraIcons.Wifi,
                     title = "5 GHz Only",
                     subtitle = "Pin current Wi-Fi SSID to 5 GHz BSSID",
                     position = PetalGroupPosition.TOP,
@@ -289,7 +290,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "wifi_24ghz") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.Wifi,
+                    icon = SpectraIcons.Wifi,
                     title = "2.4 GHz Only",
                     subtitle = "Pin current Wi-Fi SSID to 2.4 GHz BSSID",
                     position = PetalGroupPosition.MIDDLE,
@@ -299,7 +300,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "wifi_6ghz") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.Wifi,
+                    icon = SpectraIcons.Wifi,
                     title = "6 GHz Only (Wi-Fi 6E/7)",
                     subtitle = "Pin current Wi-Fi SSID to 6 GHz BSSID",
                     position = PetalGroupPosition.MIDDLE,
@@ -309,7 +310,7 @@ fun Switcher5GScreen(navController: NavController) {
 
             item(key = "wifi_auto") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.Wifi,
+                    icon = SpectraIcons.Wifi,
                     title = "Auto (Unlock Band)",
                     subtitle = "Clear Wi-Fi band suggestion pin",
                     position = PetalGroupPosition.BOTTOM,

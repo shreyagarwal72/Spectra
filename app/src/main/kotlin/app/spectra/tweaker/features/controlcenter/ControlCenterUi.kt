@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import android.content.Intent
@@ -994,7 +995,7 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                                                 )
                                             }
                                             Icon(
-                                                imageVector = Icons.Rounded.FlashlightOn,
+                                                imageVector = SpectraIcons.FlashlightOn,
                                                 contentDescription = null,
                                                 tint = scheme.onPrimary,
                                                 modifier = Modifier
@@ -1115,7 +1116,7 @@ private fun CcHeader(snapshot: CcSnapshot, controller: ControlCenterController) 
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(
-                if (isNotif) Icons.Rounded.Tune else Icons.Rounded.Notifications,
+                if (isNotif) SpectraIcons.Tune else SpectraIcons.Notifications,
                 contentDescription = if (isNotif) "Control Center" else "Notifications",
                 tint = scheme.primary,
                 modifier = Modifier.size(15.dp),
@@ -1135,7 +1136,7 @@ private fun CcHeader(snapshot: CcSnapshot, controller: ControlCenterController) 
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (snapshot.charging) {
-                Icon(Icons.Rounded.Bolt, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
+                Icon(SpectraIcons.Bolt, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
             }
             Text("${snapshot.batteryPercent}%", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
             val estimate = ccChargeEstimate(snapshot.chargeTimeMs)
@@ -1215,7 +1216,7 @@ private fun CcSliders(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CcSlider(
                     value = brightness,
-                    icon = Icons.Rounded.BrightnessMedium,
+                    icon = SpectraIcons.BrightnessMedium,
                     style = cfg.style,
                     haptics = cfg.haptics,
                     modifier = Modifier.weight(1f),
@@ -1245,7 +1246,7 @@ private fun CcSliders(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            Icons.Rounded.BrightnessAuto,
+                            SpectraIcons.BrightnessAuto,
                             contentDescription = "Adaptive brightness",
                             tint = if (auto) scheme.onPrimary else scheme.onSurface,
                             modifier = Modifier.size(24.dp),
@@ -1259,7 +1260,7 @@ private fun CcSliders(
                 sliderRow(scheme.surfaceContainerHigh.copy(alpha = 0.55f)) {
                     CcSlider(
                         value = volume,
-                        icon = Icons.Rounded.VolumeUp,
+                        icon = SpectraIcons.VolumeUp,
                         style = cfg.style,
                         haptics = cfg.haptics,
                         modifier = Modifier.fillMaxWidth(),
@@ -1745,7 +1746,7 @@ private fun CcTileView(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Rounded.ChevronRight,
+                        SpectraIcons.ChevronRight,
                         contentDescription = "${spec.label} details",
                         tint = content.copy(alpha = 0.75f),
                         modifier = Modifier.size(18.dp),
@@ -1753,7 +1754,7 @@ private fun CcTileView(
                 }
             } else if (is15 && spec.hasDetails && onDetails != null && interactive) {
                 Icon(
-                    Icons.Rounded.ChevronRight,
+                    SpectraIcons.ChevronRight,
                     contentDescription = "${spec.label} details",
                     tint = content,
                     modifier = Modifier
@@ -1833,7 +1834,7 @@ private fun CcTileGrid(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Rounded.Edit,
+                    SpectraIcons.Edit,
                     contentDescription = "Edit tiles",
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp),
@@ -1997,7 +1998,7 @@ private fun CcEditRow(controller: ControlCenterController, cfg: CcConfig) {
                 .pointerInput(Unit) { detectTapGestures { controller.editing.value = true } },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Edit, contentDescription = "Edit tiles", tint = scheme.onSurface, modifier = Modifier.size(20.dp))
+            Icon(SpectraIcons.Edit, contentDescription = "Edit tiles", tint = scheme.onSurface, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -2055,7 +2056,7 @@ private fun CcEditor(
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Back arrow, title and a Reset pill, like the stock "Edit tiles" screen.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CcRoundButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", accent = false, onClick = onDone)
+            CcRoundButton(SpectraIcons.AutoMirrored.ArrowBack, "Back", accent = false, onClick = onDone)
             Text(
                 "Edit tiles",
                 style = MaterialTheme.typography.titleLarge,
@@ -2240,7 +2241,7 @@ private fun CcEditor(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        Icons.Rounded.Remove,
+                                        SpectraIcons.Remove,
                                         contentDescription = "Remove ${spec.label}",
                                         tint = scheme.onPrimaryContainer,
                                         modifier = Modifier.size(16.dp),
@@ -2325,11 +2326,11 @@ private fun CcEditor(
             value = tileQuery,
             onValueChange = { tileQuery = it },
             placeholder = { Text("Search tiles or apps") },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            leadingIcon = { Icon(SpectraIcons.Search, contentDescription = null) },
             trailingIcon = {
                 if (tileQuery.isNotEmpty()) {
                     IconButton(onClick = { tileQuery = "" }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                        Icon(SpectraIcons.Close, contentDescription = "Clear search")
                     }
                 }
             },
@@ -2357,11 +2358,11 @@ private fun CcEditor(
                 val list = available.filter { CcTiles.categoryOf(it.id) == cat }
                 if (list.isNotEmpty()) {
                     val catIcon = when (cat) {
-                        "Connectivity" -> Icons.Rounded.Wifi
-                        "Display" -> Icons.Rounded.BrightnessMedium
-                        "Privacy" -> Icons.Rounded.Security
-                        "Accessibility" -> Icons.Rounded.AccessibilityNew
-                        else -> Icons.Rounded.Tune
+                        "Connectivity" -> SpectraIcons.Wifi
+                        "Display" -> SpectraIcons.BrightnessMedium
+                        "Privacy" -> SpectraIcons.Security
+                        "Accessibility" -> SpectraIcons.AccessibilityNew
+                        else -> SpectraIcons.Tune
                     }
                     add(EditorSection(cat, catIcon, listOf(null to list)))
                 }
@@ -2369,12 +2370,12 @@ private fun CcEditor(
             if (oemTiles.isNotEmpty()) {
                 val grouped = oemTiles.groupBy { it.appLabel.ifBlank { "System" } }
                     .map { (app, list) -> app to list.map { it.spec } }
-                add(EditorSection("From system apps", Icons.Rounded.Settings, grouped))
+                add(EditorSection("From system apps", SpectraIcons.Settings, grouped))
             }
             if (thirdPartyTiles.isNotEmpty()) {
                 val grouped = thirdPartyTiles.groupBy { it.appLabel.ifBlank { "Apps" } }
                     .map { (app, list) -> app to list.map { it.spec } }
-                add(EditorSection("From apps", Icons.Rounded.Apps, grouped))
+                add(EditorSection("From apps", SpectraIcons.Apps, grouped))
             }
         }
 
@@ -2434,7 +2435,7 @@ private fun CcEditor(
                         )
                     }
                     Icon(
-                        Icons.Rounded.ExpandMore,
+                        SpectraIcons.ExpandMore,
                         contentDescription = if (isExpanded) "Collapse" else "Expand",
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier
@@ -2483,7 +2484,7 @@ private fun CcEditor(
                                                 modifier = Modifier.size(24.dp),
                                             )
                                             Icon(
-                                                Icons.Rounded.Add,
+                                                SpectraIcons.Add,
                                                 contentDescription = "Add ${spec.label}",
                                                 tint = scheme.primary,
                                                 modifier = Modifier
@@ -2659,7 +2660,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                         val image = remember(art) { art.asImageBitmap() }
                         Image(image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     } else {
-                        Icon(Icons.Rounded.MusicNote, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
+                        Icon(SpectraIcons.MusicNote, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
                     }
                 }
                 AnimatedContent(
@@ -2702,7 +2703,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                         .pointerInput(Unit) { detectTapGestures { onOutput() } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Cast, contentDescription = "Output", tint = fg, modifier = Modifier.size(18.dp))
+                    Icon(SpectraIcons.Cast, contentDescription = "Output", tint = fg, modifier = Modifier.size(18.dp))
                 }
             }
             Row(
@@ -2719,7 +2720,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     )
                 } else {
                     IconButton(onClick = { controls.skipToPrevious() }) {
-                        Icon(Icons.Rounded.SkipPrevious, "Previous", tint = fg)
+                        Icon(SpectraIcons.SkipPrevious, "Previous", tint = fg)
                     }
                 }
                 if (media.durationMs > 0L) {
@@ -2756,7 +2757,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     )
                 } else {
                     IconButton(onClick = { controls.skipToNext() }) {
-                        Icon(Icons.Rounded.SkipNext, "Next", tint = fg)
+                        Icon(SpectraIcons.SkipNext, "Next", tint = fg)
                     }
                 }
                 // Pill play button that morphs wider when playing.
@@ -2774,7 +2775,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        if (media.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        if (media.playing) SpectraIcons.Pause else SpectraIcons.PlayArrow,
                         if (media.playing) "Pause" else "Play",
                         tint = playPillFg,
                     )
@@ -3009,7 +3010,7 @@ private fun CcFooter(controller: ControlCenterController) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Rounded.Memory, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
+                Icon(SpectraIcons.Memory, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                 Text(
                     if (activeCount == 1) "1 app is active" else "$activeCount apps are active",
                     style = MaterialTheme.typography.labelLarge,
@@ -3018,7 +3019,7 @@ private fun CcFooter(controller: ControlCenterController) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(Icons.Rounded.ChevronRight, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Icon(SpectraIcons.ChevronRight, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3035,17 +3036,17 @@ private fun CcFooter(controller: ControlCenterController) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(Icons.Rounded.AccountCircle, null, tint = scheme.primary, modifier = Modifier.size(28.dp))
+                Icon(SpectraIcons.AccountCircle, null, tint = scheme.primary, modifier = Modifier.size(28.dp))
                 Text("Owner", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, maxLines = 1)
             }
             Spacer(Modifier.weight(1f))
-            CcRoundButton(Icons.Rounded.Tune, "Spectra settings", accent = false) {
+            CcRoundButton(SpectraIcons.Tune, "Spectra settings", accent = false) {
                 controller.openSpectraSettings()
             }
-            CcRoundButton(Icons.Rounded.Settings, "Android settings", accent = false) {
+            CcRoundButton(SpectraIcons.Settings, "Android settings", accent = false) {
                 controller.launch(Intent(Settings.ACTION_SETTINGS))
             }
-            CcRoundButton(Icons.Rounded.PowerSettingsNew, "Power menu", accent = true) {
+            CcRoundButton(SpectraIcons.PowerSettingsNew, "Power menu", accent = true) {
                 controller.onTileClick(CcTiles.get(CcTiles.POWER)!!)
             }
         }
@@ -3122,7 +3123,7 @@ private fun CcActiveAppsSheet(
                             )
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close")
+                            Icon(SpectraIcons.Close, contentDescription = "Close")
                         }
                     }
 
@@ -3172,7 +3173,7 @@ private fun CcActiveAppsSheet(
                                                 Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(scheme.secondaryContainer),
                                                 contentAlignment = Alignment.Center,
                                             ) {
-                                                Icon(Icons.Rounded.Memory, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                                                Icon(SpectraIcons.Memory, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                                             }
                                         }
                                         Column(Modifier.weight(1f)) {
@@ -3189,7 +3190,7 @@ private fun CcActiveAppsSheet(
                                             )
                                         }
                                         IconButton(onClick = { onAppInfo(app.packageName) }, modifier = Modifier.size(34.dp)) {
-                                            Icon(Icons.Rounded.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
                                         }
                                         FilledTonalButton(
                                             onClick = { onStop(app.packageName) },

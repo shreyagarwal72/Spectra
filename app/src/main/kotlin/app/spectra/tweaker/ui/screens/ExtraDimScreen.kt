@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
@@ -58,7 +59,7 @@ fun ExtraDimScreen(navController: NavController) {
                     title = "Extra Dim",
                     subtitle = "Dim the display below hardware minimum for comfortable night viewing.",
                     statusText = if (active) "Active" else "Off",
-                    icon = Icons.Rounded.BrightnessLow,
+                    icon = SpectraIcons.BrightnessLow,
                     statusActive = active,
                     actionLabel = if (active) "Turn Off" else "Turn On",
                     onActionClick = {

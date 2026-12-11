@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
@@ -105,7 +106,7 @@ fun TempPermissionsScreen(navController: NavController) {
                     title = if (ready) "Shizuku active" else "Shizuku required",
                     subtitle = "Give an app camera, mic or location only while you need it",
                     statusText = if (ready) "${grants.size} active" else "Needs Shizuku",
-                    icon = Icons.Rounded.Timer,
+                    icon = SpectraIcons.Timer,
                     statusActive = ready,
                 )
             }
@@ -116,7 +117,7 @@ fun TempPermissionsScreen(navController: NavController) {
                     enabled = ready,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.Rounded.Add, null)
+                    Icon(SpectraIcons.Add, null)
                     Spacer(Modifier.width(8.dp))
                     Text("New temporary grant", style = PetalText.button)
                 }
@@ -128,7 +129,7 @@ fun TempPermissionsScreen(navController: NavController) {
                         grants.forEachIndexed { index, g ->
                             val left = g.expiresAt - now
                             PetalGroupRow(
-                                icon = Icons.Rounded.VpnKey,
+                                icon = SpectraIcons.VpnKey,
                                 title = "${g.label} · ${shortName(g.permission)}",
                                 subtitle = if (left > 0) "Revokes in ${(left + 59_999) / 60_000} min"
                                 else "Expired, waiting for Shizuku to revoke",
@@ -145,7 +146,7 @@ fun TempPermissionsScreen(navController: NavController) {
                                             ).show()
                                         }
                                     }) {
-                                        Icon(Icons.Rounded.Lock, "Revoke now", tint = MaterialTheme.colorScheme.error)
+                                        Icon(SpectraIcons.Lock, "Revoke now", tint = MaterialTheme.colorScheme.error)
                                     }
                                 },
                             )
@@ -156,7 +157,7 @@ fun TempPermissionsScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Good to know",
                     subtitle = "Only permissions the app does not hold yet can be granted, so a permission you gave " +
                         "permanently is never taken away. If the phone restarts or Shizuku stops, the revoke runs " +
@@ -228,7 +229,7 @@ private fun GrantSheet(
             val app = selected
             if (app == null) {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Search,
+                    icon = SpectraIcons.Search,
                     label = "Search apps",
                     value = query,
                     onValueChange = { query = it },
@@ -238,7 +239,7 @@ private fun GrantSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     shown.forEachIndexed { i, a ->
                         PetalGroupRow(
-                            icon = Icons.Rounded.Apps,
+                            icon = SpectraIcons.Apps,
                             title = a.label,
                             subtitle = a.pkg,
                             position = petalGroupPositionFor(i, shown.size),
@@ -259,13 +260,13 @@ private fun GrantSheet(
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         list.forEachIndexed { i, p ->
                             PetalGroupRow(
-                                icon = Icons.Rounded.VpnKey,
+                                icon = SpectraIcons.VpnKey,
                                 title = shortName(p),
                                 subtitle = p,
                                 position = petalGroupPositionFor(i, list.size),
                                 onClick = { perm = p },
                                 trailing = {
-                                    if (perm == p) Icon(Icons.Rounded.Check, "Selected", tint = MaterialTheme.colorScheme.primary)
+                                    if (perm == p) Icon(SpectraIcons.Check, "Selected", tint = MaterialTheme.colorScheme.primary)
                                 },
                             )
                         }

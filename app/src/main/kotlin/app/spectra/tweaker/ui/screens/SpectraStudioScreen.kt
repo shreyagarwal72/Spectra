@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -118,7 +119,7 @@ private fun StudioList(navController: NavController) {
 
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         PetalInfoCard(
-            icon = Icons.Rounded.Info,
+            icon = SpectraIcons.Info,
             title = if (os == DeviceOs.ANY) "Android" else os.label,
             subtitle = if (ready) {
                 "Changes apply to the whole phone. Options are experimental and some may need a restart."
@@ -135,17 +136,17 @@ private fun StudioList(navController: NavController) {
             val expanded = open == studio
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 PetalGroupRow(
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     title = studio,
                     subtitle = "${links.size} tools, ${options.size} options",
                     position = PetalGroupPosition.SINGLE,
                     onClick = { open = if (expanded) "" else studio },
-                    trailing = { Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null) },
+                    trailing = { Icon(if (expanded) SpectraIcons.ExpandLess else SpectraIcons.ExpandMore, null) },
                 )
                 if (expanded) {
                     links.forEachIndexed { i, (label, screen) ->
                         PetalGroupRow(
-                            icon = Icons.Rounded.OpenInNew,
+                            icon = SpectraIcons.OpenInNew,
                             title = label,
                             position = petalGroupPositionFor(i, links.size),
                             onClick = { navController.navigate(screen.route) },

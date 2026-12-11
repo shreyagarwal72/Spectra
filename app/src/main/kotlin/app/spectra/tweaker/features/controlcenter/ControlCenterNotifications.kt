@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.Notification
 import android.app.PendingIntent
@@ -306,7 +307,7 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(Icons.Rounded.Notifications, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                    Icon(SpectraIcons.Notifications, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
                     Text("No notifications", style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
                 }
             } else {
@@ -378,7 +379,7 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(Icons.Rounded.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(16.dp))
+                    Icon(SpectraIcons.Tune, null, tint = scheme.onSurface, modifier = Modifier.size(16.dp))
                     Text("Manage", style = MaterialTheme.typography.labelLarge, color = scheme.onSurface)
                 }
                 if (visibleItems.any { it.clearable }) {
@@ -392,7 +393,7 @@ internal fun CcNotificationPanel(controller: ControlCenterController, cfg: CcCon
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(Icons.Rounded.ClearAll, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.ClearAll, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                         Text("Clear all", style = MaterialTheme.typography.labelLarge, color = scheme.onSecondaryContainer)
                     }
                 }
@@ -449,7 +450,7 @@ private fun CcNotifGroupCard(
                     ) {
                         val icon = first.icon
                         if (icon != null) Image(icon.asImageBitmap(), null, modifier = Modifier.size(20.dp))
-                        else Icon(Icons.Rounded.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                        else Icon(SpectraIcons.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
                     }
                     Text(
                         "${first.app} · $time",
@@ -479,7 +480,7 @@ private fun CcNotifGroupCard(
                             .background(scheme.surfaceContainerHighest.copy(alpha = 0.7f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Rounded.ExpandMore, contentDescription = "Expand group", tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        Icon(SpectraIcons.ExpandMore, contentDescription = "Expand group", tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -559,7 +560,7 @@ private fun CcNotifGroupCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                Icons.Rounded.ExpandMore,
+                                SpectraIcons.ExpandMore,
                                 contentDescription = "Collapse group",
                                 tint = scheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = 180f },
@@ -621,7 +622,7 @@ private fun CcNotifCard(
     ) {
         if (abs(offset.value) > 12f) {
             Icon(
-                Icons.Rounded.DeleteOutline,
+                SpectraIcons.DeleteOutline,
                 contentDescription = null,
                 tint = scheme.onSurfaceVariant,
                 modifier = Modifier
@@ -694,7 +695,7 @@ private fun CcNotifCard(
                 if (icon != null) {
                     Image(icon.asImageBitmap(), null, modifier = Modifier.size(22.dp))
                 } else {
-                    Icon(Icons.Rounded.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                    Icon(SpectraIcons.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -743,7 +744,7 @@ private fun CcNotifCard(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    Icons.Rounded.ExpandMore,
+                                    SpectraIcons.ExpandMore,
                                     contentDescription = if (expanded) "Collapse" else "Expand",
                                     tint = scheme.onSurfaceVariant,
                                     modifier = Modifier
@@ -930,7 +931,7 @@ internal fun CcNotifShortDialog(
                     ) {
                         val icon = n.icon
                         if (icon != null) Image(icon.asImageBitmap(), null, modifier = Modifier.size(22.dp))
-                        else Icon(Icons.Rounded.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+                        else Icon(SpectraIcons.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f)) {
                         Text(n.app, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
@@ -944,7 +945,7 @@ internal fun CcNotifShortDialog(
                             .pointerInput(Unit) { detectTapGestures { onDismiss() } },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.Close, contentDescription = "Close", tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
                 }
                 Column(
@@ -1016,7 +1017,7 @@ internal fun CcNotifShortDialog(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text("Open", style = MaterialTheme.typography.labelLarge, color = scheme.onPrimary)
-                            Icon(Icons.Rounded.OpenInNew, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
+                            Icon(SpectraIcons.OpenInNew, null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
                         }
                     }
                 }

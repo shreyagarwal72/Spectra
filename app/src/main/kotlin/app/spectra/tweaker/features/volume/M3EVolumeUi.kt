@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.utils.Sfx
@@ -127,7 +128,7 @@ fun M3EVolumeBar(
     onInteractionStart: () -> Unit,
     onRingerClick: () -> Unit,
     onExpandClick: () -> Unit,
-    activeStreamIcon: ImageVector = Icons.Rounded.MusicNote,
+    activeStreamIcon: ImageVector = SpectraIcons.MusicNote,
     modifier: Modifier = Modifier,
     style: String = VOLUME_STYLE_ANDROID_17,
     captionOn: Boolean = false,
@@ -144,9 +145,9 @@ fun M3EVolumeBar(
         .coerceIn(150.dp, if (classic) ClassicSliderHeight else BarSliderHeight)
     val barWidth = if (classic) ClassicBarWidth else BarWidth
     val ringerIcon = when (ringerMode) {
-        AudioManager.RINGER_MODE_SILENT -> Icons.Rounded.NotificationsOff
-        AudioManager.RINGER_MODE_VIBRATE -> Icons.Rounded.Vibration
-        else -> Icons.Rounded.Notifications
+        AudioManager.RINGER_MODE_SILENT -> SpectraIcons.NotificationsOff
+        AudioManager.RINGER_MODE_VIBRATE -> SpectraIcons.Vibration
+        else -> SpectraIcons.Notifications
     }
     val ringerLabel = when (ringerMode) {
         AudioManager.RINGER_MODE_SILENT -> "Ringer silent"
@@ -224,9 +225,9 @@ fun M3EVolumeBar(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             val modes = listOf(
-                                Triple(AudioManager.RINGER_MODE_NORMAL, Icons.Rounded.Notifications, "Normal"),
-                                Triple(AudioManager.RINGER_MODE_VIBRATE, Icons.Rounded.Vibration, "Vibrate"),
-                                Triple(AudioManager.RINGER_MODE_SILENT, Icons.Rounded.NotificationsOff, "Silent"),
+                                Triple(AudioManager.RINGER_MODE_NORMAL, SpectraIcons.Notifications, "Normal"),
+                                Triple(AudioManager.RINGER_MODE_VIBRATE, SpectraIcons.Vibration, "Vibrate"),
+                                Triple(AudioManager.RINGER_MODE_SILENT, SpectraIcons.NotificationsOff, "Silent"),
                             )
                             modes.forEach { (mode, icon, desc) ->
                                 val selected = mode == ringerMode
@@ -265,7 +266,7 @@ fun M3EVolumeBar(
 
                 M3EVerticalSlider(
                     fraction = mediaFraction,
-                    icon = if (mediaFraction <= 0f) Icons.AutoMirrored.Rounded.VolumeOff else activeStreamIcon,
+                    icon = if (mediaFraction <= 0f) SpectraIcons.AutoMirrored.VolumeOff else activeStreamIcon,
                     hapticsEnabled = hapticsEnabled,
                     onChange = onMediaChange,
                     onChangeFinished = onMediaChangeFinished,
@@ -288,7 +289,7 @@ fun M3EVolumeBar(
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            imageVector = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                            imageVector = if (captionOn) SpectraIcons.ClosedCaption else SpectraIcons.ClosedCaptionOff,
                             contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
                             tint = if (captionOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(22.dp),
@@ -308,7 +309,7 @@ fun M3EVolumeBar(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (classic) Icons.Rounded.MoreHoriz else Icons.Rounded.Tune,
+                        imageVector = if (classic) SpectraIcons.MoreHoriz else SpectraIcons.Tune,
                         contentDescription = "Open volume panel",
                         tint = if (classic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(if (classic) 24.dp else 20.dp),
@@ -337,7 +338,7 @@ fun M3EVolumeBar(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                        imageVector = if (captionOn) SpectraIcons.ClosedCaption else SpectraIcons.ClosedCaptionOff,
                         contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
                         tint = if (captionOn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),
@@ -1030,7 +1031,7 @@ internal fun M3EMoreOptionsToggle(
         ) {
             Text(if (expanded) "Fewer options" else "More options", style = MaterialTheme.typography.labelLarge)
             Icon(
-                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                if (expanded) SpectraIcons.ExpandLess else SpectraIcons.ExpandMore,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
@@ -1061,7 +1062,7 @@ internal fun M3EChevronButton(
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Icon(
-                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                if (expanded) SpectraIcons.ExpandLess else SpectraIcons.ExpandMore,
                 contentDescription = if (expanded) "Show fewer options" else "Show more options",
                 modifier = Modifier.size(22.dp),
             )
@@ -1138,9 +1139,9 @@ internal fun M3EOfficialActions(
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            M3EPillAction(Icons.Rounded.Devices, "Device Settings", false, { press(onDeviceSettings) }, Modifier.weight(1f))
+            M3EPillAction(SpectraIcons.Devices, "Device Settings", false, { press(onDeviceSettings) }, Modifier.weight(1f))
             M3EPillAction(
-                if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
+                if (captionOn) SpectraIcons.ClosedCaption else SpectraIcons.ClosedCaptionOff,
                 "Live Caption", captionOn, { press(onCaption) }, Modifier.weight(1f),
             )
         }

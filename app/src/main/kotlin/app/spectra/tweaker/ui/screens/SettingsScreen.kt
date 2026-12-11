@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.Manifest
 import android.content.ClipData
@@ -411,7 +412,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Dynamic Color (Monet)",
                         subtitle = "Adapt palette from your wallpaper",
-                        icon = Icons.Rounded.Palette,
+                        icon = SpectraIcons.Palette,
                         checked = dynamicColor,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.DYNAMIC_COLOR, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -420,7 +421,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "AMOLED Pure Black",
                         subtitle = "True #000000 window surface in dark mode",
-                        icon = Icons.Rounded.DarkMode,
+                        icon = SpectraIcons.DarkMode,
                         checked = amoledEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AMOLED_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -429,7 +430,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Expressive Bloom Background",
                         subtitle = "Morphing Material 3 shapes behind cards",
-                        icon = Icons.Rounded.AutoAwesome,
+                        icon = SpectraIcons.AutoAwesome,
                         checked = bloomEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.BLOOM_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -438,7 +439,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Quantum Launch Animation",
                         subtitle = "Spectra glyph stream + emblem on cold start",
-                        icon = Icons.Rounded.RocketLaunch,
+                        icon = SpectraIcons.RocketLaunch,
                         checked = launchAnimationEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -447,7 +448,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Expressive Icon Shapes",
                         subtitle = "Cookie, clover & flower badge silhouettes",
-                        icon = Icons.Rounded.ShapeLine,
+                        icon = SpectraIcons.ShapeLine,
                         checked = shapesEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -456,7 +457,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Expressive Header",
                         subtitle = "Tinted M3E header with decorative accents",
-                        icon = Icons.Rounded.Palette,
+                        icon = SpectraIcons.Palette,
                         checked = expressiveHeaderEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.EXPRESSIVE_HEADER_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -465,7 +466,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Home Card Watermark Glyphs",
                         subtitle = "Large tinted M3E glyph icons on Home feature cards",
-                        icon = Icons.Rounded.AutoAwesome,
+                        icon = SpectraIcons.AutoAwesome,
                         checked = homeWatermarkGlyphs,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -474,7 +475,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Bento Home (Beta)",
                         subtitle = "Beta: tile grid on Home, with a full page per category",
-                        icon = Icons.Rounded.Dashboard,
+                        icon = SpectraIcons.Dashboard,
                         checked = homeBentoBeta,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -495,7 +496,7 @@ fun SettingsScreen(navController: NavController) {
                     }
 
                     PetalGroupRow(
-                        icon = Icons.Rounded.ColorLens,
+                        icon = SpectraIcons.ColorLens,
                         title = "Custom Seed Accent",
                         subtitle = if (dynamicColor) "Disables Dynamic Color when picked" else customPrimary.ifBlank { "Default seed" },
                         position = PetalGroupPosition.BOTTOM,
@@ -542,7 +543,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Navbar Backdrop Blur",
                         subtitle = "Real gaussian blur on the content behind the bottom bar",
-                        icon = Icons.Rounded.BlurOn,
+                        icon = SpectraIcons.BlurOn,
                         checked = navbarBlur,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NAVBAR_BLUR_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
@@ -550,7 +551,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Header Glass Blur",
                         subtitle = "Header turns see-through and blurs the content under it while you scroll",
-                        icon = Icons.Rounded.BlurOn,
+                        icon = SpectraIcons.BlurOn,
                         checked = headerBlur,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HEADER_BLUR_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -558,7 +559,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Navbar Tab Labels",
                         subtitle = "Selected tab expands to show its name",
-                        icon = Icons.Rounded.BlurOn,
+                        icon = SpectraIcons.BlurOn,
                         checked = navbarLabels,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NAVBAR_LABELS_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -567,14 +568,14 @@ fun SettingsScreen(navController: NavController) {
                         PetalSettingsToggleRow(
                             title = "Live Actions",
                             subtitle = "Show status bar Live Updates instead of normal notifications",
-                            icon = Icons.Rounded.Notifications,
+                            icon = SpectraIcons.Notifications,
                             checked = liveActionsEnabled,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LIVE_ACTIONS_ENABLED, it) } },
                             position = PetalGroupPosition.MIDDLE,
                         )
                     }
                     PetalGroupToggleRow(
-                        icon = Icons.Rounded.BlurOn,
+                        icon = SpectraIcons.BlurOn,
                         title = "Blur Effects",
                         subtitle = if (blurEnabled) "Sheets, dialogs & back gesture \u00B7 $activeLabel" else "Disabled",
                         checked = blurEnabled,
@@ -605,7 +606,7 @@ fun SettingsScreen(navController: NavController) {
                             }
                         }
                         PetalGroupToggleRow(
-                            icon = Icons.Rounded.BlurOn,
+                            icon = SpectraIcons.BlurOn,
                             title = "Blur During Back Gesture",
                             subtitle = "Depth-blur the screen behind while swiping back",
                             checked = backBlurEnabled,
@@ -616,7 +617,7 @@ fun SettingsScreen(navController: NavController) {
                             position = PetalGroupPosition.MIDDLE,
                         )
                         PetalGroupSliderRow(
-                            icon = Icons.Rounded.BlurOn,
+                            icon = SpectraIcons.BlurOn,
                             title = "Blur Strength",
                             valueLabel = "${blurStrength.toInt()} dp",
                             value = blurStrength,
@@ -628,7 +629,7 @@ fun SettingsScreen(navController: NavController) {
                             position = PetalGroupPosition.MIDDLE,
                         )
                         PetalGroupSliderRow(
-                            icon = Icons.Rounded.BlurOn,
+                            icon = SpectraIcons.BlurOn,
                             title = "Backdrop Dim",
                             valueLabel = "${(blurDim * 100).toInt()}%",
                             value = blurDim,
@@ -648,7 +649,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Sound Effects",
                         subtitle = "Soft sounds for taps, switches, navigation and results",
-                        icon = Icons.Rounded.VolumeUp,
+                        icon = SpectraIcons.VolumeUp,
                         checked = sfxEnabled,
                         onCheckedChange = {
                             scope.launch { AppPreferences.set(AppPreferences.SFX_ENABLED, it) }
@@ -658,7 +659,7 @@ fun SettingsScreen(navController: NavController) {
                     )
                     if (sfxEnabled) {
                         PetalGroupSliderRow(
-                            icon = Icons.Rounded.VolumeUp,
+                            icon = SpectraIcons.VolumeUp,
                             title = "Volume",
                             subtitle = "Follows your media volume",
                             valueLabel = "${(sfxVolume * 100).toInt()}%",
@@ -670,7 +671,7 @@ fun SettingsScreen(navController: NavController) {
                         PetalSettingsToggleRow(
                             title = "Tap Sounds",
                             subtitle = "Buttons, rows and cards",
-                            icon = Icons.Rounded.TouchApp,
+                            icon = SpectraIcons.TouchApp,
                             checked = sfxTaps,
                             onCheckedChange = {
                                 scope.launch { AppPreferences.set(AppPreferences.SFX_TAPS, it) }
@@ -681,7 +682,7 @@ fun SettingsScreen(navController: NavController) {
                         PetalSettingsToggleRow(
                             title = "Switch & Slider Sounds",
                             subtitle = "Toggles, chips, segmented buttons and sliders",
-                            icon = Icons.Rounded.TouchApp,
+                            icon = SpectraIcons.TouchApp,
                             checked = sfxToggles,
                             onCheckedChange = {
                                 scope.launch { AppPreferences.set(AppPreferences.SFX_TOGGLES, it) }
@@ -692,7 +693,7 @@ fun SettingsScreen(navController: NavController) {
                         PetalSettingsToggleRow(
                             title = "Navigation Sounds",
                             subtitle = "Bottom bar, back gesture, dialogs and sheets",
-                            icon = Icons.Rounded.TouchApp,
+                            icon = SpectraIcons.TouchApp,
                             checked = sfxNav,
                             onCheckedChange = {
                                 scope.launch { AppPreferences.set(AppPreferences.SFX_NAV, it) }
@@ -703,7 +704,7 @@ fun SettingsScreen(navController: NavController) {
                         PetalSettingsToggleRow(
                             title = "Status Sounds",
                             subtitle = "Confirm, refresh, success and error",
-                            icon = Icons.Rounded.TouchApp,
+                            icon = SpectraIcons.TouchApp,
                             checked = sfxStatus,
                             onCheckedChange = {
                                 scope.launch { AppPreferences.set(AppPreferences.SFX_STATUS, it) }
@@ -720,7 +721,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Icon(Icons.Rounded.FontDownload, null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(SpectraIcons.FontDownload, null, tint = MaterialTheme.colorScheme.primary)
                                 Text("Variable Font Family", style = PetalText.rowTitle)
                             }
                             ExpressiveButtonGroup(
@@ -744,9 +745,9 @@ fun SettingsScreen(navController: NavController) {
                     }
 
                     PetalSettingsToggleRow(
-                        title = "Solid Icon Badges",
-                        subtitle = "Fill app icon badges with rich color",
-                        icon = Icons.Rounded.Palette,
+                        title = "Solid Icons",
+                        subtitle = "Use solid filled icons and badges across the app",
+                        icon = SpectraIcons.Palette,
                         checked = iconStyleSolid,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, it) } },
                         position = PetalGroupPosition.BOTTOM,
@@ -776,13 +777,13 @@ fun SettingsScreen(navController: NavController) {
                         Triple("Shizuku Bridge", permShizuku) { PermissionManager.requestShizukuPermission(context) },
                     )
                     val permIcons = listOf(
-                        Icons.Rounded.Notifications,
-                        Icons.Rounded.AccessibilityNew,
-                        Icons.Rounded.Layers,
-                        Icons.Rounded.Notifications,
-                        Icons.Rounded.BarChart,
-                        Icons.Rounded.Schedule,
-                        Icons.Rounded.Terminal,
+                        SpectraIcons.Notifications,
+                        SpectraIcons.AccessibilityNew,
+                        SpectraIcons.Layers,
+                        SpectraIcons.Notifications,
+                        SpectraIcons.BarChart,
+                        SpectraIcons.Schedule,
+                        SpectraIcons.Terminal,
                     )
                     PetalGroup(rowCount = permRows.size + 1) { idx, pos ->
                         if (idx < permRows.size) {
@@ -799,7 +800,7 @@ fun SettingsScreen(navController: NavController) {
                         } else {
                             val runtimeGranted = permPostNotif && permCamera && permAudio
                             PetalGroupRow(
-                                icon = Icons.Rounded.Security,
+                                icon = SpectraIcons.Security,
                                 title = "Runtime Permissions",
                                 subtitle = if (runtimeGranted) "Camera, Mic & Notifications granted" else "Tap to request Camera, Mic & Notifications",
                                 position = pos,
@@ -820,7 +821,7 @@ fun SettingsScreen(navController: NavController) {
                     }
 
                     PetalGroupRow(
-                        icon = Icons.Rounded.Terminal,
+                        icon = SpectraIcons.Terminal,
                         title = "Grant All via ADB",
                         subtitle = "Copy one-line adb shell command or run via Shizuku",
                         position = PetalGroupPosition.SINGLE,
@@ -834,7 +835,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Allow External Automation",
                         subtitle = "Allow Tasker / third-party apps to trigger freeze & lock intents",
-                        icon = Icons.Rounded.Security,
+                        icon = SpectraIcons.Security,
                         checked = allowExternalAutomation,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, it) } },
                         position = PetalGroupPosition.TOP,
@@ -842,7 +843,7 @@ fun SettingsScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Block Screenshots in Spectra",
                         subtitle = "Prevent screenshots & screen recording of Spectra windows",
-                        icon = Icons.Rounded.Security,
+                        icon = SpectraIcons.Security,
                         checked = screenshotBlock,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.SCREENSHOT_BLOCK_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
@@ -851,7 +852,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "App updates",
                         subtitle = "Check for updates, changelogs and auto-install",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.SystemUpdateAlt,
+                        icon = SpectraIcons.SystemUpdateAlt,
                         variant = PetalBadgeVariant.PRIMARY,
                         onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.AppUpdates.route) },
                     )
@@ -859,7 +860,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Rate & Review Spectra",
                         subtitle = "Leave a rating, read what others say",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Star,
+                        icon = SpectraIcons.Star,
                         variant = PetalBadgeVariant.TERTIARY,
                         onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.Reviews.route) },
                     )
@@ -867,14 +868,14 @@ fun SettingsScreen(navController: NavController) {
                         title = "Widgets",
                         subtitle = "Customise and add home screen widgets",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Layers,
+                        icon = SpectraIcons.Layers,
                         onClick = { navController.navigate(Screen.Widgets.route) },
                     )
                     PetalGroupNavigationRow(
                         title = "Backup Settings",
                         subtitle = "Export Spectra configuration to JSON",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Backup,
+                        icon = SpectraIcons.Backup,
                         variant = PetalBadgeVariant.SECONDARY,
                         onClick = {
                             val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
@@ -885,12 +886,12 @@ fun SettingsScreen(navController: NavController) {
                         title = "Restore Settings",
                         subtitle = "Import configuration from JSON backup",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Restore,
+                        icon = SpectraIcons.Restore,
                         variant = PetalBadgeVariant.TERTIARY,
                         onClick = { restoreLauncher.launch(arrayOf("application/json", "*/*")) },
                     )
                     PetalGroupRow(
-                        icon = Icons.Rounded.DeleteForever,
+                        icon = SpectraIcons.DeleteForever,
                         title = "Reset All Settings",
                         subtitle = "Restore factory defaults",
                         position = PetalGroupPosition.BOTTOM,
@@ -1001,7 +1002,7 @@ fun SettingsScreen(navController: NavController) {
                     }
 
                     PetalGroupRow(
-                        icon = Icons.Rounded.Terminal,
+                        icon = SpectraIcons.Terminal,
                         title = "Grant All via ADB",
                         subtitle = "Copy one-line adb shell command or run via Shizuku",
                         position = PetalGroupPosition.SINGLE,
@@ -1016,7 +1017,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Spectra on GitHub",
                         subtitle = "shreyagarwal72/Spectra · Source code & stars",
                         position = PetalGroupPosition.TOP,
-                        icon = Icons.Rounded.Code,
+                        icon = SpectraIcons.Code,
                         variant = PetalBadgeVariant.PRIMARY,
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra") },
                     )
@@ -1024,7 +1025,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Releases & Changelog",
                         subtitle = "Download latest builds & view release notes",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Update,
+                        icon = SpectraIcons.Update,
                         variant = PetalBadgeVariant.SECONDARY,
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/releases") },
                     )
@@ -1032,7 +1033,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Community Discussions",
                         subtitle = "Share ideas, showcases & feedback",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Star,
+                        icon = SpectraIcons.Star,
                         variant = PetalBadgeVariant.TERTIARY,
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/discussions") },
                     )
@@ -1040,7 +1041,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Telegram Channel",
                         subtitle = "Announcements & releases · @unknown_labs",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Campaign,
+                        icon = SpectraIcons.Campaign,
                         variant = PetalBadgeVariant.PRIMARY,
                         onClick = { openExternalUrl("https://t.me/unknown_labs") },
                     )
@@ -1048,7 +1049,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Telegram Support Group",
                         subtitle = "Get help & chat · @championworkspace",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Groups,
+                        icon = SpectraIcons.Groups,
                         variant = PetalBadgeVariant.SECONDARY,
                         onClick = { openExternalUrl("https://t.me/championworkspace") },
                     )
@@ -1056,7 +1057,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Report Bug / Request Feature",
                         subtitle = "Open an issue on GitHub",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.BugReport,
+                        icon = SpectraIcons.BugReport,
                         variant = PetalBadgeVariant.SURFACE_TONAL,
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/issues") },
                     )
@@ -1064,7 +1065,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "Build & System Diagnostics",
                         subtitle = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · ${Build.MODEL}",
                         position = PetalGroupPosition.MIDDLE,
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         variant = PetalBadgeVariant.PRIMARY,
                         onClick = { showBuildInfoSheet = true },
                     )
@@ -1072,7 +1073,7 @@ fun SettingsScreen(navController: NavController) {
                         title = "License",
                         subtitle = "GNU General Public License v3.0 or later (GPL-3.0-or-later)",
                         position = PetalGroupPosition.BOTTOM,
-                        icon = Icons.Rounded.Gavel,
+                        icon = SpectraIcons.Gavel,
                         variant = PetalBadgeVariant.SECONDARY,
                         onClick = { openExternalUrl("https://github.com/shreyagarwal72/Spectra/blob/main/LICENSE") },
                     )

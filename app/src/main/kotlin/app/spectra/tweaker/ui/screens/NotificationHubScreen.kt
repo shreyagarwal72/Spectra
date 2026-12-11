@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -116,7 +117,7 @@ fun NotificationHubScreen(navController: NavController) {
                     title = if (enabled && listenerOk) "Hub is active" else "Hub is off",
                     subtitle = "${rules.count { it.enabled }} active rules · ${history.size} logged",
                     statusText = if (enabled && listenerOk) "Running" else "Idle",
-                    icon = Icons.Rounded.Notifications,
+                    icon = SpectraIcons.Notifications,
                     statusActive = enabled && listenerOk,
                 )
             }
@@ -125,7 +126,7 @@ fun NotificationHubScreen(navController: NavController) {
                 item(key = "perm") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Notifications,
+                            icon = SpectraIcons.Notifications,
                             title = "Notification access needed",
                             subtitle = "Allow Spectra under Notification access. On sideloaded installs, Android 13+ may " +
                                 "first need “Allow restricted settings” in App Info.",
@@ -134,7 +135,7 @@ fun NotificationHubScreen(navController: NavController) {
                             onAction = { PermissionManager.openNotificationListenerSettings(context) },
                         )
                         PetalGroupRow(
-                            icon = Icons.Rounded.Tune,
+                            icon = SpectraIcons.Tune,
                             title = "Open App Info (Restricted Settings)",
                             subtitle = "Tap ⋮ → Allow restricted settings if Notification access is greyed out",
                             position = PetalGroupPosition.SINGLE,
@@ -147,7 +148,7 @@ fun NotificationHubScreen(navController: NavController) {
             item(key = "switches") {
                 PetalSettingsSection(title = "Hub") {
                     PetalGroupToggleRow(
-                        icon = Icons.Rounded.Notifications,
+                        icon = SpectraIcons.Notifications,
                         title = "Enable Notification Hub",
                         subtitle = "Apply rules and (optionally) log incoming notifications",
                         checked = enabled,
@@ -155,7 +156,7 @@ fun NotificationHubScreen(navController: NavController) {
                         position = PetalGroupPosition.TOP,
                     )
                     PetalGroupToggleRow(
-                        icon = Icons.Rounded.History,
+                        icon = SpectraIcons.History,
                         title = "Keep history log",
                         subtitle = "Stored only on this device (last 200)",
                         checked = logEnabled,
@@ -167,7 +168,7 @@ fun NotificationHubScreen(navController: NavController) {
 
             item(key = "add_rule") {
                 PetalButton(onClick = { prefill = ""; showEditor = true }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Add, null)
+                    Icon(SpectraIcons.Add, null)
                     Spacer(Modifier.width(8.dp))
                     Text("New rule")
                 }
@@ -177,7 +178,7 @@ fun NotificationHubScreen(navController: NavController) {
                 item(key = "rules_header") { PetalSettingsSection(title = "Rules") {} }
                 itemsIndexed(rules, key = { _, r -> r.id }) { index, r ->
                     PetalGroupRow(
-                        icon = Icons.Rounded.Block,
+                        icon = SpectraIcons.Block,
                         title = r.action.label + if (r.keyword.isNotBlank()) " · “${r.keyword}”" else "",
                         subtitle = if (r.packageName.isNotBlank()) appLabel(context, r.packageName) else "Any app",
                         position = petalGroupPositionFor(index, rules.size),
@@ -189,7 +190,7 @@ fun NotificationHubScreen(navController: NavController) {
                                     onCheckedChange = { on -> saveRules(rules.map { if (it.id == r.id) it.copy(enabled = on) else it }) },
                                 )
                                 IconButton(onClick = { saveRules(rules.filterNot { it.id == r.id }) }) {
-                                    Icon(Icons.Rounded.Delete, "Delete rule", tint = MaterialTheme.colorScheme.error)
+                                    Icon(SpectraIcons.Delete, "Delete rule", tint = MaterialTheme.colorScheme.error)
                                 }
                             }
                         },
@@ -206,7 +207,7 @@ fun NotificationHubScreen(navController: NavController) {
                                 horizontalArrangement = Arrangement.End,
                             ) {
                                 PetalButton(onClick = { NotificationHub.clearHistory() }) {
-                                    Icon(Icons.Rounded.DeleteSweep, null)
+                                    Icon(SpectraIcons.DeleteSweep, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text("Clear log")
                                 }
@@ -219,7 +220,7 @@ fun NotificationHubScreen(navController: NavController) {
             if (history.isEmpty()) {
                 item(key = "empty") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.History,
+                        icon = SpectraIcons.History,
                         title = "Nothing logged yet",
                         subtitle = "Turn on the hub and history logging; new notifications will appear here.",
                         isError = false,
@@ -229,7 +230,7 @@ fun NotificationHubScreen(navController: NavController) {
                 val shown = history.take(50)
                 itemsIndexed(shown, key = { i, r -> "${r.key}-${r.time}-$i" }) { index, rec: NotifRecord ->
                     PetalGroupRow(
-                        icon = Icons.Rounded.Notifications,
+                        icon = SpectraIcons.Notifications,
                         title = rec.title.ifBlank { appLabel(context, rec.packageName) },
                         subtitle = buildString {
                             append(appLabel(context, rec.packageName))
@@ -241,7 +242,7 @@ fun NotificationHubScreen(navController: NavController) {
                         onClick = {},
                         trailing = {
                             IconButton(onClick = { prefill = rec.packageName; showEditor = true }) {
-                                Icon(Icons.Rounded.Block, "Create rule for this app")
+                                Icon(SpectraIcons.Block, "Create rule for this app")
                             }
                         },
                     )
@@ -272,14 +273,14 @@ private fun RuleEditorSheet(initialPackage: String, onDismiss: () -> Unit, onSav
         ) {
             PetalSettingsSection(title = "Match (fill at least one)") {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     label = "App package, e.g. com.instagram.android",
                     value = pkg,
                     onValueChange = { pkg = it.trim() },
                     position = PetalGroupPosition.TOP,
                 )
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     label = "Keyword in title or text",
                     value = keyword,
                     onValueChange = { keyword = it },

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,7 +65,7 @@ fun VolumeBoosterScreen(navController: NavController) {
                     title = "Volume Booster",
                     subtitle = "Amplify media output beyond the system maximum",
                     statusText = if (enabled) label else "Disabled",
-                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                    icon = SpectraIcons.AutoMirrored.VolumeUp,
                     statusActive = enabled,
                 )
             }
@@ -73,14 +74,14 @@ fun VolumeBoosterScreen(navController: NavController) {
                 PetalSettingsSection(title = "Audio Boost") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                            icon = SpectraIcons.AutoMirrored.VolumeUp,
                             title = "Enable Volume Boost",
                             subtitle = "Pushes volume to max + amplifies further",
                             checked = enabled,
                             onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.VOLUME_BOOST_ENABLED, it) } },
                         )
                         slider(
-                            icon = Icons.Rounded.GraphicEq,
+                            icon = SpectraIcons.GraphicEq,
                             title = "Boost Level",
                             subtitle = "0 dB to +150 dB LoudnessEnhancer gain",
                             valueLabel = label,
@@ -97,7 +98,7 @@ fun VolumeBoosterScreen(navController: NavController) {
 
             item(key = "warning") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Warning,
+                    icon = SpectraIcons.Warning,
                     title = "Speaker Safety Warning",
                     subtitle = "Extremely high boost levels can permanently damage speakers and earphones. Increase gradually and test at low volumes first.",
                     isError = true,

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
@@ -88,7 +89,7 @@ fun ThemePatcherScreen(navController: NavController) {
                     title = if (serviceRunning) "Patcher Listening" else "Theme Patcher Ready",
                     subtitle = detectedStorePkg?.let { "Detected: $it" } ?: "No ColorOS/OPlus Theme Store detected",
                     statusText = if (serviceRunning) "Active" else if (shizukuReady) "Ready" else "Shizuku Needed",
-                    icon = Icons.Rounded.ColorLens,
+                    icon = SpectraIcons.ColorLens,
                     statusActive = shizukuReady && detectedStorePkg != null,
                 )
             }
@@ -96,7 +97,7 @@ fun ThemePatcherScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Required",
                         subtitle = "Grant Shizuku permission to reset trial system properties and stop Theme Store.",
                         isError = true,
@@ -136,7 +137,7 @@ fun ThemePatcherScreen(navController: NavController) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.Launch, null)
+                                Icon(SpectraIcons.AutoMirrored.Launch, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Launch Theme Store & Patch")
                             }
@@ -147,7 +148,7 @@ fun ThemePatcherScreen(navController: NavController) {
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Icon(Icons.Rounded.Stop, null)
+                                    Icon(SpectraIcons.Stop, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text("Stop Patcher Service")
                                 }

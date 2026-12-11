@@ -88,7 +88,7 @@ fun PetalSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    thumbIcon: ImageVector? = Icons.Rounded.Check,
+    thumbIcon: ImageVector? = SpectraIcons.Check,
     enabled: Boolean = true,
     colors: SwitchColors? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
@@ -116,7 +116,7 @@ fun PetalSwitch(
         {
             AnimatedContent(checked to icon, label = "switchThumbIcon") { (isOn, ic) ->
                 Icon(
-                    imageVector = if (isOn) ic else Icons.Rounded.Close,
+                    imageVector = if (isOn) ic else SpectraIcons.Close,
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
                 )
@@ -147,7 +147,7 @@ fun PetalSwitch(
 @Composable
 fun IconSwitch(
     checked: Boolean,
-    icon: ImageVector = Icons.Rounded.Check,
+    icon: ImageVector = SpectraIcons.Check,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -371,7 +371,7 @@ fun ExpressiveButtonGroup(
                 val compact = count >= 3
                 if (isSelected && item.icon == null) {
                     Icon(
-                        imageVector = Icons.Rounded.Check,
+                        imageVector = SpectraIcons.Check,
                         contentDescription = null,
                         tint = contentColor,
                         modifier = Modifier.size(if (compact) 16.dp else 18.dp),
@@ -638,7 +638,7 @@ fun PetalSplitButton(
             contentPadding = PaddingValues(horizontal = 14.dp),
             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
         ) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "More actions", modifier = Modifier.size(20.dp))
+            Icon(SpectraIcons.KeyboardArrowDown, contentDescription = "More actions", modifier = Modifier.size(20.dp))
         }
     }
 }

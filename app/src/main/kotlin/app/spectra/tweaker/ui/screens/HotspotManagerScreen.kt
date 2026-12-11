@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -65,10 +66,10 @@ private val BAND_OPTIONS = listOf(
 )
 
 private val SECURITY_OPTIONS = listOf(
-    Triple(0, Icons.Rounded.LockOpen, "Open"),
-    Triple(1, Icons.Rounded.Lock, "WPA2"),
-    Triple(2, Icons.Rounded.Lock, "WPA3 (Compat)"),
-    Triple(3, Icons.Rounded.Lock, "WPA3"),
+    Triple(0, SpectraIcons.LockOpen, "Open"),
+    Triple(1, SpectraIcons.Lock, "WPA2"),
+    Triple(2, SpectraIcons.Lock, "WPA3 (Compat)"),
+    Triple(3, SpectraIcons.Lock, "WPA3"),
 )
 
 private val MAC_RAND_OPTIONS = listOf(
@@ -137,7 +138,7 @@ fun HotspotManagerScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.Refresh,
+                icon = SpectraIcons.Refresh,
                 contentDescription = "Refresh",
                 onClick = { refresh() },
             )
@@ -161,7 +162,7 @@ fun HotspotManagerScreen(navController: NavController) {
                     else
                         "Toggle to start sharing your connection",
                     statusText = if (hotspotEnabled) "Active" else "Inactive",
-                    icon = Icons.Rounded.Router,
+                    icon = SpectraIcons.Router,
                     statusActive = hotspotEnabled,
                 )
             }
@@ -170,7 +171,7 @@ fun HotspotManagerScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         title = "Shizuku Required",
                         subtitle = "Hotspot control requires Shizuku to be running and authorized. Go to Shizuku Bridge to set it up.",
                         isError = true,
@@ -183,7 +184,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 PetalSettingsSection(title = "Hotspot") {
                     PetalRowGroup {
                         toggle(
-                            icon = Icons.Rounded.Wifi,
+                            icon = SpectraIcons.Wifi,
                             title = "Wi-Fi Hotspot",
                             subtitle = if (hotspotEnabled)
                                 "Sharing via ${ssid.ifBlank { "hotspot" }}"
@@ -210,7 +211,7 @@ fun HotspotManagerScreen(navController: NavController) {
                 PetalSettingsSection(title = "Network Identity") {
                     PetalRowGroup {
                         textField(
-                            icon = Icons.Rounded.Wifi,
+                            icon = SpectraIcons.Wifi,
                             label = "Network Name (SSID)",
                             value = ssid,
                             onValueChange = { ssid = it },
@@ -223,7 +224,7 @@ fun HotspotManagerScreen(navController: NavController) {
                             ),
                         )
                         textField(
-                            icon = Icons.Rounded.Password,
+                            icon = SpectraIcons.Password,
                             label = "Passphrase",
                             value = passphrase,
                             onValueChange = { passphrase = it },
@@ -237,7 +238,7 @@ fun HotspotManagerScreen(navController: NavController) {
                             ),
                         )
                         toggle(
-                            icon = Icons.Rounded.WifiFind,
+                            icon = SpectraIcons.WifiFind,
                             title = "Hidden Network",
                             subtitle = "SSID not broadcast — devices must connect manually",
                             checked = isHidden,
@@ -248,7 +249,7 @@ fun HotspotManagerScreen(navController: NavController) {
                             },
                         )
                         action(
-                            icon = Icons.Rounded.Wifi,
+                            icon = SpectraIcons.Wifi,
                             title = "Apply Network Settings",
                             subtitle = "Save SSID, passphrase & config via SoftApConfiguration",
                             actionLabel = "Apply",
@@ -357,7 +358,7 @@ fun HotspotManagerScreen(navController: NavController) {
                     PetalRowGroup {
                         MAC_RAND_OPTIONS.forEach { (value, label, subtitle) ->
                             radio(
-                                icon = Icons.Rounded.Shuffle,
+                                icon = SpectraIcons.Shuffle,
                                 title = "MAC: $label",
                                 subtitle = subtitle,
                                 selected = macRand == value,
@@ -369,7 +370,7 @@ fun HotspotManagerScreen(navController: NavController) {
                             )
                         }
                         slider(
-                            icon = Icons.Rounded.Person,
+                            icon = SpectraIcons.Person,
                             title = "Max Connected Devices",
                             valueLabel = "${maxClients.toInt()}",
                             value = maxClients,
@@ -392,7 +393,7 @@ fun HotspotManagerScreen(navController: NavController) {
                         PetalRowGroup {
                             devices.forEach { dev ->
                                 stat(
-                                    icon = Icons.Rounded.DeviceHub,
+                                    icon = SpectraIcons.DeviceHub,
                                     label = dev.hostname ?: dev.ip,
                                     value = dev.mac,
                                 )
@@ -405,7 +406,7 @@ fun HotspotManagerScreen(navController: NavController) {
             // Info footer
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Advanced Hotspot Control",
                     subtitle = "Controls Wi-Fi tethering via Shizuku shell commands. Config changes may briefly restart the hotspot. Connected device list reads the kernel ARP table (no root required).",
                     isError = false,

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.utils.Sfx
@@ -149,7 +150,7 @@ fun LiveCaptionScreen(navController: NavController) {
                         AddonStatus.NotInstalled -> "Requires the optional Spectra Captions add-on."
                     },
                     statusText = if (running) "Active" else if (ready) "Ready" else "Not installed",
-                    icon = Icons.Rounded.ClosedCaption,
+                    icon = SpectraIcons.ClosedCaption,
                     statusActive = running,
                     actionLabel = when {
                         running -> "Stop"
@@ -196,7 +197,7 @@ fun LiveCaptionScreen(navController: NavController) {
                                     modifier = Modifier.weight(1f),
                                 )
                                 Icon(
-                                    Icons.Rounded.Close,
+                                    SpectraIcons.Close,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.8f),
                                 )
@@ -212,7 +213,7 @@ fun LiveCaptionScreen(navController: NavController) {
                                     onClick = { musicTagPreview = !musicTagPreview },
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Icon(Icons.Rounded.MusicNote, contentDescription = null)
+                                    Icon(SpectraIcons.MusicNote, contentDescription = null)
                                     Text(if (musicTagPreview) " Speech" else " Music tag", style = PetalText.button)
                                 }
                             }
@@ -224,7 +225,7 @@ fun LiveCaptionScreen(navController: NavController) {
             if (addonStatus is AddonStatus.Untrusted) {
                 item(key = "untrusted") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Untrusted Add-on Signature",
                         subtitle = "The installed captions add-on is not signed with the same key as Spectra. Uninstall it before reinstalling.",
                         isError = true,
@@ -244,7 +245,7 @@ fun LiveCaptionScreen(navController: NavController) {
                         AddonInstallState.Idle -> fetchError ?: ""
                     }
                     PetalInfoCard(
-                        icon = Icons.Rounded.Download,
+                        icon = SpectraIcons.Download,
                         title = "Add-on Installer",
                         subtitle = msg,
                         isError = installState is AddonInstallState.Failed || fetchError != null,
@@ -262,14 +263,14 @@ fun LiveCaptionScreen(navController: NavController) {
                     PetalSettingsSection(title = "Add-on & Speech Model") {
                         PetalRowGroup {
                             action(
-                                icon = Icons.Rounded.Settings,
+                                icon = SpectraIcons.Settings,
                                 title = "Add-on Setup & Appearance",
                                 subtitle = "Permissions, position, text size & offline Vosk model (~40 MB)",
                                 actionLabel = "Open",
                                 onClick = { CaptionAddonClient.openSetup(context) },
                             )
                             action(
-                                icon = Icons.Rounded.Delete,
+                                icon = SpectraIcons.Delete,
                                 title = "Uninstall Captions Add-on",
                                 subtitle = "Remove the optional add-on and its offline speech model",
                                 actionLabel = "Uninstall",

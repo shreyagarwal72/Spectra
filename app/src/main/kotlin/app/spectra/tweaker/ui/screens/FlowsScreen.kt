@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +112,7 @@ fun FlowsScreen(navController: NavController) {
                     title = if (rules.isEmpty()) "No flows yet" else "$active of ${rules.size} flows active",
                     subtitle = "Automate system toggles, gestures, apps, HTTP webhooks & shell commands without root",
                     statusText = if (active > 0) "Running" else "Idle",
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = SpectraIcons.AutoAwesome,
                     statusActive = active > 0,
                 )
             }
@@ -125,7 +126,7 @@ fun FlowsScreen(navController: NavController) {
                         onClick = { creatingNew = true },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.Add, null)
+                        Icon(SpectraIcons.Add, null)
                         Spacer(Modifier.width(6.dp))
                         Text("New flow", maxLines = 1)
                     }
@@ -133,7 +134,7 @@ fun FlowsScreen(navController: NavController) {
                         onClick = { showTemplates = true },
                         modifier = Modifier.height(48.dp),
                     ) {
-                        Icon(Icons.Rounded.LibraryAdd, null)
+                        Icon(SpectraIcons.LibraryAdd, null)
                         Spacer(Modifier.width(6.dp))
                         Text("Templates", maxLines = 1)
                     }
@@ -148,7 +149,7 @@ fun FlowsScreen(navController: NavController) {
                     val condSuffix = if (rule.conditions.isNotEmpty()) " • ${rule.conditions.size} cond" else ""
                     val trigText = rule.trigger.label + if (rule.triggerParam.isNotBlank()) " (${rule.triggerParam})" else ""
                     PetalGroupRow(
-                        icon = Icons.Rounded.Bolt,
+                        icon = SpectraIcons.Bolt,
                         title = rule.name,
                         subtitle = "$trigText$condSuffix → ${rule.stepsSummary()}",
                         position = petalGroupPositionFor(index, rules.size),
@@ -157,7 +158,7 @@ fun FlowsScreen(navController: NavController) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { FlowEngine.runFlowNow(context, rule) }) {
                                     Icon(
-                                        Icons.Rounded.PlayArrow,
+                                        SpectraIcons.PlayArrow,
                                         contentDescription = "Run flow now",
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
@@ -170,7 +171,7 @@ fun FlowsScreen(navController: NavController) {
                                 )
                                 IconButton(onClick = { save(rules.filterNot { it.id == rule.id }) }) {
                                     Icon(
-                                        Icons.Rounded.Delete,
+                                        SpectraIcons.Delete,
                                         contentDescription = "Delete flow",
                                         tint = MaterialTheme.colorScheme.error,
                                     )
@@ -190,7 +191,7 @@ fun FlowsScreen(navController: NavController) {
                         DateFormat.getTimeFormat(context).format(Date(entry.timestampMs))
                     }
                     PetalGroupRow(
-                        icon = Icons.Rounded.History,
+                        icon = SpectraIcons.History,
                         title = "${entry.ruleName} ($timeStr)",
                         subtitle = "${entry.triggerLabel} • ${entry.detail}",
                         position = petalGroupPositionFor(index, logs.take(8).size),
@@ -201,7 +202,7 @@ fun FlowsScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Variables & Non-Root Power",
                     subtitle = "Use %BATTERY, %CHARGING, %TIME, %DATE, %APP, %WIFI_SSID, %RINGER, %NOTIF_PKG, %NOTIF_TITLE, and %HTTP_RESP in action parameters. System toggles & shell commands use Shizuku/ADB; UI taps & global actions use Accessibility.",
                     isError = false,
@@ -252,7 +253,7 @@ private fun FlowTemplatesSheet(onDismiss: () -> Unit, onSelect: (FlowRule) -> Un
         ) {
             FlowTemplates.all.forEachIndexed { idx, tpl ->
                 PetalGroupRow(
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = SpectraIcons.AutoAwesome,
                     title = tpl.name,
                     subtitle = "${tpl.trigger.label} → ${tpl.stepsSummary()}",
                     position = petalGroupPositionFor(idx, FlowTemplates.all.size),
@@ -300,14 +301,14 @@ private fun FlowEditorSheet(
         ) {
             PetalSettingsSection(title = "Details") {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     label = "Flow name (optional)",
                     value = name,
                     onValueChange = { name = it },
                     position = PetalGroupPosition.TOP,
                 )
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.History,
+                    icon = SpectraIcons.History,
                     label = "Cooldown seconds (default 2)",
                     value = cooldownText,
                     onValueChange = { cooldownText = it.filter { ch -> ch.isDigit() } },
@@ -317,7 +318,7 @@ private fun FlowEditorSheet(
 
             PetalSettingsSection(title = "When (Trigger)") {
                 PetalGroupRow(
-                    icon = Icons.Rounded.Bolt,
+                    icon = SpectraIcons.Bolt,
                     title = trigger.label,
                     subtitle = "${trigger.category} • Tap to change",
                     position = if (trigger.paramHint != null) PetalGroupPosition.TOP else PetalGroupPosition.SINGLE,
@@ -325,7 +326,7 @@ private fun FlowEditorSheet(
                 )
                 trigger.paramHint?.let { hint ->
                     PetalGroupTextFieldRow(
-                        icon = Icons.Rounded.Tune,
+                        icon = SpectraIcons.Tune,
                         label = hint,
                         value = triggerParam,
                         onValueChange = { triggerParam = it },
@@ -337,20 +338,20 @@ private fun FlowEditorSheet(
             PetalSettingsSection(title = "If (Conditions — optional)") {
                 conditions.forEachIndexed { idx, cond ->
                     PetalGroupRow(
-                        icon = Icons.Rounded.FilterAlt,
+                        icon = SpectraIcons.FilterAlt,
                         title = cond.type.label,
                         subtitle = cond.param.ifBlank { cond.type.paramHint ?: "Required" },
                         position = petalGroupPositionFor(idx, conditions.size + 1),
                         onClick = {},
                         trailing = {
                             IconButton(onClick = { conditions.removeAt(idx) }) {
-                                Icon(Icons.Rounded.Delete, "Remove condition", tint = MaterialTheme.colorScheme.error)
+                                Icon(SpectraIcons.Delete, "Remove condition", tint = MaterialTheme.colorScheme.error)
                             }
                         },
                     )
                     if (cond.type.paramHint != null) {
                         PetalGroupTextFieldRow(
-                            icon = Icons.Rounded.Tune,
+                            icon = SpectraIcons.Tune,
                             label = cond.type.paramHint,
                             value = cond.param,
                             onValueChange = { conditions[idx] = cond.copy(param = it) },
@@ -359,7 +360,7 @@ private fun FlowEditorSheet(
                     }
                 }
                 PetalGroupRow(
-                    icon = Icons.Rounded.Add,
+                    icon = SpectraIcons.Add,
                     title = "Add condition",
                     position = if (conditions.isEmpty()) PetalGroupPosition.SINGLE else PetalGroupPosition.BOTTOM,
                     onClick = { showConditionPicker = true },
@@ -369,7 +370,7 @@ private fun FlowEditorSheet(
             PetalSettingsSection(title = "Then (Action steps)") {
                 steps.forEachIndexed { idx, step ->
                     PetalGroupRow(
-                        icon = Icons.Rounded.PlayArrow,
+                        icon = SpectraIcons.PlayArrow,
                         title = "${idx + 1}. ${step.action.label}",
                         subtitle = step.action.category,
                         position = PetalGroupPosition.MIDDLE,
@@ -380,17 +381,17 @@ private fun FlowEditorSheet(
                                     IconButton(onClick = {
                                         val item = steps.removeAt(idx)
                                         steps.add(idx - 1, item)
-                                    }) { Icon(Icons.Rounded.ArrowUpward, "Move up") }
+                                    }) { Icon(SpectraIcons.ArrowUpward, "Move up") }
                                 }
                                 if (idx < steps.lastIndex) {
                                     IconButton(onClick = {
                                         val item = steps.removeAt(idx)
                                         steps.add(idx + 1, item)
-                                    }) { Icon(Icons.Rounded.ArrowDownward, "Move down") }
+                                    }) { Icon(SpectraIcons.ArrowDownward, "Move down") }
                                 }
                                 if (steps.size > 1) {
                                     IconButton(onClick = { steps.removeAt(idx) }) {
-                                        Icon(Icons.Rounded.Delete, "Remove step", tint = MaterialTheme.colorScheme.error)
+                                        Icon(SpectraIcons.Delete, "Remove step", tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }
@@ -398,7 +399,7 @@ private fun FlowEditorSheet(
                     )
                     step.action.paramHint?.let { hint ->
                         PetalGroupTextFieldRow(
-                            icon = Icons.Rounded.Tune,
+                            icon = SpectraIcons.Tune,
                             label = hint,
                             value = step.param,
                             onValueChange = { steps[idx] = step.copy(param = it) },
@@ -407,7 +408,7 @@ private fun FlowEditorSheet(
                     }
                 }
                 PetalGroupRow(
-                    icon = Icons.Rounded.Add,
+                    icon = SpectraIcons.Add,
                     title = "Add action step",
                     position = PetalGroupPosition.SINGLE,
                     onClick = { showActionPicker = true },
@@ -449,7 +450,7 @@ private fun FlowEditorSheet(
                     PetalSettingsSection(title = cat) {
                         list.forEachIndexed { i, t ->
                             PetalGroupRow(
-                                icon = Icons.Rounded.Bolt,
+                                icon = SpectraIcons.Bolt,
                                 title = t.label,
                                 position = petalGroupPositionFor(i, list.size),
                                 onClick = {
@@ -458,7 +459,7 @@ private fun FlowEditorSheet(
                                     showTriggerPicker = false
                                 },
                                 trailing = {
-                                    if (t == trigger) Icon(Icons.Rounded.CheckCircle, "Selected", tint = MaterialTheme.colorScheme.primary)
+                                    if (t == trigger) Icon(SpectraIcons.CheckCircle, "Selected", tint = MaterialTheme.colorScheme.primary)
                                 },
                             )
                         }
@@ -479,7 +480,7 @@ private fun FlowEditorSheet(
             ) {
                 FlowConditionType.entries.forEachIndexed { i, c ->
                     PetalGroupRow(
-                        icon = Icons.Rounded.FilterAlt,
+                        icon = SpectraIcons.FilterAlt,
                         title = c.label,
                         subtitle = c.paramHint ?: "Boolean gate",
                         position = petalGroupPositionFor(i, FlowConditionType.entries.size),
@@ -506,7 +507,7 @@ private fun FlowEditorSheet(
                     PetalSettingsSection(title = cat) {
                         list.forEachIndexed { i, a ->
                             PetalGroupRow(
-                                icon = Icons.Rounded.PlayArrow,
+                                icon = SpectraIcons.PlayArrow,
                                 title = a.label,
                                 subtitle = a.paramHint ?: "Instant action",
                                 position = petalGroupPositionFor(i, list.size),

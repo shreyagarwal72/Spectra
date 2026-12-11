@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -167,14 +168,14 @@ fun SystemTunerScreen(navController: NavController) {
                         else -> "Every key can be read and written. Originals are backed up before each change."
                     },
                     statusText = "${backups.size} changed · ${pinned.size} kept",
-                    icon = Icons.Rounded.Tune,
+                    icon = SpectraIcons.Tune,
                     statusActive = path != PrivilegePath.PUBLIC_API && path != PrivilegePath.NONE,
                 )
             }
 
             if (shellReady && !SystemSettingsRepository.hasSecurePermission(context)) item(key = "grant") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Build,
+                    icon = SpectraIcons.Build,
                     title = "Grant WRITE_SECURE_SETTINGS",
                     subtitle = "One tap through the shell. Lets tiles and widgets change settings even when Shizuku is off.",
                     actionLabel = "Grant",
@@ -191,7 +192,7 @@ fun SystemTunerScreen(navController: NavController) {
             item(key = "persist") {
                 PetalSettingsSection(title = "Keep applied") {
                     PetalGroupToggleRow(
-                        icon = Icons.Rounded.PushPin,
+                        icon = SpectraIcons.PushPin,
                         title = "Re-apply kept settings",
                         subtitle = "After reboot, after a SystemUI restart and every 15 minutes. Pin a setting below to keep it.",
                         checked = persistOn,
@@ -210,7 +211,7 @@ fun SystemTunerScreen(navController: NavController) {
                                     }
                                 }) { Text("Re-apply now") }
                                 PetalButton(enabled = backups.isNotEmpty() || pinned.isNotEmpty(), onClick = { confirmRestoreAll = true }) {
-                                    Icon(Icons.Rounded.Restore, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Restore all")
+                                    Icon(SpectraIcons.Restore, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Restore all")
                                 }
                             }
                         }
@@ -220,7 +221,7 @@ fun SystemTunerScreen(navController: NavController) {
 
             item(key = "search") {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Search,
+                    icon = SpectraIcons.Search,
                     label = "Search settings or keys",
                     value = query,
                     onValueChange = { query = it },
@@ -237,7 +238,7 @@ fun SystemTunerScreen(navController: NavController) {
                             onClick = { group = if (group == g) null else g },
                             label = { Text(g.title, style = PetalText.chip) },
                             leadingIcon = if (group == g) {
-                                { Icon(Icons.Rounded.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
+                                { Icon(SpectraIcons.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
                             } else null,
                         )
                     }
@@ -246,7 +247,7 @@ fun SystemTunerScreen(navController: NavController) {
 
             if (unsupported.isNotEmpty()) item(key = "unsupported_note") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "${unsupported.size} settings don't apply to this phone",
                     subtitle = if (showUnsupported) "Shown greyed out with the reason." else "Hidden because of your Android version or phone brand.",
                     actionLabel = if (showUnsupported) "Hide" else "Show why",
@@ -289,7 +290,7 @@ fun SystemTunerScreen(navController: NavController) {
                 }
                 if (g == SettingGroup.APPS) item(key = "immersive_note") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Info,
+                        icon = SpectraIcons.Info,
                         title = "Per-app immersive mode: not available",
                         subtitle = "It relied on the policy_control setting, which Android 11 removed. Spectra needs Android 12+, so it is left out.",
                     )
@@ -417,19 +418,19 @@ private fun TunerSettingCard(
                     is SettingWriteResult.Blocked -> MaterialTheme.colorScheme.error
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (it !is SettingWriteResult.Applied) Icon(Icons.Rounded.Warning, null, Modifier.size(14.dp), tint = color)
+                    if (it !is SettingWriteResult.Applied) Icon(SpectraIcons.Warning, null, Modifier.size(14.dp), tint = color)
                     Text(" " + it.message, style = PetalText.caption, color = color)
                 }
             }
             if (reason == null && (hasBackup || loaded)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (hasBackup) PetalFilterChip(selected = false, onClick = onUndo,
                     label = { Text("Undo", style = PetalText.chip) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Undo, null, Modifier.size(FilterChipDefaults.IconSize)) })
+                    leadingIcon = { Icon(SpectraIcons.AutoMirrored.Undo, null, Modifier.size(FilterChipDefaults.IconSize)) })
                 if (spec.default != null && effective != spec.default) PetalFilterChip(selected = false, onClick = { onWrite(spec.default) },
                     label = { Text("Default", style = PetalText.chip) })
                 PetalFilterChip(selected = isPinned, onClick = onTogglePin,
                     label = { Text(if (isPinned) "Kept" else "Keep", style = PetalText.chip) },
-                    leadingIcon = { Icon(Icons.Rounded.PushPin, null, Modifier.size(FilterChipDefaults.IconSize)) })
+                    leadingIcon = { Icon(SpectraIcons.PushPin, null, Modifier.size(FilterChipDefaults.IconSize)) })
             }
         }
     }
@@ -480,7 +481,7 @@ private fun TunerTextDialog(spec: SystemSettingSpec, current: String?, onDismiss
     PetalDialog(onDismissRequest = onDismiss, title = spec.title, confirmText = "Apply", onConfirm = { onSave(text.trim().ifEmpty { null }) }) {
         Text(spec.summary + "\nLeave empty to delete the key.", style = PetalText.dialogBody)
         Spacer(Modifier.size(8.dp))
-        PetalGroupTextFieldRow(icon = Icons.Rounded.Edit, label = "Value", value = text, onValueChange = { text = it }, singleLine = false)
+        PetalGroupTextFieldRow(icon = SpectraIcons.Edit, label = "Value", value = text, onValueChange = { text = it }, singleLine = false)
     }
 }
 

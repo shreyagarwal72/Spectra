@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
@@ -109,11 +110,11 @@ fun ReviewsScreen(navController: NavController) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (!repo.isConfigured) {
-                item { PetalInfoCard(icon = Icons.Rounded.Info, title = "Reviews not configured", subtitle = "Set SPECTRA_FIREBASE_API_KEY and SPECTRA_FIREBASE_PROJECT_ID in gradle.properties.", isError = true) }
+                item { PetalInfoCard(icon = SpectraIcons.Info, title = "Reviews not configured", subtitle = "Set SPECTRA_FIREBASE_API_KEY and SPECTRA_FIREBASE_PROJECT_ID in gradle.properties.", isError = true) }
                 return@LazyColumn
             }
             error?.let { msg ->
-                item { PetalInfoCard(icon = Icons.Rounded.Info, title = "Offline", subtitle = msg, isError = true, actionLabel = "Retry", onAction = { scope.launch { refresh() } }) }
+                item { PetalInfoCard(icon = SpectraIcons.Info, title = "Offline", subtitle = msg, isError = true, actionLabel = "Retry", onAction = { scope.launch { refresh() } }) }
             }
 
             item(key = "summary") { SummaryCard(summary) }
@@ -126,7 +127,7 @@ fun ReviewsScreen(navController: NavController) {
                                 (1..5).forEach { s ->
                                     IconButton(onClick = { rating = s }) {
                                         Icon(
-                                            if (s <= rating) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                                            if (s <= rating) SpectraIcons.Star else SpectraIcons.StarOutline,
                                             contentDescription = "$s star${if (s > 1) "s" else ""}",
                                             tint = if (s <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                         )
@@ -134,7 +135,7 @@ fun ReviewsScreen(navController: NavController) {
                                 }
                             }
                             PetalGroupTextFieldRow(
-                                icon = Icons.Rounded.Person,
+                                icon = SpectraIcons.Person,
                                 label = "Name (optional)",
                                 value = name,
                                 onValueChange = { name = it.take(40) },
@@ -142,7 +143,7 @@ fun ReviewsScreen(navController: NavController) {
                                 position = PetalGroupPosition.TOP,
                             )
                             PetalGroupTextFieldRow(
-                                icon = Icons.Rounded.RateReview,
+                                icon = SpectraIcons.RateReview,
                                 label = "Review",
                                 value = text,
                                 onValueChange = { text = it.take(1000) },

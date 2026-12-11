@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
 import android.net.Uri
@@ -178,7 +179,7 @@ private fun WhatsNewCard(note: ReleaseNote, isUpdate: Boolean, startOpen: Boolea
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconBox(
-                    Icons.Rounded.NewReleases,
+                    SpectraIcons.NewReleases,
                     container = if (isUpdate) cs.secondary.copy(alpha = 0.18f) else cs.primaryContainer,
                     tint = if (isUpdate) cs.onSecondaryContainer else cs.onPrimaryContainer,
                 )
@@ -197,7 +198,7 @@ private fun WhatsNewCard(note: ReleaseNote, isUpdate: Boolean, startOpen: Boolea
                         maxLines = 1,
                     )
                 }
-                Icon(Icons.Rounded.ExpandMore, contentDescription = if (open) "Hide changelog" else "Show changelog", modifier = Modifier.graphicsLayer { rotationZ = turn })
+                Icon(SpectraIcons.ExpandMore, contentDescription = if (open) "Hide changelog" else "Show changelog", modifier = Modifier.graphicsLayer { rotationZ = turn })
             }
             if (open) {
                 Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
@@ -283,7 +284,7 @@ fun AppUpdatesScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             IconButton(onClick = { SelfUpdater.check(context, includePre) }, enabled = !checking) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Check for updates", tint = cs.primary)
+                Icon(SpectraIcons.Refresh, contentDescription = "Check for updates", tint = cs.primary)
             }
         },
         contentBehindNavBar = true,
@@ -297,7 +298,7 @@ fun AppUpdatesScreen(navController: NavController) {
             item(key = "current") {
                 Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconBox(Icons.Rounded.SystemUpdateAlt, cs.primaryContainer, cs.onPrimaryContainer)
+                        IconBox(SpectraIcons.SystemUpdateAlt, cs.primaryContainer, cs.onPrimaryContainer)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("Spectra", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -334,7 +335,7 @@ fun AppUpdatesScreen(navController: NavController) {
                         )
                         Spacer(Modifier.height(16.dp))
                         PetalButton(onClick = { SelfUpdater.update(context, s.info, interactive = true) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(SpectraIcons.Download, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Update now")
                         }
@@ -391,7 +392,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 is UpdateState.NeedsPermission -> item(key = "banner") {
                     Banner(cs.tertiaryContainer, cs.onTertiaryContainer) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(28.dp))
+                            Icon(SpectraIcons.Lock, contentDescription = null, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.width(12.dp))
                             Text("Allow Spectra to install updates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         }
@@ -408,7 +409,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 is UpdateState.Failed -> item(key = "banner") {
                     Banner(cs.errorContainer, cs.onErrorContainer) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Error, contentDescription = null, modifier = Modifier.size(28.dp))
+                            Icon(SpectraIcons.Error, contentDescription = null, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.width(12.dp))
                             Text("Update didn't finish", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         }
@@ -429,7 +430,7 @@ fun AppUpdatesScreen(navController: NavController) {
                 is UpdateState.UpToDate -> item(key = "banner") {
                     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.surfaceContainer) {
                         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = cs.primary, modifier = Modifier.size(32.dp))
+                            Icon(SpectraIcons.CheckCircle, contentDescription = null, tint = cs.primary, modifier = Modifier.size(32.dp))
                             Spacer(Modifier.width(14.dp))
                             Column {
                                 Text("You're on the latest version", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -458,14 +459,14 @@ fun AppUpdatesScreen(navController: NavController) {
             item(key = "settings") {
                 PetalRowGroup {
                     toggle(
-                        icon = Icons.Rounded.Autorenew,
+                        icon = SpectraIcons.Autorenew,
                         title = "Check automatically",
                         subtitle = "Look for new Spectra releases in the background",
                         checked = autoCheck,
                         onCheckedChange = { v -> setPref { AppPreferences.set(AppPreferences.UPDATER_AUTO_CHECK, v) } },
                     )
                     toggle(
-                        icon = Icons.Rounded.Download,
+                        icon = SpectraIcons.Download,
                         title = "Install automatically",
                         subtitle = if (silent) "Downloads and installs new versions silently with Shizuku"
                         else "Downloads new versions and installs them without opening a page",
@@ -477,7 +478,7 @@ fun AppUpdatesScreen(navController: NavController) {
                         },
                     )
                     toggle(
-                        icon = Icons.Rounded.Wifi,
+                        icon = SpectraIcons.Wifi,
                         title = "Wi-Fi only",
                         subtitle = "Don't download updates on mobile data",
                         checked = wifiOnly,
@@ -486,7 +487,7 @@ fun AppUpdatesScreen(navController: NavController) {
                     )
                     if (app.spectra.tweaker.BuildConfig.ALLOW_SELF_UPDATE) {
                         toggle(
-                            icon = Icons.Rounded.Science,
+                            icon = SpectraIcons.Science,
                             title = "Join beta program",
                             subtitle = "Receive early beta builds before stable release",
                             checked = includePre,
@@ -501,7 +502,7 @@ fun AppUpdatesScreen(navController: NavController) {
                         )
                     }
                     slider(
-                        icon = Icons.Rounded.Schedule,
+                        icon = SpectraIcons.Schedule,
                         title = "Check every",
                         subtitle = "How often Spectra looks for updates",
                         valueLabel = "${hours}h",
@@ -517,7 +518,7 @@ fun AppUpdatesScreen(navController: NavController) {
                     )
                     if (!silent && !canInstall) {
                         action(
-                            icon = Icons.Rounded.Lock,
+                            icon = SpectraIcons.Lock,
                             title = "Allow installing updates",
                             subtitle = "Needed once so Spectra can replace itself",
                             actionLabel = "Allow",

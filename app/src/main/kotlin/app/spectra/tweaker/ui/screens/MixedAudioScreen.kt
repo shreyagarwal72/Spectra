@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
@@ -98,7 +99,7 @@ fun MixedAudioScreen(navController: NavController) {
         pageKey = "mixed_audio",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Rounded.Restore, "Restore All", onClick = {
+            HeaderActionIcon(SpectraIcons.Restore, "Restore All", onClick = {
                 if (!shizukuReady) return@HeaderActionIcon
                 scope.launch {
                     withContext(Dispatchers.IO) { MixedAudioHelper.restoreAll(states) }
@@ -121,7 +122,7 @@ fun MixedAudioScreen(navController: NavController) {
                     title = "Multi-Stream Audio",
                     subtitle = "Set TAKE_AUDIO_FOCUS to Ignore so apps play together, or mute PLAY_AUDIO",
                     statusText = if (shizukuReady) "Shizuku Ready" else "Shizuku Needed",
-                    icon = Icons.Rounded.LibraryMusic,
+                    icon = SpectraIcons.LibraryMusic,
                     statusActive = shizukuReady,
                 )
             }
@@ -129,7 +130,7 @@ fun MixedAudioScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Required",
                         subtitle = "Grant Shizuku permission to modify app audio focus and mute appops.",
                         isError = true,
@@ -142,7 +143,7 @@ fun MixedAudioScreen(navController: NavController) {
             if (SoundMasterService.running) {
                 item(key = "sm_warn") {
                     PetalInfoCard(
-                        icon = Icons.AutoMirrored.Rounded.VolumeOff,
+                        icon = SpectraIcons.AutoMirrored.VolumeOff,
                         title = "SoundMaster Active",
                         subtitle = "Do not unmute apps currently captured by SoundMaster.",
                         isError = false,
@@ -152,7 +153,7 @@ fun MixedAudioScreen(navController: NavController) {
 
             item(key = "search") {
                 PetalGroupTextFieldRow(
-                    icon = Icons.Rounded.Search,
+                    icon = SpectraIcons.Search,
                     label = "Filter apps",
                     value = query,
                     onValueChange = { query = it },
@@ -182,7 +183,7 @@ fun MixedAudioScreen(navController: NavController) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             PetalGroupIconBadge(
-                                icon = if (item.isMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.Rounded.GraphicEq,
+                                icon = if (item.isMuted) SpectraIcons.AutoMirrored.VolumeOff else SpectraIcons.GraphicEq,
                                 variant = variants[index % variants.size],
                             )
                             Spacer(Modifier.width(14.dp))

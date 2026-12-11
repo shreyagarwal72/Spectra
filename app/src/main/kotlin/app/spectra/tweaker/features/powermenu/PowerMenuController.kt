@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.powermenu
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.Sfx
 import app.spectra.tweaker.utils.SpectraSounds
@@ -364,7 +365,7 @@ class PowerMenuController(
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 PowerActionTile(
                     label = "Power off",
-                    icon = Icons.Rounded.PowerSettingsNew,
+                    icon = SpectraIcons.PowerSettingsNew,
                     containerColor = scheme.surfaceContainerHighest,
                     iconTint = scheme.onSurface,
                     visible = visible,
@@ -373,7 +374,7 @@ class PowerMenuController(
                 )
                 PowerActionTile(
                     label = "Restart",
-                    icon = Icons.Rounded.Refresh,
+                    icon = SpectraIcons.Refresh,
                     containerColor = scheme.surfaceContainerHighest,
                     iconTint = scheme.onSurface,
                     visible = visible,
@@ -384,7 +385,7 @@ class PowerMenuController(
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 PowerActionTile(
                     label = "Emergency",
-                    icon = Icons.Rounded.Emergency,
+                    icon = SpectraIcons.Emergency,
                     containerColor = scheme.errorContainer,
                     iconTint = scheme.onErrorContainer,
                     visible = visible,
@@ -393,7 +394,7 @@ class PowerMenuController(
                 )
                 PowerActionTile(
                     label = "Lock",
-                    icon = Icons.Rounded.Lock,
+                    icon = SpectraIcons.Lock,
                     containerColor = scheme.surfaceContainerHighest,
                     iconTint = scheme.onSurface,
                     visible = visible,
@@ -423,7 +424,7 @@ class PowerMenuController(
         val title = if (action == PowerAction.POWER_OFF) "Power off?" else "Restart?"
         val body = if (action == PowerAction.POWER_OFF) "Your phone will shut down." else "Your phone will restart now."
         val confirmLabel = if (action == PowerAction.POWER_OFF) "Power off" else "Restart"
-        val confirmIcon = if (action == PowerAction.POWER_OFF) Icons.Rounded.PowerSettingsNew else Icons.Rounded.Refresh
+        val confirmIcon = if (action == PowerAction.POWER_OFF) SpectraIcons.PowerSettingsNew else SpectraIcons.Refresh
         val badgeBg = if (action == PowerAction.POWER_OFF) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
         val badgeFg = if (action == PowerAction.POWER_OFF) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
         Column(

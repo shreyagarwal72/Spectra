@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.os.Build
@@ -135,7 +136,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
         ) {
             PetalRowGroup {
                 action(
-                    icon = Icons.Rounded.RestartAlt,
+                    icon = SpectraIcons.RestartAlt,
                     title = "Reset ${selectedOem.label} to Stock",
                     subtitle = "Revert all overrides in this tab back to OEM defaults",
                     actionLabel = "Reset",
@@ -153,7 +154,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     },
                 )
                 action(
-                    icon = Icons.Rounded.Terminal,
+                    icon = SpectraIcons.Terminal,
                     title = "Reload SystemUI",
                     subtitle = "Restart SystemUI so Gauss blur, keyguard & capsule props apply",
                     actionLabel = "Reload",
@@ -185,7 +186,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.Refresh,
+                icon = SpectraIcons.Refresh,
                 contentDescription = "Refresh states",
                 onClick = { refreshStates() },
             )
@@ -205,7 +206,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     title = "${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
                     subtitle = "${selectedOem.label} · $enabledInTab of ${visibleTweaks.size} unlocked",
                     statusText = if (shizukuReady) "Shizuku Ready" else "Shizuku Needed",
-                    icon = Icons.Rounded.AutoAwesome,
+                    icon = SpectraIcons.AutoAwesome,
                     statusActive = shizukuReady && enabledInTab > 0,
                 )
             }
@@ -213,7 +214,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "shizuku_warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Permission Required",
                         subtitle = "Flagship Unlocks executes privileged settings & system properties via Shizuku without root.",
                         isError = true,
@@ -246,7 +247,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             item(key = "batch_actions") {
                 PetalSplitButton(
                     primaryLabel = "Apply All (${visibleTweaks.size})",
-                    primaryIcon = Icons.Rounded.Bolt,
+                    primaryIcon = SpectraIcons.Bolt,
                     onPrimaryClick = {
                         if (!shizukuReady || isBusy) return@PetalSplitButton
                         isBusy = true
@@ -268,7 +269,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 if (writeBlocked) {
                     item(key = "oplus_blocked") {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Warning,
+                            icon = SpectraIcons.Warning,
                             title = "Settings writes are blocked",
                             subtitle = FlagshipUnlocksHelper.PERMISSION_HINT,
                             isError = true,
@@ -396,21 +397,21 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     PetalSettingsSection(title = "Behaviour") {
                         PetalRowGroup {
                             toggle(
-                                icon = Icons.Rounded.Power,
+                                icon = SpectraIcons.Power,
                                 title = "Turn Back On After Restart",
                                 subtitle = "When Shizuku starts after a reboot, the effects you had on come back by themselves.",
                                 checked = restoreOnBoot,
                                 onCheckedChange = { v -> scope.launch { AppPreferences.set(AppPreferences.OPLUS_FX_RESTORE_ON_BOOT, v) } },
                             )
                             toggle(
-                                icon = Icons.Rounded.Refresh,
+                                icon = SpectraIcons.Refresh,
                                 title = "Restart System UI After A Change",
                                 subtitle = "Needed for changes to show. The screen flickers and your phone locks for a moment.",
                                 checked = restartUiAfterChange,
                                 onCheckedChange = { v -> scope.launch { AppPreferences.set(AppPreferences.OPLUS_FX_RESTART_UI, v) } },
                             )
                             action(
-                                icon = Icons.Rounded.Terminal,
+                                icon = SpectraIcons.Terminal,
                                 title = "Restart UI Now",
                                 subtitle = "Restart System UI so pending effects show immediately",
                                 actionLabel = "Restart",
@@ -423,7 +424,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 },
                             )
                             action(
-                                icon = Icons.Rounded.Warning,
+                                icon = SpectraIcons.Warning,
                                 title = "Force Stop System UI",
                                 subtitle = "Stronger restart when Restart UI Now does nothing. The screen flickers",
                                 actionLabel = "Stop",
@@ -436,7 +437,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 },
                             )
                             action(
-                                icon = Icons.Rounded.Info,
+                                icon = SpectraIcons.Info,
                                 title = "Copy Oplus Diagnostics",
                                 subtitle = "Copies device info and every blur, glass, AOD and material key your phone has, so a tweak that does nothing can be checked",
                                 actionLabel = "Copy",
@@ -451,7 +452,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                 },
                             )
                             action(
-                                icon = Icons.Rounded.RestartAlt,
+                                icon = SpectraIcons.RestartAlt,
                                 title = "Reset To Stock",
                                 subtitle = "Turn every effect above off and restore the OEM look",
                                 actionLabel = "Reset",
@@ -481,7 +482,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 item(key = "oplus_hidden_ai") {
                     PetalSettingsSection(title = "Hidden AI Apps") {
                         PetalInfoCard(
-                            icon = Icons.Rounded.Info,
+                            icon = SpectraIcons.Info,
                             title = "OnePlus AI apps on this phone",
                             subtitle = "These are built in but not installed for you. If they install as normal apps, features that need system access may not work. You can remove them any time.",
                             isError = false,
@@ -490,7 +491,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             OplusEffectsHelper.hiddenAiApps.forEach { app ->
                                 val installed = appInstalled[app.packageName] == true
                                 action(
-                                    icon = Icons.Rounded.AutoAwesome,
+                                    icon = SpectraIcons.AutoAwesome,
                                     title = "${app.title} · ${if (installed) "Installed" else "Not installed"}",
                                     subtitle = app.description,
                                     actionLabel = "Open",
@@ -506,7 +507,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                     },
                                 )
                                 action(
-                                    icon = Icons.Rounded.DeleteSweep,
+                                    icon = SpectraIcons.DeleteSweep,
                                     title = "Remove ${app.title}",
                                     subtitle = "Per-user uninstall; the system copy stays and can be restored",
                                     actionLabel = "Remove",
@@ -561,7 +562,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         PetalRowGroup {
                             rowTweaks.forEach { tweak ->
                                 toggle(
-                                    icon = if (tweak.requiresSystemUiReload) Icons.Rounded.AutoAwesome else Icons.Rounded.Tune,
+                                    icon = if (tweak.requiresSystemUiReload) SpectraIcons.AutoAwesome else SpectraIcons.Tune,
                                     title = tweak.title,
                                     subtitle = tweak.subtitle,
                                     checked = tweakStates[tweak.id] == true,
@@ -578,7 +579,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 PetalSettingsSection(title = "SystemUI Service") {
                     PetalRowGroup {
                         action(
-                            icon = Icons.Rounded.Terminal,
+                            icon = SpectraIcons.Terminal,
                             title = "Reload SystemUI",
                             subtitle = "Restart SystemUI so Gauss blur, keyguard & capsule props apply immediately",
                             actionLabel = "Reload",
@@ -600,7 +601,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Safe & Reversible",
                     subtitle = "All tweaks run via Shizuku shell and can be reverted anytime with Reset Stock or a reboot (for debug.* props).",
                     isError = false,

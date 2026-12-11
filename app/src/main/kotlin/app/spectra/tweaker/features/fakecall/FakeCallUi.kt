@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fakecall
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import app.spectra.tweaker.utils.Sfx
@@ -390,7 +391,7 @@ private fun IncomingScreen(s: FakeCallState, p: CallPalette, actions: FakeCallAc
             Spacer(Modifier.height(14.dp))
             Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onErrorContainer)
+                    Icon(SpectraIcons.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onErrorContainer)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "Suspected spam caller",
@@ -409,10 +410,10 @@ private fun IncomingScreen(s: FakeCallState, p: CallPalette, actions: FakeCallAc
             modifier = Modifier.fillMaxWidth(),
         ) {
             if (c.quickReplies) {
-                AssistPill(Icons.Rounded.Sms, "Reply", p) { onSheet(Sheet.REPLY) }
-                AssistPill(Icons.Rounded.Alarm, "Remind me", p) { onSheet(Sheet.REMIND) }
+                AssistPill(SpectraIcons.Sms, "Reply", p) { onSheet(Sheet.REPLY) }
+                AssistPill(SpectraIcons.Alarm, "Remind me", p) { onSheet(Sheet.REMIND) }
             }
-            if (!s.silenced) AssistPill(Icons.Rounded.NotificationsOff, "Silence", p) { actions.silence() }
+            if (!s.silenced) AssistPill(SpectraIcons.NotificationsOff, "Silence", p) { actions.silence() }
         }
         Spacer(Modifier.height(24.dp))
         if (c.swipeToAnswer) {
@@ -424,10 +425,10 @@ private fun IncomingScreen(s: FakeCallState, p: CallPalette, actions: FakeCallAc
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 CallActionButton(
-                    "Decline", Icons.Rounded.CallEnd, p.decline, p.onDecline, Modifier.weight(1f),
+                    "Decline", SpectraIcons.CallEnd, p.decline, p.onDecline, Modifier.weight(1f),
                 ) { view.haptic(HapticFeedbackConstants.REJECT); actions.decline() }
                 CallActionButton(
-                    "Answer", Icons.Rounded.Call, p.answer, p.onAnswer, Modifier.weight(1f),
+                    "Answer", SpectraIcons.Call, p.answer, p.onAnswer, Modifier.weight(1f),
                 ) { view.haptic(HapticFeedbackConstants.CONFIRM); actions.answer() }
             }
         }
@@ -458,8 +459,8 @@ private fun SwipeToAnswer(p: CallPalette, onAnswer: () -> Unit, onDecline: () ->
         val handleColor = lerp(p.tileActive, sideColor, pull)
         val handleOn = lerp(p.onTileActive, sideOn, pull)
 
-        Icon(Icons.Rounded.CallEnd, null, Modifier.align(Alignment.CenterStart).padding(start = 26.dp).size(28.dp), tint = p.decline)
-        Icon(Icons.Rounded.Call, null, Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).size(28.dp), tint = p.answer)
+        Icon(SpectraIcons.CallEnd, null, Modifier.align(Alignment.CenterStart).padding(start = 26.dp).size(28.dp), tint = p.decline)
+        Icon(SpectraIcons.Call, null, Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).size(28.dp), tint = p.answer)
 
         Box(
             Modifier
@@ -485,7 +486,7 @@ private fun SwipeToAnswer(p: CallPalette, onAnswer: () -> Unit, onDecline: () ->
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (frac < 0.5f) Icons.Rounded.CallEnd else Icons.Rounded.Call,
+                if (frac < 0.5f) SpectraIcons.CallEnd else SpectraIcons.Call,
                 contentDescription = "Swipe right to answer, left to decline",
                 tint = handleOn,
                 modifier = Modifier.size(30.dp),
@@ -535,9 +536,9 @@ private fun ActiveScreen(
         Spacer(Modifier.weight(1f))
 
         val routeIcon = when {
-            state.bluetooth -> Icons.Rounded.BluetoothAudio
-            state.speaker || !state.bluetoothAvailable -> Icons.AutoMirrored.Rounded.VolumeUp
-            else -> Icons.Rounded.PhoneInTalk
+            state.bluetooth -> SpectraIcons.BluetoothAudio
+            state.speaker || !state.bluetoothAvailable -> SpectraIcons.AutoMirrored.VolumeUp
+            else -> SpectraIcons.PhoneInTalk
         }
         val routeLabel = when {
             state.bluetooth -> "Bluetooth"
@@ -551,20 +552,20 @@ private fun ActiveScreen(
             }
             CallToggleTile(
                 if (state.muted) "Unmute" else "Mute",
-                if (state.muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                if (state.muted) SpectraIcons.MicOff else SpectraIcons.Mic,
                 state.muted, p, Modifier.weight(1f),
             ) { view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleMute() }
-            CallToggleTile("Keypad", Icons.Rounded.Dialpad, false, p, Modifier.weight(1f)) { onKeypad() }
+            CallToggleTile("Keypad", SpectraIcons.Dialpad, false, p, Modifier.weight(1f)) { onKeypad() }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CallToggleTile("Add call", Icons.Rounded.PersonAdd, false, p, Modifier.weight(1f)) { onAddCall() }
+            CallToggleTile("Add call", SpectraIcons.PersonAdd, false, p, Modifier.weight(1f)) { onAddCall() }
             CallToggleTile(
                 if (state.onHold) "Resume" else "Hold",
-                if (state.onHold) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                if (state.onHold) SpectraIcons.PlayArrow else SpectraIcons.Pause,
                 state.onHold, p, Modifier.weight(1f),
             ) { view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleHold() }
-            CallToggleTile("Record", Icons.Rounded.FiberManualRecord, state.recording, p, Modifier.weight(1f)) {
+            CallToggleTile("Record", SpectraIcons.FiberManualRecord, state.recording, p, Modifier.weight(1f)) {
                 view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleRecord()
             }
         }
@@ -572,14 +573,14 @@ private fun ActiveScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             CallToggleTile(
                 if (state.echoEnabled) "Echo On" else "Echo",
-                Icons.Rounded.GraphicEq,
+                SpectraIcons.GraphicEq,
                 state.echoEnabled,
                 p,
                 Modifier.fillMaxWidth(0.36f),
             ) { view.haptic(HapticFeedbackConstants.CONTEXT_CLICK); actions.toggleEcho() }
         }
         Spacer(Modifier.height(20.dp))
-        CallActionButton("End call", Icons.Rounded.CallEnd, p.end, p.onEnd, Modifier.fillMaxWidth()) {
+        CallActionButton("End call", SpectraIcons.CallEnd, p.end, p.onEnd, Modifier.fillMaxWidth()) {
             view.haptic(HapticFeedbackConstants.REJECT); actions.end()
         }
         Spacer(Modifier.height(28.dp))
@@ -626,7 +627,7 @@ private fun KeypadScreen(
             )
             if (digits.isNotEmpty()) {
                 IconButton(onClick = onBackspace, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.Backspace, "Delete", tint = p.onBackground)
+                    Icon(SpectraIcons.AutoMirrored.Backspace, "Delete", tint = p.onBackground)
                 }
             } else {
                 Spacer(Modifier.size(48.dp))
@@ -643,13 +644,13 @@ private fun KeypadScreen(
         Spacer(Modifier.height(20.dp))
         if (dialMode) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                CallActionButton("Cancel", Icons.Rounded.CallEnd, p.decline, p.onDecline, Modifier.weight(1f), 72.dp) { onClose() }
-                CallActionButton("Call", Icons.Rounded.Call, p.answer, p.onAnswer, Modifier.weight(1f), 72.dp) { onDial() }
+                CallActionButton("Cancel", SpectraIcons.CallEnd, p.decline, p.onDecline, Modifier.weight(1f), 72.dp) { onClose() }
+                CallActionButton("Call", SpectraIcons.Call, p.answer, p.onAnswer, Modifier.weight(1f), 72.dp) { onDial() }
             }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                CallActionButton("Hide", Icons.Rounded.KeyboardArrowDown, p.tile, p.onTile, Modifier.weight(1f), 72.dp) { onClose() }
-                CallActionButton("End", Icons.Rounded.CallEnd, p.end, p.onEnd, Modifier.weight(1f), 72.dp) { onEnd() }
+                CallActionButton("Hide", SpectraIcons.KeyboardArrowDown, p.tile, p.onTile, Modifier.weight(1f), 72.dp) { onClose() }
+                CallActionButton("End", SpectraIcons.CallEnd, p.end, p.onEnd, Modifier.weight(1f), 72.dp) { onEnd() }
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -719,7 +720,7 @@ private fun SheetOption(text: String, p: CallPalette, onClick: () -> Unit) {
 private fun TopBar(p: CallPalette, onMinimize: () -> Unit, chips: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().height(48.dp)) {
         IconButton(onClick = onMinimize, modifier = Modifier.align(Alignment.CenterStart)) {
-            Icon(Icons.Rounded.KeyboardArrowDown, "Minimize", Modifier.size(30.dp), tint = p.onBackground)
+            Icon(SpectraIcons.KeyboardArrowDown, "Minimize", Modifier.size(30.dp), tint = p.onBackground)
         }
         Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             chips()
@@ -744,7 +745,7 @@ private fun RecordingChip(p: CallPalette) {
     )
     Surface(shape = RoundedCornerShape(50), color = p.tile, contentColor = p.onTile) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.FiberManualRecord, null, Modifier.size(12.dp).graphicsLayer { alpha = a }, tint = Color(0xFFFF5449))
+            Icon(SpectraIcons.FiberManualRecord, null, Modifier.size(12.dp).graphicsLayer { alpha = a }, tint = Color(0xFFFF5449))
             Spacer(Modifier.width(6.dp))
             Text("Recording", style = MaterialTheme.typography.labelLarge)
         }
@@ -935,8 +936,8 @@ fun FakeCallPreviewCard(config: FakeCallConfig, modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.weight(1f))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MiniPill("Decline", Icons.Rounded.CallEnd, p.decline, p.onDecline, Modifier.weight(1f))
-                    MiniPill("Answer", Icons.Rounded.Call, p.answer, p.onAnswer, Modifier.weight(1f))
+                    MiniPill("Decline", SpectraIcons.CallEnd, p.decline, p.onDecline, Modifier.weight(1f))
+                    MiniPill("Answer", SpectraIcons.Call, p.answer, p.onAnswer, Modifier.weight(1f))
                 }
             }
         }

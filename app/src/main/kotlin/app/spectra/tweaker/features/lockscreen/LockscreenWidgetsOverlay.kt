@@ -2,6 +2,7 @@
 // Lock screen widget frame & side drawer overlay adapted from
 // zacharee/LockscreenWidgets (MIT License, https://github.com/zacharee/LockscreenWidgets).
 package app.spectra.tweaker.features.lockscreen
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.AlarmManager
 import android.app.KeyguardManager
@@ -441,7 +442,7 @@ private fun LockscreenDrawerContent(
                             fontWeight = FontWeight.SemiBold,
                         )
                         IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close drawer")
+                            Icon(SpectraIcons.Close, contentDescription = "Close drawer")
                         }
                     }
 
@@ -634,19 +635,19 @@ fun LockscreenWidgetsContent(
                         IconButton(
                             onClick = { onUpdateConfig(cfg.copy(frameWidthDp = (cfg.frameWidthDp - 20).coerceAtLeast(220))) },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(Icons.Rounded.Remove, "Narrower", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Remove, "Narrower", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                         IconButton(
                             onClick = { onUpdateConfig(cfg.copy(frameWidthDp = (cfg.frameWidthDp + 20).coerceAtMost(440))) },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(Icons.Rounded.Add, "Wider", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Add, "Wider", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                         IconButton(
                             onClick = { onUpdateConfig(cfg.copy(lockWidgetFrame = true)); editMode = false },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(Icons.Rounded.Lock, "Lock frame", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Lock, "Lock frame", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                         IconButton(
                             onClick = { editMode = false },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(Icons.Rounded.Check, "Done", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Check, "Done", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                     }
                 }
             }
@@ -677,7 +678,7 @@ fun LockscreenWidgetsContent(
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Icon(
-                                                if (batteryCharging) Icons.Rounded.BatteryChargingFull else Icons.Rounded.BatteryStd,
+                                                if (batteryCharging) SpectraIcons.BatteryChargingFull else SpectraIcons.BatteryStd,
                                                 contentDescription = null,
                                                 tint = scheme.onPrimaryContainer,
                                             )
@@ -712,7 +713,7 @@ fun LockscreenWidgetsContent(
                                             if (art != null) {
                                                 Image(remember(art) { art.asImageBitmap() }, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                                             } else {
-                                                Icon(Icons.Rounded.MusicNote, null, tint = scheme.onSecondaryContainer)
+                                                Icon(SpectraIcons.MusicNote, null, tint = scheme.onSecondaryContainer)
                                             }
                                         }
                                         Column(Modifier.weight(1f)) {
@@ -745,13 +746,13 @@ fun LockscreenWidgetsContent(
                                             },
                                             modifier = Modifier.size(34.dp),
                                         ) {
-                                            Icon(if (media?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null)
+                                            Icon(if (media?.playing == true) SpectraIcons.Pause else SpectraIcons.PlayArrow, null)
                                         }
                                         IconButton(
                                             onClick = { media?.controller?.transportControls?.skipToNext() },
                                             modifier = Modifier.size(30.dp),
                                         ) {
-                                            Icon(Icons.Rounded.SkipNext, null, modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.SkipNext, null, modifier = Modifier.size(18.dp))
                                         }
                                     }
                                 }
@@ -767,7 +768,7 @@ fun LockscreenWidgetsContent(
                                             Modifier.size(40.dp).clip(CircleShape).background(scheme.tertiaryContainer),
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Icon(Icons.Rounded.Alarm, null, tint = scheme.onTertiaryContainer)
+                                            Icon(SpectraIcons.Alarm, null, tint = scheme.onTertiaryContainer)
                                         }
                                         Column {
                                             Text("Alarm", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
@@ -796,7 +797,7 @@ fun LockscreenWidgetsContent(
                                             Modifier.size(40.dp).clip(CircleShape).background(scheme.secondaryContainer),
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Icon(Icons.Rounded.EditNote, null, tint = scheme.onSecondaryContainer)
+                                            Icon(SpectraIcons.EditNote, null, tint = scheme.onSecondaryContainer)
                                         }
                                         Column {
                                             Text("Quick Note", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
@@ -820,7 +821,7 @@ fun LockscreenWidgetsContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 LockQuickPill(
-                                    icon = if (torchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
+                                    icon = if (torchOn) SpectraIcons.FlashlightOn else SpectraIcons.FlashlightOff,
                                     active = torchOn,
                                     alpha = cfg.alpha,
                                     modifier = Modifier.weight(1f),
@@ -831,7 +832,7 @@ fun LockscreenWidgetsContent(
                                     },
                                 )
                                 LockQuickPill(
-                                    icon = Icons.Rounded.DoNotDisturbOn,
+                                    icon = SpectraIcons.DoNotDisturbOn,
                                     active = dndOn,
                                     alpha = cfg.alpha,
                                     modifier = Modifier.weight(1f),
@@ -844,7 +845,7 @@ fun LockscreenWidgetsContent(
                                     },
                                 )
                                 LockQuickPill(
-                                    icon = Icons.Rounded.CameraAlt,
+                                    icon = SpectraIcons.CameraAlt,
                                     active = false,
                                     alpha = cfg.alpha,
                                     modifier = Modifier.weight(1f),
@@ -860,7 +861,7 @@ fun LockscreenWidgetsContent(
                                     },
                                 )
                                 LockQuickPill(
-                                    icon = Icons.Rounded.Widgets,
+                                    icon = SpectraIcons.Widgets,
                                     active = hubOpen,
                                     alpha = cfg.alpha,
                                     modifier = Modifier.weight(1f),
@@ -887,11 +888,11 @@ fun LockscreenWidgetsContent(
                                     modifier = Modifier.fillMaxWidth().padding(12.dp),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    HubShortcutButton(Icons.Rounded.GridView, "Controls", Modifier.weight(1f)) {
+                                    HubShortcutButton(SpectraIcons.GridView, "Controls", Modifier.weight(1f)) {
                                         SpectraAccessibilityService.instance?.openControlCenter()
                                     }
                                     if (cfg.drawerEnabled) {
-                                        HubShortcutButton(Icons.Rounded.Widgets, "Drawer", Modifier.weight(1f)) {
+                                        HubShortcutButton(SpectraIcons.Widgets, "Drawer", Modifier.weight(1f)) {
                                             LockscreenDrawerOverlay.openDrawer(context)
                                         }
                                     }
@@ -978,7 +979,7 @@ fun LockscreenWidgetsContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Icon(Icons.Rounded.TouchApp, null, tint = scheme.primary, modifier = Modifier.size(14.dp))
+                        Icon(SpectraIcons.TouchApp, null, tint = scheme.primary, modifier = Modifier.size(14.dp))
                         Text("Tap to interact", style = MaterialTheme.typography.labelSmall, color = scheme.onSurface)
                     }
                 }
@@ -1009,7 +1010,7 @@ private fun HostedWidgetTile(
                 if (previewMode) {
                     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(Icons.Rounded.Widgets, null, tint = scheme.primary)
+                            Icon(SpectraIcons.Widgets, null, tint = scheme.primary)
                             Text(item.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -1056,7 +1057,7 @@ private fun HostedWidgetTile(
                     if (iconBmp != null) {
                         Image(iconBmp, null, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)))
                     } else {
-                        Icon(Icons.Rounded.Apps, null, tint = scheme.primary, modifier = Modifier.size(32.dp))
+                        Icon(SpectraIcons.Apps, null, tint = scheme.primary, modifier = Modifier.size(32.dp))
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(item.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

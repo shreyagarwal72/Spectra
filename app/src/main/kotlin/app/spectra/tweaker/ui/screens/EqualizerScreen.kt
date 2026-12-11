@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import androidx.compose.animation.core.*
@@ -372,7 +373,7 @@ fun EqualizerScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             HeaderActionIcon(
-                icon = Icons.Rounded.RestartAlt,
+                icon = SpectraIcons.RestartAlt,
                 contentDescription = "Reset",
                 onClick = {
                     bandLevels.indices.forEach { bandLevels[it] = 0f }
@@ -394,7 +395,7 @@ fun EqualizerScreen(navController: NavController) {
             ) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Rounded.Info, null,
+                        SpectraIcons.Info, null,
                         tint     = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.size(18.dp)
                     )
@@ -414,7 +415,7 @@ fun EqualizerScreen(navController: NavController) {
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Warning, null,
+                        Icon(SpectraIcons.Warning, null,
                             tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(
@@ -436,7 +437,7 @@ fun EqualizerScreen(navController: NavController) {
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Equalizer, null,
+                    Icon(SpectraIcons.Equalizer, null,
                         tint = if (enabled) primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(14.dp))
@@ -718,13 +719,13 @@ fun EqualizerScreen(navController: NavController) {
                 }
                 PetalRowGroup {
                     stat(
-                        icon = Icons.Rounded.BluetoothAudio,
+                        icon = SpectraIcons.BluetoothAudio,
                         label = "Connected Bluetooth Output",
                         value = connectedBtName ?: "None",
                     )
                     if (connectedBtName != null) {
                         action(
-                            icon = Icons.Rounded.Save,
+                            icon = SpectraIcons.Save,
                             title = "Save Current EQ for $connectedBtName",
                             subtitle = if (btJson.has(connectedBtName)) "Profile saved — tap to overwrite" else "Bind current bands to this device",
                             actionLabel = "Save",
@@ -739,7 +740,7 @@ fun EqualizerScreen(navController: NavController) {
                         )
                         if (btJson.has(connectedBtName)) {
                             action(
-                                icon = Icons.Rounded.Equalizer,
+                                icon = SpectraIcons.Equalizer,
                                 title = "Load Saved Profile",
                                 subtitle = "Apply saved EQ curve for $connectedBtName",
                                 actionLabel = "Load",
@@ -760,7 +761,7 @@ fun EqualizerScreen(navController: NavController) {
             PetalInfoCard(
                 title = "Audio Engine",
                 subtitle = "Hardware: $deviceBandCount bands · UI: $uiBandCount bands · EQ applies in real time while dragging.",
-                icon = Icons.Rounded.Info,
+                icon = SpectraIcons.Info,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
             )
         }

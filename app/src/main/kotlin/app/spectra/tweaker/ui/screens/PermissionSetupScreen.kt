@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
 import android.Manifest
@@ -127,7 +128,7 @@ fun PermissionSetupScreen(navController: NavController) {
                         enabled = allRequiredGranted,
                     ) {
                         if (allRequiredGranted) {
-                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(SpectraIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                         }
                         Text(
@@ -156,7 +157,7 @@ fun PermissionSetupScreen(navController: NavController) {
                     title = "System Permissions",
                     subtitle = if (allRequiredGranted) "All required permissions granted" else "Grant permissions to unlock all tweaks",
                     statusText = "$grantedCount of ${steps.size} granted",
-                    icon = Icons.Rounded.Security,
+                    icon = SpectraIcons.Security,
                     statusActive = allRequiredGranted,
                 )
             }
@@ -182,7 +183,7 @@ fun PermissionSetupScreen(navController: NavController) {
                                 onClick = {},
                                 leading = {
                                     PetalGroupIconBadge(
-                                        icon = Icons.Rounded.CheckCircle,
+                                        icon = SpectraIcons.CheckCircle,
                                         container = status.successContainer,
                                         tint = status.success,
                                     )
@@ -247,7 +248,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Basic Permissions",
             description = "Camera, microphone, notifications, and media access. Required for Shake Torch, Music Light, and Custom Sounds.",
-            icon = Icons.Rounded.PermMedia,
+            icon = SpectraIcons.PermMedia,
             isSpecial = false,
             checkGranted = { ctx ->
                 PermissionManager.hasRecordAudio(ctx) &&
@@ -260,7 +261,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Accessibility Service",
             description = "Powers Custom Haptics, Custom Sounds, Screenshot Blocker, Volume Styles, and Custom Nav Bar. Tap 'Open Settings' → find 'Spectra Accessibility' and enable it.",
-            icon = Icons.Rounded.AccessibilityNew,
+            icon = SpectraIcons.AccessibilityNew,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.isAccessibilityEnabled(ctx) },
             openSettings = { ctx -> PermissionManager.openAccessibilitySettings(ctx) }
@@ -268,7 +269,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Display Over Other Apps",
             description = "Required for Custom Nav Bar overlay and Volume Style overlays. Tap 'Open Settings' and enable for this app.",
-            icon = Icons.Rounded.Layers,
+            icon = SpectraIcons.Layers,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.hasOverlayPermission(ctx) },
             openSettings = { ctx -> PermissionManager.openOverlaySettings(ctx) }
@@ -276,7 +277,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Notification Access",
             description = "Required for Music Reactive Light to detect music playback. Tap 'Open Settings' → find 'Spectra' and enable.",
-            icon = Icons.Rounded.Notifications,
+            icon = SpectraIcons.Notifications,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.isNotificationListenerEnabled(ctx) },
             openSettings = { ctx -> PermissionManager.openNotificationListenerSettings(ctx) },
@@ -285,7 +286,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Usage Access (Stats)",
             description = "Required for Task Manager to show accurate app memory usage. Tap 'Open Settings' → find this app and allow.",
-            icon = Icons.Rounded.BarChart,
+            icon = SpectraIcons.BarChart,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.hasUsageStatsPermission(ctx) },
             openSettings = { ctx -> PermissionManager.openUsageAccessSettings(ctx) },
@@ -294,7 +295,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Schedule Exact Alarms",
             description = "Required for Auto Reboot scheduling to trigger at precise times. Tap 'Open Settings' → enable for this app.",
-            icon = Icons.Rounded.Alarm,
+            icon = SpectraIcons.Alarm,
             isSpecial = true,
             checkGranted = { ctx -> PermissionManager.hasExactAlarmPermission(ctx) },
             openSettings = { ctx -> PermissionManager.openExactAlarmSettings(ctx) },
@@ -303,7 +304,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
         PermissionStep(
             title = "Shizuku Permission",
             description = "Powers App Freezer, Cache Cleaner, and advanced shell features. Install & start Shizuku, then tap 'Grant Permission'.",
-            icon = Icons.Rounded.Terminal,
+            icon = SpectraIcons.Terminal,
             isSpecial = true,           // routes to openSettings → Shizuku dialog
             checkGranted = { _ -> PermissionManager.isShizukuGranted() },
             openSettings = { ctx -> PermissionManager.requestShizukuPermission(ctx) },

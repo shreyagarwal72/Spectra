@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
@@ -191,7 +192,7 @@ fun TerminalScreen(navController: NavController) {
                     PetalGroup(rowCount = bookmarks.size) { idx, pos ->
                         val item = bookmarks[idx]
                         PetalGroupRow(
-                            icon = Icons.Rounded.Bookmark,
+                            icon = SpectraIcons.Bookmark,
                             title = item,
                             position = pos,
                             onClick = {
@@ -200,7 +201,7 @@ fun TerminalScreen(navController: NavController) {
                             },
                             trailing = {
                                 IconButton(onClick = { toggleBookmark(item) }) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = "Remove")
+                                    Icon(SpectraIcons.Delete, contentDescription = "Remove")
                                 }
                             },
                         )
@@ -211,7 +212,7 @@ fun TerminalScreen(navController: NavController) {
                     PetalGroup(rowCount = commandHistory.take(6).size) { idx, pos ->
                         val item = commandHistory[idx]
                         PetalGroupRow(
-                            icon = Icons.Rounded.Terminal,
+                            icon = SpectraIcons.Terminal,
                             title = item,
                             position = pos,
                             onClick = {
@@ -235,8 +236,8 @@ fun TerminalScreen(navController: NavController) {
         pageKey = "local_adb",
         onBack = { navController.popBackStack() },
         headerActions = {
-            HeaderActionIcon(Icons.Rounded.Bookmark, "Bookmarks", onClick = { showBookmarksSheet = true })
-            HeaderActionIcon(Icons.Rounded.ClearAll, "Clear", onClick = { lines.clear() })
+            HeaderActionIcon(SpectraIcons.Bookmark, "Bookmarks", onClick = { showBookmarksSheet = true })
+            HeaderActionIcon(SpectraIcons.ClearAll, "Clear", onClick = { lines.clear() })
         },
         bottomBar = {
             Surface(
@@ -286,7 +287,7 @@ fun TerminalScreen(navController: NavController) {
                                     val isSaved = bookmarks.contains(command.trim())
                                     IconButton(onClick = { toggleBookmark(command) }) {
                                         Icon(
-                                            if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                            if (isSaved) SpectraIcons.Bookmark else SpectraIcons.BookmarkBorder,
                                             contentDescription = "Bookmark",
                                         )
                                     }
@@ -295,7 +296,7 @@ fun TerminalScreen(navController: NavController) {
                             modifier = Modifier.weight(1f),
                         )
                         ExpressiveIconButton(
-                            icon = Icons.AutoMirrored.Rounded.Send,
+                            icon = SpectraIcons.AutoMirrored.Send,
                             contentDescription = "Run",
                             onClick = { runCommand(command) },
                             size = 48.dp,
@@ -335,13 +336,13 @@ fun TerminalScreen(navController: NavController) {
                     modifier = Modifier.weight(1f),
                 )
                 ExpressiveIconButton(
-                    icon = Icons.Rounded.Search,
+                    icon = SpectraIcons.Search,
                     contentDescription = "Search output",
                     onClick = { showSearch = !showSearch },
                     size = 44.dp,
                 )
                 ExpressiveIconButton(
-                    icon = Icons.Rounded.ContentCopy,
+                    icon = SpectraIcons.ContentCopy,
                     contentDescription = "Copy output",
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

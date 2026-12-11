@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
@@ -109,7 +110,7 @@ fun GpuRendererScreen(navController: NavController) {
                     title = heroTitle,
                     subtitle = "Hardware-accelerated UI rendering backend (debug.hwui.renderer)",
                     statusText = heroStatus,
-                    icon = Icons.Rounded.DeveloperBoard,
+                    icon = SpectraIcons.DeveloperBoard,
                     statusActive = active != null,
                 )
             }
@@ -117,7 +118,7 @@ fun GpuRendererScreen(navController: NavController) {
             item(key = "warn") {
                 AnimatedVisibility(visible = !shizukuReady) {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Required",
                         subtitle = "Changing the renderer needs shell access. Start Shizuku and grant permission.",
                         isError = true,
@@ -182,7 +183,7 @@ fun GpuRendererScreen(navController: NavController) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Rounded.Sync, null)
+                                Icon(SpectraIcons.Sync, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(if (busy) "Applying…" else "Apply ${selected.label}")
                             }
@@ -196,7 +197,7 @@ fun GpuRendererScreen(navController: NavController) {
                     PetalToggleRow(
                         title = "Restart SystemUI after switching",
                         subtitle = "Soft-restarts the status bar and shade so they use the new renderer",
-                        icon = Icons.Rounded.RestartAlt,
+                        icon = SpectraIcons.RestartAlt,
                         checked = restartSystemUi,
                         onCheckedChange = { value ->
                             scope.launch { AppPreferences.set(AppPreferences.RENDERER_RESTART_SYSTEMUI, value) }
@@ -206,7 +207,7 @@ fun GpuRendererScreen(navController: NavController) {
                     PetalToggleRow(
                         title = "Restore on boot",
                         subtitle = "Re-apply your choice after a reboot, once Shizuku is available",
-                        icon = Icons.Rounded.Sync,
+                        icon = SpectraIcons.Sync,
                         checked = restoreOnBoot,
                         onCheckedChange = { value ->
                             scope.launch { AppPreferences.set(AppPreferences.RENDERER_RESTORE_ON_BOOT, value) }
@@ -241,7 +242,7 @@ fun GpuRendererScreen(navController: NavController) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Rounded.RestartAlt, null)
+                                Icon(SpectraIcons.RestartAlt, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Force-stop user apps (Gama apply)")
                             }
@@ -263,7 +264,7 @@ fun GpuRendererScreen(navController: NavController) {
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Icon(Icons.Rounded.RestartAlt, null)
+                                Icon(SpectraIcons.RestartAlt, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text("Reset to system default")
                             }
@@ -274,7 +275,7 @@ fun GpuRendererScreen(navController: NavController) {
 
             item(key = "note") {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Good to know",
                     subtitle = "The setting is runtime-only and resets on reboot unless Restore on boot is on. " +
                         "Running apps keep their old renderer until relaunched. Vulkan support depends on your " +

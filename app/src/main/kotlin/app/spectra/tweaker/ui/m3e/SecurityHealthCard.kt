@@ -27,7 +27,7 @@ fun SecurityHealthCard() {
     }
 
     PetalInfoCard(
-        icon = Icons.Rounded.Shield,
+        icon = SpectraIcons.Shield,
         title = if (activeCount == 3) "Security Health: Strong" else "Security Health: $activeCount/3",
         subtitle = summary,
         isError = activeCount == 0,

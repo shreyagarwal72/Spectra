@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,7 @@ fun ShakeTorchScreen(navController: NavController) {
                     title = "Shake to Toggle Torch",
                     subtitle = "Shake your phone to turn the flashlight on or off",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.FlashOn,
+                    icon = SpectraIcons.FlashOn,
                     statusActive = enabled,
                 )
             }
@@ -73,7 +74,7 @@ fun ShakeTorchScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Enable Shake Torch",
                         subtitle = "Shake device to toggle flashlight",
-                        icon = Icons.Rounded.FlashOn,
+                        icon = SpectraIcons.FlashOn,
                         checked = enabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
@@ -81,7 +82,7 @@ fun ShakeTorchScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Proximity Guard",
                         subtitle = "Block torch when phone is covered or in pocket",
-                        icon = Icons.Rounded.Sensors,
+                        icon = SpectraIcons.Sensors,
                         checked = proximityEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.SHAKE_PROXIMITY_ENABLED, it) } },
                         position = PetalGroupPosition.BOTTOM,
@@ -116,7 +117,7 @@ fun ShakeTorchScreen(navController: NavController) {
             }
             item {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Battery Optimized",
                     subtitle = "Uses hardware accelerometer with low-power batching. Proximity Guard prevents accidental pocket triggers.",
                 )

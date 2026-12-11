@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -105,7 +106,7 @@ fun ArEnablerScreen(navController: NavController) {
                         r.hardwareReady -> "Capable"
                         else -> "Not capable"
                     },
-                    icon = Icons.Rounded.ViewInAr,
+                    icon = SpectraIcons.ViewInAr,
                     statusActive = r?.hardwareReady == true,
                 )
             }
@@ -120,7 +121,7 @@ fun ArEnablerScreen(navController: NavController) {
                                 Level.FAIL -> MaterialTheme.colorScheme.error
                             }
                             PetalGroupRow(
-                                icon = Icons.Rounded.Sensors,
+                                icon = SpectraIcons.Sensors,
                                 title = c.title,
                                 subtitle = c.detail,
                                 position = petalGroupPositionFor(i, r.checks.size),
@@ -128,9 +129,9 @@ fun ArEnablerScreen(navController: NavController) {
                                 trailing = {
                                     Icon(
                                         imageVector = when (c.level) {
-                                            Level.OK -> Icons.Rounded.CheckCircle
-                                            Level.WARN -> Icons.Rounded.Warning
-                                            Level.FAIL -> Icons.Rounded.Cancel
+                                            Level.OK -> SpectraIcons.CheckCircle
+                                            Level.WARN -> SpectraIcons.Warning
+                                            Level.FAIL -> SpectraIcons.Cancel
                                         },
                                         contentDescription = null,
                                         tint = tint,
@@ -144,10 +145,10 @@ fun ArEnablerScreen(navController: NavController) {
 
             item {
                 val actions = listOf(
-                    ArAction("Install ARCore APK", "Pick an ARCore APK from your storage", Icons.Rounded.FileOpen) {
+                    ArAction("Install ARCore APK", "Pick an ARCore APK from your storage", SpectraIcons.FileOpen) {
                         if (!busy) picker.launch(arrayOf("*/*"))
                     },
-                    ArAction("Remove current ARCore", "Needed first if the new APK is signed differently", Icons.Rounded.DeleteOutline) {
+                    ArAction("Remove current ARCore", "Needed first if the new APK is signed differently", SpectraIcons.DeleteOutline) {
                         if (!busy) {
                             scope.launch {
                                 busy = true
@@ -157,10 +158,10 @@ fun ArEnablerScreen(navController: NavController) {
                             }
                         }
                     },
-                    ArAction("Open Play Store page", "Official Google Play Services for AR", Icons.Rounded.Shop) {
+                    ArAction("Open Play Store page", "Official Google Play Services for AR", SpectraIcons.Shop) {
                         ArCoreHelper.openPlayStore(context)
                     },
-                    ArAction("Re-check", "Run the checks again", Icons.Rounded.Refresh) {
+                    ArAction("Re-check", "Run the checks again", SpectraIcons.Refresh) {
                         refreshKey += 1
                     },
                 )
@@ -179,12 +180,12 @@ fun ArEnablerScreen(navController: NavController) {
             }
 
             message?.let {
-                item { PetalInfoCard(icon = Icons.Rounded.Info, title = "Status", subtitle = it) }
+                item { PetalInfoCard(icon = SpectraIcons.Info, title = "Status", subtitle = it) }
             }
 
             item {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "How this works",
                     subtitle = "Google decides which phones are supported with a list on its servers, and ADB or Shizuku cannot change it. " +
                         "If your hardware checks pass, an ARCore build that you choose and trust may run AR apps on a phone Google did not list. " +

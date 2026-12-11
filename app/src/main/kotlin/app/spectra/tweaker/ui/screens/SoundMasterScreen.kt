@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
@@ -137,7 +138,7 @@ fun SoundMasterScreen(navController: NavController) {
             if (selectedPkgForAdd == null) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PetalGroupTextFieldRow(
-                        icon = Icons.Rounded.Search,
+                        icon = SpectraIcons.Search,
                         label = "Search apps",
                         value = appFilter,
                         onValueChange = { appFilter = it },
@@ -181,7 +182,7 @@ fun SoundMasterScreen(navController: NavController) {
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(Icons.Rounded.GraphicEq, null)
+                            Icon(SpectraIcons.GraphicEq, null)
                             Spacer(Modifier.width(8.dp))
                             Text(label)
                         }
@@ -261,7 +262,7 @@ fun SoundMasterScreen(navController: NavController) {
                     title = if (serviceRunning) "Capturing ${configs.size} Streams" else "SoundMaster Ready",
                     subtitle = "Independent per-app volume (up to 200%), multi-output routing, balance & EQ",
                     statusText = if (serviceRunning) "Running" else if (shizukuReady) "Ready" else "Shizuku Needed",
-                    icon = Icons.Rounded.Equalizer,
+                    icon = SpectraIcons.Equalizer,
                     statusActive = serviceRunning,
                 )
             }
@@ -269,7 +270,7 @@ fun SoundMasterScreen(navController: NavController) {
             if (!shizukuReady) {
                 item(key = "shizuku_warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Warning,
+                        icon = SpectraIcons.Warning,
                         title = "Shizuku Required",
                         subtitle = "Grant Shizuku permission to mute native app audio during capture.",
                         isError = true,
@@ -282,7 +283,7 @@ fun SoundMasterScreen(navController: NavController) {
             if (!hasMicPerm) {
                 item(key = "mic_warn") {
                     PetalInfoCard(
-                        icon = Icons.Rounded.Mic,
+                        icon = SpectraIcons.Mic,
                         title = "Audio Capture Permission",
                         subtitle = "Android requires RECORD_AUDIO permission for AudioPlaybackCapture.",
                         isError = true,
@@ -308,7 +309,7 @@ fun SoundMasterScreen(navController: NavController) {
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Icon(Icons.Rounded.PlayArrow, null)
+                                    Icon(SpectraIcons.PlayArrow, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text("Start Audio Capture")
                                 }
@@ -321,7 +322,7 @@ fun SoundMasterScreen(navController: NavController) {
                                         onClick = { showAddSheet = true },
                                         modifier = Modifier.weight(1f),
                                     ) {
-                                        Icon(Icons.Rounded.Add, null)
+                                        Icon(SpectraIcons.Add, null)
                                         Spacer(Modifier.width(8.dp))
                                         Text("Add App Output")
                                     }
@@ -333,7 +334,7 @@ fun SoundMasterScreen(navController: NavController) {
                                         },
                                         modifier = Modifier.weight(1f),
                                     ) {
-                                        Icon(Icons.Rounded.Stop, null)
+                                        Icon(SpectraIcons.Stop, null)
                                         Spacer(Modifier.width(8.dp))
                                         Text("Stop Engine")
                                     }
@@ -369,19 +370,19 @@ fun SoundMasterScreen(navController: NavController) {
                             }
                             Row {
                                 IconButton(onClick = { eqTarget = key }) {
-                                    Icon(Icons.Rounded.Tune, "EQ & Balance")
+                                    Icon(SpectraIcons.Tune, "EQ & Balance")
                                 }
                                 IconButton(onClick = {
                                     SoundMasterService.onDynamicDetach(key)
                                     configs = SoundMasterService.activeConfigs.toList()
                                 }) {
-                                    Icon(Icons.Rounded.Delete, "Remove")
+                                    Icon(SpectraIcons.Delete, "Remove")
                                 }
                             }
                         }
                         M3EStreamRow(
                             label = "App Volume (${volume.toInt()}%)",
-                            icon = Icons.Rounded.Equalizer,
+                            icon = SpectraIcons.Equalizer,
                             fraction = (volume / 200f).coerceIn(0f, 1f),
                             hapticsEnabled = true,
                             onChange = { f ->

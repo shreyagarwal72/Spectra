@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,7 +64,7 @@ fun TwistCameraScreen(navController: NavController) {
                     title = "Twist Wrist to Open Camera",
                     subtitle = "Rotate your wrist twice quickly to launch camera",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = Icons.Rounded.CameraAlt,
+                    icon = SpectraIcons.CameraAlt,
                     statusActive = enabled,
                 )
             }
@@ -72,7 +73,7 @@ fun TwistCameraScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Enable Twist Gesture",
                         subtitle = "Double wrist twist opens camera",
-                        icon = Icons.Rounded.CameraAlt,
+                        icon = SpectraIcons.CameraAlt,
                         checked = enabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, it) } },
                         position = PetalGroupPosition.TOP,
@@ -80,7 +81,7 @@ fun TwistCameraScreen(navController: NavController) {
                     PetalSettingsToggleRow(
                         title = "Proximity Guard",
                         subtitle = "Only trigger when phone is not resting flat/covered",
-                        icon = Icons.Rounded.Sensors,
+                        icon = SpectraIcons.Sensors,
                         checked = proximityEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.TWIST_PROXIMITY_ENABLED, it) } },
                         position = PetalGroupPosition.BOTTOM,
@@ -114,7 +115,7 @@ fun TwistCameraScreen(navController: NavController) {
             }
             item {
                 PetalInfoCard(
-                    icon = Icons.Rounded.Info,
+                    icon = SpectraIcons.Info,
                     title = "Gyroscope Detection",
                     subtitle = "Uses the gyroscope sensor with Proximity Guard to prevent accidental triggers on a table.",
                 )

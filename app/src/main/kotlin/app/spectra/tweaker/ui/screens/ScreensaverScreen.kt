@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.Activity
 import android.app.TimePickerDialog
@@ -138,7 +139,7 @@ private fun SsTextField(
         trailingIcon  = {
             if (local != value) {
                 IconButton(onClick = { onSave(local) }) {
-                    Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(SpectraIcons.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         },
@@ -1083,7 +1084,7 @@ fun ScreensaverScreen(navController: NavController) {
                     onClick  = { showPreview = true },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.Rounded.Visibility, null, modifier = Modifier.size(18.dp))
+                    Icon(SpectraIcons.Visibility, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Preview Screensaver", style = MaterialTheme.typography.labelLarge)
                 }
@@ -1096,7 +1097,7 @@ fun ScreensaverScreen(navController: NavController) {
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.Rounded.Settings, null, modifier = Modifier.size(16.dp))
+                    Icon(SpectraIcons.Settings, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("System Screensaver Settings")
                 }

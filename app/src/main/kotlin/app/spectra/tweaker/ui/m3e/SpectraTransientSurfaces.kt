@@ -316,7 +316,7 @@ fun PetalSnackbarHost(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 PetalGroupIconBadge(
-                    icon = Icons.Rounded.VisibilityOff,
+                    icon = SpectraIcons.VisibilityOff,
                     container = MaterialTheme.colorScheme.secondaryContainer,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
@@ -504,12 +504,12 @@ fun SpectraSearchField(
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         placeholder = { Text(placeholder, style = PetalText.rowSubtitle) },
         leadingIcon = {
-            Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(SpectraIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                    Icon(SpectraIcons.Close, contentDescription = "Clear")
                 }
             }
         },
@@ -680,7 +680,7 @@ fun SpectraColorPickerRow(
                 onClick = { showPicker = true },
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
             ) {
-                Icon(Icons.Rounded.Colorize, null, modifier = Modifier.size(16.dp))
+                Icon(SpectraIcons.Colorize, null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
                 Text("Full Picker", style = PetalText.badge)
             }

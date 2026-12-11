@@ -195,23 +195,23 @@ fun SpectraFloatingNavBar(
     if (detailTitle != null) latestTitle = detailTitle
 
     val items = listOf(
-        NavItem("Home", Icons.Rounded.Home, Icons.Outlined.Home, NavIconEffect.REVEAL) {
+        NavItem("Home", SpectraIcons.Home, Icons.Outlined.Home, NavIconEffect.REVEAL) {
             tick()
             onNavigateHome()
         },
-        NavItem("Flows", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, NavIconEffect.SHINE) {
+        NavItem("Flows", SpectraIcons.AutoAwesome, Icons.Outlined.AutoAwesome, NavIconEffect.SHINE) {
             tick()
             onNavigateFlows()
         },
-        NavItem("Studio", Icons.Rounded.Apps, Icons.Outlined.Apps, NavIconEffect.SHAKE) {
+        NavItem("Studio", SpectraIcons.Apps, Icons.Outlined.Apps, NavIconEffect.SHAKE) {
             tick()
             onNavigateProfiles()
         },
-        NavItem("Updates", Icons.Rounded.Notifications, Icons.Outlined.Notifications, NavIconEffect.SHAKE) {
+        NavItem("Updates", SpectraIcons.Notifications, Icons.Outlined.Notifications, NavIconEffect.SHAKE) {
             tick()
             onNavigateNotifications()
         },
-        NavItem("Settings", Icons.Rounded.Settings, Icons.Outlined.Settings, NavIconEffect.SPIN) {
+        NavItem("Settings", SpectraIcons.Settings, Icons.Outlined.Settings, NavIconEffect.SPIN) {
             tick()
             onNavigateSettings()
         },
@@ -339,7 +339,7 @@ fun SpectraFloatingNavBar(
                 }
                 .size(aiSize),
         ) {
-            Icon(Icons.Rounded.SmartToy, contentDescription = "Spectra AI", modifier = Modifier.size(20.dp))
+            Icon(SpectraIcons.SmartToy, contentDescription = "Spectra AI", modifier = Modifier.size(20.dp))
         }
     }
     Box(
@@ -382,9 +382,9 @@ fun SpectraFloatingNavBar(
                 ) {
                     AnimatedContent(
                         targetState = when {
-                            isDetail -> Icons.Rounded.Home
-                            searchActive -> Icons.Rounded.Close
-                            else -> Icons.Rounded.Search
+                            isDetail -> SpectraIcons.Home
+                            searchActive -> SpectraIcons.Close
+                            else -> SpectraIcons.Search
                         },
                         transitionSpec = {
                             (fadeIn(tween(180)) + scaleIn(
@@ -448,7 +448,7 @@ fun SpectraFloatingNavBar(
                                     ),
                                 ) {
                                     Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        imageVector = SpectraIcons.AutoMirrored.ArrowBack,
                                         contentDescription = "Back",
                                         modifier = Modifier.size(24.dp),
                                     )

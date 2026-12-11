@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.pixelui
+import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.accessibilityservice.AccessibilityService
 import android.content.ContentValues
@@ -165,7 +166,7 @@ object PixelScreenshotOverlay {
                                     )
                                 } else {
                                     Icon(
-                                        Icons.Rounded.Screenshot,
+                                        SpectraIcons.Screenshot,
                                         contentDescription = null,
                                         tint = scheme.primary,
                                         modifier = Modifier.size(48.dp),
@@ -188,7 +189,7 @@ object PixelScreenshotOverlay {
                                             },
                                             modifier = Modifier.size(38.dp),
                                         ) {
-                                            Icon(Icons.Rounded.Share, contentDescription = "Share", modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.Share, contentDescription = "Share", modifier = Modifier.size(18.dp))
                                         }
                                         if (savedUri != null) {
                                             FilledTonalIconButton(
@@ -198,11 +199,11 @@ object PixelScreenshotOverlay {
                                                 },
                                                 modifier = Modifier.size(38.dp),
                                             ) {
-                                                Icon(Icons.Rounded.Delete, contentDescription = "Delete", modifier = Modifier.size(18.dp))
+                                                Icon(SpectraIcons.Delete, contentDescription = "Delete", modifier = Modifier.size(18.dp))
                                             }
                                         }
                                         IconButton(onClick = { dismiss(app) }, modifier = Modifier.size(38.dp)) {
-                                            Icon(Icons.Rounded.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
                                         }
                                     }
                                 }
