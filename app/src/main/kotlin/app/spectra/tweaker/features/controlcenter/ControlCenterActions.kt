@@ -399,10 +399,15 @@ object CcActions {
                     candidates = listOf(
                         "com.oplus.screenrecorder/com.oplus.screenrecorder.floatwindow.services.QuickPanelService",
                         "com.coloros.screenrecorder/com.coloros.screenrecorder.floatwindow.services.QuickPanelService",
+                        "com.miui.screenrecorder/com.miui.screenrecorder.service.RecorderTileService",
+                        "com.samsung.android.app.smartcapture/com.samsung.android.app.screenrecorder.view.RecordTileService",
                     ),
-                    packageHints = listOf("screenrecorder", "screenrecord", "screen_record"),
+                    packageHints = listOf("screenrecorder", "screenrecord", "screen_record", "smartcapture"),
                 )
                 if (tileComp != null && clickCustomTile(tileComp)) {
+                    return@withContext CcResult.OK
+                }
+                if (shell("am start -n com.android.systemui/.screenrecord.ScreenRecordDialogActivity")) {
                     return@withContext CcResult.OK
                 }
                 val fallback = resolveFirstActivity(

@@ -861,7 +861,9 @@ class ControlCenterController(
                     val pkg = component.substringBefore('/')
                     if (!CcActions.clickCustomTile(component)) {
                         toast("${spec.label} needs Shizuku, wireless ADB or root. Opening its app instead.")
-                        app.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it) }
+                        val fallback = app.packageManager.getLaunchIntentForPackage(pkg)
+                            ?: Intent(android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES).setPackage(pkg)
+                        launch(fallback)
                     }
                 }
             }
