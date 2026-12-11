@@ -22,7 +22,7 @@ object ExtraDimHelper {
                 return m.invoke(cdm) as Boolean
             }
         }
-        return Settings.Secure.getInt(context.contentResolver, KEY_ACTIVATED, 0) == 1
+        return runCatching { Settings.Secure.getInt(context.contentResolver, KEY_ACTIVATED, 0) == 1 }.getOrDefault(false)
     }
 
     fun getStrength(context: Context): Int {
@@ -33,7 +33,7 @@ object ExtraDimHelper {
                 return (m.invoke(cdm) as Int).coerceIn(0, 100)
             }
         }
-        return Settings.Secure.getInt(context.contentResolver, KEY_LEVEL, 50).coerceIn(0, 100)
+        return runCatching { Settings.Secure.getInt(context.contentResolver, KEY_LEVEL, 50).coerceIn(0, 100) }.getOrDefault(50)
     }
 
     fun setActivated(context: Context, enabled: Boolean): Boolean {
