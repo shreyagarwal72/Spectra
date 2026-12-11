@@ -154,6 +154,11 @@ class CcStateHolder(context: Context) {
         CcTiles.DATA -> hasTelephony
         CcTiles.FLASHLIGHT -> hasFlash
         CcTiles.BLUETOOTH -> bluetooth != null
+        CcTiles.MIC_ACCESS, CcTiles.CAMERA_ACCESS -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        CcTiles.WORK_PROFILE -> snapshot.value.hasWorkProfile
+        CcTiles.NOTES -> app.packageManager.resolveActivity(android.content.Intent("android.intent.action.CREATE_NOTE"), 0) != null
+        CcTiles.QR_SCANNER, CcTiles.DEVICE_CONTROLS, CcTiles.WALLET, CcTiles.RECORD_ISSUE, CcTiles.HEARING_DEVICES ->
+            CcActions.detailsIntent(id)?.let { app.packageManager.resolveActivity(it, 0) != null } == true
         else -> true
     }
 
