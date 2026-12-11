@@ -1,5 +1,18 @@
 # Spectra Changelog
 
+## [v2.5] — 2026-12-11
+
+### Spectra v2.5 (250) - Spectra v2.5 is here
+
+> **Upgrading from a 2.5.x–3.0.x beta?** Back up your settings, uninstall the old beta build, and then install v2.5 (beta `versionCode` > 250).
+
+- **Control Center**: Live blur, smoother gestures, split shade, new tile editor and notification panel, Pixel-style media bar and torch slider
+- **New & Improved**: Custom Power Menu page, new Fake Shutdown flow, blurred M3E volume panel, Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap, Live FPS, solid and outline icons
+- **Fixes**: Brightness slider, lock screen widgets, Control Center opening by itself
+- **Removed**: App Freezer, App Controls, App Patcher, Benchmark, Chromatica, Demo Mode, Device Info, Eye Dropper, Install Quarantine, Intent Shell, LookBack, Pixel Extras, Private DNS tool, Raw Settings Editor, Screen-Off Actions, and Secondary Display
+
+---
+
 ## [v3.0.7] — 2026-12-11
 
 ### Spectra v3.0.7 (307) - UI & Feature Polish Update
