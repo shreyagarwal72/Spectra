@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fps
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.PixelFormat
+import android.os.Build
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.FrameLayout
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +75,11 @@ object LiveFpsOverlay {
     private var containerView: FrameLayout? = null
     private var owner: OverlayOwner? = null
     private var pollJob: Job? = null
+    private var stopReceiver: BroadcastReceiver? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private const val CHANNEL_ID = "spectra_live_fps"
+    private const val NOTIF_ID = 4102
+    private const val ACTION_STOP = "app.spectra.tweaker.ACTION_STOP_LIVE_FPS"
 
     var currentFps by mutableIntStateOf(0)
         private set
@@ -124,6 +137,8 @@ object LiveFpsOverlay {
             containerView = container
         }
 
+        showStopNotification(app)
+
         pollJob?.cancel()
         pollJob = scope.launch {
             while (isActive) {
@@ -150,6 +165,46 @@ object LiveFpsOverlay {
         containerView = null
         owner?.stop()
         owner = null
+        cancelStopNotification(app)
+    }
+
+    private fun showStopNotification(app: Context) {
+        val nm = app.getSystemService(NotificationManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ch = NotificationChannel(CHANNEL_ID, "Live FPS Monitor", NotificationManager.IMPORTANCE_LOW)
+            nm.createNotificationChannel(ch)
+        }
+        if (stopReceiver == null) {
+            val rx = object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    stop(context)
+                }
+            }
+            ContextCompat.registerReceiver(app, rx, IntentFilter(ACTION_STOP), ContextCompat.RECEIVER_NOT_EXPORTED)
+            stopReceiver = rx
+        }
+        val stopIntent = PendingIntent.getBroadcast(
+            app,
+            0,
+            Intent(ACTION_STOP).setPackage(app.packageName),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notif = NotificationCompat.Builder(app, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_menu_info_details)
+            .setContentTitle("Live FPS Monitor active")
+            .setContentText("Tap Turn Off to hide the floating FPS overlay")
+            .setOngoing(true)
+            .addAction(0, "Turn Off", stopIntent)
+            .build()
+        runCatching { nm.notify(NOTIF_ID, notif) }
+    }
+
+    private fun cancelStopNotification(app: Context) {
+        stopReceiver?.let {
+            runCatching { app.unregisterReceiver(it) }
+        }
+        stopReceiver = null
+        runCatching { app.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID) }
     }
 
     private var lastSfCount: Long = -1L
