@@ -202,6 +202,8 @@ class ChargingOverlayHost(context: Context) {
         val compact = config.style.compact
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
         // The pill never blocks touches. Full-screen styles only take touches when tap-to-dismiss is on.
         if (compact || !config.tapDismiss) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
