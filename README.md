@@ -1,3 +1,9 @@
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
+
 <div align="center">
 
 <br/>
@@ -104,6 +110,12 @@
 
 ## Quick Facts
 
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
+
 <div align="center">
 
 <table>
@@ -120,6 +132,12 @@
 </div>
 
 <br/>
+
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
 
 <div align="center">
 <picture>
@@ -143,6 +161,12 @@ Spectra brings the complete **Petal Material 3 Expressive** visual language to A
 - **Predictive Back Gestures**: Native Android 14+ back gesture progress via `SpectraPredictiveBackContainer` and `android:enableOnBackInvokedCallback="true"`.
 
 <br/>
+
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
 
 <div align="center">
 <picture>
@@ -170,6 +194,12 @@ Only download Spectra from the [official GitHub Releases](https://github.com/shr
 
 ## Screenshots
 
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
+
 <div align="center">
   <img alt="Spectra Home Screen" src="docs/readme/mockup_home.png" width="100%" /><br/>
   <sub><b>Home</b></sub>
@@ -182,6 +212,12 @@ Only download Spectra from the [official GitHub Releases](https://github.com/shr
 </div>
 
 <br/>
+
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
 
 <div align="center">
 <picture>
@@ -247,6 +283,12 @@ Spectra packs **40 native Android screens & utilities** organized across focused
 </table>
 
 <br/>
+
+## ✨ What's New in Spectra v2.5
+
+- **Control Center**: Live blur, smoother gestures, landscape split shade, new tile editor & notification panel, Pixel-style media bar, and torch brightness slider.
+- **M3E Volume & Power**: Blurred Material 3 Expressive volume panel, Custom Power Menu page, and Fake Shutdown flow.
+- **New Tools & UI**: Bento Home (Beta), System Tuner (Beta), Spectra Flows automation, Back Tap (double & triple tap with gates), Live FPS floating overlay, and adaptive solid/outline icons.
 
 <div align="center">
 <picture>
