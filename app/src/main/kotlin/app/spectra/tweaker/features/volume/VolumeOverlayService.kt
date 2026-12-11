@@ -453,8 +453,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
             }
             blurShape = shape
         }
-        val surfaceBlurOk = app.spectra.tweaker.features.controlcenter.CcSurfaceBlur.apply(view, radiusPx)
-        barBlurActive = surfaceBlurOk || view.background != null
+        barBlurActive = view.background != null
         if (barBlurActive) {
             // Cut the window itself to the pill or top-rounded sheet shape so live blur never bleeds outside.
             view.outlineProvider = object : ViewOutlineProvider() {
