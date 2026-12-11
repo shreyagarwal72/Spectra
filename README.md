@@ -56,11 +56,6 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-android.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-android.svg">
-    <img alt="Android 11+" src="docs/readme/light/badge-android.svg" height="26">
-  </picture>
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-m3e.svg">
     <img alt="Material 3 Expressive" src="docs/readme/light/badge-m3e.svg" height="26">
@@ -109,10 +104,9 @@
 <table>
 <tr>
   <td align="center" width="150"><b>App Name</b><br/><sub>Spectra</sub></td>
-  <td align="center" width="160"><b>Version</b><br/><sub><code>v1.0.0 (100)</code> · Stable</sub></td>
-  <td align="center" width="200"><b>Package ID</b><br/><sub><code>app.spectra.tweaker</code></sub></td>
+  <td align="center" width="200"><b>Package ID</b><br/><sub><code>com.spectra.tweaker</code></sub></td>
   <td align="center" width="150"><b>Design System</b><br/><sub>Material 3 Expressive</sub></td>
-  <td align="center" width="150"><b>Min / Target SDK</b><br/><sub>Android 12 (31) / 16 (36)</sub></td>
+  <td align="center" width="150"><b>Min / Target SDK</b><br/><sub>Android 12 (31) / 17 (37)</sub></td>
   <td align="center" width="130"><b>License</b><br/><sub>GPL-3.0-or-later</sub></td>
 </tr>
 </table>
@@ -129,18 +123,16 @@
 </picture>
 </div>
 
-## Material 3 Expressive Architecture
+## About
 
-> **Origin & Fork Note:** Spectra is a fork of [**Everlasting Android Tweaks**](https://github.com/hari161008/Everlasting-Android-Tweak-Source-Code-Repo), completely rebuilt and redesigned in **Material 3 Expressive (M3E) UI** with Jetpack Compose, Petal M3E components, Shizuku-powered system utilities, and an integrated Hail App Freezer.
+Spectra is an Android tweak and utility app built with Jetpack Compose in **Material 3 Expressive**. Many features use Shizuku or root for system-level control.
 
-Spectra brings the complete **Petal Material 3 Expressive** visual language to Android system customization — built from the ground up with Jetpack Compose, spring physics, and adaptive dynamic theming:
+- Springy motion, shape morphing and dynamic colour
+- AMOLED black mode, custom colour seeds, solid or outline icons
+- Optional Bento Home layout (Beta) and legacy slider style
+- Predictive back gestures
 
-- **Animated App Icon + Quantum Launch**: Android 12+ `animated-vector` Spectra Prism splash (`ic_splash_spectra_animated`) that dissolves seamlessly into the procedural `SpectraQuantumSplashScreen` toolkit glyph stream and spring emblem reveal.
-- **Bloom Morphing Background**: Animated `androidx.graphics.shapes.Morph` canvas background (`PetalPageBackground`) paired with smooth spring motion (`PetalSpring`) and opt-out Reduce Motion compliance.
-- **Petal Containment UI (Home Pattern)**: Every screen follows `SpectraScaffold` → `LazyColumn` (`horizontal = 16.dp`, `vertical = 14.dp`, `spacedBy(18.dp)`) → optional `PetalStatusHeroCard` → `PetalSettingsSection(title)` → `PetalRowGroup` / `PetalGroupRow` rows with positional shapes (`TOP` / `MIDDLE` / `BOTTOM` / `SINGLE` via `petalGroupPositionFor`, spaced `3.dp` apart with no `HorizontalDivider`s).
-- **Consistent Icons, Controls & Semantic Colours**: Every row uses `Icons.Rounded.*` inside `PetalGroupIconBadge`, `PetalSwitch` / `IconSwitch` for toggles, `PetalSlider` for sliders, `PetalButton` / `PetalTonalButton` / `PetalOutlinedButton` / `PetalSplitButton` for actions, `PetalBottomSheet` & `PetalDialog` for transient surfaces, `SpectraPullToRefreshBox` for refreshable lists, `ExpressivePillShape` for status pills, and `MaterialTheme.colorScheme` / `ColorScheme.statusColors` with zero hardcoded hex colours outside `SpectraTheme.kt` (and the themed Terminal exception). Guarded in CI by `scripts/check_m3e_ui.sh` and `scripts/check_wiring.py`.
-- **Expressive Controls & Typography**: Animated `PetalSwitch` & `IconSwitch`, physics-driven `PetalSlider` tracks, `ExpressiveButtonGroup` segmented controls, variable fonts (`Google Sans Flex` & `Nunito` via `VariableFontFactory`), and custom color style seeds + AMOLED pure-black mode.
-- **Predictive Back Gestures**: Native Android 14+ back gesture progress via `SpectraPredictiveBackContainer` and `android:enableOnBackInvokedCallback="true"`.
+> Spectra is a fork of [**Everlasting Android Tweaks**](https://github.com/hari161008/Everlasting-Android-Tweak-Source-Code-Repo), rebuilt and redesigned in Material 3 Expressive.
 
 <br/>
 
@@ -193,54 +185,67 @@ Only download Spectra from the [official GitHub Releases](https://github.com/shr
 
 ## Features
 
-Spectra packs **40 native Android screens & utilities** organized across focused Material 3 Expressive categories:
+Spectra includes **50+ tools**. Availability depends on your device, Android version and the access you grant.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### <img src="docs/readme/shape-1.svg" width="22" valign="middle"/> &nbsp;Gestures & Power
-- **Shake for Torch** — Instant flashlight toggle with adjustable shake sensitivity
-- **Twist for Camera** — Double-twist wrist gesture to launch the camera
-- **Double Tap Back** — Back-of-device double-tap triggers torch, screenshot, or any app
-- **Flip to DND** — Place device face-down to toggle Do Not Disturb
-- **Charging Animation** — Expressive M3E Bloom, M3E Pill, Lightning, Ripple, Pulse & Fire charging overlays
-- **Screen-Off Actions** — Fast hardware volume/power shortcuts while screen is off
+### <img src="docs/readme/shape-1.svg" width="22" valign="middle"/> &nbsp;Spectra AI
+- **AI assistant**: Ask about storage, battery, apps and display. It asks before changing things and keeps an action log
+- **Your own API key**: Gemini, Groq, OpenRouter, OpenAI, DeepSeek, Mistral or any OpenAI-compatible service
 
-### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Audio, Haptics & Soundscapes
-- **Built-in Equalizer** — 5-band audio EQ with presets and bass boost
-- **Volume Booster** — Gain boost beyond default media limits
-- **Volume Styles** — Custom on-screen volume panel themes
-- **Custom Haptics & System Sounds** — Fine-tuned haptic feedback and lock, unlock, tap & charger sounds
-- **Focus Soundscapes** — Procedural ambient audio mixer (rain, brown/pink noise, wind, binaural beats)
-- **Music Reactive Light & Leveler** — Beat-synced flashlight pulse and animated overlay bars
+### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Control Center & System UI
+- **Control Center**: Live-blur replacement for the quick settings shade with a tile editor, notifications and media controls
+- **Custom Power Menu**: Blurred power dialog with triggers and shortcuts
+- **Volume Styles**: Expressive side bar and full volume panel
+- **Lock Screen Widgets**: Widgets and quick toggles on the lock screen
+- **Quick Settings Tiles**: Extra Spectra tiles
+- **Charging Animation**: Expressive charging overlays
 
-### <img src="docs/readme/shape-3.svg" width="22" valign="middle"/> &nbsp;Visuals, Media Lab & Displays
-- **15+ Custom Quick Settings Tiles** — UI blur, mono audio, sound mode, stay awake, and more
-- **Screensaver** — Interactive DreamService clock, matrix rain, orbs, space, and retro themes
-- **On-Device Media Lab & Image Upscaler** — Offline 2×/4×/8× upscaling, EXIF stripper, WebP converter, and wallpaper color extractor
-- **Display Scaling & Secondary Display** — DPI/resolution overrides, external display projection & virtual screens
-- **Eye Dropper** — On-screen pixel color sampler
+### <img src="docs/readme/shape-3.svg" width="22" valign="middle"/> &nbsp;Gestures & Automation
+- **Shake, Twist, Back Tap, Flip to DND**: Quick actions without opening an app
+- **Spectra Flows**: Trigger and action automation rules
+- **Spectra Studio**: Customisation for your phone's OS
+- **Notification Hub**: History, auto-dismiss and snooze rules
+
+### <img src="docs/readme/shape-4.svg" width="22" valign="middle"/> &nbsp;Audio
+- **Equalizer, Volume Booster, SoundMaster**: Sound control, including per-app volume
+- **Mixed Audio**: Play media together and mute per app
+- **Live Caption**: Offline captions (optional add-on)
+- **Custom Haptics & Sounds**: Your own vibration and sounds
+- **Focus Soundscapes**: Offline noise and binaural beats
+- **Music Light & Leveler**: Lights and bars that react to music
 
 </td>
 <td width="50%" valign="top">
 
-### <img src="docs/readme/shape-4.svg" width="22" valign="middle"/> &nbsp;System, Benchmarks & Shizuku
-- **App Freezer (Hail Engine)** — Freeze, hide, or suspend background apps via Shizuku, Dhizuku, Root, or Device Owner
-- **Flagship Unlocks** — Per-OEM & cross-device feature/FPS/AI unlocks with SystemUI soft-restart via Shizuku
-- **Hardware Benchmark & Testers** — Clean-room CPU, RAM & Storage benchmarks plus Dead-Pixel & Touch-Hz testers
-- **Battery Health & Charge Limit** — Shizuku-assisted maximum capacity measurement, cycle/health stats & threshold alarms
-- **GPU Renderer Switcher** — Switch the system graphics API between Vulkan and OpenGL via Shizuku, with SystemUI soft-restart and restore-on-boot (inspired by GAMA)
-- **Task Manager & Cache Cleaner** — Live process/RAM inspector with pull-to-refresh and Shizuku cache cleanup
-- **Inbuilt Terminal & Shizuku Bridge** — Local shell command runner with 10 themes & Shizuku privilege manager
+### <img src="docs/readme/shape-5.svg" width="22" valign="middle"/> &nbsp;Security
+- **Intruder Selfie**: Photo after a wrong unlock attempt
+- **Fake Shutdown**: Screen looks powered off while the phone stays on
+- **Motion Alert**: Alert when the phone is moved
+- **APK Auditor**: Check app permissions and export APKs
+- **Temporary Permissions**: Auto-revoked after a set time
+- **Privacy & Standby Guard**: Clipboard wipe and camera/mic log
 
-### <img src="docs/readme/shape-5.svg" width="22" valign="middle"/> &nbsp;Security, Sensors & Diagnostics
-- **APK Auditor** — Inspect installed/external APKs for permissions, signatures, SDK targets & security flags
-- **Privacy Guard & Screenshot Blocker** — Clipboard auto-clear, permission audits & `FLAG_SECURE` window protection
-- **Sensor Lab & Compass** — Animated compass, magnetometer, bubble level, Lux light meter & dB sound meter
-- **Thermal, Wakelock & LAN Inspector** — Real-time thermal zones, wakelock diagnostics, and local network scanner
-- **Device Info & Hidden Features** — Hardware/SoC diagnostics and hidden Android activity launcher
-- **Walkie Talkie, Fake Call & Motion Alert** — Local Wi-Fi Direct PTT, OEM-styled simulated calls & anti-theft siren
+### <img src="docs/readme/shape-6.svg" width="22" valign="middle"/> &nbsp;System & Developer
+- **Debloater**: Disable or remove apps, with undo
+- **Task Manager & Cache Cleaner**: Manage processes and junk
+- **System Tuner & Time Machine**: Change hidden settings, compare and revert
+- **GPU Renderer, DPI Scaling, Pixel Saver**: Display and performance controls
+- **Live FPS Monitor**: Floating FPS and frame time
+- **Terminal, Shizuku Bridge, Activity Studio**: Developer tools
+- **Flagship Unlocks, OS Blur, Theme Patcher, AR Enabler**: Device-dependent extras
+- **Accessibility Manager**: Toggle and keep services alive
+
+### <img src="docs/readme/shape-7.svg" width="22" valign="middle"/> &nbsp;Network & Communication
+- **Hotspot Manager, Signal Lock, LAN Inspector**: Wi-Fi and mobile network tools
+- **Walkie Talkie**: Push-to-talk over Wi-Fi Direct
+- **Fake Call**: Simulated incoming call
+
+### <img src="docs/readme/shape-8.svg" width="22" valign="middle"/> &nbsp;Visuals & Sensors
+- **Screensaver, Media Lab, Universal PiP, Extra Dim**: Screen and media tools
+- **Sensor Lab & Battery Health**: Compass, level, light meter and battery data
 
 </td>
 </tr>
@@ -260,32 +265,21 @@ Spectra packs **40 native Android screens & utilities** organized across focused
 
 ```mermaid
 flowchart TB
-    App["SpectraApp / HailApp"] --> Theme["SpectraExpressiveTheme<br/>Monet Dynamic Color · AMOLED · Google Sans Flex"]
-    Theme --> Nav["SpectraNavHost<br/>Predictive Back · PetalMotion Springs"]
-    Nav --> Home["HomeScreen<br/>Search · Category Chips · PetalGroups"]
-    Home --> Screens["43 Feature Items & Settings"]
-    Screens --> Services["Background Services<br/>SpectraAccessibilityService · SpectraForegroundService · ScreensaverService"]
-    Screens --> Bridge["System Privileges<br/>Shizuku · Dhizuku · Root · Hail Freeze Engine"]
-    Screens --> Data["AppPreferences (DataStore) & SharedPreferences Sync"]
+    App["Spectra"] --> Theme["Material 3 Expressive theme"]
+    Theme --> Nav["Compose navigation"]
+    Nav --> Screens["Home and feature screens"]
+    Screens --> Services["Accessibility, notification and foreground services"]
+    Screens --> Bridge["Shizuku / Root"]
+    Screens --> Data["DataStore preferences"]
 ```
 
 <details>
-<summary><b>Package Structure Map</b></summary>
+<summary><b>Project Map</b></summary>
 
 ```text
-app/src/main/kotlin/
-├── app/spectra/tweaker/
-│   ├── SpectraApp.kt                  # Application initialization & notification channels
-│   ├── data/                          # DataStore preferences & state persistence
-│   ├── features/                      # 40+ native hardware/system tweak engines & QS tiles
-│   ├── services/                      # Foreground & SpectraAccessibilityService
-│   ├── ui/
-│   │   ├── MainActivity.kt            # Edge-to-edge host, splash & M3E theme root
-│   │   ├── m3e/                       # Petal M3 Expressive containment, shapes, fonts, Bloom & controls
-│   │   ├── navigation/                # SpectraNavHost & PredictiveBackHandler transitions
-│   │   └── screens/                   # Home, Settings, Equalizer, Upscaler, Terminal & feature UIs
-│   └── utils/                         # PermissionManager, Shizuku & Root helpers
-└── com/aistra/hail/                   # App Freezer subsystem synced with Spectra's theme
+app/            Main app (features, services, ui, data)
+captionaddon/   Optional Live Caption add-on
+spectra-site/   Website
 ```
 
 </details>
@@ -296,12 +290,12 @@ app/src/main/kotlin/
 
 | Permission / Privilege | Purpose in Spectra | Required? |
 | :--- | :--- | :--- |
-| **Accessibility Service** | Double power press, screen-off button actions, tap haptics | Feature-specific |
-| **Display Over Other Apps** | Custom nav bar pill, music leveler, charging animations, volume styles | Feature-specific |
-| **Modify System Settings** | Brightness, sound mode, stay awake & system-level quick toggles | Feature-specific |
-| **Notification / DND Access** | Flip to DND, charge limit alarms, foreground service status | Feature-specific |
-| **Shizuku / Root (Optional)** | App Freezer, Cache Cleaner, Task Manager & privileged shell commands | Optional |
-| **ADB / Shizuku-Granted** | `WRITE_SECURE_SETTINGS`, `FORCE_STOP_PACKAGES`, `CHANGE_COMPONENT_ENABLED_STATE`, `MANAGE_APP_OPS_MODES` (granted via Shizuku/ADB, not normal runtime prompts) | Optional |
+| **Accessibility Service** | Control Center, power menu, volume panel, gestures | Feature-specific |
+| **Display Over Other Apps** | Overlays such as volume panel and charging animation | Feature-specific |
+| **Modify System Settings** | Brightness, sound mode and quick toggles | Feature-specific |
+| **Notification / DND Access** | Control Center notifications, Notification Hub, Flip to DND | Feature-specific |
+| **Camera / Device Admin** | Intruder Selfie photo and wrong-unlock detection | Feature-specific |
+| **Shizuku / Root** | Privileged system controls and shell commands | Optional |
 
 <br/>
 
@@ -310,9 +304,9 @@ app/src/main/kotlin/
 | Layer | Technology |
 | :--- | :--- |
 | **Language & Runtime** | Kotlin `2.4.21`, Coroutines, AndroidX Lifecycle |
-| **UI Toolkit** | Jetpack Compose BOM `2026.09.00`, Material 3 `1.5.0-alpha22`, `androidx.graphics.shapes` `1.1.0` |
+| **UI Toolkit** | Jetpack Compose BOM `2026.09.00`, Material 3 `1.5.0`, `androidx.graphics.shapes` `1.1.0` |
 | **Typography** | Variable Fonts (`Google Sans Flex`, `Nunito`) via `VariableFontFactory` |
-| **Build & CI** | Gradle `9.9.1`, AGP `9.5.1`, GitHub Actions Release APK Pipeline |
+| **Build & CI** | Gradle `9.9.3`, AGP `9.5.1`, GitHub Actions Release APK Pipeline |
 
 <br/>
 
@@ -320,10 +314,10 @@ app/src/main/kotlin/
 
 ```bash
 # Build signed release APK with local keystore properties
-./gradlew :app:assembleRelease --build-cache --parallel
+./gradlew :app:assembleGithubRelease --build-cache --parallel
 ```
 
-Every push to `main` triggers [android_build.yml](.github/workflows/android_build.yml), which verifies M3E UI guardrails & wiring, builds and signs `Spectra-v1.0.0-release.apk` with Gradle build caching enabled, and uploads the APK artifact.
+Pushes to `main` run [android_build.yml](.github/workflows/android_build.yml), which checks the code, runs tests, builds signed APKs and publishes a GitHub release.
 
 <br/>
 
