@@ -1718,10 +1718,10 @@ private fun CcTileView(
                     fontWeight = FontWeight.SemiBold,
                     color = content,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                     onTextLayout = { res ->
-                        if (res.hasVisualOverflow && titleSize.value > 10f) {
-                            titleSize = (titleSize.value - 1f).coerceAtLeast(10f).sp
+                        if (res.hasVisualOverflow && titleSize.value > 11f) {
+                            titleSize = (titleSize.value - 1f).coerceAtLeast(11f).sp
                         }
                     },
                 )
@@ -1732,11 +1732,10 @@ private fun CcTileView(
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = subSize),
                         color = content.copy(alpha = 0.78f),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.basicMarquee(iterations = 1, initialDelayMillis = 1500),
+                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1500),
                         onTextLayout = { res ->
-                            if (res.hasVisualOverflow && subSize.value > 9f) {
-                                subSize = (subSize.value - 1f).coerceAtLeast(9f).sp
+                            if (res.hasVisualOverflow && subSize.value > 10f) {
+                                subSize = (subSize.value - 1f).coerceAtLeast(10f).sp
                             }
                         },
                     )
