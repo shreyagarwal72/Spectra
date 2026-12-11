@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.Manifest
 import android.app.KeyguardManager
@@ -95,7 +94,7 @@ fun IntruderSelfieScreen(navController: NavController) {
             if (!unlocked) {
                 item(key = "locked") {
                     PetalInfoCard(
-                        icon = SpectraIcons.Lock,
+                        icon = Icons.Rounded.Lock,
                         title = "Locked",
                         subtitle = "Verify it's you to see photos and settings.",
                         actionLabel = "Unlock",
@@ -107,7 +106,7 @@ fun IntruderSelfieScreen(navController: NavController) {
 
             if (!hasCamera) item(key = "camera") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Warning, title = "Camera Access Required",
+                    icon = Icons.Rounded.Warning, title = "Camera Access Required",
                     subtitle = "Needed to take the front camera photo.", isError = true,
                     actionLabel = "Grant",
                     onAction = {
@@ -117,7 +116,7 @@ fun IntruderSelfieScreen(navController: NavController) {
             }
             if (!hasAdmin) item(key = "admin") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Warning, title = "Wrong-Password Detection",
+                    icon = Icons.Rounded.Warning, title = "Wrong-Password Detection",
                     subtitle = "Activate device admin so Spectra can see failed unlock attempts.", isError = true,
                     actionLabel = "Activate",
                     onAction = {
@@ -130,7 +129,7 @@ fun IntruderSelfieScreen(navController: NavController) {
             }
             if (!hasUsage) item(key = "usage") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info, title = "App Log (optional)",
+                    icon = Icons.Rounded.Info, title = "App Log (optional)",
                     subtitle = "Grant usage access to list apps opened after an unlock.",
                     actionLabel = "Grant",
                     onAction = { runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } },
@@ -141,7 +140,7 @@ fun IntruderSelfieScreen(navController: NavController) {
                 PetalSettingsSection(title = "Protection") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.PhotoCamera,
+                            icon = Icons.Rounded.PhotoCamera,
                             title = "Enable Intruder Selfie",
                             subtitle = "Photo on every wrong unlock attempt",
                             checked = enabled,
@@ -158,7 +157,7 @@ fun IntruderSelfieScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = SpectraIcons.LockOpen,
+                            icon = Icons.Rounded.LockOpen,
                             title = "Also on successful unlock",
                             subtitle = "Photo and app log each time the phone is unlocked",
                             checked = onUnlock,
@@ -174,7 +173,7 @@ fun IntruderSelfieScreen(navController: NavController) {
 
             item(key = "how") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info, title = "Good to Know",
+                    icon = Icons.Rounded.Info, title = "Good to Know",
                     subtitle = "Photos stay on this device. Wrong fingerprint or face attempts are not reported by Android; " +
                         "wrong PIN, pattern and password are. Open Spectra once after a reboot to re-arm.",
                 )

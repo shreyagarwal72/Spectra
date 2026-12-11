@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.pm.ApplicationInfo
@@ -171,7 +170,7 @@ fun ApkAuditorScreen(navController: NavController) {
                     title = "APK Extractor & Auditor",
                     subtitle = "Audit sensitive permissions and export clean base APKs to Downloads/Spectra",
                     statusText = "${apps.size} apps",
-                    icon = SpectraIcons.Security,
+                    icon = Icons.Rounded.Security,
                     statusActive = apps.isNotEmpty(),
                 )
             }
@@ -189,7 +188,7 @@ fun ApkAuditorScreen(navController: NavController) {
                     PetalRowGroup {
                         filtered.take(80).forEach { app ->
                             action(
-                                icon = if (app.dangerousCount >= 4) SpectraIcons.Security else SpectraIcons.Android,
+                                icon = if (app.dangerousCount >= 4) Icons.Rounded.Security else Icons.Rounded.Android,
                                 title = app.name,
                                 subtitle = "${app.dangerousCount} sensitive perms · ${"%.1f".format(app.sizeMb)} MB · v${app.versionName}",
                                 actionLabel = "Inspect",
@@ -202,7 +201,7 @@ fun ApkAuditorScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "Local Privacy Audit",
                     subtitle = "Apps are sorted by sensitive permission count (Camera, Mic, Location, Contacts, SMS). Tap Inspect to view permissions or export the APK.",
                     isError = false,

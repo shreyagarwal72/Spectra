@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -319,7 +318,7 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                         cfg.drawerEnabled -> "Drawer Active"
                         else -> "Off"
                     },
-                    icon = SpectraIcons.Widgets,
+                    icon = Icons.Rounded.Widgets,
                     statusActive = cfg.enabled || cfg.drawerEnabled,
                 )
             }
@@ -352,7 +351,7 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(SpectraIcons.Widgets, null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Widgets, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Test Frame", style = PetalText.button)
                     }
@@ -367,35 +366,35 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                 PetalSettingsSection(title = "Overlay & Security") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             title = "Enable Lock Screen Frame",
                             subtitle = "Show the widget frame on lock screen via Accessibility",
                             checked = cfg.enabled,
                             onCheckedChange = { v -> update { it.copy(enabled = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.PhoneAndroid,
+                            icon = Icons.Rounded.PhoneAndroid,
                             title = "Enable Side Widget Drawer",
                             subtitle = "Swipe-in edge handle to open widgets anywhere",
                             checked = cfg.drawerEnabled,
                             onCheckedChange = { v -> update { it.copy(drawerEnabled = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.Lock,
+                            icon = Icons.Rounded.Lock,
                             title = "Lock Frame Position",
                             subtitle = "Prevent long-press dragging and resizing on the overlay",
                             checked = cfg.lockWidgetFrame,
                             onCheckedChange = { v -> update { it.copy(lockWidgetFrame = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.TouchApp,
+                            icon = Icons.Rounded.TouchApp,
                             title = "Touch Protection",
                             subtitle = "Require an initial tap to arm touches on the lock screen",
                             checked = cfg.touchProtection,
                             onCheckedChange = { v -> update { it.copy(touchProtection = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Require Unlock for Sensitive",
                             subtitle = "Guard DND and camera shortcuts while keyguard is locked",
                             checked = cfg.requireUnlockForSensitive,
@@ -409,14 +408,14 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                 PetalSettingsSection(title = "Frame Widgets & Shortcuts") {
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Add,
+                            icon = Icons.Rounded.Add,
                             title = "Add Android Widget",
                             subtitle = "Host any installed home-screen widget in the lock frame",
                             actionLabel = "Add",
                             onClick = { pickerTarget = WidgetTarget.FRAME },
                         )
                         action(
-                            icon = SpectraIcons.Apps,
+                            icon = Icons.Rounded.Apps,
                             title = "Add App Shortcut",
                             subtitle = "Quick-launch any app from the widget frame",
                             actionLabel = "Add",
@@ -424,7 +423,7 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                         )
                         cfg.frameItems.forEach { item ->
                             action(
-                                icon = if (item.kind == WidgetItemKind.SHORTCUT) SpectraIcons.Apps else SpectraIcons.Widgets,
+                                icon = if (item.kind == WidgetItemKind.SHORTCUT) Icons.Rounded.Apps else Icons.Rounded.Widgets,
                                 title = item.label,
                                 subtitle = "${item.colSpan}×${item.rowSpan} · ${item.kind.id.replace('_', ' ')}",
                                 actionLabel = "Edit",
@@ -439,33 +438,33 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                 PetalSettingsSection(title = "Built-in M3E Glanceables") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.BatteryChargingFull,
+                            icon = Icons.Rounded.BatteryChargingFull,
                             title = "Battery Card",
                             subtitle = "Level & charging status",
                             checked = cfg.showBattery,
                             onCheckedChange = { v -> update { it.copy(showBattery = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.MusicNote,
+                            icon = Icons.Rounded.MusicNote,
                             title = "Now Playing Card",
                             subtitle = "Album art, animated bars & playback controls",
                             checked = cfg.showMedia,
                             onCheckedChange = { v -> update { it.copy(showMedia = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.Alarm,
+                            icon = Icons.Rounded.Alarm,
                             title = "Next Alarm Card",
                             checked = cfg.showAlarm,
                             onCheckedChange = { v -> update { it.copy(showAlarm = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.EditNote,
+                            icon = Icons.Rounded.EditNote,
                             title = "Quick Note Card",
                             checked = cfg.showNote,
                             onCheckedChange = { v -> update { it.copy(showNote = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.ToggleOn,
+                            icon = Icons.Rounded.ToggleOn,
                             title = "Quick-Toggle Pills",
                             subtitle = "Flashlight, DND, Camera & Hub",
                             checked = cfg.showQuickToggles,
@@ -538,21 +537,21 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                     }
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.BlurOn,
+                            icon = Icons.Rounded.BlurOn,
                             title = "Blur Background",
                             subtitle = "Live window blur behind the widget frame (Android 12+)",
                             checked = cfg.blurBackground,
                             onCheckedChange = { v -> update { it.copy(blurBackground = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.VisibilityOff,
+                            icon = Icons.Rounded.VisibilityOff,
                             title = "Masked Mode",
                             subtitle = "Transparent wallpaper-tinted scrim instead of solid surface",
                             checked = cfg.maskedMode,
                             onCheckedChange = { v -> update { it.copy(maskedMode = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             title = "Remember Last Page",
                             checked = cfg.rememberPosition,
                             onCheckedChange = { v -> update { it.copy(rememberPosition = v) } },
@@ -565,43 +564,43 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                 PetalSettingsSection(title = "Visibility & Context Rules") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.Lock,
+                            icon = Icons.Rounded.Lock,
                             title = "Show on Main Lock Screen",
                             checked = cfg.showOnMainLockScreen,
                             onCheckedChange = { v -> update { it.copy(showOnMainLockScreen = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             title = "Show in Notification Shade",
                             checked = cfg.showInNotificationCenter,
                             onCheckedChange = { v -> update { it.copy(showInNotificationCenter = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Hide on Security / PIN Page",
                             checked = cfg.hideOnSecurityPage,
                             onCheckedChange = { v -> update { it.copy(hideOnSecurityPage = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.NotificationsOff,
+                            icon = Icons.Rounded.NotificationsOff,
                             title = "Hide When Notifications Present",
                             checked = cfg.hideOnNotifications,
                             onCheckedChange = { v -> update { it.copy(hideOnNotifications = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.VisibilityOff,
+                            icon = Icons.Rounded.VisibilityOff,
                             title = "Hide When Shade Expanded",
                             checked = cfg.hideOnNotificationShade,
                             onCheckedChange = { v -> update { it.copy(hideOnNotificationShade = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.ScreenRotation,
+                            icon = Icons.Rounded.ScreenRotation,
                             title = "Hide in Landscape",
                             checked = cfg.hideInLandscape,
                             onCheckedChange = { v -> update { it.copy(hideInLandscape = v) } },
                         )
                         action(
-                            icon = SpectraIcons.Apps,
+                            icon = Icons.Rounded.Apps,
                             title = "Hide on Specific Apps",
                             subtitle = if (cfg.hideOnApps.isEmpty()) "None selected" else "${cfg.hideOnApps.size} app(s) hidden",
                             actionLabel = "Choose",
@@ -642,27 +641,27 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                     }
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Add,
+                            icon = Icons.Rounded.Add,
                             title = "Add Widget to Drawer",
                             subtitle = "${cfg.drawerItems.size} widget(s) in drawer",
                             actionLabel = "Add",
                             onClick = { pickerTarget = WidgetTarget.DRAWER },
                         )
                         action(
-                            icon = SpectraIcons.Apps,
+                            icon = Icons.Rounded.Apps,
                             title = "Add Shortcut to Drawer",
                             actionLabel = "Add",
                             onClick = { shortcutTarget = WidgetTarget.DRAWER },
                         )
                         action(
-                            icon = SpectraIcons.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             title = "Open Drawer Preview",
                             actionLabel = "Open",
                             onClick = { LockscreenDrawerOverlay.openDrawer(context, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY) },
                         )
                         cfg.drawerItems.forEach { item ->
                             action(
-                                icon = if (item.kind == WidgetItemKind.SHORTCUT) SpectraIcons.Apps else SpectraIcons.Widgets,
+                                icon = if (item.kind == WidgetItemKind.SHORTCUT) Icons.Rounded.Apps else Icons.Rounded.Widgets,
                                 title = item.label,
                                 subtitle = "${item.colSpan}×${item.rowSpan} · Drawer",
                                 actionLabel = "Edit",
@@ -670,13 +669,13 @@ fun LockscreenWidgetsScreen(navController: NavController) {
                             )
                         }
                         toggle(
-                            icon = SpectraIcons.BlurOn,
+                            icon = Icons.Rounded.BlurOn,
                             title = "Drawer Background Blur",
                             checked = cfg.drawerBlurBackground,
                             onCheckedChange = { v -> update { it.copy(drawerBlurBackground = v) } },
                         )
                         toggle(
-                            icon = SpectraIcons.TouchApp,
+                            icon = Icons.Rounded.TouchApp,
                             title = "Close Drawer on Empty Tap",
                             checked = cfg.drawerCloseOnEmptyTap,
                             onCheckedChange = { v -> update { it.copy(drawerCloseOnEmptyTap = v) } },
@@ -704,7 +703,7 @@ private fun WidgetProviderPickerSheet(
     PetalBottomSheet(onDismissRequest = onDismiss, title = "Add Android Widget") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.Search,
+                icon = Icons.Rounded.Search,
                 label = "Search widgets or apps",
                 value = query,
                 onValueChange = { query = it },
@@ -716,7 +715,7 @@ private fun WidgetProviderPickerSheet(
                 items(filtered, key = { it.info.provider.flattenToString() }) { entry ->
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Widgets,
+                            icon = Icons.Rounded.Widgets,
                             title = entry.label,
                             subtitle = entry.pkgLabel,
                             actionLabel = "Add",
@@ -745,7 +744,7 @@ private fun ShortcutAppPickerSheet(
     PetalBottomSheet(onDismissRequest = onDismiss, title = "Add App Shortcut") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.Search,
+                icon = Icons.Rounded.Search,
                 label = "Search apps",
                 value = query,
                 onValueChange = { query = it },
@@ -757,7 +756,7 @@ private fun ShortcutAppPickerSheet(
                 items(filtered, key = { it.packageName }) { app ->
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Apps,
+                            icon = Icons.Rounded.Apps,
                             title = app.label,
                             subtitle = app.packageName,
                             actionLabel = "Add",
@@ -798,19 +797,19 @@ private fun EditWidgetItemSheet(
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PetalTonalButton(onClick = { onMove(-1) }, modifier = Modifier.weight(1f)) {
-                    Icon(SpectraIcons.ArrowUpward, null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.ArrowUpward, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Move Up", style = PetalText.button)
                 }
                 PetalTonalButton(onClick = { onMove(1) }, modifier = Modifier.weight(1f)) {
-                    Icon(SpectraIcons.ArrowDownward, null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.ArrowDownward, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Move Down", style = PetalText.button)
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PetalTonalButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
-                    Icon(SpectraIcons.Delete, null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Remove", style = PetalText.button)
                 }
@@ -840,7 +839,7 @@ private fun HideOnAppsSheet(
     PetalBottomSheet(onDismissRequest = onDismiss, title = "Hide on Apps") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.Search,
+                icon = Icons.Rounded.Search,
                 label = "Search apps",
                 value = query,
                 onValueChange = { query = it },
@@ -851,7 +850,7 @@ private fun HideOnAppsSheet(
             ) {
                 items(filtered, key = { it.packageName }) { app ->
                     PetalSettingsToggleRow(
-                        icon = SpectraIcons.Apps,
+                        icon = Icons.Rounded.Apps,
                         title = app.label,
                         subtitle = app.packageName,
                         checked = app.packageName in selected,

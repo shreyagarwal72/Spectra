@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -90,7 +89,7 @@ fun CustomSoundsScreen(navController: NavController) {
                     title = "Custom Event Sounds",
                     subtitle = "Assign custom audio files to system events",
                     statusText = "$activeCount of 4 active",
-                    icon = SpectraIcons.AutoMirrored.VolumeUp,
+                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
                     statusActive = activeCount > 0,
                 )
             }
@@ -98,7 +97,7 @@ fun CustomSoundsScreen(navController: NavController) {
             if (!accessibilityOk) {
                 item(key = "a11y_warn") {
                     PetalInfoCard(
-                        icon = SpectraIcons.AccessibilityNew,
+                        icon = Icons.Rounded.AccessibilityNew,
                         title = "Accessibility Required for Tap Sound",
                         subtitle = "Tap sounds use the Accessibility Service to detect screen touches. Enable it to use this feature.",
                         isError = true,
@@ -129,7 +128,7 @@ fun CustomSoundsScreen(navController: NavController) {
                             onCheckedChange = onToggle,
                         )
                         action(
-                            icon = SpectraIcons.FolderOpen,
+                            icon = Icons.Rounded.FolderOpen,
                             title = "Sound File",
                             subtitle = if (fileUri.isEmpty()) "No file selected — tap Browse" else Uri.parse(fileUri).lastPathSegment ?: "File selected",
                             actionLabel = "Browse",
@@ -142,7 +141,7 @@ fun CustomSoundsScreen(navController: NavController) {
             item(key = "tap") {
                 soundSection(
                     sectionTitle = "Tap Sound",
-                    icon = SpectraIcons.TouchApp,
+                    icon = Icons.Rounded.TouchApp,
                     toggleLabel = "Custom Tap Sound",
                     toggleSub = "Play sound on every screen tap",
                     enabled = tapEnabled && accessibilityOk,
@@ -155,7 +154,7 @@ fun CustomSoundsScreen(navController: NavController) {
             item(key = "lock") {
                 soundSection(
                     sectionTitle = "Lock Sound",
-                    icon = SpectraIcons.Lock,
+                    icon = Icons.Rounded.Lock,
                     toggleLabel = "Screen Lock Sound",
                     toggleSub = "Sound when screen locks",
                     enabled = lockEnabled,
@@ -168,7 +167,7 @@ fun CustomSoundsScreen(navController: NavController) {
             item(key = "unlock") {
                 soundSection(
                     sectionTitle = "Unlock Sound",
-                    icon = SpectraIcons.LockOpen,
+                    icon = Icons.Rounded.LockOpen,
                     toggleLabel = "Unlock Sound",
                     toggleSub = "After PIN/biometric unlock",
                     enabled = unlockEnabled,
@@ -181,7 +180,7 @@ fun CustomSoundsScreen(navController: NavController) {
             item(key = "charge") {
                 soundSection(
                     sectionTitle = "Charging Sound",
-                    icon = SpectraIcons.BatteryChargingFull,
+                    icon = Icons.Rounded.BatteryChargingFull,
                     toggleLabel = "Charging Connect Sound",
                     toggleSub = "Plays when charger is plugged in",
                     enabled = chargeEnabled,
@@ -193,7 +192,7 @@ fun CustomSoundsScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "How it works",
                     subtitle = "Tap/unlock sounds use the Accessibility Service. Lock/charge sounds use broadcast receivers. Unlock fires only after successful biometric or PIN auth.",
                     isError = false,

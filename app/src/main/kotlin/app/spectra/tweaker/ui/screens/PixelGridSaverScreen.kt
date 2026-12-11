@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import android.content.Intent
@@ -124,7 +123,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                     else
                         "Turns completely off physical subpixels on OLED screens",
                     statusText = if (isEnabled) "Active" else "Standby",
-                    icon = SpectraIcons.GridView,
+                    icon = Icons.Rounded.GridView,
                     statusActive = isEnabled,
                 )
             }
@@ -133,7 +132,7 @@ fun PixelGridSaverScreen(navController: NavController) {
             if (!hasPermission) {
                 item(key = "perm_warning") {
                     PetalInfoCard(
-                        icon = SpectraIcons.Shield,
+                        icon = Icons.Rounded.Shield,
                         title = "Overlay Permission Required",
                         subtitle = "Spectra needs 'Display over other apps' to project the repeating 1px black subpixel mesh.",
                         isError = true,
@@ -144,7 +143,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                     PetalSettingsSection(title = "Permission Setup") {
                         PetalRowGroup {
                             action(
-                                icon = SpectraIcons.AutoMirrored.OpenInNew,
+                                icon = Icons.AutoMirrored.Rounded.OpenInNew,
                                 title = "Grant Overlay Permission",
                                 subtitle = "Open system settings to allow drawing over apps",
                                 actionLabel = "Grant",
@@ -168,7 +167,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 PetalSettingsSection(title = "Display Mesh") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.PowerSettingsNew,
+                            icon = Icons.Rounded.PowerSettingsNew,
                             title = "Enable Pixel Grid",
                             subtitle = if (isEnabled) "Active across system and all apps" else "Tap to activate black subpixel grid",
                             checked = isEnabled,
@@ -224,7 +223,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 val currentDesc = DENSITY_OPTIONS.find { it.mode == gridMode }?.description
                     ?: "Standard subpixel reduction."
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "Selected Profile",
                     subtitle = currentDesc,
                     isError = false,
@@ -236,7 +235,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                 PetalSettingsSection(title = "Battery Automation") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.BatteryChargingFull,
+                            icon = Icons.Rounded.BatteryChargingFull,
                             title = "Auto-Enable on Low Battery",
                             subtitle = "Automatically project grid when unplugged and battery is low",
                             checked = autoBattery,
@@ -254,7 +253,7 @@ fun PixelGridSaverScreen(navController: NavController) {
                             }
                         )
                         slider(
-                            icon = SpectraIcons.BatteryAlert,
+                            icon = Icons.Rounded.BatteryAlert,
                             title = "Trigger Battery Level",
                             valueLabel = "${batteryThreshold.toInt()}%",
                             value = batteryThreshold,
@@ -275,7 +274,7 @@ fun PixelGridSaverScreen(navController: NavController) {
             // Explanatory Details
             item(key = "how_it_works") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Check,
+                    icon = Icons.Rounded.Check,
                     title = "How OLED Power Saving Works",
                     subtitle = "Unlike LCD panels which use a uniform backlight, AMOLED and OLED displays illuminate every subpixel individually. True black (#000000) pixels are completely unpowered. By blanking 11% to 50% of screen pixels in an un-interpolated repeating mesh, battery drain drops proportionally without degrading touch responsiveness.",
                     isError = false,

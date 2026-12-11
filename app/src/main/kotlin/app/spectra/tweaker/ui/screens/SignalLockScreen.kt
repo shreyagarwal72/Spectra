@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
@@ -147,19 +146,19 @@ fun SignalLockScreen(navController: NavController) {
                     title = conn?.ssid ?: "No Wi-Fi",
                     subtitle = conn?.let { "${bandOf(it.freqMhz).label} · ${it.rssi} dBm" } ?: "Connect to Wi-Fi and turn on location",
                     statusText = if (snap.lockOn) "Lock on" else "Lock off",
-                    icon = SpectraIcons.Wifi,
+                    icon = Icons.Rounded.Wifi,
                     statusActive = snap.lockOn,
                 )
             }
             if (!fine) item(key = "perm") {
                 PetalInfoCard(
-                    icon = SpectraIcons.LocationOn, title = "Location needed",
+                    icon = Icons.Rounded.LocationOn, title = "Location needed",
                     subtitle = "Android only shows Wi-Fi networks to apps with precise location.",
                     isError = true, actionLabel = "Allow", onAction = { askForeground() },
                 )
             } else if (!background) item(key = "perm_bg") {
                 PetalInfoCard(
-                    icon = SpectraIcons.LocationOn, title = "Allow location all the time",
+                    icon = Icons.Rounded.LocationOn, title = "Allow location all the time",
                     subtitle = "Needed so the lock keeps working in the background.",
                     isError = true, actionLabel = "Open settings", onAction = { openAppSettings() },
                 )
@@ -168,7 +167,7 @@ fun SignalLockScreen(navController: NavController) {
                 PetalSettingsSection(title = "Locked networks") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.Lock, title = "Band lock",
+                            icon = Icons.Rounded.Lock, title = "Band lock",
                             subtitle = "Falls back to normal Wi-Fi if your band drops",
                             checked = snap.lockOn,
                             onCheckedChange = { on -> scope.launch(Dispatchers.IO) { BandLockActions.setEnabled(context, on) } },
@@ -176,7 +175,7 @@ fun SignalLockScreen(navController: NavController) {
                     }
                     snap.networks.forEach { net ->
                         PetalInfoCard(
-                            icon = SpectraIcons.Wifi, title = "${net.ssid} · ${net.target.label}",
+                            icon = Icons.Rounded.Wifi, title = "${net.ssid} · ${net.target.label}",
                             subtitle = if (net.authFailed) "Wrong password. Remove and add again." else statusLabel(snap.lockOn, net.state, conn),
                             isError = net.authFailed, actionLabel = "Remove",
                             onAction = { scope.launch(Dispatchers.IO) { BandLockActions.remove(context, net.ssid) } },
@@ -197,7 +196,7 @@ fun SignalLockScreen(navController: NavController) {
                         }
                     }
                     if (security?.needsPassword == true) PetalGroupTextFieldRow(
-                        icon = SpectraIcons.Lock, label = "Wi-Fi password", value = password,
+                        icon = Icons.Rounded.Lock, label = "Wi-Fi password", value = password,
                         onValueChange = { password = it }, position = PetalGroupPosition.MIDDLE,
                         supportingText = "At least 8 characters. Stored encrypted on this phone.",
                     )
@@ -231,7 +230,7 @@ fun SignalLockScreen(navController: NavController) {
             item(key = "cell") {
                 PetalSettingsSection(title = "Mobile network (Shizuku)") {
                     if (!shizukuReady) PetalInfoCard(
-                        icon = SpectraIcons.Warning, title = "Shizuku required",
+                        icon = Icons.Rounded.Warning, title = "Shizuku required",
                         subtitle = "Grant Shizuku to change the mobile network mode.",
                         isError = true, actionLabel = "Grant", onAction = { ShizukuManager.requestPermission() },
                     )
@@ -249,13 +248,13 @@ fun SignalLockScreen(navController: NavController) {
                     }
                     failure?.let {
                         PetalInfoCard(
-                            icon = SpectraIcons.Warning, title = "Mode not confirmed",
+                            icon = Icons.Rounded.Warning, title = "Mode not confirmed",
                             subtitle = "$it\nCheck Phone Radio Info below.",
                             isError = true, actionLabel = "Return to Auto", onAction = { applyMode(CellularMode.AUTO) },
                         )
                     }
                     PetalRowGroup {
-                        nav(icon = SpectraIcons.SettingsInputAntenna, title = "Phone Radio Info", subtitle = "Android's hidden network test menu", onClick = { openRadioInfo() })
+                        nav(icon = Icons.Rounded.SettingsInputAntenna, title = "Phone Radio Info", subtitle = "Android's hidden network test menu", onClick = { openRadioInfo() })
                     }
                 }
             }

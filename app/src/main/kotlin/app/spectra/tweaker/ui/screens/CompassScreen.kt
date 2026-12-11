@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.Manifest
 import android.content.Context
@@ -250,12 +249,12 @@ fun CompassScreen(navController: NavController) {
                 val isLevel = kotlin.math.abs(pitch) < 2f && kotlin.math.abs(roll) < 2f
                 PetalSettingsSection(title = "Orientation & Level") {
                     PetalRowGroup {
-                        stat(icon = SpectraIcons.Explore, label = "Bearing", value = "$dir (${azimuth.toInt()}°)")
-                        stat(icon = SpectraIcons.Straighten, label = "Surface Level", value = if (isLevel) "Level" else "Tilted")
-                        stat(icon = SpectraIcons.AutoMirrored.RotateLeft, label = "Pitch", value = "${pitch.toInt()}°")
-                        stat(icon = SpectraIcons.AutoMirrored.RotateRight, label = "Roll", value = "${roll.toInt()}°")
+                        stat(icon = Icons.Rounded.Explore, label = "Bearing", value = "$dir (${azimuth.toInt()}°)")
+                        stat(icon = Icons.Rounded.Straighten, label = "Surface Level", value = if (isLevel) "Level" else "Tilted")
+                        stat(icon = Icons.AutoMirrored.Rounded.RotateLeft, label = "Pitch", value = "${pitch.toInt()}°")
+                        stat(icon = Icons.AutoMirrored.Rounded.RotateRight, label = "Roll", value = "${roll.toInt()}°")
                         if (lux >= 0f) {
-                            stat(icon = SpectraIcons.LightMode, label = "Ambient Light", value = "${lux.toInt()} lux")
+                            stat(icon = Icons.Rounded.LightMode, label = "Ambient Light", value = "${lux.toInt()} lux")
                         }
                     }
                 }
@@ -271,12 +270,12 @@ fun CompassScreen(navController: NavController) {
                 PetalSettingsSection(title = "3-Axis Magnetometer") {
                     PetalRowGroup {
                         progress(
-                            icon = SpectraIcons.Sensors,
+                            icon = Icons.Rounded.Sensors,
                             title = "Magnetic Field Strength ($magnetLabel)",
                             subtitle = "${"%.1f".format(magStrength)} µT (0 – 120+ µT)",
                             progress = (magStrength / 120f).coerceIn(0f, 1f),
                         )
-                        stat(icon = SpectraIcons.Sensors, label = "X / Y / Z (µT)", value = "${rawX.toInt()} / ${rawY.toInt()} / ${rawZ.toInt()}")
+                        stat(icon = Icons.Rounded.Sensors, label = "X / Y / Z (µT)", value = "${rawX.toInt()} / ${rawY.toInt()} / ${rawZ.toInt()}")
                     }
                 }
             }
@@ -285,7 +284,7 @@ fun CompassScreen(navController: NavController) {
                 PetalSettingsSection(title = "Acoustic Decibel Meter") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.Mic,
+                            icon = Icons.Rounded.Mic,
                             title = "Live Sound Level (dB)",
                             subtitle = if (dbMeterActive) "${"%.1f".format(decibels)} dB SPL" else "Tap to measure ambient noise",
                             checked = dbMeterActive,
@@ -300,7 +299,7 @@ fun CompassScreen(navController: NavController) {
                         )
                         if (dbMeterActive) {
                             progress(
-                                icon = SpectraIcons.Mic,
+                                icon = Icons.Rounded.Mic,
                                 title = "Ambient Noise",
                                 subtitle = "${"%.1f".format(decibels)} dB (0 – 110 dB)",
                                 progress = (decibels / 110f).coerceIn(0f, 1f),
@@ -312,7 +311,7 @@ fun CompassScreen(navController: NavController) {
 
             item(key = "calibration") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "Calibration",
                     subtitle = "Move your phone in a figure-8 pattern to calibrate. Keep away from metal objects for accurate readings.",
                     isError = false,

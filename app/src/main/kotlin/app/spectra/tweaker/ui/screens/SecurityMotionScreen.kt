@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -155,9 +154,9 @@ fun SecurityMotionScreen(navController: NavController) {
                         else -> "Disarmed"
                     },
                     icon = when {
-                        alarmActive -> SpectraIcons.Warning
-                        countdown > 0 -> SpectraIcons.Timer
-                        else -> SpectraIcons.Security
+                        alarmActive -> Icons.Rounded.Warning
+                        countdown > 0 -> Icons.Rounded.Timer
+                        else -> Icons.Rounded.Security
                     },
                     statusActive = enabled || alarmActive,
                     actionLabel = if (alarmActive) "Stop Alarm" else null,
@@ -175,7 +174,7 @@ fun SecurityMotionScreen(navController: NavController) {
                 PetalSettingsSection(title = "Motion Guard") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.Lock,
+                            icon = Icons.Rounded.Lock,
                             title = "Enable Motion Guard",
                             subtitle = "Sound alarm if device is moved",
                             checked = enabled,
@@ -184,7 +183,7 @@ fun SecurityMotionScreen(navController: NavController) {
                             },
                         )
                         slider(
-                            icon = SpectraIcons.Sensors,
+                            icon = Icons.Rounded.Sensors,
                             title = "Sensitivity",
                             subtitle = "Movement threshold",
                             valueLabel = sensLabel,
@@ -203,7 +202,7 @@ fun SecurityMotionScreen(navController: NavController) {
                 PetalSettingsSection(title = "Alarm Sound") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.AutoMirrored.VolumeUp,
+                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
                             title = "Alarm Sound",
                             subtitle = "Play loud alarm when motion detected",
                             checked = soundEnabled,
@@ -213,7 +212,7 @@ fun SecurityMotionScreen(navController: NavController) {
                         )
                         if (soundEnabled) {
                             action(
-                                icon = SpectraIcons.FolderOpen,
+                                icon = Icons.Rounded.FolderOpen,
                                 title = "Custom Sound",
                                 subtitle = if (alarmUri.isEmpty()) "Default alarm ringtone" else Uri.parse(alarmUri).lastPathSegment ?: "Custom file",
                                 actionLabel = "Browse",
@@ -221,7 +220,7 @@ fun SecurityMotionScreen(navController: NavController) {
                             )
                             if (alarmUri.isNotEmpty()) {
                                 action(
-                                    icon = SpectraIcons.RestartAlt,
+                                    icon = Icons.Rounded.RestartAlt,
                                     title = "Reset Alarm Sound",
                                     subtitle = "Restore default alarm ringtone",
                                     actionLabel = "Reset",
@@ -229,7 +228,7 @@ fun SecurityMotionScreen(navController: NavController) {
                                 )
                             }
                             action(
-                                icon = SpectraIcons.PlayArrow,
+                                icon = Icons.Rounded.PlayArrow,
                                 title = "Test Alarm Sound",
                                 subtitle = "Preview alarm playback",
                                 actionLabel = "Test",
@@ -237,7 +236,7 @@ fun SecurityMotionScreen(navController: NavController) {
                             )
                             if (alarmActive) {
                                 action(
-                                    icon = SpectraIcons.Close,
+                                    icon = Icons.Rounded.Close,
                                     title = "Stop Alarm",
                                     subtitle = "Silence active alarm",
                                     actionLabel = "Stop",
@@ -256,7 +255,7 @@ fun SecurityMotionScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "5-Second Arm Delay",
                     subtitle = "After enabling, you have 5 seconds to place the device. The alarm will sound and your screen will alert you if motion is detected.",
                     isError = false,

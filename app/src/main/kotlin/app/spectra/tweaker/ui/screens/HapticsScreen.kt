@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
 import android.os.Build
@@ -105,7 +104,7 @@ fun HapticsScreen(navController: NavController) {
                     title = "Custom Haptic Engine",
                     subtitle = "Custom feedback for taps and scrolling",
                     statusText = if (enabled) "Active" else "Disabled",
-                    icon = SpectraIcons.Vibration,
+                    icon = Icons.Rounded.Vibration,
                     statusActive = enabled,
                 )
             }
@@ -113,7 +112,7 @@ fun HapticsScreen(navController: NavController) {
             if (!accessibilityEnabled) {
                 item(key = "a11y_warn") {
                     PetalInfoCard(
-                        icon = SpectraIcons.Warning,
+                        icon = Icons.Rounded.Warning,
                         title = "Accessibility Service not enabled",
                         subtitle = "Required for custom haptics",
                         isError = true,
@@ -127,7 +126,7 @@ fun HapticsScreen(navController: NavController) {
                 PetalSettingsSection(title = "Haptic Feedback") {
                     PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.TouchApp,
+                            icon = Icons.Rounded.TouchApp,
                             title = "Custom Tap Haptics",
                             subtitle = "Haptic feedback on every tap",
                             checked = enabled,
@@ -140,7 +139,7 @@ fun HapticsScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = SpectraIcons.Gesture,
+                            icon = Icons.Rounded.Gesture,
                             title = "Haptics While Scrolling",
                             subtitle = "Gentle ticks while scrolling",
                             checked = scrollEnabled,
@@ -149,7 +148,7 @@ fun HapticsScreen(navController: NavController) {
                             },
                         )
                         slider(
-                            icon = SpectraIcons.Tune,
+                            icon = Icons.Rounded.Tune,
                             title = "Tap Intensity",
                             subtitle = "Vibration amplitude for tap events",
                             valueLabel = "${tapIntensity}/255",
@@ -160,7 +159,7 @@ fun HapticsScreen(navController: NavController) {
                             valueRange = 10f..255f,
                         )
                         slider(
-                            icon = SpectraIcons.Tune,
+                            icon = Icons.Rounded.Tune,
                             title = "Scroll Intensity",
                             subtitle = "Vibration amplitude while scrolling",
                             valueLabel = "${scrollIntensity}/255",
@@ -198,7 +197,7 @@ fun HapticsScreen(navController: NavController) {
                             }
                         }
                         action(
-                            icon = SpectraIcons.Vibration,
+                            icon = Icons.Rounded.Vibration,
                             title = "Test Haptic",
                             subtitle = "Preview ${patterns.getOrElse(selectedPattern) { "Click" }} pattern",
                             actionLabel = "Test",
@@ -222,7 +221,7 @@ fun HapticsScreen(navController: NavController) {
 
             item(key = "ever_haptics") {
                 app.spectra.tweaker.ui.m3e.PetalGroupRow(
-                    icon = SpectraIcons.Vibration,
+                    icon = Icons.Rounded.Vibration,
                     title = "Download Ever Haptics",
                     subtitle = "Get the full system-wide haptics engine (github.com/hari161008/Ever-Haptics)",
                     position = app.spectra.tweaker.ui.m3e.PetalGroupPosition.SINGLE,

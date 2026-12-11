@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
@@ -111,7 +110,7 @@ fun PrivacyGuardScreen(navController: NavController) {
             PetalRowGroup {
                 buckets.forEach { (bucket, label) ->
                     action(
-                        icon = SpectraIcons.BatterySaver,
+                        icon = Icons.Rounded.BatterySaver,
                         title = label,
                         subtitle = pkgName,
                         actionLabel = "Set",
@@ -151,7 +150,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                     title = "Privacy & Standby Guard",
                     subtitle = "Wipe clipboard, audit camera/mic clients, and restrict background standby",
                     statusText = if (clipSecs > 0) "Auto-clear ${clipSecs}s" else "Manual",
-                    icon = SpectraIcons.Security,
+                    icon = Icons.Rounded.Security,
                     statusActive = clipSecs > 0 || shizukuReady,
                 )
             }
@@ -169,7 +168,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                 PetalSettingsSection(title = "Anti-Theft & SOS") {
                     app.spectra.tweaker.ui.m3e.PetalRowGroup {
                         toggle(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Per-App Lock",
                             subtitle = "Require biometric or device PIN for locked apps",
                             checked = appLockOn,
@@ -179,7 +178,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "SIM-Swap Guard",
                             subtitle = "Trigger SOS alert if SIM card is removed",
                             checked = simGuardOn,
@@ -189,7 +188,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Charger Tamper Guard",
                             subtitle = "Alert if charger is unplugged while locked",
                             checked = chargerGuardOn,
@@ -199,7 +198,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             },
                         )
                         toggle(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Low-Battery Location Ping",
                             subtitle = "Text your last location to SOS contacts when battery is critically low",
                             checked = lowBatPingOn,
@@ -209,14 +208,14 @@ fun PrivacyGuardScreen(navController: NavController) {
                             },
                         )
                         action(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Fake Shutdown",
                             subtitle = "Configure auto-trigger, PIN, duress SOS, and shutdown look",
                             actionLabel = "Open",
                             onClick = { navController.navigate(app.spectra.tweaker.ui.navigation.Screen.FakeShutdown.route) },
                         )
                         action(
-                            icon = SpectraIcons.Security,
+                            icon = Icons.Rounded.Security,
                             title = "Trigger Emergency SOS",
                             subtitle = "Dispatch SOS alert",
                             onClick = {
@@ -254,7 +253,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow(
-                                    icon = SpectraIcons.Security,
+                                    icon = Icons.Rounded.Security,
                                     label = "Phone number",
                                     value = newContact,
                                     onValueChange = { newContact = it },
@@ -295,7 +294,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                     app.spectra.tweaker.ui.m3e.PetalRowGroup {
                         lockable.forEach { (label, pkg) ->
                             toggle(
-                                icon = SpectraIcons.Security,
+                                icon = Icons.Rounded.Security,
                                 title = label,
                                 subtitle = pkg,
                                 checked = pkg in locked,
@@ -338,7 +337,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                     }
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.ContentPasteOff,
+                            icon = Icons.Rounded.ContentPasteOff,
                             title = "Clear Clipboard Now",
                             subtitle = "Immediately erase sensitive OTPs & passwords",
                             actionLabel = "Wipe",
@@ -351,10 +350,10 @@ fun PrivacyGuardScreen(navController: NavController) {
             item(key = "sensor_log") {
                 PetalSettingsSection(title = "Camera & Mic Usage Log (Shizuku)") {
                     PetalRowGroup {
-                        stat(icon = SpectraIcons.CameraAlt, label = "Camera Clients", value = cameraStatus)
-                        stat(icon = SpectraIcons.Mic, label = "Audio / Mic Clients", value = micStatus)
+                        stat(icon = Icons.Rounded.CameraAlt, label = "Camera Clients", value = cameraStatus)
+                        stat(icon = Icons.Rounded.Mic, label = "Audio / Mic Clients", value = micStatus)
                         action(
-                            icon = SpectraIcons.CleaningServices,
+                            icon = Icons.Rounded.CleaningServices,
                             title = "Scan Recent Sensor Access",
                             subtitle = if (shizukuReady) "Query dumpsys media.camera & audio" else "Requires Shizuku permission",
                             actionLabel = "Scan",
@@ -379,7 +378,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                     PetalRowGroup {
                         userApps.forEach { (name, pkg) ->
                             action(
-                                icon = SpectraIcons.Android,
+                                icon = Icons.Rounded.Android,
                                 title = name,
                                 subtitle = pkg,
                                 actionLabel = "Bucket",
@@ -396,7 +395,7 @@ fun PrivacyGuardScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "Granular Battery & Privacy Control",
                     subtitle = "Standby buckets restrict background jobs without disabling or freezing apps.",
                     isError = false,

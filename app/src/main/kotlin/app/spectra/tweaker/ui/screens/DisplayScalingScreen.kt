@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
 import android.provider.Settings
@@ -312,7 +311,7 @@ fun DisplayScalingScreen(navController: NavController) {
                     title = "$activeWidthDp dp · $activeDpi DPI",
                     subtitle = "Global & per-app display density scaling",
                     statusText = backendLabel,
-                    icon = SpectraIcons.AspectRatio,
+                    icon = Icons.Rounded.AspectRatio,
                     statusActive = canApply,
                 )
             }
@@ -320,7 +319,7 @@ fun DisplayScalingScreen(navController: NavController) {
             if (!canApply) {
                 item(key = "warn") {
                     PetalInfoCard(
-                        icon = SpectraIcons.Warning,
+                        icon = Icons.Rounded.Warning,
                         title = "Permission Required",
                         subtitle = "Grant Shizuku, Root, or WRITE_SECURE_SETTINGS to adjust display scaling.",
                         isError = true,
@@ -351,7 +350,7 @@ fun DisplayScalingScreen(navController: NavController) {
                     }
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.RestartAlt,
+                            icon = Icons.Rounded.RestartAlt,
                             title = "Reset to Stock Scaling",
                             subtitle = "Restore OEM default display density",
                             actionLabel = "Reset",
@@ -367,7 +366,7 @@ fun DisplayScalingScreen(navController: NavController) {
                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             PetalGroupTextFieldRow(
-                                icon = SpectraIcons.AspectRatio,
+                                icon = Icons.Rounded.AspectRatio,
                                 label = "Smallest Width (${DisplayScalingManager.MIN_SMALLEST_WIDTH}–${DisplayScalingManager.MAX_SMALLEST_WIDTH} dp)",
                                 value = widthInput,
                                 onValueChange = { widthInput = it.filter { ch -> ch.isDigit() } },
@@ -389,7 +388,7 @@ fun DisplayScalingScreen(navController: NavController) {
                     PetalGroupContainerCard(position = PetalGroupPosition.BOTTOM) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             PetalGroupTextFieldRow(
-                                icon = SpectraIcons.Tune,
+                                icon = Icons.Rounded.Tune,
                                 label = "Display Density (${DisplayScalingManager.MIN_DENSITY}–${DisplayScalingManager.MAX_DENSITY} DPI)",
                                 value = dpiInput,
                                 onValueChange = { dpiInput = it.filter { ch -> ch.isDigit() } },
@@ -415,7 +414,7 @@ fun DisplayScalingScreen(navController: NavController) {
                 PetalSettingsSection(title = "Saved Width Presets") {
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Add,
+                            icon = Icons.Rounded.Add,
                             title = "Create Width Preset",
                             subtitle = "Save custom dp presets for one-tap & Quick Settings tile cycling",
                             actionLabel = "Add",
@@ -424,7 +423,7 @@ fun DisplayScalingScreen(navController: NavController) {
                         presets.forEach { preset ->
                             val eqDpi = DisplayScalingManager.densityForSmallestWidth(context, preset.widthDp)
                             action(
-                                icon = SpectraIcons.Bookmark,
+                                icon = Icons.Rounded.Bookmark,
                                 title = preset.name,
                                 subtitle = "${preset.widthDp} dp (~$eqDpi DPI)",
                                 actionLabel = "Apply",
@@ -432,7 +431,7 @@ fun DisplayScalingScreen(navController: NavController) {
                                 onClick = { applyGlobalWidth(preset.widthDp, "${preset.name} (${preset.widthDp} dp)") },
                             )
                             action(
-                                icon = SpectraIcons.Delete,
+                                icon = Icons.Rounded.Delete,
                                 title = "Delete ${preset.name}",
                                 subtitle = "Remove saved preset",
                                 actionLabel = "Delete",
@@ -448,7 +447,7 @@ fun DisplayScalingScreen(navController: NavController) {
                 PetalSettingsSection(title = "Per-App Display Scaling") {
                     if (!a11yActive && perAppOverrides.isNotEmpty()) {
                         PetalInfoCard(
-                            icon = SpectraIcons.AccessibilityNew,
+                            icon = Icons.Rounded.AccessibilityNew,
                             title = "Accessibility Service Inactive",
                             subtitle = "Enable Spectra Accessibility Service so per-app scaling activates automatically when switching apps.",
                             isError = true,
@@ -463,7 +462,7 @@ fun DisplayScalingScreen(navController: NavController) {
                     }
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Apps,
+                            icon = Icons.Rounded.Apps,
                             title = "Configure Per-App Width",
                             subtitle = if (perAppOverrides.isEmpty()) {
                                 "Set a custom smallest width (dp) for individual apps"
@@ -477,7 +476,7 @@ fun DisplayScalingScreen(navController: NavController) {
                             val appLabel = installedApps.firstOrNull { it.packageName == pkg }?.label ?: pkg
                             val eqDpi = DisplayScalingManager.densityForSmallestWidth(context, widthDp)
                             action(
-                                icon = SpectraIcons.Tune,
+                                icon = Icons.Rounded.Tune,
                                 title = appLabel,
                                 subtitle = "$widthDp dp (~$eqDpi DPI) · $pkg",
                                 actionLabel = "Edit",
@@ -486,7 +485,7 @@ fun DisplayScalingScreen(navController: NavController) {
                         }
                         if (perAppOverrides.isNotEmpty()) {
                             action(
-                                icon = SpectraIcons.RestartAlt,
+                                icon = Icons.Rounded.RestartAlt,
                                 title = "Clear All Per-App Overrides",
                                 subtitle = "Remove all per-app width rules and compat overrides",
                                 actionLabel = "Clear",
@@ -503,7 +502,7 @@ fun DisplayScalingScreen(navController: NavController) {
 
             item(key = "info") {
                 PetalInfoCard(
-                    icon = SpectraIcons.Info,
+                    icon = Icons.Rounded.Info,
                     title = "15-Second Safety Auto-Revert & QS Tile",
                     subtitle = "Global scaling via Shizuku/Root opens a 15-second confirmation sheet. You can also add Spectra's \"Display Scale\" tile to Quick Settings to cycle saved presets.",
                     isError = false,
@@ -532,13 +531,13 @@ private fun AddWidthPresetSheet(
     PetalBottomSheet(onDismissRequest = onDismiss, title = "New Width Preset") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.Bookmark,
+                icon = Icons.Rounded.Bookmark,
                 label = "Preset Name (e.g. Gaming, Reading)",
                 value = name,
                 onValueChange = { name = it },
             )
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.AspectRatio,
+                icon = Icons.Rounded.AspectRatio,
                 label = "Smallest Width (${DisplayScalingManager.MIN_SMALLEST_WIDTH}–${DisplayScalingManager.MAX_SMALLEST_WIDTH} dp)",
                 value = widthText,
                 onValueChange = { widthText = it.filter { ch -> ch.isDigit() } },
@@ -577,7 +576,7 @@ private fun PerAppPickerSheet(
     PetalBottomSheet(onDismissRequest = onDismiss, title = "Choose App") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.Search,
+                icon = Icons.Rounded.Search,
                 label = "Search apps",
                 value = query,
                 onValueChange = { query = it },
@@ -590,7 +589,7 @@ private fun PerAppPickerSheet(
                     val current = overrides[app.packageName]
                     PetalRowGroup {
                         action(
-                            icon = SpectraIcons.Apps,
+                            icon = Icons.Rounded.Apps,
                             title = app.label,
                             subtitle = if (current != null) "$current dp · ${app.packageName}" else app.packageName,
                             actionLabel = if (current != null) "Edit" else "Set",
@@ -624,7 +623,7 @@ private fun PerAppWidthEditSheet(
                 style = PetalText.dialogBody,
             )
             PetalGroupTextFieldRow(
-                icon = SpectraIcons.AspectRatio,
+                icon = Icons.Rounded.AspectRatio,
                 label = "Smallest Width (dp)",
                 value = widthText,
                 onValueChange = { widthText = it.filter { ch -> ch.isDigit() } },

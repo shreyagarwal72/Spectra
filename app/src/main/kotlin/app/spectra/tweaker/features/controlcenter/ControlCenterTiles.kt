@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.ComponentName
 import android.content.Context
@@ -136,43 +135,43 @@ object CcTiles {
     const val CUSTOM_PREFIX = "c!"
 
     val all: List<CcTileSpec> = listOf(
-        CcTileSpec(INTERNET, "Internet", SpectraIcons.Wifi, SpectraIcons.WifiOff, defaultWide = true, hasDetails = true),
-        CcTileSpec(BLUETOOTH, "Bluetooth", SpectraIcons.Bluetooth, SpectraIcons.BluetoothDisabled, defaultWide = true, hasDetails = true),
-        CcTileSpec(DND, "Do Not Disturb", SpectraIcons.DoNotDisturbOn, defaultWide = true, hasDetails = true, shortLabel = "DND"),
-        CcTileSpec(DARK, "Dark theme", SpectraIcons.DarkMode, defaultWide = true, shortLabel = "Dark"),
-        CcTileSpec(FLASHLIGHT, "Flashlight", SpectraIcons.FlashlightOn, SpectraIcons.FlashlightOff, hasDetails = true),
-        CcTileSpec(AIRPLANE, "Airplane mode", SpectraIcons.AirplanemodeActive, shortLabel = "Airplane"),
-        CcTileSpec(ROTATE, "Auto-rotate", SpectraIcons.ScreenRotation),
-        CcTileSpec(SAVER, "Battery Saver", SpectraIcons.BatterySaver, shortLabel = "Saver"),
-        CcTileSpec(LOCATION, "Location", SpectraIcons.LocationOn, SpectraIcons.LocationOff),
-        CcTileSpec(DATA, "Mobile data", SpectraIcons.SignalCellularAlt),
-        CcTileSpec(HOTSPOT, "Hotspot", SpectraIcons.WifiTethering, hasDetails = true),
-        CcTileSpec(NFC, "NFC", SpectraIcons.Nfc),
-        CcTileSpec(PRIVATE_DNS, "Private DNS", SpectraIcons.Dns, shortLabel = "DNS"),
-        CcTileSpec(INVERSION, "Color inversion", SpectraIcons.InvertColors, shortLabel = "Invert"),
-        CcTileSpec(NIGHT_LIGHT, "Night Light", SpectraIcons.NightlightRound, shortLabel = "Night"),
-        CcTileSpec(EXTRA_DIM, "Extra dim", SpectraIcons.BrightnessLow, shortLabel = "Extra dim"),
-        CcTileSpec(ONE_HANDED, "One-handed", SpectraIcons.Smartphone, shortLabel = "1-handed"),
-        CcTileSpec(MIC_ACCESS, "Mic access", SpectraIcons.Mic, SpectraIcons.MicOff, shortLabel = "Mic"),
-        CcTileSpec(CAMERA_ACCESS, "Camera access", SpectraIcons.Videocam, SpectraIcons.VideocamOff, shortLabel = "Camera"),
-        CcTileSpec(DEVICE_CONTROLS, "Device controls", SpectraIcons.DevicesOther, kind = CcKind.ACTION, shortLabel = "Controls"),
-        CcTileSpec(QR_SCANNER, "QR scanner", SpectraIcons.QrCodeScanner, kind = CcKind.ACTION, shortLabel = "QR scan"),
-        CcTileSpec(SCREEN_RECORD, "Screen record", SpectraIcons.FiberManualRecord, kind = CcKind.ACTION, shortLabel = "Record"),
-        CcTileSpec(WORK_PROFILE, "Work profile", SpectraIcons.Work, kind = CcKind.ACTION, shortLabel = "Work"),
-        CcTileSpec(COLOR_CORRECTION, "Color correction", SpectraIcons.Contrast, shortLabel = "Colors"),
-        CcTileSpec(HEARING_DEVICES, "Hearing devices", SpectraIcons.Hearing, kind = CcKind.ACTION, shortLabel = "Hearing"),
-        CcTileSpec(WALLET, "Wallet", SpectraIcons.Wallet, kind = CcKind.ACTION),
-        CcTileSpec(RECORD_ISSUE, "Record issue", SpectraIcons.BugReport, kind = CcKind.ACTION, shortLabel = "Bug"),
-        CcTileSpec(RINGER_MODE, "Ringer", SpectraIcons.NotificationsActive, SpectraIcons.NotificationsOff, shortLabel = "Ringer"),
-        CcTileSpec(AUTO_BRIGHTNESS, "Adaptive brightness", SpectraIcons.BrightnessAuto, shortLabel = "Auto"),
-        CcTileSpec(DREAM, "Screen saver", SpectraIcons.Smartphone, kind = CcKind.ACTION, shortLabel = "Saver"),
-        CcTileSpec(NOTES, "Notes", SpectraIcons.EditNote, kind = CcKind.ACTION),
-        CcTileSpec(CAST, "Cast", SpectraIcons.Cast, kind = CcKind.ACTION),
-        CcTileSpec(ALARM, "Alarm", SpectraIcons.Alarm, kind = CcKind.ACTION),
-        CcTileSpec(SCREENSHOT, "Screenshot", SpectraIcons.Screenshot, kind = CcKind.ACTION),
-        CcTileSpec(FONT, "Font size", SpectraIcons.TextFields, kind = CcKind.ACTION),
-        CcTileSpec(LOCK, "Lock screen", SpectraIcons.Lock, kind = CcKind.ACTION),
-        CcTileSpec(POWER, "Power menu", SpectraIcons.PowerSettingsNew, kind = CcKind.ACTION),
+        CcTileSpec(INTERNET, "Internet", Icons.Rounded.Wifi, Icons.Rounded.WifiOff, defaultWide = true, hasDetails = true),
+        CcTileSpec(BLUETOOTH, "Bluetooth", Icons.Rounded.Bluetooth, Icons.Rounded.BluetoothDisabled, defaultWide = true, hasDetails = true),
+        CcTileSpec(DND, "Do Not Disturb", Icons.Rounded.DoNotDisturbOn, defaultWide = true, hasDetails = true, shortLabel = "DND"),
+        CcTileSpec(DARK, "Dark theme", Icons.Rounded.DarkMode, defaultWide = true, shortLabel = "Dark"),
+        CcTileSpec(FLASHLIGHT, "Flashlight", Icons.Rounded.FlashlightOn, Icons.Rounded.FlashlightOff, hasDetails = true),
+        CcTileSpec(AIRPLANE, "Airplane mode", Icons.Rounded.AirplanemodeActive, shortLabel = "Airplane"),
+        CcTileSpec(ROTATE, "Auto-rotate", Icons.Rounded.ScreenRotation),
+        CcTileSpec(SAVER, "Battery Saver", Icons.Rounded.BatterySaver, shortLabel = "Saver"),
+        CcTileSpec(LOCATION, "Location", Icons.Rounded.LocationOn, Icons.Rounded.LocationOff),
+        CcTileSpec(DATA, "Mobile data", Icons.Rounded.SignalCellularAlt),
+        CcTileSpec(HOTSPOT, "Hotspot", Icons.Rounded.WifiTethering, hasDetails = true),
+        CcTileSpec(NFC, "NFC", Icons.Rounded.Nfc),
+        CcTileSpec(PRIVATE_DNS, "Private DNS", Icons.Rounded.Dns, shortLabel = "DNS"),
+        CcTileSpec(INVERSION, "Color inversion", Icons.Rounded.InvertColors, shortLabel = "Invert"),
+        CcTileSpec(NIGHT_LIGHT, "Night Light", Icons.Rounded.NightlightRound, shortLabel = "Night"),
+        CcTileSpec(EXTRA_DIM, "Extra dim", Icons.Rounded.BrightnessLow, shortLabel = "Extra dim"),
+        CcTileSpec(ONE_HANDED, "One-handed", Icons.Rounded.Smartphone, shortLabel = "1-handed"),
+        CcTileSpec(MIC_ACCESS, "Mic access", Icons.Rounded.Mic, Icons.Rounded.MicOff, shortLabel = "Mic"),
+        CcTileSpec(CAMERA_ACCESS, "Camera access", Icons.Rounded.Videocam, Icons.Rounded.VideocamOff, shortLabel = "Camera"),
+        CcTileSpec(DEVICE_CONTROLS, "Device controls", Icons.Rounded.DevicesOther, kind = CcKind.ACTION, shortLabel = "Controls"),
+        CcTileSpec(QR_SCANNER, "QR scanner", Icons.Rounded.QrCodeScanner, kind = CcKind.ACTION, shortLabel = "QR scan"),
+        CcTileSpec(SCREEN_RECORD, "Screen record", Icons.Rounded.FiberManualRecord, kind = CcKind.ACTION, shortLabel = "Record"),
+        CcTileSpec(WORK_PROFILE, "Work profile", Icons.Rounded.Work, kind = CcKind.ACTION, shortLabel = "Work"),
+        CcTileSpec(COLOR_CORRECTION, "Color correction", Icons.Rounded.Contrast, shortLabel = "Colors"),
+        CcTileSpec(HEARING_DEVICES, "Hearing devices", Icons.Rounded.Hearing, kind = CcKind.ACTION, shortLabel = "Hearing"),
+        CcTileSpec(WALLET, "Wallet", Icons.Rounded.Wallet, kind = CcKind.ACTION),
+        CcTileSpec(RECORD_ISSUE, "Record issue", Icons.Rounded.BugReport, kind = CcKind.ACTION, shortLabel = "Bug"),
+        CcTileSpec(RINGER_MODE, "Ringer", Icons.Rounded.NotificationsActive, Icons.Rounded.NotificationsOff, shortLabel = "Ringer"),
+        CcTileSpec(AUTO_BRIGHTNESS, "Adaptive brightness", Icons.Rounded.BrightnessAuto, shortLabel = "Auto"),
+        CcTileSpec(DREAM, "Screen saver", Icons.Rounded.Smartphone, kind = CcKind.ACTION, shortLabel = "Saver"),
+        CcTileSpec(NOTES, "Notes", Icons.Rounded.EditNote, kind = CcKind.ACTION),
+        CcTileSpec(CAST, "Cast", Icons.Rounded.Cast, kind = CcKind.ACTION),
+        CcTileSpec(ALARM, "Alarm", Icons.Rounded.Alarm, kind = CcKind.ACTION),
+        CcTileSpec(SCREENSHOT, "Screenshot", Icons.Rounded.Screenshot, kind = CcKind.ACTION),
+        CcTileSpec(FONT, "Font size", Icons.Rounded.TextFields, kind = CcKind.ACTION),
+        CcTileSpec(LOCK, "Lock screen", Icons.Rounded.Lock, kind = CcKind.ACTION),
+        CcTileSpec(POWER, "Power menu", Icons.Rounded.PowerSettingsNew, kind = CcKind.ACTION),
     )
 
     private val byId: Map<String, CcTileSpec> = all.associateBy { it.id }
@@ -211,7 +210,7 @@ object CcTiles {
             val appName = runCatching {
                 si.applicationInfo?.let { pm.getApplicationLabel(it).toString() }
             }.getOrNull()?.takeIf { it.isNotBlank() } ?: si.packageName
-            val spec = CcTileSpec(id, label, SpectraIcons.Extension, kind = CcKind.ACTION)
+            val spec = CcTileSpec(id, label, Icons.Rounded.Extension, kind = CcKind.ACTION)
             customCache[id] = spec
             val appFlags = si.applicationInfo?.flags ?: 0
             val isSys = (appFlags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
@@ -240,7 +239,7 @@ object CcTiles {
         customCache[id]?.let { return it }
         val (pkg, cls) = comp.split('/')
         val label = labelResolver?.invoke(pkg, cls) ?: cls.substringAfterLast('.').removeSuffix("TileService").removeSuffix("Tile").ifBlank { pkg }
-        val spec = CcTileSpec(id, label, SpectraIcons.Extension, kind = CcKind.ACTION)
+        val spec = CcTileSpec(id, label, Icons.Rounded.Extension, kind = CcKind.ACTION)
         if (labelResolver != null) customCache[id] = spec
         return spec
     }

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
@@ -404,7 +403,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            SpectraIcons.AutoFixHigh,
+                            Icons.Rounded.AutoFixHigh,
                             null,
                             Modifier.size(28.dp),
                             tint = MaterialTheme.colorScheme.onPrimary
@@ -481,7 +480,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
-                            SpectraIcons.CheckCircle,
+                            Icons.Rounded.CheckCircle,
                             null,
                             Modifier.size(36.dp),
                             tint = MaterialTheme.colorScheme.tertiary
@@ -505,7 +504,7 @@ fun ImageUpscalerScreen(navController: NavController) {
 
             AnimatedVisibility(visible = state == UpscalerState.ERROR) {
                 PetalInfoCard(
-                    icon = SpectraIcons.Error,
+                    icon = Icons.Rounded.Error,
                     title = "Something Went Wrong",
                     subtitle = errorMessage.ifEmpty { "Could not upscale the selected image. Try a smaller scale." },
                     isError = true,
@@ -562,7 +561,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
-                                        SpectraIcons.SwapHoriz,
+                                        Icons.Rounded.SwapHoriz,
                                         null,
                                         Modifier.size(16.dp),
                                         tint = MaterialTheme.colorScheme.primary
@@ -592,7 +591,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    SpectraIcons.AddPhotoAlternate,
+                                    Icons.Rounded.AddPhotoAlternate,
                                     null,
                                     Modifier.size(40.dp),
                                     tint = MaterialTheme.colorScheme.primary
@@ -659,7 +658,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                 ) {
                     PetalRowGroup {
                         slider(
-                            icon = SpectraIcons.Tune,
+                            icon = Icons.Rounded.Tune,
                             title = "Compression Quality",
                             valueLabel = "${webpQuality.toInt()}%",
                             value = webpQuality,
@@ -688,7 +687,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                         .height(56.dp),
                 ) {
-                    Icon(SpectraIcons.AutoFixHigh, null, Modifier.size(22.dp))
+                    Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
                         btnLabel,
@@ -708,25 +707,25 @@ fun ImageUpscalerScreen(navController: NavController) {
                 ) {
                     PetalRowGroup {
                         stat(
-                            icon = SpectraIcons.AddPhotoAlternate,
+                            icon = Icons.Rounded.AddPhotoAlternate,
                             label = "Pick Your Image",
                             subtitle = "Select any JPEG, PNG, or WebP photo from your gallery.",
                             value = "Step 1",
                         )
                         stat(
-                            icon = SpectraIcons.Tune,
+                            icon = Icons.Rounded.Tune,
                             label = "Choose Scale",
                             subtitle = "2×, 4×, or 8× progressive 2× scaling (capped at 8192 px).",
                             value = "Step 2",
                         )
                         stat(
-                            icon = SpectraIcons.AutoFixHigh,
+                            icon = Icons.Rounded.AutoFixHigh,
                             label = "On-Device Sharpening",
                             subtitle = "Multi-pass bilinear scaling with 3×3 unsharp-mask detail enhancement.",
                             value = "Step 3",
                         )
                         stat(
-                            icon = SpectraIcons.DownloadDone,
+                            icon = Icons.Rounded.DownloadDone,
                             label = "Auto-Saved",
                             subtitle = "Result saved directly to Pictures/Spectra and shown in your gallery.",
                             value = "Step 4",
@@ -741,7 +740,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                 exit = fadeOut()
             ) {
                 PetalInfoCard(
-                    icon = SpectraIcons.Security,
+                    icon = Icons.Rounded.Security,
                     title = "100% On-Device Processing",
                     subtitle = "All upscaling and sharpening runs locally on your device. No images are ever uploaded.",
                     isError = false

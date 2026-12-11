@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
-import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
@@ -101,12 +100,12 @@ private const val TAB_CACHE = "cache"
 private const val TAB_JUNK = "junk"
 
 private fun JunkCategory.icon() = when (this) {
-    JunkCategory.LOGS_TEMP -> SpectraIcons.Description
-    JunkCategory.EMPTY -> SpectraIcons.Folder
-    JunkCategory.ADS -> SpectraIcons.Block
-    JunkCategory.APK -> SpectraIcons.Android
-    JunkCategory.ORPHANS -> SpectraIcons.Storage
-    JunkCategory.CUSTOM -> SpectraIcons.Shield
+    JunkCategory.LOGS_TEMP -> Icons.Rounded.Description
+    JunkCategory.EMPTY -> Icons.Rounded.Folder
+    JunkCategory.ADS -> Icons.Rounded.Block
+    JunkCategory.APK -> Icons.Rounded.Android
+    JunkCategory.ORPHANS -> Icons.Rounded.Storage
+    JunkCategory.CUSTOM -> Icons.Rounded.Shield
 }
 
 @Composable
@@ -301,13 +300,13 @@ fun CacheCleanerScreen(navController: NavController) {
             ) {
                 PetalRowGroup {
                     textField(
-                        icon = SpectraIcons.Lock, label = "Protect a path or folder name",
+                        icon = Icons.Rounded.Lock, label = "Protect a path or folder name",
                         value = newWhite, onValueChange = { newWhite = it },
                         placeholder = "/storage/emulated/0/DCIM or Backups",
                     )
                     whiteList.forEach { w ->
                         action(
-                            icon = SpectraIcons.Lock, title = w, actionLabel = "Remove",
+                            icon = Icons.Rounded.Lock, title = w, actionLabel = "Remove",
                             onClick = {
                                 scope.launch { AppPreferences.set(AppPreferences.JUNK_WHITELIST, whiteList.filter { it != w }.joinToString("\n")) }
                             },
@@ -326,14 +325,14 @@ fun CacheCleanerScreen(navController: NavController) {
 
                 PetalRowGroup {
                     textField(
-                        icon = SpectraIcons.Shield, label = "Custom delete rule (regex)",
+                        icon = Icons.Rounded.Shield, label = "Custom delete rule (regex)",
                         value = newRule, onValueChange = { newRule = it },
                         placeholder = "Download/.*\\.torrent",
                         supportingText = "Matched against the path inside shared storage",
                     )
                     ruleList.forEach { r ->
                         action(
-                            icon = SpectraIcons.Shield, title = r, actionLabel = "Remove",
+                            icon = Icons.Rounded.Shield, title = r, actionLabel = "Remove",
                             onClick = {
                                 scope.launch { AppPreferences.set(AppPreferences.JUNK_CUSTOM_RULES, ruleList.filter { it != r }.joinToString("\n")) }
                             },
@@ -385,8 +384,8 @@ fun CacheCleanerScreen(navController: NavController) {
                 item(key = "tabs") {
                     ExpressiveButtonGroup(
                         items = listOf(
-                            ExpressiveSegmentItem(TAB_CACHE, "App cache", SpectraIcons.Apps),
-                            ExpressiveSegmentItem(TAB_JUNK, "Junk files", SpectraIcons.CleaningServices),
+                            ExpressiveSegmentItem(TAB_CACHE, "App cache", Icons.Rounded.Apps),
+                            ExpressiveSegmentItem(TAB_JUNK, "Junk files", Icons.Rounded.CleaningServices),
                         ),
                         selectedId = tab,
                         onItemSelected = { tab = it },
@@ -500,7 +499,7 @@ private fun LazyListScope.appCacheSection(
             title = if (hasEntries) "${fmt(totalCache)} of cache" else "App cache",
             subtitle = "${fmt(storage.freeBytes)} free of ${fmt(storage.totalBytes)}",
             statusText = if (shizukuReady) "Shizuku Ready" else "Shizuku Needed",
-            icon = SpectraIcons.CleaningServices,
+            icon = Icons.Rounded.CleaningServices,
             statusActive = shizukuReady,
             actionLabel = if (shizukuReady) null else "Get Shizuku",
             onActionClick = if (shizukuReady) null else onGetShizuku,
@@ -510,7 +509,7 @@ private fun LazyListScope.appCacheSection(
     if (!shizukuReady) {
         item(key = "need_shizuku") {
             PetalInfoCard(
-                icon = SpectraIcons.Warning,
+                icon = Icons.Rounded.Warning,
                 title = "Shizuku required to clean",
                 subtitle = "Start Shizuku and grant Spectra permission. Sizes may be incomplete until Usage Access or Shizuku is available.",
                 isError = true,
@@ -530,7 +529,7 @@ private fun LazyListScope.appCacheSection(
                 PetalLoadingIndicator(Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
             }
-            Icon(SpectraIcons.CleaningServices, null, Modifier.size(16.dp))
+            Icon(Icons.Rounded.CleaningServices, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 when {
@@ -547,7 +546,7 @@ private fun LazyListScope.appCacheSection(
     if (result != null) {
         item(key = "result") {
             PetalInfoCard(
-                icon = if (resultIsError) SpectraIcons.Warning else SpectraIcons.CleaningServices,
+                icon = if (resultIsError) Icons.Rounded.Warning else Icons.Rounded.CleaningServices,
                 title = if (resultIsError) "Clean status" else "Cache cleared",
                 subtitle = result,
                 isError = resultIsError,
@@ -568,7 +567,7 @@ private fun LazyListScope.appCacheSection(
             PetalSettingsSection(title = "Selection") {
                 PetalRowGroup {
                     checkbox(
-                        icon = SpectraIcons.SelectAll,
+                        icon = Icons.Rounded.SelectAll,
                         title = "Select all (${displayed.size} apps)",
                         subtitle = "${selected.size} selected • leave empty to clean everything",
                         checked = selected.size == displayed.size,
@@ -592,7 +591,7 @@ private fun LazyListScope.appCacheSection(
             position = petalGroupPositionFor(idx, displayed.size),
             selected = checked,
             onClick = { onSelected(if (checked) selected - entry.packageName else selected + entry.packageName) },
-            leading = { PetalGroupIconBadge(icon = SpectraIcons.Apps, container = bg, tint = fg) },
+            leading = { PetalGroupIconBadge(icon = Icons.Rounded.Apps, container = bg, tint = fg) },
             content = {
                 Text(entry.appName, style = PetalText.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(entry.packageName, style = PetalText.rowSubtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -649,7 +648,7 @@ private fun LazyListScope.junkSection(
             },
             subtitle = if (scanned) "${junk.size} items in ${grouped.size} groups" else "Logs, temp files, ad leftovers and empty folders",
             statusText = if (allFiles) "Ready" else "Access needed",
-            icon = SpectraIcons.CleaningServices,
+            icon = Icons.Rounded.CleaningServices,
             statusActive = allFiles,
         )
     }
@@ -657,7 +656,7 @@ private fun LazyListScope.junkSection(
     if (!allFiles) {
         item(key = "perm") {
             PetalInfoCard(
-                icon = SpectraIcons.Lock,
+                icon = Icons.Rounded.Lock,
                 title = "All files access",
                 subtitle = "Spectra needs it to find and remove junk on shared storage. Nothing is deleted until you confirm.",
                 isError = true,
@@ -700,13 +699,13 @@ private fun LazyListScope.junkSection(
 
     if (result != null) {
         item(key = "junk_result") {
-            PetalInfoCard(icon = SpectraIcons.CleaningServices, title = "Junk cleaned", subtitle = result)
+            PetalInfoCard(icon = Icons.Rounded.CleaningServices, title = "Junk cleaned", subtitle = result)
         }
     }
 
     if (scanned && grouped.isEmpty() && !scanning) {
         item(key = "clean_already") {
-            PetalInfoCard(icon = SpectraIcons.Shield, title = "Nothing to clean", subtitle = "No junk matched your current rules.")
+            PetalInfoCard(icon = Icons.Rounded.Shield, title = "Nothing to clean", subtitle = "No junk matched your current rules.")
         }
     }
 
@@ -733,12 +732,12 @@ private fun LazyListScope.junkSection(
     item(key = "what_to_scan") {
         PetalSettingsSection(title = "What to scan") {
             PetalRowGroup {
-                toggle(SpectraIcons.Description, "Logs & temp files", JunkCategory.LOGS_TEMP.description, catLogs) { setPref(AppPreferences.JUNK_CAT_LOGS_TEMP, it) }
-                toggle(SpectraIcons.Folder, "Empty files & folders", JunkCategory.EMPTY.description, catEmpty) { setPref(AppPreferences.JUNK_CAT_EMPTY, it) }
-                toggle(SpectraIcons.Block, "Ad & tracker leftovers", JunkCategory.ADS.description, catAds) { setPref(AppPreferences.JUNK_CAT_ADS, it) }
-                toggle(SpectraIcons.Android, "Installer files", JunkCategory.APK.description, catApk) { setPref(AppPreferences.JUNK_CAT_APK, it) }
-                toggle(SpectraIcons.Storage, "Orphaned app folders", JunkCategory.ORPHANS.description, catOrphans, enabled = shizukuReady) { setPref(AppPreferences.JUNK_CAT_ORPHANS, it) }
-                nav(SpectraIcons.Lock, "Whitelist & custom rules", "Protect paths, add your own regex rules", onClick = onRules)
+                toggle(Icons.Rounded.Description, "Logs & temp files", JunkCategory.LOGS_TEMP.description, catLogs) { setPref(AppPreferences.JUNK_CAT_LOGS_TEMP, it) }
+                toggle(Icons.Rounded.Folder, "Empty files & folders", JunkCategory.EMPTY.description, catEmpty) { setPref(AppPreferences.JUNK_CAT_EMPTY, it) }
+                toggle(Icons.Rounded.Block, "Ad & tracker leftovers", JunkCategory.ADS.description, catAds) { setPref(AppPreferences.JUNK_CAT_ADS, it) }
+                toggle(Icons.Rounded.Android, "Installer files", JunkCategory.APK.description, catApk) { setPref(AppPreferences.JUNK_CAT_APK, it) }
+                toggle(Icons.Rounded.Storage, "Orphaned app folders", JunkCategory.ORPHANS.description, catOrphans, enabled = shizukuReady) { setPref(AppPreferences.JUNK_CAT_ORPHANS, it) }
+                nav(Icons.Rounded.Lock, "Whitelist & custom rules", "Protect paths, add your own regex rules", onClick = onRules)
             }
         }
     }
@@ -746,15 +745,15 @@ private fun LazyListScope.junkSection(
     item(key = "automation") {
         PetalSettingsSection(title = "Automation") {
             PetalRowGroup {
-                radio(SpectraIcons.Schedule, "Manual only", null, scheduleHours == 0) { onSchedule(0) }
-                radio(SpectraIcons.Schedule, "Clean daily", "While idle and battery not low", scheduleHours == 24) { onSchedule(24) }
-                radio(SpectraIcons.Schedule, "Clean weekly", "While idle and battery not low", scheduleHours == 168) { onSchedule(168) }
+                radio(Icons.Rounded.Schedule, "Manual only", null, scheduleHours == 0) { onSchedule(0) }
+                radio(Icons.Rounded.Schedule, "Clean daily", "While idle and battery not low", scheduleHours == 24) { onSchedule(24) }
+                radio(Icons.Rounded.Schedule, "Clean weekly", "While idle and battery not low", scheduleHours == 168) { onSchedule(168) }
                 toggle(
-                    SpectraIcons.CleaningServices, "Also trim app caches", "Scheduled runs call trim-caches when Shizuku is on",
+                    Icons.Rounded.CleaningServices, "Also trim app caches", "Scheduled runs call trim-caches when Shizuku is on",
                     scheduleTrim, enabled = scheduleHours > 0,
                 ) { setPref(AppPreferences.JUNK_SCHEDULE_TRIM_CACHES, it) }
                 toggle(
-                    SpectraIcons.ContentPaste, "Clear clipboard after cleaning", "Android may ignore this while Spectra is in the background",
+                    Icons.Rounded.ContentPaste, "Clear clipboard after cleaning", "Android may ignore this while Spectra is in the background",
                     clearClipboard,
                 ) { setPref(AppPreferences.JUNK_CLEAR_CLIPBOARD, it) }
             }
