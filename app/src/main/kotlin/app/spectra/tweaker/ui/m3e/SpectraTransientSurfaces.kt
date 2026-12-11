@@ -303,11 +303,11 @@ fun PetalSnackbarHost(
             ),
     ) { data ->
         Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 6.dp,
-            shadowElevation = 6.dp,
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            tonalElevation = 8.dp,
+            shadowElevation = 10.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -317,12 +317,15 @@ fun PetalSnackbarHost(
             ) {
                 PetalGroupIconBadge(
                     icon = SpectraIcons.VisibilityOff,
-                    container = MaterialTheme.colorScheme.secondaryContainer,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    container = MaterialTheme.colorScheme.inversePrimary.copy(alpha = 0.22f),
+                    tint = MaterialTheme.colorScheme.inverseOnSurface,
                 )
                 Text(
                     text = data.visuals.message,
                     style = PetalText.rowTitle,
+                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 data.visuals.actionLabel?.let { label ->
