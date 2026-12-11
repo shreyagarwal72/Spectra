@@ -903,6 +903,11 @@ class SpectraAccessibilityService : AccessibilityService() {
                 }
             }
         }
+        if (keyguardManager?.isKeyguardLocked == false &&
+            app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isShowing()
+        ) {
+            app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(this)
+        }
         if (isSystemUi && keyguardManager?.isKeyguardLocked == true &&
             app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.isEnabled(this)
         ) {
