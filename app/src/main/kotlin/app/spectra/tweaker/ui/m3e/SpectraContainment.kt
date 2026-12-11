@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
+import androidx.compose.foundation.basicMarquee
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
@@ -638,7 +639,7 @@ fun PetalStatusHeroCard(
                             text = statusText,
                             style = PetalText.badge,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         )
                     }
@@ -1212,7 +1213,7 @@ fun PetalGroupStatRow(
                     fontWeight = FontWeight.Bold,
                 ),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             )
         }
