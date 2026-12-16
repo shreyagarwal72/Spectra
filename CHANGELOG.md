@@ -1,5 +1,78 @@
 # Spectra Changelog
 
+## [v2.6] — 2026-12-16
+
+### Spectra v2.6 (260)
+
+#### 🔧 Chores
+- **release**: bump to v2.6 with UI & animation upgrades
+
+### Included Beta Changes
+
+#### v2.5.1 - Polish & Bug Fixes Update
+The Control Center brightness slider now works smoothly and stays in sync with the system.
+- Brightness slider now uses Shizuku to control the display directly, so the screen follows your finger instantly
+- Slider stays in sync when brightness changes from the system panel, adaptive brightness or other apps
+- Fixed the slider jumping back after letting go
+- Fixed brightness not changing in adaptive mode
+
+#### v2.5.2 - Control Center Smoothness Update
+The Control Center now follows your finger exactly and opens like the Pixel shade.
+- The panel's bottom edge stays right under your finger while you pull
+- No more hitch when the pull starts
+- Smoother blur while opening
+- Icons and text are no longer stretched or faded while the panel slides
+- Opens and closes with a smooth Pixel-style animation, with no bounce
+
+#### v2.5.3 - Control Center Gestures Update
+You can now catch the Control Center in the middle of opening or closing and move it with your finger.
+- Touch the panel while it is moving to stop it and take over
+- Swipe the panel closed even while it is still opening
+- Start a new pull from the top edge while the panel is animating
+- Opening and closing can always be reversed smoothly
+
+#### v2.5.4 - Control Center Motion Update
+The Control Center now opens with the same layered motion as the Pixel shade.
+- Dimming and background fade in during the first part of the pull
+- Quick settings tiles squish into place without stretching icons or text
+- Sliders, header and footer fade in on their own timing
+- Rows follow one after another with a smaller, cleaner slide
+- Tile press bounce retuned to Pixel's 8dp / 334 ms timing
+
+#### v2.5.5 - Smooth Blur Update
+The Control Center background blur now follows your finger without any lag.
+- Blur is drawn on the render thread, so it changes smoothly with every frame
+- Automatically falls back to the previous blur if your phone does not support it
+
+#### v2.5.6 - Shade Cover Polish Update
+Opening the Control Center from the system Quick Settings is now cleaner.
+- Less flash of the system shade when the Control Center covers it
+- No more double animation as the system shade collapses
+- Actions after closing (settings, notifications, screenshot) now wait for the panel to finish closing instead of a fixed delay
+
+#### v2.5.7 - Reliable Flick & Warm Start Update
+Opening the Control Center with a quick flick is now fast and reliable, with a pre-composed window ready in memory.
+- Pre-composed warm Control Center window with no view or backdrop allocation on touch down
+- Pull distance mapped directly from the touch-down point with a smooth initial ease-in
+- Release detection now combines direction, distance, duration, and fallback velocity for quick swipes
+- Added trace sections and optional frame/gap timing instrumentation in debug state
+
+#### v2.5.8 - Per-Frame Cost & Blur Verification Update
+Removed per-frame relayout and offscreen alpha layers during pull, and added hidden-blur verification.
+- Replaced layout-based tile squish with render-thread-only clip and translation transforms
+- Switched section fades to draw-time ModulateAlpha so blurred album art is not re-rasterised every frame
+- Added a one-time probe in CcBlurLayer to verify BackgroundBlurDrawable takes effect, with automatic fallback to stepped window blur
+- Exposed active blur path in Control Center debug state
+
+#### v2.5.9 - Non-Blocking Edge Zone Update
+The Control Center edge swipe zone now uses the real status bar height and steps out of the way in fullscreen apps.
+- Removed the 42dp minimum height floor in favor of the actual status bar height
+- Added a Zone height setting (50%–150% of status bar height) under Swipe Zone
+- Automatically shrinks the zone to a thin 6dp top handle in fullscreen or immersive apps and restores it when system bars return
+
+---
+
+
 ## [v2.5] — 2026-12-11
 
 ### Spectra v2.5 (250) - Spectra v2.5 is here
