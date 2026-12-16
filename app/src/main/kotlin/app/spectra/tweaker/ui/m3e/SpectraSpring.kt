@@ -164,47 +164,7 @@ fun rememberPetalPressScale(
 fun Modifier.petalPressScale(
     interactionSource: MutableInteractionSource,
     targetScale: Float = 0.97f,
-): Modifier {
-    val s = rememberPetalPressScale(interactionSource, targetScale)
-    return graphicsLayer {
-        scaleX = s
-        scaleY = s
-    }
-}
-
-/**
- * Staggered entrance animation for grid/list items using GPU-accelerated [graphicsLayer].
- * Respects [rememberReduceMotion] and caps stagger delay at [maxStagger] items.
- */
-@Composable
-fun Modifier.staggeredEntrance(
-    index: Int,
-    maxStagger: Int = 10,
-    delayPerItemMs: Long = 28L,
-): Modifier {
-    val reduce = rememberReduceMotion()
-    if (reduce) return this
-    var visible by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        val clamped = index.coerceIn(0, maxStagger)
-        if (clamped > 0) kotlinx.coroutines.delay(clamped * delayPerItemMs)
-        visible = true
-    }
-    val alpha by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = PetalSpring.fastEffects(),
-        label = "stagger_alpha",
-    )
-    val offsetY by animateFloatAsState(
-        targetValue = if (visible) 0f else 24f,
-        animationSpec = PetalSpring.defaultSpatial(),
-        label = "stagger_y",
-    )
-    return graphicsLayer {
-        this.alpha = alpha
-        translationY = offsetY
-    }
-}
+): Modifier = scale(rememberPetalPressScale(interactionSource, targetScale))
 
 @Composable
 fun Modifier.petalBounceClickable(

@@ -4,7 +4,6 @@ import androidx.compose.foundation.basicMarquee
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -12,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -195,13 +193,7 @@ fun SpectraBentoTile(
 ) {
     val (bg, fg) = spectraBentoColors(category.hue)
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val cornerRadius by animateDpAsState(
-        targetValue = if (pressed) 20.dp else 28.dp,
-        animationSpec = PetalSpring.fastSpatial(),
-        label = "bento_corner_morph",
-    )
-    val shape = RoundedCornerShape(cornerRadius)
+    val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
             .spectraContainer("cat_${category.id}", isPage = false)
