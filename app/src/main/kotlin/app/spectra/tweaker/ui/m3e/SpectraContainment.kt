@@ -1558,14 +1558,21 @@ fun PetalSwipeActionRow(
     val currentOnHide by rememberUpdatedState(onHide)
 
     val thresholdPx = with(density) { 56.dp.toPx() }
-    val maxRightPx = with(density) { 104.dp.toPx() }
+    val maxRightPx = with(density) { 148.dp.toPx() }
     var cardWidthPx by remember { mutableFloatStateOf(with(density) { 360.dp.toPx() }) }
 
     val offsetX = remember { Animatable(0f) }
     var crossedThreshold by remember { mutableStateOf(false) }
+    var isDragging by remember { mutableStateOf(false) }
 
     val spatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+
+    androidx.compose.runtime.LaunchedEffect(isDragging) {
+        if (!isDragging && offsetX.value != 0f && !offsetX.isRunning) {
+            offsetX.animateTo(0f, spatialSpec)
+        }
+    }
 
     val dragState = rememberDraggableState { delta ->
         scope.launch {
@@ -1658,23 +1665,29 @@ fun PetalSwipeActionRow(
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Horizontal,
+                    onDragStarted = {
+                        isDragging = true
+                    },
                     onDragStopped = {
+                        isDragging = false
                         crossedThreshold = false
                         val v = offsetX.value
-                        when {
-                            v >= thresholdPx -> {
-                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                currentOnToggleFavorite()
-                                offsetX.animateTo(0f, spatialSpec)
-                            }
-                            v <= -thresholdPx -> {
-                                view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-                                offsetX.animateTo(-cardWidthPx, spatialSpec)
-                                currentOnHide()
-                                offsetX.snapTo(0f)
-                            }
-                            else -> {
-                                offsetX.animateTo(0f, spatialSpec)
+                        scope.launch {
+                            when {
+                                v >= thresholdPx -> {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    currentOnToggleFavorite()
+                                    offsetX.animateTo(0f, spatialSpec)
+                                }
+                                v <= -thresholdPx -> {
+                                    view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                                    offsetX.animateTo(-cardWidthPx, spatialSpec)
+                                    currentOnHide()
+                                    offsetX.snapTo(0f)
+                                }
+                                else -> {
+                                    offsetX.animateTo(0f, spatialSpec)
+                                }
                             }
                         }
                     },
