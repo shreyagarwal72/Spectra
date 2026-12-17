@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fps
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.graphics.PixelFormat
-import android.os.Build
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.FrameLayout
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -66,34 +58,46 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
+/** What the overlay is currently able to show. */
+enum class FpsStatus { Starting, NeedsShizuku, NoData, Active }
+
 /**
- * Captures live FPS and frame time via `dumpsys SurfaceFlinger --latency` (Shizuku / ADB)
- * and displays a draggable M3E floating overlay pill.
+ * Live FPS / frame-time overlay. Samples the FOREGROUND app's SurfaceFlinger layer through Shizuku
+ * (`dumpsys SurfaceFlinger --latency <layer>`), and falls back to the global page-flip counter
+ * ("Screen" FPS) when no layer data is available. Shown as a draggable M3E pill; the foreground
+ * service [LiveFpsService] owns the notification and keeps the process alive.
  */
 object LiveFpsOverlay {
 
     private var containerView: FrameLayout? = null
     private var owner: OverlayOwner? = null
     private var pollJob: Job? = null
-    private var stopReceiver: BroadcastReceiver? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private const val CHANNEL_ID = "spectra_live_fps"
-    private const val NOTIF_ID = 4102
-    private const val ACTION_STOP = "app.spectra.tweaker.ACTION_STOP_LIVE_FPS"
+    private const val INTERVAL_MS = 1000L
 
     var currentFps by mutableIntStateOf(0)
         private set
     var frameTimeMs by mutableFloatStateOf(0f)
         private set
+    var worstFrameMs by mutableFloatStateOf(0f)
+        private set
+    var status by mutableStateOf(FpsStatus.Starting)
+        private set
+    /** Short label of what is measured: the app package, or "Screen". */
+    var sourceLabel by mutableStateOf("")
+        private set
+    var showing by mutableStateOf(false)
+        private set
     val history = mutableStateListOf<Float>()
 
-    fun isShowing(): Boolean = containerView != null
+    fun isShowing(): Boolean = showing
 
     fun start(context: Context) {
         if (containerView != null) return
         val app = context.applicationContext
         val wm = app.getSystemService(WindowManager::class.java) ?: return
 
+        resetState()
         val lifecycleOwner = OverlayOwner().also { it.start() }
         owner = lifecycleOwner
 
@@ -121,6 +125,9 @@ object LiveFpsOverlay {
                     FpsPill(
                         fps = currentFps,
                         frameTimeMs = frameTimeMs,
+                        worstFrameMs = worstFrameMs,
+                        status = status,
+                        sourceLabel = sourceLabel,
                         history = history,
                         onDrag = { dx, dy ->
                             params.x += dx.roundToInt()
@@ -132,24 +139,23 @@ object LiveFpsOverlay {
             }
         }
         container.addView(compose)
-        runCatching {
-            wm.addView(container, params)
-            containerView = container
+        val added = runCatching { wm.addView(container, params) }.isSuccess
+        if (!added) {
+            // Overlay permission missing or window refused: do not pretend to be running.
+            owner?.stop()
+            owner = null
+            return
         }
-
-        showStopNotification(app)
+        containerView = container
+        showing = true
 
         pollJob?.cancel()
         pollJob = scope.launch {
             while (isActive) {
-                val sample = sampleSurfaceFlinger()
-                if (sample != null) {
-                    currentFps = sample.first
-                    frameTimeMs = sample.second
-                    history.add(sample.first.toFloat())
-                    if (history.size > 30) history.removeAt(0)
-                }
-                delay(1000L)
+                val tickStart = SystemClock.elapsedRealtime()
+                applySample(sample(app))
+                // Fixed cadence: subtract the time the shell commands took so the interval does not drift.
+                delay((INTERVAL_MS - (SystemClock.elapsedRealtime() - tickStart)).coerceAtLeast(200L))
             }
         }
     }
@@ -163,96 +169,108 @@ object LiveFpsOverlay {
             runCatching { wm?.removeViewImmediate(v) }
         }
         containerView = null
+        showing = false
         owner?.stop()
         owner = null
-        cancelStopNotification(app)
+        resetState()
     }
 
-    private fun showStopNotification(app: Context) {
-        val nm = app.getSystemService(NotificationManager::class.java) ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "Live FPS Monitor", NotificationManager.IMPORTANCE_LOW)
-            nm.createNotificationChannel(ch)
-        }
-        if (stopReceiver == null) {
-            val rx = object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
-                    stop(context)
-                }
-            }
-            ContextCompat.registerReceiver(app, rx, IntentFilter(ACTION_STOP), ContextCompat.RECEIVER_NOT_EXPORTED)
-            stopReceiver = rx
-        }
-        val stopIntent = PendingIntent.getBroadcast(
-            app,
-            0,
-            Intent(ACTION_STOP).setPackage(app.packageName),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val notif = NotificationCompat.Builder(app, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_info_details)
-            .setContentTitle("Live FPS Monitor active")
-            .setContentText("Tap Turn Off to hide the floating FPS overlay")
-            .setOngoing(true)
-            .addAction(0, "Turn Off", stopIntent)
-            .build()
-        runCatching { nm.notify(NOTIF_ID, notif) }
+    private fun resetState() {
+        currentFps = 0
+        frameTimeMs = 0f
+        worstFrameMs = 0f
+        status = FpsStatus.Starting
+        sourceLabel = ""
+        history.clear()
+        lastFlipCount = -1L
+        lastFlipTimeMs = 0L
+        cachedPkg = null
+        cachedLayer = null
+        idleTicks = 0
     }
 
-    private fun cancelStopNotification(app: Context) {
-        stopReceiver?.let {
-            runCatching { app.unregisterReceiver(it) }
+    private class Sample(val status: FpsStatus, val fps: Int = 0, val avgMs: Float = 0f, val worstMs: Float = 0f, val label: String = "")
+
+    private fun applySample(s: Sample) {
+        status = s.status
+        sourceLabel = s.label
+        if (s.status == FpsStatus.Active) {
+            currentFps = s.fps
+            frameTimeMs = s.avgMs
+            worstFrameMs = s.worstMs
+            history.add(s.fps.toFloat())
+            if (history.size > 30) history.removeAt(0)
+        } else {
+            currentFps = 0
+            frameTimeMs = 0f
+            worstFrameMs = 0f
         }
-        stopReceiver = null
-        runCatching { app.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID) }
     }
 
-    private var lastSfCount: Long = -1L
-    private var lastSfTimeNs: Long = 0L
+    private var lastFlipCount = -1L
+    private var lastFlipTimeMs = 0L
+    private var cachedPkg: String? = null
+    private var cachedLayer: String? = null
+    private var idleTicks = 0
 
-    private suspend fun sampleSurfaceFlinger(): Pair<Int, Float>? = withContext(Dispatchers.IO) {
-        if (!ShizukuManager.isReady()) return@withContext null
+    private fun sh(command: String): String {
+        val (code, out, _) = ShizukuProcessHelper.runCommandDetailed(command)
+        return if (code == 0 || out.isNotBlank()) out else ""
+    }
 
-        // Primary: `service call SurfaceFlinger 1013` returns total page-flip count in Parcel word 2.
-        val (scCode, scOut, _) = ShizukuProcessHelper.runCommandDetailed("service call SurfaceFlinger 1013")
-        if (scCode == 0 && scOut.isNotBlank()) {
-            val match = Regex("""Parcel\(\s*[0-9a-fA-F]+\s+([0-9a-fA-F]+)""").find(scOut)
-            val count = match?.groupValues?.getOrNull(1)?.toLongOrNull(16)
-            if (count != null) {
-                val nowNs = System.nanoTime()
-                val prevCount = lastSfCount
-                val prevTime = lastSfTimeNs
-                lastSfCount = count
-                lastSfTimeNs = nowNs
-                if (prevCount >= 0L && nowNs > prevTime) {
-                    val dtSec = (nowNs - prevTime) / 1_000_000_000.0
-                    val fps = ((count - prevCount) / dtSec).roundToInt().coerceIn(0, 240)
-                    val ms = if (fps > 0) 1000f / fps else 0f
-                    return@withContext fps to ms
-                }
-                return@withContext 0 to 0f
+    private suspend fun sample(app: Context): Sample = withContext(Dispatchers.IO) {
+        if (!ShizukuManager.isReady()) return@withContext Sample(FpsStatus.NeedsShizuku)
+
+        // 1) Foreground app layer.
+        val pkg = FpsParsers.focusedPackage(sh("dumpsys window | grep mCurrentFocus"))
+        if (pkg != null) {
+            val stats = measureApp(pkg)
+            if (stats != null) {
+                return@withContext Sample(FpsStatus.Active, stats.fps, stats.avgFrameMs, stats.worstFrameMs, pkg)
             }
         }
 
-        // Fallback: `dumpsys SurfaceFlinger --latency`
-        val (code, out, _) = ShizukuProcessHelper.runCommandDetailed("dumpsys SurfaceFlinger --latency")
-        if (code != 0 || out.isBlank()) return@withContext null
-
-        val timestampsNs = out.lineSequence()
-            .drop(1) // first line is refresh period in ns
-            .mapNotNull { line ->
-                val parts = line.trim().split('\t', ' ')
-                if (parts.size >= 2) parts[1].toLongOrNull() else null
+        // 2) Fallback: whole-screen page flips ("Screen" FPS).
+        val flips = FpsParsers.parseFlipCount(sh("service call SurfaceFlinger 1013"))
+        if (flips != null) {
+            val nowMs = SystemClock.elapsedRealtime()
+            val prev = lastFlipCount
+            val prevMs = lastFlipTimeMs
+            lastFlipCount = flips
+            lastFlipTimeMs = nowMs
+            if (prev >= 0L && nowMs > prevMs) {
+                val fps = (FpsParsers.flipDelta(prev, flips) * 1000.0 / (nowMs - prevMs)).roundToInt().coerceIn(0, 240)
+                val ms = if (fps > 0) 1000f / fps else 0f
+                return@withContext Sample(FpsStatus.Active, fps, ms, ms, "Screen")
             }
-            .filter { it > 0L && it != Long.MAX_VALUE }
-            .toList()
+            return@withContext Sample(FpsStatus.Starting, label = "Screen")
+        }
+        Sample(FpsStatus.NoData)
+    }
 
-        if (timestampsNs.size < 2) return@withContext 0 to 0f
-        val latest = timestampsNs.last()
-        val oneSecAgo = latest - 1_000_000_000L
-        val framesInLastSec = timestampsNs.count { it >= oneSecAgo }
-        val avgMs = if (framesInLastSec > 0) 1000f / framesInLastSec else 0f
-        framesInLastSec to avgMs
+    private fun latencyFor(layer: String): FrameStats? =
+        FpsParsers.parseLatency(sh("dumpsys SurfaceFlinger --latency ${FpsParsers.shQuote(layer)}"), System.nanoTime())
+
+    /** Frame stats for [pkg]; re-picks the best layer when the app changes or the layer has gone quiet. */
+    private fun measureApp(pkg: String): FrameStats? {
+        val layer = cachedLayer
+        if (pkg == cachedPkg && layer != null && idleTicks < 3) {
+            val stats = latencyFor(layer)
+            if (stats != null) {
+                idleTicks = if (stats.fps == 0) idleTicks + 1 else 0
+                return stats
+            }
+        }
+        // (Re)select: the layer with the freshest frame wins (SurfaceView for games/video, window layer for UI).
+        var best: Pair<String, FrameStats>? = null
+        for (candidate in FpsParsers.layerCandidates(sh("dumpsys SurfaceFlinger --list"), pkg).take(4)) {
+            val stats = latencyFor(candidate) ?: continue
+            if (best == null || stats.latestNs > best.second.latestNs) best = candidate to stats
+        }
+        cachedPkg = pkg
+        cachedLayer = best?.first
+        idleTicks = 0
+        return best?.second
     }
 
     private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner {
@@ -278,6 +296,9 @@ object LiveFpsOverlay {
 private fun FpsPill(
     fps: Int,
     frameTimeMs: Float,
+    worstFrameMs: Float,
+    status: FpsStatus,
+    sourceLabel: String,
     history: List<Float>,
     onDrag: (Float, Float) -> Unit,
 ) {
@@ -302,16 +323,31 @@ private fun FpsPill(
         ) {
             Column {
                 Text(
-                    text = "$fps FPS",
+                    text = when (status) {
+                        FpsStatus.Active -> "$fps FPS"
+                        FpsStatus.NeedsShizuku -> "Needs Shizuku"
+                        FpsStatus.NoData -> "No data"
+                        FpsStatus.Starting -> "Measuring…"
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = scheme.primary,
+                    color = if (status == FpsStatus.Active) scheme.primary else scheme.onSurfaceVariant,
                 )
-                Text(
-                    text = String.format("%.1f ms", frameTimeMs),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                )
+                if (status == FpsStatus.Active) {
+                    Text(
+                        text = String.format(java.util.Locale.US, "%.1f ms · max %.0f", frameTimeMs, worstFrameMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                if (sourceLabel.isNotEmpty()) {
+                    Text(
+                        text = sourceLabel.substringAfterLast('.'),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        maxLines = 1,
+                    )
+                }
             }
             if (history.size >= 2) {
                 val lineColor = scheme.primary

@@ -14,7 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import app.spectra.tweaker.features.fps.FpsStatus
 import app.spectra.tweaker.features.fps.LiveFpsOverlay
+import app.spectra.tweaker.features.fps.LiveFpsService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
@@ -27,12 +33,12 @@ import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 @Composable
 fun LiveFpsScreen(navController: NavController) {
     val context = LocalContext.current
-    var running by remember { mutableStateOf(LiveFpsOverlay.isShowing()) }
+    val running = LiveFpsOverlay.showing
     val shizukuReady = ShizukuManager.isReady()
 
     SpectraScaffold(
         title = "Live FPS Monitor",
-        subtitle = "SurfaceFlinger latency overlay via Shizuku",
+        subtitle = "Foreground app FPS overlay via Shizuku",
         pageKey = "live_fps",
         onBack = { navController.popBackStack() },
         contentBehindNavBar = true,
@@ -45,7 +51,12 @@ fun LiveFpsScreen(navController: NavController) {
             item(key = "hero") {
                 PetalStatusHeroCard(
                     title = "Live FPS Overlay",
-                    subtitle = if (shizukuReady) "Shizuku ready • ${LiveFpsOverlay.currentFps} FPS" else "Requires Shizuku / ADB",
+                    subtitle = when {
+                        !shizukuReady -> "Requires Shizuku / ADB"
+                        running && LiveFpsOverlay.status == FpsStatus.Active ->
+                            "${LiveFpsOverlay.currentFps} FPS • ${LiveFpsOverlay.sourceLabel.ifEmpty { "Screen" }}"
+                        else -> "Shizuku ready"
+                    },
                     statusText = if (running) "Active" else "Off",
                     icon = SpectraIcons.Speed,
                     statusActive = running,
@@ -59,8 +70,17 @@ fun LiveFpsScreen(navController: NavController) {
                         subtitle = "Draggable real-time FPS & frame time sparkline",
                         checked = running,
                         onCheckedChange = { enable ->
-                            if (enable) LiveFpsOverlay.start(context) else LiveFpsOverlay.stop(context)
-                            running = LiveFpsOverlay.isShowing()
+                            if (!enable) {
+                                LiveFpsService.stop(context)
+                            } else if (!Settings.canDrawOverlays(context)) {
+                                Toast.makeText(context, "Allow \"Display over other apps\" for Spectra first", Toast.LENGTH_LONG).show()
+                                context.startActivity(
+                                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            } else {
+                                LiveFpsService.start(context)
+                            }
                         },
                         position = PetalGroupPosition.SINGLE,
                     )
