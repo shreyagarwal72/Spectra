@@ -109,6 +109,8 @@ object AppPreferences {
     val FAKE_SHUTDOWN_DURESS_PIN = stringPreferencesKey("fake_shutdown_duress_pin")
     val FAKE_SHUTDOWN_BIOMETRIC_EXIT = booleanPreferencesKey("fake_shutdown_biometric_exit")
     val FAKE_SHUTDOWN_INTRUDER_ON_FAIL = booleanPreferencesKey("fake_shutdown_intruder_on_fail")
+    /** Page/shared-element animation speed: 0.5 (fast) .. 2.0 (slow), 1.0 default. */
+    val ANIMATION_SPEED_SCALE = floatPreferencesKey("animation_speed_scale")
     val NAVBAR_BLUR_ENABLED = booleanPreferencesKey("navbar_blur_enabled")
     val HEADER_BLUR_ENABLED = booleanPreferencesKey("header_blur_enabled")
     val NAVBAR_LABELS_ENABLED = booleanPreferencesKey("navbar_labels_enabled")

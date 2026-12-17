@@ -7,6 +7,9 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -14,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import kotlin.math.hypot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -74,11 +78,16 @@ fun Modifier.spectraContainer(key: String, isPage: Boolean): Modifier {
             // shrinks and the tile fades in underneath, instead of the page vanishing first.
             enter = fadeIn(tween(if (isPage) 200 else 220, delayMillis = if (isPage) 60 else 40)),
             exit = fadeOut(tween(if (isPage) 220 else 160, delayMillis = if (isPage) 60 else 0)),
-            boundsTransform = { _, _ ->
-                if (reduce || SpectraPredictiveJunction.gestureDismissed) {
-                    snap()
-                } else {
-                    spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)
+            boundsTransform = { initial, target ->
+                val shrinking = target.width * target.height < initial.width * initial.height
+                when {
+                    reduce || PetalSpring.reduceMotion || SpectraPredictiveJunction.gestureDismissed -> snap()
+                    // Closing: follow a small arc back into the tile (Zenith's quick-action return path).
+                    shrinking -> spectraArcBounds(initial, target, PetalSpring.scaledMillis(420))
+                    else -> spring(
+                        dampingRatio = 0.9f,
+                        stiffness = PetalSpring.scaledStiffness(Spring.StiffnessMediumLow),
+                    )
                 }
             },
             // Measure once and scale (both sides). Remeasuring the page at tile width re-wrapped its title
@@ -86,6 +95,64 @@ fun Modifier.spectraContainer(key: String, isPage: Boolean): Modifier {
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
             zIndexInOverlay = if (isPage) 1f else 0f,
             clipInOverlayDuringTransition = clip,
+        )
+    }
+}
+
+/**
+ * Bounds path that bows slightly upward while moving from [initial] to [target]. Ported from Zenith's
+ * `arcBoundsSpec`; used when a page shrinks back into its tile.
+ */
+private fun spectraArcBounds(initial: Rect, target: Rect, durationMillis: Int): FiniteAnimationSpec<Rect> {
+    val distance = hypot(target.center.x - initial.center.x, target.center.y - initial.center.y)
+    val arcHeight = (distance * 0.24f).coerceAtMost(maxOf(initial.height, target.height) * 0.30f)
+    val easing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
+    val samples = (durationMillis / 8).coerceIn(2, 32)
+    return keyframes {
+        this.durationMillis = durationMillis
+        for (index in 0..samples) {
+            val t = index / samples.toFloat()
+            val p = easing.transform(t)
+            val dy = -arcHeight * 4f * p * (1f - p)
+            Rect(
+                initial.left + (target.left - initial.left) * p,
+                initial.top + (target.top - initial.top) * p + dy,
+                initial.right + (target.right - initial.right) * p,
+                initial.bottom + (target.bottom - initial.bottom) * p + dy,
+            ) at (t * durationMillis).toInt()
+        }
+    }
+}
+
+/** Pages whose header must not join the header-continuity transition (they run their own container morph). */
+val LocalSpectraHeaderShared = compositionLocalOf { true }
+
+/**
+ * Header continuity between pages. Every page's header surface shares one key, so on navigation the bar
+ * stays where it is (resizing if it has to) while the old title/back button/actions fade out and the new
+ * ones fade in, like Zenith's persistent header. Snaps for reduce-motion and predictive-back gestures.
+ */
+@Composable
+fun Modifier.spectraHeaderShared(): Modifier {
+    if (!LocalSpectraHeaderShared.current) return this
+    val shared = LocalSpectraSharedScope.current ?: return this
+    val animated = LocalSpectraAnimatedScope.current ?: return this
+    val reduce = rememberReduceMotion()
+    return with(shared) {
+        this@spectraHeaderShared.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = "spectra_header"),
+            animatedVisibilityScope = animated,
+            enter = fadeIn(PetalSpring.defaultEffects()),
+            exit = fadeOut(PetalSpring.fastEffects()),
+            boundsTransform = { _, _ ->
+                if (reduce || PetalSpring.reduceMotion || SpectraPredictiveJunction.gestureDismissed) {
+                    snap()
+                } else {
+                    PetalSpring.defaultSpatial()
+                }
+            },
+            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+            zIndexInOverlay = 2f,
         )
     }
 }

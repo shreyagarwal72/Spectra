@@ -55,6 +55,10 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
             .spectraContainer("cat_${categoryId ?: "unknown"}", isPage = true)
             .background(MaterialTheme.colorScheme.background),
     ) {
+    // This page opens with its own container morph, so its header stays out of header continuity.
+    androidx.compose.runtime.CompositionLocalProvider(
+        app.spectra.tweaker.ui.m3e.LocalSpectraHeaderShared provides false,
+    ) {
     SpectraScaffold(
         title = category?.title ?: "Category",
         subtitle = category?.description ?: "",
@@ -121,6 +125,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                 )
             }
         }
+    }
     }
     }
 }

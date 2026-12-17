@@ -56,17 +56,43 @@ object PetalSpring {
     @Volatile
     var reduceMotion: Boolean = false
 
+    /**
+     * User animation speed (0.5 = twice as fast, 1 = default, 2 = twice as slow), ported from Zenith's
+     * duration scale. Springs keep their damping ratio and scale stiffness by 1 / scale^2.
+     */
+    @Volatile
+    var durationScale: Float = 1f
+        set(value) { field = value.coerceIn(MIN_DURATION_SCALE, MAX_DURATION_SCALE) }
+
+    const val MIN_DURATION_SCALE = 0.5f
+    const val MAX_DURATION_SCALE = 2f
+
+    fun scaledStiffness(base: Float): Float {
+        val s = durationScale
+        return (base / (s * s)).coerceIn(25f, 15_200f)
+    }
+
+    fun scaledMillis(base: Int): Int = (base * durationScale).toInt().coerceAtLeast(16)
+
     private val scheme: MotionScheme by lazy { MotionScheme.expressive() }
 
-    private inline fun <T> pick(spec: () -> FiniteAnimationSpec<T>): FiniteAnimationSpec<T> =
-        if (reduceMotion) snap() else spec()
+    // Official M3 Expressive tokens (same values MotionScheme.expressive() uses).
+    private inline fun <T> pick(
+        damping: Float,
+        stiffness: Float,
+        official: () -> FiniteAnimationSpec<T>,
+    ): FiniteAnimationSpec<T> = when {
+        reduceMotion -> snap()
+        durationScale == 1f -> official()
+        else -> spring(dampingRatio = damping, stiffness = scaledStiffness(stiffness))
+    }
 
-    fun <T> defaultSpatial(): FiniteAnimationSpec<T> = pick { scheme.defaultSpatialSpec() }
-    fun <T> fastSpatial(): FiniteAnimationSpec<T> = pick { scheme.fastSpatialSpec() }
-    fun <T> slowSpatial(): FiniteAnimationSpec<T> = pick { scheme.slowSpatialSpec() }
-    fun <T> defaultEffects(): FiniteAnimationSpec<T> = pick { scheme.defaultEffectsSpec() }
-    fun <T> fastEffects(): FiniteAnimationSpec<T> = pick { scheme.fastEffectsSpec() }
-    fun <T> slowEffects(): FiniteAnimationSpec<T> = pick { scheme.slowEffectsSpec() }
+    fun <T> defaultSpatial(): FiniteAnimationSpec<T> = pick(0.8f, 380f) { scheme.defaultSpatialSpec() }
+    fun <T> fastSpatial(): FiniteAnimationSpec<T> = pick(0.6f, 800f) { scheme.fastSpatialSpec() }
+    fun <T> slowSpatial(): FiniteAnimationSpec<T> = pick(0.8f, 200f) { scheme.slowSpatialSpec() }
+    fun <T> defaultEffects(): FiniteAnimationSpec<T> = pick(1f, 1600f) { scheme.defaultEffectsSpec() }
+    fun <T> fastEffects(): FiniteAnimationSpec<T> = pick(1f, 3800f) { scheme.fastEffectsSpec() }
+    fun <T> slowEffects(): FiniteAnimationSpec<T> = pick(1f, 800f) { scheme.slowEffectsSpec() }
 
     // Legacy names kept so existing call sites pick up the official tokens automatically.
     fun <T> spatial(): FiniteAnimationSpec<T> = defaultSpatial()

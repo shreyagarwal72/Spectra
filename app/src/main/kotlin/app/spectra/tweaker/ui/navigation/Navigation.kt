@@ -48,6 +48,7 @@ import app.spectra.tweaker.ui.m3e.spectraBottomBlur
 import app.spectra.tweaker.ui.m3e.LocalAmoledEnabled
 import app.spectra.tweaker.ui.m3e.PetalMotion
 import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
+import app.spectra.tweaker.ui.m3e.PetalSpring
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveBackContainer
 import app.spectra.tweaker.ui.m3e.SpectraPredictiveJunction
 import app.spectra.tweaker.ui.screens.*
@@ -215,6 +216,8 @@ fun SpectraNavHost(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
+    val animationSpeed by AppPreferences.get(AppPreferences.ANIMATION_SPEED_SCALE, 1f).collectAsState(1f)
+    androidx.compose.runtime.SideEffect { PetalSpring.durationScale = animationSpeed }
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
 
     // Real gaussian blur on the strip of page content that sits behind the floating bar.

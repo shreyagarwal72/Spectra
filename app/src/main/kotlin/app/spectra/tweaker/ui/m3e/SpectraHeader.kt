@@ -93,7 +93,7 @@ fun ExpressiveHeader(
     }
     val backStateHolder = LocalPredictiveBackState.current
 
-    Box(modifier.fillMaxWidth().zIndex(1f)) {
+    Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
         Surface(
             shape = if (expressive) ExpressiveHeaderShape else FlatHeaderShape,
             color = headerColor.copy(alpha = containerAlpha),
