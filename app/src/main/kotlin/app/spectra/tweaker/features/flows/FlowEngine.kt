@@ -794,6 +794,8 @@ class FlowEngine(private val context: Context) {
             _logs.value = (listOf(entry) + _logs.value).take(30)
         }
 
+        fun getInstance(): FlowEngine? = activeEngine
+
         fun onAppOpened(pkg: String) {
             val eng = activeEngine ?: return
             if (pkg == eng.lastForegroundPkg) return

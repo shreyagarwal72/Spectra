@@ -33,8 +33,7 @@ class NfcDispatchActivity : Activity() {
         val uid = tag?.id?.joinToString("") { "%02X".format(it) }.orEmpty()
         val payload = extractPayload(intent)
         if (uid.isNotBlank() || payload.isNotBlank()) {
-            val engine = FlowEngine.getInstance(applicationContext)
-            engine.dispatchNfcTag(uid, payload)
+            FlowEngine.getInstance()?.dispatchNfcTag(uid, payload)
             Toast.makeText(this, "NFC tag triggered: ${payload.ifBlank { uid }}", Toast.LENGTH_SHORT).show()
         }
     }
