@@ -28,7 +28,11 @@ import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -59,8 +63,10 @@ import app.spectra.tweaker.features.flows.FlowStep
 import app.spectra.tweaker.features.flows.FlowTemplates
 import app.spectra.tweaker.features.flows.FlowTrigger
 import app.spectra.tweaker.services.SpectraForegroundService
+import androidx.compose.foundation.horizontalScroll
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
 import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
@@ -84,6 +90,11 @@ fun FlowsScreen(navController: NavController) {
     var editingRule by remember { mutableStateOf<FlowRule?>(null) }
     var creatingNew by remember { mutableStateOf(false) }
     var showTemplates by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var statusFilter by remember { mutableStateOf("All") } // All, Active, Paused
+    val nfcEnabled = remember(context) {
+        runCatching { android.nfc.NfcAdapter.getDefaultAdapter(context)?.isEnabled == true }.getOrDefault(false)
+    }
 
     fun save(newRules: List<FlowRule>) {
         scope.launch {
@@ -108,13 +119,44 @@ fun FlowsScreen(navController: NavController) {
         ) {
             item(key = "hero") {
                 val active = rules.count { it.enabled }
+                val nfcNote = if (nfcEnabled) "NFC ready" else "NFC off"
                 PetalStatusHeroCard(
                     title = if (rules.isEmpty()) "No flows yet" else "$active of ${rules.size} flows active",
-                    subtitle = "Automate system toggles, gestures, apps, HTTP webhooks & shell commands without root",
+                    subtitle = "Automate NFC tags, sensors, system toggles, apps, HTTP webhooks & shell commands without root • $nfcNote",
                     statusText = if (active > 0) "Running" else "Idle",
                     icon = SpectraIcons.AutoAwesome,
                     statusActive = active > 0,
                 )
+            }
+
+            item(key = "stats") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PetalFilterChip(
+                        selected = true,
+                        onClick = {},
+                        label = { Text("${FlowTrigger.entries.size} triggers") },
+                    )
+                    PetalFilterChip(
+                        selected = false,
+                        onClick = {},
+                        label = { Text("${FlowConditionType.entries.size} conditions") },
+                    )
+                    PetalFilterChip(
+                        selected = false,
+                        onClick = {},
+                        label = { Text("${FlowAction.entries.size} actions") },
+                    )
+                    PetalFilterChip(
+                        selected = nfcEnabled,
+                        onClick = {},
+                        label = { Text(if (nfcEnabled) "NFC On" else "NFC Off") },
+                    )
+                }
             }
 
             item(key = "actions") {
@@ -145,14 +187,52 @@ fun FlowsScreen(navController: NavController) {
                 item(key = "list_header") {
                     PetalSettingsSection(title = "Your flows") {}
                 }
-                itemsIndexed(rules, key = { _, r -> r.id }) { index, rule ->
+                item(key = "search_filter") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PetalGroupTextFieldRow(
+                            icon = Icons.Rounded.Search,
+                            label = "Search flows",
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = "Filter by name, trigger or action",
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("All", "Active", "Paused").forEach { tab ->
+                                PetalFilterChip(
+                                    selected = statusFilter == tab,
+                                    onClick = { statusFilter = tab },
+                                    label = { Text(tab) },
+                                )
+                            }
+                        }
+                    }
+                }
+                val filteredRules = rules.filter { r ->
+                    val statusOk = when (statusFilter) {
+                        "Active" -> r.enabled
+                        "Paused" -> !r.enabled
+                        else -> true
+                    }
+                    val queryOk = searchQuery.isBlank() ||
+                        r.name.contains(searchQuery, ignoreCase = true) ||
+                        r.trigger.label.contains(searchQuery, ignoreCase = true) ||
+                        r.stepsSummary().contains(searchQuery, ignoreCase = true)
+                    statusOk && queryOk
+                }
+                itemsIndexed(filteredRules, key = { _, r -> r.id }) { index, rule ->
                     val condSuffix = if (rule.conditions.isNotEmpty()) " • ${rule.conditions.size} cond" else ""
                     val trigText = rule.trigger.label + if (rule.triggerParam.isNotBlank()) " (${rule.triggerParam})" else ""
+                    val rowIcon = when (rule.trigger.category) {
+                        "NFC & Tags" -> Icons.Rounded.Nfc
+                        "Sensors" -> Icons.Rounded.Sensors
+                        "Apps & Time" -> Icons.Rounded.Schedule
+                        else -> SpectraIcons.Bolt
+                    }
                     PetalGroupRow(
-                        icon = SpectraIcons.Bolt,
+                        icon = rowIcon,
                         title = rule.name,
                         subtitle = "$trigText$condSuffix → ${rule.stepsSummary()}",
-                        position = petalGroupPositionFor(index, rules.size),
+                        position = petalGroupPositionFor(index, filteredRules.size),
                         onClick = { editingRule = rule },
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
