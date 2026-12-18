@@ -142,6 +142,28 @@ private fun StudioList(navController: NavController) {
             },
             isError = !ready,
         )
+        if (ready) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Quick animation scale", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("0" to "0x", "0.5" to "0.5x", "1.0" to "1x", "1.5" to "1.5x").forEach { (scale, label) ->
+                        app.spectra.tweaker.ui.m3e.PetalFilterChip(
+                            selected = false,
+                            onClick = {
+                                change {
+                                    withContext(Dispatchers.IO) {
+                                        app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand("settings put global window_animation_scale $scale") &&
+                                            app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand("settings put global transition_animation_scale $scale") &&
+                                            app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand("settings put global animator_duration_scale $scale")
+                                    }
+                                }
+                            },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+            }
+        }
         val byStudio = tweaks.groupBy { OsHub.studioOf(it) }
         // Studios with nothing to offer on this OS are left out.
         val studios = studioLinks.filter { (name, links) -> links.isNotEmpty() || name in byStudio }
