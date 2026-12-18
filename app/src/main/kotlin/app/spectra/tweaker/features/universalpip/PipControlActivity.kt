@@ -52,11 +52,11 @@ class PipControlActivity : ComponentActivity() {
             packageManager.getLaunchIntentForPackage(pkg)?.let { launch ->
                 startActivity(launch)
             }
-            Thread {
-                Thread.sleep(1500)
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                kotlinx.coroutines.delay(1500)
                 val resolvedId = if (targetDisplayId != 0) targetDisplayId else PipHelper.getOverlayDisplayId(applicationContext)
                 PipHelper.sendDisplayKeyEvent(resolvedId, KeyEvent.KEYCODE_MEDIA_PLAY)
-            }.start()
+            }
             finish()
             return
         }

@@ -64,7 +64,7 @@ object PipHelper {
             return false
         }
         val cmd = "am start -n ${context.packageName}/${PipControlActivity::class.java.name} " +
-            "--es package $pkg --ei ${PipControlActivity.EXTRA_DISPLAY_ID} $displayId --display $displayId"
+            "--es package ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(pkg)} --ei ${PipControlActivity.EXTRA_DISPLAY_ID} $displayId --display $displayId"
         val ok = ShizukuProcessHelper.runCommand(cmd)
         if (!ok) disablePip()
         return ok
