@@ -241,9 +241,11 @@ fun FreezerScreen(navController: NavController) {
                 PetalStatusHeroCard(
                     title = stringResource(R.string.freezer_not_ready_title),
                     subtitle = stringResource(R.string.freezer_not_ready_desc),
+                    statusText = "Not ready",
                     icon = Icons.Rounded.Warning,
+                    statusActive = false,
                     actionLabel = stringResource(R.string.freezer_open_shizuku),
-                    onAction = { navController.navigate(Screen.Shizuku.route) },
+                    onActionClick = { navController.navigate(Screen.Shizuku.route) },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             } else {
@@ -265,10 +267,11 @@ fun FreezerScreen(navController: NavController) {
             }
 
             PetalGroupTextFieldRow(
+                icon = Icons.Rounded.Search,
+                label = stringResource(R.string.freezer_search_hint),
                 value = search,
                 onValueChange = { search = it },
                 placeholder = stringResource(R.string.freezer_search_hint),
-                leadingIcon = Icons.Rounded.Search,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
 
@@ -284,13 +287,13 @@ fun FreezerScreen(navController: NavController) {
                     PetalFilterChip(
                         selected = filter == f,
                         onClick = { filter = f },
-                        label = f.name.lowercase().replaceFirstChar { it.uppercase() },
+                        label = { Text(f.name.lowercase().replaceFirstChar { it.uppercase() }) },
                     )
                 }
                 PetalFilterChip(
                     selected = sort == FreezerSort.FROZEN_FIRST,
                     onClick = { sort = if (sort == FreezerSort.NAME) FreezerSort.FROZEN_FIRST else FreezerSort.NAME },
-                    label = stringResource(R.string.freezer_sort_frozen_first),
+                    label = { Text(stringResource(R.string.freezer_sort_frozen_first)) },
                 )
             }
 
@@ -305,20 +308,20 @@ fun FreezerScreen(navController: NavController) {
                 PetalFilterChip(
                     selected = selectedGroupId == null,
                     onClick = { selectedGroupId = null },
-                    label = stringResource(R.string.freezer_all_groups),
+                    label = { Text(stringResource(R.string.freezer_all_groups)) },
                 )
                 storeState.groups.forEach { g ->
                     PetalFilterChip(
                         selected = selectedGroupId == g.id,
                         onClick = { selectedGroupId = if (selectedGroupId == g.id) null else g.id },
-                        label = "${g.name} (${g.packages.size})",
+                        label = { Text("${g.name} (${g.packages.size})") },
                     )
                 }
                 PetalFilterChip(
                     selected = false,
                     onClick = { showNewGroup = true },
-                    label = stringResource(R.string.freezer_new_group),
-                    leadingIcon = Icons.Rounded.Add,
+                    label = { Text(stringResource(R.string.freezer_new_group)) },
+                    leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 )
             }
 
@@ -467,13 +470,13 @@ fun FreezerScreen(navController: NavController) {
     confirmBatchFreeze?.let { pkgs ->
         PetalDialog(
             title = stringResource(R.string.freezer_confirm_batch_title, pkgs.size),
-            onDismiss = { confirmBatchFreeze = null },
-            confirmLabel = stringResource(R.string.freezer_freeze_action),
+            onDismissRequest = { confirmBatchFreeze = null },
+            confirmText = stringResource(R.string.freezer_freeze_action),
             onConfirm = {
                 confirmBatchFreeze = null
                 runBatch(pkgs, freeze = true)
             },
-            dismissLabel = stringResource(android.R.string.cancel),
+            dismissText = stringResource(android.R.string.cancel),
         ) {
             Text(pkgs.joinToString("\n"), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         }
@@ -483,8 +486,8 @@ fun FreezerScreen(navController: NavController) {
     if (showNewGroup) {
         PetalDialog(
             title = stringResource(R.string.freezer_new_group),
-            onDismiss = { showNewGroup = false },
-            confirmLabel = stringResource(R.string.freezer_create),
+            onDismissRequest = { showNewGroup = false },
+            confirmText = stringResource(R.string.freezer_create),
             onConfirm = {
                 val name = newGroupName.trim()
                 if (name.isNotEmpty()) {
@@ -498,9 +501,11 @@ fun FreezerScreen(navController: NavController) {
                 newGroupName = ""
                 showNewGroup = false
             },
-            dismissLabel = stringResource(android.R.string.cancel),
+            dismissText = stringResource(android.R.string.cancel),
         ) {
             PetalGroupTextFieldRow(
+                icon = Icons.Rounded.Add,
+                label = stringResource(R.string.freezer_group_name_hint),
                 value = newGroupName,
                 onValueChange = { newGroupName = it },
                 placeholder = stringResource(R.string.freezer_group_name_hint),
@@ -595,7 +600,7 @@ fun FreezerScreen(navController: NavController) {
                         PetalFilterChip(
                             selected = settings.mode == m,
                             onClick = { scope.launch { FreezerStore.update { it.copy(settings = it.settings.copy(mode = m)) } } },
-                            label = m.name,
+                            label = { Text(m.name) },
                         )
                     }
                 }
@@ -615,7 +620,7 @@ fun FreezerScreen(navController: NavController) {
                             PetalFilterChip(
                                 selected = settings.autoFreezeDelayMin == min,
                                 onClick = { scope.launch { FreezerStore.update { it.copy(settings = it.settings.copy(autoFreezeDelayMin = min)) } } },
-                                label = "${min}m",
+                                label = { Text("${min}m") },
                             )
                         }
                     }
