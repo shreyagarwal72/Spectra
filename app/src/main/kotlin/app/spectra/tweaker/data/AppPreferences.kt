@@ -431,6 +431,9 @@ object AppPreferences {
     // Home Favorite Features (ordered pipe-separated routes)
     val FAVORITE_FEATURE_ROUTES = stringPreferencesKey("favorite_feature_routes")
 
+    // App Freezer state (JSON: frozen set, groups, settings)
+    val FREEZER_STATE_JSON = stringPreferencesKey("freezer_state_json")
+
     // Pixel Grid OLED Saver
     val PIXEL_GRID_ENABLED = booleanPreferencesKey("pixel_grid_enabled")
     val PIXEL_GRID_MODE = intPreferencesKey("pixel_grid_mode") // 2 = 25%, 3 = 11%, 4 = 50%
