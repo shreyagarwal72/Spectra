@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DisplaySettings
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.widget.Toast
@@ -134,11 +142,23 @@ private fun StudioList(navController: NavController) {
         studios.forEach { (studio, links) ->
             val options = byStudio[studio].orEmpty()
             val expanded = open == studio
+            val studioIcon = when {
+                studio.contains("Lock", true) -> androidx.compose.material.icons.Icons.Rounded.Lock
+                studio.contains("Home", true) -> androidx.compose.material.icons.Icons.Rounded.Home
+                studio.contains("Quick", true) -> androidx.compose.material.icons.Icons.Rounded.Dashboard
+                studio.contains("Notification", true) -> androidx.compose.material.icons.Icons.Rounded.Notifications
+                studio.contains("Status", true) -> androidx.compose.material.icons.Icons.Rounded.SignalCellularAlt
+                studio.contains("Display", true) -> androidx.compose.material.icons.Icons.Rounded.DisplaySettings
+                studio.contains("Theme", true) || studio.contains("Color", true) -> androidx.compose.material.icons.Icons.Rounded.Palette
+                else -> SpectraIcons.Tune
+            }
+            val toolWord = if (links.size == 1) "tool" else "tools"
+            val optWord = if (options.size == 1) "option" else "options"
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 PetalGroupRow(
-                    icon = SpectraIcons.Tune,
+                    icon = studioIcon,
                     title = studio,
-                    subtitle = "${links.size} tools, ${options.size} options",
+                    subtitle = "${links.size} $toolWord, ${options.size} $optWord",
                     position = PetalGroupPosition.SINGLE,
                     onClick = { open = if (expanded) "" else studio },
                     trailing = { Icon(if (expanded) SpectraIcons.ExpandLess else SpectraIcons.ExpandMore, null) },
