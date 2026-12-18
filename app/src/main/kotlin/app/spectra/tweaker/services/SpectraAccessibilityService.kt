@@ -162,7 +162,7 @@ class SpectraAccessibilityService : AccessibilityService() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
-                    app.spectra.tweaker.features.freezer.AutoFreezeReceiver().onReceive(context, intent)
+                    app.spectra.tweaker.features.freezer.AutoFreezeReceiver().onReceive(this@SpectraAccessibilityService, intent)
                     ccScreenEventAt = System.currentTimeMillis()
                     volumeRepeatJob?.cancel()
                     fakeShutdownLockJob?.cancel()
@@ -185,7 +185,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                     if (unlockSoundEnabled) playLockSound(unlockSoundUri)
                 }
                 Intent.ACTION_SCREEN_ON -> {
-                    app.spectra.tweaker.features.freezer.AutoFreezeReceiver().onReceive(context, intent)
+                    app.spectra.tweaker.features.freezer.AutoFreezeReceiver().onReceive(this@SpectraAccessibilityService, intent)
                     ccScreenEventAt = System.currentTimeMillis()
                     isScreenOn = true
                     syncControlCenterZone()
