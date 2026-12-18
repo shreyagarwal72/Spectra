@@ -41,6 +41,23 @@ enum class FlowTrigger(
     APP_OPENED("App opened", "Apps & Time", paramHint = "Package name filter (blank = any)"),
     NOTIFICATION_POSTED("Notification received", "Apps & Time", paramHint = "Package or keyword (blank = any)"),
     TIME_TICK("Time of day (HH:MM)", "Apps & Time", "android.intent.action.TIME_TICK", "24h time, e.g. 22:30"),
+    NFC_TAG_SCANNED("NFC tag scanned", "NFC & Tags", paramHint = "Tag UID or NDEF payload (blank = any)"),
+    DEVICE_BOOTED("Device booted", "Device", "android.intent.action.BOOT_COMPLETED"),
+    USB_CONNECTED("USB / OTG connected", "Connectivity", "android.hardware.usb.action.USB_DEVICE_ATTACHED"),
+    USB_DISCONNECTED("USB / OTG disconnected", "Connectivity", "android.hardware.usb.action.USB_DEVICE_DETACHED"),
+    HOTSPOT_ENABLED("Hotspot turned on", "Connectivity"),
+    HOTSPOT_DISABLED("Hotspot turned off", "Connectivity"),
+    VPN_CONNECTED("VPN connected", "Connectivity"),
+    VPN_DISCONNECTED("VPN disconnected", "Connectivity"),
+    SHAKE_DETECTED("Phone shaken", "Sensors"),
+    PROXIMITY_WAVE("Proximity sensor waved", "Sensors"),
+    FLIP_FACE_DOWN("Flipped face down", "Sensors"),
+    BATTERY_TEMP_ABOVE("Battery temp above °C", "Power", paramHint = "Celsius, e.g. 40"),
+    APP_CLOSED("App closed", "Apps & Time", paramHint = "Package name filter"),
+    APP_INSTALLED("App installed", "Apps & Time", "android.intent.action.PACKAGE_ADDED"),
+    APP_UNINSTALLED("App uninstalled", "Apps & Time", "android.intent.action.PACKAGE_REMOVED"),
+    CUSTOM_INTENT("Custom broadcast intent", "Scripting", paramHint = "Intent action string"),
+    QS_TILE_CLICKED("Quick Settings tile clicked", "Apps & Time", paramHint = "Tile label or ID"),
     MANUAL_ONLY("Manual / Shortcut only", "Apps & Time");
 
     companion object {
@@ -64,7 +81,15 @@ enum class FlowConditionType(
     HEADSET_IS_PLUGGED("Headset is plugged in"),
     DARK_MODE_IS_ON("Dark theme is on"),
     SHIZUKU_READY("Shizuku / ADB is ready"),
-    FOREGROUND_APP_IS("Foreground app is", "Package name");
+    FOREGROUND_APP_IS("Foreground app is", "Package name"),
+    BLUETOOTH_IS_CONNECTED("Bluetooth is connected"),
+    AIRPLANE_MODE_IS_ON("Airplane mode is on"),
+    BATTERY_SAVER_IS_ON("Battery saver is on"),
+    NFC_IS_ENABLED("NFC is enabled"),
+    DAY_OF_WEEK_IS("Day of week is", "e.g. MON,TUE,WED"),
+    VAR_EQUALS("Variable equals", "name=value"),
+    VAR_CONTAINS("Variable contains", "name=substring"),
+    APP_IS_FROZEN("App is frozen", "Package name");
 
     companion object {
         fun fromName(name: String?): FlowConditionType? = entries.firstOrNull { it.name == name }
@@ -149,6 +174,22 @@ enum class FlowAction(
     LAUNCH_ACTIVITY("Launch activity", "Apps & Web", "Component, e.g. com.android.settings/.Settings"),
     OPEN_URL("Open URL", "Apps & Web", "URL, e.g. https://example.com"),
     HTTP_GET("HTTP GET webhook", "Apps & Web", "URL (stores body in %HTTP_RESP)"),
+    HTTP_POST("HTTP POST webhook", "Apps & Web", "URL|jsonBody"),
+    FORCE_STOP_APP("Force-stop app (Shizuku)", "Apps & Web", "Package name"),
+    CLEAR_APP_CACHE("Clear app cache (Shizuku)", "Apps & Web", "Package name"),
+    PUT_SETTING_GLOBAL("Set global setting (Shizuku)", "System", "key=value"),
+    PUT_SETTING_SECURE("Set secure setting (Shizuku)", "System", "key=value"),
+    PUT_SETTING_SYSTEM("Set system setting (Shizuku)", "System", "key=value"),
+    INPUT_KEYEVENT("Send keyevent (Shizuku)", "System", "Keycode, e.g. 26 (power), 3 (home)"),
+    INPUT_TAP("Tap screen (Shizuku)", "System", "x y, e.g. 540 1200"),
+    INPUT_TEXT("Type text (Shizuku)", "System", "Text (supports %VAR)"),
+    TTS_SPEAK("Speak text aloud (TTS)", "Audio & Media", "Message (supports %VAR)"),
+    SEND_INTENT("Send broadcast intent", "Scripting", "action|extraKey=extraVal"),
+    SET_SCREEN_TIMEOUT("Set screen timeout (sec)", "Display", "Seconds, e.g. 30, 60, 300"),
+    SET_ANIMATION_SCALE("Set animation scale", "Display", "Scale, e.g. 0, 0.5, 1.0"),
+    RUN_SUBFLOW("Run another flow", "Scripting", "Flow name or ID"),
+    SET_GLOBAL_VAR("Set global variable", "Scripting", "name=value"),
+    STOP_FLOW("Stop this flow", "Scripting"),
     SHELL("Run shell command (Shizuku)", "Scripting", "Command (supports %VAR variables)");
 
     companion object {
@@ -200,6 +241,48 @@ object FlowTemplates {
             steps = listOf(
                 FlowStep(action = FlowAction.FREEZE_GROUP, param = "Social"),
             ),
+        ),
+        FlowRule(
+            name = "NFC: Car Dock Mode",
+            trigger = FlowTrigger.NFC_TAG_SCANNED,
+            triggerParam = "car",
+            steps = listOf(
+                FlowStep(action = FlowAction.BLUETOOTH_ON),
+                FlowStep(action = FlowAction.WIFI_OFF),
+                FlowStep(action = FlowAction.MEDIA_VOLUME, param = "85"),
+                FlowStep(action = FlowAction.TTS_SPEAK, param = "Car mode enabled"),
+            ),
+        ),
+        FlowRule(
+            name = "NFC: Nightstand Sleep Mode",
+            trigger = FlowTrigger.NFC_TAG_SCANNED,
+            triggerParam = "nightstand",
+            steps = listOf(
+                FlowStep(action = FlowAction.DARK_MODE_ON),
+                FlowStep(action = FlowAction.DND_ON),
+                FlowStep(action = FlowAction.EXTRA_DIM_ON),
+                FlowStep(action = FlowAction.MEDIA_VOLUME, param = "0"),
+                FlowStep(action = FlowAction.FREEZE_GROUP, param = "Social"),
+            ),
+        ),
+        FlowRule(
+            name = "Shake to Toggle Flashlight",
+            trigger = FlowTrigger.SHAKE_DETECTED,
+            steps = listOf(
+                FlowStep(action = FlowAction.VIBRATE, param = "80"),
+                FlowStep(action = FlowAction.TORCH_ON),
+            ),
+            cooldownSec = 2,
+        ),
+        FlowRule(
+            name = "Battery Overheat Alert (>42°C)",
+            trigger = FlowTrigger.BATTERY_TEMP_ABOVE,
+            triggerParam = "42",
+            steps = listOf(
+                FlowStep(action = FlowAction.SAVER_ON),
+                FlowStep(action = FlowAction.NOTIFY, param = "Battery temperature high (%TEMP°C)"),
+            ),
+            cooldownSec = 300,
         ),
         FlowRule(
             name = "Headphones Music Ready",

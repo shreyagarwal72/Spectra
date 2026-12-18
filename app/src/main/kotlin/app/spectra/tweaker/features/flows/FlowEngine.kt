@@ -116,6 +116,23 @@ class FlowEngine(private val context: Context) {
     @Volatile private var lastForegroundPkg: String = ""
     @Volatile private var lastNotifPkg: String = ""
     @Volatile private var lastNotifTitle: String = ""
+    val globalVars = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    fun dispatchNfcTag(uid: String, payload: String) {
+        globalVars["NFC_UID"] = uid
+        globalVars["NFC_PAYLOAD"] = payload
+        scope.launch {
+            rules.filter {
+                it.enabled && it.trigger == FlowTrigger.NFC_TAG_SCANNED &&
+                    (it.triggerParam.isBlank() ||
+                        uid.equals(it.triggerParam.trim(), ignoreCase = true) ||
+                        payload.contains(it.triggerParam.trim(), ignoreCase = true))
+            }.forEach { rule ->
+                globalVars["LAST_TRIGGER"] = "NFC:$uid"
+                rule.steps.forEach { step -> executeAction(step.action, step.param) }
+            }
+        }
+    }
 
     init {
         activeEngine = this
@@ -333,6 +350,40 @@ class FlowEngine(private val context: Context) {
                     (appContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
                 FlowConditionType.SHIZUKU_READY -> ShizukuManager.isReady()
                 FlowConditionType.FOREGROUND_APP_IS -> lastForegroundPkg == p
+                FlowConditionType.BLUETOOTH_IS_CONNECTED -> {
+                    val bm = context.getSystemService(android.bluetooth.BluetoothManager::class.java)
+                    runCatching { bm?.adapter?.isEnabled == true }.getOrDefault(false)
+                }
+                FlowConditionType.AIRPLANE_MODE_IS_ON -> {
+                    runCatching {
+                        android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) != 0
+                    }.getOrDefault(false)
+                }
+                FlowConditionType.BATTERY_SAVER_IS_ON -> {
+                    val pm = context.getSystemService(android.os.PowerManager::class.java)
+                    pm?.isPowerSaveMode == true
+                }
+                FlowConditionType.NFC_IS_ENABLED -> {
+                    val na = android.nfc.NfcAdapter.getDefaultAdapter(context)
+                    na?.isEnabled == true
+                }
+                FlowConditionType.DAY_OF_WEEK_IS -> {
+                    val today = java.time.LocalDate.now().dayOfWeek.name.take(3)
+                    p.split(',').any { it.trim().equals(today, ignoreCase = true) }
+                }
+                FlowConditionType.VAR_EQUALS -> {
+                    val k = p.substringBefore('=').trim()
+                    val v = p.substringAfter('=', "").trim()
+                    globalVars[k] == v
+                }
+                FlowConditionType.VAR_CONTAINS -> {
+                    val k = p.substringBefore('=').trim()
+                    val v = p.substringAfter('=', "").trim()
+                    globalVars[k]?.contains(v, ignoreCase = true) == true
+                }
+                FlowConditionType.APP_IS_FROZEN -> {
+                    app.spectra.tweaker.features.freezer.FreezerManager.isFrozen(context, p.trim())
+                }
             }
         }
     }
@@ -451,6 +502,107 @@ class FlowEngine(private val context: Context) {
             FlowAction.OPEN_URL -> openUrl(param)
             FlowAction.HTTP_GET -> httpGet(param, vars)
             FlowAction.SHELL -> runShell(param)
+            FlowAction.FORCE_STOP_APP -> {
+                val pkg = param.trim()
+                if (app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(pkg)) {
+                    runShell("am force-stop ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(pkg)}")
+                } else false
+            }
+            FlowAction.CLEAR_APP_CACHE -> {
+                val pkg = param.trim()
+                if (app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(pkg)) {
+                    runShell("pm clear --cache-only ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(pkg)}")
+                } else false
+            }
+            FlowAction.PUT_SETTING_GLOBAL -> {
+                val k = param.substringBefore('=').trim()
+                val v = param.substringAfter('=', "").trim()
+                if (k.isNotBlank()) runShell("settings put global $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
+            }
+            FlowAction.PUT_SETTING_SECURE -> {
+                val k = param.substringBefore('=').trim()
+                val v = param.substringAfter('=', "").trim()
+                if (k.isNotBlank()) runShell("settings put secure $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
+            }
+            FlowAction.PUT_SETTING_SYSTEM -> {
+                val k = param.substringBefore('=').trim()
+                val v = param.substringAfter('=', "").trim()
+                if (k.isNotBlank()) runShell("settings put system $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
+            }
+            FlowAction.INPUT_KEYEVENT -> {
+                val code = param.trim().toIntOrNull()
+                if (code != null) runShell("input keyevent $code") else false
+            }
+            FlowAction.INPUT_TAP -> {
+                val parts = param.trim().split(Regex("\\s+"))
+                val x = parts.getOrNull(0)?.toIntOrNull()
+                val y = parts.getOrNull(1)?.toIntOrNull()
+                if (x != null && y != null) runShell("input tap $x $y") else false
+            }
+            FlowAction.INPUT_TEXT -> {
+                val txt = param.trim()
+                if (txt.isNotBlank()) runShell("input text ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(txt)}") else false
+            }
+            FlowAction.TTS_SPEAK -> {
+                runCatching {
+                    val tts = android.speech.tts.TextToSpeech(context) {}
+                    tts.speak(param, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "spectra_flow_${System.currentTimeMillis()}")
+                    true
+                }.getOrDefault(false)
+            }
+            FlowAction.SEND_INTENT -> {
+                val action = param.substringBefore('|').trim()
+                if (action.isBlank()) false else runCatching {
+                    val intent = Intent(action)
+                    param.substringAfter('|', "").split('&').forEach { kv ->
+                        val k = kv.substringBefore('=').trim()
+                        val v = kv.substringAfter('=', "").trim()
+                        if (k.isNotBlank()) intent.putExtra(k, v)
+                    }
+                    context.sendBroadcast(intent)
+                    true
+                }.getOrDefault(false)
+            }
+            FlowAction.HTTP_POST -> {
+                val urlStr = param.substringBefore('|').trim()
+                val body = param.substringAfter('|', "{}")
+                if (urlStr.isBlank()) false else runCatching {
+                    val conn = (java.net.URL(urlStr).openConnection() as java.net.HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 8000
+                        readTimeout = 8000
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json")
+                    }
+                    conn.outputStream.use { it.write(body.toByteArray()) }
+                    val resp = conn.inputStream.bufferedReader().use { it.readText().take(2048) }
+                    globalVars["HTTP_RESP"] = resp
+                    conn.disconnect()
+                    true
+                }.getOrDefault(false)
+            }
+            FlowAction.SET_SCREEN_TIMEOUT -> {
+                val sec = param.trim().toIntOrNull()
+                if (sec != null && sec > 0) runShell("settings put system screen_off_timeout ${sec * 1000}") else false
+            }
+            FlowAction.SET_ANIMATION_SCALE -> {
+                val scale = param.trim().toFloatOrNull()
+                if (scale != null && scale in 0f..5f) {
+                    runShell("settings put global window_animation_scale $scale") &&
+                        runShell("settings put global transition_animation_scale $scale") &&
+                        runShell("settings put global animator_duration_scale $scale")
+                } else false
+            }
+            FlowAction.RUN_SUBFLOW -> {
+                val target = rules.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
+                if (target != null) { target.steps.forEach { executeAction(it.action, it.param) }; true } else false
+            }
+            FlowAction.SET_GLOBAL_VAR -> {
+                val k = param.substringBefore('=').trim()
+                val v = param.substringAfter('=', "").trim()
+                if (k.isNotBlank()) { globalVars[k] = v; true } else false
+            }
+            FlowAction.STOP_FLOW -> false
         }
     }
 
