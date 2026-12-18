@@ -59,6 +59,12 @@ import kotlinx.coroutines.withContext
 
 /** Existing Spectra screens listed under each studio, as label to screen. */
 private val studioLinks: List<Pair<String, List<Pair<String, Screen>>>> = listOf(
+    "Flagship & Blur Studio" to listOf(
+        "Flagship Unlocks" to Screen.FlagshipUnlocks,
+        "OS Blur & Glass" to Screen.OsBlur,
+        "Display Scaling (DPI)" to Screen.DisplayScaling,
+        "GPU Renderer" to Screen.GpuRenderer,
+    ),
     "Lock Screen Studio" to listOf("Screensaver" to Screen.Screensaver, "Charging animation" to Screen.ChargingAnimation),
     "Home Screen Studio" to listOf("Widgets" to Screen.Widgets),
     "Quick Panel Studio" to listOf("Quick Settings tiles" to Screen.CustomQSTiles),
@@ -143,6 +149,7 @@ private fun StudioList(navController: NavController) {
             val options = byStudio[studio].orEmpty()
             val expanded = open == studio
             val studioIcon = when {
+                studio.contains("Flagship", true) || studio.contains("Blur", true) -> androidx.compose.material.icons.Icons.Rounded.Palette
                 studio.contains("Lock", true) -> androidx.compose.material.icons.Icons.Rounded.Lock
                 studio.contains("Home", true) -> androidx.compose.material.icons.Icons.Rounded.Home
                 studio.contains("Quick", true) -> androidx.compose.material.icons.Icons.Rounded.Dashboard
