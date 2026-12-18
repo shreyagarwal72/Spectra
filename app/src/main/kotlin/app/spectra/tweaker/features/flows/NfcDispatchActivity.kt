@@ -33,7 +33,12 @@ class NfcDispatchActivity : Activity() {
         val uid = tag?.id?.joinToString("") { "%02X".format(it) }.orEmpty()
         val payload = extractPayload(intent)
         if (uid.isNotBlank() || payload.isNotBlank()) {
-            FlowEngine.getInstance()?.dispatchNfcTag(uid, payload)
+            val engine = FlowEngine.getInstance()
+            if (engine != null) {
+                engine.dispatchNfcTag(uid, payload)
+            } else {
+                app.spectra.tweaker.services.SpectraForegroundService.start(applicationContext)
+            }
             Toast.makeText(this, "NFC tag triggered: ${payload.ifBlank { uid }}", Toast.LENGTH_SHORT).show()
         }
     }

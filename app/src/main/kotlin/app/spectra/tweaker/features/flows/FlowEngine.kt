@@ -117,6 +117,7 @@ class FlowEngine(private val context: Context) {
     @Volatile private var lastNotifPkg: String = ""
     @Volatile private var lastNotifTitle: String = ""
     val globalVars = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val subflowDepth = ThreadLocal<Int>()
 
     fun dispatchNfcTag(uid: String, payload: String) {
         globalVars["NFC_UID"] = uid
@@ -511,17 +512,17 @@ class FlowEngine(private val context: Context) {
             FlowAction.PUT_SETTING_GLOBAL -> {
                 val k = param.substringBefore('=').trim()
                 val v = param.substringAfter('=', "").trim()
-                if (k.isNotBlank()) runShell("settings put global $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
+                if (k.matches(Regex("^[a-zA-Z0-9_.-]+$"))) runShell("settings put global $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
             }
             FlowAction.PUT_SETTING_SECURE -> {
                 val k = param.substringBefore('=').trim()
                 val v = param.substringAfter('=', "").trim()
-                if (k.isNotBlank()) runShell("settings put secure $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
+                if (k.matches(Regex("^[a-zA-Z0-9_.-]+$"))) runShell("settings put secure $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
             }
             FlowAction.PUT_SETTING_SYSTEM -> {
                 val k = param.substringBefore('=').trim()
                 val v = param.substringAfter('=', "").trim()
-                if (k.isNotBlank()) runShell("settings put system $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
+                if (k.matches(Regex("^[a-zA-Z0-9_.-]+$"))) runShell("settings put system $k ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(v)}") else false
             }
             FlowAction.INPUT_KEYEVENT -> {
                 val code = param.trim().toIntOrNull()
@@ -539,8 +540,20 @@ class FlowEngine(private val context: Context) {
             }
             FlowAction.TTS_SPEAK -> {
                 runCatching {
-                    val tts = android.speech.tts.TextToSpeech(context) {}
-                    tts.speak(param, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "spectra_flow_${System.currentTimeMillis()}")
+                    var ttsRef: android.speech.tts.TextToSpeech? = null
+                    ttsRef = android.speech.tts.TextToSpeech(context) { status ->
+                        if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                            ttsRef?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                                override fun onStart(utteranceId: String?) {}
+                                override fun onDone(utteranceId: String?) { ttsRef?.shutdown() }
+                                @Deprecated("Deprecated in Java")
+                                override fun onError(utteranceId: String?) { ttsRef?.shutdown() }
+                            })
+                            ttsRef?.speak(param, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "spectra_flow_${System.currentTimeMillis()}")
+                        } else {
+                            ttsRef?.shutdown()
+                        }
+                    }
                     true
                 }.getOrDefault(false)
             }
@@ -588,8 +601,14 @@ class FlowEngine(private val context: Context) {
                 } else false
             }
             FlowAction.RUN_SUBFLOW -> {
+                val depth = subflowDepth.get() ?: 0
+                if (depth >= 5) return false
                 val target = rules.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
-                if (target != null) { runRuleInternal(target, "subflow"); true } else false
+                if (target != null) {
+                    subflowDepth.set(depth + 1)
+                    try { runRuleInternal(target, "subflow") } finally { subflowDepth.set(depth) }
+                    true
+                } else false
             }
             FlowAction.SET_GLOBAL_VAR -> {
                 val k = param.substringBefore('=').trim()
