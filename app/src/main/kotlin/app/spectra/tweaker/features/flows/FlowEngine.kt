@@ -121,16 +121,10 @@ class FlowEngine(private val context: Context) {
     fun dispatchNfcTag(uid: String, payload: String) {
         globalVars["NFC_UID"] = uid
         globalVars["NFC_PAYLOAD"] = payload
-        scope.launch {
-            rules.filter {
-                it.enabled && it.trigger == FlowTrigger.NFC_TAG_SCANNED &&
-                    (it.triggerParam.isBlank() ||
-                        uid.equals(it.triggerParam.trim(), ignoreCase = true) ||
-                        payload.contains(it.triggerParam.trim(), ignoreCase = true))
-            }.forEach { rule ->
-                globalVars["LAST_TRIGGER"] = "NFC:$uid"
-                rule.steps.forEach { step -> executeAction(step.action, step.param) }
-            }
+        dispatchMatching(FlowTrigger.NFC_TAG_SCANNED) { rule ->
+            rule.triggerParam.isBlank() ||
+                uid.equals(rule.triggerParam.trim(), ignoreCase = true) ||
+                payload.contains(rule.triggerParam.trim(), ignoreCase = true)
         }
     }
 
@@ -595,7 +589,7 @@ class FlowEngine(private val context: Context) {
             }
             FlowAction.RUN_SUBFLOW -> {
                 val target = rules.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
-                if (target != null) { target.steps.forEach { executeAction(it.action, it.param) }; true } else false
+                if (target != null) { runRuleInternal(target, "subflow"); true } else false
             }
             FlowAction.SET_GLOBAL_VAR -> {
                 val k = param.substringBefore('=').trim()
