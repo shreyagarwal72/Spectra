@@ -119,7 +119,9 @@ object RendererHelper {
             .mapNotNull { it.removePrefix("package:").trim().takeIf(String::isNotEmpty) }
             .filter { it != ownPackage }
             .forEach { pkg ->
-                if (ShizukuProcessHelper.runCommand("am force-stop $pkg")) count++
+                if (app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(pkg) &&
+                    ShizukuProcessHelper.runCommand("am force-stop ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(pkg)}")
+                ) count++
             }
         return count
     }

@@ -40,7 +40,9 @@ class PlayBackThread(
     val mPlayers = ConcurrentHashMap<Int, AudioPlayer>()
 
     override fun start() {
-        ShizukuProcessHelper.runCommand("appops set $pkg PLAY_AUDIO deny")
+        if (app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(pkg)) {
+            ShizukuProcessHelper.runCommand("appops set ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(pkg)} PLAY_AUDIO deny")
+        }
         super.start()
     }
 
@@ -153,7 +155,9 @@ class PlayBackThread(
 
     override fun interrupt() {
         playback = false
-        Thread { ShizukuProcessHelper.runCommand("appops set $pkg PLAY_AUDIO allow") }.start()
+        if (app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(pkg)) {
+            Thread { ShizukuProcessHelper.runCommand("appops set ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(pkg)} PLAY_AUDIO allow") }.start()
+        }
         runCatching { mCapture?.stop(); mCapture?.release() }
         mPlayers.values.forEach { runCatching { it.stop(); it.release() } }
         mPlayers.clear()

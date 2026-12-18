@@ -70,7 +70,8 @@ object ActiveAppsHelper {
     suspend fun forceStopApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
         if (!ShellInputValidator.isValidPackageName(packageName)) return@withContext false
         if (!ShizukuManager.isReady()) return@withContext false
-        runCatching { ShizukuProcessHelper.runCommand("am force-stop $packageName") }.getOrDefault(false)
+        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) false
+        else runCatching { ShizukuProcessHelper.runCommand("am force-stop ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)}") }.getOrDefault(false)
     }
 
     suspend fun getActiveApps(
