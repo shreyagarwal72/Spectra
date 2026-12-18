@@ -40,8 +40,8 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import app.spectra.tweaker.ui.m3e.PetalSnackbarHost
+import app.spectra.tweaker.ui.m3e.PetalSnackbarHostState
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -211,12 +211,7 @@ fun FreezerScreen(navController: NavController) {
     SpectraScaffold(
         title = stringResource(R.string.freezer_title),
         onBack = { navController.popBackStack() },
-        snackbarHost = {
-            SnackbarHost(
-                hostState = snackbar,
-                modifier = Modifier.padding(bottom = spectraNavBarContentPadding().calculateBottomPadding()),
-            )
-        },
+        snackbarHost = { PetalSnackbarHost(snackbar, contentBehindNavBar = true) },
         headerActions = {
             if (lastBatchUndo != null && ready) {
                 HeaderActionIcon(Icons.Rounded.Undo, stringResource(R.string.freezer_undo), onClick = {
