@@ -313,11 +313,11 @@ object HotspotManagerHelper {
     }
 
     suspend fun setHotspotSecurityType(type: Int): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("cmd wifi set-softap-security $type")
+        ShizukuProcessHelper.runCommand("cmd wifi set-softap-security ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(type)}")
     }
 
     suspend fun setHotspotBand(band: Int): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("cmd wifi set-softap-band $band")
+        ShizukuProcessHelper.runCommand("cmd wifi set-softap-band ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(band)}")
     }
 
     suspend fun setHiddenSsid(hidden: Boolean): Boolean = withContext(Dispatchers.IO) {
@@ -325,11 +325,11 @@ object HotspotManagerHelper {
     }
 
     suspend fun setMacRandomization(mode: Int): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("cmd wifi set-softap-mac-randomization $mode")
+        ShizukuProcessHelper.runCommand("cmd wifi set-softap-mac-randomization ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(mode)}")
     }
 
     suspend fun setMaxClients(limit: Int): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("cmd wifi set-softap-max-client-count $limit")
+        ShizukuProcessHelper.runCommand("cmd wifi set-softap-max-client-count ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(limit)}")
     }
 
     suspend fun setAutoShutdownTimeout(ms: Long): Boolean = withContext(Dispatchers.IO) {

@@ -69,11 +69,13 @@ object MixedAudioHelper {
 
     fun setMuted(packageName: String, mute: Boolean): Boolean {
         val mode = if (mute) "deny" else "allow"
-        return ShizukuProcessHelper.runCommand("appops set $packageName PLAY_AUDIO $mode")
+        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) return false
+        return ShizukuProcessHelper.runCommand("appops set ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)} PLAY_AUDIO ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(mode)}")
     }
 
     fun setFocusMode(packageName: String, mode: AudioFocusMode): Boolean {
-        return ShizukuProcessHelper.runCommand("appops set $packageName TAKE_AUDIO_FOCUS ${mode.opValue}")
+        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) return false
+        return ShizukuProcessHelper.runCommand("appops set ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)} TAKE_AUDIO_FOCUS ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(mode.opValue)}")
     }
 
     fun restoreAll(states: List<MixedAudioAppState>) {

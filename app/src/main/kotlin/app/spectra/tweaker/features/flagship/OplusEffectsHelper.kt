@@ -133,10 +133,12 @@ object OplusEffectsHelper {
 
     suspend fun removeApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
         // Per-user uninstall: the APK stays on /system and can be restored with `pm install-existing`.
-        ShizukuProcessHelper.runCommand("pm uninstall -k --user 0 $packageName")
+        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) return false
+        return ShizukuProcessHelper.runCommand("pm uninstall -k --user 0 ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)}")
     }
 
     suspend fun restoreApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
-        ShizukuProcessHelper.runCommand("pm install-existing $packageName")
+        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) return false
+        return ShizukuProcessHelper.runCommand("pm install-existing ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)}")
     }
 }

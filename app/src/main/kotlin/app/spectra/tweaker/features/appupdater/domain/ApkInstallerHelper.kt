@@ -48,7 +48,7 @@ object ApkInstallerHelper {
         // Shizuku silent install
         if (mode == InstallMode.SHIZUKU_SILENT && ShizukuManager.isReady()) {
             onStatus("Installing via Shizuku...")
-            val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("pm install -r -d '${file.absolutePath}'")
+            val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("pm install -r -d ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(file.absolutePath)}")
             return@withContext if (code == 0 || out.contains("Success", ignoreCase = true)) {
                 runCatching { file.delete() }
                 InstallResult.Success
