@@ -55,34 +55,18 @@
 <br/>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-m3e.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-m3e.svg">
-    <img alt="Material 3 Expressive" src="docs/readme/light/badge-m3e.svg" height="26">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-kotlin.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-kotlin.svg">
-    <img alt="Kotlin & Jetpack Compose" src="docs/readme/light/badge-kotlin.svg" height="26">
-  </picture>
+  <img src="docs/readme/m3-badges/android.svg" alt="Android 12+" height="30">
+  <a href="https://kotlinlang.org/"><img src="docs/readme/m3-badges/kotlin.svg" alt="Kotlin and Jetpack Compose" height="30"></a>
+  <a href="LICENSE"><img src="docs/readme/m3-badges/licencegplv3.svg" alt="GPL-3.0-or-later licence" height="30"></a>
   <br>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-shizuku.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-shizuku.svg">
-    <img alt="Shizuku Ready" src="docs/readme/light/badge-shizuku.svg" height="26">
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-mit.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-mit.svg">
-    <img alt="GPL-3.0-or-later License" src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg" height="26">
-  </picture>
-  <a href="https://github.com/shreyagarwal72/Spectra/pulls">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/badge-prs.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/badge-prs.svg">
-      <img alt="PRs Welcome" src="docs/readme/light/badge-prs.svg" height="26">
-    </picture>
-  </a>
+  <a href="https://m3.material.io/"><img src="docs/readme/m3-badges/m3e.svg" alt="Material 3 Expressive" height="30"></a>
+  <a href="https://shizuku.rikka.app/"><img src="docs/readme/m3-badges/shizuku.svg" alt="Shizuku ready" height="30"></a>
+  <a href="#about"><img src="docs/readme/m3-badges/root.svg" alt="Root supported" height="30"></a>
+  <br>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=spectra"><img src="docs/readme/m3-badges/orion.svg" alt="Get Spectra on Orion Store" height="30"></a>
+  <a href="https://t.me/championworkspace"><img src="docs/readme/m3-badges/telegram.svg" alt="Telegram group" height="30"></a>
+  <a href="https://github.com/shreyagarwal72/Spectra/issues"><img src="docs/readme/m3-badges/issues.svg" alt="Report a bug" height="30"></a>
+  <a href="https://github.com/shreyagarwal72/Spectra/pulls"><img src="docs/readme/m3-badges/prs.svg" alt="Pull requests welcome" height="30"></a>
 </p>
 
 <br/>
