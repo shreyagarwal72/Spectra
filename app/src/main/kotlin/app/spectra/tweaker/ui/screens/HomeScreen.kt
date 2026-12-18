@@ -215,6 +215,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Developer & Power", iconColor = 0xFF2196F3L),
     FeatureItem("Terminal", "Run local or Shizuku shell commands", Icons.Rounded.Terminal, Screen.Terminal.route, "Developer & Power", iconColor = 0xFF1B5E20L),
     FeatureItem("Debloater", "UAD-backed disabler & remover with undo", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Developer & Power", iconColor = 0xFFF44336L),
+    FeatureItem("App Freezer", "Freeze apps without uninstalling", Icons.Rounded.AcUnit, Screen.Freezer.route, "Developer & Power", iconColor = 0xFF00B0FFL),
     FeatureItem("Cache Cleaner", "App cache, junk files & scheduled cleaning", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "System controls", iconColor = 0xFFFF9800L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "System controls", iconColor = 0xFF7C4DFFL),
     FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Network", iconColor = 0xFF00897BL),

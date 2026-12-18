@@ -142,6 +142,10 @@ enum class FlowAction(
     TOAST("Show toast", "Scripting", "Message (supports %VAR variables)"),
     NOTIFY("Show notification", "Scripting", "Text (supports %VAR variables)"),
     LAUNCH_APP("Launch app", "Apps & Web", "Package name, e.g. com.spotify.music"),
+    FREEZE_APP("Freeze app", "Apps & Web", "Package name, e.g. com.instagram.android"),
+    UNFREEZE_APP("Unfreeze app", "Apps & Web", "Package name, e.g. com.instagram.android"),
+    FREEZE_GROUP("Freeze app group", "Apps & Web", "Group name or ID"),
+    UNFREEZE_GROUP("Unfreeze app group", "Apps & Web", "Group name or ID"),
     LAUNCH_ACTIVITY("Launch activity", "Apps & Web", "Component, e.g. com.android.settings/.Settings"),
     OPEN_URL("Open URL", "Apps & Web", "URL, e.g. https://example.com"),
     HTTP_GET("HTTP GET webhook", "Apps & Web", "URL (stores body in %HTTP_RESP)"),
@@ -187,6 +191,14 @@ object FlowTemplates {
                 FlowStep(action = FlowAction.DND_ON),
                 FlowStep(action = FlowAction.EXTRA_DIM_ON),
                 FlowStep(action = FlowAction.NOTIFY, param = "Bedtime mode enabled at %TIME"),
+            ),
+        ),
+        FlowRule(
+            name = "Freeze social apps when I sleep",
+            trigger = FlowTrigger.TIME_TICK,
+            triggerParam = "23:30",
+            steps = listOf(
+                FlowStep(action = FlowAction.FREEZE_GROUP, param = "Social"),
             ),
         ),
         FlowRule(

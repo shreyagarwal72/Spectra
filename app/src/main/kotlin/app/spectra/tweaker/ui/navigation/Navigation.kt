@@ -102,6 +102,7 @@ sealed class Screen(val route: String) {
     object LanInspector        : Screen("lan_inspector")
     object PrivacyGuard        : Screen("privacy_guard")
     object Debloater           : Screen("debloater")
+    object Freezer             : Screen("freezer")
     object ThemePatcher        : Screen("theme_patcher")
     object MixedAudio          : Screen("mixed_audio")
     object SoundMaster         : Screen("soundmaster")
@@ -323,6 +324,7 @@ fun SpectraNavHost(
         composable(Screen.LanInspector.route)       { entry -> PredictiveScreen(navController, entry) { LanInspectorScreen(navController) } }
         composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry) { PrivacyGuardScreen(navController) } }
         composable(Screen.Debloater.route)          { entry -> PredictiveScreen(navController, entry) { DebloaterScreen(navController) } }
+        composable(Screen.Freezer.route)            { entry -> PredictiveScreen(navController, entry) { FreezerScreen(navController) } }
         composable(Screen.ThemePatcher.route)       { entry -> PredictiveScreen(navController, entry) { ThemePatcherScreen(navController) } }
         composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry) { MixedAudioScreen(navController) } }
         composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(navController, entry) { SoundMasterScreen(navController) } }

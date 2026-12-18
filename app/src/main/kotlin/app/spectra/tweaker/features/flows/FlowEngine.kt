@@ -345,6 +345,27 @@ class FlowEngine(private val context: Context) {
     ): Boolean {
         return when (action) {
             FlowAction.WIFI_ON -> runShell("svc wifi enable")
+            FlowAction.FREEZE_APP -> {
+                val state = app.spectra.tweaker.features.freezer.FreezerStore.load()
+                app.spectra.tweaker.features.freezer.FreezerManager.freeze(
+                    context, param.trim(), state.settings.mode, state.settings.forceStop,
+                ).ok
+            }
+            FlowAction.UNFREEZE_APP -> app.spectra.tweaker.features.freezer.FreezerManager.unfreeze(context, param.trim()).ok
+            FlowAction.FREEZE_GROUP -> {
+                val state = app.spectra.tweaker.features.freezer.FreezerStore.load()
+                val g = state.groups.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
+                if (g == null) false
+                else app.spectra.tweaker.features.freezer.FreezerManager.freezeBatch(
+                    context, g.packages, state.settings.mode, state.settings.forceStop,
+                ).any { it.ok }
+            }
+            FlowAction.UNFREEZE_GROUP -> {
+                val state = app.spectra.tweaker.features.freezer.FreezerStore.load()
+                val g = state.groups.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
+                if (g == null) false
+                else app.spectra.tweaker.features.freezer.FreezerManager.unfreezeBatch(context, g.packages).any { it.ok }
+            }
             FlowAction.WIFI_OFF -> runShell("svc wifi disable")
             FlowAction.DATA_ON -> runShell("svc data enable")
             FlowAction.DATA_OFF -> runShell("svc data disable")
