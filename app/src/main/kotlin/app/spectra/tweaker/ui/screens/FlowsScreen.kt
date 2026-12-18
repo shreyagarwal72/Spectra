@@ -187,49 +187,35 @@ fun FlowsScreen(navController: NavController) {
                         PetalSettingsSection(title = "Quick start") {}
                     }
                     item(key = "quick_start_grid") {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                PetalGroupRow(
-                                    icon = Icons.Rounded.Nfc,
-                                    title = "NFC Tag",
-                                    subtitle = "Tap to run",
-                                    position = PetalGroupPosition.SINGLE,
-                                    onClick = { startQuickFlow("NFC Flow", FlowTrigger.NFC_TAG_SCANNED, "", FlowAction.BLUETOOTH_ON) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                PetalGroupRow(
-                                    icon = SpectraIcons.Bolt,
-                                    title = "Battery",
-                                    subtitle = "Power & temp",
-                                    position = PetalGroupPosition.SINGLE,
-                                    onClick = { startQuickFlow("Battery Alert", FlowTrigger.BATTERY_LEVEL_BELOW, "20", FlowAction.SAVER_ON) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                PetalGroupRow(
-                                    icon = Icons.Rounded.Schedule,
-                                    title = "Bedtime",
-                                    subtitle = "Sleep & freeze",
-                                    position = PetalGroupPosition.SINGLE,
-                                    onClick = { startQuickFlow("Bedtime Freeze", FlowTrigger.TIME_TICK, "23:00", FlowAction.DARK_MODE_ON) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                PetalGroupRow(
-                                    icon = Icons.Rounded.Sensors,
-                                    title = "Shake",
-                                    subtitle = "Sensor trigger",
-                                    position = PetalGroupPosition.SINGLE,
-                                    onClick = { startQuickFlow("Shake Flashlight", FlowTrigger.SHAKE_DETECTED, "", FlowAction.TORCH_ON) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            PetalGroupRow(
+                                icon = Icons.Rounded.Nfc,
+                                title = "NFC Tag",
+                                subtitle = "Scan any tag by UID or NDEF to run a flow",
+                                position = PetalGroupPosition.FIRST,
+                                onClick = { startQuickFlow("NFC Flow", FlowTrigger.NFC_TAG_SCANNED, "", FlowAction.BLUETOOTH_ON) },
+                            )
+                            PetalGroupRow(
+                                icon = SpectraIcons.Bolt,
+                                title = "Battery & Power",
+                                subtitle = "Automate low battery, charging, or overheat alerts",
+                                position = PetalGroupPosition.MIDDLE,
+                                onClick = { startQuickFlow("Battery Alert", FlowTrigger.BATTERY_LEVEL_BELOW, "20", FlowAction.SAVER_ON) },
+                            )
+                            PetalGroupRow(
+                                icon = Icons.Rounded.Schedule,
+                                title = "Bedtime & Freeze",
+                                subtitle = "Schedule dark mode, DND, and app freezing",
+                                position = PetalGroupPosition.MIDDLE,
+                                onClick = { startQuickFlow("Bedtime Freeze", FlowTrigger.TIME_TICK, "23:00", FlowAction.DARK_MODE_ON) },
+                            )
+                            PetalGroupRow(
+                                icon = Icons.Rounded.Sensors,
+                                title = "Shake & Sensors",
+                                subtitle = "Trigger actions by shaking or waving over proximity",
+                                position = PetalGroupPosition.LAST,
+                                onClick = { startQuickFlow("Shake Flashlight", FlowTrigger.SHAKE_DETECTED, "", FlowAction.TORCH_ON) },
+                            )
                         }
                     }
                     item(key = "browse_tpl_cta") {
