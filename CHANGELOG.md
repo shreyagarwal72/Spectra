@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v2.8] — 2026-12-18
+
+### Spectra v2.8 (280) - Spectra Flows UI & Polish Update
+
+A cleaner, more informative Spectra Flows screen with live stats, search, filters, and smart trigger icons.
+
+- **Quick Stats Strip**: See total triggers, conditions, actions, and live NFC status right under the hero card.
+- **Search & Status Filters**: Quickly filter your flows by name, trigger, action, or status (**All**, **Active**, **Paused**).
+- **Smart Trigger Icons**: Flows now display category-specific icons for **NFC & Tags**, **Sensors**, **Apps & Time**, and system events.
+- **Updated Hero Card**: Now shows live NFC readiness alongside your active flow count.
+
+#### 🎨 UI / Design
+- **flows**: add quick stats strip, search, status filters & smart trigger icons
+
+---
+
+
 ## [v2.6] — 2026-12-16
 
 ### Spectra v2.6 (260)
