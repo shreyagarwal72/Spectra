@@ -41,7 +41,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import app.spectra.tweaker.ui.m3e.PetalSnackbarHost
-import app.spectra.tweaker.ui.m3e.PetalSnackbarHostState
+import androidx.compose.material3.SnackbarHostState
 import app.spectra.tweaker.ui.m3e.PetalSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
