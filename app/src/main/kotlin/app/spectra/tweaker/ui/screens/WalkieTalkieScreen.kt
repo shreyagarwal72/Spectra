@@ -251,7 +251,7 @@ fun WalkieTalkieScreen(navController: NavController) {
 
                 2 -> LazyColumn(
                     Modifier.fillMaxSize().imePadding(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    contentPadding = app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
                     item(key = "auto_connect") {
