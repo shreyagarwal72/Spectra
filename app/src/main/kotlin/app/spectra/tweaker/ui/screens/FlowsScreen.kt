@@ -192,28 +192,28 @@ fun FlowsScreen(navController: NavController) {
                                 icon = Icons.Rounded.Nfc,
                                 title = "NFC Tag",
                                 subtitle = "Scan any tag by UID or NDEF to run a flow",
-                                position = PetalGroupPosition.FIRST,
+                                position = petalGroupPositionFor(0, 4),
                                 onClick = { startQuickFlow("NFC Flow", FlowTrigger.NFC_TAG_SCANNED, "", FlowAction.BLUETOOTH_ON) },
                             )
                             PetalGroupRow(
                                 icon = SpectraIcons.Bolt,
                                 title = "Battery & Power",
                                 subtitle = "Automate low battery, charging, or overheat alerts",
-                                position = PetalGroupPosition.MIDDLE,
+                                position = petalGroupPositionFor(1, 4),
                                 onClick = { startQuickFlow("Battery Alert", FlowTrigger.BATTERY_LEVEL_BELOW, "20", FlowAction.SAVER_ON) },
                             )
                             PetalGroupRow(
                                 icon = Icons.Rounded.Schedule,
                                 title = "Bedtime & Freeze",
                                 subtitle = "Schedule dark mode, DND, and app freezing",
-                                position = PetalGroupPosition.MIDDLE,
+                                position = petalGroupPositionFor(2, 4),
                                 onClick = { startQuickFlow("Bedtime Freeze", FlowTrigger.TIME_TICK, "23:00", FlowAction.DARK_MODE_ON) },
                             )
                             PetalGroupRow(
                                 icon = Icons.Rounded.Sensors,
                                 title = "Shake & Sensors",
                                 subtitle = "Trigger actions by shaking or waving over proximity",
-                                position = PetalGroupPosition.LAST,
+                                position = petalGroupPositionFor(3, 4),
                                 onClick = { startQuickFlow("Shake Flashlight", FlowTrigger.SHAKE_DETECTED, "", FlowAction.TORCH_ON) },
                             )
                         }

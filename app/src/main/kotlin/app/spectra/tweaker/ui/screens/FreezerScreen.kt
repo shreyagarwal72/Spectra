@@ -211,7 +211,12 @@ fun FreezerScreen(navController: NavController) {
     SpectraScaffold(
         title = stringResource(R.string.freezer_title),
         onBack = { navController.popBackStack() },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.padding(bottom = spectraNavBarContentPadding().calculateBottomPadding()),
+            )
+        },
         headerActions = {
             if (lastBatchUndo != null && ready) {
                 HeaderActionIcon(Icons.Rounded.Undo, stringResource(R.string.freezer_undo), onClick = {
