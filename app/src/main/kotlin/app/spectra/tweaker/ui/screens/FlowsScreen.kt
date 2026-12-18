@@ -87,14 +87,18 @@ fun FlowsScreen(navController: NavController) {
     val json by AppPreferences.get(AppPreferences.FLOWS_JSON, "").collectAsState("")
     val rules = remember(json) { FlowCodec.decode(json) }
     val logs by FlowEngine.logs.collectAsState()
+
+    var activeTab by remember { mutableStateOf("Flows") } // Flows, Templates, NFC, Logs
     var editingRule by remember { mutableStateOf<FlowRule?>(null) }
     var creatingNew by remember { mutableStateOf(false) }
-    var showTemplates by remember { mutableStateOf(false) }
+    var showVarsSheet by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf("All") } // All, Active, Paused
-    val nfcEnabled = remember(context) {
-        runCatching { android.nfc.NfcAdapter.getDefaultAdapter(context)?.isEnabled == true }.getOrDefault(false)
-    }
+    var templateFilter by remember { mutableStateOf("All") } // All, NFC, Power, Sleep, Sensors
+
+    val nfcAdapter = remember(context) { runCatching { android.nfc.NfcAdapter.getDefaultAdapter(context) }.getOrNull() }
+    val nfcSupported = nfcAdapter != null
+    val nfcEnabled = nfcAdapter?.isEnabled == true
 
     fun save(newRules: List<FlowRule>) {
         scope.launch {
@@ -103,9 +107,19 @@ fun FlowsScreen(navController: NavController) {
         }
     }
 
+    fun startQuickFlow(name: String, trigger: FlowTrigger, triggerParam: String = "", action: FlowAction = FlowAction.NOTIFY) {
+        editingRule = FlowRule(
+            name = name,
+            trigger = trigger,
+            triggerParam = triggerParam,
+            steps = listOf(FlowStep(action = action)),
+        )
+        creatingNew = false
+    }
+
     SpectraScaffold(
         title = "Spectra Flows",
-        subtitle = "Non-root triggers, conditions & multi-step tasks",
+        subtitle = "Automation hub • ${rules.count { it.enabled }}/${rules.size} active",
         pageKey = "flows",
         onBack = null,
         contentBehindNavBar = true,
@@ -115,176 +129,353 @@ fun FlowsScreen(navController: NavController) {
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = spectraNavBarContentPadding(),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            item(key = "hero") {
-                val active = rules.count { it.enabled }
-                val nfcNote = if (nfcEnabled) "NFC ready" else "NFC off"
-                PetalStatusHeroCard(
-                    title = if (rules.isEmpty()) "No flows yet" else "$active of ${rules.size} flows active",
-                    subtitle = "Automate NFC tags, sensors, system toggles, apps, HTTP webhooks & shell commands without root • $nfcNote",
-                    statusText = if (active > 0) "Running" else "Idle",
-                    icon = SpectraIcons.AutoAwesome,
-                    statusActive = active > 0,
-                )
-            }
-
-            item(key = "stats") {
+            // 1. Tabbed Hub Strip
+            item(key = "tabs") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    PetalFilterChip(
-                        selected = true,
-                        onClick = {},
-                        label = { Text("${FlowTrigger.entries.size} triggers") },
-                    )
-                    PetalFilterChip(
-                        selected = false,
-                        onClick = {},
-                        label = { Text("${FlowConditionType.entries.size} conditions") },
-                    )
-                    PetalFilterChip(
-                        selected = false,
-                        onClick = {},
-                        label = { Text("${FlowAction.entries.size} actions") },
-                    )
-                    PetalFilterChip(
-                        selected = nfcEnabled,
-                        onClick = {},
-                        label = { Text(if (nfcEnabled) "NFC On" else "NFC Off") },
-                    )
-                }
-            }
-
-            item(key = "actions") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    PetalButton(
-                        onClick = { creatingNew = true },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(SpectraIcons.Add, null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("New flow", maxLines = 1)
-                    }
-                    FilledTonalButton(
-                        onClick = { showTemplates = true },
-                        modifier = Modifier.height(48.dp),
-                    ) {
-                        Icon(SpectraIcons.LibraryAdd, null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Templates", maxLines = 1)
-                    }
-                }
-            }
-
-            if (rules.isNotEmpty()) {
-                item(key = "list_header") {
-                    PetalSettingsSection(title = "Your flows") {}
-                }
-                item(key = "search_filter") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PetalGroupTextFieldRow(
-                            icon = Icons.Rounded.Search,
-                            label = "Search flows",
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            placeholder = "Filter by name, trigger or action",
+                    listOf(
+                        "Flows" to "Flows (${rules.size})",
+                        "Templates" to "Templates (${FlowTemplates.all.size})",
+                        "NFC" to "NFC",
+                        "Logs" to "Logs (${logs.size})",
+                    ).forEach { (id, label) ->
+                        PetalFilterChip(
+                            selected = activeTab == id,
+                            onClick = { activeTab = id },
+                            label = { Text(label, maxLines = 1) },
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("All", "Active", "Paused").forEach { tab ->
-                                PetalFilterChip(
-                                    selected = statusFilter == tab,
-                                    onClick = { statusFilter = tab },
-                                    label = { Text(tab) },
+                    }
+                }
+            }
+
+            // 2. Compact Action Bar (always visible on Flows tab)
+            if (activeTab == "Flows") {
+                item(key = "action_bar") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PetalButton(
+                            onClick = { creatingNew = true },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(SpectraIcons.Add, null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("New flow", maxLines = 1)
+                        }
+                        FilledTonalButton(
+                            onClick = { showVarsSheet = true },
+                            modifier = Modifier.height(48.dp),
+                        ) {
+                            Icon(SpectraIcons.Info, null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Vars", maxLines = 1)
+                        }
+                    }
+                }
+
+                if (rules.isEmpty()) {
+                    // 2x2 Quick-Start Grid instead of giant empty card + text wall
+                    item(key = "quick_start_header") {
+                        PetalSettingsSection(title = "Quick start") {}
+                    }
+                    item(key = "quick_start_grid") {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                PetalGroupRow(
+                                    icon = Icons.Rounded.Nfc,
+                                    title = "NFC Tag",
+                                    subtitle = "Tap to run",
+                                    position = PetalGroupPosition.SINGLE,
+                                    onClick = { startQuickFlow("NFC Flow", FlowTrigger.NFC_TAG_SCANNED, "", FlowAction.BLUETOOTH_ON) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                PetalGroupRow(
+                                    icon = SpectraIcons.Bolt,
+                                    title = "Battery",
+                                    subtitle = "Power & temp",
+                                    position = PetalGroupPosition.SINGLE,
+                                    onClick = { startQuickFlow("Battery Alert", FlowTrigger.BATTERY_LEVEL_BELOW, "20", FlowAction.SAVER_ON) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                PetalGroupRow(
+                                    icon = Icons.Rounded.Schedule,
+                                    title = "Bedtime",
+                                    subtitle = "Sleep & freeze",
+                                    position = PetalGroupPosition.SINGLE,
+                                    onClick = { startQuickFlow("Bedtime Freeze", FlowTrigger.TIME_TICK, "23:00", FlowAction.DARK_MODE_ON) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                PetalGroupRow(
+                                    icon = Icons.Rounded.Sensors,
+                                    title = "Shake",
+                                    subtitle = "Sensor trigger",
+                                    position = PetalGroupPosition.SINGLE,
+                                    onClick = { startQuickFlow("Shake Flashlight", FlowTrigger.SHAKE_DETECTED, "", FlowAction.TORCH_ON) },
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                         }
                     }
-                }
-                val filteredRules = rules.filter { r ->
-                    val statusOk = when (statusFilter) {
-                        "Active" -> r.enabled
-                        "Paused" -> !r.enabled
-                        else -> true
+                    item(key = "browse_tpl_cta") {
+                        PetalInfoCard(
+                            icon = SpectraIcons.LibraryAdd,
+                            title = "${FlowTemplates.all.size} ready-made templates",
+                            subtitle = "Switch to the Templates tab for NFC Car Mode, Nightstand Mode, Bedtime Freeze, and more.",
+                            isError = false,
+                        )
                     }
-                    val queryOk = searchQuery.isBlank() ||
-                        r.name.contains(searchQuery, ignoreCase = true) ||
-                        r.trigger.label.contains(searchQuery, ignoreCase = true) ||
-                        r.stepsSummary().contains(searchQuery, ignoreCase = true)
-                    statusOk && queryOk
-                }
-                itemsIndexed(filteredRules, key = { _, r -> r.id }) { index, rule ->
-                    val condSuffix = if (rule.conditions.isNotEmpty()) " • ${rule.conditions.size} cond" else ""
-                    val trigText = rule.trigger.label + if (rule.triggerParam.isNotBlank()) " (${rule.triggerParam})" else ""
-                    val rowIcon = when (rule.trigger.category) {
-                        "NFC & Tags" -> Icons.Rounded.Nfc
-                        "Sensors" -> Icons.Rounded.Sensors
-                        "Apps & Time" -> Icons.Rounded.Schedule
-                        else -> SpectraIcons.Bolt
-                    }
-                    PetalGroupRow(
-                        icon = rowIcon,
-                        title = rule.name,
-                        subtitle = "$trigText$condSuffix → ${rule.stepsSummary()}",
-                        position = petalGroupPositionFor(index, filteredRules.size),
-                        onClick = { editingRule = rule },
-                        trailing = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = { FlowEngine.runFlowNow(context, rule) }) {
-                                    Icon(
-                                        SpectraIcons.PlayArrow,
-                                        contentDescription = "Run flow now",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                                PetalSwitch(
-                                    checked = rule.enabled,
-                                    onCheckedChange = { on ->
-                                        save(rules.map { if (it.id == rule.id) it.copy(enabled = on) else it })
-                                    },
-                                )
-                                IconButton(onClick = { save(rules.filterNot { it.id == rule.id }) }) {
-                                    Icon(
-                                        SpectraIcons.Delete,
-                                        contentDescription = "Delete flow",
-                                        tint = MaterialTheme.colorScheme.error,
+                } else {
+                    item(key = "search_filter") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PetalGroupTextFieldRow(
+                                icon = Icons.Rounded.Search,
+                                label = "Search flows",
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                placeholder = "Name, trigger or action",
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("All", "Active", "Paused").forEach { tab ->
+                                    PetalFilterChip(
+                                        selected = statusFilter == tab,
+                                        onClick = { statusFilter = tab },
+                                        label = { Text(tab) },
                                     )
                                 }
                             }
+                        }
+                    }
+                    val filteredRules = rules.filter { r ->
+                        val statusOk = when (statusFilter) {
+                            "Active" -> r.enabled
+                            "Paused" -> !r.enabled
+                            else -> true
+                        }
+                        val queryOk = searchQuery.isBlank() ||
+                            r.name.contains(searchQuery, ignoreCase = true) ||
+                            r.trigger.label.contains(searchQuery, ignoreCase = true) ||
+                            r.stepsSummary().contains(searchQuery, ignoreCase = true)
+                        statusOk && queryOk
+                    }
+                    itemsIndexed(filteredRules, key = { _, r -> r.id }) { index, rule ->
+                        val condSuffix = if (rule.conditions.isNotEmpty()) " • ${rule.conditions.size} cond" else ""
+                        val trigText = rule.trigger.label + if (rule.triggerParam.isNotBlank()) " (${rule.triggerParam})" else ""
+                        val rowIcon = when (rule.trigger.category) {
+                            "NFC & Tags" -> Icons.Rounded.Nfc
+                            "Sensors" -> Icons.Rounded.Sensors
+                            "Apps & Time" -> Icons.Rounded.Schedule
+                            else -> SpectraIcons.Bolt
+                        }
+                        PetalGroupRow(
+                            icon = rowIcon,
+                            title = rule.name,
+                            subtitle = "$trigText$condSuffix → ${rule.stepsSummary()}",
+                            position = petalGroupPositionFor(index, filteredRules.size),
+                            onClick = { editingRule = rule },
+                            trailing = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = { FlowEngine.runFlowNow(context, rule) }) {
+                                        Icon(
+                                            SpectraIcons.PlayArrow,
+                                            contentDescription = "Run flow now",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    PetalSwitch(
+                                        checked = rule.enabled,
+                                        onCheckedChange = { on ->
+                                            save(rules.map { if (it.id == rule.id) it.copy(enabled = on) else it })
+                                        },
+                                    )
+                                    IconButton(onClick = { save(rules.filterNot { it.id == rule.id }) }) {
+                                        Icon(
+                                            SpectraIcons.Delete,
+                                            contentDescription = "Delete flow",
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
+            // 3. Templates Tab
+            if (activeTab == "Templates") {
+                item(key = "tpl_filters") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf("All", "NFC", "Power", "Sleep", "Sensors").forEach { cat ->
+                            PetalFilterChip(
+                                selected = templateFilter == cat,
+                                onClick = { templateFilter = cat },
+                                label = { Text(cat) },
+                            )
+                        }
+                    }
+                }
+                val filteredTpls = FlowTemplates.all.filter { tpl ->
+                    when (templateFilter) {
+                        "NFC" -> tpl.trigger == FlowTrigger.NFC_TAG_SCANNED || tpl.name.contains("NFC", true)
+                        "Power" -> tpl.trigger.category == "Power" || tpl.name.contains("Battery", true)
+                        "Sleep" -> tpl.name.contains("Bedtime", true) || tpl.name.contains("sleep", true) || tpl.name.contains("Nightstand", true)
+                        "Sensors" -> tpl.trigger.category == "Sensors" || tpl.name.contains("Shake", true)
+                        else -> true
+                    }
+                }
+                itemsIndexed(filteredTpls, key = { idx, t -> "${t.name}_$idx" }) { index, tpl ->
+                    val tplIcon = when {
+                        tpl.trigger == FlowTrigger.NFC_TAG_SCANNED -> Icons.Rounded.Nfc
+                        tpl.trigger.category == "Sensors" -> Icons.Rounded.Sensors
+                        tpl.trigger.category == "Apps & Time" -> Icons.Rounded.Schedule
+                        else -> SpectraIcons.AutoAwesome
+                    }
+                    PetalGroupRow(
+                        icon = tplIcon,
+                        title = tpl.name,
+                        subtitle = "${tpl.trigger.label} → ${tpl.stepsSummary()}",
+                        position = petalGroupPositionFor(index, filteredTpls.size),
+                        onClick = {
+                            save(rules + tpl.copy(id = java.util.UUID.randomUUID().toString()))
+                            activeTab = "Flows"
+                        },
+                        trailing = {
+                            FilledTonalButton(
+                                onClick = {
+                                    save(rules + tpl.copy(id = java.util.UUID.randomUUID().toString()))
+                                    activeTab = "Flows"
+                                },
+                            ) { Text("Add") }
                         },
                     )
                 }
             }
 
-            if (logs.isNotEmpty()) {
-                item(key = "logs_header") {
-                    PetalSettingsSection(title = "Recent runs") {}
-                }
-                itemsIndexed(logs.take(8), key = { idx, e -> "${e.timestampMs}_$idx" }) { index, entry ->
-                    val timeStr = remember(entry.timestampMs) {
-                        DateFormat.getTimeFormat(context).format(Date(entry.timestampMs))
-                    }
-                    PetalGroupRow(
-                        icon = SpectraIcons.History,
-                        title = "${entry.ruleName} ($timeStr)",
-                        subtitle = "${entry.triggerLabel} • ${entry.detail}",
-                        position = petalGroupPositionFor(index, logs.take(8).size),
-                        onClick = {},
+            // 4. NFC Tab
+            if (activeTab == "NFC") {
+                item(key = "nfc_hero") {
+                    PetalStatusHeroCard(
+                        title = when {
+                            !nfcSupported -> "NFC not supported"
+                            nfcEnabled -> "NFC is ready"
+                            else -> "NFC is turned off"
+                        },
+                        subtitle = "Scan any tag by UID or NDEF MIME (application/vnd.spectra.flow) to trigger flows silently with zero UI.",
+                        statusText = if (nfcEnabled) "Active" else "Off",
+                        icon = Icons.Rounded.Nfc,
+                        statusActive = nfcEnabled,
+                        actionLabel = if (nfcSupported) "NFC settings" else null,
+                        onActionClick = if (nfcSupported) {
+                            {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(android.provider.Settings.ACTION_NFC_SETTINGS)
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            }
+                        } else null,
                     )
+                }
+                item(key = "nfc_new") {
+                    PetalButton(
+                        onClick = { startQuickFlow("New NFC Tag Flow", FlowTrigger.NFC_TAG_SCANNED, "", FlowAction.BLUETOOTH_ON) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Nfc, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Create NFC tag flow")
+                    }
+                }
+                val nfcRules = rules.filter { it.trigger == FlowTrigger.NFC_TAG_SCANNED }
+                if (nfcRules.isEmpty()) {
+                    item(key = "nfc_empty") {
+                        PetalInfoCard(
+                            icon = SpectraIcons.Info,
+                            title = "No NFC flows yet",
+                            subtitle = "Create an NFC flow above or add NFC Car Dock / Nightstand Mode from the Templates tab.",
+                            isError = false,
+                        )
+                    }
+                } else {
+                    itemsIndexed(nfcRules, key = { _, r -> r.id }) { index, rule ->
+                        PetalGroupRow(
+                            icon = Icons.Rounded.Nfc,
+                            title = rule.name,
+                            subtitle = "Tag: ${rule.triggerParam.ifBlank { "Any tag" }} → ${rule.stepsSummary()}",
+                            position = petalGroupPositionFor(index, nfcRules.size),
+                            onClick = { editingRule = rule },
+                        )
+                    }
                 }
             }
 
-            item(key = "info") {
+            // 5. Logs Tab
+            if (activeTab == "Logs") {
+                if (logs.isEmpty()) {
+                    item(key = "logs_empty") {
+                        PetalInfoCard(
+                            icon = SpectraIcons.History,
+                            title = "No runs recorded yet",
+                            subtitle = "Run a flow manually or wait for a trigger to see live execution history here.",
+                            isError = false,
+                        )
+                    }
+                } else {
+                    itemsIndexed(logs.take(30), key = { idx, e -> "${e.timestampMs}_$idx" }) { index, entry ->
+                        val timeStr = remember(entry.timestampMs) {
+                            DateFormat.getTimeFormat(context).format(Date(entry.timestampMs))
+                        }
+                        PetalGroupRow(
+                            icon = if (entry.ok) SpectraIcons.CheckCircle else SpectraIcons.History,
+                            title = "${entry.ruleName} ($timeStr)",
+                            subtitle = "${entry.triggerLabel} • ${entry.detail}",
+                            position = petalGroupPositionFor(index, logs.take(30).size),
+                            onClick = {},
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showVarsSheet) {
+        PetalBottomSheet(
+            onDismissRequest = { showVarsSheet = false },
+            title = "Flow Variables",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PetalInfoCard(
                     icon = SpectraIcons.Info,
-                    title = "Variables & Non-Root Power",
-                    subtitle = "Use %BATTERY, %CHARGING, %TIME, %DATE, %APP, %WIFI_SSID, %RINGER, %NOTIF_PKG, %NOTIF_TITLE, and %HTTP_RESP in action parameters. System toggles & shell commands use Shizuku/ADB; UI taps & global actions use Accessibility.",
+                    title = "Built-in Variables",
+                    subtitle = "%BATTERY, %CHARGING, %TEMP, %TIME, %DATE, %APP, %WIFI_SSID, %RINGER, %NOTIF_PKG, %NOTIF_TITLE, %NFC_UID, %NFC_PAYLOAD, %HTTP_RESP",
+                    isError = false,
+                )
+                PetalInfoCard(
+                    icon = SpectraIcons.Bolt,
+                    title = "Custom Global Variables",
+                    subtitle = "Use SET_GLOBAL_VAR (name=value) in any flow, and gate other flows with VAR_EQUALS or VAR_CONTAINS.",
                     isError = false,
                 )
             }
@@ -299,7 +490,7 @@ fun FlowsScreen(navController: NavController) {
                 editingRule = null
             },
             onSave = { saved ->
-                val updated = if (editingRule != null) {
+                val updated = if (editingRule != null && rules.any { it.id == saved.id }) {
                     rules.map { if (it.id == saved.id) saved else it }
                 } else {
                     rules + saved
@@ -307,16 +498,7 @@ fun FlowsScreen(navController: NavController) {
                 save(updated)
                 creatingNew = false
                 editingRule = null
-            },
-        )
-    }
-
-    if (showTemplates) {
-        FlowTemplatesSheet(
-            onDismiss = { showTemplates = false },
-            onSelect = { tpl ->
-                save(rules + tpl.copy(id = java.util.UUID.randomUUID().toString()))
-                showTemplates = false
+                activeTab = "Flows"
             },
         )
     }
