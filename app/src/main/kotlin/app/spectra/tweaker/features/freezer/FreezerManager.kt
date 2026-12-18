@@ -37,6 +37,14 @@ object FreezerManager {
             android.provider.Settings.Secure.getString(context.contentResolver, "assistant")
                 ?.substringBefore('/')?.takeIf { it.isNotBlank() }?.let { out += it }
         }
+        runCatching {
+            android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+                ?.substringBefore('/')?.takeIf { it.isNotBlank() }?.let { out += it }
+        }
+        runCatching {
+            val homeIntent = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
+            context.packageManager.resolveActivity(homeIntent, 0)?.activityInfo?.packageName?.let { out += it }
+        }
         return out
     }
 

@@ -5,15 +5,19 @@ import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Persists frozen set, groups and settings as one JSON blob in DataStore. */
 object FreezerStore {
+    private val mutex = Mutex()
+
     val state: Flow<FreezerState> =
         AppPreferences.get(AppPreferences.FREEZER_STATE_JSON, "").map { FreezerCodec.decode(it) }
 
     suspend fun load(): FreezerState = state.first()
 
-    suspend fun update(transform: (FreezerState) -> FreezerState) {
+    suspend fun update(transform: (FreezerState) -> FreezerState) = mutex.withLock {
         val next = transform(load())
         AppPreferences.set(AppPreferences.FREEZER_STATE_JSON, FreezerCodec.encode(next))
     }
