@@ -259,7 +259,7 @@ fun FreezerScreen(navController: NavController) {
 
             batchProgress?.let { (done, total) ->
                 PetalLinearProgress(
-                    progress = if (total == 0) 0f else done.toFloat() / total,
+                    progress = { if (total == 0) 0f else done.toFloat() / total },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp),
