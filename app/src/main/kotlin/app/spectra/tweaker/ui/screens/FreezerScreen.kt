@@ -214,22 +214,22 @@ fun FreezerScreen(navController: NavController) {
         snackbarHost = { SnackbarHost(snackbar) },
         headerActions = {
             if (lastBatchUndo != null && ready) {
-                HeaderActionIcon(Icons.Rounded.Undo, stringResource(R.string.freezer_undo)) {
+                HeaderActionIcon(Icons.Rounded.Undo, stringResource(R.string.freezer_undo), onClick = {
                     val (wasFreeze, pkgs) = lastBatchUndo!!
                     lastBatchUndo = null
                     runBatch(pkgs, freeze = !wasFreeze)
-                }
+                })
             }
-            HeaderActionIcon(Icons.Rounded.SelectAll, stringResource(R.string.freezer_multi_select)) {
+            HeaderActionIcon(Icons.Rounded.SelectAll, stringResource(R.string.freezer_multi_select), onClick = {
                 multiSelect = !multiSelect
                 if (!multiSelect) selectedPkgs = emptySet()
-            }
-            HeaderActionIcon(Icons.Rounded.Refresh, stringResource(R.string.freezer_refresh)) {
+            })
+            HeaderActionIcon(Icons.Rounded.Refresh, stringResource(R.string.freezer_refresh), onClick = {
                 scope.launch { reloadApps() }
-            }
-            HeaderActionIcon(Icons.Rounded.Settings, stringResource(R.string.freezer_settings)) {
+            })
+            HeaderActionIcon(Icons.Rounded.Settings, stringResource(R.string.freezer_settings), onClick = {
                 showSettings = true
-            }
+            })
         },
     ) { padding ->
         Column(
@@ -330,19 +330,17 @@ fun FreezerScreen(navController: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PetalButton(
-                        text = stringResource(R.string.freezer_freeze_selected, selectedPkgs.size),
                         onClick = {
                             val list = selectedPkgs.toList()
                             if (settings.confirmBatch && list.size > 1) confirmBatchFreeze = list
                             else runBatch(list, freeze = true)
                         },
                         modifier = Modifier.weight(1f),
-                    )
+                    ) { Text(stringResource(R.string.freezer_freeze_selected, selectedPkgs.size)) }
                     PetalTonalButton(
-                        text = stringResource(R.string.freezer_unfreeze_selected, selectedPkgs.size),
                         onClick = { runBatch(selectedPkgs.toList(), freeze = false) },
                         modifier = Modifier.weight(1f),
-                    )
+                    ) { Text(stringResource(R.string.freezer_unfreeze_selected, selectedPkgs.size)) }
                 }
             }
 
@@ -514,12 +512,11 @@ fun FreezerScreen(navController: NavController) {
     sheetApp?.let { item ->
         PetalBottomSheet(
             title = item.label,
-            onDismiss = { sheetApp = null },
+            onDismissRequest = { sheetApp = null },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 if (ready) {
                     PetalButton(
-                        text = if (item.isFrozen) stringResource(R.string.freezer_unfreeze_action) else stringResource(R.string.freezer_freeze_action),
                         onClick = {
                             sheetApp = null
                             scope.launch {
@@ -530,11 +527,10 @@ fun FreezerScreen(navController: NavController) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                    ) { Text(if (item.isFrozen) stringResource(R.string.freezer_unfreeze_action) else stringResource(R.string.freezer_freeze_action)) }
                 }
                 val inAuto = item.pkg in settings.autoFreezePackages
                 PetalTonalButton(
-                    text = if (inAuto) stringResource(R.string.freezer_remove_autofreeze) else stringResource(R.string.freezer_add_autofreeze),
                     onClick = {
                         sheetApp = null
                         scope.launch {
@@ -545,12 +541,11 @@ fun FreezerScreen(navController: NavController) {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                )
+                ) { Text(if (inAuto) stringResource(R.string.freezer_remove_autofreeze) else stringResource(R.string.freezer_add_autofreeze)) }
                 if (storeState.groups.isNotEmpty()) {
                     storeState.groups.forEach { g ->
                         val inGroup = item.pkg in g.packages
                         PetalTonalButton(
-                            text = if (inGroup) "Remove from ${g.name}" else "Add to ${g.name}",
                             onClick = {
                                 sheetApp = null
                                 scope.launch {
@@ -563,19 +558,17 @@ fun FreezerScreen(navController: NavController) {
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
-                        )
+                        ) { Text(if (inGroup) "Remove from ${g.name}" else "Add to ${g.name}") }
                     }
                 }
                 PetalTonalButton(
-                    text = stringResource(R.string.freezer_create_shortcut),
                     onClick = {
                         sheetApp = null
                         FreezerShortcuts.pinUnfreezeShortcut(context, item.pkg, item.label)
                     },
                     modifier = Modifier.fillMaxWidth(),
-                )
+                ) { Text(stringResource(R.string.freezer_create_shortcut)) }
                 PetalTonalButton(
-                    text = stringResource(R.string.freezer_app_info),
                     onClick = {
                         sheetApp = null
                         context.startActivity(
@@ -584,7 +577,7 @@ fun FreezerScreen(navController: NavController) {
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                )
+                ) { Text(stringResource(R.string.freezer_app_info)) }
             }
         }
     }
@@ -593,7 +586,7 @@ fun FreezerScreen(navController: NavController) {
     if (showSettings) {
         PetalBottomSheet(
             title = stringResource(R.string.freezer_settings),
-            onDismiss = { showSettings = false },
+            onDismissRequest = { showSettings = false },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.freezer_mode_label), style = MaterialTheme.typography.labelLarge)
