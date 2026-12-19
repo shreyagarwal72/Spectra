@@ -266,6 +266,18 @@ class FlowEngine(private val context: Context) {
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
         val pct = if (level >= 0) (level * 100 / scale) else -1
+        val rawTemp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+        val tempC = if (rawTemp != Int.MIN_VALUE) rawTemp / 10f else Float.NaN
+        if (!tempC.isNaN()) globalVars["TEMP"] = tempC.toInt().toString()
+        if (action == Intent.ACTION_BATTERY_CHANGED) {
+            val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
+            globalVars["CHARGER_TYPE"] = when (plugged) {
+                BatteryManager.BATTERY_PLUGGED_AC -> "AC"
+                BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+                BatteryManager.BATTERY_PLUGGED_WIRELESS -> "WIRELESS"
+                else -> "NONE"
+            }
+        }
 
         val matching = rules.filter { rule ->
             rule.trigger.intentAction == action && when (rule.trigger) {

@@ -186,9 +186,20 @@ object AiWriteTools {
                     "media volume $pct%"
                 }
             },
-            AiWriteTool(t1("launch_app", "Open an app by package name.", schema(listOf("package"), PKG_ARG))) { _, a ->
-                val p = q(pkgOf(a))
-                shellPlan(listOf("monkey -p $p -c android.intent.category.LAUNCHER 1"))
+            AiWriteTool(t1("launch_app", "Open an app by package name.", schema(listOf("package"), PKG_ARG))) { ctx, a ->
+                val pkg = pkgOf(a)
+                val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
+                if (launch == null) {
+                    AiPlan("Cannot open $pkg (no launcher activity)", null) { _ ->
+                        throw AiToolException("No launcher activity for $pkg")
+                    }
+                } else {
+                    launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    AiPlan("Open $pkg", null) { _ ->
+                        ctx.startActivity(launch)
+                        "opened $pkg"
+                    }
+                }
             },
             AiWriteTool(
                 t1(
