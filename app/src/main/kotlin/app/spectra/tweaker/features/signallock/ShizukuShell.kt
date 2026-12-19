@@ -98,20 +98,18 @@ object ShizukuShell {
         return run(args)?.first == 0
     }
 
-    // shortcut: Shizuku.newProcess is hidden in API 13 and reached via reflection; switch to a
-    // Shizuku UserService if a future Shizuku release removes it.
     private fun run(args: List<String>): Pair<Int, String>? = runCatching {
-        if (state0() != State.READY) return null
-        val m = Shizuku::class.java.getDeclaredMethod(
-            "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java,
-        ).apply { isAccessible = true }
-        val p = m.invoke(null, args.toTypedArray(), null, null) as Process
-        val out = p.inputStream.bufferedReader().readText() + p.errorStream.bufferedReader().readText()
-        if (!p.waitFor(15, TimeUnit.SECONDS)) { p.destroy(); return null }
-        p.exitValue() to out
+        if (!app.spectra.tweaker.shizuku.ShizukuManager.isReady()) return null
+        val cmd = args.joinToString(" ") { shellQuote(it) }
+        val (code, out, err) = app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommandDetailed(cmd)
+        code to (out + err)
     }.onFailure { Log.w(TAG, "shizuku command failed: ${it.javaClass.simpleName}") }.getOrNull()
 
+    private fun shellQuote(arg: String): String =
+        if (arg.isEmpty()) "''" else "'" + arg.replace("'", "'\\''") + "'"
+
     private fun state0() = when {
+        app.spectra.tweaker.shizuku.ShizukuManager.isReady() -> State.READY
         !runCatching { Shizuku.pingBinder() }.getOrDefault(false) -> State.NOT_RUNNING
         Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> State.NO_PERMISSION
         else -> State.READY

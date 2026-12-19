@@ -26,9 +26,12 @@ object HotspotManagerHelper {
 
     // ---- Binder IPC (Delta approach) ----------------------------------------------------------
 
-    private fun wrappedService(name: String): IBinder? = runCatching {
-        SystemServiceHelper.getSystemService(name)?.let { ShizukuBinderWrapper(it) }
-    }.getOrNull()
+    private fun wrappedService(name: String): IBinder? {
+        if (!ShizukuManager.isShizukuReady()) return null
+        return runCatching {
+            SystemServiceHelper.getSystemService(name)?.let { ShizukuBinderWrapper(it) }
+        }.getOrNull()
+    }
 
     private fun wifiManagerInterface(): Any? = runCatching {
         val binder = wrappedService("wifi") ?: return null
