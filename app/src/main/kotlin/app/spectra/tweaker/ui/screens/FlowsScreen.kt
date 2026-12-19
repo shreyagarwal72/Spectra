@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.History
@@ -178,6 +179,22 @@ fun FlowsScreen(navController: NavController) {
                             Spacer(Modifier.width(6.dp))
                             Text("Vars", maxLines = 1)
                         }
+                        if (rules.isNotEmpty()) {
+                            IconButton(
+                                onClick = {
+                                    val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(android.content.Intent.EXTRA_TEXT, FlowCodec.encode(rules))
+                                    }
+                                    context.startActivity(
+                                        android.content.Intent.createChooser(shareIntent, "Export Spectra Flows")
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                },
+                            ) {
+                                Icon(Icons.Rounded.Share, contentDescription = "Export / share flows")
+                            }
+                        }
                     }
                 }
 
@@ -236,7 +253,7 @@ fun FlowsScreen(navController: NavController) {
                                 onValueChange = { searchQuery = it },
                                 placeholder = "Name, trigger or action",
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 listOf("All", "Active", "Paused").forEach { tab ->
                                     PetalFilterChip(
                                         selected = statusFilter == tab,
@@ -244,6 +261,12 @@ fun FlowsScreen(navController: NavController) {
                                         label = { Text(tab) },
                                     )
                                 }
+                                val anyEnabled = rules.any { it.enabled }
+                                PetalFilterChip(
+                                    selected = !anyEnabled,
+                                    onClick = { save(rules.map { it.copy(enabled = !anyEnabled) }) },
+                                    label = { Text(if (anyEnabled) "Pause all" else "Resume all") },
+                                )
                             }
                         }
                     }
