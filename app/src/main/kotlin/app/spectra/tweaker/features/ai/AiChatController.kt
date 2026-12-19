@@ -132,7 +132,7 @@ object AiChatController {
     private fun abort(ep: Int, start: Int, error: String?, chatOnly: Boolean = false, kind: AiErrorKind = AiErrorKind.OTHER) {
         if (ep != epoch) return
         // Keep the user message and any completed tool calls/results; only drop a dangling unfinished assistant tool call.
-        if (history.size > start && history.last().role == AiRole.ASSISTANT && history.last().toolCalls.isNotEmpty()) {
+        if (history.size > start && history.last().role == AiRole.ASSISTANT && history.last().parts.any { it is AiPart.ToolCall }) {
             history.removeAt(history.lastIndex)
         }
         for (i in items.indices) {
@@ -173,13 +173,22 @@ object AiChatController {
         finalText?.let { items += AiChatItem.Assistant(id(), it) }
     }
 
+    private fun estimateChars(msg: AiMessage): Int = msg.parts.sumOf { p ->
+        when (p) {
+            is AiPart.Text -> p.text.length
+            is AiPart.ToolCall -> p.call.argsJson.length
+            is AiPart.ToolResult -> p.result.json.length
+            is AiPart.Raw -> p.json.length
+            is AiPart.Image -> 1000
+        }
+    }
+
     private fun trimHistory() {
         while (history.size > MAX_HISTORY) history.removeAt(0)
         // Approximate 4 chars/token budget (~24k tokens = ~96k chars).
-        var chars = history.sumOf { it.text.length + it.toolCalls.sumOf { tc -> tc.argsJson.length } }
+        var chars = history.sumOf { estimateChars(it) }
         while (chars > 96_000 && history.size > 2) {
-            val dropped = history.removeAt(0)
-            chars -= dropped.text.length + dropped.toolCalls.sumOf { tc -> tc.argsJson.length }
+            chars -= estimateChars(history.removeAt(0))
         }
         while (history.isNotEmpty() && history.first().role != AiRole.USER) history.removeAt(0)
     }
