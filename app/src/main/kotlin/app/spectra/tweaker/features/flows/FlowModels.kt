@@ -58,6 +58,21 @@ enum class FlowTrigger(
     APP_UNINSTALLED("App uninstalled", "Apps & Time", "android.intent.action.PACKAGE_REMOVED"),
     CUSTOM_INTENT("Custom broadcast intent", "Scripting", paramHint = "Intent action string"),
     QS_TILE_CLICKED("Quick Settings tile clicked", "Apps & Time", paramHint = "Tile label or ID"),
+    BACK_TAP("Back Tap gesture", "Gestures"),
+    TWIST_GESTURE("Twist gesture", "Gestures"),
+    FLIP_TO_DND("Flip-to-DND gesture", "Gestures"),
+    WRONG_UNLOCK_ATTEMPT("Wrong unlock attempt", "Security"),
+    CHARGE_LIMIT_REACHED("Charge limit reached", "Power"),
+    SIM_CHANGED("SIM card changed", "Connectivity"),
+    GEOFENCE_ENTER("Entered geofence", "Location", paramHint = "Geofence name"),
+    GEOFENCE_EXIT("Exited geofence", "Location", paramHint = "Geofence name"),
+    EXACT_TIME("Exact time of day", "Apps & Time", paramHint = "HH:MM|MON,TUE,..."),
+    EVERY_N_MINUTES("Every N minutes", "Apps & Time", paramHint = "Interval in minutes"),
+    BT_DEVICE_NAME("Bluetooth device by name", "Connectivity", paramHint = "Device name filter"),
+    CHARGER_TYPE_CHANGED("Charger type changed", "Power", paramHint = "AC, USB, or WIRELESS"),
+    MEDIA_STARTED("Media playback started", "Audio"),
+    MEDIA_STOPPED("Media playback stopped", "Audio"),
+    CELL_NETWORK_CHANGED("Cell network type changed", "Connectivity", paramHint = "5G, 4G, 3G, etc."),
     MANUAL_ONLY("Manual / Shortcut only", "Apps & Time");
 
     companion object {
@@ -89,7 +104,12 @@ enum class FlowConditionType(
     DAY_OF_WEEK_IS("Day of week is", "e.g. MON,TUE,WED"),
     VAR_EQUALS("Variable equals", "name=value"),
     VAR_CONTAINS("Variable contains", "name=substring"),
-    APP_IS_FROZEN("App is frozen", "Package name");
+    APP_IS_FROZEN("App is frozen", "Package name"),
+    IN_GEOFENCE("Inside geofence", "Geofence name"),
+    CHARGER_TYPE_IS("Charger type is", "AC, USB, or WIRELESS"),
+    SCREEN_IS_LOCKED("Screen is locked"),
+    MEDIA_IS_PLAYING("Media is playing"),
+    APP_IS_RUNNING("App is running", "Package name");
 
     companion object {
         fun fromName(name: String?): FlowConditionType? = entries.firstOrNull { it.name == name }
@@ -190,6 +210,11 @@ enum class FlowAction(
     RUN_SUBFLOW("Run another flow", "Scripting", "Flow name or ID"),
     SET_GLOBAL_VAR("Set global variable", "Scripting", "name=value"),
     STOP_FLOW("Stop this flow", "Scripting"),
+    TORCH_TOGGLE("Toggle flashlight", "Display"),
+    DND_TOGGLE("Toggle Do Not Disturb", "Audio & Media"),
+    WIFI_TOGGLE("Toggle Wi-Fi (Shizuku)", "Connectivity"),
+    BLUETOOTH_TOGGLE("Toggle Bluetooth (Shizuku)", "Connectivity"),
+    HOTSPOT_TOGGLE("Toggle Hotspot (Shizuku)", "Connectivity"),
     SHELL("Run shell command (Shizuku)", "Scripting", "Command (supports %VAR variables)");
 
     companion object {
@@ -270,9 +295,62 @@ object FlowTemplates {
             trigger = FlowTrigger.SHAKE_DETECTED,
             steps = listOf(
                 FlowStep(action = FlowAction.VIBRATE, param = "80"),
-                FlowStep(action = FlowAction.TORCH_ON),
+                FlowStep(action = FlowAction.TORCH_TOGGLE),
             ),
             cooldownSec = 2,
+        ),
+        FlowRule(
+            name = "Home Wi-Fi (Ringer Normal, Data Off)",
+            trigger = FlowTrigger.WIFI_CONNECTED,
+            triggerParam = "Home",
+            steps = listOf(
+                FlowStep(action = FlowAction.RINGER_NORMAL),
+                FlowStep(action = FlowAction.DATA_OFF),
+            ),
+        ),
+        FlowRule(
+            name = "College Wi-Fi (Vibrate & DND)",
+            trigger = FlowTrigger.WIFI_CONNECTED,
+            triggerParam = "College",
+            steps = listOf(
+                FlowStep(action = FlowAction.RINGER_VIBRATE),
+                FlowStep(action = FlowAction.DND_ON),
+            ),
+        ),
+        FlowRule(
+            name = "YouTube Comfort (Long Timeout)",
+            trigger = FlowTrigger.APP_OPENED,
+            triggerParam = "com.google.android.youtube",
+            steps = listOf(
+                FlowStep(action = FlowAction.SET_SCREEN_TIMEOUT, param = "300"),
+            ),
+        ),
+        FlowRule(
+            name = "Notification → ntfy Webhook",
+            trigger = FlowTrigger.NOTIFICATION_POSTED,
+            triggerParam = "",
+            steps = listOf(
+                FlowStep(action = FlowAction.HTTP_POST, param = "https://ntfy.sh/your-topic|%NOTIF_TITLE%"),
+            ),
+        ),
+        FlowRule(
+            name = "Hotspot Auto-Off (15 min)",
+            trigger = FlowTrigger.HOTSPOT_ENABLED,
+            steps = listOf(
+                FlowStep(action = FlowAction.WAIT_SECONDS, param = "900"),
+                FlowStep(action = FlowAction.HOTSPOT_TOGGLE),
+            ),
+        ),
+        FlowRule(
+            name = "Night Routine",
+            trigger = FlowTrigger.TIME_TICK,
+            triggerParam = "23:00",
+            steps = listOf(
+                FlowStep(action = FlowAction.DARK_MODE_ON),
+                FlowStep(action = FlowAction.DND_ON),
+                FlowStep(action = FlowAction.EXTRA_DIM_ON),
+                FlowStep(action = FlowAction.SAVER_ON),
+            ),
         ),
         FlowRule(
             name = "Battery Overheat Alert (>42°C)",

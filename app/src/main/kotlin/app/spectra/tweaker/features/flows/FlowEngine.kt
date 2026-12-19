@@ -424,6 +424,17 @@ class FlowEngine(private val context: Context) {
                 FlowConditionType.APP_IS_FROZEN -> {
                     app.spectra.tweaker.features.freezer.FreezerManager.isFrozen(context, p.trim())
                 }
+                FlowConditionType.IN_GEOFENCE -> globalVars["GEOFENCE"].orEmpty().equals(p.trim(), ignoreCase = true)
+                FlowConditionType.CHARGER_TYPE_IS -> globalVars["CHARGER_TYPE"].orEmpty().equals(p.trim(), ignoreCase = true)
+                FlowConditionType.SCREEN_IS_LOCKED -> {
+                    val km = context.getSystemService(android.app.KeyguardManager::class.java)
+                    km?.isKeyguardLocked == true
+                }
+                FlowConditionType.MEDIA_IS_PLAYING -> {
+                    val am = context.getSystemService(android.media.AudioManager::class.java)
+                    am?.isMusicActive == true
+                }
+                FlowConditionType.APP_IS_RUNNING -> lastForegroundPkg == p.trim()
             }
         }
     }
@@ -663,6 +674,42 @@ class FlowEngine(private val context: Context) {
                 if (k.isNotBlank()) { globalVars[k] = v; true } else false
             }
             FlowAction.STOP_FLOW -> false
+            FlowAction.TORCH_TOGGLE -> {
+                val cm = context.getSystemService(android.hardware.camera2.CameraManager::class.java)
+                val next = !(globalVars["TORCH_ON"] == "true")
+                runCatching {
+                    val id = cm?.cameraIdList?.firstOrNull() ?: return@runCatching false
+                    cm.setTorchMode(id, next)
+                    globalVars["TORCH_ON"] = next.toString()
+                    true
+                }.getOrDefault(false)
+            }
+            FlowAction.DND_TOGGLE -> {
+                val nm = context.getSystemService(android.app.NotificationManager::class.java)
+                if (nm == null || !nm.isNotificationPolicyAccessGranted) false
+                else {
+                    val next = if (nm.currentInterruptionFilter == android.app.NotificationManager.INTERRUPTION_FILTER_ALL) {
+                        android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
+                    } else android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+                    nm.setInterruptionFilter(next)
+                    true
+                }
+            }
+            FlowAction.WIFI_TOGGLE -> {
+                val wm = context.getSystemService(android.net.wifi.WifiManager::class.java)
+                runShell(if (wm?.isWifiEnabled == true) "svc wifi disable" else "svc wifi enable")
+            }
+            FlowAction.BLUETOOTH_TOGGLE -> {
+                val bm = context.getSystemService(android.bluetooth.BluetoothManager::class.java)
+                val enabled = bm?.adapter?.isEnabled == true
+                runShell(if (enabled) "cmd bluetooth_manager disable" else "cmd bluetooth_manager enable")
+            }
+            FlowAction.HOTSPOT_TOGGLE -> {
+                val next = !(globalVars["HOTSPOT_ON"] == "true")
+                val ok = runShell(if (next) "cmd wifi start-softap" else "cmd wifi stop-softap")
+                if (ok) globalVars["HOTSPOT_ON"] = next.toString()
+                ok
+            }
         }
     }
 
