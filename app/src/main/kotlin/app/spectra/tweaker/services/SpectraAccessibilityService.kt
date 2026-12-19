@@ -108,6 +108,7 @@ class SpectraAccessibilityService : AccessibilityService() {
     // M3E volume panel opened by hardware volume keys (screen ON)
     @Volatile private var volumePanelEnabled = false
     private var volumeRepeatJob: kotlinx.coroutines.Job? = null
+    @Volatile private var lastFlowForegroundPkg: String? = null
 
     // Spectra power menu (Cover system menu / Assistant / tile all end up in showPowerMenu)
     @Volatile private var powerMenuTrigger = PowerMenuTrigger.OFF
@@ -1061,6 +1062,11 @@ class SpectraAccessibilityService : AccessibilityService() {
 
         if (!ours && !pkg.isNullOrBlank()) {
             app.spectra.tweaker.features.applock.AppLockManager.onForegroundPackageChanged(this, pkg)
+            val prevPkg = lastFlowForegroundPkg
+            if (!prevPkg.isNullOrBlank() && prevPkg != pkg) {
+                app.spectra.tweaker.features.flows.FlowEngine.onAppClosed(prevPkg)
+            }
+            lastFlowForegroundPkg = pkg
             app.spectra.tweaker.features.flows.FlowEngine.onAppOpened(pkg)
         }
 
