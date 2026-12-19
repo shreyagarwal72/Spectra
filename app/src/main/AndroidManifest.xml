@@ -9,6 +9,7 @@
 
     <queries>
         <package android:name="app.spectra.tweaker.captions" />
+        <package android:name="com.rosan.dhizuku" />
     </queries>
 
     <!-- ═══════════════════════════════════════════════════════════════════════
