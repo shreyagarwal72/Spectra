@@ -36,5 +36,19 @@ class PrivilegeManager(
 
     companion object {
         val DEFAULT_ORDER = listOf(BackendId.SHIZUKU, BackendId.ADB, BackendId.DHIZUKU)
+
+        @Volatile
+        private var instance: PrivilegeManager? = null
+
+        fun default(context: android.content.Context): PrivilegeManager =
+            instance ?: synchronized(this) {
+                instance ?: PrivilegeManager(
+                    listOf(
+                        ShizukuBackend(),
+                        AdbBackend(),
+                        DhizukuBackend(context.applicationContext),
+                    ),
+                ).also { instance = it }
+            }
     }
 }
