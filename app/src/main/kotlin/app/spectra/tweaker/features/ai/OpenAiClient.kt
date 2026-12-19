@@ -85,8 +85,8 @@ class OpenAiClient(
                     model.startsWith("o1", ignoreCase = true) ||
                     model.startsWith("o3", ignoreCase = true) ||
                     model.startsWith("o4", ignoreCase = true)
-                if (useCompletionTokens) addProperty("max_completion_tokens", 2048)
-                else addProperty("max_tokens", 2048)
+                if (useCompletionTokens) addProperty("max_completion_tokens", 4096)
+                else addProperty("max_tokens", 4096)
                 add("messages", messages)
                 if (tools.isNotEmpty()) {
                     add("tools", JsonArray().also { a -> tools.forEach { a.add(AiSchema.toOpenAiTool(it)) } })
