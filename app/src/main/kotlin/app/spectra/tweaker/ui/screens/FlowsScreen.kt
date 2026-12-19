@@ -547,6 +547,19 @@ private fun FlowEditorSheet(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Live Flow Summary Strip
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PetalFilterChip(selected = true, onClick = {}, label = { Text("1 trigger") })
+                PetalFilterChip(selected = conditions.isNotEmpty(), onClick = {}, label = { Text("${conditions.size} cond") })
+                PetalFilterChip(selected = steps.isNotEmpty(), onClick = {}, label = { Text("${steps.size} steps") })
+                PetalFilterChip(selected = false, onClick = {}, label = { Text("${cooldownText.ifBlank { "0" }}s cooldown") })
+            }
+
             PetalSettingsSection(title = "Details") {
                 PetalGroupTextFieldRow(
                     icon = SpectraIcons.Tune,
@@ -563,10 +576,30 @@ private fun FlowEditorSheet(
                     position = PetalGroupPosition.BOTTOM,
                 )
             }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf("0", "2", "10", "60", "300").forEach { sec ->
+                    PetalFilterChip(
+                        selected = cooldownText == sec,
+                        onClick = { cooldownText = sec },
+                        label = { Text("${sec}s") },
+                    )
+                }
+            }
 
             PetalSettingsSection(title = "When (Trigger)") {
+                val trigIcon = when (trigger.category) {
+                    "NFC & Tags" -> Icons.Rounded.Nfc
+                    "Sensors" -> Icons.Rounded.Sensors
+                    "Apps & Time" -> Icons.Rounded.Schedule
+                    else -> SpectraIcons.Bolt
+                }
                 PetalGroupRow(
-                    icon = SpectraIcons.Bolt,
+                    icon = trigIcon,
                     title = trigger.label,
                     subtitle = "${trigger.category} • Tap to change",
                     position = if (trigger.paramHint != null) PetalGroupPosition.TOP else PetalGroupPosition.SINGLE,
