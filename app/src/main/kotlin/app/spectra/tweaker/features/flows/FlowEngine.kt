@@ -268,7 +268,10 @@ class FlowEngine(private val context: Context) {
         val pct = if (level >= 0) (level * 100 / scale) else -1
         val rawTemp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
         val tempC = if (rawTemp != Int.MIN_VALUE) rawTemp / 10f else Float.NaN
-        if (!tempC.isNaN()) globalVars["TEMP"] = tempC.toInt().toString()
+        if (!tempC.isNaN()) {
+            globalVars["TEMP"] = tempC.toInt().toString()
+            if (action == Intent.ACTION_BATTERY_CHANGED) onBatteryTemp(tempC)
+        }
         if (action == Intent.ACTION_BATTERY_CHANGED) {
             val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
             globalVars["CHARGER_TYPE"] = when (plugged) {

@@ -23,6 +23,8 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FilterAlt
@@ -93,6 +95,9 @@ fun FlowsScreen(navController: NavController) {
     var editingRule by remember { mutableStateOf<FlowRule?>(null) }
     var creatingNew by remember { mutableStateOf(false) }
     var showVarsSheet by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importJsonText by remember { mutableStateOf("") }
+    var importError by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf("All") } // All, Active, Paused
     var templateFilter by remember { mutableStateOf("All") } // All, NFC, Power, Sleep, Sensors
@@ -178,6 +183,9 @@ fun FlowsScreen(navController: NavController) {
                             Icon(SpectraIcons.Info, null)
                             Spacer(Modifier.width(6.dp))
                             Text("Vars", maxLines = 1)
+                        }
+                        IconButton(onClick = { importError = null; importJsonText = ""; showImportDialog = true }) {
+                            Icon(Icons.Rounded.FileDownload, contentDescription = "Import flows from JSON")
                         }
                         if (rules.isNotEmpty()) {
                             IconButton(
@@ -304,6 +312,14 @@ fun FlowsScreen(navController: NavController) {
                                             SpectraIcons.PlayArrow,
                                             contentDescription = "Run flow now",
                                             tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    IconButton(onClick = {
+                                        save(rules + rule.copy(id = java.util.UUID.randomUUID().toString(), name = "${rule.name} (Copy)"))
+                                    }) {
+                                        Icon(
+                                            Icons.Rounded.ContentCopy,
+                                            contentDescription = "Duplicate flow",
                                         )
                                     }
                                     PetalSwitch(
@@ -465,6 +481,35 @@ fun FlowsScreen(navController: NavController) {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (showImportDialog) {
+        app.spectra.tweaker.ui.m3e.PetalDialog(
+            onDismissRequest = { showImportDialog = false },
+            title = "Import flows from JSON",
+            confirmText = "Import",
+            onConfirm = {
+                val parsed = FlowCodec.decode(importJsonText.trim())
+                if (parsed.isEmpty()) {
+                    importError = "Invalid or empty Flows JSON"
+                } else {
+                    save(rules + parsed.map { it.copy(id = java.util.UUID.randomUUID().toString()) })
+                    showImportDialog = false
+                }
+            },
+            dismissText = "Cancel",
+        ) {
+            PetalGroupTextFieldRow(
+                icon = Icons.Rounded.FileDownload,
+                label = "Paste exported JSON",
+                value = importJsonText,
+                onValueChange = { importJsonText = it; importError = null },
+                singleLine = false,
+            )
+            importError?.let { err ->
+                Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
