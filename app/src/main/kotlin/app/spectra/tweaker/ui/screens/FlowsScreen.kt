@@ -643,19 +643,19 @@ private fun FlowEditorSheet(
                     onValueChange = { cooldownText = it.filter { ch -> ch.isDigit() } },
                     position = PetalGroupPosition.BOTTOM,
                 )
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                listOf("0", "2", "10", "60", "300").forEach { sec ->
-                    PetalFilterChip(
-                        selected = cooldownText == sec,
-                        onClick = { cooldownText = sec },
-                        label = { Text("${sec}s") },
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("0", "2", "10", "60", "300").forEach { sec ->
+                        PetalFilterChip(
+                            selected = cooldownText == sec,
+                            onClick = { cooldownText = sec },
+                            label = { Text("${sec}s") },
+                        )
+                    }
                 }
             }
 
