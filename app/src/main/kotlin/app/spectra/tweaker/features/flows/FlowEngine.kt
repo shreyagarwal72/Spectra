@@ -311,14 +311,47 @@ class FlowEngine(private val context: Context) {
         }
     }
 
-    private suspend fun runRuleInternal(rule: FlowRule, triggerLabel: String) {
+    private suspend fun runRuleInternal(rule: FlowRule, triggerLabel: String, depth: Int = 0) {
+        if (depth > 5) {
+            appendLog(
+                FlowLogEntry(
+                    timestampMs = System.currentTimeMillis(),
+                    ruleName = rule.name,
+                    triggerLabel = triggerLabel,
+                    ok = false,
+                    detail = "Sub-flow recursion limit (5) reached",
+                ),
+            )
+            return
+        }
+        if (!runningFlows.add(rule.id)) {
+            appendLog(
+                FlowLogEntry(
+                    timestampMs = System.currentTimeMillis(),
+                    ruleName = rule.name,
+                    triggerLabel = triggerLabel,
+                    ok = true,
+                    detail = "Skipped overlapping run",
+                ),
+            )
+            return
+        }
         val vars = buildVars(triggerLabel)
         var lastDetail = "Completed ${rule.steps.size} step(s)"
         var allOk = true
         try {
             for (step in rule.steps) {
-                val expanded = expandFlowVariables(step.param.trim(), vars)
-                val ok = executeStep(rule, step.action, expanded, vars)
+                if (step.action == FlowAction.STOP_FLOW) {
+                    lastDetail = "Stopped by STOP_FLOW"
+                    allOk = true
+                    break
+                }
+                val expanded = if (step.action == FlowAction.SHELL) {
+                    expandShellVariables(step.param.trim(), vars)
+                } else {
+                    expandFlowVariables(step.param.trim(), vars)
+                }
+                val ok = executeStep(rule, step.action, expanded, vars, depth)
                 if (!ok) {
                     allOk = false
                     lastDetail = "Step '${step.action.label}' skipped or failed"
@@ -328,6 +361,8 @@ class FlowEngine(private val context: Context) {
             allOk = false
             lastDetail = e.message ?: "Execution error"
             SpectraLog.w(TAG, "Flow '${rule.name}' failed", e)
+        } finally {
+            runningFlows.remove(rule.id)
         }
         appendLog(
             FlowLogEntry(
@@ -351,19 +386,19 @@ class FlowEngine(private val context: Context) {
             else -> "sound"
         }
         val now = Date()
-        return hashMapOf(
-            "BATTERY" to battery.toString(),
-            "CHARGING" to charging.toString(),
-            "TIME" to SimpleDateFormat("HH:mm", Locale.US).format(now),
-            "DATE" to SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now),
-            "APP" to lastForegroundPkg,
-            "WIFI_SSID" to currentWifiSsid(),
-            "RINGER" to ringer,
-            "TRIGGER" to triggerLabel,
-            "NOTIF_PKG" to lastNotifPkg,
-            "NOTIF_TITLE" to lastNotifTitle,
-            "HTTP_RESP" to "",
-        )
+        val out = HashMap<String, String>(globalVars)
+        out["BATTERY"] = battery.toString()
+        out["CHARGING"] = charging.toString()
+        out["TIME"] = SimpleDateFormat("HH:mm", Locale.US).format(now)
+        out["DATE"] = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)
+        out["APP"] = lastForegroundPkg
+        out["WIFI_SSID"] = currentWifiSsid()
+        out["RINGER"] = ringer
+        out["TRIGGER"] = triggerLabel
+        out["NOTIF_PKG"] = lastNotifPkg
+        out["NOTIF_TITLE"] = lastNotifTitle
+        out.putIfAbsent("HTTP_RESP", "")
+        return out
     }
 
     private fun evaluateConditions(rule: FlowRule): Boolean {
@@ -444,6 +479,7 @@ class FlowEngine(private val context: Context) {
         action: FlowAction,
         param: String,
         vars: MutableMap<String, String>,
+        depth: Int = 0,
     ): Boolean {
         return when (action) {
             FlowAction.WIFI_ON -> runShell("svc wifi enable")
@@ -664,7 +700,7 @@ class FlowEngine(private val context: Context) {
             FlowAction.RUN_SUBFLOW -> {
                 val target = rules.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
                 if (target != null && target.id != rule.id) {
-                    runRuleInternal(target, "subflow")
+                    runRuleInternal(target, "subflow", depth + 1)
                     true
                 } else false
             }
