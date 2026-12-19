@@ -67,12 +67,21 @@ data class FlowLogEntry(
 )
 
 internal fun expandFlowVariables(template: String, vars: Map<String, String>): String {
-    if (!template.contains('%')) return template
+    if (!template.contains('%') || vars.isEmpty()) return template
+    val normalized = vars.entries.map { (k, v) -> k.trim().removeSurrounding("%") to v }
+        .filter { it.first.isNotEmpty() }
+        .sortedByDescending { it.first.length }
     var out = template
-    for ((k, v) in vars) {
-        out = out.replace("%$k", v)
+    for ((k, v) in normalized) {
+        out = out.replace("%$k%", v).replace("%$k", v)
     }
     return out
+}
+
+internal fun expandShellVariables(template: String, vars: Map<String, String>): String {
+    if (!template.contains('%') || vars.isEmpty()) return template
+    val quotedVars = vars.mapValues { (_, v) -> app.spectra.tweaker.shizuku.ShellInputValidator.quote(v) }
+    return expandFlowVariables(template, quotedVars)
 }
 
 internal fun isTimeInFlowWindow(nowMinutes: Int, window: String): Boolean {
@@ -107,7 +116,8 @@ class FlowEngine(private val context: Context) {
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val lastRun = HashMap<String, Long>()
+    private val lastRun = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val runningFlows = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     @Volatile private var rules: List<FlowRule> = emptyList()
     private var receiver: BroadcastReceiver? = null
@@ -117,7 +127,42 @@ class FlowEngine(private val context: Context) {
     @Volatile private var lastNotifPkg: String = ""
     @Volatile private var lastNotifTitle: String = ""
     val globalVars = java.util.concurrent.ConcurrentHashMap<String, String>()
-    private val subflowDepth = ThreadLocal<Int>()
+
+    fun onAppClosed(pkg: String) {
+        dispatchMatching(FlowTrigger.APP_CLOSED) { it.triggerParam.isBlank() || it.triggerParam.trim() == pkg }
+    }
+
+    fun onCustomIntent(action: String) {
+        dispatchMatching(FlowTrigger.CUSTOM_INTENT) { it.triggerParam.isBlank() || it.triggerParam.trim() == action }
+    }
+
+    fun onQsTileClicked(labelOrId: String) {
+        dispatchMatching(FlowTrigger.QS_TILE_CLICKED) {
+            it.triggerParam.isBlank() || it.triggerParam.trim().equals(labelOrId, ignoreCase = true)
+        }
+    }
+
+    fun onHotspotChanged(enabled: Boolean) {
+        val trig = if (enabled) FlowTrigger.HOTSPOT_ENABLED else FlowTrigger.HOTSPOT_DISABLED
+        dispatchMatching(trig) { true }
+    }
+
+    fun onVpnChanged(connected: Boolean) {
+        val trig = if (connected) FlowTrigger.VPN_CONNECTED else FlowTrigger.VPN_DISCONNECTED
+        dispatchMatching(trig) { true }
+    }
+
+    fun onSensorEvent(trigger: FlowTrigger) {
+        dispatchMatching(trigger) { true }
+    }
+
+    fun onBatteryTemp(tempCelsius: Float) {
+        globalVars["TEMP"] = tempCelsius.toInt().toString()
+        dispatchMatching(FlowTrigger.BATTERY_TEMP_ABOVE) { rule ->
+            val threshold = rule.triggerParam.trim().toFloatOrNull() ?: return@dispatchMatching false
+            tempCelsius >= threshold
+        }
+    }
 
     fun dispatchNfcTag(uid: String, payload: String) {
         globalVars["NFC_UID"] = uid
@@ -573,20 +618,25 @@ class FlowEngine(private val context: Context) {
             FlowAction.HTTP_POST -> {
                 val urlStr = param.substringBefore('|').trim()
                 val body = param.substringAfter('|', "{}")
-                if (urlStr.isBlank()) false else runCatching {
-                    val conn = (java.net.URL(urlStr).openConnection() as java.net.HttpURLConnection).apply {
-                        requestMethod = "POST"
-                        connectTimeout = 8000
-                        readTimeout = 8000
-                        doOutput = true
-                        setRequestProperty("Content-Type", "application/json")
-                    }
-                    conn.outputStream.use { it.write(body.toByteArray()) }
-                    val resp = conn.inputStream.bufferedReader().use { it.readText().take(2048) }
-                    globalVars["HTTP_RESP"] = resp
-                    conn.disconnect()
-                    true
-                }.getOrDefault(false)
+                if (urlStr.isBlank()) false else withContext(Dispatchers.IO) {
+                    runCatching {
+                        val conn = (java.net.URL(urlStr).openConnection() as java.net.HttpURLConnection).apply {
+                            requestMethod = "POST"
+                            connectTimeout = 8000
+                            readTimeout = 8000
+                            doOutput = true
+                            setRequestProperty("Content-Type", "application/json")
+                        }
+                        conn.outputStream.use { it.write(body.toByteArray()) }
+                        val code = conn.responseCode
+                        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                        val resp = stream?.bufferedReader()?.use { it.readText().take(2048) }.orEmpty()
+                        vars["HTTP_RESP"] = resp
+                        globalVars["HTTP_RESP"] = resp
+                        conn.disconnect()
+                        code in 200..299
+                    }.getOrDefault(false)
+                }
             }
             FlowAction.SET_SCREEN_TIMEOUT -> {
                 val sec = param.trim().toIntOrNull()
@@ -601,12 +651,9 @@ class FlowEngine(private val context: Context) {
                 } else false
             }
             FlowAction.RUN_SUBFLOW -> {
-                val depth = subflowDepth.get() ?: 0
-                if (depth >= 5) return false
                 val target = rules.firstOrNull { it.id == param.trim() || it.name.equals(param.trim(), ignoreCase = true) }
-                if (target != null) {
-                    subflowDepth.set(depth + 1)
-                    try { runRuleInternal(target, "subflow") } finally { subflowDepth.set(depth) }
+                if (target != null && target.id != rule.id) {
+                    runRuleInternal(target, "subflow")
                     true
                 } else false
             }

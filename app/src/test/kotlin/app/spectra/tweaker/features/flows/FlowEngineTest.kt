@@ -12,12 +12,33 @@ class FlowEngineTest {
         val out = expandFlowVariables(
             template = "App=%APP% Bat=%BATTERY% Unknown=%NOPE% Http=%HTTP_RESP%",
             vars = mapOf(
-                "%APP%" to "com.example.app",
-                "%BATTERY%" to "82",
-                "%HTTP_RESP%" to "ok",
+                "APP" to "com.example.app",
+                "BATTERY" to "82",
+                "HTTP_RESP" to "ok",
             ),
         )
         assertEquals("App=com.example.app Bat=82 Unknown=%NOPE% Http=ok", out)
+    }
+
+    @Test
+    fun `expandFlowVariables handles prefix-overlapping keys longest-first`() {
+        val out = expandFlowVariables(
+            template = "%NOTIF_TITLE / %NOTIF",
+            vars = mapOf(
+                "NOTIF" to "short",
+                "NOTIF_TITLE" to "Hello",
+            ),
+        )
+        assertEquals("Hello / short", out)
+    }
+
+    @Test
+    fun `expandShellVariables quotes values to prevent command injection`() {
+        val out = expandShellVariables(
+            template = "echo %NOTIF_TITLE%",
+            vars = mapOf("NOTIF_TITLE" to "hi; rm -rf /"),
+        )
+        assertEquals("echo 'hi; rm -rf /'", out)
     }
 
     @Test
