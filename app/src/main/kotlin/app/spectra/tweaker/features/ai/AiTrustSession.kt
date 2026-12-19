@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /** Pure session rules with an injectable clock. Memory only; nothing here is ever persisted. */
-class AiTrustLogic(private val now: () -> Long = { System.currentTimeMillis() }) {
+class AiTrustLogic(private val now: () -> Long = { android.os.SystemClock.elapsedRealtime() }) {
     var endsAt = 0L
         private set
     private var failures = 0

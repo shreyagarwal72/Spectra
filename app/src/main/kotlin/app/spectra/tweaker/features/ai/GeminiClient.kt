@@ -15,7 +15,12 @@ class GeminiClient(private val apiKey: String, private val model: String) : AiCl
     }
 
     companion object {
-        fun url(model: String) = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
+        private val MODEL_ID_REGEX = Regex("^[a-zA-Z0-9._-]+$")
+        fun url(model: String): String {
+            val safe = model.trim()
+            require(MODEL_ID_REGEX.matches(safe)) { "Invalid Gemini model id" }
+            return "https://generativelanguage.googleapis.com/v1beta/models/$safe:generateContent"
+        }
 
         fun buildBody(system: String, history: List<AiMessage>, tools: List<AiToolSpec>, upperCaseTypes: Boolean = false): JsonObject {
             val contents = JsonArray()

@@ -81,7 +81,12 @@ class OpenAiClient(
             return JsonObject().apply {
                 addProperty("model", model)
                 // Cap output tokens so providers like OpenRouter don't reserve the model's full 32K+ limit against credits.
-                addProperty("max_tokens", 2048)
+                val useCompletionTokens = model.startsWith("gpt-5", ignoreCase = true) ||
+                    model.startsWith("o1", ignoreCase = true) ||
+                    model.startsWith("o3", ignoreCase = true) ||
+                    model.startsWith("o4", ignoreCase = true)
+                if (useCompletionTokens) addProperty("max_completion_tokens", 2048)
+                else addProperty("max_tokens", 2048)
                 add("messages", messages)
                 if (tools.isNotEmpty()) {
                     add("tools", JsonArray().also { a -> tools.forEach { a.add(AiSchema.toOpenAiTool(it)) } })

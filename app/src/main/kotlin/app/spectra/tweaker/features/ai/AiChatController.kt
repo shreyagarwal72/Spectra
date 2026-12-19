@@ -131,7 +131,10 @@ object AiChatController {
     /** Drops this turn's partial messages (so history never holds a dangling tool call) and closes running rows. */
     private fun abort(ep: Int, start: Int, error: String?, chatOnly: Boolean = false, kind: AiErrorKind = AiErrorKind.OTHER) {
         if (ep != epoch) return
-        while (history.size > start) history.removeAt(history.lastIndex)
+        // Keep the user message and any completed tool calls/results; only drop a dangling unfinished assistant tool call.
+        if (history.size > start && history.last().role == AiRole.ASSISTANT && history.last().toolCalls.isNotEmpty()) {
+            history.removeAt(history.lastIndex)
+        }
         for (i in items.indices) {
             val row = items[i]
             if (row is AiChatItem.Tool && row.status == AiToolStatus.RUNNING) {
@@ -172,6 +175,12 @@ object AiChatController {
 
     private fun trimHistory() {
         while (history.size > MAX_HISTORY) history.removeAt(0)
+        // Approximate 4 chars/token budget (~24k tokens = ~96k chars).
+        var chars = history.sumOf { it.text.length + it.toolCalls.sumOf { tc -> tc.argsJson.length } }
+        while (chars > 96_000 && history.size > 2) {
+            val dropped = history.removeAt(0)
+            chars -= dropped.text.length + dropped.toolCalls.sumOf { tc -> tc.argsJson.length }
+        }
         while (history.isNotEmpty() && history.first().role != AiRole.USER) history.removeAt(0)
     }
 }
