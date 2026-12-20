@@ -1227,6 +1227,7 @@ private fun CcSliders(
                     onChange = { brightness = it; controller.onBrightnessChange(it) },
                     onDragging = {
                         draggingBrightness = it
+                        controller.onBrightnessDragging(it)
                         onBrightnessDragging(it)
                     },
                     onFinished = {

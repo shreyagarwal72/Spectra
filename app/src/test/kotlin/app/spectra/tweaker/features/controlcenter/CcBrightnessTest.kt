@@ -64,4 +64,17 @@ class CcBrightnessTest {
         val backToLinear = CcBrightness.gammaToLinear(slider, bounds.min, bounds.max)
         assertEquals(569.0f, backToLinear, 2.0f)
     }
+
+    @Test
+    fun manualModeFollowsTargetSettingNotRampingValue() {
+        val bounds = CcBrightness.Bounds(min = 0.0f, max = 1.0f, currentBrightness = 0.2f)
+        val slider = CcBrightness.sliderFromSystemValues(
+            bounds = bounds,
+            sysFloat = 0.6f,
+            intVal = 150,
+            auto = false,
+            adj = Float.NaN,
+        )
+        assertEquals(0.6f, CcBrightness.gammaToLinear(slider, bounds.min, bounds.max), 0.01f)
+    }
 }

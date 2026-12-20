@@ -3,6 +3,7 @@ package app.spectra.tweaker.features.controlcenter
 
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -30,6 +31,9 @@ import java.util.concurrent.atomic.AtomicReference
 object CcDisplayBrightness {
     private const val TAG = "CcDisplayBrightness"
     private const val INVALID = Float.NaN // PowerManager.BRIGHTNESS_INVALID_FLOAT clears the temporary value
+    private const val MAX_FAILURES = 3
+    private const val RETRY_AFTER_MS = 30_000L
+    private const val READY_CACHE_MS = 1_500L
 
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "cc-brightness").apply { isDaemon = true } }
 
@@ -43,9 +47,45 @@ object CcDisplayBrightness {
     @Volatile private var cachedDm: Any? = null
     @Volatile private var cachedFor: IBinder? = null
 
-    /** True when the fast Shizuku path can be used (Android 12+ and Shizuku granted). */
-    fun isAvailable(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ShizukuManager.isShizukuReady() && displayManager() != null
+    @Volatile private var failures = 0
+    @Volatile private var disabledUntil = 0L
+    @Volatile private var readyAt = 0L
+    @Volatile private var readyValue = false
+
+    /**
+     * True when the fast Shizuku path can be used (Android 12+ and Shizuku granted).
+     * Called for every touch event on the main thread, so it must stay cheap: the Shizuku check
+     * is cached briefly and the binder itself is only resolved on the worker thread. After
+     * repeated binder failures the path switches itself off for a while so the settings/shell
+     * fallbacks take over instead of the slider silently doing nothing.
+     */
+    fun isAvailable(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        val now = SystemClock.uptimeMillis()
+        if (now < disabledUntil) return false
+        if (now - readyAt > READY_CACHE_MS) {
+            readyValue = ShizukuManager.isShizukuReady()
+            readyAt = now
+        }
+        return readyValue
+    }
+
+    private fun report(ok: Boolean) {
+        if (ok) {
+            failures = 0
+            return
+        }
+        readyAt = 0L // re-check Shizuku state on the next call
+        if (++failures >= MAX_FAILURES) {
+            failures = 0
+            disabledUntil = SystemClock.uptimeMillis() + RETRY_AFTER_MS
+        }
+    }
+
+    /** Drops the drag override so the system (or adaptive mode) controls brightness again. */
+    fun clearTemporary() {
+        worker.execute { call("setTemporaryBrightness", INVALID) }
+    }
 
     fun setTemporary(linear: Float) = submit(Op.Temp(linear))
 
@@ -62,11 +102,13 @@ object CcDisplayBrightness {
         while (true) {
             val op = pending.getAndSet(null) ?: return
             when (op) {
-                is Op.Temp -> call("setTemporaryBrightness", op.linear)
+                is Op.Temp -> report(call("setTemporaryBrightness", op.linear))
                 is Op.Commit -> {
                     val ok = call("setBrightness", op.linear)
                     // Clear the drag override so adaptive mode / later changes take over again.
+                    // On failure it stays until the caller's fallback has written the value.
                     if (ok) call("setTemporaryBrightness", INVALID)
+                    report(ok)
                     op.done?.invoke(ok)
                 }
             }

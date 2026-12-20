@@ -685,10 +685,10 @@ object CcBrightness {
     }
 
     /** Slider position [0..1] (perceptual) → linear display brightness float. */
-    fun sliderToLinear(context: Context, slider: Float): Float {
-        val b = getBounds(context)
-        return gammaToLinear(slider, b.min, b.max)
-    }
+    fun sliderToLinear(context: Context, slider: Float): Float = sliderToLinear(getBounds(context), slider)
+
+    /** Same mapping with bounds the caller already resolved (avoids reflection on every touch event). */
+    fun sliderToLinear(bounds: Bounds, slider: Float): Float = gammaToLinear(slider, bounds.min, bounds.max)
 
     /** Locale-safe, never scientific notation (shell `settings`/`cmd` can't parse "1.0E-4"). */
     private fun f(v: Float): String = String.format(java.util.Locale.US, "%.6f", v)
@@ -711,6 +711,11 @@ object CcBrightness {
         auto: Boolean,
         adj: Float,
     ): Float {
+        // Manual mode on standard AOSP: the setting is the *target*. `currentBrightness` is the
+        // value the panel is ramping through, which made the slider slide back after release.
+        if (!auto && bounds.isNormalized && sysFloat.isFinite() && sysFloat >= 0f) {
+            return linearToGamma(sysFloat, bounds.min, bounds.max)
+        }
         if (bounds.currentBrightness != null) {
             return linearToGamma(bounds.currentBrightness, bounds.min, bounds.max)
         }

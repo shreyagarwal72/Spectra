@@ -316,7 +316,15 @@ class CcStateHolder(context: Context) {
         if (snapshot.value.brightness != value) snapshot.value = snapshot.value.copy(brightness = value)
     }
 
-    private fun brightnessHeld() = SystemClock.uptimeMillis() < brightnessHoldUntil
+    /** True while a finger is on the brightness slider; system echoes are ignored the whole time. */
+    @Volatile private var brightnessDragging = false
+
+    fun setBrightnessDragging(active: Boolean) {
+        brightnessDragging = active
+        if (!active) holdBrightness(snapshot.value.brightness, 900L)
+    }
+
+    private fun brightnessHeld() = brightnessDragging || SystemClock.uptimeMillis() < brightnessHoldUntil
 
     /** Pulls brightness + adaptive mode from the system unless the user is mid-gesture. */
     private fun syncBrightness() {
@@ -327,7 +335,7 @@ class CcStateHolder(context: Context) {
             snapshot.value = cur.copy(brightness = b, autoBrightness = auto)
         }
         // Re-check once the hold ends so we land on the system's final value.
-        if (brightnessHeld()) {
+        if (brightnessHeld() && !brightnessDragging) {
             main.removeCallbacks(brightnessRecheck)
             main.postDelayed(brightnessRecheck, (brightnessHoldUntil - SystemClock.uptimeMillis()).coerceAtLeast(0L) + 20L)
         }

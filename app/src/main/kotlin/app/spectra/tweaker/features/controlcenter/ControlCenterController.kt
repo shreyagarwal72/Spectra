@@ -1008,10 +1008,19 @@ class ControlCenterController(
      *  2. WRITE_SETTINGS → Settings.System writes.
      *  3. Shell (ADB / root), throttled.
      */
+    /** Bounds resolved once per drag instead of reflecting into Display on every touch event. */
+    @Volatile private var dragBounds: CcBrightness.Bounds? = null
+
+    fun onBrightnessDragging(active: Boolean) {
+        dragBounds = if (active) CcBrightness.getBounds(app) else null
+        state.setBrightnessDragging(active)
+    }
+
     fun onBrightnessChange(value: Float) {
         state.holdBrightness(value)
         if (CcDisplayBrightness.isAvailable()) {
-            CcDisplayBrightness.setTemporary(CcBrightness.sliderToLinear(app, value))
+            val bounds = dragBounds ?: CcBrightness.getBounds(app)
+            CcDisplayBrightness.setTemporary(CcBrightness.sliderToLinear(bounds, value))
             return
         }
         val now = SystemClock.uptimeMillis()
@@ -1037,9 +1046,16 @@ class ControlCenterController(
         lastBrightnessWriteMs = SystemClock.uptimeMillis()
         state.holdBrightness(value)
         if (CcDisplayBrightness.isAvailable()) {
-            CcDisplayBrightness.commit(CcBrightness.sliderToLinear(app, value)) { ok ->
+            val bounds = dragBounds ?: CcBrightness.getBounds(app)
+            CcDisplayBrightness.commit(CcBrightness.sliderToLinear(bounds, value)) { ok ->
                 if (!ok) {
                     scope.launch(Dispatchers.IO) { commitFallback(value) }
+                } else {
+                    // Re-arm the hold from when the system actually accepted the value.
+                    scope.launch(Dispatchers.Main) {
+                        state.holdBrightness(value, 600L)
+                        state.requestRefresh(650L)
+                    }
                 }
             }
             return
@@ -1050,6 +1066,8 @@ class ControlCenterController(
     private fun commitFallback(value: Float) {
         val ok = (Settings.System.canWrite(app) && CcBrightness.writeLive(app, value)) ||
             CcBrightness.commitViaShell(app, value)
+        // The Shizuku path may have left a drag override behind; release it now the setting is written.
+        if (ok) CcDisplayBrightness.clearTemporary()
         if (!ok) toast("Connect Shizuku (or allow \"Modify system settings\") to change brightness.")
     }
 
