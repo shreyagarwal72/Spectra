@@ -218,6 +218,7 @@ jobs:
           --tests "app.spectra.tweaker.features.powermenu.*"
           --tests "app.spectra.tweaker.features.renderer.*"
           --tests "app.spectra.tweaker.features.activitystudio.*"
+          --tests "app.spectra.tweaker.features.flows.*"
           --configuration-cache --build-cache --parallel --no-daemon
 
       - name: Build Debug APK

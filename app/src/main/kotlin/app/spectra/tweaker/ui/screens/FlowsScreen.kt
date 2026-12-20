@@ -63,6 +63,9 @@ import app.spectra.tweaker.features.flows.FlowConditionType
 import app.spectra.tweaker.features.flows.FlowEngine
 import app.spectra.tweaker.features.flows.FlowRule
 import app.spectra.tweaker.features.flows.FlowStep
+import app.spectra.tweaker.features.flows.describeErrorSetting
+import app.spectra.tweaker.features.flows.hasErrorSetting
+import app.spectra.tweaker.features.flows.withNextErrorSetting
 import app.spectra.tweaker.features.flows.FlowTemplates
 import app.spectra.tweaker.features.flows.FlowTrigger
 import app.spectra.tweaker.services.SpectraForegroundService
@@ -108,7 +111,7 @@ fun FlowsScreen(navController: NavController) {
 
     fun save(newRules: List<FlowRule>) {
         scope.launch {
-            AppPreferences.set(AppPreferences.FLOWS_JSON, FlowCodec.encode(newRules))
+            AppPreferences.saveFlowsJson(FlowCodec.encode(newRules))
             if (newRules.any { it.enabled }) SpectraForegroundService.start(context)
         }
     }
@@ -527,6 +530,12 @@ fun FlowsScreen(navController: NavController) {
                     isError = false,
                 )
                 PetalInfoCard(
+                    icon = SpectraIcons.Info,
+                    title = "Writing variables",
+                    subtitle = "Write %NAME or %NAME% (old style) or {{NAME}}. A name that does not exist stays as typed, and %APP never matches inside %APP_NAME.",
+                    isError = false,
+                )
+                PetalInfoCard(
                     icon = SpectraIcons.Bolt,
                     title = "Custom Global Variables",
                     subtitle = "Use SET_GLOBAL_VAR (name=value) in any flow, and gate other flows with VAR_EQUALS or VAR_CONTAINS.",
@@ -753,6 +762,15 @@ private fun FlowEditorSheet(
                             value = step.param,
                             onValueChange = { steps[idx] = step.copy(param = it) },
                             position = PetalGroupPosition.MIDDLE,
+                        )
+                    }
+                    if (step.action.hasErrorSetting()) {
+                        PetalGroupRow(
+                            icon = SpectraIcons.Tune,
+                            title = "If this step fails",
+                            subtitle = step.describeErrorSetting(),
+                            position = PetalGroupPosition.MIDDLE,
+                            onClick = { steps[idx] = step.withNextErrorSetting() },
                         )
                     }
                 }

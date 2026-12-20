@@ -226,6 +226,10 @@ data class FlowStep(
     val id: String = UUID.randomUUID().toString(),
     val action: FlowAction,
     val param: String = "",
+    /** What happens when this step fails. Defaults to the pre-3.0 behaviour: log it and carry on. */
+    val onError: StepErrorMode = StepErrorMode.CONTINUE,
+    /** Extra attempts after the first failure, used only when [onError] is [StepErrorMode.RETRY]. */
+    val retries: Int = 0,
 )
 
 data class FlowRule(
@@ -406,7 +410,29 @@ object FlowTemplates {
     )
 }
 
+/** Outcome of reading stored Flows JSON. Nothing is hidden: dropped entries are counted so callers can back up first. */
+data class FlowDecodeResult(
+    val rules: List<FlowRule>,
+    /** Schema of the stored data: 1 (single-action rules), 2 (multi-step array) or the `schema` field. */
+    val schema: Int,
+    /** Entries that could not be read (unknown trigger or action from a newer build, or malformed). */
+    val skippedRules: Int,
+    /** Steps or conditions inside readable rules that were dropped for the same reason. */
+    val skippedParts: Int,
+    /** True when the data was written by a newer schema than this build knows. */
+    val fromNewerSchema: Boolean,
+    /** True when stored in a shape older than [FlowCodec.SCHEMA] (a bare array), so saving rewrites it. */
+    val isLegacyShape: Boolean,
+) {
+    /** Saving over this data would lose or reshape something, so keep a copy of the original first. */
+    val needsBackupBeforeSave: Boolean
+        get() = (isLegacyShape && rules.isNotEmpty()) || fromNewerSchema || skippedRules > 0 || skippedParts > 0
+}
+
 object FlowCodec {
+    /** Current schema. 3 arrives with the block interpreter; 2 adds the `schema` wrapper and per-step error settings. */
+    const val SCHEMA = 2
+
     fun encode(rules: List<FlowRule>): String {
         val arr = JSONArray()
         rules.forEach { rule ->
@@ -416,7 +442,11 @@ object FlowCodec {
             }
             val stepArr = JSONArray()
             rule.steps.forEach { s ->
-                stepArr.put(JSONObject().put("id", s.id).put("action", s.action.name).put("param", s.param))
+                val so = JSONObject().put("id", s.id).put("action", s.action.name).put("param", s.param)
+                // Written only when set, so flows that never use them stay byte-for-byte compatible.
+                if (s.onError != StepErrorMode.CONTINUE) so.put("onError", s.onError.name)
+                if (s.retries > 0) so.put("retries", s.retries)
+                stepArr.put(so)
             }
             arr.put(
                 JSONObject()
@@ -430,23 +460,47 @@ object FlowCodec {
                     .put("enabled", rule.enabled),
             )
         }
-        return arr.toString()
+        return JSONObject().put("schema", SCHEMA).put("rules", arr).toString()
     }
 
-    /** Tolerant parser supporting both legacy single-action JSON and multi-step v2 rules. */
-    fun decode(json: String?): List<FlowRule> {
-        if (json.isNullOrBlank()) return emptyList()
+    fun decode(json: String?): List<FlowRule> = decodeResult(json).rules
+
+    /**
+     * Tolerant parser. Reads the `{schema, rules}` wrapper, a bare array of multi-step rules (v2 as stored before
+     * the wrapper existed) and legacy single-action rules (v1). Never throws.
+     */
+    fun decodeResult(json: String?): FlowDecodeResult {
+        val empty = FlowDecodeResult(emptyList(), SCHEMA, 0, 0, fromNewerSchema = false, isLegacyShape = false)
+        if (json.isNullOrBlank()) return empty
         return try {
-            val arr = JSONArray(json)
-            (0 until arr.length()).mapNotNull { i ->
-                val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                val trigger = FlowTrigger.fromName(o.optString("trigger")) ?: return@mapNotNull null
+            val trimmed = json.trim()
+            val arr: JSONArray
+            var schema = 2
+            var legacyShape = false
+            if (trimmed.startsWith("[")) {
+                arr = JSONArray(trimmed)
+                legacyShape = true
+            } else {
+                val root = JSONObject(trimmed)
+                schema = root.optInt("schema", 2)
+                arr = root.optJSONArray("rules") ?: JSONArray()
+            }
+
+            var skippedRules = 0
+            var skippedParts = 0
+            var sawLegacyV1 = false
+            val rules = (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i)
+                if (o == null) { skippedRules++; return@mapNotNull null }
+                val trigger = FlowTrigger.fromName(o.optString("trigger"))
+                if (trigger == null) { skippedRules++; return@mapNotNull null }
 
                 val conditions = mutableListOf<FlowCondition>()
                 o.optJSONArray("conditions")?.let { cArr ->
                     for (j in 0 until cArr.length()) {
-                        val co = cArr.optJSONObject(j) ?: continue
-                        val type = FlowConditionType.fromName(co.optString("type")) ?: continue
+                        val co = cArr.optJSONObject(j)
+                        val type = FlowConditionType.fromName(co?.optString("type"))
+                        if (co == null || type == null) { skippedParts++; continue }
                         conditions += FlowCondition(type, co.optString("param"))
                     }
                 }
@@ -455,20 +509,25 @@ object FlowCodec {
                 val stepArr = o.optJSONArray("steps")
                 if (stepArr != null) {
                     for (j in 0 until stepArr.length()) {
-                        val so = stepArr.optJSONObject(j) ?: continue
-                        val act = FlowAction.fromName(so.optString("action")) ?: continue
+                        val so = stepArr.optJSONObject(j)
+                        val act = FlowAction.fromName(so?.optString("action"))
+                        if (so == null || act == null) { skippedParts++; continue }
                         steps += FlowStep(
                             id = so.optString("id").ifBlank { UUID.randomUUID().toString() },
                             action = act,
                             param = so.optString("param"),
+                            onError = StepErrorMode.fromName(so.optString("onError")),
+                            retries = so.optInt("retries", 0).coerceIn(0, MAX_STEP_RETRIES),
                         )
                     }
                 } else {
                     // Legacy single-action migration.
-                    val legacyAction = FlowAction.fromName(o.optString("action")) ?: return@mapNotNull null
+                    sawLegacyV1 = true
+                    val legacyAction = FlowAction.fromName(o.optString("action"))
+                    if (legacyAction == null) { skippedRules++; return@mapNotNull null }
                     steps += FlowStep(action = legacyAction, param = o.optString("param"))
                 }
-                if (steps.isEmpty()) return@mapNotNull null
+                if (steps.isEmpty()) { skippedRules++; return@mapNotNull null }
 
                 FlowRule(
                     id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
@@ -481,8 +540,17 @@ object FlowCodec {
                     enabled = o.optBoolean("enabled", true),
                 )
             }
+            FlowDecodeResult(
+                rules = rules,
+                schema = if (sawLegacyV1 && legacyShape) 1 else schema,
+                skippedRules = skippedRules,
+                skippedParts = skippedParts,
+                fromNewerSchema = schema > SCHEMA,
+                isLegacyShape = legacyShape,
+            )
         } catch (_: Exception) {
-            emptyList()
+            // Unreadable data: report it as skipped content so callers back it up instead of overwriting it.
+            FlowDecodeResult(emptyList(), SCHEMA, skippedRules = if (json.isBlank()) 0 else 1, skippedParts = 0, fromNewerSchema = false, isLegacyShape = false)
         }
     }
 }

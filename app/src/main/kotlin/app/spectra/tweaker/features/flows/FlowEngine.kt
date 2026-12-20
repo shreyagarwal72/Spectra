@@ -49,6 +49,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -57,52 +58,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-
-data class FlowLogEntry(
-    val timestampMs: Long,
-    val ruleName: String,
-    val triggerLabel: String,
-    val ok: Boolean,
-    val detail: String,
-)
-
-internal fun expandFlowVariables(template: String, vars: Map<String, String>): String {
-    if (!template.contains('%') || vars.isEmpty()) return template
-    val normalized = vars.entries.map { (k, v) -> k.trim().removeSurrounding("%") to v }
-        .filter { it.first.isNotEmpty() }
-        .sortedByDescending { it.first.length }
-    var out = template
-    for ((k, v) in normalized) {
-        out = out.replace("%$k%", v).replace("%$k", v)
-    }
-    return out
-}
-
-internal fun expandShellVariables(template: String, vars: Map<String, String>): String {
-    if (!template.contains('%') || vars.isEmpty()) return template
-    val quotedVars = vars.mapValues { (_, v) -> app.spectra.tweaker.shizuku.ShellInputValidator.quote(v) }
-    return expandFlowVariables(template, quotedVars)
-}
-
-internal fun isTimeInFlowWindow(nowMinutes: Int, window: String): Boolean {
-    val parts = window.trim().split('-')
-    if (parts.size != 2) return false
-    fun parseMin(s: String): Int? {
-        val hm = s.trim().split(':')
-        if (hm.size != 2) return null
-        val h = hm[0].toIntOrNull() ?: return null
-        val m = hm[1].toIntOrNull() ?: return null
-        if (h !in 0..23 || m !in 0..59) return null
-        return h * 60 + m
-    }
-    val start = parseMin(parts[0]) ?: return false
-    val end = parseMin(parts[1]) ?: return false
-    return if (start <= end) {
-        nowMinutes in start..end
-    } else {
-        nowMinutes >= start || nowMinutes <= end
-    }
-}
 
 /**
  * Tasker-grade non-root automation engine for Spectra Flows.
@@ -127,6 +82,26 @@ class FlowEngine(private val context: Context) {
     @Volatile private var lastNotifPkg: String = ""
     @Volatile private var lastNotifTitle: String = ""
     val globalVars = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Persistent run history. Null only if the app files directory is unavailable. */
+    private val history: FlowRunHistory? = runCatching {
+        FlowRunHistory(java.io.File(appContext.filesDir, "flows/run_history.jsonl"))
+    }.getOrNull()
+
+    init {
+        // Seed the Logs tab with what survived the last process, once per process.
+        if (!historyLoaded) {
+            historyLoaded = true
+            history?.let { h ->
+                scope.launch(Dispatchers.IO) {
+                    val saved = h.load(30).map { it.toLogEntry() }
+                    if (saved.isNotEmpty()) {
+                        _logs.update { current -> (current + saved).distinctBy { it.timestampMs to it.ruleName }.take(30) }
+                    }
+                }
+            }
+        }
+    }
 
     fun onAppClosed(pkg: String) {
         dispatchMatching(FlowTrigger.APP_CLOSED) { it.triggerParam.isBlank() || it.triggerParam.trim() == pkg }
@@ -351,43 +326,101 @@ class FlowEngine(private val context: Context) {
             )
             return
         }
+        val startedAt = System.currentTimeMillis()
         val vars = buildVars(triggerLabel)
-        var lastDetail = "Completed ${rule.steps.size} step(s)"
-        var allOk = true
+        val persistedVars = persistableVariables(vars)
+        val records = ArrayList<StepRecord>(rule.steps.size)
+        var status = RunStatus.OK
+        var stoppedByFlow = false
+        var crash: String? = null
         try {
-            for (step in rule.steps) {
+            for ((index, step) in rule.steps.withIndex()) {
                 if (step.action == FlowAction.STOP_FLOW) {
-                    lastDetail = "Stopped by STOP_FLOW"
-                    allOk = true
+                    stoppedByFlow = true
                     break
                 }
+                val stepStart = System.currentTimeMillis()
+                val outcome = runOneStep(rule, step, vars, depth)
+                records += StepRecord(
+                    index = index,
+                    stepId = step.id,
+                    actionName = step.action.name,
+                    label = step.action.label,
+                    status = outcome.result.status,
+                    reason = outcome.result.reason,
+                    attempts = outcome.attempts,
+                    durationMs = System.currentTimeMillis() - stepStart,
+                )
+                if (!outcome.result.isOk) {
+                    if (status == RunStatus.OK) status = RunStatus.PARTIAL
+                    if (step.onError == StepErrorMode.STOP) {
+                        status = RunStatus.ABORTED
+                        break
+                    }
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            status = RunStatus.ABORTED
+            crash = e.message ?: "Execution error"
+            SpectraLog.w(TAG, "Flow '${rule.name}' failed", e)
+        } finally {
+            runningFlows.remove(rule.id)
+        }
+        val summary = crash ?: summarizeRun(rule.steps.size, records, status, stoppedByFlow)
+        val record = FlowRunRecord(
+            id = java.util.UUID.randomUUID().toString(),
+            ruleId = rule.id,
+            ruleName = rule.name,
+            triggerLabel = triggerLabel,
+            startedAtMs = startedAt,
+            durationMs = System.currentTimeMillis() - startedAt,
+            status = status,
+            summary = summary,
+            steps = records,
+            variables = persistedVars,
+        )
+        appendLog(record.toLogEntry())
+        history?.let { h -> scope.launch(Dispatchers.IO) { h.append(record) } }
+    }
+
+    /** Checks prerequisites, then runs one step under its error settings. Never throws except on cancellation. */
+    private suspend fun runOneStep(
+        rule: FlowRule,
+        step: FlowStep,
+        vars: MutableMap<String, String>,
+        depth: Int,
+    ): StepOutcome {
+        prerequisiteFor(step.action)?.let { need ->
+            val met = when (need) {
+                StepPrerequisite.SHIZUKU -> ShizukuManager.isReady()
+                StepPrerequisite.ACCESSIBILITY -> SpectraAccessibilityService.instance != null
+            }
+            if (!met) return StepOutcome(StepResult.skipped(need.reason), attempts = 1)
+        }
+        return runStepWithPolicy(step.onError, step.retries) {
+            try {
+                // Expanded on every attempt, so a retry sees variables an earlier step changed.
                 val expanded = if (step.action == FlowAction.SHELL) {
                     expandShellVariables(step.param.trim(), vars)
                 } else {
                     expandFlowVariables(step.param.trim(), vars)
                 }
-                val ok = executeStep(rule, step.action, expanded, vars, depth)
-                if (!ok) {
-                    allOk = false
-                    lastDetail = "Step '${step.action.label}' skipped or failed"
+                if (executeStep(rule, step.action, expanded, vars, depth)) {
+                    StepResult.OK
+                } else if (expanded.isBlank() && step.action.paramHint != null) {
+                    StepResult.failed("Did not succeed. The step has no parameter (${step.action.paramHint})")
+                } else {
+                    StepResult.failed("The action did not succeed")
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SpectraLog.w(TAG, "Step '${step.action.label}' threw", e)
+                StepResult.failed(e.message ?: e::class.java.simpleName)
             }
-        } catch (e: Exception) {
-            allOk = false
-            lastDetail = e.message ?: "Execution error"
-            SpectraLog.w(TAG, "Flow '${rule.name}' failed", e)
-        } finally {
-            runningFlows.remove(rule.id)
         }
-        appendLog(
-            FlowLogEntry(
-                timestampMs = System.currentTimeMillis(),
-                ruleName = rule.name,
-                triggerLabel = triggerLabel,
-                ok = allOk,
-                detail = lastDetail,
-            ),
-        )
     }
 
     private fun buildVars(triggerLabel: String): MutableMap<String, String> {
@@ -722,7 +755,7 @@ class FlowEngine(private val context: Context) {
             FlowAction.SET_GLOBAL_VAR -> {
                 val k = param.substringBefore('=').trim()
                 val v = param.substringAfter('=', "").trim()
-                if (k.isNotBlank()) { globalVars[k] = v; true } else false
+                if (k.isNotBlank()) { globalVars[k] = v; vars[k] = v; true } else false
             }
             FlowAction.STOP_FLOW -> false
             FlowAction.TORCH_TOGGLE -> {
@@ -949,13 +982,14 @@ class FlowEngine(private val context: Context) {
     companion object {
         private const val TAG = "FlowEngine"
         private const val DEBOUNCE_MS = 1_500L
+        @Volatile private var historyLoaded = false
 
         @Volatile private var activeEngine: FlowEngine? = null
         private val _logs = MutableStateFlow<List<FlowLogEntry>>(emptyList())
         val logs: StateFlow<List<FlowLogEntry>> = _logs.asStateFlow()
 
         private fun appendLog(entry: FlowLogEntry) {
-            _logs.value = (listOf(entry) + _logs.value).take(30)
+            _logs.update { current -> (listOf(entry) + current).take(30) }
         }
 
         fun getInstance(): FlowEngine? = activeEngine

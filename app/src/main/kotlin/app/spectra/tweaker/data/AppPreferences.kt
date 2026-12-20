@@ -403,6 +403,9 @@ object AppPreferences {
     // Spectra Flows (trigger → action automations), JSON-encoded list
     val FLOWS_JSON = stringPreferencesKey("flows_json")
 
+    // Copy of the previous Flows JSON, kept when a save would reshape or drop data (old format, newer build's rules)
+    val FLOWS_JSON_BACKUP = stringPreferencesKey("flows_json_backup")
+
     // Retired per-app profiles; kept so saved data is not lost on upgrade
     val APP_PROFILES_JSON = stringPreferencesKey("app_profiles_json")
 
@@ -483,6 +486,22 @@ object AppPreferences {
 
     suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         context.dataStore.edit { it[key] = value }
+    }
+
+    /**
+     * Saves Flows JSON. When the stored data would be reshaped or partly dropped (older layout, rules from a newer
+     * build), the previous value is copied to [FLOWS_JSON_BACKUP] in the same transaction first.
+     */
+    suspend fun saveFlowsJson(newJson: String) {
+        context.dataStore.edit { prefs ->
+            val old = prefs[FLOWS_JSON].orEmpty()
+            if (old.isNotBlank() && old != newJson &&
+                app.spectra.tweaker.features.flows.FlowCodec.decodeResult(old).needsBackupBeforeSave
+            ) {
+                prefs[FLOWS_JSON_BACKUP] = old
+            }
+            prefs[FLOWS_JSON] = newJson
+        }
     }
 
     suspend fun toggleFavoriteRoute(route: String) {
