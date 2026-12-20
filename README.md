@@ -213,7 +213,7 @@ Spectra includes **50+ tools**. Availability depends on your device, Android ver
 - **Privacy & Standby Guard**: Clipboard wipe and camera/mic log
 
 ### <img src="docs/readme/shape-6.svg" width="22" valign="middle"/> &nbsp;System & Developer
-- **Debloater**: Disable or remove apps, with undo
+- **Debloater**: UAD-rated app remover with dependency warnings, batch history and Canta preset import
 - **Task Manager & Cache Cleaner**: Manage processes and junk
 - **System Tuner & Time Machine**: Change hidden settings, compare and revert
 - **GPU Renderer, DPI Scaling, Pixel Saver**: Display and performance controls
