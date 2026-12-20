@@ -241,9 +241,20 @@ data class FlowRule(
     val steps: List<FlowStep> = emptyList(),
     val cooldownSec: Int = 2,
     val enabled: Boolean = true,
+    /** Engine v3 block AST (If/Else-if/Else, ForEach, Repeat, While, TryCatch, RunFlow, WaitUntil). */
+    val blocks: List<FlowBlock> = emptyList(),
+    /** Engine v3 boolean condition tree (AND/OR/NOT/Expr). When null, legacy [conditions] are AND-gated. */
+    val conditionTree: ConditionNode? = null,
 ) {
+    /** Effective block tree for Engine v3 execution. */
+    fun effectiveBlocks(): List<FlowBlock> = if (blocks.isNotEmpty()) blocks else FlowBlock.fromSteps(steps)
+
+    /** Effective condition tree for Engine v3 evaluation. */
+    fun effectiveConditionTree(): ConditionNode? = conditionTree ?: ConditionNode.fromLegacy(conditions)
+
     /** Convenience summary for single-line subtitles. */
     fun stepsSummary(): String {
+        if (blocks.isNotEmpty()) return "${blocks.size} block${if (blocks.size == 1) "" else "s"}"
         if (steps.isEmpty()) return "No actions"
         val first = steps.first().action.label + if (steps.first().param.isNotBlank()) " (${steps.first().param})" else ""
         return if (steps.size == 1) first else "$first + ${steps.size - 1} more"
@@ -430,8 +441,8 @@ data class FlowDecodeResult(
 }
 
 object FlowCodec {
-    /** Current schema. 3 arrives with the block interpreter; 2 adds the `schema` wrapper and per-step error settings. */
-    const val SCHEMA = 2
+    /** Current schema. 3 adds Engine v3 `blocks` AST and `conditionTree`; reads schema 1 and 2 seamlessly. */
+    const val SCHEMA = 3
 
     fun encode(rules: List<FlowRule>): String {
         val arr = JSONArray()
@@ -448,17 +459,22 @@ object FlowCodec {
                 if (s.retries > 0) so.put("retries", s.retries)
                 stepArr.put(so)
             }
-            arr.put(
-                JSONObject()
-                    .put("id", rule.id)
-                    .put("name", rule.name)
-                    .put("trigger", rule.trigger.name)
-                    .put("triggerParam", rule.triggerParam)
-                    .put("conditions", condArr)
-                    .put("steps", stepArr)
-                    .put("cooldownSec", rule.cooldownSec)
-                    .put("enabled", rule.enabled),
-            )
+            val ro = JSONObject()
+                .put("id", rule.id)
+                .put("name", rule.name)
+                .put("trigger", rule.trigger.name)
+                .put("triggerParam", rule.triggerParam)
+                .put("conditions", condArr)
+                .put("steps", stepArr)
+                .put("cooldownSec", rule.cooldownSec)
+                .put("enabled", rule.enabled)
+            if (rule.blocks.isNotEmpty()) {
+                ro.put("blocks", JSONArray().apply { rule.blocks.forEach { put(it.toJson()) } })
+            }
+            if (rule.conditionTree != null) {
+                ro.put("conditionTree", rule.conditionTree.toJson())
+            }
+            arr.put(ro)
         }
         return JSONObject().put("schema", SCHEMA).put("rules", arr).toString()
     }
@@ -527,17 +543,27 @@ object FlowCodec {
                     if (legacyAction == null) { skippedRules++; return@mapNotNull null }
                     steps += FlowStep(action = legacyAction, param = o.optString("param"))
                 }
-                if (steps.isEmpty()) { skippedRules++; return@mapNotNull null }
+                val blocks = o.optJSONArray("blocks")?.let { bArr ->
+                    (0 until bArr.length()).mapNotNull { FlowBlock.fromJson(bArr.optJSONObject(it)) }
+                } ?: emptyList()
+                val conditionTree = ConditionNode.fromJson(o.optJSONObject("conditionTree"))
+
+                if (steps.isEmpty() && blocks.isEmpty()) { skippedRules++; return@mapNotNull null }
 
                 FlowRule(
                     id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
-                    name = o.optString("name").ifBlank { "${trigger.label} → ${steps.first().action.label}" },
+                    name = o.optString("name").ifBlank {
+                        val firstLabel = steps.firstOrNull()?.action?.label ?: "${blocks.size} blocks"
+                        "${trigger.label} → $firstLabel"
+                    },
                     trigger = trigger,
                     triggerParam = o.optString("triggerParam"),
                     conditions = conditions,
                     steps = steps,
                     cooldownSec = o.optInt("cooldownSec", 2).coerceIn(0, 86400),
                     enabled = o.optBoolean("enabled", true),
+                    blocks = blocks,
+                    conditionTree = conditionTree,
                 )
             }
             FlowDecodeResult(
