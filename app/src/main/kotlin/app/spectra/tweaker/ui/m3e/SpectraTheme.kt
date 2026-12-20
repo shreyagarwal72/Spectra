@@ -121,19 +121,26 @@ private fun ColorScheme.applyCustomSeed(seedHex: String, darkTheme: Boolean): Co
         return this
     }
     return if (darkTheme) {
+        val newPrimary = lerp(parsed, Color.White, 0.35f)
+        val newSecondary = lerp(parsed, secondary, 0.55f)
         copy(
-            primary = lerp(parsed, Color.White, 0.35f),
+            primary = newPrimary,
+            onPrimary = if (newPrimary.luminance() > 0.5f) Color(0xFF121212) else Color.White,
             primaryContainer = lerp(parsed, Color.Black, 0.55f),
             onPrimaryContainer = lerp(parsed, Color.White, 0.85f),
-            secondary = lerp(parsed, secondary, 0.55f),
+            secondary = newSecondary,
+            onSecondary = if (newSecondary.luminance() > 0.5f) Color(0xFF121212) else Color.White,
             secondaryContainer = lerp(lerp(parsed, secondary, 0.5f), Color.Black, 0.65f),
         )
     } else {
+        val newSecondary = lerp(parsed, secondary, 0.60f)
         copy(
             primary = parsed,
+            onPrimary = if (parsed.luminance() > 0.5f) Color(0xFF121212) else Color.White,
             primaryContainer = lerp(parsed, Color.White, 0.78f),
             onPrimaryContainer = lerp(parsed, Color.Black, 0.72f),
-            secondary = lerp(parsed, secondary, 0.60f),
+            secondary = newSecondary,
+            onSecondary = if (newSecondary.luminance() > 0.5f) Color(0xFF121212) else Color.White,
             secondaryContainer = lerp(lerp(parsed, secondary, 0.5f), Color.White, 0.80f),
         )
     }
