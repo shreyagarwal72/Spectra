@@ -40,6 +40,6 @@ class AdbBootWorker(context: Context, params: WorkerParameters) : CoroutineWorke
     }
 
     private companion object {
-        const val MAX_ATTEMPTS = 4
+        const val MAX_ATTEMPTS = 8
     }
 }

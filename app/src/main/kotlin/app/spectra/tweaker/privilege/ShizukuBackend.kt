@@ -15,7 +15,7 @@ class ShizukuBackend : PrivilegeBackend {
     )
 
     override fun state(): BackendState =
-        if (ShizukuManager.isReady() && ShizukuManager.backendName().contains("Shizuku", ignoreCase = true)) {
+        if (ShizukuManager.isShizukuReady()) {
             BackendState.READY
         } else {
             BackendState.DISCONNECTED

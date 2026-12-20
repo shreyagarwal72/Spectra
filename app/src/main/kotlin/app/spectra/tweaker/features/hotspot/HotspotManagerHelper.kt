@@ -91,7 +91,7 @@ object HotspotManagerHelper {
     }
 
     private fun startTetheringBinder(): Boolean {
-        if (!ShizukuManager.isReady()) return false
+        if (!ShizukuManager.isShizukuReady()) return false
         return runCatching {
             val tc = tetheringConnectorInterface() ?: return false
             val builderCls = Class.forName("android.net.TetheringManager\$TetheringRequest\$Builder")
@@ -115,7 +115,7 @@ object HotspotManagerHelper {
     }
 
     private fun stopTetheringBinder(): Boolean {
-        if (!ShizukuManager.isReady()) return false
+        if (!ShizukuManager.isShizukuReady()) return false
         return runCatching {
             val tc = tetheringConnectorInterface() ?: return false
             val listener = dummyIntResultListener()
@@ -141,7 +141,7 @@ object HotspotManagerHelper {
      * 10 = disabled, 11 = disabling, 12 = failed, 13 = enabling, 14 = enabled
      */
     suspend fun getHotspotState(): Int = withContext(Dispatchers.IO) {
-        if (ShizukuManager.isReady()) {
+        if (ShizukuManager.isShizukuReady()) {
             val binderState = runCatching {
                 val wm = wifiManagerInterface() ?: return@runCatching null
                 wm.javaClass.getMethod("getWifiApEnabledState").invoke(wm) as? Int
@@ -185,7 +185,7 @@ object HotspotManagerHelper {
     }
 
     private fun readConfigBinder(): HotspotConfig? {
-        if (!ShizukuManager.isReady()) return null
+        if (!ShizukuManager.isShizukuReady()) return null
         return runCatching {
             val wm = wifiManagerInterface() ?: return null
             val cfg = wm.javaClass.getMethod("getSoftApConfiguration").invoke(wm) ?: return null
@@ -242,7 +242,7 @@ object HotspotManagerHelper {
     }
 
     private fun applyConfigBinder(config: HotspotConfig): Boolean {
-        if (!ShizukuManager.isReady()) return false
+        if (!ShizukuManager.isShizukuReady()) return false
         return runCatching {
             val wm = wifiManagerInterface() ?: return false
             val bCls = Class.forName("android.net.wifi.SoftApConfiguration\$Builder")

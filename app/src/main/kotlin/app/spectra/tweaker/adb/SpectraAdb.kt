@@ -2,12 +2,22 @@
 package app.spectra.tweaker.adb
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.provider.Settings
 import android.util.Log
+import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.shizuku.ShizukuManager
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Semaphore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +42,11 @@ object SpectraAdb {
 
     private val _state = MutableStateFlow(State.DISCONNECTED)
     val state: StateFlow<State> = _state.asStateFlow()
+
+    private val _lastFailure = MutableStateFlow<String?>(null)
+
+    /** Plain-language reason the last connect attempt failed, or null after a success. */
+    val lastFailure: StateFlow<String?> = _lastFailure.asStateFlow()
 
     private val gate = Semaphore(4)
     private lateinit var app: Context
@@ -63,12 +78,73 @@ object SpectraAdb {
     }
 
     /** Finds the Wireless debugging port by mDNS and connects. Needs Wi-Fi. */
-    suspend fun connectWireless(timeoutMs: Long = 10_000L): Boolean =
-        connectWith("wireless") { it.autoConnect(app, timeoutMs) }
+    suspend fun connectWireless(timeoutMs: Long = 10_000L): Boolean {
+        if (isConnected()) return true
+        if (!wifiConnected()) return fail("No Wi-Fi connection. Wireless debugging needs a Wi-Fi network.")
+        if (!wirelessDebuggingEnabled()) return fail("Wireless debugging is switched off in Developer options.")
+        val ok = connectWith("wireless") { it.autoConnect(app, timeoutMs) }
+        if (!ok) _lastFailure.value = "Could not connect. Pair Spectra first, or the saved key was rejected (forget it and pair again)."
+        return ok
+    }
+
+    private fun fail(reason: String): Boolean {
+        _lastFailure.value = reason
+        return false
+    }
+
+    fun wirelessDebuggingEnabled(): Boolean =
+        runCatching { Settings.Global.getInt(app.contentResolver, "adb_wifi_enabled", 0) == 1 }.getOrDefault(false)
+
+    private fun wifiConnected(): Boolean = runCatching {
+        val cm = app.getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+    }.getOrDefault(false)
+
+    /** Deletes the saved key so the next pairing creates a fresh one. Disconnects first. */
+    fun forgetKey(): Boolean {
+        disconnect()
+        val dir = File(app.filesDir, "adb")
+        return listOf("key.pk8", "cert.der").map { File(dir, it) }.all { !it.exists() || it.delete() }
+    }
+
+    private val supervisorScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile private var supervisorStarted = false
+    @Volatile private var reconnecting = false
+
+    /**
+     * Reconnects when Wi-Fi comes back, if "Reconnect after reboot" is on. Skips when already connected,
+     * when Shizuku is already serving commands, or while another attempt is running.
+     */
+    fun startSupervisor() {
+        if (supervisorStarted) return
+        supervisorStarted = true
+        runCatching {
+            val cm = app.getSystemService(ConnectivityManager::class.java)
+            val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
+            cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    if (reconnecting) return
+                    reconnecting = true
+                    supervisorScope.launch {
+                        try {
+                            delay(2_000L) // let Wireless debugging announce itself after the network is up
+                            val wanted = AppPreferences.get(AppPreferences.ADB_AUTO_CONNECT, false).first()
+                            if (wanted && !isConnected() && !ShizukuManager.isShizukuReady()) connectWireless(8_000L)
+                        } finally {
+                            reconnecting = false
+                        }
+                    }
+                }
+            })
+        }.onFailure { supervisorStarted = false }
+    }
 
     /** Connects to adbd's TCP port on this phone (after a one-time `adb tcpip 5555`). Works with no Wi-Fi. */
     suspend fun connectLoopback(port: Int = DEFAULT_TCP_PORT): Boolean =
-        connectWith("tcp:$port") { it.connect("127.0.0.1", port) }
+        connectWith("tcp:$port") { it.connect("127.0.0.1", port) }.also {
+            if (!it) _lastFailure.value = "Nothing is listening on 127.0.0.1:$port. Run adb tcpip $port from a PC first."
+        }
 
     private suspend fun connectWith(label: String, block: (SpectraAdbManager) -> Boolean): Boolean =
         withContext(Dispatchers.IO) {
@@ -81,6 +157,7 @@ object SpectraAdb {
                 false
             }
             setState(if (ok) State.CONNECTED else State.DISCONNECTED)
+            if (ok) _lastFailure.value = null
             ok
         }
 
@@ -106,13 +183,22 @@ object SpectraAdb {
         gate.acquire()
         return try {
             val stream = manager().openStream("exec:" + AdbScript.build(cmd, env, dir))
-            AdbProcess(stream) { gate.release() }
+            AdbProcess(stream, ::killRemote) { gate.release() }
         } catch (t: Throwable) {
             gate.release()
             Log.w(TAG, "openStream failed: ${t.javaClass.simpleName}: ${t.message}")
             if (t is IOException && _state.value == State.CONNECTED) setState(State.DISCONNECTED)
             null
         }
+    }
+
+    /** Best-effort: stops a remote command whose local Process was destroyed. Runs off-thread, outside the gate. */
+    private fun killRemote(pid: Int) {
+        Thread {
+            runCatching {
+                manager().openStream("exec:pkill -TERM -P $pid; kill -TERM $pid").use { it.openInputStream().readBytes() }
+            }
+        }.apply { isDaemon = true; name = "spectra-adb-kill" }.start()
     }
 
     /**

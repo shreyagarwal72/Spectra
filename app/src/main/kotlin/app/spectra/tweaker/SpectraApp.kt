@@ -26,6 +26,7 @@ class SpectraApp : Application() {
         AppPreferences.init(this)
         SpectraSounds.init(this)
         SpectraAdb.init(this)
+        SpectraAdb.startSupervisor()
         // Shared settings layer: load backups and kept values before any feature touches settings.
         SystemSettingsRepository.init(this)
         SettingsPersistence.init(this)
