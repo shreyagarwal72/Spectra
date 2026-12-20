@@ -970,6 +970,10 @@ class FlowEngine(private val context: Context) {
             }
         }
 
+        fun onAppClosed(pkg: String) {
+            activeEngine?.onAppClosed(pkg)
+        }
+
         fun onNotificationPosted(pkg: String, title: String) {
             val eng = activeEngine ?: return
             eng.lastNotifPkg = pkg
