@@ -89,7 +89,6 @@ import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalLinearProgress
-import app.spectra.tweaker.ui.m3e.PetalOutlinedButton
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
@@ -495,7 +494,7 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${selectedItems.size} selected", style = PetalText.rowTitle, modifier = Modifier.weight(1f))
-                            PetalOutlinedButton(onClick = vm::clearSelection) { Text("Clear") }
+                            PetalTonalButton(onClick = vm::clearSelection) { Text("Clear") }
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(DebloatAction.DISABLE, DebloatAction.ENABLE, DebloatAction.UNINSTALL, DebloatAction.RESTORE).forEach { action ->
@@ -665,7 +664,7 @@ private fun AppDetailSheet(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (item.installed) {
-                    PetalOutlinedButton(
+                    PetalTonalButton(
                         onClick = {
                             runCatching {
                                 context.startActivity(
@@ -677,7 +676,7 @@ private fun AppDetailSheet(
                         modifier = Modifier.weight(1f),
                     ) { Text("App info") }
                 }
-                PetalOutlinedButton(
+                PetalTonalButton(
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("package", item.packageName))
