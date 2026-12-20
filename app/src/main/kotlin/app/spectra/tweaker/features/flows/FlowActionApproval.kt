@@ -47,7 +47,7 @@ object FlowActionApproval {
     fun checkSdkGuard(step: FlowStep, sdkInt: Int): StepResult? {
         val spec = FlowCapabilityRegistry.forAction(step.action.name)
         return if (sdkInt < spec.minSdk) {
-            StepResult.skipped(step.id, step.action.name, "requires_sdk_${spec.minSdk}")
+            StepResult.skipped("requires_sdk_${spec.minSdk}")
         } else {
             null
         }

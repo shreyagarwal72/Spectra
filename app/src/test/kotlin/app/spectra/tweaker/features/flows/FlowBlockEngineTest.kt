@@ -94,7 +94,7 @@ class FlowBlockEngineTest {
             evalLeaf = { false },
             execStep = { step, v ->
                 stepLog.add("${step.id}:${v.get("i") ?: "-"}")
-                StepResult.ok(step.id, step.action.name)
+                StepResult.OK
             },
             resolveSubFlow = { null },
             sleepMs = {},
@@ -129,7 +129,7 @@ class FlowBlockEngineTest {
             evalLeaf = { true },
             execStep = { step, v ->
                 seen.add(if (step.id == "fe") v.get("item").orEmpty() else "w")
-                StepResult.ok(step.id, step.action.name)
+                StepResult.OK
             },
             resolveSubFlow = { null },
             sleepMs = {},
@@ -160,10 +160,10 @@ class FlowBlockEngineTest {
             evalLeaf = { false },
             execStep = { step, v ->
                 if (step.id == "boom") {
-                    StepResult.failed(step.id, step.action.name, "fail")
+                    StepResult.failed("fail")
                 } else {
                     caught.add(v.get("err").orEmpty())
-                    StepResult.ok(step.id, step.action.name)
+                    StepResult.OK
                 }
             },
             resolveSubFlow = { null },
@@ -185,7 +185,7 @@ class FlowBlockEngineTest {
             policy = FlowExecutionPolicy(maxRecursionDepth = 3),
             killSwitch = FlowKillSwitch(),
             evalLeaf = { false },
-            execStep = { step, _ -> StepResult.ok(step.id, step.action.name) },
+            execStep = { step, _ -> StepResult.OK },
             resolveSubFlow = { id -> if (id == "self") recursive else null },
             sleepMs = {},
             clockMs = { 0L },
@@ -206,7 +206,7 @@ class FlowBlockEngineTest {
             policy = FlowExecutionPolicy(),
             killSwitch = kill,
             evalLeaf = { false },
-            execStep = { step, _ -> executed++; StepResult.ok(step.id, step.action.name) },
+            execStep = { step, _ -> executed++; StepResult.OK },
             resolveSubFlow = { null },
             sleepMs = {},
             clockMs = { 0L },
@@ -223,7 +223,7 @@ class FlowBlockEngineTest {
             policy = FlowExecutionPolicy(),
             killSwitch = kill,
             evalLeaf = { false },
-            execStep = { step, _ -> executed++; StepResult.ok(step.id, step.action.name) },
+            execStep = { step, _ -> executed++; StepResult.OK },
             resolveSubFlow = { null },
             sleepMs = {},
             clockMs = { 0L },

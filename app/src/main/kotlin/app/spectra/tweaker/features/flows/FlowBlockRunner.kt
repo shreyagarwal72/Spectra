@@ -109,7 +109,7 @@ object FlowBlockRunner {
         return when (block) {
             is FlowBlock.Step -> {
                 val res = if (mode == FlowRunMode.DRY_RUN) {
-                    StepResult.skipped(block.step.id, block.step.action.name, "dry_run")
+                    StepResult.skipped("dry_run")
                 } else {
                     execStep(block.step, vars)
                 }
@@ -203,12 +203,12 @@ object FlowBlockRunner {
             }
             is FlowBlock.RunFlow -> {
                 if (depth >= policy.maxRecursionDepth) {
-                    results.add(StepResult.failed(block.id, "RUN_FLOW", "max_recursion_depth"))
+                    results.add(StepResult.failed("max_recursion_depth"))
                     return "max_recursion_depth"
                 }
                 val sub = resolveSubFlow(block.flowId)
                 if (sub == null) {
-                    results.add(StepResult.skipped(block.id, "RUN_FLOW", "flow_not_found:${block.flowId}"))
+                    results.add(StepResult.skipped("flow_not_found:${block.flowId}"))
                     return null
                 }
                 val childVars = vars.childLocal(block.params)
@@ -219,19 +219,19 @@ object FlowBlockRunner {
             }
             is FlowBlock.WaitUntil -> {
                 if (mode == FlowRunMode.DRY_RUN) {
-                    results.add(StepResult.skipped(block.id, "WAIT_UNTIL", "dry_run"))
+                    results.add(StepResult.skipped("dry_run"))
                     return null
                 }
                 val waitEnd = minOf(deadlineMs, clockMs() + block.timeoutMs)
                 while (!block.condition.evaluate(evalLeaf, evalExpr)) {
                     if (killSwitch.isCancelled()) return "cancelled"
                     if (clockMs() >= waitEnd) {
-                        results.add(StepResult.failed(block.id, "WAIT_UNTIL", "timeout"))
+                        results.add(StepResult.failed("timeout"))
                         return null
                     }
                     sleepMs(block.pollMs)
                 }
-                results.add(StepResult.ok(block.id, "WAIT_UNTIL"))
+                results.add(StepResult.OK)
                 null
             }
         }
