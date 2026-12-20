@@ -23,7 +23,7 @@ class FlowActionApprovalTest {
             id = "safe",
             name = "Toast",
             trigger = FlowTrigger.MANUAL_ONLY,
-            steps = listOf(FlowStep(action = FlowAction.SHOW_TOAST)),
+            steps = listOf(FlowStep(action = FlowAction.TOAST)),
         )
         assertFalse(FlowActionApproval.requiresApproval(safe, emptySet()))
 

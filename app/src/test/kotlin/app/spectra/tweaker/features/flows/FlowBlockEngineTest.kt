@@ -66,7 +66,7 @@ class FlowBlockEngineTest {
                 branches = listOf(
                     IfBranch(
                         condition = ConditionNode.Expr("x == 1"),
-                        blocks = listOf(FlowBlock.Step(FlowStep(id = "s1", action = FlowAction.SHOW_TOAST, param = "one"))),
+                        blocks = listOf(FlowBlock.Step(FlowStep(id = "s1", action = FlowAction.TOAST, param = "one"))),
                     ),
                     IfBranch(
                         condition = ConditionNode.Expr("x == 2"),
@@ -75,13 +75,13 @@ class FlowBlockEngineTest {
                                 countExpr = "3",
                                 indexVar = "i",
                                 blocks = listOf(
-                                    FlowBlock.Step(FlowStep(id = "loop", action = FlowAction.SHOW_TOAST, param = "tick")),
+                                    FlowBlock.Step(FlowStep(id = "loop", action = FlowAction.TOAST, param = "tick")),
                                 ),
                             ),
                         ),
                     ),
                 ),
-                elseBlocks = listOf(FlowBlock.Step(FlowStep(id = "se", action = FlowAction.SHOW_TOAST, param = "else"))),
+                elseBlocks = listOf(FlowBlock.Step(FlowStep(id = "se", action = FlowAction.TOAST, param = "else"))),
             ),
         )
 
@@ -112,12 +112,12 @@ class FlowBlockEngineTest {
         val forEach = FlowBlock.ForEach(
             itemVar = "item",
             itemsExpr = "'a,b,c,d'",
-            blocks = listOf(FlowBlock.Step(FlowStep(id = "fe", action = FlowAction.SHOW_TOAST))),
+            blocks = listOf(FlowBlock.Step(FlowStep(id = "fe", action = FlowAction.TOAST))),
             maxIterations = 2,
         )
         val infiniteWhile = FlowBlock.While(
             condition = ConditionNode.Expr("true"),
-            blocks = listOf(FlowBlock.Step(FlowStep(id = "wh", action = FlowAction.SHOW_TOAST))),
+            blocks = listOf(FlowBlock.Step(FlowStep(id = "wh", action = FlowAction.TOAST))),
             maxIterations = 3,
         )
         FlowBlockRunner.run(
@@ -144,10 +144,10 @@ class FlowBlockEngineTest {
         val vars = FlowVarStore()
         val block = FlowBlock.TryCatch(
             tryBlocks = listOf(
-                FlowBlock.Step(FlowStep(id = "boom", action = FlowAction.SHOW_TOAST, onError = StepErrorMode.STOP)),
+                FlowBlock.Step(FlowStep(id = "boom", action = FlowAction.TOAST, onError = StepErrorMode.STOP)),
             ),
             catchBlocks = listOf(
-                FlowBlock.Step(FlowStep(id = "recover", action = FlowAction.SHOW_TOAST)),
+                FlowBlock.Step(FlowStep(id = "recover", action = FlowAction.TOAST)),
             ),
             errorVar = "err",
         )
@@ -198,7 +198,7 @@ class FlowBlockEngineTest {
     fun dryRunAndKillSwitchWork() {
         var executed = 0
         val kill = FlowKillSwitch()
-        val blocks = listOf(FlowBlock.Step(FlowStep(id = "s1", action = FlowAction.SHOW_TOAST)))
+        val blocks = listOf(FlowBlock.Step(FlowStep(id = "s1", action = FlowAction.TOAST)))
         val dry = FlowBlockRunner.run(
             blocks = blocks,
             vars = FlowVarStore(),
@@ -244,7 +244,7 @@ class FlowBlockEngineTest {
                     branches = listOf(
                         IfBranch(
                             condition = ConditionNode.And(listOf(ConditionNode.Expr("1 == 1"))),
-                            blocks = listOf(FlowBlock.Step(FlowStep(id = "a", action = FlowAction.SHOW_TOAST, param = "hi"))),
+                            blocks = listOf(FlowBlock.Step(FlowStep(id = "a", action = FlowAction.TOAST, param = "hi"))),
                         ),
                     ),
                 ),

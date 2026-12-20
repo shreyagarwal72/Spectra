@@ -24,7 +24,7 @@ class FlowEditorModelTest {
     fun searchAndAiDraftImportDisableFlows() {
         val rules = listOf(
             FlowRule(id = "1", name = "Night Mode", trigger = FlowTrigger.SCREEN_OFF, steps = listOf(FlowStep(action = FlowAction.TORCH_OFF)), enabled = true),
-            FlowRule(id = "2", name = "Work Wi-Fi", trigger = FlowTrigger.WIFI_CONNECTED, triggerParam = "Office", steps = listOf(FlowStep(action = FlowAction.SHOW_TOAST)), enabled = true),
+            FlowRule(id = "2", name = "Work Wi-Fi", trigger = FlowTrigger.WIFI_CONNECTED, triggerParam = "Office", steps = listOf(FlowStep(action = FlowAction.TOAST)), enabled = true),
         )
         assertEquals(listOf("2"), FlowOrganizer.search(rules, "office").map { it.id })
         val imported = FlowAiDraftValidator.importDrafts(FlowAiDraftValidator.exportJson(rules))
