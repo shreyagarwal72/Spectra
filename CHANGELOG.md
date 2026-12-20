@@ -1,5 +1,34 @@
 # Spectra Changelog
 
+## [v2.9] — 2026-12-20
+
+### Spectra v2.9 (290) - Debloater Rebuild Update
+
+The Debloater is rebuilt from scratch on Canta's package engine: it reports what really happened, shows icons and ratings, and keeps a history you can undo.
+
+- **Direct package engine**: With Shizuku, apps are removed through the system package installer and re-checked afterwards, so a failed removal is reported instead of shown as done. Updated system apps can be reset to their factory version first.
+- **Smarter list**: The UAD list updates only when it changed, falls back to a mirror, and your saved copy is never replaced by a broken download.
+- **Safer batches**: Dependency warnings, a stop button, and protected apps (launcher, keyboard, core system, Shizuku, Spectra) are always skipped.
+- **History & undo**: The last 20 batches are kept and can each be undone. Old backups still import, and Canta presets can be imported too.
+- **New screen**: App icons, tier badges, version and size, a detail sheet, long-press multi-select and a floating action bar.
+
+#### ✨ New Features
+- **debloater**: rebuild debloater on Canta package engine (v2.9)
+- **ai**: retry HTTP 429 and 5xx with Retry-After backoff in AiHttp
+- **flows**: wire APP_CLOSED trigger from accessibility foreground transitions
+- **privilege**: add PrivilegeManager.default(context) singleton
+- **privilege**: wire Dhizuku <queries> and add ShizukuBackend/AdbBackend wrappers
+- **privilege**: add AdbScript exit-marker helper, DhizukuBackend & unit tests
+- **privilege**: add unified PrivilegeManager, capability model & unit tests
+
+#### 🐛 Bug Fixes
+- **flows**: add companion onAppClosed(pkg) wrapper for FlowEngine
+- **debloater**: replace PetalOutlinedButton with PetalTonalButton for M3E guardrail
+- **privilege**: route Signal Lock shell through ShizukuProcessHelper and guard Hotspot Binder IPC
+
+---
+
+
 ## [v2.8] — 2026-12-18
 
 ### Spectra v2.8 (280) - Spectra Flows UI & Polish Update
