@@ -4,6 +4,20 @@ import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.widget.Toast
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.core.graphics.drawable.toBitmap
+import app.spectra.tweaker.ui.m3e.PetalGroupListRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,6 +89,43 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private val iconCache = android.util.LruCache<String, ImageBitmap>(200)
+
+/** App icon, or the activity's own icon when [cls] is given. Loaded off the main thread and cached. */
+@Composable
+private fun StudioIcon(pkg: String, cls: String? = null) {
+    val context = LocalContext.current
+    val key = "$pkg/${cls.orEmpty()}"
+    val icon by produceState(iconCache.get(key), key) {
+        if (value == null) value = withContext(Dispatchers.IO) {
+            runCatching {
+                val pm = context.packageManager
+                val drawable = if (cls == null) pm.getApplicationIcon(pkg) else pm.getActivityIcon(ComponentName(pkg, cls))
+                drawable.toBitmap(96, 96).asImageBitmap()
+            }.getOrNull()?.also { iconCache.put(key, it) }
+        }
+    }
+    icon.let {
+        if (it != null) Image(it, null, Modifier.size(40.dp)) else Icon(SpectraIcons.Apps, null, Modifier.size(40.dp))
+    }
+}
+
+@Composable
+private fun StudioRow(index: Int, count: Int, pkg: String, cls: String?, title: String, subtitle: String,
+    onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    PetalGroupListRow(
+        position = petalGroupPositionFor(index, count),
+        selected = false,
+        onClick = onClick,
+        leading = { StudioIcon(pkg, cls) },
+        content = {
+            Text(title, style = PetalText.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = PetalText.rowSubtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        },
+        trailing = { trailing() },
+    )
+}
+
 @Composable
 fun ActivityStudioScreen(navController: NavController) {
     val context = LocalContext.current
@@ -83,235 +134,134 @@ fun ActivityStudioScreen(navController: NavController) {
     LaunchedEffect(Unit) { ShizukuManager.refreshState() }
 
     val favJson by AppPreferences.get(AppPreferences.ACTIVITY_STUDIO_FAVORITES, "").collectAsState("")
+    val recentJson by AppPreferences.get(AppPreferences.ACTIVITY_STUDIO_RECENTS, "").collectAsState("")
     val favorites = remember(favJson) { ActivityStudioHelper.decodeFavorites(favJson) }
+    val recents = remember(recentJson) { ActivityStudioHelper.decodeFavorites(recentJson) }
 
+    var tab by remember { mutableStateOf("apps") }
     var includeSystem by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var query by remember { mutableStateOf("") }
     var openApp by remember { mutableStateOf<AppEntry?>(null) }
+    var activities by remember { mutableStateOf<List<ActivityEntry>>(emptyList()) }
+    var selected by remember { mutableStateOf<ActivityEntry?>(null) }
 
     LaunchedEffect(includeSystem) {
         loading = true
         apps = withContext(Dispatchers.IO) { ActivityStudioHelper.loadApps(context, includeSystem) }
         loading = false
     }
+    LaunchedEffect(openApp) {
+        activities = emptyList()
+        val pkg = openApp?.packageName ?: return@LaunchedEffect
+        loading = true
+        activities = withContext(Dispatchers.IO) { ActivityStudioHelper.loadActivities(context, pkg) }
+        loading = false
+    }
+    BackHandler(enabled = openApp != null) { openApp = null; query = "" }
 
     fun toast(msg: String) = SpectraSounds.toastText(context, msg, Toast.LENGTH_SHORT).show()
-
+    fun save(key: androidx.datastore.preferences.core.Preferences.Key<String>, list: List<String>) {
+        scope.launch { AppPreferences.set(key, ActivityStudioHelper.encodeFavorites(list)) }
+    }
+    fun toggleFavorite(c: String) =
+        save(AppPreferences.ACTIVITY_STUDIO_FAVORITES, if (c in favorites) favorites - c else favorites + c)
     fun runLaunch(spec: LaunchSpec) {
         scope.launch {
             val result = withContext(Dispatchers.IO) { ActivityStudioHelper.launch(context, spec) }
-            when (result) {
-                is LaunchResult.Failed -> toast(result.message)
-                LaunchResult.Launched, LaunchResult.LaunchedViaShizuku -> Unit
-            }
+            if (result is LaunchResult.Failed) toast(result.message)
+            else save(AppPreferences.ACTIVITY_STUDIO_RECENTS,
+                (listOf("${spec.packageName}/${spec.className}") + recents).distinct().take(25))
         }
     }
-
-    fun setFavorite(component: String, on: Boolean) {
-        val next = if (on) (favorites + component).distinct() else favorites - component
+    fun openDetails(component: String) {
+        val spec = ActivityStudioHelper.parseComponent(component) ?: return
         scope.launch {
-            AppPreferences.set(AppPreferences.ACTIVITY_STUDIO_FAVORITES, ActivityStudioHelper.encodeFavorites(next))
+            val found = withContext(Dispatchers.IO) {
+                ActivityStudioHelper.loadActivities(context, spec.packageName).firstOrNull { it.className == spec.className }
+            }
+            if (found != null) selected = found else toast("That activity is no longer installed")
         }
     }
 
-    val filtered = remember(apps, query) {
-        if (query.isBlank()) apps
-        else apps.filter { it.label.contains(query, true) || it.packageName.contains(query, true) }
-    }
-    val labelByPkg = remember(apps) { apps.associate { it.packageName to it.label } }
+    fun matches(vararg text: String) = query.isBlank() || text.any { it.contains(query, true) }
 
     SpectraScaffold(
-        title = "Activity Studio",
-        subtitle = "Launch any activity, even hidden ones",
+        title = openApp?.label ?: "Activity Studio",
+        subtitle = openApp?.packageName ?: "Launch any activity, even hidden ones",
         pageKey = "activity_studio",
-        onBack = { navController.popBackStack() },
+        onBack = { if (openApp != null) { openApp = null; query = "" } else navController.popBackStack() },
         contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = spectraNavBarContentPadding(),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            item(key = "hero") {
-                PetalStatusHeroCard(
-                    title = "${apps.size} apps",
-                    subtitle = "${favorites.size} favorites · private activities " +
-                        if (shizukuReady) "unlocked" else "need Shizuku",
-                    statusText = if (shizukuReady) "Shizuku on" else "Public only",
-                    icon = SpectraIcons.RocketLaunch,
-                    statusActive = shizukuReady,
-                )
-            }
-
             if (!shizukuReady) {
                 item(key = "shizuku") {
                     PetalInfoCard(
                         icon = SpectraIcons.Warning,
-                        title = "Shizuku unlocks private activities",
-                        subtitle = "Exported activities launch normally. Private ones (marked with a lock) are started with " +
-                            "shell privileges, so grant Shizuku to use them.",
-                        isError = false,
+                        title = "Private activities need Shizuku",
+                        subtitle = "Public ones launch without it.",
                         actionLabel = "Grant",
                         onAction = { ShizukuManager.requestPermission() },
                     )
                 }
             }
-
-            if (favorites.isNotEmpty()) {
-                item(key = "fav_header") { PetalSettingsSection(title = "Favorites") {} }
-                itemsIndexed(favorites, key = { _, c -> "fav-$c" }) { index, comp ->
-                    val spec = ActivityStudioHelper.parseComponent(comp)
-                    PetalGroupRow(
-                        icon = SpectraIcons.Star,
-                        title = comp.substringAfterLast('.'),
-                        subtitle = (spec?.packageName?.let { labelByPkg[it] ?: it } ?: comp),
-                        position = petalGroupPositionFor(index, favorites.size),
-                        onClick = { spec?.let { runLaunch(it) } },
-                        trailing = {
-                            IconButton(onClick = { setFavorite(comp, false) }) {
-                                Icon(SpectraIcons.StarBorder, "Remove favorite")
-                            }
-                        },
+            if (openApp == null) {
+                item(key = "tabs") {
+                    ExpressiveButtonGroup(
+                        items = listOf(
+                            ExpressiveSegmentItem("apps", "Apps"),
+                            ExpressiveSegmentItem("favorites", "Favorites"),
+                            ExpressiveSegmentItem("recents", "Recents"),
+                        ),
+                        selectedId = tab,
+                        onItemSelected = { tab = it },
                     )
                 }
             }
-
-            item(key = "filters") {
-                PetalSettingsSection(title = "Apps") {
-                    PetalGroupTextFieldRow(
-                        icon = SpectraIcons.Search,
-                        label = "Search apps or package names",
-                        value = query,
-                        onValueChange = { query = it },
-                        position = PetalGroupPosition.TOP,
-                    )
-                    PetalGroupToggleRow(
-                        icon = SpectraIcons.Apps,
-                        title = "Show system apps",
-                        checked = includeSystem,
-                        onCheckedChange = { includeSystem = it },
-                        position = PetalGroupPosition.BOTTOM,
-                    )
-                }
-            }
-
-            if (loading) {
-                item(key = "skeleton") {
-                    PetalSkeletonGroup(rowCount = 6)
-                }
-            } else if (filtered.isEmpty()) {
-                item(key = "empty") {
-                    PetalInfoCard(
-                        icon = SpectraIcons.Search,
-                        title = "No apps found",
-                        subtitle = "Try a different search, or turn on system apps.",
-                        isError = false,
-                    )
-                }
-            }
-
-            itemsIndexed(filtered, key = { _, a -> a.packageName }) { index, app ->
-                PetalGroupRow(
-                    icon = SpectraIcons.Apps,
-                    title = app.label,
-                    subtitle = app.packageName,
-                    position = petalGroupPositionFor(index, filtered.size),
-                    onClick = { openApp = app },
+            item(key = "search") {
+                PetalGroupTextFieldRow(
+                    icon = SpectraIcons.Search, label = "Search", value = query,
+                    onValueChange = { query = it }, position = PetalGroupPosition.SINGLE,
                 )
             }
-        }
-    }
+            if (loading) item(key = "loading") { PetalSkeletonGroup(rowCount = 6) }
 
-    openApp?.let { app ->
-        ActivityListSheet(
-            app = app,
-            favorites = favorites,
-            onDismiss = { openApp = null },
-            onLaunch = { runLaunch(it) },
-            onFavorite = { comp, on -> setFavorite(comp, on) },
-            onToast = { toast(it) },
-        )
-    }
-}
-
-@Composable
-private fun ActivityListSheet(
-    app: AppEntry,
-    favorites: List<String>,
-    onDismiss: () -> Unit,
-    onLaunch: (LaunchSpec) -> Unit,
-    onFavorite: (String, Boolean) -> Unit,
-    onToast: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    var activities by remember { mutableStateOf<List<ActivityEntry>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var query by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf<ActivityEntry?>(null) }
-
-    LaunchedEffect(app.packageName) {
-        activities = withContext(Dispatchers.IO) { ActivityStudioHelper.loadActivities(context, app.packageName) }
-        loading = false
-    }
-    var filterMode by remember { mutableStateOf("all") } // "all", "exported", "private"
-    val shown = remember(activities, query, filterMode) {
-        activities.filter { a ->
-            val modeOk = when (filterMode) {
-                "exported" -> a.directlyLaunchable
-                "private" -> !a.directlyLaunchable
-                else -> true
-            }
-            val queryOk = query.isBlank() || a.label.contains(query, true) || a.className.contains(query, true)
-            modeOk && queryOk
-        }
-    }
-
-    PetalBottomSheet(onDismissRequest = onDismiss, title = app.label) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            PetalGroupTextFieldRow(
-                icon = SpectraIcons.Search,
-                label = "Search ${activities.size} activities",
-                value = query,
-                onValueChange = { query = it },
-                position = PetalGroupPosition.SINGLE,
-            )
-            ExpressiveButtonGroup(
-                items = listOf(
-                    ExpressiveSegmentItem("all", "All"),
-                    ExpressiveSegmentItem("exported", "Exported"),
-                    ExpressiveSegmentItem("private", "Private"),
-                ),
-                selectedId = filterMode,
-                onItemSelected = { filterMode = it },
-            )
-            if (loading) {
-                PetalSkeletonGroup(rowCount = 6)
-            } else if (shown.isEmpty()) {
-                Text("No activities found.", style = PetalText.rowSubtitle)
+            val app = openApp
+            if (app != null) {
+                val shown = activities.filter { matches(it.label, it.className) }
+                itemsIndexed(shown, key = { _, a -> a.component }) { i, a ->
+                    StudioRow(i, shown.size, a.packageName, a.className, a.label,
+                        (if (a.directlyLaunchable) "" else "Private · ") + a.className, { selected = a }) {
+                        IconButton(onClick = { runLaunch(LaunchSpec(a.packageName, a.className)) }) {
+                            Icon(SpectraIcons.RocketLaunch, "Launch")
+                        }
+                    }
+                }
+            } else if (tab == "apps") {
+                item(key = "system") {
+                    PetalGroupToggleRow(
+                        icon = SpectraIcons.Apps, title = "Show system apps", checked = includeSystem,
+                        onCheckedChange = { includeSystem = it }, position = PetalGroupPosition.SINGLE,
+                    )
+                }
+                val shown = apps.filter { matches(it.label, it.packageName) }
+                itemsIndexed(shown, key = { _, a -> a.packageName }) { i, a ->
+                    StudioRow(i, shown.size, a.packageName, null, a.label, a.packageName, { openApp = a; query = "" })
+                }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                ) {
-                    itemsIndexed(shown, key = { _, a -> a.className }) { index, a ->
-                        PetalGroupRow(
-                            icon = if (a.directlyLaunchable) SpectraIcons.LockOpen else SpectraIcons.Lock,
-                            title = a.label,
-                            subtitle = a.className,
-                            position = petalGroupPositionFor(index, shown.size),
-                            onClick = { selected = a },
-                            trailing = {
-                                if (a.component in favorites) {
-                                    Icon(SpectraIcons.Star, "Favorite", tint = MaterialTheme.colorScheme.primary)
-                                }
-                            },
-                        )
+                val shown = (if (tab == "favorites") favorites else recents).filter { matches(it) }
+                if (shown.isEmpty()) item(key = "empty") { Text("Nothing here yet.", style = PetalText.rowSubtitle) }
+                itemsIndexed(shown, key = { _, c -> c }) { i, c ->
+                    val pkg = c.substringBefore('/')
+                    StudioRow(i, shown.size, pkg, c.substringAfter('/'), c.substringAfterLast('.'), pkg, { openDetails(c) }) {
+                        IconButton(onClick = { ActivityStudioHelper.parseComponent(c)?.let { runLaunch(it) } }) {
+                            Icon(SpectraIcons.RocketLaunch, "Launch")
+                        }
                     }
                 }
             }
@@ -323,14 +273,25 @@ private fun ActivityListSheet(
             entry = entry,
             isFavorite = entry.component in favorites,
             onDismiss = { selected = null },
-            onLaunch = { onLaunch(it); selected = null },
-            onFavorite = { onFavorite(entry.component, it) },
-            onPin = { spec ->
-                val ok = ActivityStudioHelper.pinShortcut(context, entry, spec)
-                onToast(if (ok) "Shortcut requested — confirm on your home screen" else "Pinned shortcuts aren't supported by this launcher")
+            onLaunch = { runLaunch(it); selected = null },
+            onFavorite = { toggleFavorite(entry.component) },
+            onPin = { spec, name ->
+                val ok = ActivityStudioHelper.pinShortcut(context, entry, spec, name)
+                toast(if (ok) "Confirm the shortcut on your home screen" else "Your launcher does not support this")
             },
+            onCopy = {
+                context.getSystemService(ClipboardManager::class.java)
+                    .setPrimaryClip(ClipData.newPlainText("Activity", entry.component))
+                toast("Copied")
+            },
+            onShare = { share(context, ActivityStudioHelper.buildShellCommand(it)) },
         )
     }
+}
+
+private fun share(context: Context, text: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    runCatching { context.startActivity(Intent.createChooser(send, "Share launch command")) }
 }
 
 @Composable
@@ -339,81 +300,50 @@ private fun LaunchDialog(
     isFavorite: Boolean,
     onDismiss: () -> Unit,
     onLaunch: (LaunchSpec) -> Unit,
-    onFavorite: (Boolean) -> Unit,
-    onPin: (LaunchSpec) -> Unit,
+    onFavorite: () -> Unit,
+    onPin: (LaunchSpec, String) -> Unit,
+    onCopy: () -> Unit,
+    onShare: (LaunchSpec) -> Unit,
 ) {
+    var name by remember { mutableStateOf(entry.label) }
     var action by remember { mutableStateOf("") }
     var data by remember { mutableStateOf("") }
+    var mime by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("") }
     var extras by remember { mutableStateOf("") }
-    var fav by remember { mutableStateOf(isFavorite) }
 
     fun spec() = LaunchSpec(
-        packageName = entry.packageName,
-        className = entry.className,
-        action = action,
-        data = data,
-        extras = ActivityStudioHelper.parseExtras(extras),
+        entry.packageName, entry.className, action, data,
+        ActivityStudioHelper.parseExtras(extras), mime, category,
     )
 
-    PetalDialog(
-        onDismissRequest = onDismiss,
-        title = entry.label,
-        confirmText = "Launch",
-        onConfirm = { onLaunch(spec()) },
-    ) {
+    PetalDialog(onDismissRequest = onDismiss, title = entry.label, confirmText = "Launch", onConfirm = { onLaunch(spec()) }) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                entry.component,
-                style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace),
-            )
-            Text(
-                when {
-                    entry.directlyLaunchable -> "Exported — launches without Shizuku."
-                    !entry.enabled -> "Disabled component — may fail to start."
-                    else -> "Private — launched through Shizuku."
-                },
-                style = PetalText.rowSubtitle,
-            )
-            PetalSettingsSection(title = "Optional launch details") {
+            Text(entry.component, style = PetalText.rowSubtitle.copy(fontFamily = FontFamily.Monospace))
+            @Composable
+            fun field(label: String, value: String, single: Boolean = true, onChange: (String) -> Unit) =
                 PetalGroupTextFieldRow(
-                    icon = SpectraIcons.Code,
-                    label = "Action, e.g. android.intent.action.VIEW",
-                    value = action,
-                    onValueChange = { action = it },
-                    position = PetalGroupPosition.TOP,
+                    icon = SpectraIcons.Code, label = label, value = value, onValueChange = onChange,
+                    singleLine = single, position = PetalGroupPosition.SINGLE,
                 )
-                PetalGroupTextFieldRow(
-                    icon = SpectraIcons.Code,
-                    label = "Data URI",
-                    value = data,
-                    onValueChange = { data = it },
-                    position = PetalGroupPosition.MIDDLE,
-                )
-                PetalGroupTextFieldRow(
-                    icon = SpectraIcons.Tune,
-                    label = "String extras, one key=value per line",
-                    value = extras,
-                    onValueChange = { extras = it },
-                    singleLine = false,
-                    position = PetalGroupPosition.BOTTOM,
-                )
+            field("Shortcut name", name) { name = it }
+            field("Action", action) { action = it }
+            field("Data URI", data) { data = it }
+            field("MIME type", mime) { mime = it }
+            field("Category", category) { category = it }
+            field("Extras: key=value, int:/long:/bool:", extras, false) { extras = it }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PetalTonalButton(onClick = { onPin(spec(), name) }, modifier = Modifier.weight(1f)) { Text("Shortcut") }
+                PetalTonalButton(onClick = onFavorite, modifier = Modifier.weight(1f)) {
+                    Text(if (isFavorite) "Unfavorite" else "Favorite")
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PetalTonalButton(onClick = { onPin(spec()) }, modifier = Modifier.weight(1f)) {
-                    Icon(SpectraIcons.PushPin, null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Shortcut")
-                }
-                PetalTonalButton(
-                    onClick = { fav = !fav; onFavorite(fav) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(if (fav) SpectraIcons.Star else SpectraIcons.StarBorder, null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (fav) "Favorited" else "Favorite")
-                }
+                PetalTonalButton(onClick = onCopy, modifier = Modifier.weight(1f)) { Text("Copy name") }
+                PetalTonalButton(onClick = { onShare(spec()) }, modifier = Modifier.weight(1f)) { Text("Share command") }
             }
         }
     }

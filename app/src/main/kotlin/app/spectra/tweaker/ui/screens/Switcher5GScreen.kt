@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -208,7 +209,7 @@ fun Switcher5GScreen(navController: NavController) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Spacer(Modifier.height(12.dp))
-                        Button(onClick = { openUrl(SWITCHER_5G_URL) }) {
+                        PetalButton(onClick = { openUrl(SWITCHER_5G_URL) }) {
                             Icon(SpectraIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Install Dedicated App")

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -153,7 +154,7 @@ fun ReviewsScreen(navController: NavController) {
                                 position = PetalGroupPosition.BOTTOM,
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Button(
+                                PetalButton(
                                     enabled = !busy && rating > 0,
                                     onClick = {
                                         scope.launch {

@@ -210,6 +210,7 @@ fun FreezerScreen(navController: NavController) {
 
     SpectraScaffold(
         title = stringResource(R.string.freezer_title),
+        pageKey = "freezer",
         onBack = { navController.popBackStack() },
         snackbarHost = { PetalSnackbarHost(snackbar, contentBehindNavBar = true) },
         headerActions = {
@@ -232,11 +233,15 @@ fun FreezerScreen(navController: NavController) {
             })
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp, top = 8.dp,
+                bottom = spectraNavBarContentPadding().calculateBottomPadding() + 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            item(key = "header") { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!ready) {
                 PetalStatusHeroCard(
                     title = stringResource(R.string.freezer_not_ready_title),
@@ -246,14 +251,14 @@ fun FreezerScreen(navController: NavController) {
                     statusActive = false,
                     actionLabel = stringResource(R.string.freezer_open_shizuku),
                     onActionClick = { navController.navigate(Screen.Shizuku.route) },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    
                 )
             } else {
                 PetalInfoCard(
                     title = stringResource(R.string.freezer_ready_title, ShizukuManager.backendName()),
                     subtitle = stringResource(R.string.freezer_mode_summary, settings.mode.name, storeState.frozen.size),
                     icon = Icons.Rounded.CheckCircle,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    
                 )
             }
 
@@ -262,7 +267,7 @@ fun FreezerScreen(navController: NavController) {
                     progress = { if (total == 0) 0f else done.toFloat() / total },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                        ,
                 )
             }
 
@@ -272,7 +277,7 @@ fun FreezerScreen(navController: NavController) {
                 value = search,
                 onValueChange = { search = it },
                 placeholder = stringResource(R.string.freezer_search_hint),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                
             )
 
             // Filter & sort chips
@@ -280,7 +285,7 @@ fun FreezerScreen(navController: NavController) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    ,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FreezerFilter.values().forEach { f ->
@@ -302,7 +307,7 @@ fun FreezerScreen(navController: NavController) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                    ,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 PetalFilterChip(
@@ -329,7 +334,7 @@ fun FreezerScreen(navController: NavController) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        ,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PetalButton(
@@ -347,23 +352,16 @@ fun FreezerScreen(navController: NavController) {
                 }
             }
 
+            } }
             if (loading) {
-                PetalLinearProgress(modifier = Modifier.fillMaxWidth().padding(16.dp))
+                item(key = "loading") { PetalLinearProgress(modifier = Modifier.fillMaxWidth()) }
             } else if (visibleApps.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.freezer_empty), style = MaterialTheme.typography.bodyLarge)
+                item(key = "empty") {
+                    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.freezer_empty), style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 8.dp,
-                        bottom = spectraNavBarContentPadding().calculateBottomPadding() + 16.dp,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
                     itemsIndexed(visibleApps, key = { _, item -> item.pkg }) { index, item ->
                         LaunchedEffect(item.pkg) {
                             if (!iconCache.containsKey(item.pkg)) {
@@ -461,7 +459,6 @@ fun FreezerScreen(navController: NavController) {
                             }
                         }
                     }
-                }
             }
         }
     }

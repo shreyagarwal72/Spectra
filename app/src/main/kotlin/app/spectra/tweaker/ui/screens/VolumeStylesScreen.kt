@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
@@ -365,7 +366,7 @@ fun VolumeStylesScreen(navController: NavController) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Button(
+                            PetalButton(
                                 onClick = {
                                     scope.launch {
                                         if (!volumeStylesEnabled) {

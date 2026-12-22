@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.text.format.DateFormat
@@ -179,7 +180,7 @@ fun FlowsScreen(navController: NavController) {
                             Spacer(Modifier.width(6.dp))
                             Text("New flow", maxLines = 1)
                         }
-                        FilledTonalButton(
+                        PetalTonalButton(
                             onClick = { showVarsSheet = true },
                             modifier = Modifier.height(48.dp),
                         ) {
@@ -389,7 +390,7 @@ fun FlowsScreen(navController: NavController) {
                             activeTab = "Flows"
                         },
                         trailing = {
-                            FilledTonalButton(
+                            PetalTonalButton(
                                 onClick = {
                                     save(rules + tpl.copy(id = java.util.UUID.randomUUID().toString()))
                                     activeTab = "Flows"

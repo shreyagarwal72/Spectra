@@ -448,7 +448,7 @@ private fun ActiveAppRow(
                     IconButton(onClick = onAppInfo, modifier = Modifier.size(30.dp)) {
                         Icon(SpectraIcons.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
                     }
-                    Button(
+                    PetalButton(
                         onClick = onStop,
                         enabled = !stopping,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 2.dp),

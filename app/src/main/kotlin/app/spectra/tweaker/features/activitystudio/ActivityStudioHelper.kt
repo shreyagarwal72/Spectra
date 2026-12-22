@@ -39,6 +39,8 @@ data class LaunchSpec(
     val action: String = "",
     val data: String = "",
     val extras: List<Pair<String, String>> = emptyList(),
+    val mimeType: String = "",
+    val category: String = "",
 )
 
 sealed interface LaunchResult {
@@ -54,6 +56,8 @@ object ActivityStudioHelper {
     const val EXTRA_CLS = "cls"
     const val EXTRA_ACTION = "act"
     const val EXTRA_DATA = "dat"
+    const val EXTRA_TYPE = "typ"
+    const val EXTRA_CATEGORY = "cat"
     const val EXTRA_EXTRAS = "ext" // flat array: key1, value1, key2, value2 …
 
     private val CLASS_REGEX = Regex("""^[A-Za-z0-9_.$]+$""")
@@ -125,7 +129,7 @@ object ActivityStudioHelper {
         if (!ShellInputValidator.isValidPackageName(spec.packageName) || !CLASS_REGEX.matches(spec.className)) {
             return LaunchResult.Failed("Invalid component name")
         }
-        if (spec.extras.any { !KEY_REGEX.matches(it.first) }) {
+        if (spec.extras.any { !KEY_REGEX.matches(it.first.replaceFirst(Regex("^(int|long|bool):"), "")) }) {
             return LaunchResult.Failed("Extra keys may only use letters, digits, . _ -")
         }
         // 1) Try a normal start first (works for exported activities, no Shizuku needed).
@@ -153,7 +157,11 @@ object ActivityStudioHelper {
     private fun buildIntent(spec: LaunchSpec): Intent = Intent().apply {
         component = ComponentName(spec.packageName, spec.className)
         if (spec.action.isNotBlank()) action = spec.action.trim()
-        if (spec.data.isNotBlank()) data = Uri.parse(spec.data.trim())
+        // setData and setType clear each other, so set both together.
+        val uri = spec.data.trim().takeIf { it.isNotEmpty() }?.let { Uri.parse(it) }
+        val type = spec.mimeType.trim().takeIf { it.isNotEmpty() }
+        if (uri != null || type != null) setDataAndType(uri, type)
+        if (spec.category.isNotBlank()) addCategory(spec.category.trim())
         spec.extras.forEach { (rawKey, v) ->
             when {
                 rawKey.startsWith("int:") -> v.toIntOrNull()?.let { putExtra(rawKey.removePrefix("int:"), it) } ?: putExtra(rawKey.removePrefix("int:"), v)
@@ -168,6 +176,8 @@ object ActivityStudioHelper {
         append("am start -n ").append(ShellInputValidator.quote("${spec.packageName}/${spec.className}"))
         if (spec.action.isNotBlank()) append(" -a ").append(ShellInputValidator.quote(spec.action.trim()))
         if (spec.data.isNotBlank()) append(" -d ").append(ShellInputValidator.quote(spec.data.trim()))
+        if (spec.mimeType.isNotBlank()) append(" -t ").append(ShellInputValidator.quote(spec.mimeType.trim()))
+        if (spec.category.isNotBlank()) append(" -c ").append(ShellInputValidator.quote(spec.category.trim()))
         spec.extras.forEach { (rawKey, v) ->
             when {
                 rawKey.startsWith("int:") && v.toIntOrNull() != null ->
@@ -197,7 +207,7 @@ object ActivityStudioHelper {
      * Pins a home-screen shortcut. Directly launchable activities get a plain explicit intent;
      * private ones go through [LaunchProxyActivity], which starts them with Shizuku.
      */
-    fun pinShortcut(context: Context, entry: ActivityEntry, spec: LaunchSpec): Boolean {
+    fun pinShortcut(context: Context, entry: ActivityEntry, spec: LaunchSpec, name: String = entry.label): Boolean {
         val app = context.applicationContext
         if (!canPinShortcuts(app)) return false
         val intent = if (entry.directlyLaunchable) {
@@ -212,6 +222,8 @@ object ActivityStudioHelper {
                 putExtra(EXTRA_CLS, spec.className)
                 putExtra(EXTRA_ACTION, spec.action)
                 putExtra(EXTRA_DATA, spec.data)
+                putExtra(EXTRA_TYPE, spec.mimeType)
+                putExtra(EXTRA_CATEGORY, spec.category)
                 putExtra(EXTRA_EXTRAS, spec.extras.flatMap { listOf(it.first, it.second) }.toTypedArray())
             }
         }
@@ -220,9 +232,9 @@ object ActivityStudioHelper {
         } catch (_: Exception) {
             IconCompat.createWithResource(app, android.R.drawable.sym_def_app_icon)
         }
-        val uniqueKey = "${spec.packageName}/${spec.className}|${spec.action}|${spec.data}|${spec.extras.joinToString()}"
+        val uniqueKey = "${spec.packageName}/${spec.className}|${spec.action}|${spec.data}|${spec.extras.joinToString()}|${spec.mimeType}|${spec.category}|$name"
         val info = ShortcutInfoCompat.Builder(app, "as_${uniqueKey.hashCode()}")
-            .setShortLabel(entry.label.take(24))
+            .setShortLabel(name.ifBlank { entry.label }.take(24))
             .setLongLabel("${entry.label} (${spec.packageName})".take(60))
             .setIcon(icon)
             .setIntent(intent)

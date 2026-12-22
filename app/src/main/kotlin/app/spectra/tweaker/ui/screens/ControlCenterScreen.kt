@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalButton
+import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.NotificationManager
@@ -298,7 +300,7 @@ fun ControlCenterScreen(navController: NavController) {
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Button(
+                        PetalButton(
                             onClick = {
                                 save(AppPreferences.CC_ENABLED, true)
                                 SpectraAccessibilityService.instance?.openControlCenter()
@@ -631,7 +633,7 @@ fun ControlCenterScreen(navController: NavController) {
             }
 
             item(key = "sec_mirror") {
-                FilledTonalButton(
+                PetalTonalButton(
                     onClick = {
                         scope.launch {
                             val (raw, source) = CcActions.readSystemQsTiles(context)
@@ -670,14 +672,14 @@ fun ControlCenterScreen(navController: NavController) {
             }
 
             item(key = "sec_write_system") {
-                FilledTonalButton(
+                PetalTonalButton(
                     onClick = { confirmWriteSystem = true },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text("Use this layout for system Quick Settings") }
             }
 
             item(key = "sec_reset") {
-                FilledTonalButton(
+                PetalTonalButton(
                     onClick = {
                         scope.launch {
                             AppPreferences.set(AppPreferences.CC_LAYOUT_15, "")

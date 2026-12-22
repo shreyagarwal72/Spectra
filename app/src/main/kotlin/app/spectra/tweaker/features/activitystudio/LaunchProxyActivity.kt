@@ -22,6 +22,8 @@ class LaunchProxyActivity : Activity() {
             className = i.getStringExtra(ActivityStudioHelper.EXTRA_CLS).orEmpty(),
             action = i.getStringExtra(ActivityStudioHelper.EXTRA_ACTION).orEmpty(),
             data = i.getStringExtra(ActivityStudioHelper.EXTRA_DATA).orEmpty(),
+            mimeType = i.getStringExtra(ActivityStudioHelper.EXTRA_TYPE).orEmpty(),
+            category = i.getStringExtra(ActivityStudioHelper.EXTRA_CATEGORY).orEmpty(),
             extras = flat.toList().chunked(2).filter { it.size == 2 }.map { it[0] to it[1] },
         )
         val app = applicationContext

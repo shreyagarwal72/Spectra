@@ -430,6 +430,7 @@ object AppPreferences {
 
     // Activity Studio favorites (JSON list of "package/Class")
     val ACTIVITY_STUDIO_FAVORITES = stringPreferencesKey("activity_studio_favorites")
+    val ACTIVITY_STUDIO_RECENTS = stringPreferencesKey("activity_studio_recents")
 
     // Home Favorite Features (ordered pipe-separated routes)
     val FAVORITE_FEATURE_ROUTES = stringPreferencesKey("favorite_feature_routes")
