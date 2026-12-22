@@ -385,7 +385,7 @@ object CcActions {
         val flat = ComponentName.unflattenFromString(component)?.flattenToString() ?: return@withContext false
         if (!shell("settings get secure sysui_qs_tiles | grep -qF \"$flat\"")) {
             shell("cmd statusbar add-tile $flat")
-            delay(250L)
+            kotlinx.coroutines.delay(250L)
         }
         if (shell("cmd statusbar click-tile $flat")) return@withContext true
         shell("cmd statusbar add-tile $flat && sleep 0.25 && cmd statusbar click-tile $flat")
