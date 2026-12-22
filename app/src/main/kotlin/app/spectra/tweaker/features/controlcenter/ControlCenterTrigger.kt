@@ -182,7 +182,9 @@ class ControlCenterEdgeZone(
         this.heightScale = heightScale.coerceIn(0.5f, 1.5f)
         this.allowLocked = allowLocked
         CcDebugState.savedZoneSide.value = side
-        CcDebugState.crossWindowBlurEnabled.value = windowManager.isCrossWindowBlurEnabled
+        CcDebugState.crossWindowBlurEnabled.value = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            windowManager.isCrossWindowBlurEnabled
+        } else false
         if (view == null) {
             val v = ZoneView(
                 context = context,
@@ -266,8 +268,14 @@ class ControlCenterEdgeZone(
         }
     }
 
+    private fun screenWidthPx(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        windowManager.currentWindowMetrics.bounds.width()
+    } else {
+        context.resources.displayMetrics.widthPixels
+    }
+
     fun buildTriggerConfig(): CcTriggerConfig {
-        val screenWidth = windowManager.currentWindowMetrics.bounds.width()
+        val screenWidth = screenWidthPx()
         val minEdgePx = (48f * context.resources.displayMetrics.density).toInt()
         return CcTriggerConfig(
             side = side,
@@ -279,10 +287,12 @@ class ControlCenterEdgeZone(
     }
 
     private fun statusBarHeightPx(): Int {
-        val insetsTop = runCatching {
-            windowManager.currentWindowMetrics.windowInsets
-                .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
-        }.getOrDefault(0)
+        val insetsTop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                windowManager.currentWindowMetrics.windowInsets
+                    .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+            }.getOrDefault(0)
+        } else 0
         val res = context.resources
         val px = if (insetsTop > 0) insetsTop else {
             val id = res.getIdentifier("status_bar_height", "dimen", "android")
@@ -296,7 +306,7 @@ class ControlCenterEdgeZone(
     }
 
     private fun buildParams(): WindowManager.LayoutParams {
-        val screenWidth = windowManager.currentWindowMetrics.bounds.width()
+        val screenWidth = screenWidthPx()
         val width = if (side == CcPrefs.ZONE_FULL || side == CcPrefs.ZONE_SPLIT) WindowManager.LayoutParams.MATCH_PARENT
         else (screenWidth * widthFraction).toInt()
         return WindowManager.LayoutParams(
@@ -387,6 +397,12 @@ class ControlCenterEdgeZone(
             // TYPE_ACCESSIBILITY_OVERLAY receives statusBars=invisible even when the status bar is visible,
             // which falsely shrinks the zone to 6dp (18px) and makes swipes miss it.
             return super.onApplyWindowInsets(insets)
+        }
+
+        override fun onDetachedFromWindow() {
+            super.onDetachedFromWindow()
+            tracker?.recycle()
+            tracker = null
         }
 
         override fun onConfigurationChanged(newConfig: Configuration?) {

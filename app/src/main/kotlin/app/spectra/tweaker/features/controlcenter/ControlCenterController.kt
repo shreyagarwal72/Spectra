@@ -234,6 +234,8 @@ class ControlCenterController(
                 isFocusableInTouchMode = true
                 onBack = {
                     when {
+                        selectedNotif.value != null -> selectedNotif.value = null
+                        showActiveAppsSheet.value -> showActiveAppsSheet.value = false
                         detailsTile.value != null -> detailsTile.value = null
                         editing.value -> editing.value = false
                         else -> requestClose()
@@ -753,6 +755,7 @@ class ControlCenterController(
     /** Permanently removes the warm window and releases all resources. */
     fun release() {
         dismissNow()
+        mainHandler.removeCallbacksAndMessages(null)
         val r = root ?: return
         root = null
         params = null

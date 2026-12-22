@@ -224,7 +224,7 @@ private fun CcSurface(controller: ControlCenterController, cfg: CcConfig, dark: 
     val isLandscape = localConfig.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ||
         localConfig.screenWidthDp >= 600
     val screenHeight = localConfig.screenHeightDp.dp
-    val statusBar = remember { statusBarHeightDp(context) }
+    val statusBar = remember(localConfig) { statusBarHeightDp(context) }
     val scroll = rememberScrollState()
     val snapshot = controller.state.snapshot.value
     val media = controller.mediaTracker.media.value
@@ -901,7 +901,7 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                                                 .pointerInput(variant.cameraId, variant.maxLevel) {
                                                     detectHorizontalDragGestures { change, _ ->
                                                         change.consume()
-                                                        val f = (change.position.x / size.width).coerceIn(0f, 1f)
+                                                        val f = if (size.width > 0) (change.position.x / size.width).coerceIn(0f, 1f) else 0f
                                                         frac = f
                                                         val lvl = (f * variant.maxLevel).roundToInt()
                                                         if (lvl != lastLevel) {
@@ -914,7 +914,7 @@ private fun CcTileDetailsSheet(controller: ControlCenterController) {
                                                 }
                                                 .pointerInput(variant.cameraId, variant.maxLevel) {
                                                     detectTapGestures { offset ->
-                                                        val f = (offset.x / size.width).coerceIn(0f, 1f)
+                                                        val f = if (size.width > 0) (offset.x / size.width).coerceIn(0f, 1f) else 0f
                                                         frac = f
                                                         val lvl = (f * variant.maxLevel).roundToInt()
                                                         lastLevel = lvl
@@ -1347,8 +1347,9 @@ private fun CcSlider(
                     val handleW = handleWidth.toPx()
                     val outerRadius = CornerRadius(trackH / 2f)
                     val innerRadius = CornerRadius(12.dp.toPx())
-                    val travel = size.width - handleW - gap * 2f
-                    val handleX = (travel * v + gap).coerceIn(gap, size.width - handleW - gap)
+                    val travel = (size.width - handleW - gap * 2f).coerceAtLeast(0f)
+                    val maxX = (size.width - handleW - gap).coerceAtLeast(gap)
+                    val handleX = (travel * v + gap).coerceIn(gap, maxX)
                     // Filled track (40dp tall, vertically centered inside 52dp thumb height)
                     val fillW = (handleX - gap).coerceAtLeast(0f)
                     if (fillW > 0f) {

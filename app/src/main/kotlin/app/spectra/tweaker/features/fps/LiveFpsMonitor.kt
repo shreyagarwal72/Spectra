@@ -173,6 +173,9 @@ object LiveFpsOverlay {
         owner?.stop()
         owner = null
         resetState()
+        scope.launch(Dispatchers.IO) {
+            if (ShizukuManager.isReady()) sh("dumpsys SurfaceFlinger --timestats -disable -clear")
+        }
     }
 
     private fun resetState() {
@@ -187,6 +190,9 @@ object LiveFpsOverlay {
         cachedPkg = null
         cachedLayer = null
         idleTicks = 0
+        statsPkg = null
+        statsFrames = emptyMap()
+        statsTimeMs = 0L
     }
 
     private class Sample(val status: FpsStatus, val fps: Int = 0, val avgMs: Float = 0f, val worstMs: Float = 0f, val label: String = "")
@@ -214,8 +220,34 @@ object LiveFpsOverlay {
     private var idleTicks = 0
 
     private fun sh(command: String): String {
-        val (code, out, _) = ShizukuProcessHelper.runCommandDetailed(command)
-        return if (code == 0 || out.isNotBlank()) out else ""
+        // stderr is merged so a full error pipe cannot block the read; timeout stops a hung dumpsys.
+        val process = ShizukuProcessHelper.newProcess(arrayOf("sh", "-c", "timeout 3 $command 2>&1")) ?: return ""
+        return try {
+            process.inputStream.bufferedReader().use { it.readText() }.trim()
+        } catch (_: Exception) {
+            ""
+        } finally {
+            runCatching { process.destroy() }
+        }
+    }
+
+    private var statsPkg: String? = null
+    private var statsFrames = emptyMap<String, Long>()
+    private var statsTimeMs = 0L
+
+    /** Second source for devices where `--latency` is empty: frame count growth of the busiest app layer. */
+    private fun timeStatsFps(pkg: String): Int? {
+        sh("dumpsys SurfaceFlinger --timestats -enable")
+        val frames = FpsParsers.timeStatsFrames(sh("dumpsys SurfaceFlinger --timestats -dump"), pkg)
+        val now = SystemClock.elapsedRealtime()
+        val previous = if (statsPkg == pkg) statsFrames else emptyMap()
+        val elapsed = now - statsTimeMs
+        statsPkg = pkg
+        statsFrames = frames
+        statsTimeMs = now
+        val delta = frames.mapNotNull { (name, count) -> previous[name]?.let { count - it } }.maxOrNull()
+        if (delta == null || delta < 0 || elapsed <= 0) return null
+        return (delta * 1000.0 / elapsed).roundToInt().coerceAtMost(240)
     }
 
     private suspend fun sample(app: Context): Sample = withContext(Dispatchers.IO) {
@@ -225,9 +257,15 @@ object LiveFpsOverlay {
         val pkg = FpsParsers.focusedPackage(sh("dumpsys window | grep mCurrentFocus"))
         if (pkg != null) {
             val stats = measureApp(pkg)
-            if (stats != null) {
+            if (stats != null && stats.fps > 0) {
                 return@withContext Sample(FpsStatus.Active, stats.fps, stats.avgFrameMs, stats.worstFrameMs, pkg)
             }
+            val counted = timeStatsFps(pkg)
+            if (counted != null) {
+                val ms = if (counted > 0) 1000f / counted else 0f
+                return@withContext Sample(FpsStatus.Active, counted, ms, ms, pkg)
+            }
+            if (stats != null) return@withContext Sample(FpsStatus.Active, 0, label = pkg)
         }
 
         // 2) Fallback: whole-screen page flips ("Screen" FPS).

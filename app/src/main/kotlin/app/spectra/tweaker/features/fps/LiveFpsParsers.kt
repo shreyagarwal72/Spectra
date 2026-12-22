@@ -27,11 +27,36 @@ object FpsParsers {
      */
     fun layerCandidates(list: String, pkg: String): List<String> {
         val layers = list.lineSequence()
-            .map { it.trim() }
+            .map { layerName(it) }
             .filter { it.contains(pkg) }
             .filterNot { it.startsWith("Background for") || it.startsWith("Bounds for") || it.contains("Dim layer") }
             .toList()
         return layers.filter { it.startsWith("SurfaceView") } + layers.filter { !it.startsWith("SurfaceView") }
+    }
+
+    private val wrappedLayer = Regex("""^RequestedLayerState\{(.+?#\d+)(?:\s.*)?\}$""")
+
+    /** Android 14+ wraps `--list` rows in `RequestedLayerState{name#id parentId=..}`; `--latency` needs the bare name. */
+    fun layerName(row: String): String {
+        val line = row.trim()
+        return wrappedLayer.find(line)?.groupValues?.get(1) ?: line
+    }
+
+    /** Total presented frames per layer of [pkg] in `dumpsys SurfaceFlinger --timestats -dump`. */
+    fun timeStatsFrames(dump: String, pkg: String): Map<String, Long> {
+        val totals = HashMap<String, Long>()
+        var layer: String? = null
+        for (raw in dump.lineSequence()) {
+            val line = raw.trim()
+            if (line.startsWith("layerName =")) {
+                layer = line.substringAfter('=').trim().takeIf { it.contains("$pkg/") }
+            } else if (line.startsWith("totalFrames =")) {
+                val name = layer ?: continue
+                val frames = line.substringAfter('=').trim().toLongOrNull() ?: continue
+                totals[name] = (totals[name] ?: 0L) + frames
+            }
+        }
+        return totals
     }
 
     /**

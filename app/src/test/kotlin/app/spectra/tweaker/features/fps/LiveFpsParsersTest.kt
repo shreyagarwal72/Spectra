@@ -61,6 +61,15 @@ class LiveFpsParsersTest {
         assertEquals(5L, FpsParsers.flipDelta(0xFFFFFFFDL, 2L))
     }
 
+    @Test fun layerName_unwrapsAndroid14Rows() {
+        assertEquals("com.g/com.g.Main#7", FpsParsers.layerName("RequestedLayerState{com.g/com.g.Main#7 parentId=3}"))
+    }
+
+    @Test fun timeStats_sumsOnlyThePackage() {
+        val dump = "layerName = com.g/Main#1\ntotalFrames = 10\nlayerName = com.x/Main#2\ntotalFrames = 99\nlayerName = com.g/Main#1\ntotalFrames = 5"
+        assertEquals(mapOf("com.g/Main#1" to 15L), FpsParsers.timeStatsFrames(dump, "com.g"))
+    }
+
     @Test fun shQuote_escapesQuotes() {
         assertEquals("'a'\\''b'", FpsParsers.shQuote("a'b"))
     }

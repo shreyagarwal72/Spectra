@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +35,8 @@ import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 fun LiveFpsScreen(navController: NavController) {
     val context = LocalContext.current
     val running = LiveFpsOverlay.showing
-    val shizukuReady = ShizukuManager.isReady()
+    val readyState by ShizukuManager.readyFlow.collectAsState()
+    val shizukuReady = readyState || ShizukuManager.isReady()
 
     SpectraScaffold(
         title = "Live FPS Monitor",
@@ -72,6 +74,9 @@ fun LiveFpsScreen(navController: NavController) {
                         onCheckedChange = { enable ->
                             if (!enable) {
                                 LiveFpsService.stop(context)
+                            } else if (!shizukuReady) {
+                                ShizukuManager.requestPermission()
+                                Toast.makeText(context, "Start Shizuku and allow Spectra first", Toast.LENGTH_LONG).show()
                             } else if (!Settings.canDrawOverlays(context)) {
                                 Toast.makeText(context, "Allow \"Display over other apps\" for Spectra first", Toast.LENGTH_LONG).show()
                                 context.startActivity(

@@ -137,7 +137,7 @@ fun ControlCenterScreen(navController: NavController) {
     val dynamic by AppPreferences.get(AppPreferences.CC_DYNAMIC, true).collectAsState(true)
     val savedColor by AppPreferences.get(AppPreferences.CC_COLOR, "#D0BCFF").collectAsState("#D0BCFF")
     val haptics by AppPreferences.get(AppPreferences.CC_HAPTICS, true).collectAsState(true)
-    val showVolume by AppPreferences.get(AppPreferences.CC_SHOW_VOLUME, true).collectAsState(true)
+    val showVolume by AppPreferences.get(AppPreferences.CC_SHOW_VOLUME, false).collectAsState(false)
     val showMedia by AppPreferences.get(AppPreferences.CC_SHOW_MEDIA, true).collectAsState(true)
     var confirmWriteSystem by remember { mutableStateOf(false) }
 

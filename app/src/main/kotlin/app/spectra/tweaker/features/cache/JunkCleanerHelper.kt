@@ -273,6 +273,8 @@ object JunkCleanerHelper {
             val whitelisted = wl.any { it == lowerPath || lowerPath.startsWith("$it/") || it == File(item.path).name.lowercase() }
             val ok = when {
                 whitelisted -> false
+                // A flagged folder may hold something the user protected: keep the whole folder.
+                !item.viaShell && containsProtected(File(item.path), wl) -> false
                 item.viaShell -> deleteViaShell(item.path)
                 !item.path.startsWith("$rootPath/") -> false // never leave shared storage
                 else -> {
@@ -285,6 +287,11 @@ object JunkCleanerHelper {
         }
         JunkCleanResult(deleted, failed, freed)
     }
+
+    private fun containsProtected(dir: File, whitelist: Set<String>): Boolean =
+        whitelist.isNotEmpty() && dir.isDirectory && dir.walkTopDown().any {
+            it.absolutePath.lowercase() in whitelist || it.name.lowercase() in whitelist
+        }
 
     private fun deleteViaShell(path: String): Boolean {
         val valid = ORPHAN_ROOTS.any { base ->

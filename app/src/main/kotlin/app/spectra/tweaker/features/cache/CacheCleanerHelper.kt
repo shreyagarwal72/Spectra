@@ -25,14 +25,10 @@ data class CacheEntry(
 data class CacheCleanResult(
     val requested: Int,
     val succeeded: Int,
-    /** Free-space delta measured on /data around the clean (0 if the system reported no change). */
-    val measuredFreedBytes: Long,
-    /** Sum of the sizes we listed for the apps that were cleaned. */
-    val estimatedFreedBytes: Long,
+    /** Free-space growth on /data around the clean; never an estimate. */
+    val freedBytes: Long,
     val errors: List<String> = emptyList(),
-) {
-    val freedBytes: Long get() = if (measuredFreedBytes > 0L) measuredFreedBytes else estimatedFreedBytes
-}
+)
 
 /**
  * App cache cleaner.
@@ -82,17 +78,21 @@ object CacheCleanerHelper {
         )
     }
 
+    /**
+     * StorageStatsManager is live; `dumpsys diskstats` is a snapshot Android refreshes only occasionally, so
+     * it is just the fallback. Shizuku grants the Usage Access that the live query needs.
+     */
     private fun readCacheSizes(context: Context, apps: List<ApplicationInfo>): Map<String, Long> {
         if (isShizukuReady()) {
-            val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("dumpsys diskstats")
-            if (code == 0) {
-                val parsed = parseDiskStats(out)
-                if (parsed.isNotEmpty()) return parsed
-            } else {
-                Log.w(TAG, "dumpsys diskstats failed: $err")
-            }
+            ShizukuProcessHelper.runCommandDetailed(
+                "appops set ${ShellInputValidator.quote(context.packageName)} GET_USAGE_STATS allow"
+            )
         }
-        return readCacheSizesViaStorageStats(context, apps)
+        val live = readCacheSizesViaStorageStats(context, apps)
+        if (live.isNotEmpty() || !isShizukuReady()) return live
+        val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("dumpsys diskstats")
+        if (code != 0) Log.w(TAG, "dumpsys diskstats failed: $err")
+        return parseDiskStats(out)
     }
 
     /** Needs Usage Access (already declared); silently returns an empty map when it is not granted. */
@@ -164,13 +164,11 @@ object CacheCleanerHelper {
     ): CacheCleanResult = withContext(Dispatchers.IO) {
         val before = freeBytes()
         var ok = 0
-        var estimated = 0L
         val errors = mutableListOf<String>()
         entries.forEachIndexed { i, entry ->
             val (success, msg) = clearCacheForPackage(entry.packageName)
             if (success) {
                 ok++
-                estimated += entry.cacheSizeBytes
             } else {
                 errors += "${entry.appName}: ${msg.ifBlank { "failed" }}"
             }
@@ -179,8 +177,7 @@ object CacheCleanerHelper {
         CacheCleanResult(
             requested = entries.size,
             succeeded = ok,
-            measuredFreedBytes = (freeBytes() - before).coerceAtLeast(0L),
-            estimatedFreedBytes = estimated,
+            freedBytes = (freeBytes() - before).coerceAtLeast(0L),
             errors = errors,
         )
     }
@@ -196,7 +193,6 @@ object CacheCleanerHelper {
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): CacheCleanResult = withContext(Dispatchers.IO) {
         val before = freeBytes()
-        val estimated = knownEntries.sumOf { it.cacheSizeBytes }
         val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("pm trim-caches $TRIM_ALL_ARG")
         val msg = out.ifBlank { err }
         val looksFailed = code != 0 || msg.contains("Exception", ignoreCase = true) ||
@@ -207,14 +203,13 @@ object CacheCleanerHelper {
             return@withContext CacheCleanResult(
                 requested = total,
                 succeeded = total,
-                measuredFreedBytes = (freeBytes() - before).coerceAtLeast(0L),
-                estimatedFreedBytes = estimated,
+                freedBytes = (freeBytes() - before).coerceAtLeast(0L),
             )
         }
         Log.w(TAG, "trim-caches failed ($code): $msg")
         if (!supportsPerAppClear) {
             return@withContext CacheCleanResult(
-                requested = 1, succeeded = 0, measuredFreedBytes = 0L, estimatedFreedBytes = 0L,
+                requested = 1, succeeded = 0, freedBytes = 0L,
                 errors = listOf(msg.ifBlank { "trim-caches failed" }),
             )
         }

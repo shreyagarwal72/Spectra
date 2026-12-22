@@ -140,7 +140,7 @@ object CcNotificationStore {
     val connected = MutableStateFlow(false)
 
     @Volatile private var service: NotificationListenerService? = null
-    private val icons = HashMap<String, Bitmap?>()
+    private val icons = android.util.LruCache<String, Bitmap>(64)
 
     fun onConnected(s: NotificationListenerService) {
         service = s
@@ -213,8 +213,11 @@ object CcNotificationStore {
         }
     }
 
-    private fun icon(context: Context, pkg: String): Bitmap? = icons.getOrPut(pkg) {
-        runCatching { context.packageManager.getApplicationIcon(pkg).toBitmap(96, 96) }.getOrNull()
+    private fun icon(context: Context, pkg: String): Bitmap? {
+        icons.get(pkg)?.let { return it }
+        val bmp = runCatching { context.packageManager.getApplicationIcon(pkg).toBitmap(96, 96) }.getOrNull()
+        if (bmp != null) icons.put(pkg, bmp)
+        return bmp
     }
 
     @Suppress("DEPRECATION")
@@ -599,7 +602,7 @@ private fun CcNotifCard(
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
-    var widthPx = 1f
+    var widthPx by remember { mutableFloatStateOf(1f) }
     var hapticFired by remember(n.key) { mutableStateOf(false) }
     var expanded by remember(n.key) { mutableStateOf(false) }
     val chevronRot by animateFloatAsState(

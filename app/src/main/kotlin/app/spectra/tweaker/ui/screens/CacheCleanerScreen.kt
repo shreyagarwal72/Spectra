@@ -547,7 +547,7 @@ private fun LazyListScope.appCacheSection(
         item(key = "result") {
             PetalInfoCard(
                 icon = if (resultIsError) Icons.Rounded.Warning else Icons.Rounded.CleaningServices,
-                title = if (resultIsError) "Clean status" else "Cache cleared",
+                title = if (resultIsError) "Clean status" else "Clean finished",
                 subtitle = result,
                 isError = resultIsError,
             )
@@ -570,7 +570,7 @@ private fun LazyListScope.appCacheSection(
                         icon = Icons.Rounded.SelectAll,
                         title = "Select all (${displayed.size} apps)",
                         subtitle = "${selected.size} selected • leave empty to clean everything",
-                        checked = selected.size == displayed.size,
+                        checked = displayed.all { it.packageName in selected },
                         onCheckedChange = { on -> onSelected(if (on) displayed.map { it.packageName }.toSet() else emptySet()) },
                     )
                 }
