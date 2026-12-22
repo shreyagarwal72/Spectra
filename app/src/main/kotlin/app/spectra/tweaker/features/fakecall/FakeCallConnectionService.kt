@@ -15,8 +15,10 @@ class FakeCallConnectionService : ConnectionService() {
     ): Connection {
         val extras = request?.extras?.getBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS)
         val base = FakeCallConfig.fromBundle(extras)
+        val engine = if (request?.accountHandle?.id == TelecomHelper.DIALER_ACCOUNT_ID) CallEngine.DIALER
+            else CallEngine.TELECOM
         val number = request?.address?.schemeSpecificPart ?: base.number
-        val config = base.copy(number = number, engine = CallEngine.TELECOM)
+        val config = base.copy(number = number, engine = engine)
 
         val connection = FakeConnection(this, config)
         FakeCallController.begin(this, config, connection)

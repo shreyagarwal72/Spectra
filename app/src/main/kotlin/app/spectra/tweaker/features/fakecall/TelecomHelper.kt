@@ -5,6 +5,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Process
+import android.os.UserManager
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
@@ -35,11 +37,39 @@ class TelecomHelper(private val context: Context) {
         true
     }.getOrDefault(false)
 
+    private fun dialerHandle() = handleFor(DIALER_ACCOUNT_ID)
+
+    fun registerDialerAccount(): Boolean = runCatching {
+        telecomManager.registerPhoneAccount(
+            PhoneAccount.Builder(dialerHandle(), ACCOUNT_LABEL)
+                .setCapabilities(PhoneAccount.CAPABILITY_CALL_PROVIDER)
+                .addSupportedUriScheme(PhoneAccount.SCHEME_TEL)
+                .build(),
+        )
+        true
+    }.getOrDefault(false)
+
+    fun isDialerAccountEnabled(): Boolean = runCatching {
+        telecomManager.getPhoneAccount(dialerHandle())?.isEnabled == true
+    }.getOrDefault(false)
+
+    /** Shell command (needs Shizuku/ADB) that flips the "Calling accounts" switch for the user. */
+    fun enableDialerCommand(): String {
+        val user = context.getSystemService(UserManager::class.java).getSerialNumberForUser(Process.myUserHandle())
+        val component = dialerHandle().componentName.flattenToString()
+        return "telecom set-phone-account-enabled '$component' $DIALER_ACCOUNT_ID $user"
+    }
+
+    /** Throws inside when the account is not enabled, so the caller can fall back. */
+    fun triggerDialerCall(config: FakeCallConfig): Boolean = trigger(dialerHandle(), config)
+
     fun isAccountEnabled(): Boolean = runCatching {
         telecomManager.getPhoneAccount(accountHandle()) != null
     }.getOrDefault(false)
 
-    fun triggerIncomingCall(config: FakeCallConfig): Boolean = runCatching {
+    fun triggerIncomingCall(config: FakeCallConfig): Boolean = trigger(accountHandle(), config)
+
+    private fun trigger(handle: PhoneAccountHandle, config: FakeCallConfig): Boolean = runCatching {
         val number = config.number.trim().ifBlank { "Unknown" }
         val extras = Bundle().apply {
             putParcelable(
@@ -48,12 +78,13 @@ class TelecomHelper(private val context: Context) {
             )
             putBundle(TelecomManager.EXTRA_INCOMING_CALL_EXTRAS, config.toBundle())
         }
-        telecomManager.addNewIncomingCall(accountHandle(), extras)
+        telecomManager.addNewIncomingCall(handle, extras)
         true
     }.getOrDefault(false)
 
     companion object {
         const val ACCOUNT_ID = "fake_call_self_managed"
+        const val DIALER_ACCOUNT_ID = "fake_call_dialer"
         const val LEGACY_ACCOUNT_ID = "fake_call_provider_account"
         const val ACCOUNT_LABEL = "Spectra Fake Call"
     }

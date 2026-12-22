@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract
 import android.provider.Settings
+import android.telecom.TelecomManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -63,6 +64,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +85,9 @@ import app.spectra.tweaker.features.fakecall.FakeCallConfig
 import app.spectra.tweaker.features.fakecall.FakeCallLauncher
 import app.spectra.tweaker.features.fakecall.FakeCallPreviewCard
 import app.spectra.tweaker.features.fakecall.FakeCallRingtone
+import app.spectra.tweaker.features.fakecall.FakeCallSetup
 import app.spectra.tweaker.features.fakecall.FakeCallStyles
+import app.spectra.tweaker.features.fakecall.FakeCallVoices
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
@@ -95,6 +99,7 @@ import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private data class FakeCallPerms(
@@ -115,6 +120,7 @@ private fun readPerms(ctx: Context) = FakeCallPerms(
 @Composable
 fun FakeCallScreen(navController: NavController) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var config by remember { mutableStateOf(FakeCallConfig()) }
     var loaded by remember { mutableStateOf(false) }
@@ -421,6 +427,23 @@ fun FakeCallScreen(navController: NavController) {
                             selected = config.engine == CallEngine.TELECOM,
                             onClick = { config = config.copy(engine = CallEngine.TELECOM) },
                         )
+                        radio(
+                            icon = Icons.Rounded.Phone,
+                            title = "Use phone's dialer",
+                            subtitle = "Your own call screen and ringtone. One-tap setup with Shizuku",
+                            selected = config.engine == CallEngine.DIALER,
+                            onClick = {
+                                config = config.copy(engine = CallEngine.DIALER)
+                                scope.launch {
+                                    val ready = FakeCallSetup.run(context)
+                                    perms = readPerms(context)
+                                    if (!ready) {
+                                        SpectraSounds.toastText(context, "Turn on Spectra Fake Call, then come back", Toast.LENGTH_LONG).show()
+                                        runCatching { context.startActivity(Intent(TelecomManager.ACTION_CHANGE_PHONE_ACCOUNTS)) }
+                                    }
+                                }
+                            },
+                        )
                     }
                 }
             }
@@ -519,6 +542,30 @@ fun FakeCallScreen(navController: NavController) {
                             value = config.autoEndSeconds.toFloat(),
                             onValueChange = { config = config.copy(autoEndSeconds = (it / 5f).roundToInt() * 5) },
                             valueRange = 0f..300f,
+                        )
+                    }
+                }
+            }
+
+            item(key = "voices") {
+                PetalSettingsSection(title = "Caller voice (text-to-speech)") {
+                    PetalRowGroup {
+                        (listOf("Off" to "") + FakeCallVoices.presets).forEach { (title, text) ->
+                            radio(
+                                icon = Icons.Rounded.GraphicEq,
+                                title = title,
+                                subtitle = text.lineSequence().first().ifBlank { "No spoken lines" },
+                                selected = config.voiceUri.isBlank() && config.voiceText == text,
+                                onClick = { config = config.copy(voiceText = text, voiceUri = "") },
+                            )
+                        }
+                        textField(
+                            icon = Icons.Rounded.Person,
+                            label = "Custom lines",
+                            value = config.voiceText,
+                            onValueChange = { config = config.copy(voiceText = it, voiceUri = "") },
+                            supportingText = "A chosen Voice audio file plays instead of these lines",
+                            singleLine = false,
                         )
                     }
                 }

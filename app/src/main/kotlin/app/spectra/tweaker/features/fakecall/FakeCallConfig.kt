@@ -10,7 +10,10 @@ enum class CallEngine(val id: String) {
     STANDALONE("standalone"),
 
     /** A real self-managed Telecom call: system audio routing, Bluetooth, call chip. */
-    TELECOM("telecom");
+    TELECOM("telecom"),
+
+    /** A managed Telecom call: the phone's own dialer draws it and rings. */
+    DIALER("dialer");
 
     companion object {
         fun fromId(id: String?): CallEngine = entries.firstOrNull { it.id == id } ?: STANDALONE
@@ -25,6 +28,15 @@ object FakeCallStyles {
     const val XIAOMI = "Xiaomi HyperOS"
     const val SPECTRA = "Spectra"
     val all = listOf(M3E, COLOROS, SAMSUNG, PIXEL, XIAOMI, SPECTRA)
+}
+
+object FakeCallVoices {
+    val presets = listOf(
+        "Mom" to "Hello? Can you hear me?\nWhere are you right now?\nOkay, please come home soon, I need your help.",
+        "Boss" to "Hi, sorry to call you like this.\nSomething urgent came up with the work.\nCan you step out and call me back in five minutes?",
+        "Friend" to "Hey! What are you doing?\nI'm waiting outside.\nHurry up, we're going to be late.",
+        "Delivery" to "Hello, I have a delivery for you.\nI'm near your address.\nCan you come and collect it, please?",
+    )
 }
 
 object FakeCallRingtone {
@@ -45,6 +57,8 @@ data class FakeCallConfig(
     val ringtoneUri: String = "",
     val vibrate: Boolean = true,
     val voiceUri: String = "",
+    /** Spoken by text-to-speech when no audio file is chosen; one line per sentence. */
+    val voiceText: String = "",
     val echoVoice: Boolean = false,
     val swipeToAnswer: Boolean = false,
     val quickReplies: Boolean = true,
@@ -76,6 +90,7 @@ data class FakeCallConfig(
         put("ringtoneUri", ringtoneUri)
         put("vibrate", vibrate)
         put("voiceUri", voiceUri)
+        put("voiceText", voiceText)
         put("echoVoice", echoVoice)
         put("swipeToAnswer", swipeToAnswer)
         put("quickReplies", quickReplies)
@@ -107,6 +122,7 @@ data class FakeCallConfig(
                 ringtoneUri = o.optString("ringtoneUri", d.ringtoneUri),
                 vibrate = o.optBoolean("vibrate", d.vibrate),
                 voiceUri = o.optString("voiceUri", d.voiceUri),
+                voiceText = o.optString("voiceText", d.voiceText),
                 echoVoice = o.optBoolean("echoVoice", d.echoVoice),
                 swipeToAnswer = o.optBoolean("swipeToAnswer", d.swipeToAnswer),
                 quickReplies = o.optBoolean("quickReplies", d.quickReplies),

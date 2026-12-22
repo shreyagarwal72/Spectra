@@ -3,8 +3,14 @@ package app.spectra.tweaker.ui.screens
 
 import app.spectra.tweaker.utils.SpectraSounds
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import app.spectra.tweaker.features.walkietalkie.WalkieTalkieService
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,7 +67,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import app.spectra.tweaker.features.walkietalkie.ChatMessage
 import app.spectra.tweaker.features.walkietalkie.WalkieTalkieManager
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
@@ -72,39 +77,34 @@ import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.utils.PermissionManager
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun WalkieTalkieScreen(navController: NavController) {
     val context = LocalContext.current
-    var isTalking by remember { mutableStateOf(false) }
-    var chatMessages by remember { mutableStateOf(listOf<ChatMessage>()) }
+    val scope = rememberCoroutineScope()
+    val isTalking by WalkieTalkieManager.talking.collectAsState()
+    val peers by WalkieTalkieManager.peers.collectAsState()
+    val speaker by WalkieTalkieManager.speaker.collectAsState()
+    val chatMessages by WalkieTalkieManager.messages.collectAsState()
+    val background by WalkieTalkieService.running.collectAsState()
     var chatText by remember { mutableStateOf("") }
     var activeTab by remember { mutableIntStateOf(0) }
     var hasAudio by remember { mutableStateOf(PermissionManager.hasRecordAudio(context)) }
-    var targetIp by remember { mutableStateOf("") }
-    var myIp by remember { mutableStateOf("") }
-
+    var channelName by remember { mutableStateOf(WalkieTalkieManager.channel) }
+    var password by remember { mutableStateOf("") }
     val audioPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasAudio = it }
-    val manager = remember { WalkieTalkieManager(context) }
-    val sdf = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
 
-    LaunchedEffect(Unit) {
-        myIp = manager.getLocalIp()
-        manager.statusCallback = {}
-        manager.onMessageReceived = { msg -> chatMessages = chatMessages + msg }
-        manager.startListening()
-        manager.startChatServer()
+    DisposableEffect(Unit) {
+        WalkieTalkieManager.start(context)
+        onDispose {
+            WalkieTalkieManager.stopTalking()
+            if (!WalkieTalkieService.running.value) WalkieTalkieManager.stop()
+        }
     }
-
-    DisposableEffect(Unit) { onDispose { manager.release() } }
-    LaunchedEffect(targetIp) { manager.setTarget(targetIp) }
 
     SpectraScaffold(
         title = "Walkie Talkie",
-        subtitle = if (myIp.isNotEmpty()) "IP: $myIp" else "Wi-Fi Direct PTT",
+        subtitle = "Encrypted push-to-talk on your Wi-Fi",
         pageKey = "walkie_talkie",
         onBack = { navController.popBackStack() },
     ) { padding ->
@@ -125,8 +125,8 @@ fun WalkieTalkieScreen(navController: NavController) {
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
                     PetalStatusHeroCard(
-                        title = if (isTalking) "Transmitting…" else "Ready — Tap to Talk",
-                        subtitle = if (targetIp.isBlank()) "Broadcasting to all devices on network" else "Targeting: $targetIp",
+                        title = when { isTalking -> "Transmitting…"; speaker.isNotEmpty() -> "$speaker is talking"; else -> "Ready" },
+                        subtitle = if (peers.isEmpty()) "No one else on this channel yet" else "Nearby: ${peers.joinToString()}",
                         statusText = if (isTalking) "Live" else "Standby",
                         icon = if (isTalking) Icons.Rounded.GraphicEq else Icons.Rounded.Mic,
                         statusActive = isTalking,
@@ -147,8 +147,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                         PetalButton(
                             onClick = {
                                 if (!hasAudio) return@PetalButton
-                                isTalking = !isTalking
-                                if (isTalking) manager.startTalking() else manager.stopTalking()
+                                if (isTalking) WalkieTalkieManager.stopTalking() else WalkieTalkieManager.startTalking()
                             },
                             modifier = Modifier.size(140.dp).clip(CircleShape),
                             colors = ButtonDefaults.buttonColors(
@@ -158,7 +157,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(if (isTalking) Icons.Rounded.MicOff else Icons.Rounded.Mic, null, Modifier.size(40.dp))
-                                Text(if (isTalking) "Release" else "Push & Talk", style = PetalText.badge)
+                                Text(if (isTalking) "Tap to stop" else "Tap to talk", style = PetalText.badge)
                             }
                         }
                     }
@@ -234,10 +233,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                         FloatingActionButton(
                             onClick = {
                                 if (chatText.isNotBlank()) {
-                                    val time = sdf.format(Date())
-                                    val msg = ChatMessage(chatText.trim(), true, time)
-                                    chatMessages = chatMessages + msg
-                                    manager.sendChatMessage(chatText.trim())
+                                    WalkieTalkieManager.sendChatMessage(chatText)
                                     chatText = ""
                                 }
                             },
@@ -254,45 +250,61 @@ fun WalkieTalkieScreen(navController: NavController) {
                     contentPadding = app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding(),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    item(key = "auto_connect") {
-                        PetalInfoCard(
-                            icon = Icons.Rounded.Wifi,
-                            title = "Auto-Connect",
-                            subtitle = "No IP setup needed by default. Both phones must be on the same Wi-Fi or hotspot. Voice broadcasts to everyone on the network.",
-                            isError = false,
-                        )
-                    }
-                    item(key = "network") {
-                        PetalSettingsSection(title = "Network") {
+                    item(key = "background") {
+                        PetalSettingsSection(title = "Background") {
                             PetalRowGroup {
-                                action(
-                                    icon = Icons.Rounded.Devices,
-                                    title = "Your IP Address",
-                                    subtitle = if (myIp.isEmpty()) "Detecting…" else myIp,
-                                    actionLabel = "Copy",
-                                    onClick = {
-                                        val cb = context.getSystemService(ClipboardManager::class.java)
-                                        cb?.setPrimaryClip(ClipData.newPlainText("IP", myIp))
-                                        SpectraSounds.toastText(context, "IP copied!", Toast.LENGTH_SHORT).show()
-                                    },
-                                )
-                                textField(
-                                    icon = Icons.Rounded.Wifi,
-                                    label = "Target IP (Optional)",
-                                    value = targetIp,
-                                    onValueChange = { targetIp = it },
-                                    placeholder = "e.g. 192.168.1.5",
-                                    supportingText = "Leave blank for broadcast mode",
-                                    trailingIcon = if (targetIp.isNotBlank()) {
-                                        {
-                                            IconButton(onClick = { targetIp = "" }) {
-                                                Icon(Icons.Rounded.Clear, null)
+                                toggle(
+                                    icon = Icons.Rounded.Mic,
+                                    title = "Background talk",
+                                    subtitle = "Keeps listening and shows a hold-to-talk button",
+                                    checked = background,
+                                    onCheckedChange = { on ->
+                                        if (!on) {
+                                            WalkieTalkieService.stop(context)
+                                            // The service stops the engine; bring it back for this screen.
+                                            scope.launch { delay(500); WalkieTalkieManager.start(context) }
+                                        } else if (!hasAudio) {
+                                            audioPerm.launch(Manifest.permission.RECORD_AUDIO)
+                                        } else {
+                                            WalkieTalkieService.start(context)
+                                            if (!Settings.canDrawOverlays(context)) {
+                                                context.startActivity(
+                                                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")),
+                                                )
                                             }
                                         }
-                                    } else null,
+                                    },
                                 )
                             }
                         }
+                    }
+                    item(key = "channel") {
+                        PetalSettingsSection(title = "Channel") {
+                            PetalRowGroup {
+                                textField(
+                                    icon = Icons.Rounded.Wifi,
+                                    label = "Channel name",
+                                    value = channelName,
+                                    onValueChange = { channelName = it },
+                                )
+                                textField(
+                                    icon = Icons.Rounded.Info,
+                                    label = "Password",
+                                    value = password,
+                                    onValueChange = { password = it },
+                                    supportingText = "Both phones need the same name and password",
+                                )
+                            }
+                        }
+                    }
+                    item(key = "join") {
+                        PetalButton(
+                            onClick = {
+                                WalkieTalkieManager.setChannel(channelName, password)
+                                SpectraSounds.toastText(context, "Joined channel", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Join channel", style = PetalText.button) }
                     }
                 }
             }

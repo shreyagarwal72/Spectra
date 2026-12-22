@@ -17,6 +17,7 @@ import android.media.RingtoneManager
 import android.media.ToneGenerator
 import android.media.audiofx.AcousticEchoCanceler
 import android.net.Uri
+import android.speech.tts.TextToSpeech
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -122,9 +123,16 @@ class FakeCallAudio(
         }
     }
 
-    fun startVoice(uriString: String) {
+    private var tts: TextToSpeech? = null
+    private var script: List<String> = emptyList()
+
+    fun startVoice(uriString: String, text: String = "") {
         stopVoice()
-        if (uriString.isBlank()) return
+        if (uriString.isBlank()) {
+            script = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            if (script.isNotEmpty()) speak()
+            return
+        }
         runCatching {
             voicePlayer = MediaPlayer().apply {
                 setAudioAttributes(
@@ -141,12 +149,43 @@ class FakeCallAudio(
         }
     }
 
-    fun pauseVoice() { runCatching { voicePlayer?.takeIf { it.isPlaying }?.pause() } }
-    fun resumeVoice() { runCatching { voicePlayer?.start() } }
+    private fun speak() {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(ctx) { status ->
+            val t = engine ?: return@TextToSpeech
+            if (status != TextToSpeech.SUCCESS || tts !== t) return@TextToSpeech
+            t.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            t.setSpeechRate(0.95f)
+            // Pauses leave room to "reply", like a real conversation.
+            t.playSilentUtterance(900, TextToSpeech.QUEUE_FLUSH, "lead")
+            script.forEachIndexed { i, line ->
+                t.speak(line, TextToSpeech.QUEUE_ADD, null, "line$i")
+                t.playSilentUtterance(2500, TextToSpeech.QUEUE_ADD, "gap$i")
+            }
+        }
+        tts = engine
+    }
+
+    fun pauseVoice() {
+        runCatching { voicePlayer?.takeIf { it.isPlaying }?.pause() }
+        runCatching { tts?.stop() }
+    }
+
+    fun resumeVoice() {
+        runCatching { voicePlayer?.start() }
+        if (tts != null) { runCatching { tts?.shutdown() }; speak() }
+    }
 
     private fun stopVoice() {
         voicePlayer?.let { runCatching { it.stop() }; runCatching { it.release() } }
         voicePlayer = null
+        runCatching { tts?.stop(); tts?.shutdown() }
+        tts = null
     }
 
     /** Captures mic audio and plays it back after ~450ms into the call stream. */

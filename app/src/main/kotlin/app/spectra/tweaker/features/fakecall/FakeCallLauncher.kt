@@ -15,6 +15,11 @@ object FakeCallLauncher {
                 // Telecom refused (e.g. another call is active): fall back to the standalone engine.
                 if (!ok) FakeCallService.startStandalone(ctx, config)
             }
+            CallEngine.DIALER -> {
+                val helper = TelecomHelper(ctx)
+                val ok = helper.registerDialerAccount() && helper.triggerDialerCall(config)
+                if (!ok) FakeCallService.startStandalone(ctx, config.copy(engine = CallEngine.STANDALONE))
+            }
             CallEngine.STANDALONE -> FakeCallService.startStandalone(ctx, config)
         }
     }

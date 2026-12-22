@@ -19,14 +19,15 @@ class FakeConnection(
 ) : Connection() {
 
     init {
-        setConnectionProperties(PROPERTY_SELF_MANAGED)
+        val selfManaged = config.engine != CallEngine.DIALER
+        if (selfManaged) setConnectionProperties(PROPERTY_SELF_MANAGED)
         setAddress(
             Uri.fromParts(PhoneAccount.SCHEME_TEL, config.number, null),
             TelecomManager.PRESENTATION_ALLOWED,
         )
         setCallerDisplayName(config.displayName, TelecomManager.PRESENTATION_ALLOWED)
         setConnectionCapabilities(CAPABILITY_MUTE or CAPABILITY_HOLD or CAPABILITY_SUPPORT_HOLD)
-        setAudioModeIsVoip(true)
+        setAudioModeIsVoip(selfManaged)
         setRinging()
     }
 

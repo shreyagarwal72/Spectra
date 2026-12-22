@@ -71,10 +71,10 @@ object FakeCallController {
         appContext = app
         teardown()
         connection = conn
-        audio = FakeCallAudio(app, telecomManaged = conn != null).also { it.startRinging(config) }
+        audio = FakeCallAudio(app, telecomManaged = conn != null).also { if (config.engine != CallEngine.DIALER) it.startRinging(config) }
         _state.value = FakeCallState(
             config = config,
-            engine = if (conn != null) CallEngine.TELECOM else CallEngine.STANDALONE,
+            engine = if (conn != null) config.engine else CallEngine.STANDALONE,
         )
         ringTimeoutJob = scope.launch {
             delay(config.ringTimeoutSeconds.coerceAtLeast(5) * 1000L)
@@ -88,7 +88,7 @@ object FakeCallController {
         ringTimeoutJob?.cancel()
         audio?.stopRinging()
         audio?.enterCallMode()
-        audio?.startVoice(s.config.voiceUri)
+        audio?.startVoice(s.config.voiceUri, s.config.voiceText)
         if (s.config.echoVoice) audio?.startEcho()
         connection?.setActive()
         answeredAt = SystemClock.elapsedRealtime()
@@ -120,7 +120,7 @@ object FakeCallController {
         connection?.finish(reason)
         connection = null
         mutate { it.copy(phase = CallPhase.ENDED, endReason = reason) }
-        if (reason == EndReason.MISSED) {
+        if (reason == EndReason.MISSED && s.engine != CallEngine.DIALER) {
             appContext?.let { FakeCallNotifications.showMissed(it, s.config) }
         }
         clearJob = scope.launch {
