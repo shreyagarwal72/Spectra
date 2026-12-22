@@ -15,6 +15,12 @@ import app.spectra.tweaker.features.widgets.WidgetRefresher
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.adb.SpectraAdb
 import app.spectra.tweaker.utils.SpectraSounds
+import app.spectra.tweaker.features.timemachine.SettingsTimeMachine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class SpectraApp : Application() {
 
@@ -35,6 +41,13 @@ class SpectraApp : Application() {
         SelfUpdateScheduler.sync(this)
         if (SelfUpdater.consumeJustUpdated(this)) SelfUpdateNotifications.updated(this)
         WidgetRefresher.observe(this)
+
+        // Settings Time Machine: daily snapshot once Shizuku is ready, if enabled.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            if (!AppPreferences.timeMachineAuto.first()) return@launch
+            ShizukuManager.readyFlow.first { it }
+            SettingsTimeMachine.autoSnapshotIfDue(this@SpectraApp)
+        }
     }
 
     override fun onTerminate() {

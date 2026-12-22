@@ -73,6 +73,13 @@ object AppPreferences {
     val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
     val SFX_VOLUME = floatPreferencesKey("sfx_volume")
     val SFX_TAPS = booleanPreferencesKey("sfx_taps")
+    val TIME_MACHINE_AUTO = booleanPreferencesKey("time_machine_auto")
+
+    val timeMachineAuto: Flow<Boolean> get() = context.dataStore.data.map { it[TIME_MACHINE_AUTO] ?: false }
+
+    suspend fun setTimeMachineAuto(enabled: Boolean) {
+        context.dataStore.edit { it[TIME_MACHINE_AUTO] = enabled }
+    }
     val SFX_TOGGLES = booleanPreferencesKey("sfx_toggles")
     val SFX_NAV = booleanPreferencesKey("sfx_nav")
     val SFX_STATUS = booleanPreferencesKey("sfx_status")

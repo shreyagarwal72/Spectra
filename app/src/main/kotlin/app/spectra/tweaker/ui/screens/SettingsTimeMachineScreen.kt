@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.features.timemachine.SettingChange
 import app.spectra.tweaker.features.timemachine.SettingsTimeMachine
 import app.spectra.tweaker.features.timemachine.SnapshotMeta
@@ -46,6 +47,7 @@ import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
 import app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow
+import app.spectra.tweaker.ui.m3e.PetalGroupToggleRow
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
@@ -74,6 +76,9 @@ fun SettingsTimeMachineScreen(navController: NavController) {
     var changes by remember { mutableStateOf<List<SettingChange>>(emptyList()) }
     var query by remember { mutableStateOf("") }
     var confirmRevertAll by remember { mutableStateOf(false) }
+    var lastReverted by remember { mutableStateOf<List<SettingChange>>(emptyList()) }
+    var hideNoisy by remember { mutableStateOf(true) }
+    val autoSnapshot by AppPreferences.timeMachineAuto.collectAsState(initial = false)
 
     fun reload() {
         scope.launch {
@@ -115,34 +120,47 @@ fun SettingsTimeMachineScreen(navController: NavController) {
         }
     }
 
-    fun revertOne(change: SettingChange) {
+    fun revert(targets: List<SettingChange>) {
+        if (busy) return
+        busy = true
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { SettingsTimeMachine.revert(change) }
-            if (ok) changes = changes.filterNot { it.id == change.id }
-            SpectraSounds.toastText(context, if (ok) "Reverted ${change.key}" else "Could not revert ${change.key}", Toast.LENGTH_SHORT).show()
+            val done = withContext(Dispatchers.IO) { SettingsTimeMachine.revertWithBackup(context, targets) }
+            val message = if (done == null) {
+                "Backup failed, nothing was changed"
+            } else {
+                if (done.isNotEmpty()) lastReverted = done
+                val ids = done.map { it.id }.toSet()
+                changes = changes.filterNot { it.id in ids }
+                "Reverted ${done.size} of ${targets.size}"
+            }
+            SpectraSounds.toastText(context, message, Toast.LENGTH_SHORT).show()
+            snapshots = withContext(Dispatchers.IO) { SettingsTimeMachine.list(context) }
+            busy = false
         }
     }
 
-    fun revertAll() {
-        val targets = changes.filterNot { SettingsTimeMachine.isProtected(it) }
+    fun undoLast() {
+        val targets = lastReverted
+        busy = true
         scope.launch {
-            busy = true
-            val reverted = withContext(Dispatchers.IO) {
-                targets.filter { SettingsTimeMachine.revert(it) }.map { it.id }.toSet()
-            }
-            changes = changes.filterNot { it.id in reverted }
-            SpectraSounds.toastText(context, "Reverted ${reverted.size} of ${targets.size}", Toast.LENGTH_SHORT).show()
+            val count = withContext(Dispatchers.IO) { SettingsTimeMachine.undo(targets) }
+            SpectraSounds.toastText(context, "Undid $count of ${targets.size}", Toast.LENGTH_SHORT).show()
+            if (count == targets.size) lastReverted = emptyList()
             busy = false
+            comparing?.let { compare(it) }
         }
     }
 
     LaunchedEffect(Unit) { reload() }
 
-    val shown = remember(changes, query) {
-        val q = query.trim()
-        changes.filter { q.isBlank() || it.key.contains(q, ignoreCase = true) || it.namespace.contains(q, ignoreCase = true) }
+    val visible = remember(changes, hideNoisy) {
+        if (hideNoisy) changes.filterNot { SettingsTimeMachine.isNoisy(it) } else changes
     }
-    val revertable = changes.count { !SettingsTimeMachine.isProtected(it) }
+    val shown = remember(visible, query) {
+        val q = query.trim()
+        visible.filter { q.isBlank() || it.key.contains(q, ignoreCase = true) || it.namespace.contains(q, ignoreCase = true) }
+    }
+    val revertable = visible.count { !SettingsTimeMachine.isProtected(it) }
 
     SpectraScaffold(
         title = "Settings Time Machine",
@@ -175,6 +193,49 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                     Icon(SpectraIcons.Add, null)
                     Spacer(Modifier.width(8.dp))
                     Text(if (busy) "Working…" else "Take snapshot now", style = PetalText.button)
+                }
+            }
+
+            item(key = "options") {
+                PetalSettingsSection(title = "Options") {
+                    PetalGroupToggleRow(
+                        icon = SpectraIcons.Schedule,
+                        title = "Daily automatic snapshot",
+                        subtitle = "Taken when Spectra starts and Shizuku is ready",
+                        checked = autoSnapshot,
+                        onCheckedChange = { on ->
+                            scope.launch {
+                                AppPreferences.setTimeMachineAuto(on)
+                                if (on) {
+                                    withContext(Dispatchers.IO) { SettingsTimeMachine.autoSnapshotIfDue(context) }
+                                    reload()
+                                }
+                            }
+                        },
+                        position = petalGroupPositionFor(0, 2),
+                    )
+                    PetalGroupToggleRow(
+                        icon = SpectraIcons.Info,
+                        title = "Hide noisy values",
+                        subtitle = "Timestamps and counters are left out of the diff and Revert all",
+                        checked = hideNoisy,
+                        onCheckedChange = { hideNoisy = it },
+                        position = petalGroupPositionFor(1, 2),
+                    )
+                }
+            }
+
+            if (lastReverted.isNotEmpty()) {
+                item(key = "undo") {
+                    PetalTonalButton(
+                        onClick = { undoLast() },
+                        enabled = ready && !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(SpectraIcons.Restore, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Undo last revert (${lastReverted.size})", style = PetalText.button)
+                    }
                 }
             }
 
@@ -214,14 +275,14 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                 item(key = "summary") {
                     PetalInfoCard(
                         icon = SpectraIcons.Info,
-                        title = if (changes.isEmpty()) "Nothing changed" else "${changes.size} settings differ",
+                        title = if (visible.isEmpty()) "Nothing changed" else "${visible.size} settings differ",
                         subtitle = "Compared with “${base.label}”. Values that change on their own (clocks, counters) " +
                             "show up too, so revert only what you recognise.",
                         isError = false,
                     )
                 }
 
-                if (changes.isNotEmpty()) {
+                if (visible.isNotEmpty()) {
                     item(key = "revert_all") {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PetalTonalButton(
@@ -257,7 +318,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                                     subtitle = "${(change.before ?: "(missing)").take(40)} → ${(change.after ?: "(removed)").take(40)}",
                                     position = petalGroupPositionFor(index, rows.size),
                                     enabled = !locked && !busy,
-                                    onClick = { revertOne(change) },
+                                    onClick = { revert(listOf(change)) },
                                     trailing = {
                                         Text(if (locked) "Protected" else "Revert", style = PetalText.value)
                                     },
@@ -294,7 +355,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
             confirmText = "Revert",
             onConfirm = {
                 confirmRevertAll = false
-                revertAll()
+                revert(visible.filterNot { SettingsTimeMachine.isProtected(it) })
             },
         ) {
             Text(

@@ -9,7 +9,7 @@ import app.spectra.tweaker.utils.SpectraLog
 import org.json.JSONObject
 import java.io.File
 
-data class SnapshotMeta(val id: String, val label: String, val createdAt: Long, val keyCount: Int)
+data class SnapshotMeta(val id: String, val label: String, val createdAt: Long, val keyCount: Int, val kind: String = "manual")
 
 /** One setting whose value differs between a snapshot ([before]) and the live device ([after]). */
 data class SettingChange(
@@ -29,7 +29,10 @@ data class SettingChange(
 object SettingsTimeMachine {
     private const val TAG = "SettingsTimeMachine"
     private const val DIR = "settings_snapshots"
-    private const val MAX_SNAPSHOTS = 12
+    const val KIND_MANUAL = "manual"
+    const val KIND_AUTO = "auto"
+    const val KIND_BACKUP = "backup"
+    private const val AUTO_INTERVAL_MS = 24 * 60 * 60 * 1000L
     private const val MAX_VALUE_LEN = 2000
 
     val NAMESPACES = listOf("system", "secure", "global")
@@ -55,6 +58,19 @@ object SettingsTimeMachine {
         "bluetooth_address",
         "bluetooth_name",
     )
+
+    // Values the system rewrites on its own; hidden from diffs by default.
+    private val NOISY_KEY = Regex(
+        "(_time(stamp)?(_ms|_millis)?$|_timestamp|_elapsed|_count(er)?$|^boot_count$|^last_|_last_|next_alarm|screen_brightness(_float)?$)"
+    )
+
+    fun isNoisy(change: SettingChange): Boolean = NOISY_KEY.containsMatchIn(change.key)
+
+    /** Takes a daily automatic snapshot if the newest automatic one is old enough. */
+    fun autoSnapshotIfDue(context: Context) {
+        val newest = list(context).firstOrNull { it.kind == KIND_AUTO }?.createdAt ?: 0L
+        if (System.currentTimeMillis() - newest >= AUTO_INTERVAL_MS) snapshot(context, "Automatic", KIND_AUTO)
+    }
 
     private fun dir(context: Context): File =
         File(context.filesDir, DIR).apply { mkdirs() }
@@ -85,7 +101,7 @@ object SettingsTimeMachine {
         return if (anyOk) out else null
     }
 
-    fun snapshot(context: Context, label: String): SnapshotMeta? {
+    fun snapshot(context: Context, label: String, kind: String = KIND_MANUAL): SnapshotMeta? {
         val live = readLive() ?: return null
         val id = System.currentTimeMillis().toString()
         return try {
@@ -93,11 +109,12 @@ object SettingsTimeMachine {
             live.forEach { (k, v) -> values.put(k, v) }
             val root = JSONObject()
                 .put("label", label)
+                .put("kind", kind)
                 .put("time", id.toLong())
                 .put("values", values)
             File(dir(context), "$id.json").writeText(root.toString())
             prune(context)
-            SnapshotMeta(id, label, id.toLong(), live.size)
+            SnapshotMeta(id, label, id.toLong(), live.size, kind)
         } catch (e: Exception) {
             SpectraLog.w(TAG, "Could not save snapshot", e)
             null
@@ -114,6 +131,7 @@ object SettingsTimeMachine {
                         label = o.optString("label", f.nameWithoutExtension),
                         createdAt = o.optLong("time", f.lastModified()),
                         keyCount = o.optJSONObject("values")?.length() ?: 0,
+                        kind = o.optString("kind", KIND_MANUAL),
                     )
                 } catch (_: Exception) {
                     null
@@ -144,7 +162,10 @@ object SettingsTimeMachine {
     }
 
     private fun prune(context: Context) {
-        list(context).drop(MAX_SNAPSHOTS).forEach { delete(context, it.id) }
+        // Each kind has its own limit so automatic ones never push out manual snapshots.
+        list(context).groupBy { it.kind }.forEach { (kind, items) ->
+            items.drop(if (kind == KIND_MANUAL) 12 else 5).forEach { delete(context, it.id) }
+        }
     }
 
     /** Everything that differs between [old] (a snapshot) and [now] (live values). */
@@ -165,6 +186,16 @@ object SettingsTimeMachine {
             !KEY_REGEX.matches(change.key) ||
             (before != null && (before.contains('\n') || before.length > MAX_VALUE_LEN))
     }
+
+    /** Saves a backup, then reverts. Returns the changes that succeeded, or null if the backup failed. */
+    fun revertWithBackup(context: Context, changes: List<SettingChange>): List<SettingChange>? {
+        snapshot(context, "Before revert", KIND_BACKUP) ?: return null
+        return changes.filter { revert(it) }
+    }
+
+    /** Restores the values that were live before [reverted] was applied. */
+    fun undo(reverted: List<SettingChange>): Int =
+        reverted.count { revert(it.copy(before = it.after, after = it.before)) }
 
     /** Puts the snapshot value back, or deletes the key if it did not exist in the snapshot. */
     fun revert(change: SettingChange): Boolean {
