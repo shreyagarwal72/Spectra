@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.composed
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
@@ -152,7 +160,12 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         content = {
             androidx.compose.runtime.CompositionLocalProvider(
                 app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
-            ) { content() }
+            ) {
+                val pageColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
+                Box(Modifier.fillMaxSize().background(pageColor).tabSwipe(navController, entry.destination.route)) {
+                    content()
+                }
+            }
         },
     )
 }
@@ -165,6 +178,56 @@ private fun tabIndex(route: String?): Int = when (route) {
     Screen.Notifications.route -> 3
     Screen.Settings.route -> 4
     else -> -1
+}
+
+private val TabRoutes by lazy {
+    listOf(Screen.Home, Screen.Flows, Screen.AppProfiles, Screen.Notifications, Screen.Settings).map { it.route }
+}
+
+/** Swipe left/right on a root tab to move to its neighbour. Horizontal scrollers inside consume first. */
+private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier = composed {
+    val index = tabIndex(route)
+    if (index < 0) return@composed Modifier
+    val drag = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val settle: () -> Unit = { scope.launch { drag.animateTo(0f, PetalMotion.spatialDefault()) } }
+    Modifier.graphicsLayer {
+        // The page follows the finger at reduced speed and recedes as it goes.
+        val depth = (kotlin.math.abs(drag.value) / size.width).coerceIn(0f, 1f)
+        translationX = drag.value * 0.35f
+        scaleX = 1f - depth * 0.12f
+        scaleY = scaleX
+        shape = RoundedCornerShape(28.dp)
+        clip = depth > 0.001f
+    }.pointerInput(route) {
+        var total = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { total = 0f },
+            onDragEnd = {
+                val next = when {
+                    total < -64.dp.toPx() -> index + 1
+                    total > 64.dp.toPx() -> index - 1
+                    else -> index
+                }
+                val target = TabRoutes.getOrNull(next)
+                if (target != null && next != index && nav.currentDestination?.route == route) {
+                    if (next == 0) nav.popBackStack(Screen.Home.route, inclusive = false)
+                    else nav.navigate(target) {
+                        popUpTo(Screen.Home.route) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+                settle()
+            },
+            onDragCancel = { settle() },
+        ) { _, amount ->
+            total += amount
+            // Resist at the first and last tab, where there is nowhere to go.
+            val atEdge = (index == 0 && total > 0) || (index == TabRoutes.lastIndex && total < 0)
+            scope.launch { drag.snapTo(if (atEdge) total * 0.25f else total) }
+        }
+    }
 }
 
 /** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
@@ -254,7 +317,9 @@ fun SpectraNavHost(
         // Every pop (system back, bar back button, Home tab) uses the same motion as the gesture.
         popEnterTransition = {
             if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeIn(tween(220)) else {
-            if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else PetalMotion.backEnter()
+            val from = tabIndex(initialState.destination.route)
+            val to = tabIndex(targetState.destination.route)
+            if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else if (from >= 0 && to >= 0) PetalMotion.tabPopEnter() else PetalMotion.backEnter()
             }
         },
         popExitTransition = {
@@ -264,7 +329,9 @@ fun SpectraNavHost(
                 // keeps it composed while its release tail plays, since the pop happens at release.
                 slideOutHorizontally(tween(SpectraPredictiveJunction.holdMillis, easing = LinearEasing)) { 1 }
             } else {
-                PetalMotion.backExit()
+                val from = tabIndex(initialState.destination.route)
+                val to = tabIndex(targetState.destination.route)
+                if (from >= 0 && to >= 0) PetalMotion.tabPopExit() else PetalMotion.backExit()
             }
             }
         },

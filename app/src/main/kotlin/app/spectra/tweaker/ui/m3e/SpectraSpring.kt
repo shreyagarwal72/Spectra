@@ -110,15 +110,14 @@ object PetalMotion {
     fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.defaultEffects()
 
     // Shared-axis style page transitions: position/scale use spatial specs, fades use effects specs.
+    // Incoming page is opaque and slides over; the page below drifts with parallax. No cross-fade,
+    // so text from two pages never overlaps.
     fun forwardEnter(): EnterTransition =
-        fadeIn(effectsDefault()) +
-            slideInHorizontally(spatialDefault()) { it / 10 } +
-            scaleIn(spatialDefault(), initialScale = 0.96f)
+        slideInHorizontally(spatialDefault()) { it }
 
-    // Only the TOP layer fades. The layer underneath stays opaque; cross-fading both layers dipped
-    // through the transparent window background mid-transition (the "shutter").
     fun forwardExit(): ExitTransition =
-        scaleOut(spatialDefault(), targetScale = 0.985f)
+        slideOutHorizontally(spatialDefault()) { -it / 4 } +
+            scaleOut(spatialDefault(), targetScale = 0.96f)
 
     // Same shape as the predictive back gesture: the top page shrinks and slides fully away while
     // the page below drifts in from a third of the width.
@@ -132,13 +131,24 @@ object PetalMotion {
 
     // Sibling tab switch (bottom bar): the page slides in the direction of the tab that was tapped,
     // in step with the liquid pill, instead of looking like a pushed page.
+    // Depth parallax: the top page travels the full width, the page under it moves a third as
+    // far, sits slightly smaller and dimmer. "forward" means the new tab is to the right.
     fun tabEnter(forward: Boolean): EnterTransition =
-        fadeIn(effectsDefault()) +
-            slideInHorizontally(spatialDefault()) { if (forward) it / 5 else -it / 5 }
+        slideInHorizontally(spatialDefault()) { if (forward) it else -it }
 
     fun tabExit(forward: Boolean): ExitTransition =
-        fadeOut(effectsFast()) +
-            slideOutHorizontally(spatialDefault()) { if (forward) -it / 5 else it / 5 }
+        slideOutHorizontally(spatialDefault()) { if (forward) -it / 3 else it / 3 } +
+            scaleOut(spatialDefault(), targetScale = 0.90f) +
+            fadeOut(effectsDefault(), targetAlpha = 0.5f)
+
+    // Popping back to Home draws the leaving page on top, so the depth roles swap.
+    fun tabPopEnter(): EnterTransition =
+        slideInHorizontally(spatialDefault()) { -it / 3 } +
+            scaleIn(spatialDefault(), initialScale = 0.90f) +
+            fadeIn(effectsDefault(), initialAlpha = 0.5f)
+
+    fun tabPopExit(): ExitTransition =
+        slideOutHorizontally(spatialDefault()) { it }
 
     // Expand/collapse used for revealing content in place (sections, disclosure rows, banners).
     fun expandEnter(): EnterTransition =

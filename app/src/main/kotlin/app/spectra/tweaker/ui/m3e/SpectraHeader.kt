@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.foundation.basicMarquee
 import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -211,26 +212,22 @@ private fun HeaderTitleBlock(
     maxSubtitleLines: Int = Int.MAX_VALUE,
 ) {
     Column(modifier = Modifier.fillMaxWidth().clipToBounds()) {
-        val baseTitleStyle = when {
-            hasBack && title.length > 22 -> MaterialTheme.typography.titleMedium
-            title.length > 22 -> MaterialTheme.typography.titleLarge
-            else -> PetalText.pageTitle
-        }
+        val baseTitleStyle = PetalText.pageTitle
         Text(
             text = title,
             style = baseTitleStyle.copy(fontWeight = FontWeight.ExtraBold),
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = maxTitleLines,
-            softWrap = maxTitleLines > 1,
-            modifier = Modifier.fillMaxWidth(),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
         )
         if (!subtitle.isNullOrBlank()) {
             Text(
                 text = subtitle,
                 style = PetalText.pageSubtitle,
-                maxLines = maxSubtitleLines,
-                softWrap = true,
-                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
             )
         }
     }

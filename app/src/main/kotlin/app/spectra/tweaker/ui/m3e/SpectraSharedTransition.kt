@@ -142,8 +142,8 @@ fun Modifier.spectraHeaderShared(): Modifier {
         this@spectraHeaderShared.sharedBounds(
             sharedContentState = rememberSharedContentState(key = "spectra_header"),
             animatedVisibilityScope = animated,
-            enter = fadeIn(PetalSpring.defaultEffects()),
-            exit = fadeOut(PetalSpring.fastEffects()),
+            enter = fadeIn(tween(180, delayMillis = 90)),
+            exit = fadeOut(tween(90)),
             boundsTransform = { _, _ ->
                 if (reduce || PetalSpring.reduceMotion || SpectraPredictiveJunction.gestureDismissed) {
                     snap()
