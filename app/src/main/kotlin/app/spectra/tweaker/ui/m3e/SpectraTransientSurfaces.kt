@@ -351,6 +351,10 @@ fun PetalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val blurState = rememberPetalBlurState(PetalBlurSurface.SHEETS)
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        SpectraDepth.openSheets++
+        onDispose { SpectraDepth.openSheets-- }
+    }
     LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,

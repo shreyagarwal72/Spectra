@@ -206,7 +206,9 @@ fun PetalGroup(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(rowCount) { index ->
-            content(index, petalGroupPositionFor(index, rowCount))
+            Box(Modifier.petalAppear(delayMillis = minOf(index, 8) * 30)) {
+                content(index, petalGroupPositionFor(index, rowCount))
+            }
         }
     }
 }
@@ -217,6 +219,10 @@ fun rememberPetalGroupPressScale(
     pressedScale: Float = 0.96f,
 ): Float {
     val pressed by interactionSource.collectIsPressedAsState()
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    androidx.compose.runtime.LaunchedEffect(pressed) {
+        if (pressed) haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+    }
     val scale by animateFloatAsState(
         targetValue = if (pressed) pressedScale else 1f,
         animationSpec = PetalSpring.quick(),
@@ -368,8 +374,11 @@ fun PetalGroupNavigationRow(
         icon = icon,
         title = title,
         position = position,
-        onClick = onClick,
-        modifier = modifier.alpha(if (enabled) 1f else 0.45f),
+        onClick = {
+            SpectraDepth.morphTitle = title
+            onClick()
+        },
+        modifier = modifier.spectraContainer("feat_$title", isPage = false).alpha(if (enabled) 1f else 0.45f),
         subtitle = subtitle.takeIf { it.isNotBlank() },
         iconContainer = container,
         iconTint = tint,

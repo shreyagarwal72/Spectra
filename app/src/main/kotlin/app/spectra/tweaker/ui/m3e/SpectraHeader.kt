@@ -211,6 +211,10 @@ private fun HeaderTitleBlock(
     maxTitleLines: Int = 2,
     maxSubtitleLines: Int = Int.MAX_VALUE,
 ) {
+    val collapsed = LocalHeaderCollapsed.current
+    val titleScale by androidx.compose.animation.core.animateFloatAsState(
+        if (collapsed) 0.82f else 1f, label = "headerTitleScale",
+    )
     Column(modifier = Modifier.fillMaxWidth().clipToBounds()) {
         val baseTitleStyle = PetalText.pageTitle
         Text(
@@ -219,9 +223,14 @@ private fun HeaderTitleBlock(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             softWrap = false,
-            modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
+            modifier = Modifier.fillMaxWidth().graphicsLayer {
+                scaleX = titleScale
+                scaleY = titleScale
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+            }.basicMarquee(iterations = Int.MAX_VALUE),
         )
         if (!subtitle.isNullOrBlank()) {
+            AnimatedVisibility(visible = !collapsed) {
             Text(
                 text = subtitle,
                 style = PetalText.pageSubtitle,
@@ -229,6 +238,7 @@ private fun HeaderTitleBlock(
                 softWrap = false,
                 modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
             )
+            }
         }
     }
 }

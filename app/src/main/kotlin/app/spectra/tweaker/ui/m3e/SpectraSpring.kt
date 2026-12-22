@@ -163,9 +163,13 @@ object PetalMotion {
  * scroll recycling, so list items don't replay when scrolled back into view.
  */
 @Composable
-fun Modifier.petalAppear(distance: Dp = 20.dp): Modifier {
+fun Modifier.petalAppear(distance: Dp = 20.dp, delayMillis: Int = 0): Modifier {
+    if (PetalSpring.reduceMotion) return this
     var shown by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
+    LaunchedEffect(Unit) {
+        if (!shown) kotlinx.coroutines.delay(delayMillis.toLong())
+        shown = true
+    }
     val alpha by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
         animationSpec = PetalSpring.defaultEffects(),
@@ -244,3 +248,12 @@ object SpectraHapticEngine {
         } catch (e: Throwable) { app.spectra.tweaker.utils.SpectraLog.w("SpectraSpring", "Handled Throwable", e) }
     }
 }
+
+/** Depth state shared between pages, sheets and the nav host. */
+object SpectraDepth {
+    /** Title of the feature row that was tapped, so its page can grow out of it. */
+    var morphTitle by androidx.compose.runtime.mutableStateOf<String?>(null)
+    var openSheets by androidx.compose.runtime.mutableIntStateOf(0)
+}
+
+val LocalHeaderCollapsed = androidx.compose.runtime.compositionLocalOf { false }

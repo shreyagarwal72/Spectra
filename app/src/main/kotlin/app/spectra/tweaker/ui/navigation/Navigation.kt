@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import app.spectra.tweaker.ui.m3e.spectraContainer
+import app.spectra.tweaker.ui.m3e.LocalHeaderCollapsed
+import app.spectra.tweaker.ui.m3e.SpectraDepth
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -158,11 +168,27 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         behindRoute = previousRoute,
         animatedVisibilityScope = this,
         content = {
+            var scrolled by remember { mutableFloatStateOf(0f) }
+            val scrollWatch = remember {
+                object : NestedScrollConnection {
+                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                        scrolled = if (available.y > 0f) 0f else (scrolled - consumed.y).coerceIn(0f, 240f)
+                        return Offset.Zero
+                    }
+                }
+            }
+            val route = entry.destination.route
+            val morph = if (route != null && tabIndex(route) < 0 && spectraRouteTitle(route) == SpectraDepth.morphTitle) {
+                Modifier.spectraContainer("feat_${SpectraDepth.morphTitle}", isPage = true)
+            } else {
+                Modifier
+            }
             androidx.compose.runtime.CompositionLocalProvider(
                 app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
+                LocalHeaderCollapsed provides (scrolled > 120f),
             ) {
                 val pageColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
-                Box(Modifier.fillMaxSize().background(pageColor).tabSwipe(navController, entry.destination.route)) {
+                Box(morph.nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, entry.destination.route)) {
                     content()
                 }
             }
@@ -230,6 +256,10 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
     }
 }
 
+/** Pages that grow out of a tile or row fade instead of sliding. */
+private fun isMorph(route: String?): Boolean = route == Screen.Category.route ||
+    (route != null && tabIndex(route) < 0 && spectraRouteTitle(route) == SpectraDepth.morphTitle)
+
 /** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
 private fun spectraRouteTitle(route: String): String {
     SpectraAllFeatures.firstOrNull { it.route == route }?.let { return it.title }
@@ -295,20 +325,26 @@ fun SpectraNavHost(
                 scrim = Color.Transparent,
             ),
     ) {
-    androidx.compose.animation.SharedTransitionLayout {
+    val receded = SpectraDepth.openSheets > 0 || SpectraSearchState.active
+    val recede by animateFloatAsState(
+        targetValue = if (receded && !PetalSpring.reduceMotion) 0.94f else 1f,
+        animationSpec = PetalSpring.defaultSpatial(),
+        label = "depthRecede",
+    )
+    androidx.compose.animation.SharedTransitionLayout(Modifier.graphicsLayer { scaleX = recede; scaleY = recede }) {
     androidx.compose.runtime.CompositionLocalProvider(app.spectra.tweaker.ui.m3e.LocalSpectraSharedScope provides this) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
         enterTransition = {
-            if (targetState.destination.route == Screen.Category.route) fadeIn(tween(60)) else {
+            if (isMorph(targetState.destination.route)) fadeIn(tween(60)) else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabEnter(to > from) else PetalMotion.forwardEnter()
             }
         },
         exitTransition = {
-            if (targetState.destination.route == Screen.Category.route) fadeOut(tween(280, delayMillis = 60)) else {
+            if (isMorph(targetState.destination.route)) fadeOut(tween(280, delayMillis = 60)) else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabExit(to > from) else PetalMotion.forwardExit()
@@ -316,14 +352,14 @@ fun SpectraNavHost(
         },
         // Every pop (system back, bar back button, Home tab) uses the same motion as the gesture.
         popEnterTransition = {
-            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeIn(tween(220)) else {
+            if (isMorph(initialState.destination.route) && !SpectraPredictiveJunction.gestureDismissed) fadeIn(tween(220)) else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None else if (from >= 0 && to >= 0) PetalMotion.tabPopEnter() else PetalMotion.backEnter()
             }
         },
         popExitTransition = {
-            if (initialState.destination.route == Screen.Category.route && !SpectraPredictiveJunction.gestureDismissed) fadeOut(tween(220, delayMillis = 60)) else {
+            if (isMorph(initialState.destination.route) && !SpectraPredictiveJunction.gestureDismissed) fadeOut(tween(220, delayMillis = 60)) else {
             if (SpectraPredictiveJunction.gestureDismissed) {
                 // The gesture already animated the card; this is only a hold (1px, invisible) that
                 // keeps it composed while its release tail plays, since the pop happens at release.
