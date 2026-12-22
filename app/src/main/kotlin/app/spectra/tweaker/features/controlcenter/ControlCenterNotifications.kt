@@ -602,7 +602,7 @@ private fun CcNotifCard(
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
-    var widthPx by remember { mutableFloatStateOf(1f) }
+    var widthPx by remember { mutableStateOf(1f) }
     var hapticFired by remember(n.key) { mutableStateOf(false) }
     var expanded by remember(n.key) { mutableStateOf(false) }
     val chevronRot by animateFloatAsState(
