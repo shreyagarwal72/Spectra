@@ -609,7 +609,10 @@ fun FreezerScreen(navController: NavController) {
                 SettingToggleRow(
                     label = stringResource(R.string.freezer_auto_freeze),
                     checked = settings.autoFreeze,
-                    onCheckedChange = { v -> scope.launch { FreezerStore.update { it.copy(settings = it.settings.copy(autoFreeze = v)) } } },
+                    onCheckedChange = { v ->
+                        if (v) app.spectra.tweaker.services.SpectraForegroundService.start(context)
+                        scope.launch { FreezerStore.update { it.copy(settings = it.settings.copy(autoFreeze = v)) } }
+                    },
                 )
                 if (settings.autoFreeze) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {

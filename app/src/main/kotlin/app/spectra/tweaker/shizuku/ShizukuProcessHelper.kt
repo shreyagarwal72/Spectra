@@ -42,9 +42,14 @@ object ShizukuProcessHelper {
         return try {
             val process = newProcess(arrayOf("sh", "-c", command))
                 ?: return Triple(-1, "", "Shizuku process unavailable")
+            // Drain stderr in parallel: a full stderr pipe would otherwise block the command forever.
+            var err = ""
+            val errReader = kotlin.concurrent.thread {
+                err = runCatching { process.errorStream.bufferedReader().readText() }.getOrDefault("")
+            }
             val out = process.inputStream.bufferedReader().readText()
-            val err = process.errorStream.bufferedReader().readText()
             val code = process.waitFor()
+            errReader.join()
             Triple(code, out.trim(), err.trim())
         } catch (e: Exception) {
             Triple(-1, "", e.message ?: "Command failed")

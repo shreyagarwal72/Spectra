@@ -42,6 +42,7 @@ class SpectraForegroundService : Service() {
     private lateinit var flowEngine:            FlowEngine
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val autoFreezeReceiver = app.spectra.tweaker.features.freezer.AutoFreezeReceiver()
 
     // Tracks observation job to prevent stacking duplicate collectors on multiple onStartCommand calls
     private var observeJob: Job? = null
@@ -59,6 +60,15 @@ class SpectraForegroundService : Service() {
         chargeLimitManager    = ChargeLimitManager(this)
         flowEngine            = FlowEngine(this)
         SecurityReceivers.register(this)
+        // Auto-freeze must not depend on the accessibility service being enabled.
+        androidx.core.content.ContextCompat.registerReceiver(
+            this, autoFreezeReceiver,
+            android.content.IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            },
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -203,6 +213,7 @@ class SpectraForegroundService : Service() {
         volumeBoosterManager.release(); securityMotionManager.stop(); chargeLimitManager.stop()
         flowEngine.stop()
         SecurityReceivers.unregister(this)
+        runCatching { unregisterReceiver(autoFreezeReceiver) }
         KeepScreenOnTileService.releaseWakeLock()
     }
 
@@ -329,6 +340,7 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
                 flowsEnabled,
+                app.spectra.tweaker.features.freezer.FreezerStore.load().settings.autoFreeze,
                 app.spectra.tweaker.features.sos.SimStateReceiver.isEnabled(context),
                 app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver.isEnabled(context),
                 app.spectra.tweaker.features.sos.EmergencySosManager.isLowBatteryPingEnabled(context),

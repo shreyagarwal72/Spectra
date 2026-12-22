@@ -41,6 +41,12 @@ object DebloaterHelper {
             Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
                 ?.substringBefore('/')?.takeIf { it.isNotBlank() }?.let { out += it }
         }
+        // Removing the current dialer or SMS app can cut off calls and messages.
+        runCatching { android.provider.Telephony.Sms.getDefaultSmsPackage(context)?.let { out += it } }
+        runCatching {
+            context.getSystemService(android.telecom.TelecomManager::class.java)
+                ?.defaultDialerPackage?.let { out += it }
+        }
         return out
     }
 }

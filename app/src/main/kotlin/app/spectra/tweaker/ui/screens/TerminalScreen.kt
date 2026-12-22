@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.runtime.DisposableEffect
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -104,13 +105,15 @@ fun TerminalScreen(navController: NavController) {
         )
     }
     var commandHistory by remember {
-        mutableStateOf(sp.getStringSet("history", emptySet())?.toList() ?: emptyList())
+        mutableStateOf(sp.getString("history_ordered", "").orEmpty().lines().filter { it.isNotBlank() })
     }
     var showBookmarksSheet by remember { mutableStateOf(false) }
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var command by remember { mutableStateOf("") }
     var running by remember { mutableStateOf(false) }
+    val activeProcess = remember { java.util.concurrent.atomic.AtomicReference<Process?>(null) }
+    DisposableEffect(Unit) { onDispose { activeProcess.getAndSet(null)?.destroy() } }
 
     val lines = remember {
         mutableStateListOf(
@@ -132,7 +135,7 @@ fun TerminalScreen(navController: NavController) {
         if (trimmed.isEmpty()) return
         val next = (listOf(trimmed) + commandHistory.filterNot { it == trimmed }).take(25)
         commandHistory = next
-        sp.edit().putStringSet("history", next.toSet()).apply()
+        sp.edit().putString("history_ordered", next.joinToString("\n")).apply()
     }
 
     fun runCommand(raw: String) {
@@ -145,16 +148,26 @@ fun TerminalScreen(navController: NavController) {
         running = true
         scope.launch {
             val output = withContext(Dispatchers.IO) {
-                if (shizukuMode && ShizukuManager.isReady()) {
-                    ShizukuProcessHelper.runCommandWithOutput(cmd).second
-                } else {
+                runCatching {
+                    val argv = arrayOf("sh", "-c", "exec 2>&1\n$cmd")
+                    val p = if (shizukuMode && ShizukuManager.isReady()) {
+                        ShizukuProcessHelper.newProcess(argv)
+                    } else {
+                        ProcessBuilder(*argv).start()
+                    } ?: error("Shizuku process unavailable")
+                    activeProcess.set(p)
+                    // Keep only the tail so endless commands cannot run out of memory.
+                    val tail = ArrayDeque<String>()
                     runCatching {
-                        val p = ProcessBuilder("sh", "-c", cmd).redirectErrorStream(true).start()
-                        val text = p.inputStream.bufferedReader().readText()
+                        p.inputStream.bufferedReader().forEachLine {
+                            tail.addLast(it)
+                            if (tail.size > 1000) tail.removeFirst()
+                        }
                         p.waitFor()
-                        text
-                    }.getOrElse { "Error: ${it.message}" }
-                }
+                    }
+                    if (activeProcess.getAndSet(null) == null) tail.addLast("(stopped)")
+                    tail.joinToString("\n")
+                }.getOrElse { "Error: ${it.message}" }
             }
             if (output.isBlank()) {
                 lines.add(TerminalLine("(done)", LineType.SUCCESS))
@@ -255,6 +268,13 @@ fun TerminalScreen(navController: NavController) {
                 ) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val presets = listOf("id", "pm list packages -3", "dumpsys battery", "getprop ro.build.version.release", "wm density")
+                        if (running) item {
+                            PetalFilterChip(
+                                selected = true,
+                                onClick = { activeProcess.getAndSet(null)?.destroy() },
+                                label = { Text("Stop", style = PetalText.caption) },
+                            )
+                        }
                         items(presets) { preset ->
                             PetalFilterChip(
                                 selected = false,
