@@ -29,6 +29,7 @@ class ArmedModeTileService : TileService() {
         SimStateReceiver.setEnabled(this, armed)
         ChargerTamperReceiver.setEnabled(this, armed)
         EmergencySosManager.setLowBatteryPingEnabled(this, armed)
+        if (armed) runCatching { app.spectra.tweaker.services.SpectraForegroundService.start(this) }
         syncTile()
     }
 

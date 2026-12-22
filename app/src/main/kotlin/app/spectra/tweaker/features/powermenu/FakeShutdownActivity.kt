@@ -338,7 +338,7 @@ class FakeShutdownActivity : FragmentActivity() {
         pinError = null
         pinInput += digit
         val targetLen = configuredPin.length.coerceAtLeast(4)
-        if (duressPin.isNotBlank() && pinInput == duressPin && duressPin != configuredPin) {
+        if (duressPin.isNotBlank() && pinInput == duressPin && !configuredPin.startsWith(duressPin)) {
             closePinPad()
             EmergencySosManager.triggerSos(
                 applicationContext,

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
+import app.spectra.tweaker.features.securitymotion.SecurityMotionSiren
+import app.spectra.tweaker.services.SpectraForegroundService
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,62 +58,16 @@ fun SecurityMotionScreen(navController: NavController) {
     val alarmUri by AppPreferences.get(AppPreferences.SECURITY_MOTION_ALARM_URI, "").collectAsState("")
     var sliderVal by remember { mutableFloatStateOf(0.5f) }
     LaunchedEffect(sensitivity) { sliderVal = sensitivity }
-    var alarmActive by remember { mutableStateOf(false) }
-    var countdown by remember { mutableIntStateOf(0) }
-    var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    val alarmActive by SecurityMotionSiren.ringing.collectAsState()
 
-    DisposableEffect(Unit) { onDispose { mediaPlayer?.release() } }
-
-    fun playAlarm() {
-        if (!soundEnabled) return
-        try {
-            val uri = if (alarmUri.isNotEmpty()) Uri.parse(alarmUri)
-            else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: return
-            mediaPlayer?.release()
-            mediaPlayer = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build(),
-                )
-                setDataSource(context, uri)
-                isLooping = true
-                prepare()
-                start()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    fun stopAlarm() {
-        try {
-            mediaPlayer?.stop()
-            mediaPlayer?.release()
-            mediaPlayer = null
-        } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SecurityMotionScreen", "Handled Exception", e) }
-    }
+    fun playAlarm() = SecurityMotionSiren.start(context, alarmUri)
+    fun stopAlarm() = SecurityMotionSiren.stop()
 
     val soundPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.toString()?.let { scope.launch { AppPreferences.set(AppPreferences.SECURITY_MOTION_ALARM_URI, it) } }
     }
 
-    LaunchedEffect(enabled) {
-        if (enabled) {
-            countdown = 5
-            while (countdown > 0) {
-                delay(1000)
-                countdown--
-            }
-            alarmActive = true
-        } else {
-            alarmActive = false
-            countdown = 0
-            stopAlarm()
-        }
-    }
-
-    LaunchedEffect(alarmActive) {
-        if (alarmActive) playAlarm() else stopAlarm()
-    }
+    LaunchedEffect(enabled) { if (enabled) SpectraForegroundService.start(context) }
 
     val sensLabel = when {
         sliderVal < 0.3f -> "Low"
@@ -137,33 +90,19 @@ fun SecurityMotionScreen(navController: NavController) {
         ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
-                    title = when {
-                        countdown > 0 -> "Arming in ${countdown}s"
-                        alarmActive -> "ALARM — Device Moved!"
-                        else -> "Motion Guard"
-                    },
-                    subtitle = when {
-                        countdown > 0 -> "Place your device on a flat surface"
-                        alarmActive -> "Movement detected while armed"
-                        else -> "Sound alarm if device is moved"
-                    },
+                    title = if (alarmActive) "ALARM: Device Moved!" else "Motion Guard",
+                    subtitle = if (alarmActive) "Movement detected while armed" else "Sound alarm if the locked phone is moved",
                     statusText = when {
                         alarmActive -> "Alarm Triggered"
-                        countdown > 0 -> "Arming (${countdown}s)"
                         enabled -> "Armed"
                         else -> "Disarmed"
                     },
-                    icon = when {
-                        alarmActive -> Icons.Rounded.Warning
-                        countdown > 0 -> Icons.Rounded.Timer
-                        else -> Icons.Rounded.Security
-                    },
+                    icon = if (alarmActive) Icons.Rounded.Warning else Icons.Rounded.Security,
                     statusActive = enabled || alarmActive,
                     actionLabel = if (alarmActive) "Stop Alarm" else null,
                     onActionClick = if (alarmActive) {
                         {
                             scope.launch { AppPreferences.set(AppPreferences.SECURITY_MOTION_ENABLED, false) }
-                            alarmActive = false
                             stopAlarm()
                         }
                     } else null,
@@ -243,8 +182,7 @@ fun SecurityMotionScreen(navController: NavController) {
                                     danger = true,
                                     onClick = {
                                         scope.launch { AppPreferences.set(AppPreferences.SECURITY_MOTION_ENABLED, false) }
-                                        alarmActive = false
-                                        stopAlarm()
+                                                    stopAlarm()
                                     },
                                 )
                             }
@@ -256,8 +194,8 @@ fun SecurityMotionScreen(navController: NavController) {
             item(key = "info") {
                 PetalInfoCard(
                     icon = Icons.Rounded.Info,
-                    title = "5-Second Arm Delay",
-                    subtitle = "After enabling, you have 5 seconds to place the device. The alarm will sound and your screen will alert you if motion is detected.",
+                    title = "Arms when locked",
+                    subtitle = "Lock the phone and set it down. Moving it sounds the alarm; unlocking stops it.",
                     isError = false,
                 )
             }

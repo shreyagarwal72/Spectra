@@ -164,6 +164,12 @@ class SpectraForegroundService : Service() {
                 AppPreferences.get(AppPreferences.SECURITY_MOTION_ENABLED, false).collect { enabled ->
                     if (enabled) {
                         securityMotionManager.onMotionDetected = {
+                            scope.launch(Dispatchers.Main) {
+                                if (AppPreferences.get(AppPreferences.SECURITY_MOTION_SOUND_ENABLED, true).first()) {
+                                    val uri = AppPreferences.get(AppPreferences.SECURITY_MOTION_ALARM_URI, "").first()
+                                    app.spectra.tweaker.features.securitymotion.SecurityMotionSiren.start(applicationContext, uri)
+                                }
+                            }
                             val nm = getSystemService(NotificationManager::class.java)
                             nm?.notify(SECURITY_NOTIF_ID,
                                 NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
@@ -174,7 +180,12 @@ class SpectraForegroundService : Service() {
                                     .setAutoCancel(true).build())
                         }
                         securityMotionManager.start()
-                    } else securityMotionManager.stop()
+                    } else {
+                        securityMotionManager.stop()
+                        kotlinx.coroutines.withContext(Dispatchers.Main) {
+                            app.spectra.tweaker.features.securitymotion.SecurityMotionSiren.stop()
+                        }
+                    }
                 }
             }
             launch { AppPreferences.get(AppPreferences.FLOWS_JSON, "").collect { flowEngine.update(FlowCodec.decode(it)) } }
@@ -318,6 +329,9 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
                 flowsEnabled,
+                app.spectra.tweaker.features.sos.SimStateReceiver.isEnabled(context),
+                app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver.isEnabled(context),
+                app.spectra.tweaker.features.sos.EmergencySosManager.isLowBatteryPingEnabled(context),
             ).any { it }
 
             if (anyEnabled) {

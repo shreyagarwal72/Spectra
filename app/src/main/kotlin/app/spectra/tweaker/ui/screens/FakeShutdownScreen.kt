@@ -133,7 +133,18 @@ fun FakeShutdownScreen(navController: NavController) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val value = if (pinDraft.length >= 4) pinDraft else ""
+                        val other = if (isDuress) pin else duressPin
+                        val clash = pinDraft.isNotEmpty() && other.isNotEmpty() &&
+                            (pinDraft.startsWith(other) || other.startsWith(pinDraft))
+                        if ((pinDraft.isNotEmpty() && pinDraft.length < 4) || clash) {
+                            android.widget.Toast.makeText(
+                                context,
+                                if (clash) "The two PINs must not start the same way" else "Use at least 4 digits",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                            return@TextButton
+                        }
+                        val value = pinDraft
                         val key = if (isDuress) AppPreferences.FAKE_SHUTDOWN_DURESS_PIN else AppPreferences.FAKE_SHUTDOWN_PIN
                         scope.launch { AppPreferences.set(key, value) }
                         pinDialogMode = null

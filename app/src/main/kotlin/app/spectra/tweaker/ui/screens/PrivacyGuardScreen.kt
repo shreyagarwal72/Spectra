@@ -184,6 +184,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             checked = simGuardOn,
                             onCheckedChange = {
                                 simGuardOn = it
+                                if (it) app.spectra.tweaker.services.SpectraForegroundService.start(context)
                                 app.spectra.tweaker.features.sos.SimStateReceiver.setEnabled(context, it)
                             },
                         )
@@ -194,6 +195,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             checked = chargerGuardOn,
                             onCheckedChange = {
                                 chargerGuardOn = it
+                                if (it) app.spectra.tweaker.services.SpectraForegroundService.start(context)
                                 app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver.setEnabled(context, it)
                             },
                         )
@@ -204,6 +206,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             checked = lowBatPingOn,
                             onCheckedChange = {
                                 lowBatPingOn = it
+                                if (it) app.spectra.tweaker.services.SpectraForegroundService.start(context)
                                 app.spectra.tweaker.features.sos.EmergencySosManager.setLowBatteryPingEnabled(context, it)
                             },
                         )

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import app.spectra.tweaker.ui.screens.SecurityGate
 import app.spectra.tweaker.ui.m3e.spectraContainer
 import app.spectra.tweaker.ui.m3e.LocalHeaderCollapsed
 import app.spectra.tweaker.ui.m3e.SpectraDepth
@@ -404,12 +405,12 @@ fun SpectraNavHost(
         composable(Screen.ChargingAnimation.route)  { entry -> PredictiveScreen(navController, entry) { ChargingAnimationScreen(navController) } }
         composable(Screen.VolumeBooster.route)      { entry -> PredictiveScreen(navController, entry) { VolumeBoosterScreen(navController) } }
         composable(Screen.MusicLeveler.route)       { entry -> PredictiveScreen(navController, entry) { MusicLevelerScreen(navController) } }
-        composable(Screen.SecurityMotion.route)     { entry -> PredictiveScreen(navController, entry) { SecurityMotionScreen(navController) } }
+        composable(Screen.SecurityMotion.route)     { entry -> PredictiveScreen(navController, entry) { SecurityGate(navController) { SecurityMotionScreen(navController) } } }
         composable(Screen.IntruderSelfie.route)     { entry -> PredictiveScreen(navController, entry) { IntruderSelfieScreen(navController) } }
         composable(Screen.WalkieTalkie.route)       { entry -> PredictiveScreen(navController, entry) { WalkieTalkieScreen(navController) } }
         composable(Screen.Compass.route)            { entry -> PredictiveScreen(navController, entry) { CompassScreen(navController) } }
         composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(navController, entry) { FakeCallScreen(navController) } }
-        composable(Screen.FakeShutdown.route)       { entry -> PredictiveScreen(navController, entry) { FakeShutdownScreen(navController) } }
+        composable(Screen.FakeShutdown.route)       { entry -> PredictiveScreen(navController, entry) { SecurityGate(navController) { FakeShutdownScreen(navController) } } }
         composable(Screen.CustomQSTiles.route)      { entry -> PredictiveScreen(navController, entry) { CustomQSTilesScreen(navController) } }
         composable(Screen.Widgets.route)                 { entry -> PredictiveScreen(navController, entry) { WidgetSettingsContent(onBack = { navController.popBackStack() }) } }
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry) { ChargeLimitScreen(navController) } }
@@ -425,7 +426,7 @@ fun SpectraNavHost(
         composable(Screen.ApkAuditor.route)         { entry -> PredictiveScreen(navController, entry) { ApkAuditorScreen(navController) } }
         composable(Screen.DisplayScaling.route)     { entry -> PredictiveScreen(navController, entry) { DisplayScalingScreen(navController) } }
         composable(Screen.LanInspector.route)       { entry -> PredictiveScreen(navController, entry) { LanInspectorScreen(navController) } }
-        composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry) { PrivacyGuardScreen(navController) } }
+        composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry) { SecurityGate(navController) { PrivacyGuardScreen(navController) } } }
         composable(Screen.Debloater.route)          { entry -> PredictiveScreen(navController, entry) { DebloaterScreen(navController) } }
         composable(Screen.Freezer.route)            { entry -> PredictiveScreen(navController, entry) { FreezerScreen(navController) } }
         composable(Screen.ThemePatcher.route)       { entry -> PredictiveScreen(navController, entry) { ThemePatcherScreen(navController) } }
