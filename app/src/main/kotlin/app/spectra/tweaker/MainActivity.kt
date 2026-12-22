@@ -7,12 +7,16 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.compose.runtime.SideEffect
+import android.view.View
+import android.os.SystemClock
 import android.view.Display
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -49,8 +53,6 @@ import app.spectra.tweaker.ui.m3e.GSFlexPreset
 import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
-import app.spectra.tweaker.ui.m3e.SpectraQuantumSplashScreen
-import app.spectra.tweaker.ui.m3e.SpectraSplashState
 import app.spectra.tweaker.ui.m3e.spectraTapSounds
 import app.spectra.tweaker.ui.navigation.Screen
 import app.spectra.tweaker.ui.navigation.SpectraNavHost
@@ -64,6 +66,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 const val EXTRA_OPEN_AI = "open_ai"
 private const val SPECTRA_REVIEWS_URL = "https://spectra-tweaker.pages.dev/reviews"
 private const val RATING_INSTALL_DELAY_MS = 3L * 24 * 60 * 60 * 1000
+
+private const val SPLASH_ICON_MS = 600L
+private const val SPLASH_EXIT_MS = 300L
+private const val SPLASH_MAX_HOLD_MS = 1500L
 
 class MainActivity : ComponentActivity() {
     override fun onResume() {
@@ -110,27 +116,55 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var firstScreenReady = false
+    private var launchAnimationOn = true
+
+    /** Prism Burst: the splash logo grows and fades while the app rises into place behind it. */
+    private fun playPrismBurstExit(provider: SplashScreenViewProvider) {
+        try {
+            provider.view.isClickable = false
+            provider.view.isFocusable = false
+            // Let the icon finish drawing before it leaves.
+            val remaining = if (launchAnimationOn) {
+                (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
+                    System.currentTimeMillis()).coerceIn(0L, SPLASH_ICON_MS)
+            } else {
+                0L
+            }
+            provider.view.postDelayed({
+                try {
+                    if (launchAnimationOn) {
+                        // Some devices show no splash icon, and reading it then throws.
+                        runCatching {
+                            provider.iconView.animate()
+                                .scaleX(1.9f).scaleY(1.9f).alpha(0f)
+                                .setDuration(SPLASH_EXIT_MS)
+                                .start()
+                        }
+                        val content = findViewById<View>(android.R.id.content)
+                        content.translationY = 24f * resources.displayMetrics.density
+                        content.animate().translationY(0f).setDuration(SPLASH_EXIT_MS).start()
+                    }
+                    provider.view.animate().alpha(0f).setDuration(SPLASH_EXIT_MS)
+                        .withEndAction { runCatching { provider.remove() } }
+                        .start()
+                } catch (_: Throwable) {
+                    runCatching { provider.remove() }
+                }
+            }, remaining)
+        } catch (_: Throwable) {
+            runCatching { provider.remove() }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
-        splashScreen.setOnExitAnimationListener { provider ->
-            try {
-                provider.view.isClickable = false
-                provider.view.isFocusable = false
-                val remaining = (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
-                    System.currentTimeMillis()).coerceIn(0L, 900L)
-                provider.view.postDelayed({
-                    try {
-                        provider.view.animate().alpha(0f).setDuration(200L)
-                            .withEndAction { runCatching { provider.remove() } }
-                            .start()
-                    } catch (_: Throwable) {
-                        runCatching { provider.remove() }
-                    }
-                }, remaining)
-            } catch (_: Throwable) {
-                runCatching { provider.remove() }
-            }
+        // Hold the system splash until the first real screen is chosen, with a cap so it can never get stuck.
+        val splashStartedAt = SystemClock.uptimeMillis()
+        splashScreen.setKeepOnScreenCondition {
+            !firstScreenReady && SystemClock.uptimeMillis() - splashStartedAt < SPLASH_MAX_HOLD_MS
         }
+        splashScreen.setOnExitAnimationListener { playPrismBurstExit(it) }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         enableHighestRefreshRate()
@@ -233,7 +267,6 @@ class MainActivity : ComponentActivity() {
                 iconStyleSolid = iconStyleSolid,
                 legacySliderUi = legacySliderUi,
             ) {
-                var showSplash by remember { mutableStateOf(false) }
                 // Saveable so that rotation or a theme change keeps the screen after its prefs are written.
                 var welcomeDecided by rememberSaveable { mutableStateOf(false) }
                 var showWelcome by rememberSaveable { mutableStateOf(false) }
@@ -242,16 +275,14 @@ class MainActivity : ComponentActivity() {
                 var showRatingPrompt by rememberSaveable { mutableStateOf(false) }
                 var ratingPromptChecked by rememberSaveable { mutableStateOf(false) }
 
-                LaunchedEffect(launchAnimationState) {
-                    val enabled = launchAnimationState ?: return@LaunchedEffect
-                    showSplash = enabled && !SpectraSplashState.hasShownThisSession
+                SideEffect {
+                    launchAnimationOn = launchAnimationState ?: true
+                    firstScreenReady = welcomeDecided
                 }
 
-                // Decided once, after the splash.
-                LaunchedEffect(launchAnimationState, showSplash, firstLaunchDone, lastSeenVersionCode, lastSeenVersionName) {
-                    if (welcomeDecided || showSplash) return@LaunchedEffect
-                    val animationEnabled = launchAnimationState ?: return@LaunchedEffect
-                    if (animationEnabled && !SpectraSplashState.hasShownThisSession) return@LaunchedEffect
+                // Decided once, as soon as the saved values load.
+                LaunchedEffect(firstLaunchDone, lastSeenVersionCode, lastSeenVersionName) {
+                    if (welcomeDecided) return@LaunchedEffect
                     val launchedBefore = firstLaunchDone ?: return@LaunchedEffect
                     val seenCode = lastSeenVersionCode ?: return@LaunchedEffect
                     val seenName = lastSeenVersionName ?: return@LaunchedEffect
@@ -269,8 +300,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Show a one-time rating prompt after the first update or 3+ days after install.
-                LaunchedEffect(welcomeDecided, showSplash, showWelcome, ratingPromptDone, welcomeIsUpdate) {
-                    if (ratingPromptChecked || !welcomeDecided || showSplash || showWelcome) return@LaunchedEffect
+                LaunchedEffect(welcomeDecided, showWelcome, ratingPromptDone, welcomeIsUpdate) {
+                    if (ratingPromptChecked || !welcomeDecided || showWelcome) return@LaunchedEffect
                     val done = ratingPromptDone ?: return@LaunchedEffect
                     ratingPromptChecked = true
                     if (done || startRoute != Screen.Home.route) return@LaunchedEffect
@@ -293,7 +324,7 @@ class MainActivity : ComponentActivity() {
 
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).spectraTapSounds()) {
                     AnimatedVisibility(
-                        visible = welcomeDecided && !showSplash && !showWelcome,
+                        visible = welcomeDecided && !showWelcome,
                         enter = fadeIn(tween(300)),
                     ) {
                         val navController = androidx.navigation.compose.rememberNavController()
@@ -315,12 +346,6 @@ class MainActivity : ComponentActivity() {
                             isUpdate = welcomeIsUpdate,
                             previousVersionName = welcomePreviousVersion.ifEmpty { null },
                             onFinished = { showWelcome = false },
-                        )
-                    }
-
-                    if (showSplash) {
-                        SpectraQuantumSplashScreen(
-                            onFinished = { showSplash = false },
                         )
                     }
 
