@@ -440,8 +440,8 @@ fun SettingsScreen(navController: NavController) {
                     )
 
                     PetalSettingsToggleRow(
-                        title = "Quantum Launch Animation",
-                        subtitle = "Spectra glyph stream + emblem on cold start",
+                        title = "Launch Animation",
+                        subtitle = "Prism Burst transition when the app opens",
                         icon = SpectraIcons.RocketLaunch,
                         checked = launchAnimationEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_ENABLED, it) } },

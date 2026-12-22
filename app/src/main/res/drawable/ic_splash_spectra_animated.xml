@@ -4,7 +4,7 @@
   1. Soft Material You badge springs open while rotating into place
   2. Incoming beam shoots into the center
   3. Spectra Prism pops in with overshoot
-  4. Three spectral rays fan out staggered from the prism (900ms total)
+  4. Three spectral rays fan out staggered from the prism (600ms total)
 -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -12,20 +12,20 @@
 
     <target android:name="cookie">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="900">
+            <objectAnimator android:duration="600">
                 <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0.2" />
-                    <keyframe android:fraction="0.48" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.62" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0.2" />
-                    <keyframe android:fraction="0.48" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.62" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="-90" />
-                    <keyframe android:fraction="0.75" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    <keyframe android:fraction="0.96" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
                     <keyframe android:fraction="1" android:value="0" />
                 </propertyValuesHolder>
             </objectAnimator>
@@ -34,17 +34,17 @@
 
     <target android:name="beam">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="900">
+            <objectAnimator android:duration="600">
                 <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0" />
-                    <keyframe android:fraction="0.14" android:value="0" />
-                    <keyframe android:fraction="0.40" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    <keyframe android:fraction="0.18" android:value="0" />
+                    <keyframe android:fraction="0.51" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0.5" />
-                    <keyframe android:fraction="0.14" android:value="0.5" />
-                    <keyframe android:fraction="0.40" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.18" android:value="0.5" />
+                    <keyframe android:fraction="0.51" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
             </objectAnimator>
@@ -53,23 +53,23 @@
 
     <target android:name="prism">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="900">
+            <objectAnimator android:duration="600">
                 <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0" />
-                    <keyframe android:fraction="0.18" android:value="0" />
-                    <keyframe android:fraction="0.48" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.23" android:value="0" />
+                    <keyframe android:fraction="0.62" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0" />
-                    <keyframe android:fraction="0.18" android:value="0" />
-                    <keyframe android:fraction="0.48" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.23" android:value="0" />
+                    <keyframe android:fraction="0.62" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="-25" />
-                    <keyframe android:fraction="0.18" android:value="-25" />
-                    <keyframe android:fraction="0.55" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    <keyframe android:fraction="0.23" android:value="-25" />
+                    <keyframe android:fraction="0.71" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
                     <keyframe android:fraction="1" android:value="0" />
                 </propertyValuesHolder>
             </objectAnimator>
@@ -78,17 +78,17 @@
 
     <target android:name="ray_top">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="900">
+            <objectAnimator android:duration="600">
                 <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0" />
-                    <keyframe android:fraction="0.32" android:value="0" />
-                    <keyframe android:fraction="0.62" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.41" android:value="0" />
+                    <keyframe android:fraction="0.79" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0.6" />
-                    <keyframe android:fraction="0.32" android:value="0.6" />
-                    <keyframe android:fraction="0.62" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.41" android:value="0.6" />
+                    <keyframe android:fraction="0.79" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
             </objectAnimator>
@@ -97,17 +97,17 @@
 
     <target android:name="ray_mid">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="900">
+            <objectAnimator android:duration="600">
                 <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0" />
-                    <keyframe android:fraction="0.40" android:value="0" />
-                    <keyframe android:fraction="0.70" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.51" android:value="0" />
+                    <keyframe android:fraction="0.90" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0.6" />
-                    <keyframe android:fraction="0.40" android:value="0.6" />
-                    <keyframe android:fraction="0.70" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.51" android:value="0.6" />
+                    <keyframe android:fraction="0.90" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
             </objectAnimator>
@@ -116,17 +116,17 @@
 
     <target android:name="ray_bot">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="900">
+            <objectAnimator android:duration="600">
                 <propertyValuesHolder android:propertyName="scaleX" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0" />
-                    <keyframe android:fraction="0.48" android:value="0" />
-                    <keyframe android:fraction="0.78" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.62" android:value="0" />
+                    <keyframe android:fraction="1.00" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
                 <propertyValuesHolder android:propertyName="scaleY" android:valueType="floatType">
                     <keyframe android:fraction="0" android:value="0.6" />
-                    <keyframe android:fraction="0.48" android:value="0.6" />
-                    <keyframe android:fraction="0.78" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
+                    <keyframe android:fraction="0.62" android:value="0.6" />
+                    <keyframe android:fraction="1.00" android:value="1" android:interpolator="@android:anim/overshoot_interpolator" />
                     <keyframe android:fraction="1" android:value="1" />
                 </propertyValuesHolder>
             </objectAnimator>
