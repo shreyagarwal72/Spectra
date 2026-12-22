@@ -89,6 +89,23 @@ fun NotificationHubScreen(navController: NavController) {
     var listenerOk by remember { mutableStateOf(PermissionManager.isNotificationListenerEnabled(context)) }
     var showEditor by remember { mutableStateOf(false) }
     var prefill by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    val excludedRaw by AppPreferences.get(AppPreferences.NOTIF_HUB_EXCLUDED, "").collectAsState("")
+    val excluded = remember(excludedRaw) { NotificationHub.parseExcluded(excludedRaw) }
+    fun saveExcluded(set: Set<String>) {
+        scope.launch { AppPreferences.set(AppPreferences.NOTIF_HUB_EXCLUDED, set.joinToString(",")) }
+    }
+    val exporter = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri ->
+        if (uri != null) scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(NotificationHub.exportText(history).toByteArray())
+                }
+            }
+        }
+    }
     val timeFmt = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
 
     LaunchedEffect(enabled) { listenerOk = PermissionManager.isNotificationListenerEnabled(context) }
@@ -158,7 +175,7 @@ fun NotificationHubScreen(navController: NavController) {
                     PetalGroupToggleRow(
                         icon = SpectraIcons.History,
                         title = "Keep history log",
-                        subtitle = "Stored only on this device (last 200)",
+                        subtitle = "On this device: last 200, 7 days, codes hidden",
                         checked = logEnabled,
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.NOTIF_HUB_LOG_ENABLED, it) } },
                         position = PetalGroupPosition.BOTTOM,
@@ -217,6 +234,34 @@ fun NotificationHubScreen(navController: NavController) {
                 }
             }
 
+            if (excluded.isNotEmpty()) {
+                val list = excluded.sorted()
+                itemsIndexed(list, key = { _, p -> "excluded-$p" }) { index, pkg ->
+                    PetalGroupRow(
+                        icon = SpectraIcons.Block,
+                        title = appLabel(context, pkg),
+                        subtitle = "Not logged · tap to log again",
+                        position = petalGroupPositionFor(index, list.size),
+                        onClick = { saveExcluded(excluded - pkg) },
+                    )
+                }
+            }
+
+            if (history.isNotEmpty()) item(key = "search_export") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    app.spectra.tweaker.ui.m3e.PetalGroupTextFieldRow(
+                        icon = SpectraIcons.Search,
+                        label = "Search history",
+                        value = query,
+                        onValueChange = { query = it },
+                        position = PetalGroupPosition.SINGLE,
+                    )
+                    PetalButton(onClick = { exporter.launch("spectra-notifications.txt") }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Export history")
+                    }
+                }
+            }
+
             if (history.isEmpty()) {
                 item(key = "empty") {
                     PetalInfoCard(
@@ -227,7 +272,9 @@ fun NotificationHubScreen(navController: NavController) {
                     )
                 }
             } else {
-                val shown = history.take(50)
+                val shown = history.filter {
+                    query.isBlank() || "${it.title} ${it.text} ${appLabel(context, it.packageName)}".contains(query, true)
+                }.take(50)
                 itemsIndexed(shown, key = { i, r -> "${r.key}-${r.time}-$i" }) { index, rec: NotifRecord ->
                     PetalGroupRow(
                         icon = SpectraIcons.Notifications,
@@ -241,8 +288,13 @@ fun NotificationHubScreen(navController: NavController) {
                         position = petalGroupPositionFor(index, shown.size),
                         onClick = {},
                         trailing = {
+                            Row {
+                            IconButton(onClick = { saveExcluded(excluded + rec.packageName) }) {
+                                Icon(SpectraIcons.Delete, "Stop logging this app")
+                            }
                             IconButton(onClick = { prefill = rec.packageName; showEditor = true }) {
                                 Icon(SpectraIcons.Block, "Create rule for this app")
+                            }
                             }
                         },
                     )

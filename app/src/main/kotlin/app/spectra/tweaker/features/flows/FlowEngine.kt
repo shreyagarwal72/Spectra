@@ -103,6 +103,14 @@ class FlowEngine(private val context: Context) {
         }
     }
 
+    private val recentRuns = java.util.concurrent.ConcurrentHashMap<String, ArrayDeque<Long>>()
+    private val pausedUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val latched = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** True only when a level condition changes from false to true. */
+    private fun crossed(id: String, holds: Boolean): Boolean =
+        if (holds) latched.add(id) else { latched.remove(id); false }
+
     fun onAppClosed(pkg: String) {
         dispatchMatching(FlowTrigger.APP_CLOSED) { it.triggerParam.isBlank() || it.triggerParam.trim() == pkg }
     }
@@ -135,7 +143,7 @@ class FlowEngine(private val context: Context) {
         globalVars["TEMP"] = tempCelsius.toInt().toString()
         dispatchMatching(FlowTrigger.BATTERY_TEMP_ABOVE) { rule ->
             val threshold = rule.triggerParam.trim().toFloatOrNull() ?: return@dispatchMatching false
-            tempCelsius >= threshold
+            crossed(rule.id, tempCelsius >= threshold)
         }
     }
 
@@ -155,6 +163,12 @@ class FlowEngine(private val context: Context) {
 
     fun update(newRules: List<FlowRule>) {
         rules = newRules.filter { it.enabled }
+        latched.retainAll(rules.map { it.id }.toSet())
+        // Deliver a tag that was scanned while the engine was still starting.
+        pendingNfc?.let { (uid, payload, at) ->
+            pendingNfc = null
+            if (System.currentTimeMillis() - at < 15_000L) dispatchNfcTag(uid, payload)
+        }
         val needed = rules.mapNotNull { it.trigger.intentAction }.toSet()
         if (needed != registeredActions || (receiver == null && needed.isNotEmpty())) {
             unregisterReceiverOnly()
@@ -264,11 +278,11 @@ class FlowEngine(private val context: Context) {
                 FlowTrigger.TIME_TICK -> rule.triggerParam.trim() == hhmm
                 FlowTrigger.BATTERY_LEVEL_BELOW -> {
                     val t = rule.triggerParam.trim().toIntOrNull()
-                    t != null && pct in 0 until t
+                    t != null && pct >= 0 && crossed(rule.id, pct < t)
                 }
                 FlowTrigger.BATTERY_LEVEL_ABOVE -> {
                     val t = rule.triggerParam.trim().toIntOrNull()
-                    t != null && pct > t
+                    t != null && pct >= 0 && crossed(rule.id, pct > t)
                 }
                 else -> true
             }
@@ -289,6 +303,17 @@ class FlowEngine(private val context: Context) {
             if (now - prev < cooldownMs) continue
             if (!evaluateConditions(rule)) continue
             lastRun[rule.id] = now
+            // Loop breaker: more than 10 automatic runs in a minute pauses the flow for 10 minutes.
+            if (now < (pausedUntil[rule.id] ?: 0L)) continue
+            val recent = recentRuns.getOrPut(rule.id) { ArrayDeque() }
+            while (recent.isNotEmpty() && now - recent.first() > 60_000L) recent.removeFirst()
+            recent.addLast(now)
+            if (recent.size > 10) {
+                pausedUntil[rule.id] = now + 10 * 60_000L
+                recent.clear()
+                notify(rule, "Paused for 10 minutes: it ran too often and may be looping")
+                continue
+            }
             scope.launch {
                 runRuleInternal(rule, triggerLabel)
             }
@@ -985,6 +1010,7 @@ class FlowEngine(private val context: Context) {
         @Volatile private var historyLoaded = false
 
         @Volatile private var activeEngine: FlowEngine? = null
+        @Volatile var pendingNfc: Triple<String, String, Long>? = null
         private val _logs = MutableStateFlow<List<FlowLogEntry>>(emptyList())
         val logs: StateFlow<List<FlowLogEntry>> = _logs.asStateFlow()
 

@@ -56,6 +56,18 @@ data class NotifRecord(
 object NotificationHub {
     private const val TAG = "NotificationHub"
     private const val MAX_HISTORY = 200
+    private const val KEEP_MS = 7 * 24 * 60 * 60 * 1000L
+    private const val RELEASE_WINDOW_MS = 10 * 60_000L
+    @Volatile private var excluded: Set<String> = emptySet()
+    private val SENSITIVE = Regex("(?i)\\b(otp|code|passcode|password|pin|verification|cvv)\\b")
+    private val DIGITS = Regex("\\b\\d{3,8}\\b|\\b\\d{3}[- ]\\d{3}\\b")
+
+    /** Hides one-time codes before anything is stored. */
+    fun redact(title: String, text: String): Pair<String, String> =
+        if (!SENSITIVE.containsMatchIn("$title $text")) title to text
+        else DIGITS.replace(title, "••••") to DIGITS.replace(text, "••••")
+
+    fun parseExcluded(raw: String): Set<String> = raw.split(',').filter { it.isNotBlank() }.toSet()
     private const val FILE_NAME = "notif_hub_history.json"
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -81,8 +93,13 @@ object NotificationHub {
         }
         scope.launch {
             val loaded = readHistory()
+            val cleaned = loaded.filter { System.currentTimeMillis() - it.time < KEEP_MS }.map {
+                val (t, x) = redact(it.title, it.text)
+                it.copy(title = t, text = x)
+            }
             synchronized(historyLock) {
-                if (_history.value.isEmpty()) _history.value = loaded
+                if (_history.value.isEmpty()) _history.value = cleaned
+                if (cleaned != loaded) schedulePersist()
             }
         }
         scope.launch {
@@ -91,6 +108,7 @@ object NotificationHub {
                 prefsLoaded = true
             }
         }
+        scope.launch { AppPreferences.get(AppPreferences.NOTIF_HUB_EXCLUDED, "").collect { excluded = parseExcluded(it) } }
         scope.launch { AppPreferences.get(AppPreferences.NOTIF_HUB_LOG_ENABLED, true).collect { logEnabled = it } }
         scope.launch {
             AppPreferences.get(AppPreferences.NOTIF_HUB_RULES_JSON, "").collect { rules = decodeRules(it) }
@@ -135,19 +153,31 @@ object NotificationHub {
             try {
                 if (rule.action == NotifRuleAction.DISMISS) {
                     service.cancelNotification(sbn.key)
+                    handled = rule.action.label
                 } else {
-                    service.snoozeNotification(sbn.key, rule.action.snoozeMinutes * 60_000L)
+                    // Snooze once: when it comes back, let it through instead of snoozing forever.
+                    val prefs = service.getSharedPreferences("notif_hub_snoozed", android.content.Context.MODE_PRIVATE)
+                    val now = System.currentTimeMillis()
+                    val until = prefs.getLong(sbn.key, 0L)
+                    if (until > 0L && now >= until - 5_000L && now <= until + RELEASE_WINDOW_MS) {
+                        prefs.edit().remove(sbn.key).apply()
+                    } else {
+                        val duration = rule.action.snoozeMinutes * 60_000L
+                        prefs.edit().putLong(sbn.key, now + duration).apply()
+                        service.snoozeNotification(sbn.key, duration)
+                        handled = rule.action.label
+                    }
                 }
-                handled = rule.action.label
             } catch (e: Exception) {
                 SpectraLog.w(TAG, "Could not apply rule to ${sbn.packageName}", e)
             }
         }
 
-        if (logEnabled) {
-            val rec = NotifRecord(sbn.key, sbn.packageName, title, text, sbn.postTime, handled)
+        if (logEnabled && sbn.packageName !in excluded) {
+            val (safeTitle, safeText) = redact(title, text)
+            val rec = NotifRecord(sbn.key, sbn.packageName, safeTitle, safeText, sbn.postTime, handled)
             synchronized(historyLock) {
-                _history.value = (listOf(rec) + _history.value).take(MAX_HISTORY)
+                _history.value = (listOf(rec) + _history.value).filter { rec.time - it.time < KEEP_MS }.take(MAX_HISTORY)
             }
             schedulePersist()
         }
@@ -195,6 +225,10 @@ object NotificationHub {
             }
         }
     } catch (_: Exception) { emptyList() }
+
+    fun exportText(records: List<NotifRecord>): String = records.joinToString("\n\n") {
+        "${java.util.Date(it.time)} | ${it.packageName}\n${it.title}\n${it.text}"
+    }
 
     fun encodeRules(list: List<NotifRule>): String {
         val arr = JSONArray()

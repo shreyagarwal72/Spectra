@@ -30,16 +30,19 @@ class NfcDispatchActivity : Activity() {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(NfcAdapter.EXTRA_TAG)
         }
-        val uid = tag?.id?.joinToString("") { "%02X".format(it) }.orEmpty()
+        // Real NFC dispatches carry the tag, so bare intents from other apps are ignored.
+        if (tag == null) return
+        val uid = tag.id?.joinToString("") { "%02X".format(it) }.orEmpty()
         val payload = extractPayload(intent)
         if (uid.isNotBlank() || payload.isNotBlank()) {
             val engine = FlowEngine.getInstance()
             if (engine != null) {
                 engine.dispatchNfcTag(uid, payload)
             } else {
+                FlowEngine.pendingNfc = Triple(uid, payload, System.currentTimeMillis())
                 app.spectra.tweaker.services.SpectraForegroundService.start(applicationContext)
             }
-            Toast.makeText(this, "NFC tag triggered: ${payload.ifBlank { uid }}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "NFC tag read: ${payload.ifBlank { uid }}", Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.features.flows.FlowActionApproval
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -110,10 +111,40 @@ fun FlowsScreen(navController: NavController) {
     val nfcSupported = nfcAdapter != null
     val nfcEnabled = nfcAdapter?.isEnabled == true
 
-    fun save(newRules: List<FlowRule>) {
+    var pendingApproval by remember { mutableStateOf<Pair<List<FlowRule>, List<FlowRule>>?>(null) }
+
+    fun commit(newRules: List<FlowRule>) {
         scope.launch {
             AppPreferences.saveFlowsJson(FlowCodec.encode(newRules))
             if (newRules.any { it.enabled }) SpectraForegroundService.start(context)
+        }
+    }
+
+    fun save(newRules: List<FlowRule>) {
+        val old = rules.associateBy { it.id }
+        val risky = newRules.filter { rule ->
+            val before = old[rule.id]
+            rule.enabled && FlowActionApproval.dangerousActionsIn(rule).isNotEmpty() &&
+                (before == null || !before.enabled || before.steps != rule.steps || before.blocks != rule.blocks)
+        }
+        if (risky.isEmpty()) commit(newRules) else pendingApproval = newRules to risky
+    }
+
+    pendingApproval?.let { (newRules, risky) ->
+        app.spectra.tweaker.ui.m3e.PetalDialog(
+            onDismissRequest = { pendingApproval = null },
+            title = "Allow risky actions?",
+            confirmText = "Allow",
+            onConfirm = {
+                pendingApproval = null
+                commit(newRules)
+            },
+        ) {
+            androidx.compose.material3.Text(
+                risky.joinToString("\n") { rule ->
+                    rule.name + ": " + FlowActionApproval.dangerousActionsIn(rule).joinToString()
+                },
+            )
         }
     }
 

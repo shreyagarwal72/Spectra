@@ -69,6 +69,7 @@ fun ChargeLimitScreen(navController: NavController) {
         uri?.toString()?.let { scope.launch { AppPreferences.set(AppPreferences.CHARGE_RINGTONE_URI, it) } }
     }
 
+    val ringing by app.spectra.tweaker.features.chargelimit.ChargeLimitManager.ringing.collectAsState()
     val hitLimit = battLevel >= sliderVal.toInt()
 
     SpectraScaffold(
@@ -91,6 +92,13 @@ fun ChargeLimitScreen(navController: NavController) {
                     icon = Icons.Rounded.BatteryChargingFull,
                     statusActive = enabled,
                 )
+            }
+
+            if (ringing) item(key = "stop_alarm") {
+                app.spectra.tweaker.ui.m3e.PetalTonalButton(
+                    onClick = { app.spectra.tweaker.features.chargelimit.ChargeLimitManager.silence() },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { androidx.compose.material3.Text("Stop alarm") }
             }
 
             item(key = "controls") {

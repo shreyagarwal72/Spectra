@@ -431,6 +431,7 @@ object AppPreferences {
     val TEMP_PERMS_JSON = stringPreferencesKey("temp_perms_json")
 
     // Notification Hub (history log + dismiss/snooze rules)
+    val NOTIF_HUB_EXCLUDED = stringPreferencesKey("notif_hub_excluded")
     val NOTIF_HUB_ENABLED = booleanPreferencesKey("notif_hub_enabled")
     val NOTIF_HUB_LOG_ENABLED = booleanPreferencesKey("notif_hub_log_enabled")
     val NOTIF_HUB_RULES_JSON = stringPreferencesKey("notif_hub_rules_json")

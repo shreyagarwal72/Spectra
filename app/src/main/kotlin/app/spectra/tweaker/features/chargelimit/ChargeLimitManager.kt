@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.chargelimit
 
+import kotlinx.coroutines.cancelChildren
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -25,6 +26,15 @@ class ChargeLimitManager(private val context: Context) {
     private var alarmFired = false
     private var mediaPlayer: MediaPlayer? = null
     private var repeatJob: Job? = null
+
+    companion object {
+        val ringing = kotlinx.coroutines.flow.MutableStateFlow(false)
+        private var active: ChargeLimitManager? = null
+        /** Silences the current alarm; it re-arms after the charger is unplugged. */
+        fun silence() {
+            active?.let { it.stopAlarm() }
+        }
+    }
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -84,6 +94,7 @@ class ChargeLimitManager(private val context: Context) {
                 ?: return
         }
 
+        ringing.value = true
         fun startPlayer() {
             try {
                 val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -106,6 +117,7 @@ class ChargeLimitManager(private val context: Context) {
                         } else {
                             release()
                             mediaPlayer = null
+                            ringing.value = false
                         }
                     }
                     start()
@@ -120,12 +132,14 @@ class ChargeLimitManager(private val context: Context) {
         repeatJob?.cancel(); repeatJob = null
         try { mediaPlayer?.stop(); mediaPlayer?.release() } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("ChargeLimitManager", "Handled Exception", e) }
         mediaPlayer = null
+        ringing.value = false
     }
 
     fun start() {
         if (registered) return
         context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         registered = true
+        active = this
     }
 
     fun stop() {
@@ -133,6 +147,9 @@ class ChargeLimitManager(private val context: Context) {
         try { context.unregisterReceiver(receiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("ChargeLimitManager", "Handled Exception", e) }
         registered = false
         stopAlarm()
-        scope.cancel()
+        // Cancel the jobs but keep the scope usable, so the alarm works after being re-enabled.
+        scope.coroutineContext.cancelChildren()
+        alarmFired = false
+        if (active === this) active = null
     }
 }
