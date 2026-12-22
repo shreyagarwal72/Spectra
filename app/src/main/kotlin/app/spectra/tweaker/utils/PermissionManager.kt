@@ -165,7 +165,7 @@ object PermissionManager {
     @Suppress("UNUSED_PARAMETER")
     fun requestShizukuPermission(context: Context) = ShizukuManager.requestPermission()
 
-    fun buildGrantAllShellScript(packageName: String): String = listOf(
+    fun buildGrantAllShellScript(packageName: String, includeAccessibility: Boolean = true): String = listOfNotNull(
         "pm grant $packageName android.permission.WRITE_SECURE_SETTINGS",
         "pm grant $packageName android.permission.WRITE_SETTINGS",
         "pm grant $packageName android.permission.POST_NOTIFICATIONS",
@@ -176,9 +176,11 @@ object PermissionManager {
         "appops set $packageName WRITE_SETTINGS allow",
         "appops set $packageName MANAGE_EXTERNAL_STORAGE allow",
         "appops set $packageName SCHEDULE_EXACT_ALARM allow",
+        "cmd notification allow_dnd $packageName",
+        "dumpsys deviceidle whitelist +$packageName",
         "cmd notification allow_listener $packageName/app.spectra.tweaker.services.SpectraNotificationListenerService",
-        "cur=\$(settings get secure enabled_accessibility_services); svc=$packageName/.services.SpectraAccessibilityService; case \"\$cur\" in *\"\$svc\"*) ;; \"\"|null) settings put secure enabled_accessibility_services \"\$svc\" ;; *) settings put secure enabled_accessibility_services \"\$cur:\$svc\" ;; esac",
-        "settings put secure accessibility_enabled 1",
+        "cur=\$(settings get secure enabled_accessibility_services); svc=$packageName/.services.SpectraAccessibilityService; case \"\$cur\" in *\"\$svc\"*) ;; \"\"|null) settings put secure enabled_accessibility_services \"\$svc\" ;; *) settings put secure enabled_accessibility_services \"\$cur:\$svc\" ;; esac".takeIf { includeAccessibility },
+        "settings put secure accessibility_enabled 1".takeIf { includeAccessibility },
     ).joinToString("; ")
 
     fun buildGrantAllAdbCommand(packageName: String): String =

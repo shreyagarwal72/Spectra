@@ -455,7 +455,7 @@ fun HomeScreen(navController: NavController) {
                     exit = PetalMotion.collapseExit(),
                 ) {
                     val pending = listOf(
-                        Triple("Accessibility", a11yOk, "Needed for gestures and screen-off actions"),
+                        Triple("Accessibility", a11yOk, "Optional: haptics, key controls and lock-screen overlays"),
                         Triple("Display over apps", overlayOk, "Needed for overlays and floating tools"),
                         Triple("Shizuku bridge", shizukuOk, "Needed for privileged shell tweaks"),
                     )

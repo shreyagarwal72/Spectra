@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.content.Intent
@@ -395,6 +396,37 @@ fun ShizukuScreen(navController: NavController) {
                             valueColor = if (hasSecure) statusColors.success else statusColors.warning,
                         )
                     }
+                }
+            }
+
+            item(key = "one_tap_setup") {
+                PetalSettingsSection(title = "One-tap setup") {
+                    val grant: (Boolean) -> Unit = { withAccessibility ->
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                ShizukuProcessHelper.runCommand(
+                                    app.spectra.tweaker.utils.PermissionManager.buildGrantAllShellScript(
+                                        context.packageName, withAccessibility,
+                                    ),
+                                )
+                            }
+                            android.widget.Toast.makeText(
+                                context,
+                                if (ok) "Done. Check each feature's status." else "Some grants may have failed",
+                                android.widget.Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                    }
+                    app.spectra.tweaker.ui.m3e.PetalTonalButton(
+                        onClick = { grant(false) },
+                        enabled = isReady,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Grant permissions") }
+                    app.spectra.tweaker.ui.m3e.PetalTonalButton(
+                        onClick = { grant(true) },
+                        enabled = isReady,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Grant and enable accessibility") }
                 }
             }
 

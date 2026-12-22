@@ -259,7 +259,7 @@ private fun buildPermissionSteps(): List<PermissionStep> {
             runtimePermissions = runtimePerms
         ),
         PermissionStep(
-            title = "Accessibility Service",
+            title = "Accessibility Service (optional)",
             description = "Powers Custom Haptics, Custom Sounds, Screenshot Blocker, Volume Styles, and Custom Nav Bar. Tap 'Open Settings' → find 'Spectra Accessibility' and enable it.",
             icon = SpectraIcons.AccessibilityNew,
             isSpecial = true,

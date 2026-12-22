@@ -174,6 +174,7 @@ fun PrivacyGuardScreen(navController: NavController) {
                             checked = appLockOn,
                             onCheckedChange = {
                                 appLockOn = it
+                                if (it) app.spectra.tweaker.services.SpectraForegroundService.start(context)
                                 app.spectra.tweaker.features.applock.AppLockManager.setEnabled(context, it)
                             },
                         )

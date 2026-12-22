@@ -60,6 +60,7 @@ class SpectraForegroundService : Service() {
         chargeLimitManager    = ChargeLimitManager(this)
         flowEngine            = FlowEngine(this)
         SecurityReceivers.register(this)
+        scope.launch { app.spectra.tweaker.features.privileged.ForegroundWatcher.run(applicationContext) }
         // Auto-freeze must not depend on the accessibility service being enabled.
         androidx.core.content.ContextCompat.registerReceiver(
             this, autoFreezeReceiver,
@@ -340,6 +341,7 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED,     false).first(),
                 TempGrantCodec.decode(AppPreferences.get(AppPreferences.TEMP_PERMS_JSON, "").first()).isNotEmpty(),
                 flowsEnabled,
+                app.spectra.tweaker.features.applock.AppLockManager.isEnabled(context),
                 app.spectra.tweaker.features.freezer.FreezerStore.load().settings.autoFreeze,
                 app.spectra.tweaker.features.sos.SimStateReceiver.isEnabled(context),
                 app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver.isEnabled(context),

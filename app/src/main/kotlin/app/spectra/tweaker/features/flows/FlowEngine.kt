@@ -161,6 +161,9 @@ class FlowEngine(private val context: Context) {
         activeEngine = this
     }
 
+    fun watchesApps(): Boolean =
+        rules.any { it.trigger == FlowTrigger.APP_OPENED || it.trigger == FlowTrigger.APP_CLOSED }
+
     fun update(newRules: List<FlowRule>) {
         rules = newRules.filter { it.enabled }
         latched.retainAll(rules.map { it.id }.toSet())
@@ -420,7 +423,7 @@ class FlowEngine(private val context: Context) {
         prerequisiteFor(step.action)?.let { need ->
             val met = when (need) {
                 StepPrerequisite.SHIZUKU -> ShizukuManager.isReady()
-                StepPrerequisite.ACCESSIBILITY -> SpectraAccessibilityService.instance != null
+                StepPrerequisite.ACCESSIBILITY -> SpectraAccessibilityService.instance != null || ShizukuManager.isReady()
             }
             if (!met) return StepOutcome(StepResult.skipped(need.reason), attempts = 1)
         }
@@ -903,15 +906,14 @@ class FlowEngine(private val context: Context) {
         return true
     }
 
-    private fun performGlobal(action: Int): Boolean {
-        val svc = SpectraAccessibilityService.instance ?: return false
-        return svc.performGlobalAction(action)
-    }
+    private fun performGlobal(action: Int): Boolean =
+        app.spectra.tweaker.features.privileged.PrivilegedActions.global(action)
 
     private fun dispatchTap(param: String): Boolean {
-        val svc = SpectraAccessibilityService.instance ?: return false
         val parts = param.split(',').mapNotNull { it.trim().toFloatOrNull() }
         if (parts.size < 2) return false
+        if (app.spectra.tweaker.features.privileged.PrivilegedActions.tap(parts[0], parts[1])) return true
+        val svc = SpectraAccessibilityService.instance ?: return false
         val path = Path().apply { moveTo(parts[0], parts[1]) }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0L, 40L))
@@ -920,10 +922,11 @@ class FlowEngine(private val context: Context) {
     }
 
     private fun dispatchSwipe(param: String): Boolean {
-        val svc = SpectraAccessibilityService.instance ?: return false
         val parts = param.split(',').mapNotNull { it.trim().toFloatOrNull() }
         if (parts.size < 4) return false
         val dur = parts.getOrNull(4)?.toLong()?.coerceIn(50L, 5000L) ?: 250L
+        if (app.spectra.tweaker.features.privileged.PrivilegedActions.swipe(parts[0], parts[1], parts[2], parts[3], dur)) return true
+        val svc = SpectraAccessibilityService.instance ?: return false
         val path = Path().apply {
             moveTo(parts[0], parts[1])
             lineTo(parts[2], parts[3])

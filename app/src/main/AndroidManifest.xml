@@ -58,7 +58,6 @@
         tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <!-- ADB/Shizuku-granted: QS Tiles & Hidden Features (Secure settings) -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -91,7 +90,6 @@
     <!-- Play-restricted: Cache Cleaner and App Picker -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission"/>
-    <uses-permission android:name="com.oasisfeng.island.permission.SUSPEND_PACKAGE"/>
 
     <permission
         android:name="app.spectra.tweaker.permission.AUTOMATE"
