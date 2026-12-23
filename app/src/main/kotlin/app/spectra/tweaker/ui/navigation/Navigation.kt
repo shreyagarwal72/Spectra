@@ -419,7 +419,6 @@ fun SpectraNavHost(
     androidx.compose.animation.SharedTransitionLayout(Modifier.graphicsLayer { scaleX = recede; scaleY = recede }) {
     androidx.compose.runtime.CompositionLocalProvider(app.spectra.tweaker.ui.m3e.LocalSpectraSharedScope provides this) {
     val pages = remember { PageLevels() }
-    val pages = remember { PageLevels() }
     NavHost(
         navController = navController,
         startDestination = startDestination,
