@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v3.0.9] — 2026-12-23
+
+### Spectra v3.0.9 (309) - Polish & Bug Fixes Update
+
+Back now looks the same on every page.
+
+- Fixed the page sliding away while you are still swiping back
+- The page behind stays dimmed and blurred until you let go
+- Bento category pages use the same back animation as everything else
+
+#### 🐛 Bug Fixes
+- **nav**: remove duplicate val pages declaration
+- one Petal-style scale predictive back on every page
+
+---
+
+
 ## [v3.0.8] — 2026-12-23
 
 ### Spectra v3.0.8 (308)
