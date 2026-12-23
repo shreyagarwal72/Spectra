@@ -200,6 +200,10 @@ private fun HeaderTitleBlock(
     maxTitleLines: Int = 2,
     maxSubtitleLines: Int = Int.MAX_VALUE,
 ) {
+    @Suppress("NAME_SHADOWING")
+    val title = tr(title)
+    @Suppress("NAME_SHADOWING")
+    val subtitle = subtitle?.let { tr(it) }
     val collapsed = LocalHeaderCollapsed.current
     val titleScale = 1f - 0.18f * collapsed
     Column(modifier = Modifier.fillMaxWidth().clipToBounds()) {

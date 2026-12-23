@@ -49,7 +49,9 @@ android {
 
         // Ship ARM ABIs only in universal APKs (drops emulator x86/x86_64 ~4.6 MB).
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            // -PSPECTRA_ABI=arm64-v8a builds a single-ABI APK.
+            abiFilters += providers.gradleProperty("SPECTRA_ABI").map { listOf(it) }
+                .getOrElse(listOf("arm64-v8a", "armeabi-v7a"))
         }
     }
 
@@ -139,10 +141,12 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en")
+        localeFilters += listOf("en", "hi", "b+hi+Latn")
     }
 
     bundle {
+        // Keep every language in the install so the in-app picker works.
+        language { enableSplit = false }
         abi { enableSplit = true }
         density { enableSplit = true }
         language { enableSplit = true }

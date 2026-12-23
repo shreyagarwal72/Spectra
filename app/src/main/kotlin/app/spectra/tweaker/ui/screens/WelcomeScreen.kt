@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.R
+import androidx.compose.ui.res.stringResource
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -180,7 +182,7 @@ fun WelcomeScreen(
                     ) {
                         PageDots(page)
                         Spacer(Modifier.weight(1f))
-                        TextButton(onClick = ::dismiss) { Text("Skip", style = PetalText.button) }
+                        TextButton(onClick = ::dismiss) { Text(stringResource(R.string.welcome_skip), style = PetalText.button) }
                     }
                     HorizontalPager(state = pager, modifier = Modifier.weight(1f).widthIn(max = 600.dp)) { index ->
                         // Every page scrolls, so large text and small screens never cut anything off.
@@ -203,7 +205,7 @@ fun WelcomeScreen(
                 ) {
                     if (!isUpdate && page > 0) {
                         PetalTonalButton(onClick = { goTo(page - 1) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text("Back", style = PetalText.button)
+                            Text(stringResource(R.string.welcome_back), style = PetalText.button)
                         }
                     }
                     PetalButton(
@@ -212,9 +214,9 @@ fun WelcomeScreen(
                     ) {
                         Text(
                             when {
-                                isUpdate -> "Continue"
-                                page == PAGE_COUNT - 1 -> "Get started"
-                                else -> "Next"
+                                isUpdate -> stringResource(R.string.welcome_continue)
+                                page == PAGE_COUNT - 1 -> stringResource(R.string.welcome_get_started)
+                                else -> stringResource(R.string.action_next)
                             },
                             style = PetalText.button,
                         )
@@ -281,9 +283,10 @@ private fun PageHeading(text: String) {
 
 @Composable
 private fun PageDots(page: Int) {
+    val pageLabel = stringResource(R.string.welcome_page, page + 1, PAGE_COUNT)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.semantics { contentDescription = "Page ${page + 1} of $PAGE_COUNT" },
+        modifier = Modifier.semantics { contentDescription = pageLabel },
     ) {
         repeat(PAGE_COUNT) { i ->
             val width by animateDpAsState(if (i == page) 28.dp else 8.dp, label = "dotWidth")
@@ -316,7 +319,7 @@ private fun HelloPage() {
         )
     }
     Text(
-        "Your phone, tuned your way.",
+        stringResource(R.string.welcome_tagline),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -388,31 +391,33 @@ private fun ChoicesPage() {
     val themeMode by remember { AppPreferences.get(AppPreferences.DARK_THEME, 0) }.collectAsState(0)
     val dynamicColor by remember { AppPreferences.get(AppPreferences.DYNAMIC_COLOR, true) }.collectAsState(true)
 
-    PageHeading("Make it yours")
+    PageHeading(stringResource(R.string.welcome_make_yours))
+    Text(stringResource(R.string.language_title), style = PetalText.sectionHeader)
+    app.spectra.tweaker.ui.m3e.SpectraLanguagePicker()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Home layout", style = PetalText.sectionHeader)
+        Text(stringResource(R.string.welcome_home_layout), style = PetalText.sectionHeader)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LayoutChoice("List", isBento = false, selected = !bento, Modifier.weight(1f)) {
+            LayoutChoice(stringResource(R.string.welcome_list), isBento = false, selected = !bento, Modifier.weight(1f)) {
                 scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, false) }
             }
-            LayoutChoice("Bento (Beta)", isBento = true, selected = bento, Modifier.weight(1f)) {
+            LayoutChoice(stringResource(R.string.welcome_bento), isBento = true, selected = bento, Modifier.weight(1f)) {
                 scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, true) }
             }
         }
         if (bento) {
-            Text("Bento colors", style = PetalText.sectionHeader)
+            Text(stringResource(R.string.welcome_bento_colors), style = PetalText.sectionHeader)
             ExpressiveButtonGroup(
-                items = listOf(ExpressiveSegmentItem("theme", "Theme"), ExpressiveSegmentItem("soft", "Soft colors")),
+                items = listOf(ExpressiveSegmentItem("theme", stringResource(R.string.welcome_theme)), ExpressiveSegmentItem("soft", stringResource(R.string.welcome_soft))),
                 selectedId = bentoColors,
                 onItemSelected = { id -> scope.launch { AppPreferences.set(AppPreferences.BENTO_COLOR_STYLE, id) } },
             )
         }
-        Text("Theme", style = PetalText.sectionHeader)
+        Text(stringResource(R.string.welcome_theme), style = PetalText.sectionHeader)
         ExpressiveButtonGroup(
             items = listOf(
-                ExpressiveSegmentItem("0", "System"),
-                ExpressiveSegmentItem("1", "Light"),
-                ExpressiveSegmentItem("2", "Dark"),
+                ExpressiveSegmentItem("0", stringResource(R.string.language_system)),
+                ExpressiveSegmentItem("1", stringResource(R.string.welcome_light)),
+                ExpressiveSegmentItem("2", stringResource(R.string.welcome_dark)),
             ),
             selectedId = themeMode.coerceIn(0, 2).toString(),
             onItemSelected = { id -> scope.launch { AppPreferences.set(AppPreferences.DARK_THEME, id.toInt()) } },
@@ -420,15 +425,15 @@ private fun ChoicesPage() {
         // Wallpaper colors need Android 12.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             PetalSettingsToggleRow(
-                title = "Wallpaper colors",
-                subtitle = "Match your phone",
+                title = stringResource(R.string.welcome_wallpaper),
+                subtitle = stringResource(R.string.welcome_match),
                 icon = SpectraIcons.Palette,
                 checked = dynamicColor,
                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.DYNAMIC_COLOR, it) } },
             )
         }
         Text(
-            "You can change these later.",
+            stringResource(R.string.welcome_later),
             style = PetalText.rowSubtitle,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -488,9 +493,9 @@ private fun SetupPage(onAdb: () -> Unit) {
         }
     }
 
-    PageHeading("Almost there")
+    PageHeading(stringResource(R.string.welcome_almost))
     Text(
-        "All optional. Turn on what you need.",
+        stringResource(R.string.welcome_optional),
         style = PetalText.rowSubtitle,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(bottom = 16.dp),
@@ -502,9 +507,9 @@ private fun SetupPage(onAdb: () -> Unit) {
             else -> shizuku
         }
         val (icon, title, subtitle) = when (index) {
-            0 -> Triple(SpectraIcons.TouchApp, "Accessibility", "For gestures and key controls")
-            1 -> Triple(SpectraIcons.Tune, "Display over apps", "For floating tools")
-            else -> Triple(SpectraIcons.Terminal, "Shizuku", "For system tweaks")
+            0 -> Triple(SpectraIcons.TouchApp, stringResource(R.string.welcome_accessibility), stringResource(R.string.welcome_accessibility_desc))
+            1 -> Triple(SpectraIcons.Tune, stringResource(R.string.welcome_overlay), stringResource(R.string.welcome_overlay_desc))
+            else -> Triple(SpectraIcons.Terminal, "Shizuku", stringResource(R.string.welcome_shizuku_desc))
         }
         val fix: () -> Unit = {
             runCatching {
@@ -514,7 +519,7 @@ private fun SetupPage(onAdb: () -> Unit) {
                     else -> if (PermissionManager.isShizukuRunning()) {
                         PermissionManager.requestShizukuPermission(context)
                     } else {
-                        SpectraSounds.toastText(context, "Start the Shizuku app first", Toast.LENGTH_SHORT).show()
+                        SpectraSounds.toastText(context, context.getString(R.string.welcome_start_shizuku), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -523,19 +528,19 @@ private fun SetupPage(onAdb: () -> Unit) {
         PetalGroupRow(
             icon = icon,
             title = title,
-            subtitle = if (granted) "Granted" else subtitle,
+            subtitle = if (granted) stringResource(R.string.welcome_granted) else subtitle,
             position = position,
             onClick = { if (!granted) fix() },
             trailing = {
                 if (granted) {
-                    Icon(SpectraIcons.Check, contentDescription = "Granted", tint = MaterialTheme.colorScheme.primary)
+                    Icon(SpectraIcons.Check, contentDescription = stringResource(R.string.welcome_granted), tint = MaterialTheme.colorScheme.primary)
                 } else {
-                    PetalTonalButton(onClick = fix) { Text("Fix", style = PetalText.button) }
+                    PetalTonalButton(onClick = fix) { Text(stringResource(R.string.welcome_fix), style = PetalText.button) }
                 }
             },
         )
     }
-    TextButton(onClick = onAdb) { Text("Advanced: grant with ADB", style = PetalText.button) }
+    TextButton(onClick = onAdb) { Text(stringResource(R.string.welcome_adb), style = PetalText.button) }
 }
 
 @Composable
@@ -550,7 +555,7 @@ private fun UpdateNotes(notes: List<ReleaseNote>, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item(key = "title") {
-            StaggeredItem(1) { PageHeading("What's new in v${BuildConfig.VERSION_NAME}") }
+            StaggeredItem(1) { PageHeading(stringResource(R.string.welcome_whats_new, BuildConfig.VERSION_NAME)) }
         }
         notes.firstOrNull()?.name?.let { updateName ->
             item(key = "chip") { StaggeredItem(2) { UpdateNameChip(updateName) } }
@@ -559,8 +564,8 @@ private fun UpdateNotes(notes: List<ReleaseNote>, modifier: Modifier) {
         if (!bento || tried) {
             item(key = "bento") {
                 PetalSettingsToggleRow(
-                    title = "Try Bento Home (Beta)",
-                    subtitle = "A tile grid for Home. Switch back any time.",
+                    title = stringResource(R.string.welcome_try_bento),
+                    subtitle = stringResource(R.string.welcome_try_bento_desc),
                     icon = SpectraIcons.Dashboard,
                     checked = bento,
                     onCheckedChange = {
@@ -623,7 +628,7 @@ internal fun VersionCard(
 ) {
     PetalGroupContainerCard {
         val toggle = if (onToggle != null) {
-            Modifier.clickable(onClickLabel = if (expanded) "Collapse" else "Expand", onClick = onToggle)
+            Modifier.clickable(onClickLabel = if (expanded) stringResource(R.string.welcome_collapse) else stringResource(R.string.welcome_expand), onClick = onToggle)
         } else {
             Modifier
         }
@@ -680,19 +685,19 @@ private fun AdbPermissionsDialog(onDismiss: () -> Unit) {
     }
     PetalDialog(
         onDismissRequest = onDismiss,
-        title = "Grant All via ADB",
-        confirmText = "Copy Command",
+        title = stringResource(R.string.welcome_adb_title),
+        confirmText = stringResource(R.string.welcome_copy),
         onConfirm = {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("Spectra ADB Permissions", command))
-            SpectraSounds.toastText(context, "ADB command copied", Toast.LENGTH_SHORT).show()
+            SpectraSounds.toastText(context, context.getString(R.string.welcome_copied), Toast.LENGTH_SHORT).show()
             onDismiss()
         },
-        dismissText = "Close",
+        dismissText = stringResource(R.string.welcome_close),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:",
+                stringResource(R.string.welcome_adb_body),
                 style = PetalText.rowSubtitle,
             )
             Surface(
