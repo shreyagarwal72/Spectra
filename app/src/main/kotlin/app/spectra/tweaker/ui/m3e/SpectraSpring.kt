@@ -11,15 +11,13 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
@@ -112,18 +110,13 @@ object PetalMotion {
     fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.defaultEffects()
 
     const val PAGE_MILLIS = 400
-    const val BACK_MILLIS = 300
+    const val BACK_MILLIS = 450
 
     // One curve and duration for every page change. No spring here: an overshooting page would
     // uncover a strip at the screen edge.
     private fun <T> page(): FiniteAnimationSpec<T> =
         if (PetalSpring.reduceMotion) snap()
         else tween(PetalSpring.scaledMillis(PAGE_MILLIS), easing = PetalSpring.EmphasizedEasing)
-
-    // Seeked by the finger, so it responds from the first pixel.
-    private fun <T> gesture(): FiniteAnimationSpec<T> =
-        if (PetalSpring.reduceMotion) snap()
-        else tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = LinearOutSlowInEasing)
 
     // The top page is always opaque; only the page under it dims (towards the NavHost base colour).
     private const val UNDER_ALPHA = 0.5f
@@ -138,24 +131,16 @@ object PetalMotion {
 
     fun backExit(): ExitTransition = slideOutHorizontally(page()) { it }
 
-    fun gestureEnter(fromRight: Boolean): EnterTransition =
-        slideInHorizontally(gesture()) { if (fromRight) it / 3 else -it / 3 } +
-            fadeIn(gesture(), initialAlpha = UNDER_ALPHA)
-
-    fun gestureExit(fromRight: Boolean): ExitTransition =
-        slideOutHorizontally(gesture()) { if (fromRight) -it else it } +
-            scaleOut(gesture(), targetScale = 0.90f)
-
-    // Petal's "Scale" back: the page shrinks, then leaves to the right. The slide starts very slowly, so the
-    // page stays in place for most of the swipe. One pair for every swipe, fast or slow.
-    fun scaleBackEnter(): EnterTransition = fadeIn(gesture(), initialAlpha = 1f)
+    // Back pages only need to stay composed while NavHost seeks them; PredictiveScreen draws the card,
+    // the dim and the blur from the transition progress. Both fades hold full alpha on purpose.
+    fun scaleBackEnter(): EnterTransition = fadeIn(back(), initialAlpha = 1f)
 
     fun scaleBackExit(): ExitTransition =
-        if (PetalSpring.reduceMotion) ExitTransition.None
-        else scaleOut(tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = LinearOutSlowInEasing), targetScale = 0.85f) +
-            slideOutHorizontally(
-                tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = CubicBezierEasing(0.7f, 0f, 1f, 1f)),
-            ) { it }
+        if (PetalSpring.reduceMotion) ExitTransition.None else fadeOut(back(), targetAlpha = 1f)
+
+    private fun <T> back(): FiniteAnimationSpec<T> =
+        if (PetalSpring.reduceMotion) snap()
+        else tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = LinearEasing)
 
     // Bottom bar tabs move towards the tab that was tapped.
     fun tabEnter(forward: Boolean): EnterTransition =
@@ -168,13 +153,6 @@ object PetalMotion {
     fun tabPopEnter(): EnterTransition = backEnter()
 
     fun tabPopExit(): ExitTransition = backExit()
-
-    // Container transform pages only cross-fade; the growing bounds are the only movement.
-    fun morphUnderExit(): ExitTransition =
-        fadeOut(effectsDefault())
-
-    fun morphUnderEnter(): EnterTransition =
-        fadeIn(effectsDefault())
 
     // Expand/collapse used for revealing content in place (sections, disclosure rows, banners).
     fun expandEnter(): EnterTransition =
