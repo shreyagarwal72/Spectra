@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.animation.core.CubicBezierEasing
 import app.spectra.tweaker.ui.m3e.SpectraHapticEngine
 import app.spectra.tweaker.ui.screens.SecurityGate
 import app.spectra.tweaker.ui.m3e.spectraContainer
@@ -159,23 +156,7 @@ sealed class Screen(val route: String) {
  * Read from the back stack, not from the NavHost transition lambdas: those also run outside the change
  * they describe, which blurred and shrank the page being swiped away.
  */
-private class PageLevels {
-    val byId = mutableStateMapOf<String, Int>()
-    // Petal "Scale" back gesture: on while a swipe is in flight, with the dim/blur strength under it.
-    var scaleBack by mutableStateOf(false)
-    var scrim by mutableFloatStateOf(1f)
-    var edgeRight by mutableStateOf(false)
-}
-
-/** Geometry of Petal's "Scale" predictive back style (PetalBackStyle.kt). */
-private class ScaleBackGesture {
-    var active by mutableStateOf(false)
-    var releaseProgress by mutableFloatStateOf(-1f)
-}
-
-private const val SCALE_BACK_MIN = 0.85f
-private const val SCALE_BACK_DIM = 0.40f
-private val ScaleBackEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
+private class PageLevels { val byId = mutableStateMapOf<String, Int>() }
 
 private val UnderBlur = 24.dp
 private const val UNDER_SCALE = 0.92f
@@ -206,31 +187,6 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         label = "backProgress",
     ) { if (it == EnterExitState.PostExit) 1f else 0f }
     val current = navController.currentBackStackEntryAsState()
-    val gesture = remember { ScaleBackGesture() }
-    LaunchedEffect(entry.id, scaleStyle) {
-        if (!scaleStyle || PetalSpring.reduceMotion) return@LaunchedEffect
-        snapshotFlow { exit.value to (current.value?.id == entry.id) }.collect { (p, onTop) ->
-            when {
-                onTop && p > 0f -> {
-                    gesture.active = true
-                    gesture.releaseProgress = -1f
-                    pages.scaleBack = true
-                    pages.scrim = 1f
-                }
-                onTop -> if (gesture.active) {
-                    gesture.active = false
-                    pages.scaleBack = false
-                }
-                // Popped mid-swipe: the finger lifted and the gesture was committed.
-                gesture.active -> {
-                    if (gesture.releaseProgress < 0f) gesture.releaseProgress = p
-                    val r = gesture.releaseProgress
-                    pages.scrim = 1f - ((p - r) / (1f - r).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
-                }
-            }
-        }
-    }
-    DisposableEffect(entry.id) { onDispose { if (gesture.active) pages.scaleBack = false } }
     DisposableEffect(entry.id) { onDispose { SpectraNavBarBack.progress = 0f } }
     LaunchedEffect(entry.id) {
         // Only the entry still on top of the back stack publishes, which is true while a gesture is in
@@ -266,6 +222,8 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     androidx.compose.runtime.CompositionLocalProvider(
         app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
         LocalHeaderCollapsed provides (scrolled / 240f),
+        // A shared header floats above both pages and would not scale with them.
+        app.spectra.tweaker.ui.m3e.LocalSpectraHeaderShared provides !scaleStyle,
         app.spectra.tweaker.ui.m3e.LocalPageBloomSettled provides true,
     ) {
         val pageColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
@@ -276,37 +234,8 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
             Modifier
         }
         val card = Modifier.graphicsLayer {
-            if (gesture.active) {
-                val p = exit.value.coerceIn(0f, 1f)
-                val release = gesture.releaseProgress
-                val dragged = if (release < 0f) p else release
-                var scale = 1f - (1f - SCALE_BACK_MIN) * ScaleBackEasing.transform(dragged)
-                var post = 0f
-                if (release >= 0f) {
-                    // Committed: keep shrinking and leave to the right, as Petal does by default.
-                    post = ((p - release) / (1f - release).coerceAtLeast(0.01f)).coerceIn(0f, 1f)
-                    scale += (SCALE_BACK_MIN - scale) * post
-                }
-                val shrink = ((1f - scale) / (1f - SCALE_BACK_MIN)).coerceIn(0f, 1f)
-                scaleX = scale
-                scaleY = scale
-                translationX = post * size.width
-                transformOrigin = TransformOrigin(if (pages.edgeRight) 0.2f else 0.8f, 0.5f)
-                if (shrink > 0.01f) {
-                    shape = RoundedCornerShape(28.dp * shrink)
-                    clip = true
-                    shadowElevation = 8.dp.toPx() * shrink
-                }
-                return@graphicsLayer
-            }
-            if (isUnder && pages.scaleBack) {
-                // The page underneath stays still, blurred and dimmed, until the swipe commits.
-                val radius = UnderBlur.toPx() * pages.scrim
-                if (blurAllowed && radius > 0.5f) renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
-                return@graphicsLayer
-            }
             if (depth > 0.001f) {
-                val scale = 1f - (1f - UNDER_SCALE) * depth
+                val scale = if (scaleStyle) 1f else 1f - (1f - UNDER_SCALE) * depth
                 scaleX = scale
                 scaleY = scale
                 val radius = UnderBlur.toPx() * depth
@@ -320,7 +249,7 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         }
         val dim = Modifier.drawWithContent {
             drawContent()
-            if (isUnder && pages.scaleBack) drawRect(Color.Black, alpha = SCALE_BACK_DIM * pages.scrim)
+            if (scaleStyle && depth > 0.001f) drawRect(Color.Black, alpha = 0.40f * depth)
         }
         Box(morph.then(card).then(dim).nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, route)) {
             content()
@@ -437,7 +366,7 @@ fun SpectraNavHost(
     androidx.compose.animation.SharedTransitionLayout(Modifier.graphicsLayer { scaleX = recede; scaleY = recede }) {
     androidx.compose.runtime.CompositionLocalProvider(app.spectra.tweaker.ui.m3e.LocalSpectraSharedScope provides this) {
     val pages = remember { PageLevels() }
-    // Petal's scale back gesture applies to the list Home; Bento keeps its own motion.
+    // Petal's scale back applies to the list Home; Bento keeps its own motion.
     val bento by AppPreferences.get(AppPreferences.HOME_BENTO_BETA, false).collectAsState(false)
     val scaleStyle = !bento
     NavHost(
@@ -462,24 +391,25 @@ fun SpectraNavHost(
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (isMorph(initialState.destination.route)) PetalMotion.morphUnderEnter()
+            else if (scaleStyle && !(from >= 0 && to >= 0)) PetalMotion.scaleBackEnter()
             else if (from >= 0 && to >= 0) PetalMotion.tabPopEnter() else PetalMotion.backEnter()
         },
         popExitTransition = {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (isMorph(initialState.destination.route)) PetalMotion.morphUnderExit()
+            else if (scaleStyle && !(from >= 0 && to >= 0)) PetalMotion.scaleBackExit()
             else if (from >= 0 && to >= 0) PetalMotion.tabPopExit() else PetalMotion.backExit()
         },
         // The back gesture has its own transitions; without these NavHost falls back to its defaults.
         predictivePopEnterTransition = { edge ->
             if (isMorph(initialState.destination.route)) PetalMotion.morphUnderEnter()
-            else if (scaleStyle && !PetalSpring.reduceMotion) PetalMotion.scaleGestureEnter()
+            else if (scaleStyle) PetalMotion.scaleBackEnter()
             else PetalMotion.gestureEnter(fromRight = edge == BackEventCompat.EDGE_RIGHT)
         },
         predictivePopExitTransition = { edge ->
-            pages.edgeRight = edge == BackEventCompat.EDGE_RIGHT
             if (isMorph(initialState.destination.route)) PetalMotion.morphUnderExit()
-            else if (scaleStyle && !PetalSpring.reduceMotion) PetalMotion.scaleGestureExit()
+            else if (scaleStyle) PetalMotion.scaleBackExit()
             else PetalMotion.gestureExit(fromRight = edge == BackEventCompat.EDGE_RIGHT)
         },
     ) {

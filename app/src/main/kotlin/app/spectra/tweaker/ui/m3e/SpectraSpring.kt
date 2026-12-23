@@ -146,10 +146,16 @@ object PetalMotion {
         slideOutHorizontally(gesture()) { if (fromRight) -it else it } +
             scaleOut(gesture(), targetScale = 0.90f)
 
-    // Scale style: PredictiveScreen draws the movement, so these only keep both pages composed and opaque.
-    fun scaleGestureEnter(): EnterTransition = fadeIn(gesture(), initialAlpha = 1f)
+    // Petal's "Scale" back: the page shrinks, then leaves to the right. The slide starts very slowly, so the
+    // page stays in place for most of the swipe. One pair for every swipe, fast or slow.
+    fun scaleBackEnter(): EnterTransition = fadeIn(gesture(), initialAlpha = 1f)
 
-    fun scaleGestureExit(): ExitTransition = fadeOut(gesture(), targetAlpha = 1f)
+    fun scaleBackExit(): ExitTransition =
+        if (PetalSpring.reduceMotion) ExitTransition.None
+        else scaleOut(tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = LinearOutSlowInEasing), targetScale = 0.85f) +
+            slideOutHorizontally(
+                tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = CubicBezierEasing(0.7f, 0f, 1f, 1f)),
+            ) { it }
 
     // Bottom bar tabs move towards the tab that was tapped.
     fun tabEnter(forward: Boolean): EnterTransition =
