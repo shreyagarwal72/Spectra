@@ -127,25 +127,3 @@ val LocalSpectraHeaderShared = compositionLocalOf { true }
  */
 @Composable
 fun Modifier.spectraHeaderShared(): Modifier = this
-
-/** Flies one element (a row icon or title) between the two pages of a transition. */
-@Composable
-fun Modifier.spectraFly(key: String, isText: Boolean = false): Modifier {
-    val shared = LocalSpectraSharedScope.current ?: return this
-    val animated = LocalSpectraAnimatedScope.current ?: return this
-    if (PetalSpring.reduceMotion) return this
-    return with(shared) {
-        val state = rememberSharedContentState(key)
-        if (isText) {
-            this@spectraFly.sharedBounds(
-                state, animated,
-                enter = androidx.compose.animation.EnterTransition.None,
-                exit = androidx.compose.animation.ExitTransition.None,
-                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillHeight, Alignment.CenterStart),
-                zIndexInOverlay = 3f,
-            )
-        } else {
-            this@spectraFly.sharedElement(state, animated, zIndexInOverlay = 3f)
-        }
-    }
-}

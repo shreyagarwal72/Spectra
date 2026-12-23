@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.data.rememberCachedPref
 import app.spectra.tweaker.features.flows.FlowAction
 import app.spectra.tweaker.features.flows.FlowCodec
 import app.spectra.tweaker.features.flows.FlowCondition
@@ -92,7 +93,7 @@ import java.util.Date
 fun FlowsScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val json by AppPreferences.get(AppPreferences.FLOWS_JSON, "").collectAsState("")
+    val json by rememberCachedPref(AppPreferences.FLOWS_JSON, "")
     val rules = remember(json) { FlowCodec.decode(json) }
     val logs by FlowEngine.logs.collectAsState()
 

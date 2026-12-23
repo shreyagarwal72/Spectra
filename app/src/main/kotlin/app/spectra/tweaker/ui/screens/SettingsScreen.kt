@@ -89,6 +89,7 @@ import androidx.navigation.NavController
 import app.spectra.tweaker.BuildConfig
 import app.spectra.tweaker.R
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.data.rememberCachedPref
 import app.spectra.tweaker.utils.LiveActionManager
 import app.spectra.tweaker.ui.m3e.AppFont
 import app.spectra.tweaker.ui.m3e.ColorStyle
@@ -140,33 +141,33 @@ fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val dynamicColor by AppPreferences.get(AppPreferences.DYNAMIC_COLOR, true).collectAsState(true)
-    val themeMode by AppPreferences.get(AppPreferences.DARK_THEME, 0).collectAsState(0)
-    val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
-    val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
-    val launchAnimationEnabled by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(true)
-    val sfxEnabled by AppPreferences.get(AppPreferences.SFX_ENABLED, true).collectAsState(true)
-    val sfxVolume by AppPreferences.get(AppPreferences.SFX_VOLUME, 0.7f).collectAsState(0.7f)
-    val sfxTaps by AppPreferences.get(AppPreferences.SFX_TAPS, true).collectAsState(true)
-    val sfxToggles by AppPreferences.get(AppPreferences.SFX_TOGGLES, true).collectAsState(true)
-    val sfxNav by AppPreferences.get(AppPreferences.SFX_NAV, true).collectAsState(true)
-    val sfxStatus by AppPreferences.get(AppPreferences.SFX_STATUS, true).collectAsState(true)
-    val shapesEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true).collectAsState(true)
-    val expressiveHeaderEnabled by AppPreferences.get(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true).collectAsState(true)
-    val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
-    val homeBentoBeta by AppPreferences.get(AppPreferences.HOME_BENTO_BETA, false).collectAsState(false)
-    val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
-    val fontPresetName by AppPreferences.get(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name).collectAsState(GSFlexPreset.SIGNATURE.name)
-    val colorStyleName by AppPreferences.get(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name).collectAsState(ColorStyle.EXPRESSIVE.name)
-    val customPrimary by AppPreferences.get(AppPreferences.CUSTOM_PRIMARY_COLOR, "").collectAsState("")
-    val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
-    val legacySliderUi by AppPreferences.get(AppPreferences.LEGACY_SLIDER_UI, false).collectAsState(false)
-    val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
-    val headerBlur by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
-    val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
-    val liveActionsEnabled by AppPreferences.get(AppPreferences.LIVE_ACTIONS_ENABLED, true).collectAsState(true)
-    val allowExternalAutomation by AppPreferences.get(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false).collectAsState(false)
-    val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
+    val dynamicColor by rememberCachedPref(AppPreferences.DYNAMIC_COLOR, true)
+    val themeMode by rememberCachedPref(AppPreferences.DARK_THEME, 0)
+    val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
+    val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
+    val launchAnimationEnabled by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_ENABLED, true)
+    val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
+    val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
+    val sfxTaps by rememberCachedPref(AppPreferences.SFX_TAPS, true)
+    val sfxToggles by rememberCachedPref(AppPreferences.SFX_TOGGLES, true)
+    val sfxNav by rememberCachedPref(AppPreferences.SFX_NAV, true)
+    val sfxStatus by rememberCachedPref(AppPreferences.SFX_STATUS, true)
+    val shapesEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true)
+    val expressiveHeaderEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true)
+    val homeWatermarkGlyphs by rememberCachedPref(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false)
+    val homeBentoBeta by rememberCachedPref(AppPreferences.HOME_BENTO_BETA, false)
+    val appFontName by rememberCachedPref(AppPreferences.APP_FONT, AppFont.SPECTRA.name)
+    val fontPresetName by rememberCachedPref(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name)
+    val colorStyleName by rememberCachedPref(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name)
+    val customPrimary by rememberCachedPref(AppPreferences.CUSTOM_PRIMARY_COLOR, "")
+    val iconStyleSolid by rememberCachedPref(AppPreferences.ICON_STYLE_SOLID, true)
+    val legacySliderUi by rememberCachedPref(AppPreferences.LEGACY_SLIDER_UI, false)
+    val navbarBlur by rememberCachedPref(AppPreferences.NAVBAR_BLUR_ENABLED, true)
+    val headerBlur by rememberCachedPref(AppPreferences.HEADER_BLUR_ENABLED, true)
+    val navbarLabels by rememberCachedPref(AppPreferences.NAVBAR_LABELS_ENABLED, false)
+    val liveActionsEnabled by rememberCachedPref(AppPreferences.LIVE_ACTIONS_ENABLED, true)
+    val allowExternalAutomation by rememberCachedPref(AppPreferences.ALLOW_EXTERNAL_AUTOMATION, false)
+    val screenshotBlock by rememberCachedPref(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false)
 
     var showAdbPermDialog by remember { mutableStateOf(false) }
     val adbGrantCmd = remember(context.packageName) {

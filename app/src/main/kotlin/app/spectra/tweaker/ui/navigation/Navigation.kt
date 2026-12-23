@@ -27,8 +27,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
@@ -41,12 +39,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.platform.LocalView
-import kotlinx.coroutines.delay
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.activity.BackEventCompat
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
+import app.spectra.tweaker.ui.m3e.SpectraNavBarBack
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -67,10 +67,7 @@ import app.spectra.tweaker.ui.screens.AiAssistantSheet
 import app.spectra.tweaker.ui.m3e.spectraBottomBlur
 import app.spectra.tweaker.ui.m3e.LocalAmoledEnabled
 import app.spectra.tweaker.ui.m3e.PetalMotion
-import app.spectra.tweaker.ui.m3e.PredictiveSnapshotStore
 import app.spectra.tweaker.ui.m3e.PetalSpring
-import app.spectra.tweaker.ui.m3e.SpectraPredictiveBackContainer
-import app.spectra.tweaker.ui.m3e.SpectraPredictiveJunction
 import app.spectra.tweaker.ui.screens.*
 import app.spectra.tweaker.ui.screens.AppUpdatesScreen
 import app.spectra.tweaker.ui.screens.ReviewsScreen
@@ -152,48 +149,63 @@ sealed class Screen(val route: String) {
 private fun AnimatedVisibilityScope.PredictiveScreen(
     navController: NavHostController,
     entry: NavBackStackEntry,
-    isHome: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    // Resolved ONCE per entry, when it is first composed (it is the top entry then). Reading
-    // navController.previousBackStackEntry on every recomposition returned the screen's own route
-    // while it was exiting, which broke the underlay snapshot lookup.
-    val previousRoute = remember(entry.id) {
-        navController.previousBackStackEntry?.destination?.route
-    }
-    // An exiting card (pop already started, e.g. committed gesture still sliding out) must never
-    // take a second back gesture; only pages that are staying or entering may.
-    val notExiting = transition.targetState == EnterExitState.Visible
-    // Back gestures are left to NavHost, which scrubs the pop transitions (shared elements included)
-    // with the finger. Nothing else moves the screen.
     val route = entry.destination.route
-            var scrolled by remember { mutableFloatStateOf(0f) }
-            val scrollWatch = remember {
-                object : NestedScrollConnection {
-                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                        scrolled = if (available.y > 0f) 0f else (scrolled - consumed.y).coerceIn(0f, 240f)
-                        return Offset.Zero
-                    }
-                }
+    // Saveable, so a page you come back to keeps its collapsed header.
+    var scrolled by rememberSaveable { mutableFloatStateOf(0f) }
+    val scrollWatch = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                scrolled = if (available.y > 0f) 0f else (scrolled - consumed.y).coerceIn(0f, 240f)
+                return Offset.Zero
             }
-            androidx.compose.runtime.CompositionLocalProvider(
-                app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
-                LocalHeaderCollapsed provides (scrolled / 240f),
-                app.spectra.tweaker.ui.m3e.LocalPageBloomSettled provides true,
-            ) {
-                val pageColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
-                // Read inside the provider: the container transform needs this page's animation scope.
-                val morph = if (route == Screen.Category.route) {
-                    Modifier.spectraContainer("cat_${entry.arguments?.getString("id")}", isPage = true)
-                } else if (isMorph(route)) {
-                    Modifier.spectraContainer("feat_${SpectraDepth.morphTitle}", isPage = true)
-                } else {
-                    Modifier
-                }
-                Box(morph.nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, entry.destination.route)) {
-                    content()
-                }
+        }
+    }
+
+    // The floating bar follows the back gesture: NavHost seeks this page's transition with the finger.
+    val exit = transition.animateFloat(
+        transitionSpec = { tween(PetalSpring.scaledMillis(PetalMotion.BACK_MILLIS), easing = LinearEasing) },
+        label = "backProgress",
+    ) { if (it == EnterExitState.PostExit) 1f else 0f }
+    val current = navController.currentBackStackEntryAsState()
+    DisposableEffect(entry.id) { onDispose { SpectraNavBarBack.progress = 0f } }
+    LaunchedEffect(entry.id) {
+        // Only the entry still on top of the back stack publishes, which is true while a gesture is in
+        // flight and false for button pops and forward navigation.
+        snapshotFlow { if (current.value?.id == entry.id) exit.value else null }.collect { progress ->
+            if (progress != null) {
+                SpectraNavBarBack.toHome =
+                    navController.previousBackStackEntry?.destination?.route == Screen.Home.route
+                SpectraNavBarBack.progress = progress
             }
+        }
+    }
+
+    val corner by transition.animateDp(label = "pageCorner") { if (it == EnterExitState.PostExit) 28.dp else 0.dp }
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
+        LocalHeaderCollapsed provides (scrolled / 240f),
+        app.spectra.tweaker.ui.m3e.LocalPageBloomSettled provides true,
+    ) {
+        val pageColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
+        // Read inside the provider: the container transform needs this page's animation scope.
+        val morph = if (route == Screen.Category.route) {
+            Modifier.spectraContainer("cat_${entry.arguments?.getString("id")}", isPage = true)
+        } else {
+            Modifier
+        }
+        val card = Modifier.graphicsLayer {
+            if (corner > 0.5.dp) {
+                shape = RoundedCornerShape(corner)
+                clip = true
+            }
+        }
+        Box(morph.then(card).nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, route)) {
+            content()
+        }
+    }
 }
 
 /** Position of a root tab page in the bottom bar, or -1 for any other page. */
@@ -258,8 +270,7 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
     }
 }
 
-private fun isMorph(route: String?): Boolean = route == Screen.Category.route ||
-    (route != null && tabIndex(route) < 0 && spectraRouteTitle(route) == SpectraDepth.morphTitle)
+private fun isMorph(route: String?): Boolean = route == Screen.Category.route
 
 /** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
 private fun spectraRouteTitle(route: String): String {
@@ -275,36 +286,6 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
-    val rootView = LocalView.current.rootView
-    DisposableEffect(navController, rootView) {
-        var lastRoute: String? = navController.currentDestination?.route
-        val listener = NavController.OnDestinationChangedListener { controller, dest, _ ->
-            val prev = lastRoute
-            // Only snapshot on FORWARD navigation. On a pop (esp. a gesture pop) the window currently
-            // shows the underlay with the card hidden, so capturing then stores a picture of the
-            // wrong screen under the popped route's key.
-            val isForward = controller.previousBackStackEntry?.destination?.route == prev
-            if (prev != null && prev != dest.route && isForward && !SpectraPredictiveJunction.gestureDismissed) {
-                PredictiveSnapshotStore.capture(prev, rootView)
-            }
-            lastRoute = dest.route
-        }
-        navController.addOnDestinationChangedListener(listener)
-        onDispose { navController.removeOnDestinationChangedListener(listener) }
-    }
-
-    // Clear the "gesture already animated this pop" flag only AFTER NavHost has read it for this
-    // transition. Clearing it inside the destination listener (as before) ran before NavHost read it,
-    // so the pop animated a second time over the finished gesture (ghost of the old page over Home).
-    val currentEntry by navController.currentBackStackEntryAsState()
-    LaunchedEffect(currentEntry) {
-        if (SpectraPredictiveJunction.gestureDismissed) {
-            // The exiting card is held for holdMillis; clear the flag only after that has elapsed.
-            delay(SpectraPredictiveJunction.holdMillis + 200L)
-            SpectraPredictiveJunction.clearGestureDismissed()
-        }
-    }
-
     // Opaque base so no cross-fade / scale gap ever shows the transparent window (black flash).
     val baseColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(baseColor)) {
@@ -353,27 +334,28 @@ fun SpectraNavHost(
             }
         },
         popEnterTransition = {
-            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderEnter() else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
-            if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None
+            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderEnter()
             else if (from >= 0 && to >= 0) PetalMotion.tabPopEnter() else PetalMotion.backEnter()
-            }
         },
         popExitTransition = {
-            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderExit() else {
-            if (SpectraPredictiveJunction.gestureDismissed) {
-                // The gesture already animated the card; hold it composed while its release tail plays.
-                slideOutHorizontally(tween(SpectraPredictiveJunction.holdMillis, easing = LinearEasing)) { 1 }
-            } else {
-                val from = tabIndex(initialState.destination.route)
-                val to = tabIndex(targetState.destination.route)
-                if (from >= 0 && to >= 0) PetalMotion.tabPopExit() else PetalMotion.backExit()
-            }
-            }
+            val from = tabIndex(initialState.destination.route)
+            val to = tabIndex(targetState.destination.route)
+            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderExit()
+            else if (from >= 0 && to >= 0) PetalMotion.tabPopExit() else PetalMotion.backExit()
+        },
+        // The back gesture has its own transitions; without these NavHost falls back to its defaults.
+        predictivePopEnterTransition = { edge ->
+            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderEnter()
+            else PetalMotion.gestureEnter(fromRight = edge == BackEventCompat.EDGE_RIGHT)
+        },
+        predictivePopExitTransition = { edge ->
+            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderExit()
+            else PetalMotion.gestureExit(fromRight = edge == BackEventCompat.EDGE_RIGHT)
         },
     ) {
-        composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, isHome = true) { HomeScreen(navController) } }
+        composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry) { HomeScreen(navController) } }
         composable(Screen.Notifications.route)      { entry -> PredictiveScreen(navController, entry) { NotificationsScreen(navController) } }
         composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry) { SettingsScreen(navController) } }
         composable(
@@ -518,10 +500,7 @@ fun SpectraNavHost(
                 }
             },
             onAi = { SpectraAiState.open() },
-            // Kept out of page snapshots, otherwise the back underlay shows a second, ghost bar.
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .drawWithContent { if (!PredictiveSnapshotStore.capturing) drawContent() },
+            modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
     // Spectra AI sheet: one host, opens over any page.

@@ -3,7 +3,6 @@ package app.spectra.tweaker.ui.m3e
 
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
-import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -93,7 +92,6 @@ fun ExpressiveHeader(
     } else {
         scheme.surfaceContainer
     }
-    val backStateHolder = LocalPredictiveBackState.current
 
     Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
         Surface(
@@ -133,20 +131,7 @@ fun ExpressiveHeader(
                                 scaleOut(targetScale = 0.92f) +
                                 slideOutHorizontally(targetOffsetX = { -it / 2 }, animationSpec = motion.defaultSpatialSpec()),
                         ) {
-                            Row(
-                                modifier = Modifier.graphicsLayer {
-                                    val bs = backStateHolder.value
-                                    if (bs.isActive && onBack != null) {
-                                        val progress = bs.progress.coerceIn(0f, 1f)
-                                        val swipeDir = if (bs.swipeEdge == BackEventCompat.EDGE_LEFT) 1f else -1f
-                                        alpha = (1f - progress * 2.0f).coerceIn(0f, 1f)
-                                        val s = (1f - 0.20f * progress).coerceIn(0.8f, 1f)
-                                        scaleX = s
-                                        scaleY = s
-                                        translationX = -16f * progress * swipeDir
-                                    }
-                                }
-                            ) {
+                            Row {
                                 ExpressiveIconButton(
                                     icon = SpectraIcons.AutoMirrored.ArrowBack,
                                     contentDescription = backContentDescription,
@@ -157,15 +142,6 @@ fun ExpressiveHeader(
                                 )
                                 Spacer(Modifier.width(12.dp))
                             }
-                        }
-
-                        val landed = onBack != null && SpectraDepth.morphTitle == title
-                        val morphIcon = SpectraDepth.morphIcon
-                        if (landed && morphIcon != null) {
-                            Box(Modifier.spectraFly("icon_$title")) {
-                                PetalGroupIconBadge(morphIcon, SpectraDepth.morphContainer, SpectraDepth.morphTint)
-                            }
-                            Spacer(Modifier.width(10.dp))
                         }
 
                         AnimatedContent(
@@ -181,8 +157,7 @@ fun ExpressiveHeader(
                                     )
                             },
                             label = "ExpressiveHeaderTransition",
-                            modifier = Modifier.weight(1f).padding(end = 8.dp)
-                                .then(if (landed) Modifier.spectraFly("title_$title", isText = true) else Modifier),
+                            modifier = Modifier.weight(1f).padding(end = 8.dp),
                         ) { currentTitle ->
                             // Animate only on title changes; live subtitles (e.g. compass
                             // heading) update in place instead of re-running the transition.

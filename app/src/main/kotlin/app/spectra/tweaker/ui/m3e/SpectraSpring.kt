@@ -14,6 +14,8 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -109,48 +111,52 @@ object PetalMotion {
     fun <T> effectsFast(): FiniteAnimationSpec<T> = PetalSpring.fastEffects()
     fun <T> effectsDefault(): FiniteAnimationSpec<T> = PetalSpring.defaultEffects()
 
-    // Shared-axis style page transitions: position/scale use spatial specs, fades use effects specs.
-    // Incoming page is opaque and slides over; the page below drifts with parallax. No cross-fade,
-    // so text from two pages never overlaps.
-    fun forwardEnter(): EnterTransition =
-        slideInHorizontally(spatialDefault()) { it }
+    const val PAGE_MILLIS = 400
+    const val BACK_MILLIS = 300
+
+    // One curve and duration for every page change. No spring here: an overshooting page would
+    // uncover a strip at the screen edge.
+    private fun <T> page(): FiniteAnimationSpec<T> =
+        if (PetalSpring.reduceMotion) snap()
+        else tween(PetalSpring.scaledMillis(PAGE_MILLIS), easing = PetalSpring.EmphasizedEasing)
+
+    // Seeked by the finger, so it responds from the first pixel.
+    private fun <T> gesture(): FiniteAnimationSpec<T> =
+        if (PetalSpring.reduceMotion) snap()
+        else tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = LinearOutSlowInEasing)
+
+    // The top page is always opaque; only the page under it dims (towards the NavHost base colour).
+    private const val UNDER_ALPHA = 0.6f
+
+    fun forwardEnter(): EnterTransition = slideInHorizontally(page()) { it }
 
     fun forwardExit(): ExitTransition =
-        slideOutHorizontally(spatialDefault()) { -it / 3 } +
-            scaleOut(spatialDefault(), targetScale = 0.92f) +
-            fadeOut(effectsDefault(), targetAlpha = 0.5f)
+        slideOutHorizontally(page()) { -it / 4 } + fadeOut(page(), targetAlpha = UNDER_ALPHA)
 
-    // Same shape as the predictive back gesture: the top page shrinks and slides fully away while
-    // the page below drifts in from a third of the width.
     fun backEnter(): EnterTransition =
-        slideInHorizontally(spatialDefault()) { -it / 3 } +
-            scaleIn(spatialDefault(), initialScale = 0.92f) +
-            fadeIn(effectsDefault(), initialAlpha = 0.5f)
+        slideInHorizontally(page()) { -it / 4 } + fadeIn(page(), initialAlpha = UNDER_ALPHA)
 
-    fun backExit(): ExitTransition =
-        slideOutHorizontally(spatialDefault()) { it } +
-            scaleOut(spatialDefault(), targetScale = 0.85f)
+    fun backExit(): ExitTransition = slideOutHorizontally(page()) { it }
 
-    // Sibling tab switch (bottom bar): the page slides in the direction of the tab that was tapped,
-    // in step with the liquid pill, instead of looking like a pushed page.
-    // Depth parallax: the top page travels the full width, the page under it moves a third as
-    // far, sits slightly smaller and dimmer. "forward" means the new tab is to the right.
+    fun gestureEnter(fromRight: Boolean): EnterTransition =
+        slideInHorizontally(gesture()) { if (fromRight) it / 4 else -it / 4 } +
+            fadeIn(gesture(), initialAlpha = UNDER_ALPHA)
+
+    fun gestureExit(fromRight: Boolean): ExitTransition =
+        slideOutHorizontally(gesture()) { if (fromRight) -it else it } +
+            scaleOut(gesture(), targetScale = 0.90f)
+
+    // Bottom bar tabs move towards the tab that was tapped.
     fun tabEnter(forward: Boolean): EnterTransition =
-        slideInHorizontally(spatialDefault()) { if (forward) it else -it }
+        slideInHorizontally(page()) { if (forward) it else -it }
 
     fun tabExit(forward: Boolean): ExitTransition =
-        slideOutHorizontally(spatialDefault()) { if (forward) -it / 3 else it / 3 } +
-            scaleOut(spatialDefault(), targetScale = 0.90f) +
-            fadeOut(effectsDefault(), targetAlpha = 0.5f)
+        slideOutHorizontally(page()) { if (forward) -it / 4 else it / 4 } +
+            fadeOut(page(), targetAlpha = UNDER_ALPHA)
 
-    // Popping back to Home draws the leaving page on top, so the depth roles swap.
-    fun tabPopEnter(): EnterTransition =
-        slideInHorizontally(spatialDefault()) { -it / 3 } +
-            scaleIn(spatialDefault(), initialScale = 0.90f) +
-            fadeIn(effectsDefault(), initialAlpha = 0.5f)
+    fun tabPopEnter(): EnterTransition = backEnter()
 
-    fun tabPopExit(): ExitTransition =
-        slideOutHorizontally(spatialDefault()) { it }
+    fun tabPopExit(): ExitTransition = backExit()
 
     // Container transform pages only cross-fade; the growing bounds are the only movement.
     fun morphUnderExit(): ExitTransition =
@@ -260,13 +266,8 @@ object SpectraHapticEngine {
 
 /** Depth state shared between pages, sheets and the nav host. */
 object SpectraDepth {
-    /** Title of the feature row that was tapped, so its page can grow out of it. */
-    var morphTitle by androidx.compose.runtime.mutableStateOf<String?>(null)
     /** How strong the depth effects are: 1 full, 0.4 subtle, 0 off. */
     var strength by androidx.compose.runtime.mutableFloatStateOf(1f)
-    var morphIcon by androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.vector.ImageVector?>(null)
-    var morphContainer = androidx.compose.ui.graphics.Color.Transparent
-    var morphTint = androidx.compose.ui.graphics.Color.Transparent
     var openSheets by androidx.compose.runtime.mutableIntStateOf(0)
 }
 

@@ -132,6 +132,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.data.rememberCachedPref
 import app.spectra.tweaker.ui.m3e.ExpressiveButtonPreset
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
@@ -144,6 +145,7 @@ import app.spectra.tweaker.ui.m3e.PetalGroup
 import app.spectra.tweaker.ui.m3e.PetalGroupNavigationRow
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRow
+import app.spectra.tweaker.ui.m3e.PetalSpring
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.SpectraBentoGrid
@@ -256,21 +258,21 @@ private fun List<String>.inSpectraOrder(): List<String> =
 
 @Composable
 fun HomeScreen(navController: NavController) {
-    val homeWatermarkGlyphs by AppPreferences.get(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false).collectAsState(false)
-    val bentoHome by AppPreferences.get(AppPreferences.HOME_BENTO_BETA, false).collectAsState(false)
+    val homeWatermarkGlyphs by rememberCachedPref(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false)
+    val bentoHome by rememberCachedPref(AppPreferences.HOME_BENTO_BETA, false)
     val context = LocalContext.current
-    val hiddenRoutesStr by AppPreferences.get(AppPreferences.HIDDEN_FEATURE_ROUTES, "").collectAsState("")
+    val hiddenRoutesStr by rememberCachedPref(AppPreferences.HIDDEN_FEATURE_ROUTES, "")
     val hiddenRoutes = remember(hiddenRoutesStr) {
         if (hiddenRoutesStr.isBlank()) emptySet()
         else hiddenRoutesStr.split(",").filter { it.isNotBlank() }.toSet()
     }
-    val favRoutesStr by AppPreferences.get(AppPreferences.FAVORITE_FEATURE_ROUTES, "").collectAsState("")
+    val favRoutesStr by rememberCachedPref(AppPreferences.FAVORITE_FEATURE_ROUTES, "")
     val favRoutes = remember(favRoutesStr) { FavoriteFeaturesCodec.decode(favRoutesStr) }
     val favSet = remember(favRoutes) { favRoutes.toSet() }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val scope = rememberCoroutineScope()
-    val collapsedStr by AppPreferences.get(AppPreferences.HOME_COLLAPSED_SECTIONS, "").collectAsState("")
+    val collapsedStr by rememberCachedPref(AppPreferences.HOME_COLLAPSED_SECTIONS, "")
     val collapsedSections = remember(collapsedStr) { collapsedStr.split("|").filter { it.isNotBlank() }.toSet() }
     val updateState by SelfUpdater.state.collectAsState()
     val availableUpdate = (updateState as? UpdateState.Available)?.info
@@ -279,7 +281,7 @@ fun HomeScreen(navController: NavController) {
     val searchQuery = SpectraSearchState.query
     val searchActive = SpectraSearchState.active
     androidx.activity.compose.BackHandler(enabled = searchActive) { SpectraSearchState.close() }
-    var selectedCategory by remember { mutableStateOf("All") }
+    var selectedCategory by rememberSaveable { mutableStateOf("All") }
 
     var a11yOk by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
     var overlayOk by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
@@ -611,7 +613,13 @@ fun HomeScreen(navController: NavController) {
                 item(key = "section_Favorites") {
                     PetalSettingsSection(
                         title = "Favorites",
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier
+                            .animateItem(
+                                fadeInSpec = PetalSpring.defaultEffects(),
+                                placementSpec = PetalSpring.defaultSpatial(),
+                                fadeOutSpec = PetalSpring.fastEffects(),
+                            )
+                            .padding(top = 12.dp),
                         collapsible = true,
                         expanded = "Favorites" !in collapsedSections,
                         onToggleExpand = {
@@ -643,7 +651,13 @@ fun HomeScreen(navController: NavController) {
                 item(key = "section_$category") {
                     PetalSettingsSection(
                         title = category,
-                        modifier = Modifier.padding(top = 12.dp),
+                        modifier = Modifier
+                            .animateItem(
+                                fadeInSpec = PetalSpring.defaultEffects(),
+                                placementSpec = PetalSpring.defaultSpatial(),
+                                fadeOutSpec = PetalSpring.fastEffects(),
+                            )
+                            .padding(top = 12.dp),
                         collapsible = !filtering,
                         expanded = filtering || category !in collapsedSections,
                         onToggleExpand = {
