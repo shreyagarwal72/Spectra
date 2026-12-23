@@ -9,10 +9,6 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
-    version: "3.0.9", date: "2026-12-23", url: "https://github.com/" + REPO + "/releases/tag/v3.0.9",
-    body: "### Spectra v3.0.9 (309) - Polish & Bug Fixes Update\n\nBack now looks the same on every page.\n\n- Fixed the page sliding away while you are still swiping back\n- The page behind stays dimmed and blurred until you let go\n- Bento category pages use the same back animation as everything else\n\n#### 🐛 Bug Fixes\n- **nav**: remove duplicate val pages declaration\n- one Petal-style scale predictive back on every page"
-  },
-  {
     version: "3.0.8", date: "2026-12-23", url: "https://github.com/" + REPO + "/releases/tag/v3.0.8",
     body: "### Spectra v3.0.8 (308)\n\n#### 🐛 Bug Fixes\n- import back-fix.patch"
   },
