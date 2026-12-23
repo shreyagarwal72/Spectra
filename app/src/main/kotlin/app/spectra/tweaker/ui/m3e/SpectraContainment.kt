@@ -162,6 +162,8 @@ fun PetalSettingsSection(
     onToggleExpand: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    @Suppress("NAME_SHADOWING")
+    val title = tr(title)
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = PetalSpring.quick(),
@@ -310,6 +312,10 @@ fun PetalGroupRow(
     enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    @Suppress("NAME_SHADOWING")
+    val title = tr(title)
+    @Suppress("NAME_SHADOWING")
+    val subtitle = subtitle?.let { tr(it) }
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
     val shape = rememberPetalGroupShape(position)
