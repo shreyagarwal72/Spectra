@@ -513,7 +513,9 @@ fun SpectraSearchField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
-        placeholder = { Text(placeholder, style = PetalText.rowSubtitle) },
+        placeholder = {
+            Text(placeholder, style = PetalText.rowSubtitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        },
         leadingIcon = {
             Icon(SpectraIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         },

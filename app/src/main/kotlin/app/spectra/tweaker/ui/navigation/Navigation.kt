@@ -348,7 +348,8 @@ fun SpectraNavHost(
                 scrim = Color.Transparent,
             ),
     ) {
-    val receded = SpectraDepth.openSheets > 0 || SpectraSearchState.active
+    // Search is part of the page, not a sheet over it, so the app stays full size.
+    val receded = SpectraDepth.openSheets > 0
     val recede by animateFloatAsState(
         targetValue = if (receded) 1f - 0.06f * SpectraDepth.strength else 1f,
         animationSpec = PetalSpring.defaultSpatial(),
