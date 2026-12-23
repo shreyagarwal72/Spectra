@@ -443,8 +443,7 @@ private fun LayoutChoice(label: String, isBento: Boolean, selected: Boolean, mod
     Column(
         modifier
             .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) scheme.surfaceContainerHighest else scheme.surfaceContainer)
-            .border(3.dp, if (selected) scheme.primary else Color.Transparent, RoundedCornerShape(24.dp))
+            .background(if (selected) scheme.primaryContainer else scheme.surfaceContainer)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
