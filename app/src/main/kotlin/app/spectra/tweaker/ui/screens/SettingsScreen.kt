@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.VariableFontFactory
@@ -22,7 +20,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -795,23 +792,21 @@ fun SettingsScreen(navController: NavController) {
                                 Icon(SpectraIcons.FontDownload, null, tint = MaterialTheme.colorScheme.primary)
                                 Text("Variable Font Family", style = PetalText.rowTitle)
                             }
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                AppFont.entries.forEach { font ->
-                                    PetalFilterChip(
-                                        selected = AppFont.fromName(appFontName) == font,
-                                        onClick = { scope.launch { AppPreferences.set(AppPreferences.APP_FONT, font.name) } },
-                                        label = { Text(font.label, fontFamily = VariableFontFactory.familyFor(font)) },
-                                    )
-                                }
-                            }
+                            app.spectra.tweaker.ui.m3e.SpectraChoiceGrid(
+                                choices = AppFont.entries.map {
+                                    app.spectra.tweaker.ui.m3e.SpectraChoice(it.name, it.label, VariableFontFactory.familyFor(it))
+                                },
+                                selectedId = AppFont.fromName(appFontName).name,
+                                onSelect = { id -> scope.launch { AppPreferences.set(AppPreferences.APP_FONT, id) } },
+                            )
                             if (appFontName == AppFont.SPECTRA.name) {
                                 Text("Variable Axis Preset", style = PetalText.sectionHeader)
-                                ExpressiveButtonGroup(
-                                    items = GSFlexPreset.entries.map { ExpressiveSegmentItem(it.name, it.label) },
-                                    selectedId = fontPresetName,
-                                    onItemSelected = { id ->
-                                        scope.launch { AppPreferences.set(AppPreferences.FONT_PRESET, id) }
+                                app.spectra.tweaker.ui.m3e.SpectraChoiceGrid(
+                                    choices = GSFlexPreset.entries.map {
+                                        app.spectra.tweaker.ui.m3e.SpectraChoice(it.name, it.label)
                                     },
+                                    selectedId = GSFlexPreset.fromName(fontPresetName).name,
+                                    onSelect = { id -> scope.launch { AppPreferences.set(AppPreferences.FONT_PRESET, id) } },
                                 )
                             }
                         }

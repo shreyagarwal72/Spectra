@@ -7,14 +7,9 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.R
 
 /** Per-app language. Android 13+ stores it in the system; Android 12 keeps it here. */
@@ -50,24 +45,18 @@ object SpectraLanguage {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SpectraLanguagePicker() {
     val context = LocalContext.current
     val selected = SpectraLanguage.current(context)
-    val options = listOf(
-        "" to stringResource(R.string.language_system),
-        "en" to "English",
-        "hi" to "हिन्दी",
-        "hi-Latn" to "Hinglish",
+    SpectraChoiceGrid(
+        choices = listOf(
+            SpectraChoice("", stringResource(R.string.language_system)),
+            SpectraChoice("en", "English"),
+            SpectraChoice("hi", "हिन्दी"),
+            SpectraChoice("hi-Latn", "Hinglish"),
+        ),
+        selectedId = selected,
+        onSelect = { SpectraLanguage.set(context, it) },
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (tag, label) ->
-            PetalFilterChip(
-                selected = selected == tag,
-                onClick = { SpectraLanguage.set(context, tag) },
-                label = { Text(label) },
-            )
-        }
-    }
 }
