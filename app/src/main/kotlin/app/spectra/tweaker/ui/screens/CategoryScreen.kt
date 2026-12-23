@@ -72,7 +72,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
         ) {
             if (category != null) {
                 item(key = "hero") {
-                    val (bg, fg) = spectraBentoColors(category.hue)
+                    val (bg, fg) = spectraBentoColors(category)
                     Box(
                         Modifier
                             .fillMaxWidth()

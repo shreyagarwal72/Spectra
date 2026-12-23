@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.BlurOn
@@ -340,6 +342,15 @@ fun HomeScreen(navController: NavController) {
         pageKey = "spectra_home",
         headerActions = {
             HeaderActionIcon(
+                icon = if (bentoHome) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                contentDescription = if (bentoHome) "Switch to list view" else "Switch to grid view",
+                preset = ExpressiveButtonPreset.COOKIE,
+                onClick = {
+                    selectedCategory = "All"
+                    scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, !bentoHome) }
+                },
+            )
+            HeaderActionIcon(
                 icon = Icons.Rounded.Visibility,
                 contentDescription = "Visible Features",
                 preset = ExpressiveButtonPreset.COOKIE,
@@ -490,6 +501,22 @@ fun HomeScreen(navController: NavController) {
                     }
                 }
                 Spacer(Modifier.height(11.dp))
+            }
+
+            // The grid has no Favorites section, so favorites sit above it as shortcuts.
+            if (useBento && favoriteFeatures.isNotEmpty()) item(key = "bento_favorites") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    items(favoriteFeatures, key = { it.route }) { feature ->
+                        PetalFilterChip(
+                            selected = false,
+                            onClick = { navController.navigate(feature.route) },
+                            label = { Text(feature.title, style = PetalText.chip) },
+                            leadingIcon = {
+                                Icon(feature.icon, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize))
+                            },
+                        )
+                    }
+                }
             }
 
             if (!useBento) item(key = "category_chips") {

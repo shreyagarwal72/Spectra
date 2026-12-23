@@ -155,7 +155,7 @@ fun SettingsScreen(navController: NavController) {
     val shapesEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true)
     val expressiveHeaderEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true)
     val homeWatermarkGlyphs by rememberCachedPref(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false)
-    val homeBentoBeta by rememberCachedPref(AppPreferences.HOME_BENTO_BETA, false)
+    val bentoColorStyle by rememberCachedPref(AppPreferences.BENTO_COLOR_STYLE, "theme")
     val appFontName by rememberCachedPref(AppPreferences.APP_FONT, AppFont.SPECTRA.name)
     val fontPresetName by rememberCachedPref(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name)
     val colorStyleName by rememberCachedPref(AppPreferences.COLOR_STYLE, ColorStyle.EXPRESSIVE.name)
@@ -477,15 +477,21 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
-                    PetalSettingsToggleRow(
-                        title = "Bento Home (Beta)",
-                        subtitle = "Beta: tile grid on Home, with a full page per category",
-                        icon = SpectraIcons.Dashboard,
-                        checked = homeBentoBeta,
-                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, it) } },
-                        position = PetalGroupPosition.MIDDLE,
-                        variant = PetalBadgeVariant.TERTIARY,
-                    )
+                    PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Bento Colors", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("theme", "Theme"),
+                                    ExpressiveSegmentItem("soft", "Soft colors"),
+                                ),
+                                selectedId = bentoColorStyle,
+                                onItemSelected = { id ->
+                                    scope.launch { AppPreferences.set(AppPreferences.BENTO_COLOR_STYLE, id) }
+                                },
+                            )
+                        }
+                    }
 
                     PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

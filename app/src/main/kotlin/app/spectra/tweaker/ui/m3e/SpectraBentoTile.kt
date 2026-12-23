@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
-import androidx.compose.foundation.basicMarquee
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -46,10 +45,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,12 +56,16 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.screens.FeatureItem
+import app.spectra.tweaker.data.AppPreferences
+import androidx.compose.runtime.collectAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.lerp
 
 /**
  * Category tile model for the Beta home layout.
@@ -91,19 +92,19 @@ private val DevToolRoutes = setOf(
 
 val SpectraBentoCategories: List<SpectraBentoCategory> by lazy {
     listOf(
-        SpectraBentoCategory("gestures", "Gestures", "Shake, twist, tap and flip actions", Icons.Rounded.Gesture, Color(0xFFFF9800), PetalMaterialShapes.Flower, setOf("Gestures")),
-        SpectraBentoCategory("audio", "Audio & Haptics", "Equalizer, volume, sounds and vibration", Icons.Rounded.GraphicEq, Color(0xFF4CAF50), PetalMaterialShapes.Pill, setOf("Audio & Haptics")),
-        SpectraBentoCategory("customization", "Customization", "Colors, blur, tiles and theme tools", Icons.Rounded.ColorLens, Color(0xFF9C27B0), PetalMaterialShapes.Cookie9Sided, setOf("Customization")),
-        SpectraBentoCategory("visuals", "Visuals", "Screensaver, media lab, PiP and dimming", Icons.Rounded.Slideshow, Color(0xFF1E88E5), PetalMaterialShapes.Clover4Leaf, setOf("Visuals")),
+        SpectraBentoCategory("gestures", "Gestures", "Shake, twist, tap and flip actions", Icons.Rounded.Gesture, Color(0xFFFF9800), PetalMaterialShapes.Slanted, setOf("Gestures")),
+        SpectraBentoCategory("audio", "Audio & Haptics", "Equalizer, volume, sounds and vibration", Icons.Rounded.GraphicEq, Color(0xFF4CAF50), PetalMaterialShapes.SoftBurst, setOf("Audio & Haptics")),
+        SpectraBentoCategory("customization", "Customization", "Colors, blur, tiles and theme tools", Icons.Rounded.ColorLens, Color(0xFF9C27B0), PetalMaterialShapes.Flower, setOf("Customization")),
+        SpectraBentoCategory("visuals", "Visuals", "Screensaver, media lab, PiP and dimming", Icons.Rounded.Slideshow, Color(0xFF1E88E5), PetalMaterialShapes.Arch, setOf("Visuals")),
         SpectraBentoCategory("productivity", "Productivity", "Flows, studio, freezer and notifications", Icons.Rounded.AutoAwesome, Color(0xFF00B8D4), PetalMaterialShapes.Sunny, setOf("Productivity")),
-        SpectraBentoCategory("system", "System controls", "Cleaner, DPI, GPU, pixel saver and more", Icons.Rounded.Settings, Color(0xFF26A69A), PetalMaterialShapes.Gem, setOf("System controls")),
+        SpectraBentoCategory("system", "System controls", "Cleaner, DPI, GPU, pixel saver and more", Icons.Rounded.Settings, Color(0xFF26A69A), PetalMaterialShapes.Cookie9Sided, setOf("System controls")),
         SpectraBentoCategory("network", "Network", "Wi-Fi, DNS, hotspot and signal", Icons.Rounded.Wifi, Color(0xFF29B6F6), PetalMaterialShapes.Clover4Leaf, setOf("Network")),
-        SpectraBentoCategory("devtools", "Developer tools", "Terminal, intents, patcher and Shizuku", Icons.Rounded.Code, Color(0xFFFBC02D), PetalMaterialShapes.SoftBurst, setOf("Developer & Power"), DevToolRoutes),
-        SpectraBentoCategory("appcontrol", "App & process control", "Debloat, downgrade, kill and manage apps", Icons.Rounded.Build, Color(0xFFEF6C00), PetalMaterialShapes.Cookie7Sided, setOf("Developer & Power")),
-        SpectraBentoCategory("security", "Security", "Audit, quarantine and intruder alerts", Icons.Rounded.Security, Color(0xFF43A047), PetalMaterialShapes.Cookie12Sided, setOf("Security")),
-        SpectraBentoCategory("communication", "Communication", "Walkie talkie and fake calls", Icons.Rounded.Call, Color(0xFFEC407A), PetalMaterialShapes.Cookie4Sided, setOf("Communication")),
-        SpectraBentoCategory("sensors", "Sensors & info", "Battery, device info and benchmarks", Icons.Rounded.Explore, Color(0xFF5C6BC0), PetalMaterialShapes.Puffy, setOf("Sensors")),
-        SpectraBentoCategory("music", "Music & light", "Beat-reactive light and level bars", Icons.Rounded.LibraryMusic, Color(0xFFFF5722), PetalMaterialShapes.Burst, setOf("Music & Light")),
+        SpectraBentoCategory("devtools", "Developer tools", "Terminal, intents, patcher and Shizuku", Icons.Rounded.Code, Color(0xFFFBC02D), PetalMaterialShapes.Diamond, setOf("Developer & Power"), DevToolRoutes),
+        SpectraBentoCategory("appcontrol", "App & process control", "Debloat, downgrade, kill and manage apps", Icons.Rounded.Build, Color(0xFFEF6C00), PetalMaterialShapes.Square, setOf("Developer & Power")),
+        SpectraBentoCategory("security", "Security", "Audit, quarantine and intruder alerts", Icons.Rounded.Security, Color(0xFF43A047), PetalMaterialShapes.Pentagon, setOf("Security")),
+        SpectraBentoCategory("communication", "Communication", "Walkie talkie and fake calls", Icons.Rounded.Call, Color(0xFFEC407A), PetalMaterialShapes.Pill, setOf("Communication")),
+        SpectraBentoCategory("sensors", "Sensors & info", "Battery, device info and benchmarks", Icons.Rounded.Explore, Color(0xFF5C6BC0), PetalMaterialShapes.Circle, setOf("Sensors")),
+        SpectraBentoCategory("music", "Music & light", "Beat-reactive light and level bars", Icons.Rounded.LibraryMusic, Color(0xFFFF5722), PetalMaterialShapes.VerySunny, setOf("Music & Light")),
     )
 }
 
@@ -120,14 +121,30 @@ fun SpectraBentoCategory.featuresIn(all: List<FeatureItem>): List<FeatureItem> =
 
 fun spectraBentoCategoryById(id: String?): SpectraBentoCategory? = SpectraBentoCategories.firstOrNull { it.id == id }
 
-/** Pastel container + legible content tone for a fixed hue, in light and dark. */
+private val SystemTiles = setOf("system", "network", "security")
+private val PowerTiles = setOf("devtools", "appcontrol", "sensors")
+
+/**
+ * Container and content color for a tile. [bold] marks the lead tile of a group; it only changes the
+ * "theme" style, where each home section uses one family of the app palette.
+ */
 @Composable
-fun spectraBentoColors(hue: Color): Pair<Color, Color> {
-    val hsl = FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(hue.toArgb(), it) }
-    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val bg = Color.hsl(hsl[0], (hsl[1] * .7f).coerceAtMost(.75f), if (light) .88f else .26f)
-    val fg = Color.hsl(hsl[0], hsl[1].coerceAtMost(.8f), if (light) .3f else .82f)
-    return bg to fg
+fun spectraBentoColors(category: SpectraBentoCategory, bold: Boolean = false): Pair<Color, Color> {
+    val style by remember { AppPreferences.get(AppPreferences.BENTO_COLOR_STYLE, "theme") }.collectAsState("theme")
+    val scheme = MaterialTheme.colorScheme
+    if (style == "soft") {
+        val hsl = FloatArray(3).also { androidx.core.graphics.ColorUtils.colorToHSL(category.hue.toArgb(), it) }
+        val light = scheme.background.luminance() > 0.5f
+        val bg = Color.hsl(hsl[0], hsl[1] * .4f, if (light) .9f else .22f)
+        val fg = Color.hsl(hsl[0], hsl[1] * .6f, if (light) .28f else .84f)
+        return bg to fg
+    }
+    val (accent, onAccent) = when (category.id) {
+        in SystemTiles -> scheme.secondary to scheme.onSecondary
+        in PowerTiles -> scheme.tertiary to scheme.onTertiary
+        else -> scheme.primary to scheme.onPrimary
+    }
+    return if (bold) accent to onAccent else lerp(scheme.surfaceContainer, accent, .14f) to scheme.onSurface
 }
 
 /** Slowly turning decorative shape used behind tiles and page heroes. */
@@ -141,45 +158,20 @@ fun SpectraBentoSpinner(
 ) {
     val still = rememberReduceMotion()
     val turn = if (still) {
-        0f
+        null
     } else {
         rememberInfiniteTransition(label = "bento_spin").animateFloat(
             initialValue = 0f,
             targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(periodMs, easing = LinearEasing), RepeatMode.Restart),
             label = "bento_spin_angle",
-        ).value
+        )
     }
     Box(
         modifier
             .size(size)
-            .graphicsLayer { rotationZ = turn }
+            .graphicsLayer { rotationZ = turn?.value ?: 0f }
             .background(color, shape.toShape()),
-    )
-}
-
-/**
- * Tile title that never shows an ellipsis. Full-size tiles may wrap multi-word titles onto a second line; if any single word is still wider than the tile, the text steps down in size until it fits.
- */
-@Composable
-private fun SpectraBentoTitle(text: String, style: TextStyle, allowWrap: Boolean, modifier: Modifier = Modifier) {
-    val wrap = allowWrap && text.contains(' ')
-    var scale by remember(text, style) { mutableFloatStateOf(1f) }
-    val base = style.fontSize
-    Text(
-        text,
-        modifier = modifier,
-        style = style.copy(
-            fontSize = if (base.isSpecified) base * scale else base,
-            lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * scale else style.lineHeight,
-        ),
-        maxLines = if (wrap) 2 else 1,
-        softWrap = wrap,
-        overflow = TextOverflow.Clip,
-        onTextLayout = { r ->
-            // didOverflowWidth is true when a word (or the whole one-line title) is wider than the slot.
-            if (r.didOverflowWidth && scale > 0.55f) scale *= 0.92f
-        },
     )
 }
 
@@ -189,55 +181,62 @@ fun SpectraBentoTile(
     count: Int,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    minHeight: Dp = 120.dp,
+    bold: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val (bg, fg) = spectraBentoColors(category.hue)
+    val (bg, fg) = spectraBentoColors(category, bold)
     val source = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(28.dp)
+    val pressed by source.collectIsPressedAsState()
+    // The shape only turns while the tile is pressed; a grid of endless spins costs frames and battery.
+    val turn = animateFloatAsState(if (pressed) 30f else 0f, PetalSpring.defaultSpatial(), label = "bento_turn")
     Box(
         modifier
             .petalPressScale(source, 0.96f)
             .spectraContainer("cat_${category.id}", isPage = false)
-            .clip(shape)
+            .clip(RoundedCornerShape(28.dp))
             .background(bg)
             .clickable(source, ripple(), onClick = onClick),
     ) {
-        SpectraBentoSpinner(
-            category.shape,
-            fg.copy(alpha = .1f),
-            if (compact) 120.dp else 168.dp,
-            Modifier.align(Alignment.BottomEnd).offset(36.dp, 36.dp),
-        )
+        Box(Modifier.matchParentSize()) {
+            val size = if (compact) 96.dp else 132.dp
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(28.dp, 28.dp)
+                    .size(size)
+                    .graphicsLayer { rotationZ = turn.value }
+                    .background(fg.copy(alpha = .1f), category.shape.toShape()),
+            )
+        }
         CompositionLocalProvider(LocalContentColor provides fg) {
-            Column(Modifier.fillMaxSize().padding(18.dp)) {
-                Box(
-                    Modifier.size(44.dp).background(fg.copy(alpha = .14f), category.shape.toShape()),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(category.icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                SpectraBentoTitle(
-                    category.title,
-                    MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                    allowWrap = !compact,
-                )
-                if (!compact) {
+            // A minimum height, not a fixed one, so text is never cut off.
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = minHeight).padding(16.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Icon(category.icon, contentDescription = null, modifier = Modifier.size(26.dp))
+                Column(Modifier.padding(top = 10.dp)) {
                     Text(
-                        category.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = fg.copy(alpha = .8f),
-                        maxLines = 2,
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200),
+                        category.title,
+                        style = (if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge)
+                            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                        maxLines = 3,
+                    )
+                    if (!compact) {
+                        Text(
+                            category.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = fg.copy(alpha = .85f),
+                        )
+                    }
+                    Text(
+                        if (count == 1) "1 tweak" else "$count tweaks",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = fg.copy(alpha = .85f),
+                        modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-                Text(
-                    if (count == 1) "1 tweak" else "$count tweaks",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = fg.copy(alpha = .8f),
-                    modifier = Modifier.padding(top = if (compact) 2.dp else 6.dp),
-                    maxLines = 1,
-                )
             }
         }
     }
@@ -245,8 +244,8 @@ fun SpectraBentoTile(
 
 /**
  * Bento layout: wide strip, one tall tile beside two stacked ones, a pair, repeat.
- * Slot sizes are fixed, so the grid never breaks. At large font scales it falls back to a single
- * column of full-width tiles so text is never clipped.
+ * Rows have a minimum height and grow with their text. At large font scales it falls back to a single
+ * column of full-width tiles.
  */
 @Composable
 fun SpectraBentoGrid(
@@ -259,7 +258,7 @@ fun SpectraBentoGrid(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         if (fontScale > 1.3f) {
             tiles.forEach { (c, n) ->
-                SpectraBentoTile(c, n, Modifier.fillMaxWidth().height(148.dp)) { onOpen(c) }
+                SpectraBentoTile(c, n, Modifier.fillMaxWidth(), bold = c == tiles.first().first) { onOpen(c) }
             }
             return@Column
         }
@@ -272,18 +271,18 @@ fun SpectraBentoGrid(
             when {
                 want == 1 -> {
                     val (c, n) = tiles[i]
-                    SpectraBentoTile(c, n, Modifier.fillMaxWidth().height(148.dp)) { onOpen(c) }
+                    SpectraBentoTile(c, n, Modifier.fillMaxWidth(), bold = i == 0) { onOpen(c) }
                     i += 1
                 }
                 want == 3 && left >= 3 -> {
                     val (a, an) = tiles[i]
                     val (b, bn) = tiles[i + 1]
                     val (d, dn) = tiles[i + 2]
-                    Row(Modifier.fillMaxWidth().height(268.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        SpectraBentoTile(a, an, Modifier.weight(1f).fillMaxHeight()) { onOpen(a) }
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        SpectraBentoTile(a, an, Modifier.weight(1f).fillMaxHeight(), minHeight = 248.dp) { onOpen(a) }
                         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
-                            SpectraBentoTile(b, bn, Modifier.fillMaxWidth().weight(1f), compact = true) { onOpen(b) }
-                            SpectraBentoTile(d, dn, Modifier.fillMaxWidth().weight(1f), compact = true) { onOpen(d) }
+                            SpectraBentoTile(b, bn, Modifier.fillMaxWidth().weight(1f), compact = true, minHeight = 120.dp) { onOpen(b) }
+                            SpectraBentoTile(d, dn, Modifier.fillMaxWidth().weight(1f), compact = true, minHeight = 120.dp) { onOpen(d) }
                         }
                     }
                     i += 3
@@ -291,7 +290,7 @@ fun SpectraBentoGrid(
                 else -> {
                     // Pair, or the leftover tiles when fewer remain than the pattern wants.
                     val take = minOf(2, left)
-                    Row(Modifier.fillMaxWidth().height(132.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
                         for (k in 0 until take) {
                             val (c, n) = tiles[i + k]
                             SpectraBentoTile(c, n, Modifier.weight(1f).fillMaxHeight(), compact = true) { onOpen(c) }

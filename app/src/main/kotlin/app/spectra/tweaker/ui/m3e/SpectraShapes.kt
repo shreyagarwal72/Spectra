@@ -137,6 +137,11 @@ object PetalMaterialShapes {
     val PuffyDiamond by lazy { ExpressiveShapeHolder("Puffy Diamond", MaterialShapes.PuffyDiamond) }
     val Burst by lazy { ExpressiveShapeHolder("Burst", MaterialShapes.Burst) }
     val Gem by lazy { ExpressiveShapeHolder("Gem", MaterialShapes.Gem) }
+    val Slanted by lazy { ExpressiveShapeHolder("Slanted", MaterialShapes.Slanted) }
+    val Arch by lazy { ExpressiveShapeHolder("Arch", MaterialShapes.Arch) }
+    val VerySunny by lazy { ExpressiveShapeHolder("Very Sunny", MaterialShapes.VerySunny) }
+    val Pentagon by lazy { ExpressiveShapeHolder("Pentagon", MaterialShapes.Pentagon) }
+    val Diamond by lazy { ExpressiveShapeHolder("Diamond", MaterialShapes.Diamond) }
 }
 
 private val PetalBadgeMixedPool by lazy {
