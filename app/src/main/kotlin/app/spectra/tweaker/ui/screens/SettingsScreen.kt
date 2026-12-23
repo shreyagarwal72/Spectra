@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.VariableFontFactory
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.Manifest
@@ -19,6 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -156,6 +160,7 @@ fun SettingsScreen(navController: NavController) {
     val expressiveHeaderEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true)
     val homeWatermarkGlyphs by rememberCachedPref(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false)
     val holidayTheme by rememberCachedPref(AppPreferences.HOLIDAY_THEME, "auto")
+    val holidayTilt by rememberCachedPref(AppPreferences.HOLIDAY_TILT, false)
     val bentoColorStyle by rememberCachedPref(AppPreferences.BENTO_COLOR_STYLE, "theme")
     val appFontName by rememberCachedPref(AppPreferences.APP_FONT, AppFont.SPECTRA.name)
     val fontPresetName by rememberCachedPref(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name)
@@ -496,6 +501,15 @@ fun SettingsScreen(navController: NavController) {
                         }
                     }
 
+                    PetalSettingsToggleRow(
+                        title = "Snow follows tilt",
+                        subtitle = "Header flakes lean with your phone. Uses the accelerometer",
+                        icon = SpectraIcons.AutoAwesome,
+                        checked = holidayTilt,
+                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOLIDAY_TILT, it) } },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
                     PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Bento Colors", style = PetalText.rowTitle)
@@ -772,13 +786,15 @@ fun SettingsScreen(navController: NavController) {
                                 Icon(SpectraIcons.FontDownload, null, tint = MaterialTheme.colorScheme.primary)
                                 Text("Variable Font Family", style = PetalText.rowTitle)
                             }
-                            ExpressiveButtonGroup(
-                                items = AppFont.entries.map { ExpressiveSegmentItem(it.name, it.label) },
-                                selectedId = appFontName,
-                                onItemSelected = { id ->
-                                    scope.launch { AppPreferences.set(AppPreferences.APP_FONT, id) }
-                                },
-                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                AppFont.entries.forEach { font ->
+                                    PetalFilterChip(
+                                        selected = AppFont.fromName(appFontName) == font,
+                                        onClick = { scope.launch { AppPreferences.set(AppPreferences.APP_FONT, font.name) } },
+                                        label = { Text(font.label, fontFamily = VariableFontFactory.familyFor(font)) },
+                                    )
+                                }
+                            }
                             if (appFontName == AppFont.SPECTRA.name) {
                                 Text("Variable Axis Preset", style = PetalText.sectionHeader)
                                 ExpressiveButtonGroup(

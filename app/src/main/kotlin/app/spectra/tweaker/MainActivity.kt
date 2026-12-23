@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.TextView
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import kotlin.math.cos
 import kotlin.math.sin
@@ -154,7 +153,7 @@ class MainActivity : ComponentActivity() {
                         content.translationY = 24f * resources.displayMetrics.density
                         content.animate().translationY(0f).setDuration(SPLASH_EXIT_MS).start()
                         if (winterSpectrumOn && ValueAnimator.areAnimatorsEnabled()) {
-                            (provider.view as? ViewGroup)?.let { scatterStars(it) }
+                            (provider.view as? ViewGroup)?.let { scatterSnowflakes(it) }
                         }
                     }
                     provider.view.animate().alpha(0f).setDuration(SPLASH_EXIT_MS)
@@ -169,35 +168,46 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Winter Spectrum: small stars fly out once, in the splash icon's own colors, and leave with the splash. */
-    private fun scatterStars(root: ViewGroup) {
+    /** Winter Spectrum: snowflakes fly out once, spinning and falling, in the splash icon's own colors. */
+    private fun scatterSnowflakes(root: ViewGroup) {
         val colors = intArrayOf(
             getColor(R.color.spectra_splash_ray_top),
             getColor(R.color.spectra_splash_ray_mid),
             getColor(R.color.spectra_splash_ray_bot),
         )
         val density = resources.displayMetrics.density
+        val box = (18 * density).toInt()
         repeat(12) { i ->
-            val star = TextView(this).apply {
-                text = "\u2726"
-                textSize = 14f
-                setTextColor(colors[i % colors.size])
-            }
-            root.addView(
-                star,
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.CENTER,
-                ),
-            )
+            val flake = SnowflakeView(this, colors[i % colors.size])
+            root.addView(flake, FrameLayout.LayoutParams(box, box, Gravity.CENTER))
             val angle = Math.PI * 2 * i / 12
             val distance = (if (i % 2 == 0) 150f else 110f) * density
-            star.animate()
+            flake.animate()
                 .translationX((cos(angle) * distance).toFloat())
-                .translationY((sin(angle) * distance).toFloat())
+                .translationY((sin(angle) * distance).toFloat() + 36f * density)
+                .rotation(if (i % 2 == 0) 90f else -90f)
                 .setDuration(SPLASH_EXIT_MS)
                 .start()
+        }
+    }
+
+    private class SnowflakeView(context: android.content.Context, color: Int) : View(context) {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            strokeCap = android.graphics.Paint.Cap.ROUND
+        }
+
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            val cx = width / 2f
+            val cy = height / 2f
+            val radius = width * 0.4f
+            paint.strokeWidth = radius * 0.18f
+            repeat(3) { i ->
+                val angle = Math.PI * i / 3
+                val dx = (cos(angle) * radius).toFloat()
+                val dy = (sin(angle) * radius).toFloat()
+                canvas.drawLine(cx - dx, cy - dy, cx + dx, cy + dy, paint)
+            }
         }
     }
 

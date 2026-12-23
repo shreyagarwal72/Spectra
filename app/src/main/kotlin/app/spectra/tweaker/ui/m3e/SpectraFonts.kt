@@ -19,11 +19,27 @@ import java.util.Locale
 enum class AppFont(val label: String) {
     SPECTRA("Google Sans Flex"),
     NUNITO("Nunito"),
+    BRICOLAGE("Bricolage"),
+    UNBOUNDED("Unbounded"),
+    OUTFIT("Outfit"),
+    SORA("Sora"),
+    FRAUNCES("Fraunces"),
+    SHANTELL("Shantell Sans"),
+    BALOO("Baloo 2"),
+    SYNE("Syne"),
     SYSTEM("System");
 
     companion object {
         fun fromName(name: String?): AppFont = when (name?.trim()?.uppercase()) {
             "NUNITO" -> NUNITO
+            "BRICOLAGE" -> BRICOLAGE
+            "UNBOUNDED" -> UNBOUNDED
+            "OUTFIT" -> OUTFIT
+            "SORA" -> SORA
+            "FRAUNCES" -> FRAUNCES
+            "SHANTELL" -> SHANTELL
+            "BALOO" -> BALOO
+            "SYNE" -> SYNE
             "SYSTEM", "DEFAULT" -> SYSTEM
             else -> SPECTRA
         }
@@ -34,13 +50,15 @@ enum class GSFlexPreset(val label: String) {
     SIGNATURE("Expressive"),
     NEO("Neo"),
     COMPACT("Impact"),
-    AIRY("Airy");
+    AIRY("Airy"),
+    UPDATIOR("Updatior");
 
     companion object {
         fun fromName(name: String?): GSFlexPreset = when (name?.trim()?.uppercase()) {
             "NEO" -> NEO
             "COMPACT", "IMPACT" -> COMPACT
             "AIRY" -> AIRY
+            "UPDATIOR" -> UPDATIOR
             else -> SIGNATURE
         }
     }
@@ -107,6 +125,12 @@ object VariableFontFactory {
             FontAxes(500f, 118f, 32f, 0f, 0f, 100f),
             FontAxes(400f, 108f, 16f, 0f, 0f, 50f),
         )
+        // Wide rounded black titles over rounded body text, as in the Updatior app's site.
+        GSFlexPreset.UPDATIOR -> Triple(
+            FontAxes(1000f, 150f, 72f, 0f, 0f, 100f),
+            FontAxes(800f, 125f, 32f, 0f, 0f, 100f),
+            FontAxes(450f, 100f, 16f, 0f, 0f, 100f),
+        )
     }
 
     fun flexFamily(axes: FontAxes, opsz: Float): FontFamily = try {
@@ -135,9 +159,46 @@ object VariableFontFactory {
         FontFamily.Default
     }
 
+    private val families = mutableMapOf<AppFont, FontFamily>()
+
+    /** The family a choice is drawn in, also used to preview it in Settings. */
+    fun familyFor(appFont: AppFont): FontFamily = families.getOrPut(appFont) {
+        when (appFont) {
+        AppFont.SPECTRA -> flexFamily(SIGNATURE_DEFAULT.second, 16f)
+        AppFont.NUNITO -> NunitoFontFamily
+        AppFont.SYSTEM -> FontFamily.Default
+        AppFont.BRICOLAGE -> variableFamily(R.font.bricolage_variable)
+        AppFont.UNBOUNDED -> variableFamily(R.font.unbounded_variable)
+        AppFont.OUTFIT -> variableFamily(R.font.outfit_variable)
+        AppFont.SORA -> variableFamily(R.font.sora_variable)
+        AppFont.FRAUNCES -> variableFamily(R.font.fraunces_variable)
+        AppFont.SHANTELL -> variableFamily(R.font.shantell_variable)
+        AppFont.BALOO -> variableFamily(R.font.baloo2_variable)
+        AppFont.SYNE -> variableFamily(R.font.syne_variable)
+        }
+    }
+
+    private fun variableFamily(resId: Int): FontFamily = FontFamily((100..900 step 100).map { w ->
+        Font(
+            resId = resId,
+            weight = FontWeight(w),
+            variationSettings = FontVariation.Settings(FontVariation.weight(w)),
+        )
+    })
+
     fun createTypography(appFont: AppFont, preset: GSFlexPreset): Typography = when (appFont) {
         AppFont.SPECTRA -> createGsFlexTypography(preset)
         AppFont.NUNITO -> createNunitoTypography()
+        // Unbounded is very wide, so body and label text stay in Google Sans Flex.
+        AppFont.UNBOUNDED -> createNunitoTypography(family = familyFor(appFont)).let { wide ->
+            val flex = createGsFlexTypography(GSFlexPreset.SIGNATURE)
+            wide.copy(
+                bodyLarge = flex.bodyLarge, bodyMedium = flex.bodyMedium, bodySmall = flex.bodySmall,
+                labelLarge = flex.labelLarge, labelMedium = flex.labelMedium, labelSmall = flex.labelSmall,
+            )
+        }
+        AppFont.BRICOLAGE, AppFont.OUTFIT, AppFont.SORA, AppFont.FRAUNCES,
+        AppFont.SHANTELL, AppFont.BALOO, AppFont.SYNE -> createNunitoTypography(family = familyFor(appFont))
         AppFont.SYSTEM -> createBasicTypography(FontFamily.Default)
     }
 
@@ -175,14 +236,14 @@ object VariableFontFactory {
         )
     }
 
-    fun createNunitoTypography(baseWeight: Int = 400): Typography {
+    fun createNunitoTypography(baseWeight: Int = 400, family: FontFamily = NunitoFontFamily): Typography {
         val base = baseWeight.coerceIn(100, 1000)
         val headlineW = (base + 200).coerceIn(100, 1000)
         val titleW = (base + 300).coerceIn(100, 1000)
         val bodyW = (base + 50).coerceIn(100, 1000)
         val labelW = (base + 300).coerceIn(100, 1000)
         fun s(w: Int, sz: Int, lh: Int, sp: Float) = TextStyle(
-            fontFamily = NunitoFontFamily,
+            fontFamily = family,
             fontWeight = FontWeight(w),
             fontSynthesis = FontSynthesis.None,
             fontFeatureSettings = FLEX_FEATURES,
