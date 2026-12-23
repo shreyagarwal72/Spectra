@@ -164,12 +164,9 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     // An exiting card (pop already started, e.g. committed gesture still sliding out) must never
     // take a second back gesture; only pages that are staying or entering may.
     val notExiting = transition.targetState == EnterExitState.Visible
-    SpectraPredictiveBackContainer(
-        enabled = !isHome && previousRoute != null && notExiting,
-        onBack = { navController.popBackStack() },
-        behindRoute = previousRoute,
-        animatedVisibilityScope = this,
-        content = {
+    // Back gestures are left to NavHost, which scrubs the pop transitions (shared elements included)
+    // with the finger. Nothing else moves the screen.
+    val route = entry.destination.route
             var scrolled by remember { mutableFloatStateOf(0f) }
             val scrollWatch = remember {
                 object : NestedScrollConnection {
@@ -182,14 +179,21 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
             androidx.compose.runtime.CompositionLocalProvider(
                 app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
                 LocalHeaderCollapsed provides (scrolled / 240f),
+                app.spectra.tweaker.ui.m3e.LocalPageBloomSettled provides true,
             ) {
                 val pageColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
-                Box(Modifier.nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, entry.destination.route)) {
+                // Read inside the provider: the container transform needs this page's animation scope.
+                val morph = if (route == Screen.Category.route) {
+                    Modifier.spectraContainer("cat_${entry.arguments?.getString("id")}", isPage = true)
+                } else if (isMorph(route)) {
+                    Modifier.spectraContainer("feat_${SpectraDepth.morphTitle}", isPage = true)
+                } else {
+                    Modifier
+                }
+                Box(morph.nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, entry.destination.route)) {
                     content()
                 }
             }
-        },
-    )
 }
 
 /** Position of a root tab page in the bottom bar, or -1 for any other page. */
@@ -253,6 +257,9 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
         }
     }
 }
+
+private fun isMorph(route: String?): Boolean = route == Screen.Category.route ||
+    (route != null && tabIndex(route) < 0 && spectraRouteTitle(route) == SpectraDepth.morphTitle)
 
 /** Page title shown in the floating bar: the feature name when we know it, otherwise a tidy version of the route. */
 private fun spectraRouteTitle(route: String): String {
@@ -332,22 +339,29 @@ fun SpectraNavHost(
         startDestination = startDestination,
         // One depth-parallax motion for every page: tabs by position, everything else push/pop.
         enterTransition = {
+            if (isMorph(targetState.destination.route)) PetalMotion.morphUnderEnter() else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabEnter(to > from) else PetalMotion.forwardEnter()
+            }
         },
         exitTransition = {
+            if (isMorph(targetState.destination.route)) PetalMotion.morphUnderExit() else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (from >= 0 && to >= 0) PetalMotion.tabExit(to > from) else PetalMotion.forwardExit()
+            }
         },
         popEnterTransition = {
+            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderEnter() else {
             val from = tabIndex(initialState.destination.route)
             val to = tabIndex(targetState.destination.route)
             if (SpectraPredictiveJunction.gestureDismissed) EnterTransition.None
             else if (from >= 0 && to >= 0) PetalMotion.tabPopEnter() else PetalMotion.backEnter()
+            }
         },
         popExitTransition = {
+            if (isMorph(initialState.destination.route)) PetalMotion.morphUnderExit() else {
             if (SpectraPredictiveJunction.gestureDismissed) {
                 // The gesture already animated the card; hold it composed while its release tail plays.
                 slideOutHorizontally(tween(SpectraPredictiveJunction.holdMillis, easing = LinearEasing)) { 1 }
@@ -355,6 +369,7 @@ fun SpectraNavHost(
                 val from = tabIndex(initialState.destination.route)
                 val to = tabIndex(targetState.destination.route)
                 if (from >= 0 && to >= 0) PetalMotion.tabPopExit() else PetalMotion.backExit()
+            }
             }
         },
     ) {

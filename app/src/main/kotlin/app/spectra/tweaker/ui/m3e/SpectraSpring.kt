@@ -152,6 +152,13 @@ object PetalMotion {
     fun tabPopExit(): ExitTransition =
         slideOutHorizontally(spatialDefault()) { it }
 
+    // Container transform pages only cross-fade; the growing bounds are the only movement.
+    fun morphUnderExit(): ExitTransition =
+        fadeOut(effectsDefault())
+
+    fun morphUnderEnter(): EnterTransition =
+        fadeIn(effectsDefault())
+
     // Expand/collapse used for revealing content in place (sections, disclosure rows, banners).
     fun expandEnter(): EnterTransition =
         fadeIn(effectsDefault()) + expandVertically(spatialDefault())
@@ -257,6 +264,9 @@ object SpectraDepth {
     var morphTitle by androidx.compose.runtime.mutableStateOf<String?>(null)
     /** How strong the depth effects are: 1 full, 0.4 subtle, 0 off. */
     var strength by androidx.compose.runtime.mutableFloatStateOf(1f)
+    var morphIcon by androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.vector.ImageVector?>(null)
+    var morphContainer = androidx.compose.ui.graphics.Color.Transparent
+    var morphTint = androidx.compose.ui.graphics.Color.Transparent
     var openSheets by androidx.compose.runtime.mutableIntStateOf(0)
 }
 

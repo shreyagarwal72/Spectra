@@ -197,6 +197,7 @@ fun SpectraBentoTile(
     Box(
         modifier
             .petalPressScale(source, 0.96f)
+            .spectraContainer("cat_${category.id}", isPage = false)
             .clip(shape)
             .background(bg)
             .clickable(source, ripple(), onClick = onClick),

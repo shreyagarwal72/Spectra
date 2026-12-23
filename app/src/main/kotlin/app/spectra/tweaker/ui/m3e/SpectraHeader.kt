@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
 import androidx.activity.BackEventCompat
 import androidx.compose.animation.AnimatedContent
@@ -158,6 +159,15 @@ fun ExpressiveHeader(
                             }
                         }
 
+                        val landed = onBack != null && SpectraDepth.morphTitle == title
+                        val morphIcon = SpectraDepth.morphIcon
+                        if (landed && morphIcon != null) {
+                            Box(Modifier.spectraFly("icon_$title")) {
+                                PetalGroupIconBadge(morphIcon, SpectraDepth.morphContainer, SpectraDepth.morphTint)
+                            }
+                            Spacer(Modifier.width(10.dp))
+                        }
+
                         AnimatedContent(
                             targetState = title,
                             transitionSpec = {
@@ -171,7 +181,8 @@ fun ExpressiveHeader(
                                     )
                             },
                             label = "ExpressiveHeaderTransition",
-                            modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                .then(if (landed) Modifier.spectraFly("title_$title", isText = true) else Modifier),
                         ) { currentTitle ->
                             // Animate only on title changes; live subtitles (e.g. compass
                             // heading) update in place instead of re-running the transition.
@@ -225,7 +236,7 @@ private fun HeaderTitleBlock(
                 scaleX = titleScale
                 scaleY = titleScale
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-            }.basicMarquee(iterations = Int.MAX_VALUE),
+            }.floatingText(),
         )
         if (!subtitle.isNullOrBlank()) {
             AnimatedVisibility(visible = collapsed < 0.5f) {
@@ -234,7 +245,7 @@ private fun HeaderTitleBlock(
                 style = PetalText.pageSubtitle,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
+                modifier = Modifier.fillMaxWidth().floatingText(),
             )
             }
         }
@@ -284,3 +295,28 @@ private fun Modifier.expressiveHeaderDecor(color: Color, accent: Color): Modifie
         if (path2 != null) drawPath(path2, accent.copy(alpha = 0.14f))
     }
 }
+
+/** One line at full size: text that does not fit drifts past in a loop, fading at both edges. */
+private fun Modifier.floatingText(): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val edge = (12.dp.toPx() / size.width).coerceIn(0f, 0.5f)
+        drawRect(
+            brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                0f to androidx.compose.ui.graphics.Color.Transparent,
+                edge to androidx.compose.ui.graphics.Color.Black,
+                1f - edge to androidx.compose.ui.graphics.Color.Black,
+                1f to androidx.compose.ui.graphics.Color.Transparent,
+            ),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }
+    .basicMarquee(
+        iterations = Int.MAX_VALUE,
+        initialDelayMillis = 600,
+        repeatDelayMillis = 600,
+        velocity = 36.dp,
+    )
+    // Inset inside the moving content so the fade never dims the first or last letter at rest.
+    .padding(horizontal = 12.dp)

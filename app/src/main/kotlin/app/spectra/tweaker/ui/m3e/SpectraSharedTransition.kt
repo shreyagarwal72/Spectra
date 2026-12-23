@@ -3,6 +3,7 @@
 
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -76,19 +77,11 @@ fun Modifier.spectraContainer(key: String, isPage: Boolean): Modifier {
             animatedVisibilityScope = animated,
             // Cross-fade through the whole morph (like Orion Store): on close the page stays visible while it
             // shrinks and the tile fades in underneath, instead of the page vanishing first.
-            enter = fadeIn(tween(if (isPage) 200 else 220, delayMillis = if (isPage) 60 else 40)),
-            exit = fadeOut(tween(if (isPage) 220 else 160, delayMillis = if (isPage) 60 else 0)),
-            boundsTransform = { initial, target ->
-                val shrinking = target.width * target.height < initial.width * initial.height
-                when {
-                    reduce || PetalSpring.reduceMotion || SpectraPredictiveJunction.gestureDismissed -> snap()
-                    // Closing: follow a small arc back into the tile (Zenith's quick-action return path).
-                    shrinking -> spectraArcBounds(initial, target, PetalSpring.scaledMillis(420))
-                    else -> spring(
-                        dampingRatio = 0.9f,
-                        stiffness = PetalSpring.scaledStiffness(Spring.StiffnessMediumLow),
-                    )
-                }
+            enter = fadeIn(PetalSpring.defaultEffects()),
+            exit = fadeOut(PetalSpring.defaultEffects()),
+            boundsTransform = { _, _ ->
+                if (reduce || PetalSpring.reduceMotion) snap()
+                else spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = Rect.VisibilityThreshold)
             },
             // Measure once and scale (both sides). Remeasuring the page at tile width re-wrapped its title
             // ("Customizat/ion") on every frame of the open/close animation.
@@ -134,3 +127,25 @@ val LocalSpectraHeaderShared = compositionLocalOf { true }
  */
 @Composable
 fun Modifier.spectraHeaderShared(): Modifier = this
+
+/** Flies one element (a row icon or title) between the two pages of a transition. */
+@Composable
+fun Modifier.spectraFly(key: String, isText: Boolean = false): Modifier {
+    val shared = LocalSpectraSharedScope.current ?: return this
+    val animated = LocalSpectraAnimatedScope.current ?: return this
+    if (PetalSpring.reduceMotion) return this
+    return with(shared) {
+        val state = rememberSharedContentState(key)
+        if (isText) {
+            this@spectraFly.sharedBounds(
+                state, animated,
+                enter = androidx.compose.animation.EnterTransition.None,
+                exit = androidx.compose.animation.ExitTransition.None,
+                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillHeight, Alignment.CenterStart),
+                zIndexInOverlay = 3f,
+            )
+        } else {
+            this@spectraFly.sharedElement(state, animated, zIndexInOverlay = 3f)
+        }
+    }
+}

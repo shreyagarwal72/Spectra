@@ -401,8 +401,9 @@ fun SpectraPredictiveBackContainer(
                         .graphicsLayer {
                             val p = progressAnim.value.coerceIn(0f, 1f)
                             val eased = PetalM3EmphasizedEasing.transform(p)
-                            val scale = 0.94f + 0.06f * eased
-                            val dir = if (swipeEdge == BackEventCompat.EDGE_RIGHT) 1f / 3f else -1f / 3f
+                            // Starts oversized so the parallax shift never uncovers the screen edge.
+                            val scale = 1.10f - 0.10f * eased
+                            val dir = if (swipeEdge == BackEventCompat.EDGE_RIGHT) 0.05f else -0.05f
                             scaleX = scale
                             scaleY = scale
                             translationX = size.width * dir * (1f - eased)

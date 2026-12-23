@@ -332,11 +332,15 @@ fun PetalGroupRow(
             Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PetalGroupIconBadge(icon, iconContainer, iconTint)
+            val flies = SpectraDepth.morphTitle == title
+            Box(if (flies) Modifier.spectraFly("icon_$title") else Modifier) {
+                PetalGroupIconBadge(icon, iconContainer, iconTint)
+            }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f).padding(end = 6.dp)) {
                 Text(
                     title,
+                    modifier = if (flies) Modifier.spectraFly("title_$title", isText = true) else Modifier,
                     style = PetalText.rowTitle,
                     color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 )
@@ -373,9 +377,13 @@ fun PetalGroupNavigationRow(
         title = title,
         position = position,
         onClick = {
+            SpectraDepth.morphTitle = title
+            SpectraDepth.morphIcon = icon
+            SpectraDepth.morphContainer = container
+            SpectraDepth.morphTint = tint
             onClick()
         },
-        modifier = modifier.alpha(if (enabled) 1f else 0.45f),
+        modifier = modifier.spectraContainer("feat_$title", isPage = false).alpha(if (enabled) 1f else 0.45f),
         subtitle = subtitle.takeIf { it.isNotBlank() },
         iconContainer = container,
         iconTint = tint,
