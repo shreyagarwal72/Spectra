@@ -103,7 +103,7 @@ fun ExpressiveHeader(
             shadowElevation = if (expressive && containerAlpha >= 0.99f) 3.dp else 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().spectraHeaderContent()) {
                 Column(
                     Modifier
                         .fillMaxWidth()

@@ -14,6 +14,11 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
@@ -120,10 +125,46 @@ private fun spectraArcBounds(initial: Rect, target: Rect, durationMillis: Int): 
 /** Pages whose header must not join the header-continuity transition (they run their own container morph). */
 val LocalSpectraHeaderShared = compositionLocalOf { true }
 
+/** Half of the back gesture: the new header surface covers the old title, then the new title rises in. */
+private const val HEADER_HALF_MILLIS = PetalMotion.BACK_MILLIS / 2
+
 /**
- * Header continuity between pages. Every page's header surface shares one key, so on navigation the bar
- * stays where it is (resizing if it has to) while the old title/back button/actions fade out and the new
- * ones fade in, like Zenith's persistent header. Snaps for reduce-motion and predictive-back gestures.
+ * Keeps the header in place while pages move underneath it. Every page's header shares one key, so it is
+ * drawn above the sliding pages and only resizes. The incoming header fades in over the old one, which
+ * stays opaque below it, so the bar never turns see-through. Seeked by the back gesture like the pages.
  */
 @Composable
-fun Modifier.spectraHeaderShared(): Modifier = this
+fun Modifier.spectraHeaderShared(): Modifier {
+    val shared = LocalSpectraSharedScope.current ?: return this
+    val animated = LocalSpectraAnimatedScope.current ?: return this
+    if (!LocalSpectraHeaderShared.current || PetalSpring.reduceMotion) return this
+    val incoming = animated.transition.targetState == EnterExitState.Visible
+    val half = PetalSpring.scaledMillis(HEADER_HALF_MILLIS)
+    return with(shared) {
+        this@spectraHeaderShared.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = "spectra_header"),
+            animatedVisibilityScope = animated,
+            enter = fadeIn(tween(half, easing = LinearEasing)),
+            exit = ExitTransition.None,
+            boundsTransform = { _, _ -> tween(half * 2, easing = PetalSpring.EmphasizedEasing) },
+            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+            zIndexInOverlay = if (incoming) 5f else 4f,
+        )
+    }
+}
+
+/** The title row of a shared header: waits for the new surface, then rises and grows into place. */
+@Composable
+fun Modifier.spectraHeaderContent(): Modifier {
+    val animated = LocalSpectraAnimatedScope.current ?: return this
+    if (LocalSpectraSharedScope.current == null || !LocalSpectraHeaderShared.current || PetalSpring.reduceMotion) return this
+    val half = PetalSpring.scaledMillis(HEADER_HALF_MILLIS)
+    return with(animated) {
+        this@spectraHeaderContent.animateEnterExit(
+            enter = fadeIn(tween(half, delayMillis = half, easing = LinearEasing)) +
+                slideInVertically(tween(half, delayMillis = half)) { it / 6 } +
+                scaleIn(tween(half, delayMillis = half), initialScale = 0.94f),
+            exit = ExitTransition.None,
+        )
+    }
+}

@@ -126,20 +126,20 @@ object PetalMotion {
         else tween(PetalSpring.scaledMillis(BACK_MILLIS), easing = LinearOutSlowInEasing)
 
     // The top page is always opaque; only the page under it dims (towards the NavHost base colour).
-    private const val UNDER_ALPHA = 0.6f
+    private const val UNDER_ALPHA = 0.5f
 
     fun forwardEnter(): EnterTransition = slideInHorizontally(page()) { it }
 
     fun forwardExit(): ExitTransition =
-        slideOutHorizontally(page()) { -it / 4 } + fadeOut(page(), targetAlpha = UNDER_ALPHA)
+        slideOutHorizontally(page()) { -it / 3 } + fadeOut(page(), targetAlpha = UNDER_ALPHA)
 
     fun backEnter(): EnterTransition =
-        slideInHorizontally(page()) { -it / 4 } + fadeIn(page(), initialAlpha = UNDER_ALPHA)
+        slideInHorizontally(page()) { -it / 3 } + fadeIn(page(), initialAlpha = UNDER_ALPHA)
 
     fun backExit(): ExitTransition = slideOutHorizontally(page()) { it }
 
     fun gestureEnter(fromRight: Boolean): EnterTransition =
-        slideInHorizontally(gesture()) { if (fromRight) it / 4 else -it / 4 } +
+        slideInHorizontally(gesture()) { if (fromRight) it / 3 else -it / 3 } +
             fadeIn(gesture(), initialAlpha = UNDER_ALPHA)
 
     fun gestureExit(fromRight: Boolean): ExitTransition =
@@ -151,7 +151,7 @@ object PetalMotion {
         slideInHorizontally(page()) { if (forward) it else -it }
 
     fun tabExit(forward: Boolean): ExitTransition =
-        slideOutHorizontally(page()) { if (forward) -it / 4 else it / 4 } +
+        slideOutHorizontally(page()) { if (forward) -it / 3 else it / 3 } +
             fadeOut(page(), targetAlpha = UNDER_ALPHA)
 
     fun tabPopEnter(): EnterTransition = backEnter()
