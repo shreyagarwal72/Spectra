@@ -116,14 +116,16 @@ object PetalMotion {
         slideInHorizontally(spatialDefault()) { it }
 
     fun forwardExit(): ExitTransition =
-        slideOutHorizontally(spatialDefault()) { -it / 4 } +
-            scaleOut(spatialDefault(), targetScale = 0.96f)
+        slideOutHorizontally(spatialDefault()) { -it / 3 } +
+            scaleOut(spatialDefault(), targetScale = 0.92f) +
+            fadeOut(effectsDefault(), targetAlpha = 0.5f)
 
     // Same shape as the predictive back gesture: the top page shrinks and slides fully away while
     // the page below drifts in from a third of the width.
     fun backEnter(): EnterTransition =
         slideInHorizontally(spatialDefault()) { -it / 3 } +
-            scaleIn(spatialDefault(), initialScale = 0.94f)
+            scaleIn(spatialDefault(), initialScale = 0.92f) +
+            fadeIn(effectsDefault(), initialAlpha = 0.5f)
 
     fun backExit(): ExitTransition =
         slideOutHorizontally(spatialDefault()) { it } +
@@ -253,7 +255,9 @@ object SpectraHapticEngine {
 object SpectraDepth {
     /** Title of the feature row that was tapped, so its page can grow out of it. */
     var morphTitle by androidx.compose.runtime.mutableStateOf<String?>(null)
+    /** How strong the depth effects are: 1 full, 0.4 subtle, 0 off. */
+    var strength by androidx.compose.runtime.mutableFloatStateOf(1f)
     var openSheets by androidx.compose.runtime.mutableIntStateOf(0)
 }
 
-val LocalHeaderCollapsed = androidx.compose.runtime.compositionLocalOf { false }
+val LocalHeaderCollapsed = androidx.compose.runtime.compositionLocalOf { 0f }

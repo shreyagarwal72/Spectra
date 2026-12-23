@@ -52,7 +52,6 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
     Box(
         Modifier
             .fillMaxSize()
-            .spectraContainer("cat_${categoryId ?: "unknown"}", isPage = true)
             .background(MaterialTheme.colorScheme.background),
     ) {
     // This page opens with its own container morph, so its header stays out of header continuity.
@@ -120,7 +119,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                     position = petalGroupPositionFor(idx, features.size),
                     iconContainer = container,
                     iconTint = tint,
-                    modifier = Modifier.petalAppear(),
+                    modifier = Modifier,
                     onClick = { navController.navigate(f.route) },
                 )
             }

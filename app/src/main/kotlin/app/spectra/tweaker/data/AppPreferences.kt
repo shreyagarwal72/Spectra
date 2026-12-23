@@ -23,6 +23,8 @@ object AppPreferences {
     val TWIST_SENSITIVITY = floatPreferencesKey("twist_sensitivity")
     val TWIST_PROXIMITY_ENABLED = booleanPreferencesKey("twist_proximity_enabled")
     val CUSTOM_HAPTICS_ENABLED = booleanPreferencesKey("custom_haptics_enabled")
+    /** 0 = full, 1 = subtle, 2 = off. */
+    val MOTION_LEVEL = intPreferencesKey("motion_level")
     val HAPTICS_TAP_INTENSITY = intPreferencesKey("haptics_tap_intensity")
     val HAPTICS_SCROLL_INTENSITY = intPreferencesKey("haptics_scroll_intensity")
     val HAPTICS_SCROLL_ENABLED = booleanPreferencesKey("haptics_scroll_enabled")

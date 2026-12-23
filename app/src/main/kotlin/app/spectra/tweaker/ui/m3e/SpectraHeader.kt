@@ -212,9 +212,7 @@ private fun HeaderTitleBlock(
     maxSubtitleLines: Int = Int.MAX_VALUE,
 ) {
     val collapsed = LocalHeaderCollapsed.current
-    val titleScale by androidx.compose.animation.core.animateFloatAsState(
-        if (collapsed) 0.82f else 1f, label = "headerTitleScale",
-    )
+    val titleScale = 1f - 0.18f * collapsed
     Column(modifier = Modifier.fillMaxWidth().clipToBounds()) {
         val baseTitleStyle = PetalText.pageTitle
         Text(
@@ -230,7 +228,7 @@ private fun HeaderTitleBlock(
             }.basicMarquee(iterations = Int.MAX_VALUE),
         )
         if (!subtitle.isNullOrBlank()) {
-            AnimatedVisibility(visible = !collapsed) {
+            AnimatedVisibility(visible = collapsed < 0.5f) {
             Text(
                 text = subtitle,
                 style = PetalText.pageSubtitle,

@@ -196,7 +196,6 @@ fun SpectraBentoTile(
     val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
-            .spectraContainer("cat_${category.id}", isPage = false)
             .petalPressScale(source, 0.96f)
             .clip(shape)
             .background(bg)

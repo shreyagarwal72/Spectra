@@ -406,6 +406,10 @@ fun PetalDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        SpectraDepth.openSheets++
+        onDispose { SpectraDepth.openSheets-- }
+    }
     // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
     // on the in-app fallback, a see-through card lets the page text ghost through it.
     val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM

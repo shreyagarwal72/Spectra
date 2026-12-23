@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.Manifest
@@ -643,6 +644,24 @@ fun SettingsScreen(navController: NavController) {
                             valueRange = 0f..PetalBlurPrefs.MAX_DIM,
                             position = PetalGroupPosition.BOTTOM,
                         )
+                    }
+                }
+            }
+
+            item(key = "sec_motion") {
+                val motionLevel by remember { AppPreferences.get(AppPreferences.MOTION_LEVEL, 0) }.collectAsState(0)
+                PetalSettingsSection(title = "Motion") {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf("Full", "Subtle", "Off").forEachIndexed { level, name ->
+                            PetalFilterChip(
+                                selected = motionLevel == level,
+                                onClick = { scope.launch { AppPreferences.set(AppPreferences.MOTION_LEVEL, level) } },
+                                label = { Text(name) },
+                            )
+                        }
                     }
                 }
             }

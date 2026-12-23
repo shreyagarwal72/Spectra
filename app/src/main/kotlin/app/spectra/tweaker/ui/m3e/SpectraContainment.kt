@@ -167,7 +167,7 @@ fun PetalSettingsSection(
         animationSpec = PetalSpring.quick(),
         label = "section_expand_chevron",
     )
-    Column(modifier.fillMaxWidth().petalAppear()) {
+    Column(modifier.fillMaxWidth()) {
         val headerModifier = if (collapsible && onToggleExpand != null) {
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggleExpand)
         } else {
@@ -206,9 +206,7 @@ fun PetalGroup(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(rowCount) { index ->
-            Box(Modifier.petalAppear(delayMillis = minOf(index, 8) * 30)) {
-                content(index, petalGroupPositionFor(index, rowCount))
-            }
+            content(index, petalGroupPositionFor(index, rowCount))
         }
     }
 }
@@ -375,10 +373,9 @@ fun PetalGroupNavigationRow(
         title = title,
         position = position,
         onClick = {
-            SpectraDepth.morphTitle = title
             onClick()
         },
-        modifier = modifier.spectraContainer("feat_$title", isPage = false).alpha(if (enabled) 1f else 0.45f),
+        modifier = modifier.alpha(if (enabled) 1f else 0.45f),
         subtitle = subtitle.takeIf { it.isNotBlank() },
         iconContainer = container,
         iconTint = tint,

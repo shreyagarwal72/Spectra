@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -243,8 +245,14 @@ fun SpectraExpressiveTheme(
             )
         }
     }
-    val reduceMotion = rememberReduceMotion()
-    androidx.compose.runtime.SideEffect { PetalSpring.reduceMotion = reduceMotion }
+    val motionLevel by remember {
+        app.spectra.tweaker.data.AppPreferences.get(app.spectra.tweaker.data.AppPreferences.MOTION_LEVEL, 0)
+    }.collectAsState(0)
+    val reduceMotion = rememberReduceMotion() || motionLevel == 2
+    androidx.compose.runtime.SideEffect {
+        PetalSpring.reduceMotion = reduceMotion
+        SpectraDepth.strength = if (reduceMotion) 0f else if (motionLevel == 1) 0.4f else 1f
+    }
     val motionScheme = remember(reduceMotion) {
         MotionScheme.expressive()
     }

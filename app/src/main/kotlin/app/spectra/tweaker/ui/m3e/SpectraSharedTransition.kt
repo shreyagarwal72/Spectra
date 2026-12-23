@@ -133,26 +133,4 @@ val LocalSpectraHeaderShared = compositionLocalOf { true }
  * ones fade in, like Zenith's persistent header. Snaps for reduce-motion and predictive-back gestures.
  */
 @Composable
-fun Modifier.spectraHeaderShared(): Modifier {
-    if (!LocalSpectraHeaderShared.current) return this
-    val shared = LocalSpectraSharedScope.current ?: return this
-    val animated = LocalSpectraAnimatedScope.current ?: return this
-    val reduce = rememberReduceMotion()
-    return with(shared) {
-        this@spectraHeaderShared.sharedBounds(
-            sharedContentState = rememberSharedContentState(key = "spectra_header"),
-            animatedVisibilityScope = animated,
-            enter = fadeIn(tween(180, delayMillis = 90)),
-            exit = fadeOut(tween(90)),
-            boundsTransform = { _, _ ->
-                if (reduce || PetalSpring.reduceMotion || SpectraPredictiveJunction.gestureDismissed) {
-                    snap()
-                } else {
-                    PetalSpring.defaultSpatial()
-                }
-            },
-            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
-            zIndexInOverlay = 2f,
-        )
-    }
-}
+fun Modifier.spectraHeaderShared(): Modifier = this
