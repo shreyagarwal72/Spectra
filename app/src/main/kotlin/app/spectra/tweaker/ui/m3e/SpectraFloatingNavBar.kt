@@ -573,8 +573,7 @@ fun SpectraFloatingNavBar(
                                                     resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                                                     renderInOverlayDuringTransition = false,
                                                 )
-                                                // The springy edges can cross over on long moves; never squash the pill into a sliver.
-                                                .width(with(density) { (pillRight.value - pillLeft.value).toDp() }.coerceAtLeast(ItemHeight))
+                                                .width(with(density) { (pillRight.value - pillLeft.value).coerceAtLeast(0f).toDp() })
                                                 .height(ItemHeight)
                                                 .onPlaced { pillPosition = it.positionInParent() }
                                                 .drawBehind {
