@@ -1,5 +1,15 @@
 # Spectra Changelog
 
+## [v3.0.8] — 2026-12-23
+
+### Spectra v3.0.8 (308)
+
+#### 🐛 Bug Fixes
+- import back-fix.patch
+
+---
+
+
 ## [v3.0.1] — 2026-12-23
 
 ### Spectra v3.0.1 (301) - Smooth Motion & Bug Fixes Update
