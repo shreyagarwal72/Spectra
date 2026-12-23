@@ -58,6 +58,7 @@ object AppPreferences {
     /** Bento tile colors: "theme" follows the app palette, "soft" gives each tile its own muted hue. */
     val BENTO_COLOR_STYLE = stringPreferencesKey("spectra_bento_color_style")
     /** Winter Spectrum decorations: "auto", "on" or "off". */
+    val HOLIDAY_TILT = booleanPreferencesKey("spectra_holiday_tilt")
     val HOLIDAY_THEME = stringPreferencesKey("spectra_holiday_theme")
     val HOME_WATERMARK_GLYPHS_ENABLED = booleanPreferencesKey("spectra_home_watermark_glyphs_enabled")
     val SCREENSHOT_BLOCK_ENABLED = booleanPreferencesKey("screenshot_block_enabled")

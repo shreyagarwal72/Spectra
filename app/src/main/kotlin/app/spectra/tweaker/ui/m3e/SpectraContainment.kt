@@ -326,7 +326,7 @@ fun PetalGroupRow(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         interactionSource = source,
-        modifier = modifier.fillMaxWidth().scale(scale),
+        modifier = modifier.fillMaxWidth().scale(scale).snowCap(position),
     ) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -517,7 +517,7 @@ fun PetalGroupContainerCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().snowCap(position),
         shape = rememberPetalGroupShape(position),
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
@@ -536,7 +536,7 @@ fun PetalHeroCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().snowCap(),
         shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
