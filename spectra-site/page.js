@@ -46,6 +46,7 @@
     ["features.html", "Features", "grid", "features"],
     ["download.html", "Download", "download", "download"],
     ["playground.html", "Playground", "spark", "playground"],
+    ["tour.html", "Tour", "spark", "tour"],
     ["reviews.html", "Reviews", "star", "reviews"]
   ];
   var MORE = [
@@ -105,7 +106,7 @@
     '<button type="button" data-mode="system" aria-pressed="false">' + svg("auto") + "Auto</button></div>" +
     '<p class="sheet__label" id="lbl-pal">Color palette</p>' +
     '<div class="swatches" role="group" aria-labelledby="lbl-pal">' +
-    [["tide", "Tide", "cookie"], ["zen", "Zen", "sunny"], ["ember", "Ember", "clover"], ["forest", "Forest", "flower"]].map(function (p) {
+    [["tide", "Spectra", "cookie"], ["zen", "Zen", "sunny"], ["ember", "Ember", "clover"], ["forest", "Forest", "flower"]].map(function (p) {
       return '<button type="button" class="swatch" data-palette="' + p[0] + '" aria-pressed="false"><span class="shape shape--' + p[2] + '" data-swatch="' + p[0] + '" aria-hidden="true"></span>' + p[1] + "</button>";
     }).join("") +
     "</div>" +

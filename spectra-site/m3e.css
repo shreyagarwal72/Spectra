@@ -1,0 +1,17 @@
+@font-face{font-family:"Spectra Flex";src:url("assets/fonts/gsflex.woff2") format("woff2");font-weight:400 900;font-stretch:75% 135%;font-display:swap}
+:root{--font-display:"Spectra Flex",system-ui,sans-serif!important;--font-body:"Spectra Flex",system-ui,sans-serif!important}
+:root[data-palette="tide"][data-theme-mode="light"],:root:not([data-palette]){--primary:#8c4a3d;--on-primary:#fff;--primary-container:#f9b6ac;--on-primary-container:#32150f;--secondary-container:#e2d3ff;--on-secondary-container:#1b0f28;--tertiary-container:#ffd466;--on-tertiary-container:#32150f;--bg:#fff6f3;--on-bg:#32150f;--surface:#fff6f3;--on-surface:#32150f;--surface-variant:#f6dfd9;--on-surface-variant:#66463f;--sc-lowest:#fff;--sc-low:#fff;--sc:#ffede8;--sc-high:#fbe2dc;--sc-highest:#f5d7d0;--outline:#8c6a62;--outline-variant:#e2c2ba}
+:root[data-palette="tide"][data-theme-mode="dark"]{--primary:#f9b6ac;--on-primary:#32150f;--primary-container:#8a5747;--on-primary-container:#ffe9e4;--secondary-container:#3d2460;--on-secondary-container:#e2d3ff;--tertiary-container:#5a4300;--on-tertiary-container:#ffe29a;--bg:#000;--on-bg:#ffe9e4;--surface:#000;--on-surface:#ffe9e4;--surface-variant:#332522;--on-surface-variant:#cdaea7;--sc-lowest:#0d0908;--sc-low:#161110;--sc:#1c1514;--sc-high:#271d1b;--sc-highest:#332724;--outline:#9c7d76;--outline-variant:#46332f}
+h1,h2,.section-head h2{font-family:var(--font-display);font-weight:900!important;font-stretch:130%;letter-spacing:-.02em!important;line-height:1.02!important;text-wrap:balance;overflow-wrap:break-word}
+h3{font-weight:800;font-stretch:115%}
+h1{font-size:clamp(2.4rem,8vw,5.6rem)!important}
+.section-head h2{font-size:clamp(2rem,5.5vw,3.8rem)}
+.hero__blob{display:none}
+.hero{background:#f9b6ac;color:#32150f}
+.hero .lead,.hero .meta{color:#32150f}
+.hero .btn:not(.btn--tonal){background:#32150f;color:#fff}
+.hero .btn--tonal{background:#fff;color:#32150f}
+.hero .chip{background:#32150f;color:#ffe9e4}
+.hero .phone{background:#32150f;rotate:-3deg;box-shadow:-16px 18px 0 #32150f33}
+main>.section:nth-of-type(even){background:var(--sc)}
+.feature{border-radius:32px}

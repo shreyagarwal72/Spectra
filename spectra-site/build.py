@@ -71,6 +71,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="spectra.css">
+<link rel="stylesheet" href="m3e.css">
 </head>
 <body>
 <main id="main" tabindex="-1">
@@ -175,7 +176,7 @@ def main():
     priorities = {"index": "1.0", "download": "0.9", "features": "0.9", "playground": "0.8", "changelog": "0.8", "permissions": "0.8", "faq": "0.8", "reviews": "0.7"}
     urls = "".join(
         f"  <url><loc>{SITE}{'/' if p=='index' else '/'+p}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{priorities.get(p, '0.6')}</priority></url>\n"
-        for p in PAGES if p != "404"
+        for p in list(PAGES)+['tour'] if p != "404"
     )
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     build_llms_txt()
