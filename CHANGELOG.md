@@ -1,5 +1,23 @@
 # Spectra Changelog
 
+## [v3.0.1] — 2026-12-23
+
+### Spectra v3.0.1 (301) - Smooth Motion & Bug Fixes Update
+
+Page changes and the back gesture are rebuilt to feel smooth and consistent.
+
+- Fixed two screens showing through each other during the back gesture.
+- The bottom bar now follows your finger when you swipe back.
+- Home keeps your selected filter, and your list and header stay where you left them.
+- One consistent animation for opening and closing pages.
+
+#### ✨ New Features
+- import spectra-motion-update.patch
+- import spectra-smooth-motion.patch
+
+---
+
+
 ## [v2.9] — 2026-12-20
 
 ### Spectra v2.9 (290) - Debloater Rebuild Update
