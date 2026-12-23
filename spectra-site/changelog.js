@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "3.0.7", date: "2026-12-23", url: "https://github.com/" + REPO + "/releases/tag/v3.0.7",
+    body: "### Spectra v3.0.7 (307)\n\n#### ✨ New Features\n- import scale-back.patch"
+  },
+  {
     version: "3.0.1", date: "2026-12-23", url: "https://github.com/" + REPO + "/releases/tag/v3.0.1",
     body: "### Spectra v3.0.1 (301) - Smooth Motion & Bug Fixes Update\n\nPage changes and the back gesture are rebuilt to feel smooth and consistent.\n\n- Fixed two screens showing through each other during the back gesture.\n- The bottom bar now follows your finger when you swipe back.\n- Home keeps your selected filter, and your list and header stay where you left them.\n- One consistent animation for opening and closing pages.\n\n#### ✨ New Features\n- import spectra-motion-update.patch\n- import spectra-smooth-motion.patch"
   },
