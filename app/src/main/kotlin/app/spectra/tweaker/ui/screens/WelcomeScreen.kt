@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -330,6 +331,7 @@ private fun PrismArt(modifier: Modifier) {
     LaunchedEffect(reduceMotion) {
         if (reduceMotion) progress.snapTo(1f) else progress.animateTo(1f, tween(1100, easing = FastOutSlowInEasing))
     }
+    val winter = rememberWinterSpectrum()
     val scheme = MaterialTheme.colorScheme
     val rays = listOf(
         scheme.primary,
@@ -361,6 +363,20 @@ private fun PrismArt(modifier: Modifier) {
         }
         drawPath(prism, scheme.primaryContainer)
         drawPath(prism, scheme.primaryContainer, style = Stroke(width = stroke, join = StrokeJoin.Round))
+        if (winter) {
+            // Five-point star where the light enters.
+            val star = Path().apply {
+                repeat(10) { i ->
+                    val r = w * if (i % 2 == 0) 0.055f else 0.024f
+                    val a = Math.PI * i / 5 - Math.PI / 2
+                    val x = w * 0.5f + (kotlin.math.cos(a) * r).toFloat()
+                    val y = h * 0.055f + (kotlin.math.sin(a) * r).toFloat()
+                    if (i == 0) moveTo(x, y) else lineTo(x, y)
+                }
+                close()
+            }
+            drawPath(star, scheme.primary)
+        }
     }
 }
 

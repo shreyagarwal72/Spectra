@@ -155,6 +155,7 @@ fun SettingsScreen(navController: NavController) {
     val shapesEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_SHAPES_ENABLED, true)
     val expressiveHeaderEnabled by rememberCachedPref(AppPreferences.EXPRESSIVE_HEADER_ENABLED, true)
     val homeWatermarkGlyphs by rememberCachedPref(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, false)
+    val holidayTheme by rememberCachedPref(AppPreferences.HOLIDAY_THEME, "auto")
     val bentoColorStyle by rememberCachedPref(AppPreferences.BENTO_COLOR_STYLE, "theme")
     val appFontName by rememberCachedPref(AppPreferences.APP_FONT, AppFont.SPECTRA.name)
     val fontPresetName by rememberCachedPref(AppPreferences.FONT_PRESET, GSFlexPreset.SIGNATURE.name)
@@ -476,6 +477,24 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.HOME_WATERMARK_GLYPHS_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
+
+                    PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Holiday theme", style = PetalText.rowTitle)
+                            Text("Winter Spectrum decorations. Automatic: 20 December to 2 January.", style = PetalText.rowSubtitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("auto", "Automatic"),
+                                    ExpressiveSegmentItem("on", "On"),
+                                    ExpressiveSegmentItem("off", "Off"),
+                                ),
+                                selectedId = holidayTheme,
+                                onItemSelected = { id ->
+                                    scope.launch { AppPreferences.set(AppPreferences.HOLIDAY_THEME, id) }
+                                },
+                            )
+                        }
+                    }
 
                     PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

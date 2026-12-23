@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.animation.AnimatedContent
@@ -82,6 +83,7 @@ fun ExpressiveHeader(
     val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
     val expressive = PetalHeaderState.enabled
+    val winter = rememberWinterSpectrum()
     val isDarkSurface = scheme.background.luminance() < 0.5f
     val headerColor = if (expressive) {
         lerp(
@@ -109,7 +111,7 @@ fun ExpressiveHeader(
                         .fillMaxWidth()
                         .then(
                             if (expressive) {
-                                Modifier.expressiveHeaderDecor(scheme.primary, scheme.tertiary)
+                                Modifier.expressiveHeaderDecor(scheme.primary, scheme.tertiary, winter)
                             } else {
                                 Modifier
                             }
@@ -246,7 +248,7 @@ fun HeaderActionIcon(
     )
 }
 
-private fun Modifier.expressiveHeaderDecor(color: Color, accent: Color): Modifier = this.drawWithCache {
+private fun Modifier.expressiveHeaderDecor(color: Color, accent: Color, winter: Boolean): Modifier = this.drawWithCache {
     val preset = PetalShapeState.preset
     val show = preset != ExpressiveButtonPreset.CIRCLE && preset != ExpressiveButtonPreset.PILL
     val path = if (show) {
@@ -268,6 +270,11 @@ private fun Modifier.expressiveHeaderDecor(color: Color, accent: Color): Modifie
     onDrawBehind {
         if (path != null) drawPath(path, color.copy(alpha = 0.16f))
         if (path2 != null) drawPath(path2, accent.copy(alpha = 0.14f))
+        if (winter) {
+            drawSnowflake(Offset(size.width * 0.62f, size.height * 0.24f), 6.dp.toPx(), color.copy(alpha = 0.3f))
+            drawSnowflake(Offset(size.width * 0.84f, size.height * 0.80f), 9.dp.toPx(), accent.copy(alpha = 0.3f))
+            drawSnowflake(Offset(size.width * 0.36f, size.height * 0.90f), 4.dp.toPx(), color.copy(alpha = 0.3f))
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -274,6 +275,7 @@ fun HomeScreen(navController: NavController) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     val scope = rememberCoroutineScope()
+    val winter = rememberWinterSpectrum()
     val collapsedStr by rememberCachedPref(AppPreferences.HOME_COLLAPSED_SECTIONS, "")
     val collapsedSections = remember(collapsedStr) { collapsedStr.split("|").filter { it.isNotBlank() }.toSet() }
     val updateState by SelfUpdater.state.collectAsState()
@@ -338,7 +340,7 @@ fun HomeScreen(navController: NavController) {
 
     SpectraScaffold(
         title = "Spectra",
-        subtitle = "${visibleFeatures.size} system tweaks ready",
+        subtitle = if (winter) "Happy holidays" else "${visibleFeatures.size} system tweaks ready",
         pageKey = "spectra_home",
         headerActions = {
             HeaderActionIcon(

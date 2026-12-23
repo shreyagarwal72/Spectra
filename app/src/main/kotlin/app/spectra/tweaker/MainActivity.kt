@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker
+import android.animation.ValueAnimator
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
+import kotlin.math.cos
+import kotlin.math.sin
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
@@ -118,6 +126,7 @@ class MainActivity : ComponentActivity() {
 
     private var firstScreenReady = false
     private var launchAnimationOn = true
+    private var winterSpectrumOn = false
 
     /** Prism Burst: the splash logo grows and fades while the app rises into place behind it. */
     private fun playPrismBurstExit(provider: SplashScreenViewProvider) {
@@ -144,6 +153,9 @@ class MainActivity : ComponentActivity() {
                         val content = findViewById<View>(android.R.id.content)
                         content.translationY = 24f * resources.displayMetrics.density
                         content.animate().translationY(0f).setDuration(SPLASH_EXIT_MS).start()
+                        if (winterSpectrumOn && ValueAnimator.areAnimatorsEnabled()) {
+                            (provider.view as? ViewGroup)?.let { scatterStars(it) }
+                        }
                     }
                     provider.view.animate().alpha(0f).setDuration(SPLASH_EXIT_MS)
                         .withEndAction { runCatching { provider.remove() } }
@@ -154,6 +166,38 @@ class MainActivity : ComponentActivity() {
             }, remaining)
         } catch (_: Throwable) {
             runCatching { provider.remove() }
+        }
+    }
+
+    /** Winter Spectrum: small stars fly out once, in the splash icon's own colors, and leave with the splash. */
+    private fun scatterStars(root: ViewGroup) {
+        val colors = intArrayOf(
+            getColor(R.color.spectra_splash_ray_top),
+            getColor(R.color.spectra_splash_ray_mid),
+            getColor(R.color.spectra_splash_ray_bot),
+        )
+        val density = resources.displayMetrics.density
+        repeat(12) { i ->
+            val star = TextView(this).apply {
+                text = "\u2726"
+                textSize = 14f
+                setTextColor(colors[i % colors.size])
+            }
+            root.addView(
+                star,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER,
+                ),
+            )
+            val angle = Math.PI * 2 * i / 12
+            val distance = (if (i % 2 == 0) 150f else 110f) * density
+            star.animate()
+                .translationX((cos(angle) * distance).toFloat())
+                .translationY((sin(angle) * distance).toFloat())
+                .setDuration(SPLASH_EXIT_MS)
+                .start()
         }
     }
 
@@ -268,6 +312,7 @@ class MainActivity : ComponentActivity() {
                 legacySliderUi = legacySliderUi,
             ) {
                 // Saveable so that rotation or a theme change keeps the screen after its prefs are written.
+                val winterSpectrum = rememberWinterSpectrum()
                 var welcomeDecided by rememberSaveable { mutableStateOf(false) }
                 var showWelcome by rememberSaveable { mutableStateOf(false) }
                 var welcomeIsUpdate by rememberSaveable { mutableStateOf(false) }
@@ -277,6 +322,7 @@ class MainActivity : ComponentActivity() {
 
                 SideEffect {
                     launchAnimationOn = launchAnimationState ?: true
+                    winterSpectrumOn = winterSpectrum
                     firstScreenReady = welcomeDecided
                 }
 
