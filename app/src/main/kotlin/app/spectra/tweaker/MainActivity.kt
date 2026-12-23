@@ -211,6 +211,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(app.spectra.tweaker.ui.m3e.SpectraLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         // Hold the system splash until the first real screen is chosen, with a cap so it can never get stuck.

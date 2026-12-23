@@ -139,10 +139,12 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en")
+        localeFilters += listOf("en", "hi", "b+hi+Latn")
     }
 
     bundle {
+        // Keep every language in the install so the in-app picker works.
+        language { enableSplit = false }
         abi { enableSplit = true }
         density { enableSplit = true }
         language { enableSplit = true }

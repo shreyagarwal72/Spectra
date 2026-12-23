@@ -778,6 +778,15 @@ fun SettingsScreen(navController: NavController) {
                 }
             }
 
+            item(key = "sec_language") {
+                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(androidx.compose.ui.res.stringResource(app.spectra.tweaker.R.string.language_title), style = PetalText.rowTitle)
+                        app.spectra.tweaker.ui.m3e.SpectraLanguagePicker()
+                    }
+                }
+            }
+
             item(key = "sec_fonts") {
                 PetalSettingsSection(title = "Typography & Icons") {
                     PetalGroupContainerCard(position = PetalGroupPosition.TOP) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Spectra</string>
-    <string name="app_name_long">Spectra: System Tweaker</string>
+    <string name="app_name" translatable="false">Spectra</string>
+    <string name="app_name_long" translatable="false">Spectra: System Tweaker</string>
     <string name="action_lock">Lock &amp; Freeze</string>
     <string name="tile_action">Freeze Apps</string>
     <string name="label_default">Default</string>
@@ -92,4 +92,47 @@
     <string name="freezer_skip_active">Don\'t freeze active apps</string>
     <string name="freezer_show_system">Show system apps</string>
     <string name="freezer_confirm_batch">Confirm before freezing multiple apps</string>
+
+    <!-- Language and Welcome -->
+    <string name="language_title">Language</string>
+    <string name="language_system">System</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_back">Back</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="welcome_get_started">Get started</string>
+    <string name="welcome_page">Page %1$d of %2$d</string>
+    <string name="welcome_tagline">Your phone, tuned your way.</string>
+    <string name="welcome_make_yours">Make it yours</string>
+    <string name="welcome_home_layout">Home layout</string>
+    <string name="welcome_list">List</string>
+    <string name="welcome_bento">Bento (Beta)</string>
+    <string name="welcome_bento_colors">Bento colors</string>
+    <string name="welcome_theme">Theme</string>
+    <string name="welcome_soft">Soft colors</string>
+    <string name="welcome_light">Light</string>
+    <string name="welcome_dark">Dark</string>
+    <string name="welcome_wallpaper">Wallpaper colors</string>
+    <string name="welcome_match">Match your phone</string>
+    <string name="welcome_later">You can change these later.</string>
+    <string name="welcome_almost">Almost there</string>
+    <string name="welcome_optional">All optional. Turn on what you need.</string>
+    <string name="welcome_accessibility">Accessibility</string>
+    <string name="welcome_accessibility_desc">For gestures and key controls</string>
+    <string name="welcome_overlay">Display over apps</string>
+    <string name="welcome_overlay_desc">For floating tools</string>
+    <string name="welcome_shizuku_desc">For system tweaks</string>
+    <string name="welcome_start_shizuku">Start the Shizuku app first</string>
+    <string name="welcome_granted">Granted</string>
+    <string name="welcome_fix">Fix</string>
+    <string name="welcome_adb">Advanced: grant with ADB</string>
+    <string name="welcome_whats_new">What\'s new in v%1$s</string>
+    <string name="welcome_try_bento">Try Bento Home (Beta)</string>
+    <string name="welcome_try_bento_desc">A tile grid for Home. Switch back any time.</string>
+    <string name="welcome_collapse">Collapse</string>
+    <string name="welcome_expand">Expand</string>
+    <string name="welcome_adb_title">Grant All via ADB</string>
+    <string name="welcome_copy">Copy Command</string>
+    <string name="welcome_copied">ADB command copied</string>
+    <string name="welcome_close">Close</string>
+    <string name="welcome_adb_body">Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:</string>
 </resources>
