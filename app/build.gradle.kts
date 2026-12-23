@@ -18,8 +18,8 @@ android {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 304
-        versionName = "3.0.4"
+        versionCode = 305
+        versionName = "3.0.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
