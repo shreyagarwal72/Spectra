@@ -84,6 +84,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     var selectedOem by remember { mutableStateOf(FlagshipUnlocksHelper.detectDefaultOem()) }
+    var showAllOems by remember { mutableStateOf(false) }
     var shizukuReady by remember { mutableStateOf(ShizukuManager.isReady()) }
     var isBusy by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
@@ -247,19 +248,30 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                 }
 
                 item(key = "oem_chips") {
-                    ExpressiveButtonGroup(
-                        items = listOf(
-                            ExpressiveSegmentItem(OemCategory.OPLUS.name, "Oplus"),
-                            ExpressiveSegmentItem(OemCategory.XIAOMI.name, "HyperOS"),
-                            ExpressiveSegmentItem(OemCategory.ORIGINOS.name, "OriginOS"),
-                            ExpressiveSegmentItem(OemCategory.NOTHING.name, "Nothing"),
-                            ExpressiveSegmentItem(OemCategory.SAMSUNG.name, "One UI"),
-                            ExpressiveSegmentItem(OemCategory.PIXEL.name, "Pixel"),
-                            ExpressiveSegmentItem(OemCategory.UNIVERSAL.name, "All"),
-                        ),
-                        selectedId = selectedOem.name,
-                        onItemSelected = { id -> selectedOem = OemCategory.valueOf(id) },
-                    )
+                    if (showAllOems) {
+                        ExpressiveButtonGroup(
+                            items = listOf(
+                                ExpressiveSegmentItem(OemCategory.OPLUS.name, "Oplus"),
+                                ExpressiveSegmentItem(OemCategory.XIAOMI.name, "HyperOS"),
+                                ExpressiveSegmentItem(OemCategory.ORIGINOS.name, "OriginOS"),
+                                ExpressiveSegmentItem(OemCategory.NOTHING.name, "Nothing"),
+                                ExpressiveSegmentItem(OemCategory.SAMSUNG.name, "One UI"),
+                                ExpressiveSegmentItem(OemCategory.PIXEL.name, "Pixel"),
+                                ExpressiveSegmentItem(OemCategory.UNIVERSAL.name, "All"),
+                            ),
+                            selectedId = selectedOem.name,
+                            onItemSelected = { id -> selectedOem = OemCategory.valueOf(id) },
+                        )
+                    } else {
+                        PetalInfoCard(
+                            icon = Icons.Rounded.Tune,
+                            title = "Showing ${selectedOem.label}",
+                            subtitle = "Tailored to your detected device. Tap to browse other OEMs.",
+                            isError = false,
+                            actionLabel = "Other OEMs",
+                            onAction = { showAllOems = true },
+                        )
+                    }
                 }
 
                 item(key = "batch_actions") {
