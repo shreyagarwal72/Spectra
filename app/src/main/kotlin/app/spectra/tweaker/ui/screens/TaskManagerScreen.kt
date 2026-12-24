@@ -65,6 +65,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.features.taskmanager.ActiveAppInfo
 import app.spectra.tweaker.features.taskmanager.ActiveAppsHelper
+import app.spectra.tweaker.features.taskmanager.BackgroundAppInfo
+import app.spectra.tweaker.features.debloater.DebloaterHelper
+import app.spectra.tweaker.ui.m3e.PetalDialog
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.Job
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBottomSheet
@@ -101,10 +106,20 @@ fun TaskManagerScreen(navController: NavController) {
     var query by remember { mutableStateOf("") }
     var stoppingPkg by remember { mutableStateOf<String?>(null) }
     var selectedApp by remember { mutableStateOf<ActiveAppInfo?>(null) }
+    var backgroundTab by rememberSaveable { mutableStateOf(false) }
+    var backgroundApps by remember { mutableStateOf<List<BackgroundAppInfo>?>(emptyList()) }
+    var confirmStop by remember { mutableStateOf<StopRequest?>(null) }
+    var refreshJob by remember { mutableStateOf<Job?>(null) }
 
     fun refresh() {
-        scope.launch {
+        refreshJob?.cancel()
+        refreshJob = scope.launch {
             loading = true
+            if (backgroundTab) {
+                backgroundApps = ActiveAppsHelper.getBackgroundApps(context, includeSystem)
+                loading = false
+                return@launch
+            }
             val snap = ActiveAppsHelper.getActiveApps(context, includeSystem = includeSystem)
             totalMb = snap.totalMb
             availMb = snap.availMb
@@ -114,7 +129,28 @@ fun TaskManagerScreen(navController: NavController) {
         }
     }
 
-    LaunchedEffect(shizukuReady, includeSystem) {
+    fun stop(request: StopRequest) {
+        scope.launch {
+            stoppingPkg = request.packageName
+            val ok = ActiveAppsHelper.forceStopApp(request.packageName)
+            stoppingPkg = null
+            Toast.makeText(
+                context,
+                if (ok) "Stopped ${request.appName}" else "Could not stop ${request.appName}",
+                Toast.LENGTH_SHORT,
+            ).show()
+            if (ok) refresh()
+        }
+    }
+
+    // System apps, the keyboard, launcher, Shizuku and similar need a second tap.
+    fun requestStop(packageName: String, appName: String, isSystem: Boolean) {
+        val request = StopRequest(packageName, appName)
+        if (isSystem || packageName in DebloaterHelper.protectedPackages(context)) confirmStop = request
+        else stop(request)
+    }
+
+    LaunchedEffect(shizukuReady, includeSystem, backgroundTab) {
         ShizukuManager.refreshState()
         refresh()
     }
@@ -138,9 +174,20 @@ fun TaskManagerScreen(navController: NavController) {
         }
     }
 
+    val filteredBackground = remember(backgroundApps, query) {
+        val q = query.trim().lowercase()
+        backgroundApps.orEmpty().filter {
+            q.isEmpty() || it.appName.lowercase().contains(q) || it.packageName.lowercase().contains(q)
+        }
+    }
+
     SpectraScaffold(
         title = "Active Apps",
-        subtitle = if (shizukuReady) "${filtered.size} running" else "Shizuku required",
+        subtitle = when {
+            !shizukuReady -> "Shizuku required"
+            backgroundTab -> "${filteredBackground.size} with running services"
+            else -> "${filtered.size} running"
+        },
         pageKey = "task_manager",
         onBack = { navController.popBackStack() },
         headerActions = {
@@ -157,7 +204,22 @@ fun TaskManagerScreen(navController: NavController) {
             contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "ram_card") {
+            item(key = "tabs") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PetalFilterChip(
+                        selected = !backgroundTab,
+                        onClick = { backgroundTab = false },
+                        label = { Text("Memory") },
+                    )
+                    PetalFilterChip(
+                        selected = backgroundTab,
+                        onClick = { backgroundTab = true },
+                        label = { Text("Background") },
+                    )
+                }
+            }
+
+            if (!backgroundTab) item(key = "ram_card") {
                 val frac = if (totalMb > 0L) (usedMb.toFloat() / totalMb.toFloat()).coerceIn(0f, 1f) else 0f
                 PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
                     Column(
@@ -238,7 +300,37 @@ fun TaskManagerScreen(navController: NavController) {
                     }
                 }
 
-                if (loading && apps.isEmpty()) {
+                if (backgroundTab) {
+                    val list = backgroundApps
+                    if (loading && list.isNullOrEmpty()) {
+                        item(key = "bg_loading") {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 36.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                SpectraContainedLoadingIndicator()
+                            }
+                        }
+                    } else if (filteredBackground.isEmpty()) {
+                        item(key = "bg_empty") {
+                            PetalInfoCard(
+                                icon = SpectraIcons.Memory,
+                                title = if (list == null) "Could not read services" else "No running services found",
+                                subtitle = if (list == null) "Check Shizuku, then tap refresh." else "Try clearing the search or turning on System apps.",
+                                isError = list == null,
+                            )
+                        }
+                    } else {
+                        itemsIndexed(filteredBackground, key = { _, app -> "bg_" + app.packageName }) { index, app ->
+                            BackgroundAppRow(
+                                app = app,
+                                position = petalGroupPositionFor(index, filteredBackground.size),
+                                stopping = stoppingPkg == app.packageName,
+                                onStop = { requestStop(app.packageName, app.appName, app.isSystem) },
+                            )
+                        }
+                    }
+                } else if (loading && apps.isEmpty()) {
                     item(key = "loading") {
                         Box(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 36.dp),
@@ -263,19 +355,7 @@ fun TaskManagerScreen(navController: NavController) {
                             position = pos,
                             stopping = stoppingPkg == app.packageName,
                             onClick = { selectedApp = app },
-                            onStop = {
-                                scope.launch {
-                                    stoppingPkg = app.packageName
-                                    val ok = ActiveAppsHelper.forceStopApp(app.packageName)
-                                    stoppingPkg = null
-                                    Toast.makeText(
-                                        context,
-                                        if (ok) "Stopped ${app.appName}" else "Could not stop ${app.appName}",
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                    if (ok) refresh()
-                                }
-                            },
+                            onStop = { requestStop(app.packageName, app.appName, app.isSystem) },
                             onAppInfo = {
                                 runCatching { context.startActivity(ActiveAppsHelper.appInfoIntent(app.packageName)) }
                             },
@@ -283,6 +363,20 @@ fun TaskManagerScreen(navController: NavController) {
                     }
                 }
             }
+        }
+    }
+
+    confirmStop?.let { request ->
+        PetalDialog(
+            onDismissRequest = { confirmStop = null },
+            title = "Stop ${request.appName}?",
+            confirmText = "Force stop",
+            onConfirm = {
+                confirmStop = null
+                stop(request)
+            },
+        ) {
+            Text("This app is important to your phone. Stopping it can break the keyboard, home screen, calls or other features until it restarts.")
         }
     }
 
@@ -321,19 +415,8 @@ fun TaskManagerScreen(navController: NavController) {
                     }
                     PetalButton(
                         onClick = {
-                            val target = app
                             selectedApp = null
-                            scope.launch {
-                                stoppingPkg = target.packageName
-                                val ok = ActiveAppsHelper.forceStopApp(target.packageName)
-                                stoppingPkg = null
-                                Toast.makeText(
-                                    context,
-                                    if (ok) "Stopped ${target.appName}" else "Could not stop ${target.appName}",
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                                if (ok) refresh()
-                            }
+                            requestStop(app.packageName, app.appName, app.isSystem)
                         },
                         modifier = Modifier.weight(1f),
                     ) {
@@ -347,6 +430,44 @@ fun TaskManagerScreen(navController: NavController) {
         }
     }
 }
+
+@Composable
+private fun BackgroundAppRow(
+    app: BackgroundAppInfo,
+    position: PetalGroupPosition,
+    stopping: Boolean,
+    onStop: () -> Unit,
+) {
+    PetalGroupContainerCard(position = position) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(app.appName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                app.services.forEach { service ->
+                    Text(
+                        if (service.isForeground) "${service.name} • shows notification" else service.name,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            PetalButton(
+                onClick = onStop,
+                enabled = !stopping,
+                colors = ButtonDefaults.filledTonalButtonColors(),
+            ) {
+                Text(if (stopping) "..." else "Force stop", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}
+
+private data class StopRequest(val packageName: String, val appName: String)
 
 @Composable
 private fun ActiveAppRow(

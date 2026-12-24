@@ -32,6 +32,13 @@ data class ActiveAppInfo(
     val isSystem: Boolean,
 )
 
+data class BackgroundAppInfo(
+    val packageName: String,
+    val appName: String,
+    val isSystem: Boolean,
+    val services: List<BackgroundService>,
+)
+
 data class ActiveAppsSnapshot(
     val apps: List<ActiveAppInfo>,
     val shizukuReady: Boolean,
@@ -103,6 +110,28 @@ object ActiveAppsHelper {
             usedMb = usedMb,
         )
     }
+
+    /** Apps with running services. Returns null if the list could not be read. */
+    suspend fun getBackgroundApps(context: Context, includeSystem: Boolean): List<BackgroundAppInfo>? =
+        withContext(Dispatchers.IO) {
+            if (!ShizukuManager.isReady()) return@withContext null
+            runCatching {
+                val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("dumpsys activity services")
+                if (!ok) return@runCatching null
+                val pm = context.packageManager
+                val installed = buildInstalledAppMap(pm)
+                BackgroundServicesParser.parse(out).mapNotNull { (pkg, services) ->
+                    if (pkg == context.packageName) return@mapNotNull null
+                    val info = installed[pkg] ?: return@mapNotNull null
+                    val system = isSystemApp(info)
+                    if (!includeSystem && system) return@mapNotNull null
+                    val label = runCatching { pm.getApplicationLabel(info).toString() }.getOrDefault(pkg)
+                    BackgroundAppInfo(pkg, label, system, services)
+                }.sortedBy { it.appName.lowercase() }
+            }.onFailure {
+                SpectraLog.w(TAG, "getBackgroundApps failed", it)
+            }.getOrNull()
+        }
 
     /**
      * Returns apps currently running a foreground service (`isForeground=true` in `dumpsys activity services`).
