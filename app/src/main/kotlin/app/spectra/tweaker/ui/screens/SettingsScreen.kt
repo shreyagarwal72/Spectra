@@ -147,7 +147,7 @@ fun SettingsScreen(navController: NavController) {
     val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
     val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
     val uiStyleName by rememberCachedPref(AppPreferences.UI_STYLE, "M3E")
-    val launchAnimationEnabled by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_ENABLED, true)
+    val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "SPECTRUM")
     val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
     val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
     val sfxTaps by rememberCachedPref(AppPreferences.SFX_TAPS, true)
@@ -225,6 +225,7 @@ fun SettingsScreen(navController: NavController) {
                     put("bloom_enabled", bloomEnabled)
                     put("ui_style", uiStyleName)
                     put("app_font", appFontName)
+                    put("launch_animation_style", launchStyle)
                     put("font_preset", fontPresetName)
                     put("color_style", colorStyleName)
                     put("custom_primary_color", customPrimary)
@@ -262,6 +263,7 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("bloom_enabled")) AppPreferences.set(AppPreferences.BLOOM_ENABLED, json.getBoolean("bloom_enabled"))
                 if (json.has("ui_style")) AppPreferences.set(AppPreferences.UI_STYLE, json.getString("ui_style"))
                 if (json.has("app_font")) AppPreferences.set(AppPreferences.APP_FONT, json.getString("app_font"))
+                if (json.has("launch_animation_style")) AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, json.getString("launch_animation_style"))
                 if (json.has("font_preset")) AppPreferences.set(AppPreferences.FONT_PRESET, json.getString("font_preset"))
                 if (json.has("color_style")) AppPreferences.set(AppPreferences.COLOR_STYLE, json.getString("color_style"))
                 if (json.has("custom_primary_color")) AppPreferences.set(AppPreferences.CUSTOM_PRIMARY_COLOR, json.getString("custom_primary_color"))
@@ -461,14 +463,21 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
-                    PetalSettingsToggleRow(
-                        title = "Launch Animation",
-                        subtitle = "Prism Burst transition when the app opens",
-                        icon = SpectraIcons.RocketLaunch,
-                        checked = launchAnimationEnabled,
-                        onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_ENABLED, it) } },
-                        position = PetalGroupPosition.MIDDLE,
-                    )
+                    PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Launch Animation", style = PetalText.rowTitle)
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveSegmentItem("DEPTH", "Prism Depth"),
+                                    ExpressiveSegmentItem("SPECTRUM", "Spectrum Reveal"),
+                                ),
+                                selectedId = launchStyle,
+                                onItemSelected = { id ->
+                                    scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, id) }
+                                },
+                            )
+                        }
+                    }
 
                     PetalSettingsToggleRow(
                         title = "Expressive Icon Shapes",

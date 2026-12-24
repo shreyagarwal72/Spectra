@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft Material You badge behind the prism -->
+    <group
+        android:name="cookie"
+        android:pivotX="54"
+        android:pivotY="54">
+        <path
+            android:fillColor="@color/spectra_splash_cookie"
+            android:pathData="M54,18 C62,18 67,21 73,24 C79,27 84,32 87,38 C90,44 90,50 90,54 C90,58 90,64 87,70 C84,76 79,81 73,84 C67,87 62,90 54,90 C46,90 41,87 35,84 C29,81 24,76 21,70 C18,64 18,58 18,54 C18,50 18,44 21,38 C24,32 29,27 35,24 C41,21 46,18 54,18 Z" />
+    </group>
+
+    <!-- Center Spectra Prism -->
+    <group
+        android:name="prism"
+        android:pivotX="44"
+        android:pivotY="54">
+        <path
+            android:fillColor="@color/spectra_splash_prism"
+            android:pathData="M44,33 L27,67 L61,67 Z"
+            android:strokeColor="@color/spectra_splash_prism"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="10" />
+    </group>
+</vector>

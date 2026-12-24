@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker
 import android.animation.ValueAnimator
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.FrameLayout
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import app.spectra.tweaker.ui.launch.LaunchAnimationOverlay
+import app.spectra.tweaker.ui.launch.LaunchStyle
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
-import kotlin.math.cos
-import kotlin.math.sin
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
@@ -15,7 +14,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.compose.runtime.SideEffect
-import android.view.View
 import android.os.SystemClock
 import android.view.Display
 import android.view.WindowManager
@@ -75,7 +73,6 @@ private const val SPECTRA_REVIEWS_URL = "https://spectra-tweaker.pages.dev/revie
 private const val RATING_INSTALL_DELAY_MS = 3L * 24 * 60 * 60 * 1000
 
 private const val SPLASH_ICON_MS = 600L
-private const val SPLASH_EXIT_MS = 300L
 private const val SPLASH_MAX_HOLD_MS = 1500L
 
 class MainActivity : ComponentActivity() {
@@ -124,90 +121,24 @@ class MainActivity : ComponentActivity() {
     }
 
     private var firstScreenReady = false
-    private var launchAnimationOn = true
-    private var winterSpectrumOn = false
+    private var firstScreenReady = false
+    private var splashGone by mutableStateOf(false)
 
-    /** Prism Burst: the splash logo grows and fades while the app rises into place behind it. */
-    private fun playPrismBurstExit(provider: SplashScreenViewProvider) {
+    /** Hands the system splash over to [LaunchAnimationOverlay], which starts from the same badge and prism. */
+    private fun handOffSplash(provider: SplashScreenViewProvider) {
         try {
             provider.view.isClickable = false
             provider.view.isFocusable = false
             // Let the icon finish drawing before it leaves.
-            val remaining = if (launchAnimationOn) {
-                (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
-                    System.currentTimeMillis()).coerceIn(0L, SPLASH_ICON_MS)
-            } else {
-                0L
-            }
+            val remaining = (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis -
+                System.currentTimeMillis()).coerceIn(0L, SPLASH_ICON_MS)
             provider.view.postDelayed({
-                try {
-                    if (launchAnimationOn) {
-                        // Some devices show no splash icon, and reading it then throws.
-                        runCatching {
-                            provider.iconView.animate()
-                                .scaleX(1.9f).scaleY(1.9f).alpha(0f)
-                                .setDuration(SPLASH_EXIT_MS)
-                                .start()
-                        }
-                        val content = findViewById<View>(android.R.id.content)
-                        content.translationY = 24f * resources.displayMetrics.density
-                        content.animate().translationY(0f).setDuration(SPLASH_EXIT_MS).start()
-                        if (winterSpectrumOn && ValueAnimator.areAnimatorsEnabled()) {
-                            (provider.view as? ViewGroup)?.let { scatterSnowflakes(it) }
-                        }
-                    }
-                    provider.view.animate().alpha(0f).setDuration(SPLASH_EXIT_MS)
-                        .withEndAction { runCatching { provider.remove() } }
-                        .start()
-                } catch (_: Throwable) {
-                    runCatching { provider.remove() }
-                }
+                runCatching { provider.remove() }
+                splashGone = true
             }, remaining)
         } catch (_: Throwable) {
             runCatching { provider.remove() }
-        }
-    }
-
-    /** Winter Spectrum: snowflakes fly out once, spinning and falling, in the splash icon's own colors. */
-    private fun scatterSnowflakes(root: ViewGroup) {
-        val colors = intArrayOf(
-            getColor(R.color.spectra_splash_ray_top),
-            getColor(R.color.spectra_splash_ray_mid),
-            getColor(R.color.spectra_splash_ray_bot),
-        )
-        val density = resources.displayMetrics.density
-        val box = (18 * density).toInt()
-        repeat(12) { i ->
-            val flake = SnowflakeView(this, colors[i % colors.size])
-            root.addView(flake, FrameLayout.LayoutParams(box, box, Gravity.CENTER))
-            val angle = Math.PI * 2 * i / 12
-            val distance = (if (i % 2 == 0) 150f else 110f) * density
-            flake.animate()
-                .translationX((cos(angle) * distance).toFloat())
-                .translationY((sin(angle) * distance).toFloat() + 36f * density)
-                .rotation(if (i % 2 == 0) 90f else -90f)
-                .setDuration(SPLASH_EXIT_MS)
-                .start()
-        }
-    }
-
-    private class SnowflakeView(context: android.content.Context, color: Int) : View(context) {
-        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color
-            strokeCap = android.graphics.Paint.Cap.ROUND
-        }
-
-        override fun onDraw(canvas: android.graphics.Canvas) {
-            val cx = width / 2f
-            val cy = height / 2f
-            val radius = width * 0.4f
-            paint.strokeWidth = radius * 0.18f
-            repeat(3) { i ->
-                val angle = Math.PI * i / 3
-                val dx = (cos(angle) * radius).toFloat()
-                val dy = (sin(angle) * radius).toFloat()
-                canvas.drawLine(cx - dx, cy - dy, cx + dx, cy + dy, paint)
-            }
+            splashGone = true
         }
     }
 
@@ -222,7 +153,7 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition {
             !firstScreenReady && SystemClock.uptimeMillis() - splashStartedAt < SPLASH_MAX_HOLD_MS
         }
-        splashScreen.setOnExitAnimationListener { playPrismBurstExit(it) }
+        splashScreen.setOnExitAnimationListener { handOffSplash(it) }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         enableHighestRefreshRate()
@@ -289,7 +220,8 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(null)
             val lastSeenVersionName by remember { AppPreferences.get(AppPreferences.LAST_SEEN_VERSION_NAME, "") }
                 .collectAsState(null)
-            val launchAnimationState by AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_ENABLED, true).collectAsState(null)
+            val launchStyle by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, LaunchStyle.SPECTRUM.name) }
+                .collectAsState(null)
             val ratingPromptDone by remember { AppPreferences.get(AppPreferences.RATING_PROMPT_DONE, false) }
                 .collectAsState(null)
             val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
@@ -336,9 +268,16 @@ class MainActivity : ComponentActivity() {
                 var showRatingPrompt by rememberSaveable { mutableStateOf(false) }
                 var ratingPromptChecked by rememberSaveable { mutableStateOf(false) }
 
+                // Cold opens of Home only: tiles, widgets and recreation go straight to their screen.
+                var launchPlaying by rememberSaveable {
+                    mutableStateOf(
+                        savedInstanceState == null && startRoute == Screen.Home.route &&
+                            ValueAnimator.areAnimatorsEnabled()
+                    )
+                }
+                val homeReveal = remember { mutableFloatStateOf(if (launchPlaying) 0f else 1f) }
+
                 SideEffect {
-                    launchAnimationOn = launchAnimationState ?: true
-                    winterSpectrumOn = winterSpectrum
                     firstScreenReady = welcomeDecided
                 }
 
@@ -388,6 +327,13 @@ class MainActivity : ComponentActivity() {
                     AnimatedVisibility(
                         visible = welcomeDecided && !showWelcome,
                         enter = fadeIn(tween(300)),
+                        modifier = Modifier.graphicsLayer {
+                            val p = if (launchPlaying) homeReveal.floatValue else 1f
+                            rotationX = 14f * (1f - p)
+                            scaleX = 0.86f + 0.14f * p
+                            scaleY = 0.86f + 0.14f * p
+                            cameraDistance = 16f * density
+                        },
                     ) {
                         val navController = androidx.navigation.compose.rememberNavController()
                         LaunchedEffect(startRoute) {
@@ -400,6 +346,16 @@ class MainActivity : ComponentActivity() {
                         SpectraNavHost(
                             navController = navController,
                             startDestination = Screen.Home.route,
+                        )
+                    }
+
+                    if (launchPlaying && !showWelcome) {
+                        LaunchAnimationOverlay(
+                            style = launchStyle?.let(LaunchStyle::fromName),
+                            start = splashGone && welcomeDecided,
+                            snow = winterSpectrum,
+                            onReveal = { homeReveal.floatValue = it },
+                            onFinished = { launchPlaying = false },
                         )
                     }
 
