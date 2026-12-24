@@ -68,6 +68,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Play-restricted: Fake Call contact picker -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -375,6 +376,9 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <service android:name=".features.walkietalkie.WalkieTalkieService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <service android:name=".features.fps.LiveFpsService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
