@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,12 +45,14 @@ fun AppIconPickerSection() {
     val context = LocalContext.current
     var selected by remember { mutableStateOf(AppIconManager.current(context)) }
 
+    var seasonal by remember { mutableStateOf(AppIconManager.seasonalEnabled(context)) }
+
     PetalSettingsSection(title = "App Icon") {
         PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("Launcher icon", style = PetalText.rowTitle)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    AppIconManager.Variant.entries.forEach { variant ->
+                    AppIconManager.Variant.entries.filter { !it.seasonal }.forEach { variant ->
                         val isSelected = variant == selected
                         val bitmap = remember(variant) {
                             val px = 216
@@ -70,6 +73,9 @@ fun AppIconPickerSection() {
                                 )
                                 .clickable {
                                     if (!isSelected) {
+                                        // Picking an icon by hand turns the seasonal ones off.
+                                        AppIconManager.setSeasonalEnabled(context, false)
+                                        seasonal = false
                                         AppIconManager.set(context, variant)
                                         selected = variant
                                     }
@@ -93,6 +99,20 @@ fun AppIconPickerSection() {
                             )
                         }
                     }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Seasonal icons", style = PetalText.rowTitle)
+                        Text("Winter icon December to February, Christmas icon 20 to 31 December", style = PetalText.rowSubtitle)
+                    }
+                    Switch(
+                        checked = seasonal,
+                        onCheckedChange = {
+                            seasonal = it
+                            AppIconManager.setSeasonalEnabled(context, it)
+                            selected = AppIconManager.current(context)
+                        },
+                    )
                 }
                 Text(
                     "Icons follow your Material You wallpaper colors. Turn on “Themed icons” in your launcher to use the monochrome style. Some launchers take a few seconds to refresh.",
