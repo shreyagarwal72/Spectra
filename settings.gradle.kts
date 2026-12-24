@@ -20,5 +20,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Spectra"
 include(":app")
-include(":captionaddon")
 include(":hidden-stubs")
