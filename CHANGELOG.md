@@ -1,5 +1,210 @@
 # Spectra Changelog
 
+## [v3.0] — 2026-12-24
+
+### Spectra v3.0 (300) - Smooth Spectrum
+
+<img src="https://raw.githubusercontent.com/shreyagarwal72/Spectra/main/docs/releases/banner-v3.0.png" alt="Spectra v3.0 Smooth Spectrum" width="100%">
+
+Smoother back gestures, much smarter Flows and a festive new look.
+
+#### ✨ Back Gesture & Motion
+- Page changes and the back gesture are rebuilt to feel smooth and consistent.
+- One consistent animation for opening and closing pages, and for going back when Bento Home is off.
+- The page shrinks as you swipe back and slides away when you let go, while the page underneath stays blurred and dimmed.
+- The bottom bar now follows your finger.
+- Home keeps your filter, and your list and header stay where you left them.
+- Fixed see-through or overlapping screens, full-size headers during the swipe, and the outgoing page turning blurry.
+
+#### ❄️ Winter Spectrum
+- New **Holiday theme** setting: Automatic (20 December to 2 January), On or Off.
+- A star on the welcome prism, snowflakes in headers and a star burst at launch.
+- Home says Happy holidays. Your colors stay the same.
+
+#### 👋 Welcome Screen
+- New opening with a prism animation.
+- Pick your home layout, theme and wallpaper colors during setup.
+- Set up permissions from the last page.
+- "What's new" can switch on Bento Home.
+
+#### 🔲 Grid Home & Search
+- New grid and list button on Home (moved out of Settings).
+- New **Bento Colors** setting: theme colors or soft colors.
+- New tile shapes, with favorites shown above the grid.
+- Fixed cut-off and scrolling tile text, and tiles spinning all the time.
+- Fixed the app shrinking with a black border during search, and the search hint wrapping.
+
+#### ⚡ Flows: Automation
+- If / Else-if / Else, ForEach, Repeat, While, Try/Catch, Wait Until, and running other flows with parameters.
+- AND / OR / NOT conditions, expressions, and local, global and persistent variables.
+- Normal, test and dry run modes, a kill switch, loop guards and timeouts.
+- HTTP/MQTT request builders for Home Assistant, MQTT, ntfy, Telegram, Discord, Slack and Tasker.
+- Flows can use Back Tap, Flip to DND, Motion Alert, Intruder Selfie, SOS, Notification Hub, Freezer, Temp Permissions and Charge Limit.
+
+#### 🔗 Flows: Triggers & Tools
+- `spectra://flow/run` links, token-protected `RUN_FLOW` requests and an opt-in local webhook (off by default, token required).
+- NFC tag support with six starter templates (disabled by default). Web links are rejected.
+- One event router that registers only what enabled flows need, with per-rule cooldowns.
+- Editor groundwork: undo, search and move, and validation of imported or AI-drafted flows.
+
+#### 🛡️ Flows: Safety & Reliability
+- Dangerous actions need per-flow approval, and imported or AI-drafted flows arrive disabled.
+- Every step reports done, skipped or failed, with a reason.
+- Per-step failure setting: carry on (default), stop, or retry with a growing pause.
+- Run history survives restarts. Notification text, web responses and other apps' content are never logged.
+- A copy of your flows is kept before a save that would change their format.
+- `{{name}}` works alongside `%NAME`, and `%APP` no longer breaks `%APP_NAME`.
+- Fixed global variable updates not reaching later steps in the same run.
+- Existing flows from older versions still load.
+
+#### 🧹 Debloater Rebuild
+- Rebuilt on Canta's package engine, with removals re-checked and failures reported.
+- Updated system apps can be reset to factory version first.
+- More reliable UAD list updates with a mirror fallback.
+- Dependency warnings, a stop button and protected core apps.
+- The last 20 batches can be undone. Old backups and Canta presets can be imported.
+- New screen with icons, tier badges, app details and multi-select.
+
+#### ⚠️ Upgrading from a 3.0.x beta
+- Back up your settings, uninstall the beta, then install v3.0. Android blocks a direct update because beta version codes are higher.
+
+#### ✨ New Features
+- **site**: tour gallery, progress bar and scroll hint
+- **site**: redesign the home page
+- **site**: new header, features and ratings pages; fix sticky header and hidden buttons
+- **site**: redesign download page and add Orion Store, Obtainium and release links
+- **site**: new 46s promo video on the tour
+- **site**: M3E tour look across the site, connected tour and first-visit flow
+- **i18n**: translate headers, feature rows and main Settings titles to Hindi and Hinglish. Not yet compiled.
+- **i18n**: Hindi and Hinglish setup, language picker, translated Welcome screen. Not yet compiled.
+- Winter Spectrum snow effects and expressive font choices
+- import scale-back.patch
+- import winter-spectrum.patch
+- new M3 Expressive welcome with prism opening and setup pages
+- import spectra-motion-update.patch
+- import spectra-smooth-motion.patch
+- import spectra-combined-files.zip
+- **site**: import upgraded spectra-site with /tour page
+- import spectra-all-latest.patch
+- import shizuku-first.patch
+- import time-machine.patch
+- **ui**: container transform, collapsing header, depth recede, press haptic, stagger
+- **ui**: depth parallax transitions, tab swipe, single-line marquee header
+- **flows**: add Home Assistant, MQTT, ntfy, Telegram, Discord, Slack builders (Phase 9)
+- **flows**: add undo/redo, search, reorder, and AI draft validator (Phase 8)
+- **flows**: add deep-link parser, token auth, QS pool, webhook config (Phase 7)
+- **flows**: add NFC tag library, MIME validator, and 6 starter templates (Phase 6)
+- **flows**: add FlowActionApproval guard and import sanitization (Phase 5)
+- **flows**: add unified FlowEventBus with active-source filtering (Phase 4)
+- **flows**: add capability registry and Spectra feature registry (Phase 3)
+- **flows**: Engine v3 block AST, condition tree, variables, expressions, guards, schema 3
+- **flows**: variable tokenizer, per-step results and error modes, persistent run history, schema wrapper
+- **adb**: import spectra-brightness-and-adb.patch ADB/privilege improvements
+
+#### 🐛 Bug Fixes
+- **site**: close gap between header and feature search
+- **site**: one bottom bar on the tour and every other page
+- **settings**: even two-column grid for language, font and style choices
+- **nav**: remove duplicate val pages declaration
+- one Petal-style scale predictive back on every page
+- import back-fix.patch
+- **ui**: remove .border() in WelcomeScreen LayoutChoice for M3E guardrail
+- keep the app full size while searching
+- stop the page being swiped back from blurring, keep the nav pill from collapsing
+- resolve missing imports and mutableStateOf in ControlCenterNotifications, ChargeLimitScreen, ShizukuScreen
+- qualify kotlinx.coroutines.delay in ControlCenterActions
+- control center shellOut compile error and import productivity-fixes.patch
+- import dev-power-fixes.patch
+- import security-fixes.patch
+- track WalkieTalkieService, WalkieCrypto, and FakeCallSetup
+- import remaining changes from spectra-all-fixes_(4).patch
+- import spectra-all-fixes_(1).patch
+- import fps, cache cleaner, and control center fixes
+- **flows**: use StepResult.OK/skipped(reason)/failed(reason) factory signatures
+- **controlcenter**: seamless brightness slider sync with Shizuku and fallbacks
+
+#### 🎨 UI / Design
+- rework bento home, add Home view toggle and Bento Colors setting
+- replace double launch splash with single Prism Burst
+
+#### 🔧 Chores
+- **brand**: add tagline 'Spectra — Every shade of control.'
+- **changelog**: auto-update changelog for v3.0.9 [skip ci]
+- **changelog**: auto-update changelog for v3.0.8 [skip ci]
+- **changelog**: auto-update changelog for v3.0.7 [skip ci]
+- **changelog**: auto-update changelog for v3.0.1 [skip ci]
+- restore files removed by mistake
+- drop accidentally committed python cache
+
+#### ⚙️ CI / Build
+- signed arm64 release APK for branches
+- signed arm64 release APK for branches
+- build a debug APK on non-main branches
+- reuse Gradle daemon and skip debug APK on push
+
+#### 📝 Docs
+- add festive banner to v3.0 release notes [skip ci]
+
+#### 🧪 Tests
+- **flows**: use FlowAction.TOAST instead of SHOW_TOAST
+
+#### 🗒 Other
+- revert: revert v3.0.9 update (back to v3.0.8)
+- revert: keep the bottom nav bar as it was
+
+### Included Beta Changes
+
+#### v2.9.1 - Flows Hardening Update
+Flows now tell you exactly what went wrong, remember their history, and let you decide what a failing step should do.
+- **Clearer failures**: Every step ends as done, skipped or failed with a reason, for example "Step 2 'Turn Wi-Fi on' skipped: Shizuku is not running". Steps that need Shizuku or the accessibility service are skipped up front instead of failing silently.
+- **If this step fails**: Each step has a new setting: carry on (as before), stop the flow, or retry with a growing pause, then carry on.
+- **History that survives**: The Logs tab keeps the last runs after the app restarts. Notification text, web responses and other apps' content are never written to it.
+- **Safer variables**: `{{name}}` works alongside `%NAME`. A variable name is now matched as a whole word, so `%APP` no longer breaks `%APP_NAME`, and unknown names stay as typed.
+- **Safer saving**: Your flows now carry a format version. If a save would change the stored format or drop something a newer build wrote, the previous copy is kept first.
+- **Fix**: Set global variable now updates the value for the later steps of the same run.
+- **Note**: A step that crashes no longer ends the whole flow on its own. It follows its "If this step fails" setting, which defaults to carry on.
+
+#### v2.9.2 - Flows Engine v3 Update
+A new block-based automation engine with nested conditions, loops, variables, and safer execution guards.
+- Added FlowBlock AST supporting If/Else-if/Else, ForEach, Repeat, While, TryCatch, RunFlow with parameters, and WaitUntil.
+- Added ConditionNode boolean trees (AND / OR / NOT / expressions) and a safe recursive-descent expression evaluator.
+- Added local, global, and persistent variable scopes with FlowVarStore.
+- Added run modes (normal, test, dry run), cooperative kill switch, loop/recursion guards, and flow timeout handling.
+- Upgraded FlowCodec to schema 3 with backward-compatible loading of schema 1 and 2 flows.
+
+#### v2.9.3 - Flows Capability Registry Update
+Every trigger, condition, and action now declares its requirements, flavor rules, and safety flags.
+- Added FlowCapabilityRegistry for permissions, Shizuku, accessibility, notification listener, Play flavor gating, and dangerous-action approval.
+- Added SpectraFeatureRegistry exposing Back Tap, Flip to DND, Motion Alert, Intruder Selfie, SOS, Notification Hub, Freezer, Temp Permissions, and Charge Limit to Flows.
+
+#### v2.9.4 - Flows Event Bus Update
+Enabled flows now register only the event sources they actually need behind one unified router.
+- Added FlowEventBus with active-source filtering, trigger parameter matching, and per-rule cooldown routing.
+
+#### v2.9.5 - Flows Action Safety Update
+Dangerous actions now require per-flow approval, and imported flows always arrive disabled.
+- Added FlowActionApproval with nested block scanning, import sanitization, and SDK guard checks returning structured StepResult skip reasons.
+
+#### v2.9.6 - Flows NFC Library Update
+Adds a dedicated Spectra NFC tag library using `application/vnd.spectra.tag` and six starter templates.
+- Added FlowNfcLibrary with MIME validation (rejecting web links), JSON tag persistence helpers, and six disabled starter NFC templates.
+
+#### v2.9.7 - Flows Entry Points Update
+Adds deep-link parsing, constant-time token authorization, 8-tile QS pool sizing, and safe webhook defaults.
+- Added FlowEntryPoints for `spectra://flow/run` links, token-protected `RUN_FLOW` requests, and opt-in local webhook configuration (off by default, token required).
+
+#### v2.9.8 - Flows Editor Model Update
+Adds undo/redo history, search, drag-reorder helpers, and safe AI/JSON draft validation.
+- Added FlowUndoStack, FlowOrganizer (search and move), and FlowAiDraftValidator (imported/AI-drafted flows always arrive disabled until approved).
+
+#### v2.9.9 - Flows Integrations Update
+Adds built-in builders for Home Assistant, MQTT, ntfy, Telegram, Discord, Slack, and Tasker intents.
+- Added FlowIntegrations with typed HTTP/MQTT request builders for external automation services.
+- Verified Play flavor gating remains in place via FlowCapabilityRegistry.
+
+---
+
+
 ## [v3.0.8] — 2026-12-23
 
 ### Spectra v3.0.8 (308)
