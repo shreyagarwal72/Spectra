@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import app.spectra.tweaker.ui.m3e.PetalSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -103,9 +103,9 @@ fun AppIconPickerSection() {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Seasonal icons", style = PetalText.rowTitle)
-                        Text("Winter icon December to February, Christmas icon 20 to 31 December", style = PetalText.rowSubtitle)
+                        Text("Christmas 20 Dec–1 Jan, Winter 1–19 Dec & 2 Jan–end Feb", style = PetalText.rowSubtitle)
                     }
-                    Switch(
+                    PetalSwitch(
                         checked = seasonal,
                         onCheckedChange = {
                             seasonal = it
