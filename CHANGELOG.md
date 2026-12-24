@@ -1,5 +1,69 @@
 # Spectra Changelog
 
+## [v3.1] — 2026-12-24
+
+### Spectra v3.1 (310)
+
+#### ✨ New Features
+- **flagship**: show detected OEM by default with Other OEMs toggle
+- **flagship**: add One UI hidden controls from galaxy-goat (GPL-3.0)
+- **flagship**: add Nothing OS support and update NOTICE with all OEM licenses
+- **flagship**: add OriginOS / FuntouchOS support from originos-toolkit
+- **flagship**: rebuild OPlus (TrueColorOS) and HyperOS (hyperosunfcker) for v3.1
+- **glass**: optional glass containment cards and fix CustomSoundsScreen M3E guardrails
+- **sounds**: add EventSounds packs (aurora, glass, retro) and custom sound UI
+- **glass**: port GlassSplitButton, GlassButtonGroup, GlassIconButton, and PressSpring from MaterialGlass
+- **glass**: propagate LocalGlassScope and wire Petal buttons, toolbar, and chips to real AGSL glass
+- **glass**: show Spectra Glass toggle on Android 14+ release builds
+- **glass**: phase 6 quality policy, power-saver/a11y centralization
+- **glass**: phase 5 custom layouts and preset strips (Volume, EQ, Control Center)
+- **glass**: phase 4 in-window overlays, tile menu, and undo pill
+- **glass**: phase 3 shell (GlassShell, PrismDock wiring, passive root status)
+- Spectra Glass phase 1 fixes and phase 2 style toggle
+- Spectra Glass phase 1 spike (engine, Prism Dock, radial menu in a debug screen)
+
+#### 🐛 Bug Fixes
+- **studio**: handle ORIGINOS and NOTHING in OsTweaks OemCategory when
+
+#### ♻️ Refactors
+- **flagship**: split FlagshipUnlocksScreen into modular per-OEM sections
+
+### Included Beta Changes
+
+#### v3.0.1 - Smooth Motion & Bug Fixes Update
+Page changes and the back gesture are rebuilt to feel smooth and consistent.
+- Fixed two screens showing through each other during the back gesture.
+- The bottom bar now follows your finger when you swipe back.
+- Home keeps your selected filter, and your list and header stay where you left them.
+- One consistent animation for opening and closing pages.
+
+#### v3.0.2 - Polish & Bug Fixes Update
+Fixes for the back swipe.
+- Fixed the page you swipe away turning blurry and shrinking.
+
+#### v3.0.3 - Polish & Bug Fixes Update
+Fixes for search.
+- Fixed the app shrinking and showing a black border while searching.
+- Fixed the search hint wrapping onto two lines.
+
+#### v3.0.4 - Polish & Bug Fixes Update
+A cleaner grid home.
+- New grid and list button on Home (the switch has moved out of Settings).
+- New Bento Colors setting: theme colors or soft colors.
+- New tile shapes, and favorites shown above the grid.
+- Fixed cut-off and scrolling text on tiles.
+- Tiles no longer spin all the time.
+
+#### v3.0.5 - Polish & Bug Fixes Update
+A new welcome screen.
+- New opening with a prism animation.
+- Pick your home layout, theme and wallpaper colors during setup.
+- Set up permissions from the last page.
+- "What's new" can switch on Bento Home.
+
+---
+
+
 ## [v3.0] — 2026-12-24
 
 ### Spectra v3.0 — Smooth Spectrum
