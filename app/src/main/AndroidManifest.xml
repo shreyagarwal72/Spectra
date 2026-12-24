@@ -520,6 +520,11 @@
         </service>
 
         <!-- ShizuTools Features Integration -->
+        <service
+            android:name=".features.themepatcher.ThemePatcherService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <service
             android:name=".features.soundmaster.SoundMasterService"
