@@ -90,12 +90,18 @@
     }).join("") +
     "</nav>";
 
+  /* "All pages" sheet: main pages as tiles, the rest grouped as rows. */
+  function item(p) { return '<li><a href="' + p[0] + '"' + cur(p[3]) + '><span class="mi">' + svg(p[2]) + "</span><span>" + p[1] + "</span></a></li>"; }
+  function pick(ids) { return MORE.filter(function (p) { return ids.indexOf(p[3]) !== -1; }); }
   var menu =
-    '<dialog class="sheet" id="sheet-menu" aria-labelledby="menu-title"><div class="sheet__head"><h2 id="menu-title">All pages</h2>' +
+    '<dialog class="sheet sheet--menu" id="sheet-menu" aria-labelledby="menu-title"><div class="sheet__head"><h2 id="menu-title">All pages</h2>' +
     '<button class="icon-btn" type="button" data-close aria-label="Close menu">' + svg("close") + "</button></div>" +
-    '<div class="sheet__body"><ul class="menu-list">' +
-    PAGES.concat(MORE).map(function (p) { return '<li><a href="' + p[0] + '"' + cur(p[3]) + ">" + svg(p[2]) + p[1] + "</a></li>"; }).join("") +
-    "</ul></div></dialog>";
+    '<div class="sheet__body"><ul class="menu-tiles">' + PAGES.map(item).join("") + "</ul>" +
+    [["Help", ["faq", "permissions", "support"]], ["Project", ["changelog", "design", "architecture"]], ["Legal", ["privacy", "terms", "licenses", "code-of-conduct"]]].map(function (g) {
+      return '<h3 class="sheet__label">' + g[0] + '</h3><ul class="menu-list">' + pick(g[1]).map(item).join("") + "</ul>";
+    }).join("") +
+    '<div class="menu-cta"><a href="download.html">' + svg("download") + 'Get Spectra</a><a href="https://github.com/' + REPO + '" rel="noopener">' + svg("github") + "GitHub</a></div>" +
+    "</div></dialog>";
 
   var appearance =
     '<dialog class="sheet" id="sheet-appearance" aria-labelledby="app-title"><div class="sheet__head"><h2 id="app-title">Appearance</h2>' +
