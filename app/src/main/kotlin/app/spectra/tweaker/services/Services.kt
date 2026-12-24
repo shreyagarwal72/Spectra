@@ -152,7 +152,12 @@ class SpectraForegroundService : Service() {
             launch { AppPreferences.get(AppPreferences.MUSIC_BLINK_DURATION_MS, 80).collect { musicLightManager.blinkDurationMs = it } }
             launch { AppPreferences.get(AppPreferences.MUSIC_VIBRATION_INTENSITY, 160).collect { musicLightManager.vibrationIntensity = it } }
             launch { AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED, false).collect { if (it) KeepScreenOnTileService.acquireWakeLock(applicationContext) else KeepScreenOnTileService.releaseWakeLock() } }
-            launch { AppPreferences.get(AppPreferences.CHARGING_SOUND_ENABLED, false).collect { if (it) chargingSoundManager.start() else chargingSoundManager.stop() } }
+            launch {
+                kotlinx.coroutines.flow.combine(
+                    listOf(app.spectra.tweaker.utils.EventSound.CHARGE, app.spectra.tweaker.utils.EventSound.UNPLUG, app.spectra.tweaker.utils.EventSound.LOW)
+                        .map { AppPreferences.get(it.enabled, false) }
+                ) { flags -> flags.any { it } }.collect { if (it) chargingSoundManager.start() else chargingSoundManager.stop() }
+            }
             // New: Charging Animation — defaults false so no drain on first install
             launch { AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ENABLED, false).collect { if (it) chargingAnimManager.start() else chargingAnimManager.stop() } }
             launch { AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).collect { if (it) flipToDndManager.start() else flipToDndManager.stop() } }
@@ -331,7 +336,9 @@ class BootReceiver : BroadcastReceiver() {
                 AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED,       false).first(),
                 AppPreferences.get(AppPreferences.MUSIC_LIGHT_ENABLED,        false).first(),
                 AppPreferences.get(AppPreferences.MUSIC_VIBRATE_ENABLED,      false).first(),
-                AppPreferences.get(AppPreferences.CHARGING_SOUND_ENABLED,     false).first(),
+                AppPreferences.get(AppPreferences.CHARGING_SOUND_ENABLED, false).first(),
+                AppPreferences.get(app.spectra.tweaker.utils.EventSound.UNPLUG.enabled, false).first(),
+                AppPreferences.get(app.spectra.tweaker.utils.EventSound.LOW.enabled, false).first(),
                 AppPreferences.get(AppPreferences.CHARGING_ANIMATION_ENABLED, false).first(),
                 AppPreferences.get(AppPreferences.FLIP_DND_ENABLED,           false).first(),
                 AppPreferences.get(AppPreferences.VOLUME_BOOST_ENABLED,       false).first(),

@@ -18,8 +18,6 @@ import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
-import android.media.MediaPlayer
-import android.media.SoundPool
 import android.net.Uri
 import android.os.*
 import android.provider.Settings
@@ -56,9 +54,6 @@ class SpectraAccessibilityService : AccessibilityService() {
     private val telephonyManager by lazy { getSystemService(TELEPHONY_SERVICE) as TelephonyManager }
     private val windowManager   by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
 
-    private var soundPool: SoundPool? = null
-    private var tapSoundId: Int = 0
-    private var tapSoundLoaded = false
 
     private val scope     = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mainScope = CoroutineScope(
@@ -72,17 +67,12 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var hapticsScrollIntensity = 80
     private var hapticsPattern         = "Click"
     private var tapSoundEnabled        = false
-    private var tapSoundUri            = ""
     private var keepScreenOn           = false
     private var doubleTapBackEnabled   = false
     private var doubleTapBackAction    = "torch"
     private var tripleTapBackAction    = "none"
     private var doubleTapBackApp       = ""
     private var backTapDetector: BackTapDetector? = null
-    private var lockSoundEnabled       = false
-    private var unlockSoundEnabled     = false
-    private var lockSoundUri           = ""
-    private var unlockSoundUri         = ""
     private var torchOn                = false
 
     // Vibration patterns — OFF by default until user enables them
@@ -171,7 +161,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                     app.spectra.tweaker.features.lockscreen.LockscreenWidgetsOverlay.dismiss(ctx)
                     isScreenOn = false
                     syncControlCenterZone()
-                    if (lockSoundEnabled) playLockSound(lockSoundUri)
+                    playEvent(app.spectra.tweaker.utils.EventSound.LOCK)
                 }
                 Intent.ACTION_USER_PRESENT -> {
                     ccScreenEventAt = System.currentTimeMillis()
@@ -183,7 +173,7 @@ class SpectraAccessibilityService : AccessibilityService() {
                         ctx,
                         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     )
-                    if (unlockSoundEnabled) playLockSound(unlockSoundUri)
+                    playEvent(app.spectra.tweaker.utils.EventSound.UNLOCK)
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     app.spectra.tweaker.features.freezer.AutoFreezeReceiver().onReceive(this@SpectraAccessibilityService, intent)
@@ -352,16 +342,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         // Do NOT override serviceInfo here — the XML config already sets all flags correctly.
         // Dynamically re-assigning serviceInfo with a bare AccessibilityServiceInfo() strips
         // feedbackType and causes undefined behaviour on some OEMs.
-
-        soundPool = SoundPool.Builder()
-            .setMaxStreams(5)
-            .setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-            .build()
-        soundPool?.setOnLoadCompleteListener { _, sampleId, status ->
-            if (status == 0 && sampleId == tapSoundId) tapSoundLoaded = true
-        }
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -621,11 +601,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.HAPTICS_SCROLL_INTENSITY, 80).collect { hapticsScrollIntensity = it } }
         scope.launch { AppPreferences.get(AppPreferences.HAPTICS_PATTERN, "Click").collect { hapticsPattern = it } }
         scope.launch { AppPreferences.get(AppPreferences.TAP_SOUND_ENABLED, false).collect { tapSoundEnabled = it } }
-        scope.launch { AppPreferences.get(AppPreferences.TAP_SOUND_URI, "").collect { uri -> tapSoundUri = uri; mainScope.launch { reloadTapSound(uri) } } }
-        scope.launch { AppPreferences.get(AppPreferences.LOCK_SOUND_ENABLED, false).collect { lockSoundEnabled = it } }
-        scope.launch { AppPreferences.get(AppPreferences.UNLOCK_SOUND_ENABLED, false).collect { unlockSoundEnabled = it } }
-        scope.launch { AppPreferences.get(AppPreferences.LOCK_SOUND_URI, "").collect { lockSoundUri = it } }
-        scope.launch { AppPreferences.get(AppPreferences.UNLOCK_SOUND_URI, "").collect { unlockSoundUri = it } }
         scope.launch { AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED, false).collect { keepScreenOn = it } }
         scope.launch {
             AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).collect { enabled ->
@@ -849,14 +824,16 @@ class SpectraAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun playEvent(event: app.spectra.tweaker.utils.EventSound) {
+        mainScope.launch { app.spectra.tweaker.utils.EventSounds.play(applicationContext, event) }
+    }
+
     // Accessibility events
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_CLICKED -> {
                 if (hapticsEnabled) performTapHaptic()
-                if (tapSoundEnabled && tapSoundLoaded && tapSoundId != 0) {
-                    soundPool?.play(tapSoundId, 1f, 1f, 1, 0, 1f)
-                }
+                if (tapSoundEnabled) playEvent(app.spectra.tweaker.utils.EventSound.TAP)
             }
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
                 if (hapticsScrollEnabled) performScrollHaptic()
@@ -1201,42 +1178,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
     }
 
-    // Sound
-    private fun reloadTapSound(uri: String) {
-        if (uri.isBlank()) { tapSoundId = 0; tapSoundLoaded = false; return }
-        tapSoundLoaded = false; tapSoundId = 0
-        try {
-            val parsedUri = Uri.parse(uri)
-            val sp = soundPool ?: return
-            tapSoundId = if (parsedUri.scheme == "content") {
-                val afd = contentResolver.openAssetFileDescriptor(parsedUri, "r") ?: return
-                sp.load(afd.fileDescriptor, afd.startOffset, afd.length, 1).also { afd.close() }
-            } else sp.load(parsedUri.path, 1)
-        } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
-    }
-
-    private fun playLockSound(uri: String) {
-        if (uri.isBlank()) return
-        mainScope.launch {
-            try {
-                val parsedUri = Uri.parse(uri)
-                val vol = (audioManager.getStreamVolume(AudioManager.STREAM_RING).toFloat() /
-                           audioManager.getStreamMaxVolume(AudioManager.STREAM_RING)).coerceIn(0f, 1f)
-                MediaPlayer().apply {
-                    setAudioAttributes(AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    if (parsedUri.scheme == "content") setDataSource(applicationContext, parsedUri)
-                    else setDataSource(uri)
-                    setVolume(vol, vol); prepare()
-                    setOnCompletionListener { release() }; start()
-                }
-            } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
-        }
-    }
-
-    fun playSound(uri: String) = playLockSound(uri)
-
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         // Rotation, theme or a size change: release and re-warm at the new config/dimensions.
@@ -1283,7 +1224,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         try { unregisterReceiver(screenReceiver) } catch (e: Exception) { app.spectra.tweaker.utils.SpectraLog.w("SpectraAccessibilityService", "Handled Exception", e) }
         unregisterCallVibration()
         scope.cancel(); mainScope.cancel()
-        soundPool?.release(); soundPool = null
         super.onDestroy()
     }
 
