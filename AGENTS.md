@@ -63,3 +63,22 @@ Security hardening, crash fixes and a new GPU Renderer tile.
 - Every push to `main` that changes code updates the release for the current version (assets replaced, title/notes updated, tag moved).
   CI warns when code changed but the version did not: users already on that version will not get the update, so bump it.
 - The captions add-on is rebuilt only when `captionaddon/` or shared build files changed since the last captions build; otherwise the previous captions APKs are re-attached.
+
+## Branch Workflow
+
+- Work directly on **`main`**. Do not create feature branches unless explicitly asked.
+- Delete merged local/remote branches after integrating them into `main`.
+
+## Third-Party Licenses & Attribution
+
+- Before porting features, setting keys, or command sets from any external repository, verify its license is compatible with Spectra's **`GPL-3.0-or-later`** (e.g., MIT, Apache-2.0, LGPL-3.0, GPL-3.0). Do **not** copy from unlicensed repos or incompatible licenses (such as `PolyForm Noncommercial`).
+- Add proper attribution and license text/links to `NOTICE` for every external reference used.
+
+## Pre-Push Checks
+
+- Run `python3 scripts/check_wiring.py` before pushing any structural or screen changes.
+- When adding a new `OemCategory` to `FlagshipUnlocksHelper.kt`, also update the exhaustive `when (tweak.oem)` in `app/src/main/kotlin/app/spectra/tweaker/features/studio/OsTweaks.kt`.
+
+## Skipping Releases / Version Bumps
+
+- If the user explicitly asks not to bump the version or publish a release, do not modify `app/build.gradle.kts` or create a tag (use `[skip ci]` on docs-only commits when CI is not needed).
