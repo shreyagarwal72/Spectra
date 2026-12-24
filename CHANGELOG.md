@@ -1,5 +1,30 @@
 # Spectra Changelog
 
+## [v3.1.1] — 2026-12-24
+
+### Spectra v3.1.1 (311) - Background Apps Update
+
+See which apps have services running in the background and force stop them.
+
+- New Background tab in Active Apps, listing each app's running services
+- Force stopping system apps, your launcher, keyboard or Shizuku now asks you to confirm first
+
+#### ✨ New Features
+- **taskmanager**: add background services tab and confirm risky force stops
+
+#### 🐛 Bug Fixes
+- **ui**: enable contentBehindNavBar on Debloater, SystemTuner, and WalkieTalkie
+
+#### 🔧 Chores
+- **captions**: migrate captionaddon out of main Spectra repo and releases
+
+#### 📝 Docs
+- **agents**: reuse Petal/Spectra UI components unless asked [skip ci]
+- **agents**: add branch, license, pre-push, and skip-release rules [skip ci]
+
+---
+
+
 ## [v3.1] — 2026-12-24
 
 ### Spectra v3.1 (310)
