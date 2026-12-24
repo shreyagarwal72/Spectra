@@ -178,6 +178,7 @@ fun SpectraExpressiveTheme(
     expressiveHeaderEnabled: Boolean = true,
     iconStyleSolid: Boolean = true,
     legacySliderUi: Boolean = false,
+    uiStyle: app.spectra.tweaker.ui.glass.UiStyle = app.spectra.tweaker.ui.glass.UiStyle.M3E,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -258,6 +259,7 @@ fun SpectraExpressiveTheme(
     }
 
     androidx.compose.runtime.CompositionLocalProvider(
+        app.spectra.tweaker.ui.glass.LocalUiStyle provides uiStyle,
         LocalBloomEnabled provides bloomEnabled,
         LocalAmoledEnabled provides (darkTheme && useAmoled),
         LocalColorStyle provides colorStyle,

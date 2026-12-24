@@ -146,6 +146,7 @@ fun SettingsScreen(navController: NavController) {
     val themeMode by rememberCachedPref(AppPreferences.DARK_THEME, 0)
     val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
     val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
+    val uiStyleName by rememberCachedPref(AppPreferences.UI_STYLE, "M3E")
     val launchAnimationEnabled by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_ENABLED, true)
     val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
     val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
@@ -222,6 +223,7 @@ fun SettingsScreen(navController: NavController) {
                     put("dark_theme", themeMode)
                     put("amoled_enabled", amoledEnabled)
                     put("bloom_enabled", bloomEnabled)
+                    put("ui_style", uiStyleName)
                     put("app_font", appFontName)
                     put("font_preset", fontPresetName)
                     put("color_style", colorStyleName)
@@ -258,6 +260,7 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("dark_theme")) AppPreferences.set(AppPreferences.DARK_THEME, json.getInt("dark_theme"))
                 if (json.has("amoled_enabled")) AppPreferences.set(AppPreferences.AMOLED_ENABLED, json.getBoolean("amoled_enabled"))
                 if (json.has("bloom_enabled")) AppPreferences.set(AppPreferences.BLOOM_ENABLED, json.getBoolean("bloom_enabled"))
+                if (json.has("ui_style")) AppPreferences.set(AppPreferences.UI_STYLE, json.getString("ui_style"))
                 if (json.has("app_font")) AppPreferences.set(AppPreferences.APP_FONT, json.getString("app_font"))
                 if (json.has("font_preset")) AppPreferences.set(AppPreferences.FONT_PRESET, json.getString("font_preset"))
                 if (json.has("color_style")) AppPreferences.set(AppPreferences.COLOR_STYLE, json.getString("color_style"))
@@ -434,6 +437,20 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AMOLED_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
+
+                    // Debug only until the shell and components have Glass versions.
+                    if (BuildConfig.DEBUG && app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
+                        PetalSettingsToggleRow(
+                            title = "Spectra Glass (preview)",
+                            subtitle = "Saves the style choice; screens still look the same",
+                            icon = SpectraIcons.AutoAwesome,
+                            checked = uiStyleName == "GLASS",
+                            onCheckedChange = { on ->
+                                scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "GLASS" else "M3E") }
+                            },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
+                    }
 
                     PetalSettingsToggleRow(
                         title = "Expressive Bloom Background",
