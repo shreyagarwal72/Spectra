@@ -41,6 +41,7 @@ import app.spectra.tweaker.features.flagship.FlagshipTweak
 import app.spectra.tweaker.features.flagship.FlagshipUnlocksHelper
 import app.spectra.tweaker.features.flagship.HyperOsHelper
 import app.spectra.tweaker.features.flagship.HyperOsState
+import app.spectra.tweaker.features.flagship.NothingOsHelper
 import app.spectra.tweaker.features.flagship.OemCategory
 import app.spectra.tweaker.features.flagship.OplusAnimLevel
 import app.spectra.tweaker.features.flagship.OplusEffectsHelper
@@ -62,6 +63,7 @@ import app.spectra.tweaker.ui.m3e.SpectraPullToRefreshBox
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.screens.flagship.hyperOsSection
+import app.spectra.tweaker.ui.screens.flagship.nothingSection
 import app.spectra.tweaker.ui.screens.flagship.oplusSection
 import app.spectra.tweaker.ui.screens.flagship.originOsSection
 import app.spectra.tweaker.utils.SpectraSounds
@@ -89,6 +91,8 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var animLevel by remember { mutableStateOf<OplusAnimLevel?>(null) }
     var hyperOsState by remember { mutableStateOf(HyperOsState()) }
     var showHyperOsExperimental by remember { mutableStateOf(false) }
+    var nothingProxyAvailable by remember { mutableStateOf(false) }
+    val nothingFeatureStates = remember { mutableStateMapOf<String, Boolean>() }
     val restoreOnBoot by AppPreferences.get(AppPreferences.OPLUS_FX_RESTORE_ON_BOOT, true).collectAsState(true)
     val restartUiAfterChange by AppPreferences.get(AppPreferences.OPLUS_FX_RESTART_UI, true).collectAsState(true)
 
@@ -110,6 +114,9 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             effectStates.putAll(OplusEffectsHelper.readStates())
             animLevel = FlagshipUnlocksHelper.readOplusAnimLevel()
             hyperOsState = HyperOsHelper.readState()
+            nothingProxyAvailable = NothingOsHelper.isProxyAvailable()
+            nothingFeatureStates.clear()
+            nothingFeatureStates.putAll(NothingOsHelper.readFeatureStates())
             isRefreshing = false
         }
     }
@@ -240,6 +247,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                             ExpressiveSegmentItem(OemCategory.OPLUS.name, "Oplus"),
                             ExpressiveSegmentItem(OemCategory.XIAOMI.name, "HyperOS"),
                             ExpressiveSegmentItem(OemCategory.ORIGINOS.name, "OriginOS"),
+                            ExpressiveSegmentItem(OemCategory.NOTHING.name, "Nothing"),
                             ExpressiveSegmentItem(OemCategory.SAMSUNG.name, "One UI"),
                             ExpressiveSegmentItem(OemCategory.PIXEL.name, "Pixel"),
                             ExpressiveSegmentItem(OemCategory.UNIVERSAL.name, "All"),
@@ -306,6 +314,14 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         isBusy = isBusy,
                         onBusyChange = { isBusy = it },
                         onRefresh = { refreshStates() },
+                    )
+                    OemCategory.NOTHING -> nothingSection(
+                        context = context,
+                        scope = scope,
+                        shizukuReady = shizukuReady,
+                        isBusy = isBusy,
+                        proxyAvailable = nothingProxyAvailable,
+                        featureStates = nothingFeatureStates,
                     )
                     else -> Unit
                 }

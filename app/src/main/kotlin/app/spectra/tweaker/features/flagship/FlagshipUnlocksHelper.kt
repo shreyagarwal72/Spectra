@@ -16,6 +16,7 @@ enum class OemCategory(val label: String) {
     OPLUS("ColorOS / OxygenOS"),
     XIAOMI("Xiaomi / HyperOS"),
     ORIGINOS("OriginOS / FuntouchOS"),
+    NOTHING("Nothing OS"),
     SAMSUNG("Samsung One UI"),
     PIXEL("Pixel / AOSP"),
     UNIVERSAL("Universal"),
@@ -55,6 +56,7 @@ object FlagshipUnlocksHelper {
             listOf("oppo", "oneplus", "realme").any { it in brand } -> OemCategory.OPLUS
             listOf("xiaomi", "redmi", "poco").any { it in brand } -> OemCategory.XIAOMI
             listOf("vivo", "iqoo").any { it in brand } -> OemCategory.ORIGINOS
+            listOf("nothing", "cmf").any { it in brand } -> OemCategory.NOTHING
             "samsung" in brand -> OemCategory.SAMSUNG
             "google" in brand -> OemCategory.PIXEL
             else -> OemCategory.UNIVERSAL
