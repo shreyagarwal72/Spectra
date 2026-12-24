@@ -25,6 +25,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,9 +47,12 @@ import androidx.navigation.NavHostController
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.data.FavoriteFeaturesCodec
 import app.spectra.tweaker.features.ai.SpectraAiState
+import app.spectra.tweaker.ui.glass.components.GlassOverlayHost
+import app.spectra.tweaker.ui.glass.components.GlassOverlayState
 import app.spectra.tweaker.ui.glass.components.GlassRadialMenu
 import app.spectra.tweaker.ui.glass.components.GlassRadialMenuItem
 import app.spectra.tweaker.ui.glass.components.GlassRadialMenuState
+import app.spectra.tweaker.ui.glass.components.LocalGlassOverlayState
 import app.spectra.tweaker.ui.glass.engine.GlassScope
 import app.spectra.tweaker.ui.glass.engine.rememberGlassPowerSave
 import app.spectra.tweaker.ui.m3e.PetalSpring
@@ -150,54 +154,63 @@ fun GlassShell(
         else -> PrismDockMode.Tabs
     }
 
-    GlassScope(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().nestedScroll(scrollWatch)) { content() }
-        if (showDock) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                Column(
-                    Modifier.navigationBarsPadding().padding(bottom = 8.dp),
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    // The plain menu: the same actions without a long press.
-                    if (tab != null) {
-                        var menuOpen by remember { mutableStateOf(false) }
-                        Box {
-                            FilledTonalIconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Rounded.MoreVert, contentDescription = "Quick actions")
-                            }
-                            DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }) {
-                                actions.forEach { item ->
-                                    DropdownMenuItem(
-                                        text = { Text(item.label) },
-                                        onClick = { menuOpen = false; item.onClick() },
-                                    )
+    val overlayState = remember { GlassOverlayState() }
+
+    CompositionLocalProvider(LocalGlassOverlayState provides overlayState) {
+        GlassScope(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().nestedScroll(scrollWatch)) { content() }
+            if (showDock) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    Column(
+                        Modifier.navigationBarsPadding().padding(bottom = 8.dp),
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        // The plain menu: the same actions without a long press.
+                        if (tab != null) {
+                            var menuOpen by remember { mutableStateOf(false) }
+                            Box {
+                                FilledTonalIconButton(onClick = { menuOpen = true }) {
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Quick actions")
+                                }
+                                DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    actions.forEach { item ->
+                                        DropdownMenuItem(
+                                            text = { Text(item.label) },
+                                            onClick = { menuOpen = false; item.onClick() },
+                                        )
+                                    }
                                 }
                             }
                         }
+                        PrismDock(
+                            mode = mode,
+                            selected = tab ?: PrismTab.Home,
+                            onSelect = { scrolledDown = false; navController.openTab(tabRoute(it)) },
+                            onSearch = {
+                                navController.openTab(Screen.Home.route)
+                                SpectraSearchState.open()
+                            },
+                            onBack = { navController.popBackStack() },
+                            onPin = { currentRoute?.let { scope.launch { AppPreferences.toggleFavoriteRoute(it) } } },
+                            radialState = radial,
+                            actions = actions,
+                            reducedMotion = reducedMotion,
+                            reducedTransparency = powerSave,
+                        )
                     }
-                    PrismDock(
-                        mode = mode,
-                        selected = tab ?: PrismTab.Home,
-                        onSelect = { scrolledDown = false; navController.openTab(tabRoute(it)) },
-                        onSearch = {
-                            navController.openTab(Screen.Home.route)
-                            SpectraSearchState.open()
-                        },
-                        onBack = { navController.popBackStack() },
-                        onPin = { currentRoute?.let { scope.launch { AppPreferences.toggleFavoriteRoute(it) } } },
-                        radialState = radial,
-                        actions = actions,
-                        reducedMotion = reducedMotion,
-                        reducedTransparency = powerSave,
-                    )
                 }
             }
+            GlassRadialMenu(
+                state = radial,
+                items = actions,
+                tintAlpha = if (powerSave) 1f else 0.75f,
+                reducedMotion = reducedMotion,
+            ) {}
+            GlassOverlayHost(
+                state = overlayState,
+                reducedTransparency = powerSave,
+                reducedMotion = reducedMotion,
+            )
         }
-        GlassRadialMenu(
-            state = radial,
-            items = actions,
-            tintAlpha = if (powerSave) 1f else 0.75f,
-            reducedMotion = reducedMotion,
-        ) {}
     }
 }
