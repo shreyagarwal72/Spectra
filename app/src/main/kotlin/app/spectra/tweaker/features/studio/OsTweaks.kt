@@ -139,6 +139,7 @@ object OsTweakCatalog {
         val os = when (tweak.oem) {
             OemCategory.OPLUS -> DeviceOs.COLOR_OS
             OemCategory.XIAOMI -> DeviceOs.HYPER_OS
+            OemCategory.ORIGINOS, OemCategory.NOTHING -> DeviceOs.ANY
             OemCategory.SAMSUNG -> DeviceOs.ONE_UI
             OemCategory.PIXEL -> DeviceOs.PIXEL
             OemCategory.UNIVERSAL -> DeviceOs.ANY

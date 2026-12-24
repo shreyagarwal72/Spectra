@@ -105,6 +105,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.spectra.tweaker.ui.glass.LocalUiStyle
+import app.spectra.tweaker.ui.glass.UiStyle
+import app.spectra.tweaker.ui.glass.engine.maybeGlass
 
 enum class PetalBadgeVariant {
     PRIMARY,
@@ -539,13 +542,24 @@ fun PetalHeroCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(30.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
+    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
     Card(
-        modifier = modifier.fillMaxWidth().snowCap(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (isGlass) Modifier.maybeGlass(
+                    cornerRadius = 30.dp,
+                    tint = containerColor.copy(alpha = 0.66f),
+                ) else Modifier
+            )
+            .snowCap(),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = containerColor,
+            containerColor = resolvedContainer,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -562,17 +576,27 @@ fun PetalActionCard(
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(24.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
+    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
+    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
     Card(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.scale(scale),
+        modifier = modifier
+            .scale(scale)
+            .then(
+                if (isGlass) Modifier.maybeGlass(
+                    cornerRadius = 24.dp,
+                    tint = containerColor.copy(alpha = 0.62f),
+                ) else Modifier
+            ),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = containerColor,
+            containerColor = resolvedContainer,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -744,6 +768,12 @@ fun PetalFilterChip(
     border: BorderStroke? = null,
 ) {
     val context = LocalContext.current
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val chipTint = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f)
+    }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         FilterChip(
             selected = selected,
@@ -752,14 +782,18 @@ fun PetalFilterChip(
                 onClick()
             },
             label = label,
-            modifier = modifier,
+            modifier = modifier.maybeGlass(
+                cornerRadius = 14.dp,
+                tint = chipTint,
+                heightHint = 36.dp,
+            ),
             enabled = enabled,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             shape = shape,
             colors = colors ?: FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                selectedContainerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
                 labelColor = MaterialTheme.colorScheme.onSurface,
                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -780,16 +814,21 @@ fun PetalAssistChip(
     shape: Shape = RoundedCornerShape(14.dp),
     colors: ChipColors? = null,
 ) {
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         AssistChip(
             onClick = onClick,
             label = label,
-            modifier = modifier,
+            modifier = modifier.maybeGlass(
+                cornerRadius = 14.dp,
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f),
+                heightHint = 36.dp,
+            ),
             enabled = enabled,
             leadingIcon = leadingIcon,
             shape = shape,
             colors = colors ?: AssistChipDefaults.assistChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                 labelColor = MaterialTheme.colorScheme.onSurface,
             ),
             border = null,

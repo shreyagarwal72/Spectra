@@ -30,6 +30,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.PetalSlider
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.spectra.tweaker.services.SpectraForegroundService
+import app.spectra.tweaker.utils.*
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.ui.m3e.PetalInfoCard
 import app.spectra.tweaker.ui.m3e.PetalRowGroup
@@ -37,44 +50,30 @@ import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
-import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.launch
 
 @Composable
 fun CustomSoundsScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val tapEnabled by AppPreferences.get(AppPreferences.TAP_SOUND_ENABLED, false).collectAsState(false)
-    val lockEnabled by AppPreferences.get(AppPreferences.LOCK_SOUND_ENABLED, false).collectAsState(false)
-    val unlockEnabled by AppPreferences.get(AppPreferences.UNLOCK_SOUND_ENABLED, false).collectAsState(false)
-    val chargeEnabled by AppPreferences.get(AppPreferences.CHARGING_SOUND_ENABLED, false).collectAsState(false)
-    val tapUri by AppPreferences.get(AppPreferences.TAP_SOUND_URI, "").collectAsState("")
-    val lockUri by AppPreferences.get(AppPreferences.LOCK_SOUND_URI, "").collectAsState("")
-    val unlockUri by AppPreferences.get(AppPreferences.UNLOCK_SOUND_URI, "").collectAsState("")
-    val chargeUri by AppPreferences.get(AppPreferences.CHARGING_SOUND_URI, "").collectAsState("")
-    var pickingFor by remember { mutableStateOf("") }
-
-    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uri?.toString()?.let { uriStr ->
-            scope.launch {
-                when (pickingFor) {
-                    "tap" -> AppPreferences.set(AppPreferences.TAP_SOUND_URI, uriStr)
-                    "lock" -> AppPreferences.set(AppPreferences.LOCK_SOUND_URI, uriStr)
-                    "unlock" -> AppPreferences.set(AppPreferences.UNLOCK_SOUND_URI, uriStr)
-                    "charge" -> AppPreferences.set(AppPreferences.CHARGING_SOUND_URI, uriStr)
-                }
+    var accessibilityOk by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
+    LifecycleResumeEffect(Unit) {
+        accessibilityOk = PermissionManager.isAccessibilityEnabled(context)
+        onPauseOrDispose { EventSounds.stop() }
+    }
+    var pickingFor by rememberSaveable { mutableStateOf(EventSound.TAP) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            if (!EventSounds.import(context, pickingFor, uri)) {
+                SpectraSounds.toastText(context, "Couldn't import: use an audio file under 5 MB", android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
-
-    val accessibilityOk by remember {
-        mutableStateOf(PermissionManager.isAccessibilityEnabled(context))
-    }
-    val activeCount = listOf(tapEnabled && accessibilityOk, lockEnabled, unlockEnabled, chargeEnabled).count { it }
+    val inSilent by AppPreferences.get(EventSounds.PLAY_IN_SILENT, false).collectAsState(false)
 
     SpectraScaffold(
         title = "Custom Sounds",
-        subtitle = "Tap, lock, unlock & charging audio",
+        subtitle = "Lock, tap and power audio",
         pageKey = "custom_sounds",
         onBack = { navController.popBackStack() },
         contentBehindNavBar = true,
@@ -84,120 +83,95 @@ fun CustomSoundsScreen(navController: NavController) {
             contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            item(key = "hero") {
-                PetalStatusHeroCard(
-                    title = "Custom Event Sounds",
-                    subtitle = "Assign custom audio files to system events",
-                    statusText = "$activeCount of 4 active",
-                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                    statusActive = activeCount > 0,
+            if (!accessibilityOk) item {
+                PetalInfoCard(
+                    icon = Icons.Rounded.AccessibilityNew,
+                    title = "Accessibility required",
+                    subtitle = "Tap, lock and unlock sounds need the Accessibility Service.",
+                    isError = true,
+                    actionLabel = "Enable",
+                    onAction = { PermissionManager.openAccessibilitySettings(context) },
                 )
             }
-
-            if (!accessibilityOk) {
-                item(key = "a11y_warn") {
-                    PetalInfoCard(
-                        icon = Icons.Rounded.AccessibilityNew,
-                        title = "Accessibility Required for Tap Sound",
-                        subtitle = "Tap sounds use the Accessibility Service to detect screen touches. Enable it to use this feature.",
-                        isError = true,
-                        actionLabel = "Enable",
-                        onAction = { PermissionManager.openAccessibilitySettings(context) },
+            item {
+                PetalRowGroup {
+                    toggle(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        title = "Play in silent and vibrate",
+                        subtitle = "Off: event sounds follow your ringer mode",
+                        checked = inSilent,
+                        onCheckedChange = { scope.launch { AppPreferences.set(EventSounds.PLAY_IN_SILENT, it) } },
                     )
                 }
             }
+            items(EventSound.entries.size) { i ->
+                val event = EventSound.entries[i]
+                val needsA11y = event <= EventSound.UNLOCK
+                SoundSection(event, available = !needsA11y || accessibilityOk, onBrowse = {
+                    pickingFor = event
+                    picker.launch(arrayOf("audio/*"))
+                })
+            }
+        }
+    }
+}
 
-            @Composable
-            fun soundSection(
-                sectionTitle: String,
-                icon: ImageVector,
-                toggleLabel: String,
-                toggleSub: String,
-                enabled: Boolean,
-                onToggle: (Boolean) -> Unit,
-                fileUri: String,
-                onBrowse: () -> Unit,
-            ) {
-                PetalSettingsSection(title = sectionTitle) {
-                    PetalRowGroup {
-                        toggle(
-                            icon = icon,
-                            title = toggleLabel,
-                            subtitle = toggleSub,
-                            checked = enabled,
-                            onCheckedChange = onToggle,
-                        )
-                        action(
-                            icon = Icons.Rounded.FolderOpen,
-                            title = "Sound File",
-                            subtitle = if (fileUri.isEmpty()) "No file selected — tap Browse" else Uri.parse(fileUri).lastPathSegment ?: "File selected",
-                            actionLabel = "Browse",
-                            onClick = onBrowse,
-                        )
+@Composable
+private fun SoundSection(event: EventSound, available: Boolean, onBrowse: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val enabled by AppPreferences.get(event.enabled, false).collectAsState(false)
+    val path by AppPreferences.get(event.file, "").collectAsState("")
+    val pack by AppPreferences.get(event.pack, 0).collectAsState(0)
+    val saved by AppPreferences.get(event.volume, 0.8f).collectAsState(0.8f)
+    var volume by remember(saved) { mutableFloatStateOf(saved) }
+    val custom = path.startsWith("/")
+
+    PetalSettingsSection(title = event.title) {
+        PetalRowGroup {
+            toggle(
+                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                title = event.title,
+                subtitle = event.hint,
+                checked = enabled && available,
+                enabled = available,
+                onCheckedChange = {
+                    scope.launch {
+                        AppPreferences.set(event.enabled, it)
+                        if (it && event >= EventSound.CHARGE) SpectraForegroundService.start(context)
                     }
+                },
+            )
+            action(
+                icon = Icons.Rounded.FolderOpen,
+                title = if (custom) "Your own file" else "Built-in: ${SOUND_PACKS[pack]}",
+                subtitle = "Pick an audio file, up to 5 MB",
+                actionLabel = "Browse",
+                onClick = onBrowse,
+            )
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SOUND_PACKS.forEachIndexed { i, name ->
+                    PetalFilterChip(
+                        selected = !custom && pack == i,
+                        onClick = {
+                            scope.launch {
+                                AppPreferences.set(event.pack, i)
+                                AppPreferences.set(event.file, "")
+                                EventSounds.play(context, event, preview = true)
+                            }
+                        },
+                        label = { Text(name) },
+                    )
                 }
             }
-
-            item(key = "tap") {
-                soundSection(
-                    sectionTitle = "Tap Sound",
-                    icon = Icons.Rounded.TouchApp,
-                    toggleLabel = "Custom Tap Sound",
-                    toggleSub = "Play sound on every screen tap",
-                    enabled = tapEnabled && accessibilityOk,
-                    onToggle = { if (accessibilityOk) scope.launch { AppPreferences.set(AppPreferences.TAP_SOUND_ENABLED, it) } },
-                    fileUri = tapUri,
-                    onBrowse = { pickingFor = "tap"; audioPicker.launch("audio/*") },
-                )
-            }
-
-            item(key = "lock") {
-                soundSection(
-                    sectionTitle = "Lock Sound",
-                    icon = Icons.Rounded.Lock,
-                    toggleLabel = "Screen Lock Sound",
-                    toggleSub = "Sound when screen locks",
-                    enabled = lockEnabled,
-                    onToggle = { scope.launch { AppPreferences.set(AppPreferences.LOCK_SOUND_ENABLED, it) } },
-                    fileUri = lockUri,
-                    onBrowse = { pickingFor = "lock"; audioPicker.launch("audio/*") },
-                )
-            }
-
-            item(key = "unlock") {
-                soundSection(
-                    sectionTitle = "Unlock Sound",
-                    icon = Icons.Rounded.LockOpen,
-                    toggleLabel = "Unlock Sound",
-                    toggleSub = "After PIN/biometric unlock",
-                    enabled = unlockEnabled,
-                    onToggle = { scope.launch { AppPreferences.set(AppPreferences.UNLOCK_SOUND_ENABLED, it) } },
-                    fileUri = unlockUri,
-                    onBrowse = { pickingFor = "unlock"; audioPicker.launch("audio/*") },
-                )
-            }
-
-            item(key = "charge") {
-                soundSection(
-                    sectionTitle = "Charging Sound",
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    toggleLabel = "Charging Connect Sound",
-                    toggleSub = "Plays when charger is plugged in",
-                    enabled = chargeEnabled,
-                    onToggle = { scope.launch { AppPreferences.set(AppPreferences.CHARGING_SOUND_ENABLED, it) } },
-                    fileUri = chargeUri,
-                    onBrowse = { pickingFor = "charge"; audioPicker.launch("audio/*") },
-                )
-            }
-
-            item(key = "info") {
-                PetalInfoCard(
-                    icon = Icons.Rounded.Info,
-                    title = "How it works",
-                    subtitle = "Tap/unlock sounds use the Accessibility Service. Lock/charge sounds use broadcast receivers. Unlock fires only after successful biometric or PIN auth.",
-                    isError = false,
-                )
-            }
+            PetalSlider(
+                value = volume,
+                onValueChange = { volume = it },
+                onValueChangeFinished = { scope.launch { AppPreferences.set(event.volume, volume) } },
+            )
+            TextButton(onClick = { scope.launch { EventSounds.play(context, event, preview = true) } }) { Text("Preview") }
         }
     }
 }

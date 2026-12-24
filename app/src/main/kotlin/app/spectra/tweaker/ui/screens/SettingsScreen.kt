@@ -438,11 +438,11 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
-                    // Debug only until the shell and components have Glass versions.
-                    if (BuildConfig.DEBUG && app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
+                    // Android 14+ only (UiStyle.glassAvailable).
+                    if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
                         PetalSettingsToggleRow(
                             title = "Spectra Glass (preview)",
-                            subtitle = "Saves the style choice; screens still look the same",
+                            subtitle = "Liquid glass dock & overlays (Android 14+)",
                             icon = SpectraIcons.AutoAwesome,
                             checked = uiStyleName == "GLASS",
                             onCheckedChange = { on ->

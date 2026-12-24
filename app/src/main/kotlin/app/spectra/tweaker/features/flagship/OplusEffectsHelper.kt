@@ -22,12 +22,6 @@ data class OplusEffect(
     val optionalTweakIds: List<String> = emptyList(),
 )
 
-data class HiddenAiApp(
-    val packageName: String,
-    val title: String,
-    val description: String,
-)
-
 /** [uiRestarted] is null when no restart was requested. */
 data class EffectResult(val applied: Boolean, val uiRestarted: Boolean?)
 
@@ -40,25 +34,17 @@ object OplusEffectsHelper {
             id = "glass_panels",
             title = "Glass Panels",
             description = "Control centre, notification shade, volume panel and power menu blur what is behind them. " +
-                "On ColorOS 17 notification cards also turn into see-through glass.",
+                "Combines Live Control Center blur with optional session-only Gauss blur.",
             style = OplusPreviewStyle.GLASS,
-            tweakIds = listOf("oplus_material_blur", "oplus_screen_blur"),
-            optionalTweakIds = listOf("oplus_gauss_level"),
+            tweakIds = listOf("oplus_live_cc_blur"),
+            optionalTweakIds = listOf("oplus_cc_glass_blur"),
         ),
         OplusEffect(
             id = "contour_glow",
             title = "Contour Glow",
             description = "Glass tiles and cards get a bright edge highlight.",
             style = OplusPreviewStyle.CONTOUR,
-            tweakIds = listOf("oplus_material_stroke"),
-        ),
-    )
-
-    val hiddenAiApps: List<HiddenAiApp> = listOf(
-        HiddenAiApp(
-            packageName = "com.oplus.aimemory",
-            title = "Mind Space",
-            description = "Saves and sorts screenshots, notes and links, and finds them with AI.",
+            tweakIds = listOf("oplus_contour_glow"),
         ),
     )
 
@@ -123,22 +109,5 @@ object OplusEffectsHelper {
         if (!ShizukuManager.isReady()) return false
         val tweaks = effects.filter { it.id in desired }.flatMap { tweaksFor(it) }
         return FlagshipUnlocksHelper.applyBatch(tweaks, true) == tweaks.size
-    }
-
-    // Hidden AI apps
-    suspend fun isInstalled(packageName: String): Boolean = withContext(Dispatchers.IO) {
-        val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("pm path $packageName")
-        ok && out.trim().startsWith("package:")
-    }
-
-    suspend fun removeApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
-        // Per-user uninstall: the APK stays on /system and can be restored with `pm install-existing`.
-        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) false
-        else ShizukuProcessHelper.runCommand("pm uninstall -k --user 0 ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)}")
-    }
-
-    suspend fun restoreApp(packageName: String): Boolean = withContext(Dispatchers.IO) {
-        if (!app.spectra.tweaker.shizuku.ShellInputValidator.isValidPackageName(packageName)) false
-        else ShizukuProcessHelper.runCommand("pm install-existing ${app.spectra.tweaker.shizuku.ShellInputValidator.quote(packageName)}")
     }
 }
