@@ -273,6 +273,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by AppPreferences.get(AppPreferences.DARK_THEME, 0).collectAsState(0)
             val amoledEnabled by AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).collectAsState(false)
             val bloomEnabled by AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).collectAsState(false)
+            val uiStyleName by AppPreferences.get(AppPreferences.UI_STYLE, "M3E").collectAsState("M3E")
             val iconStyleSolid by AppPreferences.get(AppPreferences.ICON_STYLE_SOLID, true).collectAsState(true)
             val legacySliderUi by AppPreferences.get(AppPreferences.LEGACY_SLIDER_UI, false).collectAsState(false)
             val appFontName by AppPreferences.get(AppPreferences.APP_FONT, AppFont.SPECTRA.name).collectAsState(AppFont.SPECTRA.name)
@@ -316,6 +317,7 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = dynamicColor,
                 useAmoled = useAmoled,
                 bloomEnabled = bloomEnabled,
+                uiStyle = app.spectra.tweaker.ui.glass.UiStyle.resolve(uiStyleName),
                 customPrimaryHex = customPrimary,
                 appFont = AppFont.fromName(appFontName),
                 fontPreset = GSFlexPreset.fromName(fontPresetName),

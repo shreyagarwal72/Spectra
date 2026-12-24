@@ -547,7 +547,7 @@ fun GlassScope.GlassRadialMenu(
                 lifted(key)
             }
         }
-        RadialAnchor(state, colors, group, appearance)
+        RadialAnchor(state, colors, tintAlpha, group, appearance)
         items.take(MaxItems).forEachIndexed { i, item ->
             RadialItem(state, i, item, colors, tintAlpha, group, appearance)
         }
@@ -559,6 +559,7 @@ fun GlassScope.GlassRadialMenu(
 private fun GlassScope.RadialAnchor(
     state: GlassRadialMenuState,
     colors: GlassRadialMenuColors,
+    tintAlpha: Float,
     group: GlassGroup,
     appearance: GlassAppearance,
 ) {
@@ -572,7 +573,7 @@ private fun GlassScope.RadialAnchor(
             .size(d.AnchorSize)
             .glass(
                 cornerRadius = d.AnchorSize / 2,
-                tint = colors.anchorColor.copy(alpha = d.AnchorTintAlpha),
+                tint = colors.anchorColor.copy(alpha = if (tintAlpha >= 1f) 1f else d.AnchorTintAlpha),
                 group = group,
                 scale = state.anchorScale.value.coerceAtLeast(0f),
                 appearance = appearance,

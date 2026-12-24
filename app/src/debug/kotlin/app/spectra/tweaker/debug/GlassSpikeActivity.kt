@@ -56,11 +56,11 @@ import app.spectra.tweaker.ui.glass.components.GlassRadialMenu
 import app.spectra.tweaker.ui.glass.components.GlassRadialMenuItem
 import app.spectra.tweaker.ui.glass.components.GlassRadialMenuState
 import app.spectra.tweaker.ui.glass.engine.GlassScope
+import app.spectra.tweaker.ui.glass.engine.rememberGlassPowerSave
 import app.spectra.tweaker.ui.glass.shell.PrismDock
 import app.spectra.tweaker.ui.glass.shell.PrismDockMode
 import app.spectra.tweaker.ui.glass.shell.PrismTab
 import app.spectra.tweaker.ui.m3e.SpectraExpressiveTheme
-import app.spectra.tweaker.ui.m3e.rememberSpectraPowerSave
 
 /** Phase 1 spike for Spectra Glass. Debug builds only; actions only show a toast. */
 class GlassSpikeActivity : ComponentActivity() {
@@ -93,7 +93,7 @@ private fun Spike() {
     var menuOpen by remember { mutableStateOf(false) }
     var scrolledDown by remember { mutableStateOf(false) }
 
-    val powerSave = rememberSpectraPowerSave()
+    val powerSave = rememberGlassPowerSave()
     val reducedMotion = reduceMotionToggle || powerSave || !ValueAnimator.areAnimatorsEnabled()
     val solid = reduceTransparency || powerSave
 
@@ -152,23 +152,26 @@ private fun Spike() {
                 }
             }
         }
-        PrismDock(
-            mode = when {
-                detail -> PrismDockMode.Detail("Volume Booster", pinned)
-                scrolledDown && !atTop -> PrismDockMode.Compact
-                else -> PrismDockMode.Tabs
-            },
-            selected = tab,
-            onSelect = { tab = it; scrolledDown = false },
-            onSearch = { say("Search") },
-            onBack = { detail = false },
-            onPin = { pinned = !pinned },
-            radialState = radial,
-            actions = actions,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp),
-            reducedMotion = reducedMotion,
-            reducedTransparency = solid,
-        )
+        // GlassScope is not a BoxScope, so a Box does the alignment.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            PrismDock(
+                mode = when {
+                    detail -> PrismDockMode.Detail("Volume Booster", pinned)
+                    scrolledDown && !atTop -> PrismDockMode.Compact
+                    else -> PrismDockMode.Tabs
+                },
+                selected = tab,
+                onSelect = { tab = it; scrolledDown = false },
+                onSearch = { say("Search") },
+                onBack = { detail = false },
+                onPin = { pinned = !pinned },
+                radialState = radial,
+                actions = actions,
+                modifier = Modifier.navigationBarsPadding().padding(bottom = 16.dp),
+                reducedMotion = reducedMotion,
+                reducedTransparency = solid,
+            )
+        }
         GlassRadialMenu(
             state = radial,
             items = actions,

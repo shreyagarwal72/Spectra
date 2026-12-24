@@ -49,6 +49,7 @@ object AppPreferences {
     val AMOLED_ENABLED = booleanPreferencesKey("spectra_amoled_enabled")
     val BLOOM_ENABLED = booleanPreferencesKey("spectra_bloom_enabled")
     val APP_FONT = stringPreferencesKey("spectra_app_font")
+    val UI_STYLE = stringPreferencesKey("spectra_ui_style")
     val FONT_PRESET = stringPreferencesKey("spectra_font_preset")
     val COLOR_STYLE = stringPreferencesKey("spectra_color_style")
     val EXPRESSIVE_SHAPES_ENABLED = booleanPreferencesKey("spectra_expressive_shapes_enabled")

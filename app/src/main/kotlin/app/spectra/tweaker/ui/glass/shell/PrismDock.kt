@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -245,7 +246,7 @@ private fun DetailBar(state: PrismDockMode.Detail, onBack: () -> Unit, onPin: ()
             overflow = TextOverflow.Ellipsis,
         )
         Box(
-            Modifier.size(48.dp).selectable(selected = state.pinned, role = Role.Switch, onClick = onPin),
+            Modifier.size(48.dp).toggleable(value = state.pinned, role = Role.Switch, onValueChange = { onPin() }),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
