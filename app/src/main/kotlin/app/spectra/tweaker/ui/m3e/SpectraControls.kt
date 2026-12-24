@@ -86,6 +86,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.spectra.tweaker.ui.glass.LocalUiStyle
+import app.spectra.tweaker.ui.glass.UiStyle
+import app.spectra.tweaker.ui.glass.engine.maybeGlass
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -677,12 +680,23 @@ fun PetalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalButtonScale",
     )
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val resolvedColors = if (isGlass) {
+        colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+    } else colors
     Button(
         onClick = onClick,
-        modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
+        modifier = modifier
+            .scale(scale)
+            .defaultMinSize(minHeight = 44.dp)
+            .maybeGlass(
+                cornerRadius = 22.dp,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.58f),
+                heightHint = 44.dp,
+            ),
         enabled = enabled,
         shapes = petalButtonShapes(),
-        colors = colors,
+        colors = resolvedColors,
         contentPadding = contentPadding,
         interactionSource = source,
         content = content,
@@ -705,12 +719,23 @@ fun PetalTonalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalTonalButtonScale",
     )
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val resolvedColors = if (isGlass) {
+        colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+    } else colors
     FilledTonalButton(
         onClick = onClick,
-        modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
+        modifier = modifier
+            .scale(scale)
+            .defaultMinSize(minHeight = 44.dp)
+            .maybeGlass(
+                cornerRadius = 22.dp,
+                tint = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                heightHint = 44.dp,
+            ),
         enabled = enabled,
         shapes = petalButtonShapes(),
-        colors = colors,
+        colors = resolvedColors,
         contentPadding = contentPadding,
         interactionSource = source,
         content = content,
@@ -736,7 +761,14 @@ fun PetalOutlinedButton(
     )
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.scale(scale).defaultMinSize(minHeight = 44.dp),
+        modifier = modifier
+            .scale(scale)
+            .defaultMinSize(minHeight = 44.dp)
+            .maybeGlass(
+                cornerRadius = 22.dp,
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.42f),
+                heightHint = 44.dp,
+            ),
         enabled = enabled,
         shapes = petalButtonShapes(),
         colors = colors,
@@ -790,12 +822,18 @@ fun PetalFloatingToolbar(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
     Surface(
-        modifier = modifier,
+        modifier = modifier.maybeGlass(
+            cornerRadius = 32.dp,
+            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.62f),
+            heightHint = 56.dp,
+        ),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 4.dp,
-        shadowElevation = 6.dp,
+        color = if (isGlass) androidx.compose.ui.graphics.Color.Transparent
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = if (isGlass) 0.dp else 4.dp,
+        shadowElevation = if (isGlass) 0.dp else 6.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

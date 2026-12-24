@@ -4,11 +4,13 @@ package app.spectra.tweaker.ui.glass.engine
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.node.invalidateDraw
@@ -85,6 +87,9 @@ class GlassGroup(mergeRadius: Dp = 24.dp) {
     var mergeRadius: Dp by mutableStateOf(mergeRadius)
 }
 
+/** Provides the active root [GlassScope] so shared Petal* components can opt into real refraction. */
+val LocalGlassScope = staticCompositionLocalOf<GlassScope?> { null }
+
 /**
  * Hosts glass: draws [content] as the backdrop, then every glass element
  * declared inside it (via [GlassScope.glass]) on top, refracting that backdrop.
@@ -100,7 +105,9 @@ fun GlassScope(
 ) {
     val scope = remember { GlassScopeImpl() }
     Box(modifier = modifier.then(GlassScopeElement(scope, appearance))) {
-        scope.content()
+        CompositionLocalProvider(LocalGlassScope provides scope) {
+            scope.content()
+        }
     }
 }
 
