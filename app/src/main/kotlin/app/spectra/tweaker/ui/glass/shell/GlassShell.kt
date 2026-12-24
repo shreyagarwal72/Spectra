@@ -54,7 +54,7 @@ import app.spectra.tweaker.ui.glass.components.GlassRadialMenuItem
 import app.spectra.tweaker.ui.glass.components.GlassRadialMenuState
 import app.spectra.tweaker.ui.glass.components.LocalGlassOverlayState
 import app.spectra.tweaker.ui.glass.engine.GlassScope
-import app.spectra.tweaker.ui.glass.engine.rememberGlassPowerSave
+import app.spectra.tweaker.ui.glass.rememberGlassQualityPolicy
 import app.spectra.tweaker.ui.m3e.PetalSpring
 import app.spectra.tweaker.ui.m3e.SpectraSearchState
 import app.spectra.tweaker.ui.navigation.Screen
@@ -116,8 +116,9 @@ fun GlassShell(
     showDock: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val powerSave = rememberGlassPowerSave()
-    val reducedMotion = powerSave || PetalSpring.reduceMotion || !ValueAnimator.areAnimatorsEnabled()
+    val quality = rememberGlassQualityPolicy()
+    val powerSave = quality.reducedTransparency
+    val reducedMotion = quality.reducedMotion
 
     var scrolledDown by remember(currentRoute) { mutableStateOf(false) }
     val scrollWatch = remember(currentRoute) {
