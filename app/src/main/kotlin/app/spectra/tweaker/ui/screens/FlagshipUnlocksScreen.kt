@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Power
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Info
@@ -43,7 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.features.flagship.FlagshipUnlocksHelper
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.features.flagship.HyperOsHelper
+import app.spectra.tweaker.features.flagship.HyperOsPhantomLimit
+import app.spectra.tweaker.features.flagship.HyperOsPreset
+import app.spectra.tweaker.features.flagship.HyperOsState
+import app.spectra.tweaker.features.flagship.HyperOsVisualRelease
 import app.spectra.tweaker.features.flagship.OemCategory
+import app.spectra.tweaker.features.flagship.OplusAnimLevel
 import app.spectra.tweaker.features.flagship.OplusEffectsHelper
 import app.spectra.tweaker.features.flagship.FlagshipTweak
 import app.spectra.tweaker.ui.m3e.FlagshipTweakPreview
@@ -86,7 +91,9 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var showActionsSheet by remember { mutableStateOf(false) }
     val tweakStates = remember { mutableStateMapOf<String, Boolean>() }
     val effectStates = remember { mutableStateMapOf<String, Boolean>() }
-    val appInstalled = remember { mutableStateMapOf<String, Boolean>() }
+    var animLevel by remember { mutableStateOf<OplusAnimLevel?>(null) }
+    var hyperOsState by remember { mutableStateOf(HyperOsState()) }
+    var showHyperOsExperimental by remember { mutableStateOf(false) }
     val restoreOnBoot by AppPreferences.get(AppPreferences.OPLUS_FX_RESTORE_ON_BOOT, true).collectAsState(true)
     val restartUiAfterChange by AppPreferences.get(AppPreferences.OPLUS_FX_RESTART_UI, true).collectAsState(true)
 
@@ -106,7 +113,8 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             tweakStates.putAll(map)
             effectStates.clear()
             effectStates.putAll(OplusEffectsHelper.readStates())
-            OplusEffectsHelper.hiddenAiApps.forEach { appInstalled[it.packageName] = OplusEffectsHelper.isInstalled(it.packageName) }
+            animLevel = FlagshipUnlocksHelper.readOplusAnimLevel()
+            hyperOsState = HyperOsHelper.readState()
             isRefreshing = false
         }
     }
@@ -392,6 +400,52 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     }
                 }
 
+                item(key = "oplus_anim_level") {
+                    PetalSettingsSection(title = "Animation & Blur Tier") {
+                        PetalGroupContainerCard {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    animLevel?.summary ?: "Sets persist.sys.oplus.anim_level (requires root on most builds). Reboot for full effect.",
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                ExpressiveButtonGroup(
+                                    items = OplusAnimLevel.entries.map {
+                                        ExpressiveSegmentItem(it.name, it.label)
+                                    },
+                                    selectedId = animLevel?.name ?: "",
+                                    onItemSelected = { id ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val target = OplusAnimLevel.valueOf(id)
+                                        scope.launch {
+                                            isBusy = true
+                                            val ok = FlagshipUnlocksHelper.applyOplusAnimLevel(target)
+                                            if (ok) {
+                                                animLevel = target
+                                                SpectraSounds.toastText(
+                                                    context,
+                                                    "Set ${FlagshipUnlocksHelper.ANIM_LEVEL_PROP} = ${target.value} (${target.label})",
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
+                                            } else {
+                                                SpectraSounds.toastText(
+                                                    context,
+                                                    FlagshipUnlocksHelper.lastError ?: "Failed to set animation tier",
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
+                                            }
+                                            isBusy = false
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
                 item(key = "oplus_behaviour") {
                     PetalSettingsSection(title = "Behaviour") {
                         PetalRowGroup {
@@ -477,45 +531,246 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         }
                     }
                 }
+            }
 
-                item(key = "oplus_hidden_ai") {
-                    PetalSettingsSection(title = "Hidden AI Apps") {
-                        PetalInfoCard(
-                            icon = Icons.Rounded.Info,
-                            title = "OnePlus AI apps on this phone",
-                            subtitle = "These are built in but not installed for you. If they install as normal apps, features that need system access may not work. You can remove them any time.",
-                            isError = false,
-                        )
-                        PetalRowGroup {
-                            OplusEffectsHelper.hiddenAiApps.forEach { app ->
-                                val installed = appInstalled[app.packageName] == true
-                                action(
-                                    icon = Icons.Rounded.AutoAwesome,
-                                    title = "${app.title} · ${if (installed) "Installed" else "Not installed"}",
-                                    subtitle = app.description,
-                                    actionLabel = "Open",
-                                    enabled = installed,
-                                    onClick = {
-                                        val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
-                                        val launched = intent != null && runCatching {
-                                            context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                                        }.isSuccess
-                                        if (!launched) {
-                                            SpectraSounds.toastText(context, "Can't open ${app.title}", Toast.LENGTH_SHORT).show()
+            if (selectedOem == OemCategory.XIAOMI) {
+                item(key = "hyperos_presets") {
+                    PetalSettingsSection(title = "Quick Presets") {
+                        PetalGroupContainerCard {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    "One-tap profiles from hyperosunfcker. Experimental visual tweaks are excluded.",
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                ExpressiveButtonGroup(
+                                    items = HyperOsPreset.entries.map {
+                                        ExpressiveSegmentItem(it.name, it.label)
+                                    },
+                                    selectedId = "",
+                                    onItemSelected = { id ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val preset = HyperOsPreset.valueOf(id)
+                                        scope.launch {
+                                            isBusy = true
+                                            val msg = HyperOsHelper.applyPreset(preset)
+                                            refreshStates()
+                                            isBusy = false
+                                            SpectraSounds.toastText(context, msg, Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                 )
-                                action(
-                                    icon = Icons.Rounded.DeleteSweep,
-                                    title = "Remove ${app.title}",
-                                    subtitle = "Per-user uninstall; the system copy stays and can be restored",
-                                    actionLabel = "Remove",
-                                    enabled = shizukuReady && installed && !isBusy,
-                                    onClick = {
+                            }
+                        }
+                    }
+                }
+
+                item(key = "hyperos_computility") {
+                    PetalSettingsSection(title = "Visual Capability Levels") {
+                        PetalGroupContainerCard {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    "CPU & GPU Computility levels (0 = Stock, 6 = Max). Higher values can increase heat and battery drain. HyperOS 3.1+ blocks persist.sys.* without root.",
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text("CPU Level: ${hyperOsState.cpuLevel}", style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+                                ExpressiveButtonGroup(
+                                    items = (0..6).map { ExpressiveSegmentItem(it.toString(), it.toString()) },
+                                    selectedId = hyperOsState.cpuLevel.toString(),
+                                    onItemSelected = { v ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val lvl = v.toInt()
                                         scope.launch {
-                                            val ok = OplusEffectsHelper.removeApp(app.packageName)
-                                            appInstalled[app.packageName] = OplusEffectsHelper.isInstalled(app.packageName)
-                                            SpectraSounds.toastText(context, if (ok) "${app.title} removed" else "Couldn't remove ${app.title}", Toast.LENGTH_SHORT).show()
+                                            isBusy = true
+                                            val ok = HyperOsHelper.setComputilityLevel(HyperOsHelper.CPU_LEVEL_PROP, lvl)
+                                            if (ok) hyperOsState = hyperOsState.copy(cpuLevel = lvl)
+                                            SpectraSounds.toastText(
+                                                context,
+                                                if (ok) "CPU level set to $lvl" else (HyperOsHelper.lastError ?: "Failed"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                            isBusy = false
+                                        }
+                                    },
+                                )
+                                Text("GPU Level: ${hyperOsState.gpuLevel}", style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+                                ExpressiveButtonGroup(
+                                    items = (0..6).map { ExpressiveSegmentItem(it.toString(), it.toString()) },
+                                    selectedId = hyperOsState.gpuLevel.toString(),
+                                    onItemSelected = { v ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val lvl = v.toInt()
+                                        scope.launch {
+                                            isBusy = true
+                                            val ok = HyperOsHelper.setComputilityLevel(HyperOsHelper.GPU_LEVEL_PROP, lvl)
+                                            if (ok) hyperOsState = hyperOsState.copy(gpuLevel = lvl)
+                                            SpectraSounds.toastText(
+                                                context,
+                                                if (ok) "GPU level set to $lvl" else (HyperOsHelper.lastError ?: "Failed"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                            isBusy = false
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item(key = "hyperos_system") {
+                    PetalSettingsSection(title = "Memory, Battery & Telemetry") {
+                        PetalRowGroup {
+                            toggle(
+                                icon = Icons.Rounded.Tune,
+                                title = "Restrict PowerKeeper (AppOps)",
+                                subtitle = "Deny WRITE_SETTINGS, GET_USAGE_STATS & RUN_IN_BACKGROUND for com.miui.powerkeeper",
+                                checked = hyperOsState.powerKeeperRestricted,
+                                enabled = shizukuReady && !isBusy,
+                                onCheckedChange = { v ->
+                                    scope.launch {
+                                        isBusy = true
+                                        val ok = HyperOsHelper.setPowerKeeperRestricted(v)
+                                        if (ok) hyperOsState = hyperOsState.copy(powerKeeperRestricted = v)
+                                        SpectraSounds.toastText(context, if (ok) "PowerKeeper updated" else "Failed", Toast.LENGTH_SHORT).show()
+                                        isBusy = false
+                                    }
+                                },
+                            )
+                            toggle(
+                                icon = Icons.Rounded.Bolt,
+                                title = "Optimize Doze Whitelist",
+                                subtitle = "Remove Facebook services/appmanager from persistent Doze allowlist",
+                                checked = hyperOsState.dozeOptimized,
+                                enabled = shizukuReady && !isBusy,
+                                onCheckedChange = { v ->
+                                    scope.launch {
+                                        isBusy = true
+                                        val ok = HyperOsHelper.setDozeOptimized(v)
+                                        if (ok) hyperOsState = hyperOsState.copy(dozeOptimized = v)
+                                        SpectraSounds.toastText(context, if (ok) "Doze whitelist updated" else "Failed", Toast.LENGTH_SHORT).show()
+                                        isBusy = false
+                                    }
+                                },
+                            )
+                            toggle(
+                                icon = Icons.Rounded.Power,
+                                title = "Restrict GMS Standby",
+                                subtitle = "Set GMS/GSF to rare bucket (40) and remove from Doze allowlist. May delay notifications",
+                                checked = hyperOsState.gmsRestricted,
+                                enabled = shizukuReady && !isBusy,
+                                onCheckedChange = { v ->
+                                    scope.launch {
+                                        isBusy = true
+                                        val ok = HyperOsHelper.setGmsRestricted(v)
+                                        if (ok) hyperOsState = hyperOsState.copy(gmsRestricted = v)
+                                        SpectraSounds.toastText(context, if (ok) "GMS standby updated" else "Failed", Toast.LENGTH_SHORT).show()
+                                        isBusy = false
+                                    }
+                                },
+                            )
+                            toggle(
+                                icon = Icons.Rounded.Warning,
+                                title = "Freeze Telemetry & Ads",
+                                subtitle = "Disable com.miui.msa.global and com.miui.daemon (fallback: user uninstall)",
+                                checked = hyperOsState.telemetryFrozen,
+                                enabled = shizukuReady && !isBusy,
+                                onCheckedChange = { v ->
+                                    scope.launch {
+                                        isBusy = true
+                                        val ok = HyperOsHelper.setTelemetryFrozen(v)
+                                        if (ok) hyperOsState = hyperOsState.copy(telemetryFrozen = v)
+                                        SpectraSounds.toastText(context, if (ok) "Telemetry updated" else "Failed", Toast.LENGTH_SHORT).show()
+                                        isBusy = false
+                                    }
+                                },
+                            )
+                            action(
+                                icon = Icons.Rounded.AutoAwesome,
+                                title = "Open Hidden Performance Menu",
+                                subtitle = "Launch com.android.settings/.fuelgauge.PowerModeSettings",
+                                actionLabel = "Open",
+                                enabled = shizukuReady && !isBusy,
+                                onClick = {
+                                    scope.launch {
+                                        val ok = HyperOsHelper.openHiddenPerformanceMenu()
+                                        if (!ok) SpectraSounds.toastText(context, "Activity not available on this ROM", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            )
+                        }
+                        PetalGroupContainerCard {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text("Phantom Process Limit", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+                                ExpressiveButtonGroup(
+                                    items = HyperOsPhantomLimit.entries.map {
+                                        ExpressiveSegmentItem(it.name, it.label)
+                                    },
+                                    selectedId = hyperOsState.phantomLimit.name,
+                                    onItemSelected = { id ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val limit = HyperOsPhantomLimit.valueOf(id)
+                                        scope.launch {
+                                            isBusy = true
+                                            val ok = HyperOsHelper.setPhantomLimit(limit)
+                                            if (ok) hyperOsState = hyperOsState.copy(phantomLimit = limit)
+                                            SpectraSounds.toastText(context, if (ok) "Phantom limit: ${limit.label}" else "Failed", Toast.LENGTH_SHORT).show()
+                                            isBusy = false
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item(key = "hyperos_experimental_toggle") {
+                    PetalInfoCard(
+                        icon = Icons.Rounded.Warning,
+                        title = "Experimental Visual Tweaks",
+                        subtitle = "Low-level persist.sys.* and system visual flags. Not included in presets; test one at a time.",
+                        isError = false,
+                        actionLabel = if (showHyperOsExperimental) "Hide" else "Show",
+                        onAction = { showHyperOsExperimental = !showHyperOsExperimental },
+                    )
+                }
+
+                if (showHyperOsExperimental) {
+                    item(key = "hyperos_visual_release") {
+                        PetalGroupContainerCard {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text("Advanced Visual Release", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+                                ExpressiveButtonGroup(
+                                    items = HyperOsVisualRelease.entries.map {
+                                        ExpressiveSegmentItem(it.name, it.label)
+                                    },
+                                    selectedId = hyperOsState.visualRelease.name,
+                                    onItemSelected = { id ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val rel = HyperOsVisualRelease.valueOf(id)
+                                        scope.launch {
+                                            isBusy = true
+                                            val ok = HyperOsHelper.setVisualRelease(rel)
+                                            if (ok) hyperOsState = hyperOsState.copy(visualRelease = rel)
+                                            SpectraSounds.toastText(
+                                                context,
+                                                if (ok) "Visual release: ${rel.label}" else (HyperOsHelper.lastError ?: "Failed"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                            isBusy = false
                                         }
                                     },
                                 )
@@ -526,7 +781,15 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             }
 
             item(key = "tweaks") {
-                val shown = visibleTweaks.filter { it.id !in OplusEffectsHelper.coveredTweakIds }
+                val experimentalIds = setOf(
+                    "xiaomi_glass_blur", "xiaomi_view_smoothcorner", "xiaomi_window_smoothcorner",
+                    "xiaomi_mi_shadow", "xiaomi_blur_default", "xiaomi_blur_noise",
+                    "xiaomi_device_level", "xiaomi_linkage_state",
+                )
+                val shown = visibleTweaks.filter {
+                    it.id !in OplusEffectsHelper.coveredTweakIds &&
+                        (showHyperOsExperimental || it.id !in experimentalIds)
+                }
                 val cardTweaks = shown.filter { it.preview != null }
                 val rowTweaks = shown.filter { it.preview == null }
                 PetalSettingsSection(title = selectedOem.label) {

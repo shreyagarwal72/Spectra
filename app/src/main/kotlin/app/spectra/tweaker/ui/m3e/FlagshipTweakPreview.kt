@@ -49,9 +49,7 @@ private fun labelFor(kind: FlagshipPreviewKind, on: Boolean): String = when (kin
     FlagshipPreviewKind.WINDOWS -> if (on) "Freeform" else "Full screen"
     FlagshipPreviewKind.VULKAN -> if (on) "Vulkan" else "OpenGL"
     FlagshipPreviewKind.SPEED -> if (on) "0.5×" else "1×"
-    FlagshipPreviewKind.MATTE -> if (on) "Matte" else "Stock"
-    FlagshipPreviewKind.HORIZON -> if (on) "Edge glow" else "No glow"
-    FlagshipPreviewKind.CAPSULE -> if (on) "Glow" else "Plain"
+    FlagshipPreviewKind.CAPSULE -> if (on) "Blur" else "Stock"
     FlagshipPreviewKind.BLUR -> ""
 }
 
@@ -77,8 +75,6 @@ fun FlagshipTweakPreview(
                 FlagshipPreviewKind.WINDOWS -> drawWindows(enabled)
                 FlagshipPreviewKind.VULKAN -> drawVulkan(enabled)
                 FlagshipPreviewKind.SPEED -> drawSpeed(enabled)
-                FlagshipPreviewKind.MATTE -> drawMatte(enabled)
-                FlagshipPreviewKind.HORIZON -> drawHorizon(enabled)
                 FlagshipPreviewKind.CAPSULE -> drawCapsule(enabled)
                 FlagshipPreviewKind.BLUR -> Unit
             }
@@ -205,35 +201,6 @@ private fun DrawScope.drawSpeed(on: Boolean) {
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
     drawPath(path, if (on) FpAccent else FpDim, style = Stroke(width = h * 0.035f, cap = StrokeCap.Round))
-}
-
-private fun DrawScope.drawMatte(on: Boolean) {
-    val w = size.width; val h = size.height
-    for (i in 0..1) {
-        val y = h * (0.12f + i * 0.34f)
-        val fill = if (on) Color.White.copy(alpha = 0.55f) else FpCard.copy(alpha = 0.92f)
-        drawRoundRect(fill, Offset(w * 0.1f, y), Size(w * 0.8f, h * 0.28f), CornerRadius(h * 0.08f))
-        drawCircle(if (on) FpCard else FpInk, h * 0.065f, Offset(w * 0.18f, y + h * 0.14f))
-        bar(if (on) FpCard else FpInk, w * 0.27f, y + h * 0.07f, w * 0.4f, h * 0.045f)
-        bar(if (on) FpDim else FpDim, w * 0.27f, y + h * 0.16f, w * 0.26f, h * 0.035f)
-    }
-}
-
-private fun DrawScope.drawHorizon(on: Boolean) {
-    val w = size.width; val h = size.height
-    val x = w * 0.30f; val y = h * 0.06f; val pw = w * 0.40f; val ph = h * 0.88f
-    drawRoundRect(Color.Black, Offset(x, y), Size(pw, ph), CornerRadius(h * 0.12f))
-    if (on) {
-        for (i in 3 downTo 1) {
-            drawRoundRect(
-                FpWarm.copy(alpha = 0.18f * i), Offset(x, y), Size(pw, ph), CornerRadius(h * 0.12f),
-                style = Stroke(width = h * 0.03f * i),
-            )
-        }
-    } else {
-        drawRoundRect(FpDim, Offset(x, y), Size(pw, ph), CornerRadius(h * 0.12f), style = Stroke(width = 2f))
-    }
-    bar(FpInk, x + pw * 0.2f, y + ph * 0.35f, pw * 0.6f, ph * 0.06f)
 }
 
 private fun DrawScope.drawCapsule(on: Boolean) {

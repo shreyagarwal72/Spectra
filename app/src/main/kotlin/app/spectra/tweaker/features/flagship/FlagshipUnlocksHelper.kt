@@ -20,7 +20,18 @@ enum class OemCategory(val label: String) {
     UNIVERSAL("Universal"),
 }
 
-enum class FlagshipPreviewKind { BLUR, STACK, REFRESH, BRIGHTNESS, CPU, WINDOWS, VULKAN, SPEED, MATTE, HORIZON, CAPSULE }
+enum class FlagshipPreviewKind { BLUR, STACK, REFRESH, BRIGHTNESS, CPU, WINDOWS, VULKAN, SPEED, CAPSULE }
+
+enum class OplusAnimLevel(val value: String, val label: String, val summary: String) {
+    FLAGSHIP("1", "Flagship · 1", "Full real-time Gaussian blur and flagship system animations."),
+    MIDRANGE("2", "Midrange · 2", "Balanced transitions with lighter blur layers."),
+    LOW_END("3", "Low end · 3", "Minimal animations and opaque surfaces without live blur."),
+    ;
+
+    companion object {
+        fun fromValue(raw: String?): OplusAnimLevel? = entries.firstOrNull { it.value == raw?.trim() }
+    }
+}
 
 data class FlagshipTweak(
     val id: String,
@@ -49,21 +60,22 @@ object FlagshipUnlocksHelper {
     }
 
     val allTweaks: List<FlagshipTweak> = listOf(
-        // ColorOS / OxygenOS (Z Tweaks + Oplus Flagship Unlocks)
+        // ColorOS / OxygenOS (TrueColorOS reference feature set)
         FlagshipTweak(
-            id = "oplus_screen_blur",
-            title = "Screen & QS Gaussian Blur",
-            subtitle = "Unlock flagship drawer & control center blur (Z Tweaks)",
+            id = "oplus_cc_glass_blur",
+            title = "Control Center Glass Blur",
+            subtitle = "Temporary SystemUI Gaussian blur (debug.systemui.gaussblur_level). Restart SystemUI to apply.",
             oem = OemCategory.OPLUS,
-            enableCmd = "settings put system oplus_customize_screen_blur 1",
-            resetCmd = "settings put system oplus_customize_screen_blur 0",
-            readCmd = "settings get system oplus_customize_screen_blur",
+            enableCmd = "setprop debug.systemui.gaussblur_level 1",
+            resetCmd = "setprop debug.systemui.gaussblur_level ''",
+            readCmd = "getprop debug.systemui.gaussblur_level",
             expectedEnabledValue = "1",
+            requiresSystemUiReload = true,
         ),
         FlagshipTweak(
-            id = "oplus_material_blur",
-            title = "System Material Blur",
-            subtitle = "Enable translucent material blur across SystemUI",
+            id = "oplus_live_cc_blur",
+            title = "Live Control Center Blur",
+            subtitle = "Enable translucent material blur across SystemUI panels",
             oem = OemCategory.OPLUS,
             enableCmd = "settings put system system_material_blur_enable 1 && settings put system system_material_blur_changed_by_user 1",
             resetCmd = "settings put system system_material_blur_enable 0 && settings put system system_material_blur_changed_by_user 0",
@@ -71,19 +83,20 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "1",
         ),
         FlagshipTweak(
-            id = "oplus_matte_notif",
-            preview = FlagshipPreviewKind.MATTE,
-            title = "Matte Notification Shade",
-            subtitle = "Enable frosted matte notification cards",
+            id = "oplus_live_alert_blur",
+            preview = FlagshipPreviewKind.CAPSULE,
+            title = "Live Alert Blur",
+            subtitle = "Temporary Live Alert / Capsule blur (debug.systemui.anim_level). Restart SystemUI to apply.",
             oem = OemCategory.OPLUS,
-            enableCmd = "settings put system oplus_customize_matte_notification 1",
-            resetCmd = "settings put system oplus_customize_matte_notification 0",
-            readCmd = "settings get system oplus_customize_matte_notification",
+            enableCmd = "setprop debug.systemui.anim_level 1",
+            resetCmd = "setprop debug.systemui.anim_level ''",
+            readCmd = "getprop debug.systemui.anim_level",
             expectedEnabledValue = "1",
+            requiresSystemUiReload = true,
         ),
         FlagshipTweak(
-            id = "oplus_material_stroke",
-            title = "Material Contour Glow",
+            id = "oplus_contour_glow",
+            title = "Contour Glow",
             subtitle = "Enable luminous edge stroke borders on cards & sheets",
             oem = OemCategory.OPLUS,
             enableCmd = "settings put system system_material_stroke_enable 1",
@@ -92,8 +105,9 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "1",
         ),
         FlagshipTweak(
-            id = "oplus_anim_blur",
-            title = "App Launch Animation Blur",
+            id = "oplus_wallpaper_blur",
+            preview = FlagshipPreviewKind.BLUR,
+            title = "Wallpaper Blur",
             subtitle = "Blur wallpaper & background during app open/close transitions",
             oem = OemCategory.OPLUS,
             enableCmd = "settings put system animationBlurrySwitch 1",
@@ -102,98 +116,132 @@ object FlagshipUnlocksHelper {
             expectedEnabledValue = "1",
         ),
         FlagshipTweak(
-            id = "oplus_gauss_level",
-            title = "SystemUI Gauss Blur Override",
-            subtitle = "Force high-quality SystemUI Gaussian blur level",
-            oem = OemCategory.OPLUS,
-            enableCmd = "setprop debug.systemui.gaussblur_level 1",
-            resetCmd = "setprop debug.systemui.gaussblur_level 0",
-            readCmd = "getprop debug.systemui.gaussblur_level",
-            expectedEnabledValue = "1",
-            requiresSystemUiReload = true,
-        ),
-        FlagshipTweak(
-            id = "oplus_keyguard_anim",
-            title = "Lockscreen Widget Animation",
-            subtitle = "Unlock flagship lockscreen widget motion level",
-            oem = OemCategory.OPLUS,
-            enableCmd = "setprop debug.keyguard.widget.anim_level 1",
-            resetCmd = "setprop debug.keyguard.widget.anim_level 0",
-            readCmd = "getprop debug.keyguard.widget.anim_level",
-            expectedEnabledValue = "1",
-            requiresSystemUiReload = true,
-        ),
-        FlagshipTweak(
-            id = "oplus_capsule_stroke",
-            preview = FlagshipPreviewKind.CAPSULE,
-            title = "Live Capsule Stroke Animation",
-            subtitle = "Enable fluid stroke glow on Live Alerts / Capsule",
-            oem = OemCategory.OPLUS,
-            enableCmd = "setprop debug.capsule.stroke.anim.enable true",
-            resetCmd = "setprop debug.capsule.stroke.anim.enable false",
-            readCmd = "getprop debug.capsule.stroke.anim.enable",
-            expectedEnabledValue = "true",
-            requiresSystemUiReload = true,
-        ),
-        FlagshipTweak(
-            id = "oplus_horizon_light",
-            preview = FlagshipPreviewKind.HORIZON,
-            title = "Horizon / Edge Notification Light",
-            subtitle = "Enable curved edge ambient glow for incoming alerts",
-            oem = OemCategory.OPLUS,
-            enableCmd = "settings put system oplus_customize_aod_curved_display_notification_switch 1",
-            resetCmd = "settings put system oplus_customize_aod_curved_display_notification_switch 0",
-            readCmd = "settings get system oplus_customize_aod_curved_display_notification_switch",
-            expectedEnabledValue = "1",
-        ),
-        FlagshipTweak(
             id = "oplus_full_screen_aod",
             title = "Full-Screen AOD",
-            subtitle = "Let Always-On Display use the whole screen (wallpaper AOD). Needs AOD turned on in Settings",
+            subtitle = "TrueColorOS 7-key AOD unlock (Full/Partial, Local, Energy override, Panoramic, All-day & Workshop).",
             oem = OemCategory.OPLUS,
-            enableCmd = "settings put secure full_screen_aod 1 && " +
-                "settings put secure panoramic_aod_enable 1 && settings put secure oplus_keyguard_panoramic_aod_support 1",
-            resetCmd = "settings put secure full_screen_aod 0 && settings put secure panoramic_aod_enable 0 && " +
-                "settings put secure oplus_keyguard_panoramic_aod_support 0",
-            readCmd = "settings get secure full_screen_aod",
-            expectedEnabledValue = "1",
+            enableCmd = "settings put secure Setting_AodState 2 && " +
+                "settings put secure Setting_AodState_Local 1 && " +
+                "settings put secure Setting_AodUserEnergySavingSet 0 && " +
+                "settings put secure panoramic_aod_enable 1 && " +
+                "settings put secure oplus_keyguard_panoramic_aod_support 1 && " +
+                "settings put secure oplus_keyguard_panoramic_aod_all_day_support 1 && " +
+                "settings put secure oplus_keyguard_workshop_aod_support 1",
+            resetCmd = "settings put secure Setting_AodState 0 && " +
+                "settings put secure Setting_AodState_Local 0 && " +
+                "settings put secure panoramic_aod_enable 0 && " +
+                "settings put secure oplus_keyguard_panoramic_aod_support 0 && " +
+                "settings put secure oplus_keyguard_panoramic_aod_all_day_support 0 && " +
+                "settings put secure oplus_keyguard_workshop_aod_support 0",
+            readCmd = "settings get secure Setting_AodState",
+            expectedEnabledValue = "2",
             requiresSystemUiReload = true,
         ),
 
-        // Xiaomi / HyperOS
+        // Xiaomi / HyperOS (Enki013/hyperosunfcker reference feature set)
         FlagshipTweak(
-            id = "xiaomi_blur",
-            preview = FlagshipPreviewKind.BLUR,
-            title = "HyperOS Advanced Blur",
-            subtitle = "Enable Control Center & folder background blur",
+            id = "xiaomi_120hz",
+            preview = FlagshipPreviewKind.REFRESH,
+            title = "Force 120Hz Everywhere",
+            subtitle = "Set peak_refresh_rate=120, min_refresh_rate=0 and user_refresh_rate=120 across HyperOS apps",
             oem = OemCategory.XIAOMI,
-            enableCmd = "settings put system background_blur_enable 1",
-            resetCmd = "settings put system background_blur_enable 0",
-            readCmd = "settings get system background_blur_enable",
-            expectedEnabledValue = "1",
-            requiresSystemUiReload = true,
+            enableCmd = "settings put system peak_refresh_rate 120 && settings put system min_refresh_rate 0 && settings put system user_refresh_rate 120",
+            resetCmd = "settings put system min_refresh_rate 60 && settings delete system user_refresh_rate",
+            readCmd = "settings get system user_refresh_rate",
+            expectedEnabledValue = "120",
         ),
         FlagshipTweak(
             id = "xiaomi_stacked_recents",
             preview = FlagshipPreviewKind.STACK,
-            title = "Stacked Recents Layout",
-            subtitle = "Switch recent apps view to flagship card stack style",
+            title = "Stacked Recent Apps",
+            subtitle = "Set task_stack_view_layout_style=2 for stacked card recents on supported HyperOS/POCO launchers",
             oem = OemCategory.XIAOMI,
-            enableCmd = "settings put global task_stack_view_layout_style 1",
-            resetCmd = "settings put global task_stack_view_layout_style 0",
+            enableCmd = "settings put global task_stack_view_layout_style 2",
+            resetCmd = "settings delete global task_stack_view_layout_style",
             readCmd = "settings get global task_stack_view_layout_style",
-            expectedEnabledValue = "1",
+            expectedEnabledValue = "2",
         ),
         FlagshipTweak(
-            id = "xiaomi_120hz",
-            preview = FlagshipPreviewKind.REFRESH,
-            title = "Global 120Hz Refresh Rate",
-            subtitle = "Force 120Hz across HyperOS / MIUI apps",
+            id = "xiaomi_glass_blur",
+            preview = FlagshipPreviewKind.BLUR,
+            title = "Control Center Blur (Glassy)",
+            subtitle = "Experimental: enable persist.sys.background_blur_supported (HyperOS 3.0 and earlier)",
             oem = OemCategory.XIAOMI,
-            enableCmd = "settings put system user_refresh_rate 120 && settings put system min_refresh_rate 120.0",
-            resetCmd = "settings delete system user_refresh_rate && settings put system min_refresh_rate 0.0",
-            readCmd = "settings get system user_refresh_rate",
-            expectedEnabledValue = "120",
+            enableCmd = "setprop persist.sys.background_blur_supported true",
+            resetCmd = "setprop persist.sys.background_blur_supported false",
+            readCmd = "getprop persist.sys.background_blur_supported",
+            expectedEnabledValue = "true",
+            requiresSystemUiReload = true,
+        ),
+        FlagshipTweak(
+            id = "xiaomi_view_smoothcorner",
+            title = "View Smooth Corners",
+            subtitle = "Experimental: persist.sys.support_view_smoothcorner",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "setprop persist.sys.support_view_smoothcorner true",
+            resetCmd = "setprop persist.sys.support_view_smoothcorner false",
+            readCmd = "getprop persist.sys.support_view_smoothcorner",
+            expectedEnabledValue = "true",
+        ),
+        FlagshipTweak(
+            id = "xiaomi_window_smoothcorner",
+            title = "Window Smooth Corners",
+            subtitle = "Experimental: persist.sys.support_window_smoothcorner",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "setprop persist.sys.support_window_smoothcorner true",
+            resetCmd = "setprop persist.sys.support_window_smoothcorner false",
+            readCmd = "getprop persist.sys.support_window_smoothcorner",
+            expectedEnabledValue = "true",
+        ),
+        FlagshipTweak(
+            id = "xiaomi_mi_shadow",
+            title = "MI Shadow Renderer",
+            subtitle = "Experimental: persist.sys.mi_shadow_supported",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "setprop persist.sys.mi_shadow_supported true",
+            resetCmd = "setprop persist.sys.mi_shadow_supported false",
+            readCmd = "getprop persist.sys.mi_shadow_supported",
+            expectedEnabledValue = "true",
+        ),
+        FlagshipTweak(
+            id = "xiaomi_blur_default",
+            title = "Default Blur Status",
+            subtitle = "Experimental: persist.sys.background_blur_status_default",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "setprop persist.sys.background_blur_status_default true",
+            resetCmd = "setprop persist.sys.background_blur_status_default false",
+            readCmd = "getprop persist.sys.background_blur_status_default",
+            expectedEnabledValue = "true",
+        ),
+        FlagshipTweak(
+            id = "xiaomi_blur_noise",
+            title = "Blur Noise",
+            subtitle = "Experimental: persist.sys.add_blurnoise_supported",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "setprop persist.sys.add_blurnoise_supported true",
+            resetCmd = "setprop persist.sys.add_blurnoise_supported false",
+            readCmd = "getprop persist.sys.add_blurnoise_supported",
+            expectedEnabledValue = "true",
+        ),
+        FlagshipTweak(
+            id = "xiaomi_device_level",
+            title = "Enhanced Device Level List",
+            subtitle = "Experimental: system/deviceLevelList = v:1,c:3,g:3",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "settings put system deviceLevelList v:1,c:3,g:3",
+            resetCmd = "settings delete system deviceLevelList",
+            readCmd = "settings get system deviceLevelList",
+            expectedEnabledValue = "v:1,c:3,g:3",
+        ),
+        FlagshipTweak(
+            id = "xiaomi_linkage_state",
+            title = "Linkage State",
+            subtitle = "Experimental: secure/linkage_state = 1",
+            oem = OemCategory.XIAOMI,
+            enableCmd = "settings put secure linkage_state 1",
+            resetCmd = "settings delete secure linkage_state",
+            readCmd = "settings get secure linkage_state",
+            expectedEnabledValue = "1",
         ),
 
         // Samsung One UI
@@ -502,4 +550,27 @@ object FlagshipUnlocksHelper {
             "killall com.android.systemui",
         ),
     )
+
+    const val ANIM_LEVEL_PROP = "persist.sys.oplus.anim_level"
+
+    suspend fun readOplusAnimLevel(): OplusAnimLevel? = withContext(Dispatchers.IO) {
+        val (ok, out) = ShizukuProcessHelper.runCommandWithOutput("getprop $ANIM_LEVEL_PROP")
+        if (ok) OplusAnimLevel.fromValue(out) else null
+    }
+
+    suspend fun applyOplusAnimLevel(level: OplusAnimLevel): Boolean = withContext(Dispatchers.IO) {
+        lastError = null
+        val (code, out, err) = ShizukuProcessHelper.runCommandDetailed("setprop $ANIM_LEVEL_PROP ${level.value}")
+        if (code != 0) {
+            val detail = "$out\n$err".trim().lines().firstOrNull { it.isNotBlank() }
+            lastError = detail ?: "persist.sys.* requires root access on most ColorOS/OxygenOS builds."
+            return@withContext false
+        }
+        val verified = readOplusAnimLevel()
+        if (verified != level) {
+            lastError = "The system ignored $ANIM_LEVEL_PROP (requires root on most builds)."
+            return@withContext false
+        }
+        true
+    }
 }
