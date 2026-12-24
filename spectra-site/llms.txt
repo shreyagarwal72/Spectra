@@ -3,7 +3,7 @@
 > Spectra is a free, open-source (GPL-3.0-or-later) Android app for Android 12+ that bundles 56 system tweaks and utilities into one Material 3 Expressive interface. Most tools work without root; power tools use Shizuku. No ads, no analytics, no tracking.
 
 Key facts:
-- Latest version: 3.0
+- Latest version: 3.1
 - Platform: Android 12 (SDK 31) or newer; built with Kotlin and Jetpack Compose
 - Get it: https://github.com/shreyagarwal72/Spectra/releases/latest (APK)
 - Source: https://github.com/shreyagarwal72/Spectra

@@ -168,6 +168,42 @@
     card.querySelector("button").addEventListener("click", function () { try { localStorage.setItem("sp-tour", "1"); } catch (e) {} card.remove(); });
   })();
 
+  /* Connects the secondary pages: a chip switcher under the hero and
+     "Keep exploring" cards above the footer. */
+  (function () {
+    var GROUPS = [
+      ["Help", ["faq", "permissions", "support"]],
+      ["Project", ["changelog", "design", "architecture", "licenses", "code-of-conduct"]],
+      ["Legal", ["privacy", "terms", "licenses"]]
+    ];
+    var BLURB = {
+      changelog: "What changed in each release.", faq: "Setup, safety and how tools behave.",
+      permissions: "What each permission is for.", support: "Get help or report a bug.",
+      design: "Colors, shapes and motion.", architecture: "How the app is put together.",
+      privacy: "What is collected, and what is not.", terms: "The rules for using Spectra.",
+      licenses: "Open-source work Spectra builds on.", "code-of-conduct": "How we treat each other."
+    };
+    var by = {}; MORE.forEach(function (p) { by[p[3]] = p; });
+    var group = GROUPS.filter(function (g) { return g[1].indexOf(current) !== -1; })[0];
+    if (!main || (!group && current !== "404" && current !== "playground")) return;
+
+    var hero = main.querySelector(".page-hero");
+    if (group && hero) {
+      hero.insertAdjacentHTML("afterend", '<nav class="subnav container" aria-label="' + group[0] + ' pages">' +
+        group[1].map(function (id) { return '<a href="' + by[id][0] + '"' + cur(id) + ">" + svg(by[id][2]) + by[id][1] + "</a>"; }).join("") + "</nav>");
+      var on = main.querySelector('.subnav [aria-current]');
+      if (on) on.parentNode.scrollLeft = on.offsetLeft - 16;
+    }
+
+    var ids = MORE.map(function (p) { return p[3]; });
+    var at = ids.indexOf(current), next = [];
+    if (at === -1) next = ["faq", "changelog", "support"];
+    else for (var i = 1; i <= 3; i++) next.push(ids[(at + i) % ids.length]);
+    main.insertAdjacentHTML("beforeend", '<section class="next-pages container" aria-labelledby="next-h"><h2 id="next-h">Keep exploring</h2><div class="next-pages__grid">' +
+      next.map(function (id) { return '<a href="' + by[id][0] + '">' + svg(by[id][2]) + "<strong>" + by[id][1] + "</strong><span>" + BLURB[id] + "</span></a>"; }).join("") +
+      "</div></section>");
+  })();
+
   // Fill inline icon placeholders: <i data-i="name"></i>
   Array.prototype.forEach.call(document.querySelectorAll("i[data-i]"), function (el) { el.outerHTML = svg(el.getAttribute("data-i"), el.className); });
 })();

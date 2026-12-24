@@ -154,3 +154,55 @@ html,body{overflow-x:clip}
 #compatibility tbody tr+tr{border-top:1.5px solid var(--outline-variant)}
 #compatibility tbody th,#compatibility tbody td{padding:2px 0;background:none;border:0}
 }
+
+/* ---- Secondary pages: hero, navigation, cards ---- */
+.page-hero.band-pink{padding-block:clamp(36px,7vw,88px);border-radius:0 0 40px 40px}
+.page-hero.hero-calm{padding-block:clamp(28px,5vw,56px)}
+.page-hero.hero-calm h1{font-size:clamp(2.4rem,7vw,4.4rem)!important}
+.page-hero[class*="band-"] h1{font-stretch:125%;line-height:.98;overflow-wrap:anywhere;hyphens:manual}
+.page-hero[class*="band-"] .meta{color:var(--on-surface-variant)}
+.subnav{display:flex;gap:8px;overflow-x:auto;padding-block:16px 4px;scrollbar-width:none;position:relative}
+.subnav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--surface-container);color:var(--on-surface);text-decoration:none;font-weight:700}
+.subnav a[aria-current="page"]{background:#1b0f28;color:#fff;box-shadow:0 0 0 2px #e2d3ff inset}
+.subnav .icon{width:20px;height:20px}
+.next-pages{padding-block:56px 24px}
+.next-pages h2{font-stretch:125%}
+.next-pages__grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.next-pages a{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:32px;text-decoration:none;color:#1b0f28;background:#e2d3ff;transition:border-radius .25s,transform .25s}
+.next-pages a:nth-child(2){background:#ffd466}
+.next-pages a:nth-child(3){background:#ffb8da}
+.next-pages a:hover{border-radius:16px;transform:translateY(-3px)}
+.next-pages .icon{width:28px;height:28px;margin-bottom:8px}
+.next-pages strong{font-size:1.3rem;font-stretch:125%}
+.toc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.toc li{margin:0}
+.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--secondary-container);color:var(--on-secondary-container);text-decoration:none;font-weight:700}
+.accordion{display:grid;gap:6px;border:0;background:none;overflow:visible}
+.acc-item{background:var(--surface-container);border-radius:12px;border:0;overflow:hidden;scroll-margin-top:90px}
+.acc-item:first-child{border-radius:28px 28px 12px 12px}
+.acc-item:last-child{border-radius:12px 12px 28px 28px}
+.acc-item:has(.acc-btn[aria-expanded="true"]){border-radius:28px;background:var(--surface-container-high,var(--surface-container))}
+.releases{display:grid;gap:20px}
+.release{border-radius:36px;padding:clamp(20px,4vw,40px);background:var(--surface-container)}
+.release__ver{font-size:clamp(2.2rem,7vw,3.6rem);font-stretch:125%;line-height:1}
+.release:first-child{background:#e2d3ff;--on-surface:#1b0f28;--on-surface-variant:#3d2b45;--primary:#4a2a6b;--on-primary:#fff;--secondary-container:#1b0f28;--on-secondary-container:#fff;color:#1b0f28}
+.release:first-child .release__latest{background:#1b0f28;color:#fff}
+.release:first-child :is(h2,h3,p,li,time,strong){color:#1b0f28}
+.release:first-child .btn{background:#1b0f28;color:#fff}
+.release:first-child code{background:#ffffffaa;color:#1b0f28}
+.link-card{border-radius:32px;transition:border-radius .25s,transform .25s}
+.link-card:hover{border-radius:16px;transform:translateY(-3px)}
+.table-wrap{border-radius:24px}
+.prose h2{font-stretch:125%;margin-top:1.8em}
+.group-row{border-radius:12px}
+.pg{border-radius:36px}
+.pg__stage{border-radius:24px}
+.nf-sec .nf>div{background:#e2d3ff;color:#1b0f28;border-radius:48px;padding:clamp(28px,7vw,80px) 20px}
+.nf-sec h1{font-size:clamp(2.6rem,9vw,5.5rem);font-stretch:125%;line-height:1;color:#1b0f28}
+.nf-sec .lead{color:#3d2b45}
+.nf-sec .btn{background:#1b0f28;color:#fff}
+.nf-sec .btn--tonal{background:#fff;color:#1b0f28}
+@media (prefers-reduced-motion:reduce){.next-pages a,.link-card{transition:none}.next-pages a:hover,.link-card:hover{transform:none}}
+.checklist li:not(:has(>.icon)){display:block}
+.accordion .acc-item{background:var(--sc)}
+.accordion .acc-item:has(.acc-btn[aria-expanded="true"]){background:var(--sc-high)}
