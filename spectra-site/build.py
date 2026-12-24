@@ -8,6 +8,8 @@ ROOT = pathlib.Path(__file__).parent
 SITE = "https://spectra-tweaker.pages.dev"  # change to your deployed domain
 TODAY = datetime.date.today().isoformat()
 
+TOUR = ("Spectra Tour: See the App in Action", "A scrolling tour of Spectra: the tools, Control Center, volume styles, themes and a short video.")
+
 PAGES = {
     # page id: (title, description, extra scripts)
     "index": ("Spectra: Free Android Tweaks & Utilities, No Root (Shizuku)",
@@ -41,8 +43,8 @@ HEAD = """<!doctype html>
 <meta name="application-name" content="Spectra">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#ebf3f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fff6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
@@ -59,15 +61,15 @@ HEAD = """<!doctype html>
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="{og_w}">
 <meta property="og:image:height" content="{og_h}">
-<meta property="og:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
+<meta property="og:image:alt" content="Spectra — Every shade of control.">
 <meta name="twitter:card" content="{tw_card}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{site}/{og_img}">
-<meta name="twitter:image:alt" content="Spectra — Material 3 Expressive Android Tweak & Utility Suite">
+<meta name="twitter:image:alt" content="Spectra — Every shade of control.">
 <script type="application/ld+json">{json_ld}</script>
 <script>/* apply saved theme before paint */(function(){{window.__spT0=performance.now();var d=document.documentElement,g=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}}}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")}})();</script>
-<link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+{first_visit}<link rel="preload" href="assets/fonts/gsflex.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="spectra.css">
@@ -84,6 +86,28 @@ TAIL = """</main>
 </body>
 </html>
 """
+
+# A new visitor who lands on the home page sees the tour once. Bots, in-site
+# navigation, deep links with #anchors and blocked storage are left alone.
+FIRST_VISIT = """<script>(function(){try{if(localStorage.getItem("sp-tour")||location.hash||/bot|crawl|spider|slurp|lighthouse|preview|facebookexternalhit/i.test(navigator.userAgent))return;if(document.referrer&&new URL(document.referrer).origin===location.origin)return;localStorage.setItem("sp-tour","1");location.replace("tour.html")}catch(e){}})();</script>
+"""
+
+
+def build_tour():
+    title, desc = TOUR
+    meta = f"""<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{SITE}/tour">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{SITE}/tour">
+<meta property="og:image" content="{SITE}/assets/icons/icon-512.png">"""
+    (ROOT / "tour.html").write_text((ROOT / "src" / "tour.html").read_text().replace("{meta}", meta))
+
 
 # Per-page social preview images (path, width, height); others use the app icon.
 OG_IMAGES = {"reviews": ("assets/og/reviews.png", 1280, 720)}
@@ -170,6 +194,7 @@ def main():
         og_img, og_w, og_h = OG_IMAGES.get(pid, ("assets/icons/icon-512.png", 512, 512))
         tw_card = "summary_large_image" if pid in OG_IMAGES else "summary"
         out = HEAD.format(id=pid, title=title, desc=desc, url=url, site=SITE, robots=robots, json_ld=json_ld,
+                          first_visit=FIRST_VISIT if pid == "index" else "",
                           og_img=og_img, og_w=og_w, og_h=og_h, tw_card=tw_card) + body.strip() + "\n" + \
             TAIL.format(extra="".join(f'<script src="{s}" defer></script>\n' for s in extra) + ('<script type="module" src="reviews.js"></script>\n' if pid == "reviews" else ""))
         (ROOT / f"{pid}.html").write_text(out)
@@ -179,6 +204,7 @@ def main():
         for p in list(PAGES)+['tour'] if p != "404"
     )
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    build_tour()
     build_llms_txt()
     print("built", len(PAGES), "pages")
 

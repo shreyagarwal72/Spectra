@@ -10,8 +10,8 @@
   var RELEASES = "https://github.com/" + REPO + "/releases/latest";
   var API = "https://api.github.com/repos/" + REPO + "/releases/latest";
   var FALLBACK = {
-    version: "2.9.7",
-    date: "2026-12-10",
+    version: "2.9",
+    date: "2026-12-20",
     url: "https://github.com/" + REPO + "/releases/latest",
     size: null,
     sha: null
@@ -26,7 +26,7 @@
   };
 
   /* ---------- Theme: data-theme-mode, data-palette, data-amoled ---------- */
-  var SWATCH = { tide: ["#006960", "#82d5c8", "#9ef2e4"], zen: ["#445e91", "#adc6ff", "#d8e2ff"], ember: ["#a63d00", "#ffb598", "#ffdbcc"], forest: ["#3b6939", "#a1d399", "#bcf0b4"] };
+  var SWATCH = { tide: ["#8c4a3d", "#f9b6ac", "#ffe9e4"], zen: ["#445e91", "#adc6ff", "#d8e2ff"], ember: ["#a63d00", "#ffb598", "#ffdbcc"], forest: ["#3b6939", "#a1d399", "#bcf0b4"] };
   function resolvedMode(pref) { return pref === "system" ? (mqDark.matches ? "dark" : "light") : pref; }
   function applyTheme() {
     var pref = store.get("sp-mode") || "system";

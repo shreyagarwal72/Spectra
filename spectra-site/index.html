@@ -10,8 +10,8 @@
 <meta name="application-name" content="Spectra">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://spectra-tweaker.pages.dev/">
-<meta name="theme-color" content="#ebf3f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fff6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
@@ -34,9 +34,10 @@
 <meta name="twitter:description" content="Spectra packs 56 Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Control Center, blur and more.">
 <meta name="twitter:image" content="https://spectra-tweaker.pages.dev/assets/icons/icon-512.png">
 <meta name="twitter:image:alt" content="Spectra — Every shade of control.">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://spectra-tweaker.pages.dev/#app","name":"Spectra","description":"Spectra packs 56 Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Control Center, blur and more.","url":"https://spectra-tweaker.pages.dev/","image":"https://spectra-tweaker.pages.dev/assets/icons/icon-512.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 12 or later","softwareVersion":"2.9.9","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"downloadUrl":"https://github.com/shreyagarwal72/Spectra/releases/latest","featureList":["56 Android tweaks and utilities","Shizuku power tools without root","Material 3 Expressive Control Center","Gesture tools","Audio tools","Offline Live Caption","Display scaling with safe auto-revert","Material 3 Expressive design"],"author":{"@type":"Person","name":"Vanshu","url":"https://github.com/shreyagarwal72"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/shreyagarwal72/Spectra"]},{"@context":"https://schema.org","@type":"WebSite","@id":"https://spectra-tweaker.pages.dev/#website","name":"Spectra","url":"https://spectra-tweaker.pages.dev/","inLanguage":"en","about":{"@id":"https://spectra-tweaker.pages.dev/#app"}}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://spectra-tweaker.pages.dev/#app","name":"Spectra","description":"Spectra packs 56 Android tweaks and utilities into one free, open-source Material 3 Expressive app: gestures, audio, Shizuku tools, Control Center, blur and more.","url":"https://spectra-tweaker.pages.dev/","image":"https://spectra-tweaker.pages.dev/assets/icons/icon-512.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 12 or later","softwareVersion":"3.0","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"downloadUrl":"https://github.com/shreyagarwal72/Spectra/releases/latest","featureList":["56 Android tweaks and utilities","Shizuku power tools without root","Material 3 Expressive Control Center","Gesture tools","Audio tools","Offline Live Caption","Display scaling with safe auto-revert","Material 3 Expressive design"],"author":{"@type":"Person","name":"Vanshu","url":"https://github.com/shreyagarwal72"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/shreyagarwal72/Spectra"]},{"@context":"https://schema.org","@type":"WebSite","@id":"https://spectra-tweaker.pages.dev/#website","name":"Spectra","url":"https://spectra-tweaker.pages.dev/","inLanguage":"en","about":{"@id":"https://spectra-tweaker.pages.dev/#app"}}]</script>
 <script>/* apply saved theme before paint */(function(){window.__spT0=performance.now();var d=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};var m=g("sp-mode")||"system";if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme-mode",m);d.setAttribute("data-palette",g("sp-palette")||"tide");d.setAttribute("data-amoled",g("sp-amoled")==="true"?"true":"false")})();</script>
-<link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{if(localStorage.getItem("sp-tour")||location.hash||/bot|crawl|spider|slurp|lighthouse|preview|facebookexternalhit/i.test(navigator.userAgent))return;if(document.referrer&&new URL(document.referrer).origin===location.origin)return;localStorage.setItem("sp-tour","1");location.replace("tour.html")}catch(e){}})();</script>
+<link rel="preload" href="assets/fonts/gsflex.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="spectra.css">
@@ -47,7 +48,6 @@
 <section class="hero"><div class="container hero__grid">
 <div>
 <h1>Your Android tweaks, in one app.</h1>
-<p class="tagline" style="font-weight:600;margin:0 0 12px;opacity:0.85">Spectra — Every shade of control.</p>
 <p class="lead">Spectra is a free, open-source Android app with <span data-count="features">56</span> tools: gestures, audio, Control Center, privacy and more. Power tools use Shizuku, so root is optional.</p>
 <div class="hero__actions">
 <a class="btn btn--lg" href="download.html" data-release-btn><i data-i="download"></i><span class="loader loader--sm" aria-hidden="true"></span><span>Download <span data-release-version>v2.9.7</span></span></a>
@@ -87,7 +87,7 @@
 </div>
 </div></section>
 
-<section class="section" id="categories"><div class="container">
+<section class="section band-lav" id="categories"><div class="container">
 <div class="section-head"><h2>Grouped like the app</h2><p>Every tool sits in a category on the Home screen.</p><a class="btn btn--tonal" href="features.html">See all tools</a></div>
 <div class="group" role="list">
 <div class="group-row" role="listitem"><span class="shape shape--cookie shape--sm"><i data-i="spark"></i></span><div><h3>Gestures</h3><p>Shake for Torch, Twist for Camera, Double Tap Back, Flip to DND, Charging Animation</p></div></div>
@@ -105,7 +105,7 @@
 </div>
 </div></section>
 
-<section class="section" id="how"><div class="container">
+<section class="section band-sun" id="how"><div class="container">
 <div class="section-head"><h2>Up and running in three steps</h2><p>Most tools work right away. Power tools need one extra step.</p></div>
 <ol class="steps">
 <li><h3>Install the APK</h3><p>Grab the latest release from the <a href="download.html">download page</a> and allow installs from your browser when Android asks.</p></li>

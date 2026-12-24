@@ -28,6 +28,7 @@
     scale: '<path d="M12 4v16M6 20h12M5 8h14"/><path d="m5 8-3 7a3 3 0 0 0 6 0zM19 8l-3 7a3 3 0 0 0 6 0z"/>',
     brush: '<path d="M18.4 3.6a2 2 0 0 1 0 2.8L11 14l-3-3 7.6-7.4a2 2 0 0 1 2.8 0z"/><path d="M8 11c-2.5 0-4 1.5-4 4 0 2-1 3-2 3.5 3 1 7 0 7.5-3.5A3 3 0 0 0 8 11z"/>',
     flow: '<rect x="3" y="3" width="7" height="6" rx="2"/><rect x="14" y="15" width="7" height="6" rx="2"/><path d="M10 6h4a3 3 0 0 1 3 3v6"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
     star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     heart: '<path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.2C20 15.4 12 20 12 20z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -46,7 +47,7 @@
     ["features.html", "Features", "grid", "features"],
     ["download.html", "Download", "download", "download"],
     ["playground.html", "Playground", "spark", "playground"],
-    ["tour.html", "Tour", "spark", "tour"],
+    ["tour.html", "Tour", "play", "tour"],
     ["reviews.html", "Reviews", "star", "reviews"]
   ];
   var MORE = [
@@ -83,7 +84,7 @@
 
   var dock =
     '<nav class="dock" aria-label="Quick navigation">' +
-    PAGES.map(function (p) {
+    PAGES.filter(function (p) { return p[3] !== "playground"; }).map(function (p) {
       return '<a href="' + p[0] + '"' + cur(p[3]) + ' aria-label="' + p[1] + '">' + svg(p[2]) + '<span class="label">' + p[1] + "</span></a>";
     }).join("") +
     "</nav>";
@@ -155,6 +156,15 @@
     }, { passive: true });
     window.addEventListener("resize", update, { passive: true });
     update();
+  })();
+
+  /* "Take the tour" card for first-time visitors who arrive on another page. */
+  (function () {
+    var seen; try { seen = localStorage.getItem("sp-tour"); } catch (e) { return; }
+    if (seen || current === "index" || current === "404") return;
+    body.insertAdjacentHTML("beforeend", '<aside class="tour-card" aria-label="Spectra tour"><a href="tour.html">' + svg("play") + 'Take the tour</a><button type="button" aria-label="Dismiss">' + svg("close") + "</button></aside>");
+    var card = body.querySelector(".tour-card");
+    card.querySelector("button").addEventListener("click", function () { try { localStorage.setItem("sp-tour", "1"); } catch (e) {} card.remove(); });
   })();
 
   // Fill inline icon placeholders: <i data-i="name"></i>

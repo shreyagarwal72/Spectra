@@ -15,3 +15,27 @@ h1{font-size:clamp(2.4rem,8vw,5.6rem)!important}
 .hero .phone{background:#32150f;rotate:-3deg;box-shadow:-16px 18px 0 #32150f33}
 main>.section:nth-of-type(even){background:var(--sc)}
 .feature{border-radius:32px}
+
+/* ---------- Tour look, shared by every page ---------- */
+.btn{font-stretch:108%;font-weight:800}
+.btn:hover{transform:scale(1.04)}
+.nav a,.brand,.dock .label{font-weight:800}
+.site-header .icon-btn{background:var(--secondary-container);color:var(--on-secondary-container)}
+.dock{background:#000;box-shadow:0 0 0 1px #ffffff30,0 14px 34px #0005;backdrop-filter:none}
+.dock a{color:#fff;padding:0 11px}
+.dock a[aria-current="page"]{background:#e2d3ff;color:#1b0f28}
+.card,.release,.pg,.rv-card,.demo-box,.link-card,.dl-card,.steps li{border-radius:32px}
+.site-footer{background:#000;color:#fff;--on-surface:#fff;--on-surface-variant:#d9c9c5;--on-bg:#fff;--primary:#f9b6ac;--outline-variant:#ffffff30}
+/* Full colour bands. Each band sets its own tokens so text stays readable in light and dark. */
+.band-lav,.band-sun,.band-pink,main>.section.band-lav,main>.section.band-sun{--sc:#ffffffd9;--sc-high:#fff;--sc-highest:#fff;--sc-low:#fff;--bg:#fff;--on-surface:#1b0f28;--on-bg:#1b0f28;--on-surface-variant:#3d2b45;--primary:#4a2a6b;--on-primary:#fff;--secondary-container:#1b0f28;--on-secondary-container:#fff;--outline-variant:#1b0f2833;color:#1b0f28}
+.band-lav,main>.section.band-lav{background:#e2d3ff}
+.band-sun,main>.section.band-sun{background:#ffd466}
+.band-pink{background:#ffb8da}
+.page-hero.band-lav,.page-hero.band-sun{padding-block:clamp(36px,7vw,88px);border-radius:0 0 40px 40px}
+.page-hero.band-lav h1,.page-hero.band-sun h1,.page-hero.band-pink h1{font-size:clamp(2.7rem,9vw,6rem)!important}
+.page-hero .lead{color:var(--on-surface-variant)}
+/* First-visit card */
+.tour-card{position:fixed;z-index:65;right:12px;bottom:calc(var(--dock-h) + 24px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:5px;border-radius:99px;background:#ffd466;box-shadow:0 10px 30px #0004}
+.tour-card a{display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:800;color:#1b0f28;text-decoration:none}
+.tour-card button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#1b0f28;color:#fff;cursor:pointer}
+@media(min-width:900px){.tour-card{bottom:24px;right:24px}}

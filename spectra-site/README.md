@@ -7,6 +7,7 @@ Home · Features (live search/filter) · Playground (in-browser tool demos) · D
 
 ## Editing
 - Page content lives in `src/<page>.html` (just the `<main>` contents). Run `python3 build.py` to regenerate the root HTML files and `sitemap.xml`.
+- The tour lives in `src/tour.html` (a full page); `build.py` fills in its meta tags. New visitors to the home page see it once (`sp-tour` in localStorage).
 - Header, dock, menus, appearance sheet and footer: `page.js`.
 - Feature catalog, mirrors the app's `FeatureItem` list (shared by Home preview and Features page): `features.js`, array `F`.
 - Set your domain in `build.py` (`SITE`) and `robots.txt`.
