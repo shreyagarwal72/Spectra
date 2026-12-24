@@ -45,9 +45,9 @@
   var PAGES = [
     ["index.html", "Home", "home", "index"],
     ["features.html", "Features", "grid", "features"],
+    ["tour.html", "Tour", "play", "tour"],
     ["download.html", "Download", "download", "download"],
     ["playground.html", "Playground", "spark", "playground"],
-    ["tour.html", "Tour", "play", "tour"],
     ["reviews.html", "Reviews", "star", "reviews"]
   ];
   var MORE = [
@@ -85,7 +85,7 @@
   var dock =
     '<nav class="dock" aria-label="Quick navigation">' +
     PAGES.filter(function (p) { return p[3] !== "playground"; }).map(function (p) {
-      return '<a href="' + p[0] + '"' + cur(p[3]) + ' aria-label="' + p[1] + '">' + svg(p[2]) + '<span class="label">' + p[1] + "</span></a>";
+      return '<a href="' + p[0] + '"' + cur(p[3]) + ">" + p[1] + "</a>";
     }).join("") +
     "</nav>";
 

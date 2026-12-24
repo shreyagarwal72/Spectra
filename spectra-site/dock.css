@@ -1,0 +1,8 @@
+/* Bottom bar, shared by the tour and every other page */
+.dock{display:none}
+@media(max-width:899px){
+.dock{display:flex;position:fixed;z-index:70;left:50%;right:auto;top:auto;transform:translateX(-50%);translate:none;bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:2px;padding:5px;border-radius:99px;background:#000;box-shadow:0 0 0 1px #ffffff30;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:calc(100vw - 8px)}
+.dock a{display:flex;align-items:center;height:41px;min-width:0;padding:0 10px;border-radius:99px;background:transparent;color:#fff;text-decoration:none;font:800 12.8px/1 "Spectra Flex",F,system-ui,sans-serif;white-space:nowrap}
+.dock a[aria-current="page"]{background:#e2d3ff;color:#1b0f28;padding:0 10px}
+}
+@media(max-width:359px){.dock a,.dock a[aria-current="page"]{padding:0 6px;font-size:11.5px}}

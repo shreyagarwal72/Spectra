@@ -74,6 +74,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="spectra.css">
 <link rel="stylesheet" href="m3e.css">
+<link rel="stylesheet" href="dock.css">
 </head>
 <body>
 <main id="main" tabindex="-1">

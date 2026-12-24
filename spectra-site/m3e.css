@@ -19,11 +19,8 @@ main>.section:nth-of-type(even){background:var(--sc)}
 /* ---------- Tour look, shared by every page ---------- */
 .btn{font-stretch:108%;font-weight:800}
 .btn:hover{transform:scale(1.04)}
-.nav a,.brand,.dock .label{font-weight:800}
+.nav a,.brand{font-weight:800}
 .site-header .icon-btn{background:var(--secondary-container);color:var(--on-secondary-container)}
-.dock{background:#000;box-shadow:0 0 0 1px #ffffff30,0 14px 34px #0005;backdrop-filter:none}
-.dock a{color:#fff;padding:0 11px}
-.dock a[aria-current="page"]{background:#e2d3ff;color:#1b0f28}
 .card,.release,.pg,.rv-card,.demo-box,.link-card,.dl-card,.steps li{border-radius:32px}
 .site-footer{background:#000;color:#fff;--on-surface:#fff;--on-surface-variant:#d9c9c5;--on-bg:#fff;--primary:#f9b6ac;--outline-variant:#ffffff30}
 /* Full colour bands. Each band sets its own tokens so text stays readable in light and dark. */
