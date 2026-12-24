@@ -107,7 +107,7 @@ html,body{overflow-x:clip}
 .site-header .hdr-get{background:#e2d3ff;color:#1b0f28}
 @media(max-width:419px){.site-header .brand{padding:6px}.site-header .brand span{display:none}}
 @media(min-width:900px) and (max-width:1099px){.hdr-get span,.site-header .brand span{display:none}.site-header .nav a{padding:9px 10px}.site-header .brand{padding:6px}.hdr-get{padding:0 14px}}
-.ftools{top:calc(76px + env(safe-area-inset-top,0px))}
+.ftools{top:calc(70px + env(safe-area-inset-top,0px))}
 .site-header{background:linear-gradient(transparent,transparent)}
-.site-header[data-collapsed="true"]{background:linear-gradient(var(--bg) 82%,color-mix(in srgb,var(--bg) 0%,transparent));padding-bottom:8px}
+.site-header[data-collapsed="true"]{background:linear-gradient(var(--bg) 92%,color-mix(in srgb,var(--bg) 0%,transparent));padding-bottom:8px}
 @media(max-width:899px){.site-header .nav+.header-actions{margin-left:auto}}
