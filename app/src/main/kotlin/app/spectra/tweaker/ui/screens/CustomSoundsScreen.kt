@@ -33,7 +33,8 @@ import androidx.navigation.NavController
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
+import app.spectra.tweaker.ui.m3e.PetalFilterChip
+import app.spectra.tweaker.ui.m3e.PetalSlider
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -152,7 +153,7 @@ private fun SoundSection(event: EventSound, available: Boolean, onBrowse: () -> 
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SOUND_PACKS.forEachIndexed { i, name ->
-                    FilterChip(
+                    PetalFilterChip(
                         selected = !custom && pack == i,
                         onClick = {
                             scope.launch {
@@ -165,7 +166,7 @@ private fun SoundSection(event: EventSound, available: Boolean, onBrowse: () -> 
                     )
                 }
             }
-            Slider(
+            PetalSlider(
                 value = volume,
                 onValueChange = { volume = it },
                 onValueChangeFinished = { scope.launch { AppPreferences.set(event.volume, volume) } },

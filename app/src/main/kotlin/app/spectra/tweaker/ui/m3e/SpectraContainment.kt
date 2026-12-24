@@ -542,13 +542,24 @@ fun PetalHeroCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(30.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
+    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
     Card(
-        modifier = modifier.fillMaxWidth().snowCap(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(
+                if (isGlass) Modifier.maybeGlass(
+                    cornerRadius = 30.dp,
+                    tint = containerColor.copy(alpha = 0.66f),
+                ) else Modifier
+            )
+            .snowCap(),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = containerColor,
+            containerColor = resolvedContainer,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -565,17 +576,27 @@ fun PetalActionCard(
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(24.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
+    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
+    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
     Card(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.scale(scale),
+        modifier = modifier
+            .scale(scale)
+            .then(
+                if (isGlass) Modifier.maybeGlass(
+                    cornerRadius = 24.dp,
+                    tint = containerColor.copy(alpha = 0.62f),
+                ) else Modifier
+            ),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = containerColor,
+            containerColor = resolvedContainer,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
                 MaterialTheme.colorScheme.onSurface
             },
