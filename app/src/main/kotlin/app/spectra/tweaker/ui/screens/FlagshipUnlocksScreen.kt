@@ -50,6 +50,8 @@ import app.spectra.tweaker.features.flagship.HyperOsVisualRelease
 import app.spectra.tweaker.features.flagship.OemCategory
 import app.spectra.tweaker.features.flagship.OplusAnimLevel
 import app.spectra.tweaker.features.flagship.OplusEffectsHelper
+import app.spectra.tweaker.features.flagship.OriginOsHelper
+import app.spectra.tweaker.features.flagship.OriginOsProfile
 import app.spectra.tweaker.features.flagship.FlagshipTweak
 import app.spectra.tweaker.ui.m3e.FlagshipTweakPreview
 import app.spectra.tweaker.ui.m3e.OplusAodPreview
@@ -242,6 +244,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     items = listOf(
                         ExpressiveSegmentItem(OemCategory.OPLUS.name, "Oplus"),
                         ExpressiveSegmentItem(OemCategory.XIAOMI.name, "HyperOS"),
+                        ExpressiveSegmentItem(OemCategory.ORIGINOS.name, "OriginOS"),
                         ExpressiveSegmentItem(OemCategory.SAMSUNG.name, "One UI"),
                         ExpressiveSegmentItem(OemCategory.PIXEL.name, "Pixel"),
                         ExpressiveSegmentItem(OemCategory.UNIVERSAL.name, "All"),
@@ -771,6 +774,46 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                                                 Toast.LENGTH_SHORT,
                                             ).show()
                                             isBusy = false
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (selectedOem == OemCategory.ORIGINOS) {
+                item(key = "originos_profiles") {
+                    PetalSettingsSection(title = "Quick Profiles") {
+                        PetalGroupContainerCard {
+                            Column(
+                                Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    "One-tap profiles from originos-toolkit. Every tweak is reversible.",
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                ExpressiveButtonGroup(
+                                    items = OriginOsProfile.entries.map {
+                                        ExpressiveSegmentItem(it.name, it.label)
+                                    },
+                                    selectedId = "",
+                                    onItemSelected = { id ->
+                                        if (!shizukuReady || isBusy) return@ExpressiveButtonGroup
+                                        val profile = OriginOsProfile.valueOf(id)
+                                        scope.launch {
+                                            isBusy = true
+                                            val count = OriginOsHelper.applyProfile(profile)
+                                            refreshStates()
+                                            isBusy = false
+                                            SpectraSounds.toastText(
+                                                context,
+                                                "${profile.label} applied ($count/${profile.tweakIds.size})",
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
                                         }
                                     },
                                 )
