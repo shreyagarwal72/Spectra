@@ -338,11 +338,20 @@ fun HomeScreen(navController: NavController) {
         grouped.keys.toList().inSpectraOrder().associateWith { grouped.getValue(it) }
     }
 
+    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
+
     SpectraScaffold(
         title = "Spectra",
         subtitle = if (winter) "Happy holidays" else "${visibleFeatures.size} system tweaks ready",
         pageKey = "spectra_home",
         headerActions = {
+            if (glass) {
+                HeaderActionIcon(
+                    icon = Icons.Rounded.Settings,
+                    contentDescription = "Settings",
+                    onClick = { navController.navigate(Screen.Settings.route) { launchSingleTop = true } },
+                )
+            }
             HeaderActionIcon(
                 icon = if (bentoHome) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
                 contentDescription = if (bentoHome) "Switch to list view" else "Switch to grid view",
@@ -379,6 +388,40 @@ fun HomeScreen(navController: NavController) {
             contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
+            if (glass && !filtering) {
+                item(key = "shizuku_status") {
+                    // Passive binary check only: never invoke `su` on launch so no root prompt fires.
+                    val rootDetected = remember {
+                        listOf(
+                            "/system/xbin/su",
+                            "/system/bin/su",
+                            "/sbin/su",
+                            "/su/bin/su",
+                            "/data/local/su",
+                            "/data/local/bin/su",
+                            "/data/local/xbin/su",
+                        ).any { java.io.File(it).exists() }
+                    }
+                    val statusText = buildString {
+                        append(if (shizukuOk) "Shizuku ready" else "Shizuku not connected")
+                        if (rootDetected) append(" • Root available")
+                    }
+                    // Solid on purpose: status text never sits on glass.
+                    Surface(
+                        onClick = { navController.navigate(Screen.Shizuku.route) },
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        color = if (shizukuOk || rootDetected) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            statusText,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
             if (!filtering) {
                 item(key = "featured_carousel") {
                     val featured = remember(visibleFeatures, availableUpdate) {

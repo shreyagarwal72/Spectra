@@ -275,6 +275,8 @@ private val TabRoutes by lazy {
 private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier = composed {
     val index = tabIndex(route)
     if (index < 0) return@composed Modifier
+    // Glass has no Settings tab, so swiping stops at Alerts.
+    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -298,6 +300,7 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
                     else -> index
                 }
                 val target = TabRoutes.getOrNull(next)
+                    ?.takeUnless { glass && it == Screen.Settings.route }
                 if (target != null && next != index && nav.currentDestination?.route == route) {
                     SpectraHapticEngine.selectionChanged(context, sound = null)
                     if (next == 0) nav.popBackStack(Screen.Home.route, inclusive = false)
@@ -335,6 +338,8 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
+    val glass = android.os.Build.VERSION.SDK_INT >= 34 &&
+        app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
     // Opaque base so no cross-fade / scale gap ever shows the transparent window (black flash).
     val baseColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(baseColor)) {
@@ -345,6 +350,7 @@ fun SpectraNavHost(
     androidx.compose.runtime.SideEffect { PetalSpring.durationScale = animationSpeed }
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
 
+    val pageContent: @Composable () -> Unit = {
     // Real gaussian blur on the strip of page content that sits behind the floating bar.
     val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(
@@ -491,8 +497,23 @@ fun SpectraNavHost(
     } }
     }
 
+    }
+    // The glass dock replaces the floating bar, except while searching: the bar owns the search field.
+    val glassDock = glass && currentRoute != null && !SpectraSearchState.active
+    if (android.os.Build.VERSION.SDK_INT >= 34 && glass) {
+        app.spectra.tweaker.ui.glass.shell.GlassShell(
+            navController = navController,
+            currentRoute = currentRoute,
+            title = currentRoute?.let(::spectraRouteTitle).orEmpty(),
+            showDock = glassDock,
+            content = pageContent,
+        )
+    } else {
+        pageContent()
+    }
+
     // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.
-    if (currentRoute != null) {
+    if (currentRoute != null && !glassDock) {
         val isTabPage = currentRoute == Screen.Home.route ||
             currentRoute == Screen.Flows.route ||
             currentRoute == Screen.AppProfiles.route ||

@@ -75,7 +75,7 @@ private fun PrismTab.icon() = when (this) {
 sealed interface PrismDockMode {
     data object Tabs : PrismDockMode
     data object Compact : PrismDockMode
-    data class Detail(val title: String, val pinned: Boolean) : PrismDockMode
+    data class Detail(val title: String, val pinned: Boolean, val canPin: Boolean = true) : PrismDockMode
 }
 
 private val DockHeight = 64.dp
@@ -245,15 +245,17 @@ private fun DetailBar(state: PrismDockMode.Detail, onBack: () -> Unit, onPin: ()
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Box(
-            Modifier.size(48.dp).toggleable(value = state.pinned, role = Role.Switch, onValueChange = { onPin() }),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Rounded.PushPin,
-                contentDescription = "Pin",
-                tint = if (state.pinned) scheme.primary else scheme.onSurfaceVariant,
-            )
+        if (state.canPin) {
+            Box(
+                Modifier.size(48.dp).toggleable(value = state.pinned, role = Role.Switch, onValueChange = { onPin() }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.PushPin,
+                    contentDescription = "Pin",
+                    tint = if (state.pinned) scheme.primary else scheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
