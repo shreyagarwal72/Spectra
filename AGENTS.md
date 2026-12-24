@@ -82,3 +82,7 @@ Security hardening, crash fixes and a new GPU Renderer tile.
 ## Skipping Releases / Version Bumps
 
 - If the user explicitly asks not to bump the version or publish a release, do not modify `app/build.gradle.kts` or create a tag (use `[skip ci]` on docs-only commits when CI is not needed).
+
+## UI Components
+
+- Do **not** handcraft custom UI components unless explicitly asked. Always reuse existing `Petal*`, `Spectra*`, and M3E components from `ui/m3e/`.
