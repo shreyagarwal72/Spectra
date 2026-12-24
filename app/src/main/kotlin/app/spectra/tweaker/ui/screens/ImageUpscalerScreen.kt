@@ -361,8 +361,8 @@ fun ImageUpscalerScreen(navController: NavController) {
     )
 
     SpectraScaffold(
-        title = "Media Lab",
-        subtitle = "Upscaler, EXIF stripper & WebP compressor",
+        title = "Image Resizer",
+        subtitle = "Resizer, EXIF stripper & WebP compressor",
         pageKey = "image_upscaler",
         onBack = { navController.popBackStack() },
         contentBehindNavBar = true,
@@ -715,7 +715,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         stat(
                             icon = Icons.Rounded.Tune,
                             label = "Choose Scale",
-                            subtitle = "2×, 4×, or 8× progressive 2× scaling (capped at 8192 px).",
+                            subtitle = "2×, 4×, or 8× progressive resizing (adds no new detail) (capped at 8192 px).",
                             value = "Step 2",
                         )
                         stat(

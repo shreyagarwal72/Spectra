@@ -187,8 +187,7 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Charging Animation", "Expressive M3E animation when charger connects", Icons.Rounded.BatteryFull, Screen.ChargingAnimation.route, "Gestures", iconColor = 0xFFFFB300L),
     // Power & Buttons
     // Audio & Haptics
-    FeatureItem("Built-in Equalizer", "Tune audio with 5-band EQ", Icons.Rounded.Equalizer, Screen.Equalizer.route, "Audio & Haptics", iconColor = 0xFF4CAF50L),
-    FeatureItem("Volume Booster", "Amplify audio beyond system limits", Icons.AutoMirrored.Rounded.VolumeUp, Screen.VolumeBooster.route, "Audio & Haptics", iconColor = 0xFFF44336L),
+    FeatureItem("Audio Hub", "Equalizer, volume boost, leveler & per-app sound", Icons.Rounded.Equalizer, Screen.AudioHub.route, "Audio & Haptics", iconColor = 0xFF7C4DFFL),
     FeatureItem("Volume Styles", "Custom volume panel styles", Icons.Rounded.Tune, Screen.VolumeStyles.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
     FeatureItem("Control Center", "M3E replacement for the quick settings shade", Icons.Rounded.GridView, Screen.ControlCenter.route, "Customization", iconColor = 0xFF7C4DFFL),
     FeatureItem("Custom Power Menu", "Pixel-style blurred power dialog, triggers & shortcuts", Icons.Rounded.PowerSettingsNew, Screen.PowerMenu.route, "Customization", iconColor = 0xFFE53935L),
@@ -198,16 +197,14 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Custom Sounds", "Lock, unlock, tap & charging sounds", Icons.AutoMirrored.Rounded.VolumeUp, Screen.CustomSounds.route, "Audio & Haptics", iconColor = 0xFFFFC107L),
     FeatureItem("Focus Soundscapes", "Offline noise & binaural beats", Icons.Rounded.GraphicEq, Screen.FocusSoundscapes.route, "Audio & Haptics", iconColor = 0xFF00897BL),
     FeatureItem("Mixed Audio", "Simultaneous media & per-app mute", Icons.Rounded.LibraryMusic, Screen.MixedAudio.route, "Audio & Haptics", iconColor = 0xFF00BCD4L),
-    FeatureItem("SoundMaster", "Per-app volume, multi-output & EQ", Icons.Rounded.Equalizer, Screen.SoundMaster.route, "Audio & Haptics", iconColor = 0xFF7C4DFFL),
     // Customization
     FeatureItem("Custom QS Tiles", "Add Spectra Quick Settings tiles", Icons.Rounded.GridView, Screen.CustomQSTiles.route, "Customization", iconColor = 0xFF00897BL),
-    FeatureItem("AR Enabler", "Check ARCore support & install it on unlisted phones", Icons.Rounded.ViewInAr, Screen.ArEnabler.route, "Customization", iconColor = 0xFF00BCD4L),
-    FeatureItem("OS Level Blur", "Toggle system-wide window & compositor blur", Icons.Rounded.BlurOn, Screen.OsBlur.route, "Customization", iconColor = 0xFF7E57C2L),
-    FeatureItem("Theme Patcher", "Unlock Oppo/Realme/OnePlus Theme Store trials", Icons.Rounded.ColorLens, Screen.ThemePatcher.route, "Customization", iconColor = 0xFFE91E63L),
+    FeatureItem("ARCore Checker", "Check ARCore hardware support & manage the package", Icons.Rounded.ViewInAr, Screen.ArEnabler.route, "Customization", iconColor = 0xFF00BCD4L),
+    FeatureItem("OS Level Blur", "Turn built-in blur on or off, where supported", Icons.Rounded.BlurOn, Screen.OsBlur.route, "Customization", iconColor = 0xFF7E57C2L),
     FeatureItem("Sensor Lab", "Compass, magnetometer, level & lux meter", Icons.Rounded.Explore, Screen.Compass.route, "Sensors", iconColor = 0xFFF44336L),
     // Visuals
     FeatureItem("Screensaver", "Beautiful screensaver themes", Icons.Rounded.Slideshow, Screen.Screensaver.route, "Visuals", iconColor = 0xFF1565C0L),
-    FeatureItem("Media Lab", "Upscale, strip EXIF & compress WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
+    FeatureItem("Image Resizer", "Resize, strip EXIF & compress to WebP", Icons.Rounded.AutoFixHigh, Screen.ImageUpscaler.route, "Visuals", iconColor = 0xFF7C4DFFL),
     FeatureItem("Universal PiP", "Force Picture-in-Picture for any app", Icons.Rounded.PictureInPictureAlt, Screen.UniversalPip.route, "Visuals", iconColor = 0xFF009688L),
     FeatureItem("Extra Dim", "Dim screen beyond minimum brightness", Icons.Rounded.BrightnessLow, Screen.ExtraDim.route, "Visuals", iconColor = 0xFF5C6BC0L),
     // Productivity
@@ -215,15 +212,13 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Notification Hub", "History log, auto-dismiss & snooze rules", Icons.Rounded.Notifications, Screen.NotificationHub.route, "Productivity", iconColor = 0xFFFF6D00L),
     FeatureItem("Spectra Studio", "Customization for your phone's OS", Icons.Rounded.Tune, Screen.AppProfiles.route, "Productivity", iconColor = 0xFF00B8D4L),
     FeatureItem("Spectra Flows", "Automate any trigger → action rule", Icons.Rounded.AutoAwesome, Screen.Flows.route, "Productivity", iconColor = 0xFF6200EAL),
-    FeatureItem("Charge Limit Alarm", "Alert when battery hits your set limit", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
+    FeatureItem("Charge Alarm", "Alert at your set level (does not stop charging)", Icons.Rounded.BatteryAlert, Screen.ChargeLimit.route, "Productivity", iconColor = 0xFFFF9800L),
     // Device & System
     FeatureItem("Task Manager", "View & kill running processes", Icons.Rounded.Memory, Screen.TaskManager.route, "Developer & Power", iconColor = 0xFF2196F3L),
     FeatureItem("Terminal", "Run local or Shizuku shell commands", Icons.Rounded.Terminal, Screen.Terminal.route, "Developer & Power", iconColor = 0xFF1B5E20L),
-    FeatureItem("Debloater", "UAD-backed disabler & remover with undo", Icons.Rounded.DeleteSweep, Screen.Debloater.route, "Developer & Power", iconColor = 0xFFF44336L),
-    FeatureItem("App Freezer", "Freeze apps without uninstalling", Icons.Rounded.AcUnit, Screen.Freezer.route, "Developer & Power", iconColor = 0xFF00B0FFL),
+    FeatureItem("App Manager", "Freeze, disable or remove apps", Icons.Rounded.DeleteSweep, Screen.AppManager.route, "Developer & Power", iconColor = 0xFFF44336L),
     FeatureItem("Cache Cleaner", "App cache, junk files & scheduled cleaning", Icons.Rounded.CleaningServices, Screen.CacheCleaner.route, "System controls", iconColor = 0xFFFF9800L),
     FeatureItem("Display Scaling (DPI)", "Safe DPI presets with 15s auto-revert", Icons.Rounded.AspectRatio, Screen.DisplayScaling.route, "System controls", iconColor = 0xFF7C4DFFL),
-    FeatureItem("LAN & Wi-Fi Inspector", "Link speed, DNS latency & neighbor scan", Icons.Rounded.Wifi, Screen.LanInspector.route, "Network", iconColor = 0xFF00897BL),
     FeatureItem("GPU Renderer", "Switch the system graphics API between Vulkan and OpenGL", Icons.Rounded.DeveloperBoard, Screen.GpuRenderer.route, "System controls", iconColor = 0xFF6A1B9AL),
     FeatureItem("Hotspot Manager", "Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list", Icons.Rounded.Router, Screen.HotspotManager.route, "Network", iconColor = 0xFF00897BL),
     FeatureItem("Signal Lock", "Lock Wi-Fi band and mobile network mode", Icons.Rounded.SignalCellularAlt, Screen.SignalLock.route, "Network", iconColor = 0xFF00BCD4L),
@@ -238,13 +233,11 @@ val SpectraAllFeatures: List<FeatureItem> = listOf(
     FeatureItem("Temporary Permissions", "Grant a permission for minutes, auto-revoked after", Icons.Rounded.Security, Screen.TempPermissions.route, "Security", iconColor = 0xFF00838FL),
     FeatureItem("Privacy & Standby Guard", "Clipboard wipe, cam/mic log & standby buckets", Icons.Rounded.Security, Screen.PrivacyGuard.route, "Security", iconColor = 0xFF673AB7L),
     // Communication
-    FeatureItem("Walkie Talkie", "Push-to-talk over Wi-Fi Direct", Icons.Rounded.SettingsVoice, Screen.WalkieTalkie.route, "Communication", iconColor = 0xFF009688L),
     FeatureItem("Fake Call", "Simulate an incoming call", Icons.Rounded.Call, Screen.FakeCall.route, "Communication", iconColor = 0xFF4CAF50L),
     // Sensors & Info
     FeatureItem("Battery Health", "Battery stats & OEM data", Icons.Rounded.BatteryFull, Screen.BatteryHealth.route, "Sensors", iconColor = 0xFF2E7D32L),
     // Music & Light
     FeatureItem("Music Reactive Light", "Flash & vibrate to music beats", Icons.Rounded.MusicNote, Screen.MusicLight.route, "Music & Light", iconColor = 0xFFFF5722L),
-    FeatureItem("Music Leveler", "Animated equalizer bar across screen", Icons.Rounded.BarChart, Screen.MusicLeveler.route, "Music & Light", iconColor = 0xFF03A9F4L),
     FeatureItem("System Tuner", "Hidden status bar, QS, display & radio settings with undo", Icons.Rounded.Tune, Screen.SystemTuner.route, "System controls", iconColor = 0xFF00897BL, badge = "New"),
     FeatureItem("Settings Time Machine", "Snapshot, diff & revert every system setting", Icons.Rounded.History, Screen.SettingsTimeMachine.route, "System controls", iconColor = 0xFF5E35B1L),
 )

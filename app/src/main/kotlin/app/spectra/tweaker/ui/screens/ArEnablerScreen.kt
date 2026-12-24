@@ -80,7 +80,7 @@ fun ArEnablerScreen(navController: NavController) {
     }
 
     SpectraScaffold(
-        title = "AR Enabler",
+        title = "ARCore Checker",
         subtitle = "ARCore checks & install",
         pageKey = "ar_enabler",
         onBack = { navController.popBackStack() },

@@ -69,7 +69,7 @@ class ChargeLimitManager(private val context: Context) {
             context = context,
             featureKey = "charge_limit",
             channelId = SpectraApp.CHANNEL_ALERTS,
-            title = "Charge Limit Reached — $current%",
+            title = "Charge Alarm — $current%",
             text = "Battery at $current%. Unplug now to protect battery health (limit: $limit%)",
             shortCriticalText = "$current%",
         )

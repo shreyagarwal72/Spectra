@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import app.spectra.tweaker.ui.screens.AudioHubScreen
+import app.spectra.tweaker.ui.screens.AppManagerScreen
 import androidx.compose.ui.draw.drawWithContent
 import app.spectra.tweaker.ui.m3e.SpectraHapticEngine
 import app.spectra.tweaker.ui.screens.SecurityGate
@@ -86,6 +88,8 @@ sealed class Screen(val route: String) {
     object TwistCamera         : Screen("twist_camera")
     object TaskManager         : Screen("task_manager")
     object Terminal            : Screen("terminal")
+    object AudioHub            : Screen("audio_hub")
+    object AppManager          : Screen("app_manager")
     object Equalizer           : Screen("equalizer")
     object Screensaver         : Screen("screensaver")
     object CacheCleaner        : Screen("cache_cleaner")
@@ -105,7 +109,6 @@ sealed class Screen(val route: String) {
     object MusicLeveler        : Screen("music_leveler")
     object SecurityMotion      : Screen("security_motion")
     object IntruderSelfie      : Screen("intruder_selfie")
-    object WalkieTalkie        : Screen("walkie_talkie")
     object Compass             : Screen("compass")
     object FakeCall            : Screen("fake_call")
     object FakeShutdown        : Screen("fake_shutdown")
@@ -122,11 +125,9 @@ sealed class Screen(val route: String) {
     object OsBlur              : Screen("os_blur")
     object ApkAuditor          : Screen("apk_auditor")
     object DisplayScaling      : Screen("display_scaling")
-    object LanInspector        : Screen("lan_inspector")
     object PrivacyGuard        : Screen("privacy_guard")
     object Debloater           : Screen("debloater")
     object Freezer             : Screen("freezer")
-    object ThemePatcher        : Screen("theme_patcher")
     object MixedAudio          : Screen("mixed_audio")
     object SoundMaster         : Screen("soundmaster")
     object UniversalPip        : Screen("universal_pip")
@@ -434,6 +435,8 @@ fun SpectraNavHost(
         composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TwistCameraScreen(navController) } }
         composable(Screen.TaskManager.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TaskManagerScreen(navController) } }
         composable(Screen.Terminal.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TerminalScreen(navController) } }
+        composable(Screen.AudioHub.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { AudioHubScreen(navController) } }
+        composable(Screen.AppManager.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { AppManagerScreen(navController) } }
         composable(Screen.Equalizer.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { EqualizerScreen(navController) } }
         composable(Screen.Screensaver.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ScreensaverScreen(navController) } }
         composable(Screen.CacheCleaner.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { CacheCleanerScreen(navController) } }
@@ -453,7 +456,6 @@ fun SpectraNavHost(
         composable(Screen.MusicLeveler.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { MusicLevelerScreen(navController) } }
         composable(Screen.SecurityMotion.route)     { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SecurityGate(navController) { SecurityMotionScreen(navController) } } }
         composable(Screen.IntruderSelfie.route)     { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { IntruderSelfieScreen(navController) } }
-        composable(Screen.WalkieTalkie.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { WalkieTalkieScreen(navController) } }
         composable(Screen.Compass.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { CompassScreen(navController) } }
         composable(Screen.FakeCall.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FakeCallScreen(navController) } }
         composable(Screen.FakeShutdown.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SecurityGate(navController) { FakeShutdownScreen(navController) } } }
@@ -471,11 +473,9 @@ fun SpectraNavHost(
         composable(Screen.OsBlur.route)             { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { OsBlurScreen(navController) } }
         composable(Screen.ApkAuditor.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ApkAuditorScreen(navController) } }
         composable(Screen.DisplayScaling.route)     { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { DisplayScalingScreen(navController) } }
-        composable(Screen.LanInspector.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { LanInspectorScreen(navController) } }
         composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SecurityGate(navController) { PrivacyGuardScreen(navController) } } }
         composable(Screen.Debloater.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { DebloaterScreen(navController) } }
         composable(Screen.Freezer.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FreezerScreen(navController) } }
-        composable(Screen.ThemePatcher.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ThemePatcherScreen(navController) } }
         composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { MixedAudioScreen(navController) } }
         composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SoundMasterScreen(navController) } }
         composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { UniversalPipScreen(navController) } }

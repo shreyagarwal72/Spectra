@@ -102,7 +102,7 @@ val SpectraBentoCategories: List<SpectraBentoCategory> by lazy {
         SpectraBentoCategory("devtools", "Developer tools", "Terminal, intents, patcher and Shizuku", Icons.Rounded.Code, Color(0xFFFBC02D), PetalMaterialShapes.Diamond, setOf("Developer & Power"), DevToolRoutes),
         SpectraBentoCategory("appcontrol", "App & process control", "Debloat, downgrade, kill and manage apps", Icons.Rounded.Build, Color(0xFFEF6C00), PetalMaterialShapes.Square, setOf("Developer & Power")),
         SpectraBentoCategory("security", "Security", "Audit, quarantine and intruder alerts", Icons.Rounded.Security, Color(0xFF43A047), PetalMaterialShapes.Pentagon, setOf("Security")),
-        SpectraBentoCategory("communication", "Communication", "Walkie talkie and fake calls", Icons.Rounded.Call, Color(0xFFEC407A), PetalMaterialShapes.Pill, setOf("Communication")),
+        SpectraBentoCategory("communication", "Communication", "Fake calls", Icons.Rounded.Call, Color(0xFFEC407A), PetalMaterialShapes.Pill, setOf("Communication")),
         SpectraBentoCategory("sensors", "Sensors & info", "Battery, device info and benchmarks", Icons.Rounded.Explore, Color(0xFF5C6BC0), PetalMaterialShapes.Circle, setOf("Sensors")),
         SpectraBentoCategory("music", "Music & light", "Beat-reactive light and level bars", Icons.Rounded.LibraryMusic, Color(0xFFFF5722), PetalMaterialShapes.VerySunny, setOf("Music & Light")),
     )

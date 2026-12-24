@@ -107,7 +107,7 @@ object SpectraFeatureRegistry {
         SpectraFeatureEntry("notification_hub", "Notification Hub", triggers = listOf("NOTIFICATION_POSTED"), needsNotificationListener = true),
         SpectraFeatureEntry("freezer", "App Freezer", conditions = listOf("APP_IS_FROZEN"), needsShizuku = true),
         SpectraFeatureEntry("temp_permissions", "Temp Permissions", needsShizuku = true),
-        SpectraFeatureEntry("charge_limit", "Charge Limit", triggers = listOf("CHARGE_LIMIT_REACHED"), needsShizuku = true),
+        SpectraFeatureEntry("charge_limit", "Charge Alarm", triggers = listOf("CHARGE_LIMIT_REACHED"), needsShizuku = true),
         SpectraFeatureEntry("universal_pip", "Universal PiP"),
         SpectraFeatureEntry("volume_panel", "Volume Panel"),
         SpectraFeatureEntry("display_scaling", "Display Scaling", needsShizuku = true),

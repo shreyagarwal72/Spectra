@@ -79,7 +79,6 @@ private val studioLinks: List<Pair<String, List<Pair<String, Screen>>>> = listOf
         "Haptics" to Screen.Haptics,
     ),
     "Gesture Studio" to listOf("Back tap" to Screen.DoubleTapBack),
-    "Theme Studio" to listOf("Theme patcher" to Screen.ThemePatcher),
     "Automation Studio" to listOf("Spectra Flows" to Screen.Flows),
     "Multitasking Studio" to listOf("Universal PiP" to Screen.UniversalPip),
     "Performance Studio" to listOf("GPU renderer" to Screen.GpuRenderer),

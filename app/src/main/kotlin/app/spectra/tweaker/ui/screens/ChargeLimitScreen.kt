@@ -74,7 +74,7 @@ fun ChargeLimitScreen(navController: NavController) {
     val hitLimit = battLevel >= sliderVal.toInt()
 
     SpectraScaffold(
-        title = "Charge Limit Alarm",
+        title = "Charge Alarm",
         subtitle = "Now: $battLevel% · Limit: ${sliderVal.toInt()}%",
         pageKey = "charge_limit",
         onBack = { navController.popBackStack() },
@@ -103,7 +103,7 @@ fun ChargeLimitScreen(navController: NavController) {
             }
 
             item(key = "controls") {
-                PetalSettingsSection(title = "Charge Limit") {
+                PetalSettingsSection(title = "Charge Alarm") {
                     PetalRowGroup {
                         progress(
                             icon = Icons.Rounded.BatteryFull,
@@ -121,7 +121,7 @@ fun ChargeLimitScreen(navController: NavController) {
                         )
                         slider(
                             icon = Icons.Rounded.BatteryChargingFull,
-                            title = "Charge Limit",
+                            title = "Charge Alarm",
                             subtitle = "50% – 100% (80% ideal)",
                             valueLabel = "${sliderVal.toInt()}%",
                             value = sliderVal,
@@ -172,7 +172,7 @@ fun ChargeLimitScreen(navController: NavController) {
                                     nm?.notify(
                                         3001,
                                         NotificationCompat.Builder(context, SpectraApp.CHANNEL_ALERTS)
-                                            .setContentTitle("Charge Limit Test")
+                                            .setContentTitle("Charge Alarm Test")
                                             .setContentText("This is how the alarm looks when battery hits the limit.")
                                             .setSmallIcon(android.R.drawable.ic_dialog_alert)
                                             .setPriority(NotificationCompat.PRIORITY_HIGH)
