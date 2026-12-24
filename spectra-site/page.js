@@ -78,6 +78,7 @@
     PAGES.map(function (p) { return '<a href="' + p[0] + '"' + cur(p[3]) + ">" + p[1] + "</a>"; }).join("") +
     "</nav>" +
     '<div class="header-actions">' +
+    (current === "download" ? "" : '<a class="hdr-get" href="download.html">' + svg("download") + "<span>Get app</span></a>") +
     '<button class="icon-btn" type="button" data-open="appearance" aria-label="Appearance: theme and colors">' + svg("palette") + "</button>" +
     '<button class="icon-btn" type="button" data-open="menu" aria-label="More pages">' + svg("menu") + "</button>" +
     "</div></div></header>";

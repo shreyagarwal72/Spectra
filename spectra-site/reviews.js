@@ -110,7 +110,7 @@ function start() {
       $("#rv-form-title").textContent = "Your review";
     } else {
       submit.lastElementChild.textContent = "Post review"; del.hidden = true;
-      $("#rv-form-title").textContent = "Rate Spectra";
+      $("#rv-form-title").textContent = "Your rating";
     }
     counter.textContent = `${textIn.value.length}/1000`;
   }
