@@ -435,6 +435,16 @@ object FlagshipUnlocksHelper {
             readCmd = "settings get secure refresh_rate_mode",
             expectedEnabledValue = "2",
         ),
+        FlagshipTweak(
+            id = "samsung_airplane_keep_radios",
+            title = "Keep Wireless in Airplane Mode",
+            subtitle = "Keep Wi-Fi, Bluetooth & NFC enabled when Airplane Mode turns on",
+            oem = OemCategory.SAMSUNG,
+            enableCmd = "settings put global airplane_mode_radios cell,wimax",
+            resetCmd = "settings put global airplane_mode_radios cell,bluetooth,wifi,nfc,wimax",
+            readCmd = "settings get global airplane_mode_radios",
+            expectedEnabledValue = "cell,wimax",
+        ),
 
         // Pixel / AOSP
         FlagshipTweak(

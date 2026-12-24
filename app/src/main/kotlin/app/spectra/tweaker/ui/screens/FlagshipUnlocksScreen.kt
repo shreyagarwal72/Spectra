@@ -43,6 +43,8 @@ import app.spectra.tweaker.features.flagship.HyperOsHelper
 import app.spectra.tweaker.features.flagship.HyperOsState
 import app.spectra.tweaker.features.flagship.NothingOsHelper
 import app.spectra.tweaker.features.flagship.OemCategory
+import app.spectra.tweaker.features.flagship.OneUiHelper
+import app.spectra.tweaker.features.flagship.OneUiState
 import app.spectra.tweaker.features.flagship.OplusAnimLevel
 import app.spectra.tweaker.features.flagship.OplusEffectsHelper
 import app.spectra.tweaker.shizuku.ShizukuManager
@@ -64,6 +66,7 @@ import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import app.spectra.tweaker.ui.screens.flagship.hyperOsSection
 import app.spectra.tweaker.ui.screens.flagship.nothingSection
+import app.spectra.tweaker.ui.screens.flagship.oneUiSection
 import app.spectra.tweaker.ui.screens.flagship.oplusSection
 import app.spectra.tweaker.ui.screens.flagship.originOsSection
 import app.spectra.tweaker.utils.SpectraSounds
@@ -93,6 +96,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var showHyperOsExperimental by remember { mutableStateOf(false) }
     var nothingProxyAvailable by remember { mutableStateOf(false) }
     val nothingFeatureStates = remember { mutableStateMapOf<String, Boolean>() }
+    var oneUiState by remember { mutableStateOf(OneUiState()) }
     val restoreOnBoot by AppPreferences.get(AppPreferences.OPLUS_FX_RESTORE_ON_BOOT, true).collectAsState(true)
     val restartUiAfterChange by AppPreferences.get(AppPreferences.OPLUS_FX_RESTART_UI, true).collectAsState(true)
 
@@ -117,6 +121,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
             nothingProxyAvailable = NothingOsHelper.isProxyAvailable()
             nothingFeatureStates.clear()
             nothingFeatureStates.putAll(NothingOsHelper.readFeatureStates())
+            oneUiState = OneUiHelper.readState()
             isRefreshing = false
         }
     }
@@ -322,6 +327,15 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                         isBusy = isBusy,
                         proxyAvailable = nothingProxyAvailable,
                         featureStates = nothingFeatureStates,
+                    )
+                    OemCategory.SAMSUNG -> oneUiSection(
+                        context = context,
+                        scope = scope,
+                        shizukuReady = shizukuReady,
+                        isBusy = isBusy,
+                        oneUiState = oneUiState,
+                        onBusyChange = { isBusy = it },
+                        onStateChange = { oneUiState = it },
                     )
                     else -> Unit
                 }
