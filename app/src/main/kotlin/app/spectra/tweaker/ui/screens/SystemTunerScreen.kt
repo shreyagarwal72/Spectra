@@ -152,6 +152,7 @@ fun SystemTunerScreen(navController: NavController) {
         subtitle = "Hidden Android settings with backup & undo",
         pageKey = "system_tuner",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

@@ -107,6 +107,7 @@ fun WalkieTalkieScreen(navController: NavController) {
         subtitle = "Encrypted push-to-talk on your Wi-Fi",
         pageKey = "walkie_talkie",
         onBack = { navController.popBackStack() },
+        contentBehindNavBar = true,
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             TabRow(selectedTabIndex = activeTab, modifier = Modifier.fillMaxWidth()) {

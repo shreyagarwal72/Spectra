@@ -320,6 +320,7 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
             HeaderActionIcon(SpectraIcons.FileDownload, "Import backup or Canta preset", onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) })
             HeaderActionIcon(SpectraIcons.Refresh, "Refresh list", onClick = { vm.refresh(forceUad = true) })
         },
+        contentBehindNavBar = true,
     ) { padding ->
         val selectedItems = remember(state.items, state.selected) { state.items.filter { it.packageName in state.selected } }
         val tierCounts = remember(state.items) { state.items.groupingBy { it.tier }.eachCount() }
