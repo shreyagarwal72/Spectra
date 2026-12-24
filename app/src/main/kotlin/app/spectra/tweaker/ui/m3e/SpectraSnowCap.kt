@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -40,7 +41,18 @@ fun Modifier.snowCap(position: PetalGroupPosition = PetalGroupPosition.SINGLE): 
     val pile = remember { Animatable(0f) }
     var brushed by remember { mutableIntStateOf(0) }
 
+    val slide = remember { Animatable(0f) }
+    // Only flings that happen while this card is on screen count.
+    val gustsAtStart = remember { SnowWind.gusts }
+    LaunchedEffect(SnowWind.gusts) {
+        if (!still && SnowWind.gusts != gustsAtStart) {
+            slide.animateTo(1f, tween(450))
+            brushed++
+        }
+    }
+
     LaunchedEffect(brushed, still) {
+        slide.snapTo(0f)
         if (still) {
             pile.snapTo(1f)
         } else {
@@ -60,7 +72,7 @@ fun Modifier.snowCap(position: PetalGroupPosition = PetalGroupPosition.SINGLE): 
         .drawWithContent {
             drawContent()
             val height = 8.dp.toPx() * pile.value
-            if (height <= 0.5f) return@drawWithContent
+            if (height <= 0.5f || slide.value >= 1f) return@drawWithContent
             val inset = 18.dp.toPx()
             val width = size.width - inset * 2
             val path = Path().apply {
@@ -78,6 +90,8 @@ fun Modifier.snowCap(position: PetalGroupPosition = PetalGroupPosition.SINGLE): 
                 }
                 close()
             }
-            drawPath(path, snow)
+            translate(top = slide.value * 28.dp.toPx()) {
+                drawPath(path, snow, alpha = 1f - slide.value)
+            }
         }
 }

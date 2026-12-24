@@ -9,6 +9,17 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import app.spectra.tweaker.data.AppPreferences
 import app.spectra.tweaker.data.rememberCachedPref
+import android.view.HapticFeedbackConstants
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.platform.LocalView
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.sqrt
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -39,14 +50,13 @@ import java.util.Calendar
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Winter Spectrum: decorations only, always drawn in colors the caller already uses. */
+/** Winter Spectrum: winter season decorations only. */
 fun isWinterSpectrumActive(mode: String, today: Calendar = Calendar.getInstance()): Boolean = when (mode) {
     "on" -> true
     "off" -> false
     else -> {
         val month = today.get(Calendar.MONTH)
-        val day = today.get(Calendar.DAY_OF_MONTH)
-        (month == Calendar.DECEMBER && day >= 20) || (month == Calendar.JANUARY && day <= 2)
+        month == Calendar.DECEMBER || month == Calendar.JANUARY || month == Calendar.FEBRUARY
     }
 }
 
@@ -73,6 +83,39 @@ private class Burst(val at: Offset, val startMs: Long, val color: Color)
 private var driftStartMs = 0L
 
 private const val SETTLE_MS = 6000f
+private const val FLAKES = 40
+private const val SWIRL_MS = 1400L
+private const val SHAKE_G = 2.3f
+
+/** Scroll wind shared by the header snow and card drifts. It dies away on its own. */
+object SnowWind {
+    private var strength = 0f
+    private var atMs = 0L
+
+    /** Counts hard flings, so card drifts can slide off. */
+    var gusts by mutableIntStateOf(0)
+        private set
+    private var lastGustMs = 0L
+
+    fun current(nowMs: Long = SystemClock.uptimeMillis()): Float =
+        strength * exp(-(nowMs - atMs).coerceAtLeast(0L) / 450f)
+
+    val connection = object : NestedScrollConnection {
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            val now = SystemClock.uptimeMillis()
+            strength = (current(now) - consumed.y / 120f).coerceIn(-1f, 1f)
+            atMs = now
+            if (abs(consumed.y) > 90f && now - lastGustMs > 3000L) {
+                lastGustMs = now
+                gusts++
+            }
+            return Offset.Zero
+        }
+    }
+}
+
+/** Ribbons in spectrum colours, drawn behind the header snow in dark mode. */
+private val Aurora = listOf(Color(0xFF4DDC7A), Color(0xFF3DB8FF), Color(0xFFB36BFF))
 private const val BURST_MS = 700L
 
 /**
@@ -85,9 +128,14 @@ fun Modifier.winterSnow(color: Color, accent: Color): Modifier {
     val owner = LocalLifecycleOwner.current
     val reduceMotion = rememberReduceMotion() || PetalSpring.reduceMotion
     val tiltOn by rememberCachedPref(AppPreferences.HOLIDAY_TILT, false)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val view = LocalView.current
+    var shakenAt by remember { mutableLongStateOf(-SWIRL_MS) }
     val flakes = remember {
-        List(20) { i ->
-            Flake((i + Random.nextFloat()) / 20f, Random.nextFloat(), Random.nextFloat() * 6.28f, i % 3)
+        List(FLAKES) { i ->
+            // Half far, a third middle, the rest near.
+            val depth = if (i % 6 < 3) 0 else if (i % 6 < 5) 1 else 2
+            Flake(Random.nextFloat(), Random.nextFloat(), Random.nextFloat() * 6.28f, depth)
         }
     }
     var now by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
@@ -95,7 +143,7 @@ fun Modifier.winterSnow(color: Color, accent: Color): Modifier {
     var tilt by remember { mutableFloatStateOf(0f) }
     val bursts = remember { mutableListOf<Burst>() }
     // Last drawn flake positions, for tap hit-testing.
-    val positions = remember { Array(20) { Offset.Unspecified } }
+    val positions = remember { Array(FLAKES) { Offset.Unspecified } }
 
     LaunchedEffect(owner, reduceMotion, tiltOn) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -103,6 +151,14 @@ fun Modifier.winterSnow(color: Color, accent: Color): Modifier {
             val sensors = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
             val listener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
+                    val (x, y, z) = event.values
+                    val force = sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH
+                    val at = SystemClock.uptimeMillis()
+                    if (force > SHAKE_G && at - shakenAt > SWIRL_MS) {
+                        shakenAt = at
+                        view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                    }
+                    if (!tiltOn) return
                     val target = (-event.values[0] / SensorManager.GRAVITY_EARTH).coerceIn(-1f, 1f)
                     tilt += (target - tilt) * 0.08f
                 }
@@ -124,7 +180,7 @@ fun Modifier.winterSnow(color: Color, accent: Color): Modifier {
                 while (true) {
                     val still = reduceMotion || power?.isPowerSaveMode == true
                     moving = !still
-                    listen(tiltOn && !still)
+                    listen(!still)
                     if (still) {
                         kotlinx.coroutines.delay(2000)
                         continue
@@ -164,17 +220,41 @@ fun Modifier.winterSnow(color: Color, accent: Color): Modifier {
             }
             val time = now
             val seconds = (time % 3_600_000L) / 1000f
+            val wind = SnowWind.current(time)
+            val swirl = ((time - shakenAt).toFloat() / SWIRL_MS).coerceIn(0f, 1f)
+            // Rises and falls back to zero over one shake.
+            val whirl = sin(swirl * PI.toFloat())
+
+            if (dark) {
+                Aurora.forEachIndexed { k, hue ->
+                    val ribbon = Path()
+                    for (step in 0..16) {
+                        val x = size.width * step / 16f
+                        val y = size.height * (0.2f + k * 0.16f) +
+                            sin(step * 0.45f + seconds * 0.5f + k * 2f) * 10.dp.toPx()
+                        if (step == 0) ribbon.moveTo(x, y) else ribbon.lineTo(x, y)
+                    }
+                    drawPath(ribbon, hue.copy(alpha = 0.09f), style = Stroke(22.dp.toPx(), cap = StrokeCap.Round))
+                }
+            }
+
             flakes.forEachIndexed { i, f ->
-                val radius = (3f + f.depth * 2f).dp.toPx()
-                val speed = (10f + f.depth * 7f).dp.toPx()
+                val radius = (1.5f + f.depth * 2.5f).dp.toPx()
+                val speed = (7f + f.depth * 11f).dp.toPx()
                 val span = size.height + radius * 2
                 val y = (f.phase * span + seconds * speed) % span - radius
-                val sway = sin(seconds * (0.6f + f.depth * 0.2f) + f.sway) * (4f + f.depth * 3f).dp.toPx()
-                val lean = tilt * (10f + f.depth * 10f).dp.toPx()
-                val at = Offset(f.x * size.width + sway + lean, y)
+                val sway = sin(seconds * (0.6f + f.depth * 0.2f) + f.sway) * (3f + f.depth * 4f).dp.toPx()
+                val lean = (tilt * (6f + f.depth * 14f) + wind * (10f + f.depth * 18f)).dp.toPx()
+                val spin = f.sway + swirl * 2f * PI.toFloat()
+                val orbit = whirl * (18f + f.depth * 16f).dp.toPx()
+                val at = Offset(
+                    (f.x * size.width + sway + lean + cos(spin) * orbit).mod(size.width),
+                    y + sin(spin) * orbit,
+                )
                 positions[i] = at
                 val tint = if (i % 2 == 0) color else accent
-                drawSnowflake(at, radius, tint.copy(alpha = 0.22f + f.depth * 0.1f))
+                val faded = tint.copy(alpha = 0.16f + f.depth * 0.13f)
+                if (f.depth == 0) drawCircle(faded, radius, at) else drawSnowflake(at, radius, faded)
             }
 
             val grown = ((time - driftStartMs) / SETTLE_MS).coerceIn(0f, 1f)
