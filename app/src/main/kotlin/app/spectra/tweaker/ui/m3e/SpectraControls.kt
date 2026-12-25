@@ -518,6 +518,19 @@ fun ExpressiveButtonGroup(
     val context = LocalContext.current
     val hasSelection = items.any { it.id == selectedId }
 
+    if (app.spectra.tweaker.ui.kit.isMiuix() && hasSelection && items.size >= 3) {
+        SpectraDropdownSelector(
+            options = items.map { SpectraDropdownOption(it.id, it.label, it.icon) },
+            selectedId = selectedId,
+            onSelect = { id ->
+                SpectraHapticEngine.selectionChanged(context)
+                onItemSelected(id)
+            },
+            modifier = modifier,
+        )
+        return
+    }
+
     if (app.spectra.tweaker.ui.kit.isMiuix() && hasSelection && items.none { it.icon != null }) {
         top.yukonga.miuix.kmp.basic.TabRowWithContour(
             tabs = items.map { it.label },
@@ -735,7 +748,13 @@ fun PetalLinearProgress(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
-    if (progress != null) {
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        if (progress != null) {
+            app.spectra.tweaker.ui.kit.LinearProgressIndicator(progress = progress, modifier = modifier, color = color)
+        } else {
+            app.spectra.tweaker.ui.kit.LinearProgressIndicator(modifier = modifier, color = color)
+        }
+    } else if (progress != null) {
         LinearWavyProgressIndicator(progress = progress, modifier = modifier, color = color, trackColor = trackColor)
     } else {
         LinearWavyProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)

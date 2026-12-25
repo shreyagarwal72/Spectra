@@ -5,6 +5,15 @@ package app.spectra.tweaker.ui.kit
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import app.spectra.tweaker.ui.m3e.PetalText
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -496,5 +505,116 @@ fun IconButton(
         }
     } else {
         androidx.compose.material3.IconButton(onClick, modifier, enabled, colors, interactionSource, content = content)
+    }
+}
+
+/** Single-value filled text field: Miuix in the Miuix style, Material 3 otherwise. */
+@Composable
+fun SpectraTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    placeholder: String? = null,
+    supportingText: String? = null,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    shape: Shape = RoundedCornerShape(16.dp),
+    focusedColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+) {
+    val scheme = MaterialTheme.colorScheme
+    if (isMiuix()) {
+        Column(modifier) {
+            top.yukonga.miuix.kmp.basic.TextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = label ?: placeholder.orEmpty(),
+                useLabelAsPlaceholder = label == null,
+                enabled = enabled,
+                singleLine = singleLine,
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                visualTransformation = visualTransformation,
+                trailingIcon = trailingIcon,
+            )
+            if (supportingText != null) {
+                androidx.compose.material3.Text(
+                    supportingText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 4.dp),
+                )
+            }
+        }
+        return
+    }
+    androidx.compose.material3.TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        label = label?.let { { androidx.compose.material3.Text(it) } },
+        placeholder = placeholder?.let { { androidx.compose.material3.Text(it, style = PetalText.rowSubtitle) } },
+        supportingText = supportingText?.let { { androidx.compose.material3.Text(it) } },
+        singleLine = singleLine,
+        enabled = enabled,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
+        trailingIcon = trailingIcon,
+        shape = shape,
+        colors = androidx.compose.material3.TextFieldDefaults.colors(
+            focusedContainerColor = focusedColor,
+            unfocusedContainerColor = scheme.surfaceContainerHigh,
+            disabledContainerColor = scheme.surfaceContainerHigh.copy(alpha = 0.5f),
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+        ),
+    )
+}
+
+/** Same slots as the Material 3 AlertDialog; draws a Miuix dialog in the Miuix style. */
+@Composable
+fun AlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+) {
+    if (!isMiuix()) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = onDismissRequest,
+            confirmButton = confirmButton,
+            modifier = modifier,
+            dismissButton = dismissButton,
+            title = title,
+            text = text,
+        )
+        return
+    }
+    top.yukonga.miuix.kmp.window.WindowDialog(
+        show = true,
+        modifier = modifier,
+        onDismissRequest = onDismissRequest,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (title != null) {
+                CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.titleLarge) { title() }
+            }
+            if (text != null) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { text() }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
+        }
     }
 }

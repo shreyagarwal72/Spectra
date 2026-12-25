@@ -65,7 +65,6 @@ import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import app.spectra.tweaker.ui.kit.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -1164,26 +1163,17 @@ fun PetalGroupTextFieldRow(
         ) {
             PetalGroupIconBadge(icon = icon, container = container, tint = tint)
             Spacer(Modifier.width(16.dp))
-            TextField(
+            app.spectra.tweaker.ui.kit.SpectraTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text(label) },
-                placeholder = placeholder?.let { { Text(it, style = PetalText.rowSubtitle) } },
-                supportingText = supportingText?.let { { Text(it) } },
+                label = label,
+                placeholder = placeholder,
+                supportingText = supportingText,
                 singleLine = singleLine,
                 enabled = enabled,
                 keyboardOptions = keyboardOptions,
                 visualTransformation = visualTransformation,
                 trailingIcon = trailingIcon,
-                shape = RoundedCornerShape(16.dp),
-                colors = androidx.compose.material3.TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                ),
                 modifier = Modifier.weight(1f),
             )
         }
