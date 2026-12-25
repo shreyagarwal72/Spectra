@@ -150,12 +150,21 @@ fun petalGroupSurfaceColor(): Color {
 @Composable
 private fun petalGroupGap(): Dp = if (LocalUiStyle.current == UiStyle.MIUIX) 0.dp else 3.dp
 
+/** Miuix uses one plain rounded square for icon badges instead of the expressive shapes. */
+@Composable
+private fun miuixOr(shape: Shape): Shape =
+    if (LocalUiStyle.current == UiStyle.MIUIX) RoundedCornerShape(12.dp) else shape
+
 @Composable
 fun PetalSectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        modifier = modifier.fillMaxWidth().padding(start = 4.dp, bottom = 8.dp),
-        style = PetalText.sectionHeader,
+        modifier = modifier.fillMaxWidth().padding(start = if (LocalUiStyle.current == UiStyle.MIUIX) 16.dp else 4.dp, bottom = 8.dp),
+        style = if (LocalUiStyle.current == UiStyle.MIUIX) {
+            MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            PetalText.sectionHeader
+        },
     )
 }
 
@@ -248,7 +257,7 @@ fun PetalGroupIconBadge(
     shape: Shape = expressiveBadgeShapeForKey(icon.name),
 ) {
     Box(
-        modifier = modifier.size(size).clip(shape).background(container),
+        modifier = modifier.size(size).clip(miuixOr(shape)).background(container),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
@@ -277,7 +286,7 @@ fun PetalGroupIconBadge(
     iconSize: Dp = 22.dp,
 ) {
     Box(
-        modifier = modifier.size(size).clip(expressiveBadgeShapeForKey("painter")).background(container),
+        modifier = modifier.size(size).clip(miuixOr(expressiveBadgeShapeForKey("painter"))).background(container),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painter, contentDescription = null, tint = tint, modifier = Modifier.size(iconSize))
@@ -793,7 +802,7 @@ fun PetalFilterChip(
             enabled = enabled,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
-            shape = shape,
+            shape = if (LocalUiStyle.current == UiStyle.MIUIX) CircleShape else shape,
             colors = colors ?: FilterChipDefaults.filterChipColors(
                 containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                 selectedContainerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
@@ -829,7 +838,7 @@ fun PetalAssistChip(
             ),
             enabled = enabled,
             leadingIcon = leadingIcon,
-            shape = shape,
+            shape = if (LocalUiStyle.current == UiStyle.MIUIX) CircleShape else shape,
             colors = colors ?: AssistChipDefaults.assistChipColors(
                 containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                 labelColor = MaterialTheme.colorScheme.onSurface,

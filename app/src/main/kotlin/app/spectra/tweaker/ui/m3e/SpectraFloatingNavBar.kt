@@ -172,10 +172,16 @@ fun SpectraFloatingNavBar(
     val scheme = MaterialTheme.colorScheme
     val amoled = LocalAmoledEnabled.current
 
-    val toolbarContainer = scheme.primary
-    val toolbarContent = if (amoled) Color.Black else scheme.background
-    val pillColor = toolbarContent
-    val selectedContent = scheme.primary
+    // Miuix: a neutral bar with an accent pill. Layout and behaviour are the same in every style.
+    val miuix = app.spectra.tweaker.ui.kit.isMiuix()
+    val toolbarContainer = if (miuix) scheme.surfaceContainer else scheme.primary
+    val toolbarContent = when {
+        miuix -> scheme.onSurface
+        amoled -> Color.Black
+        else -> scheme.background
+    }
+    val pillColor = if (miuix) scheme.primary else toolbarContent
+    val selectedContent = if (miuix) scheme.onPrimary else scheme.primary
 
     val isDetail = detailTitle != null
     val routeIndex = when (currentRoute) {
