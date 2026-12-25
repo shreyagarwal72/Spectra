@@ -446,14 +446,11 @@ fun SettingsScreen(navController: NavController) {
                     PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("UI Style", style = PetalText.rowTitle)
-                            val styleOptions = buildList {
-                                add("M3E" to "M3E")
-                                if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
-                                    add("GLASS" to "Glass")
-                                }
-                                add("MIUIX" to "Miuix (beta)")
-                                add("SATIN" to "Satin (beta)")
-                            }
+                            val styleOptions = listOf(
+                                "M3E" to "M3E",
+                                "MIUIX" to "Miuix (beta)",
+                                "SATIN" to "Satin (beta)",
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -461,7 +458,6 @@ fun SettingsScreen(navController: NavController) {
                                 styleOptions.forEach { (key, label) ->
                                     val selected = app.spectra.tweaker.ui.glass.UiStyle.resolve(uiStyleName).name == key
                                     val previewBg = when (key) {
-                                        "GLASS" -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                                         "MIUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF1C1C1C) else Color(0xFFF5F5F5)
                                         "SATIN" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF141518) else Color(0xFFF5F6F8)
                                         else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -469,7 +465,6 @@ fun SettingsScreen(navController: NavController) {
                                     val previewCorner = when (key) {
                                         "MIUIX" -> 12.dp
                                         "SATIN" -> 18.dp
-                                        "GLASS" -> 20.dp
                                         else -> 16.dp
                                     }
                                     Surface(

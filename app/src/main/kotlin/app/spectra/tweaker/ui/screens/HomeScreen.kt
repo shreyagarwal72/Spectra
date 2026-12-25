@@ -331,7 +331,7 @@ fun HomeScreen(navController: NavController) {
         grouped.keys.toList().inSpectraOrder().associateWith { grouped.getValue(it) }
     }
 
-    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
+    val glass = false
 
     SpectraScaffold(
         title = "Spectra",

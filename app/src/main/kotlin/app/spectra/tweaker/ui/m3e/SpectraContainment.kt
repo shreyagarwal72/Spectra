@@ -148,7 +148,11 @@ fun petalGroupSurfaceColor(): Color {
 }
 
 @Composable
-private fun petalGroupGap(): Dp = if (LocalUiStyle.current == UiStyle.MIUIX) 0.dp else 3.dp
+private fun petalGroupGap(): Dp = when (LocalUiStyle.current) {
+    UiStyle.MIUIX -> 0.dp
+    UiStyle.SATIN -> 1.dp
+    else -> 3.dp
+}
 
 /** Miuix uses one plain rounded square for icon badges instead of the expressive shapes. */
 @Composable
@@ -581,8 +585,8 @@ fun PetalHeroCard(
     useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
-    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
+    val isGlass = false
+    val resolvedContainer = containerColor
     val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
         MaterialTheme.colorScheme.onSurface
     }
@@ -600,17 +604,13 @@ fun PetalHeroCard(
         )
         return
     }
+    val isSatin = LocalUiStyle.current == UiStyle.SATIN
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                if (isGlass) Modifier.maybeGlass(
-                    cornerRadius = 30.dp,
-                    tint = containerColor.copy(alpha = 0.66f),
-                ) else Modifier
-            )
             .snowCap(),
-        shape = shape,
+        shape = if (isSatin) RoundedCornerShape(20.dp) else shape,
+        border = if (isSatin) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
             contentColor = contentColor,
@@ -632,8 +632,8 @@ fun PetalActionCard(
 ) {
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
-    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
-    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
+    val isGlass = false
+    val resolvedContainer = containerColor
     val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
         MaterialTheme.colorScheme.onSurface
     }
@@ -652,18 +652,13 @@ fun PetalActionCard(
         )
         return
     }
+    val isSatin = LocalUiStyle.current == UiStyle.SATIN
     Card(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier
-            .scale(scale)
-            .then(
-                if (isGlass) Modifier.maybeGlass(
-                    cornerRadius = 24.dp,
-                    tint = containerColor.copy(alpha = 0.62f),
-                ) else Modifier
-            ),
-        shape = shape,
+        modifier = modifier.scale(scale),
+        shape = if (isSatin) RoundedCornerShape(20.dp) else shape,
+        border = if (isSatin) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
             contentColor = contentColor,
@@ -835,7 +830,7 @@ fun PetalFilterChip(
     border: BorderStroke? = null,
 ) {
     val context = LocalContext.current
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val isGlass = false
     val chipTint = if (selected) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
     } else {
@@ -881,7 +876,7 @@ fun PetalAssistChip(
     shape: Shape = RoundedCornerShape(14.dp),
     colors: ChipColors? = null,
 ) {
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val isGlass = false
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         AssistChip(
             onClick = onClick,

@@ -721,7 +721,7 @@ fun PetalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalButtonScale",
     )
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val isGlass = false
     val resolvedColors = if (isGlass) {
         colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
     } else colors
@@ -760,7 +760,7 @@ fun PetalTonalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalTonalButtonScale",
     )
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val isGlass = false
     val resolvedColors = if (isGlass) {
         colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
     } else colors
@@ -863,7 +863,7 @@ fun PetalFloatingToolbar(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val isGlass = false
     Surface(
         modifier = modifier.maybeGlass(
             cornerRadius = 32.dp,

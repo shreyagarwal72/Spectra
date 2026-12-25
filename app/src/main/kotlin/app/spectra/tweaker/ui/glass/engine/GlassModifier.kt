@@ -30,7 +30,7 @@ fun Modifier.maybeGlass(
     mergeRadius: Dp = 0.dp,
 ): Modifier = composed {
     if (Build.VERSION.SDK_INT < 34) return@composed this
-    if (LocalUiStyle.current != UiStyle.GLASS) return@composed this
+    return@composed this
     val scope = LocalGlassScope.current ?: return@composed this
     val quality = rememberGlassQualityPolicy()
     val scheme = MaterialTheme.colorScheme

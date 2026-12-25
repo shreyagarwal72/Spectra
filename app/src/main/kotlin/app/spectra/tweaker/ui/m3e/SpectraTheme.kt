@@ -243,8 +243,12 @@ fun SpectraExpressiveTheme(
     val typography = remember(appFont, fontPreset) {
         VariableFontFactory.createTypography(appFont, fontPreset)
     }
-    val shapes = remember(expressiveShapesEnabled) {
-        if (expressiveShapesEnabled) {
+    val shapes = remember(expressiveShapesEnabled, miuix, satin) {
+        if (satin) {
+            SatinShapes
+        } else if (miuix) {
+            MiuixShapes
+        } else if (expressiveShapesEnabled) {
             Shapes(
                 extraSmall = RoundedCornerShape(10.dp),
                 small = RoundedCornerShape(14.dp),

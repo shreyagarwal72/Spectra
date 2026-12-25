@@ -277,7 +277,7 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
     val index = tabIndex(route)
     if (index < 0) return@composed Modifier
     // Glass has no Settings tab, so swiping stops at Alerts.
-    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
+    val glass = false
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -340,7 +340,7 @@ fun SpectraNavHost(
     startDestination: String = Screen.Home.route,
 ) {
     val glass = android.os.Build.VERSION.SDK_INT >= 34 &&
-        app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
+        false
     // Opaque base so no cross-fade / scale gap ever shows the transparent window (black flash).
     val baseColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(baseColor)) {
