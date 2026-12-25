@@ -1,5 +1,65 @@
 # Spectra Changelog
 
+## [v3.2] — 2026-12-25
+
+### Spectra v3.2 (320) - Christmas Gift Update
+
+A Christmas Gift for everyone, plus new launch animations and a richer winter.
+
+- Christmas Gift: Aurora colours, yours to keep
+- New Prism Depth: the logo layers assemble and you fly through them into Home
+- New Spectrum Reveal: light enters the prism, splits into seven colours and opens Home
+- Pick one in Settings; the launch animation is now always on (it still respects your system's reduced-motion setting)
+- Removed Theme Patcher and LAN Inspector
+- New Audio Hub and App Manager group related tools
+- Clearer names: Charge Alarm, ARCore Checker, Image Resizer
+- Winter season theme now runs December to February
+- Deeper snow with three layers, scroll wind, sliding drifts, shake to swirl, a dark mode aurora and a snowflake burst on launch
+- Seasonal app icons: Christmas icon from 20 Dec to 1 Jan, Frost Prism for 1–19 Dec & 2 Jan to end Feb (can be turned off)
+
+#### ✨ New Features
+- **v3.2**: add Christmas/Frost seasonal icons (Christmas 20 Dec–1 Jan, Winter 1–19 Dec & 2 Jan–end Feb)
+- **holiday**: apply SpectraHoliday and SpectraSnowCap updates from v3.1.2 patch
+- **v3.1.2**: import remaining files from spectra-v3.1.2.patch
+- **launch**: import v3.1.2 launch animations
+- **taskmanager**: add background services tab and confirm risky force stops
+
+#### 🐛 Bug Fixes
+- **launch**: remove duplicate firstScreenReady declaration in MainActivity
+- **oplus**: include Setting_AodUserEnergySavingSet in AOD resetCmd (7 keys)
+- **manifest**: add IconFrost and IconChristmas activity-aliases
+- **ui**: use PetalSwitch and updated seasonal dates in AppIconPicker
+- **manifest**: restore ThemePatcherService to satisfy wiring check
+- **manifest**: restore WalkieTalkieService and CHANGE_WIFI_MULTICAST_STATE
+- **ui**: enable contentBehindNavBar on Debloater, SystemTuner, and WalkieTalkie
+
+#### 🔧 Chores
+- **changelog**: auto-update changelog for v3.1.1 [skip ci]
+- **captions**: migrate captionaddon out of main Spectra repo and releases
+
+#### 📝 Docs
+- **agents**: reuse Petal/Spectra UI components unless asked [skip ci]
+- **agents**: add branch, license, pre-push, and skip-release rules [skip ci]
+
+#### 🧪 Tests
+- **studio**: update oplus_full_screen_aod key count to 7 for TrueColorOS bundle
+
+### Included Beta Changes
+
+#### v3.1.1 - Background Apps Update
+See which apps have services running in the background and force stop them.
+- New Background tab in Active Apps, listing each app's running services
+- Force stopping system apps, your launcher, keyboard or Shizuku now asks you to confirm first
+
+#### v3.1.2 - Prism Launch Update
+Two new 3D opening animations for Spectra.
+- New Prism Depth: the logo layers assemble and you fly through them into Home
+- New Spectrum Reveal: light enters the prism, splits into seven colours and opens Home
+- Pick one in Settings; the launch animation is now always on (it still respects your system's reduced-motion setting)
+
+---
+
+
 ## [v3.1.1] — 2026-12-24
 
 ### Spectra v3.1.1 (311) - Background Apps Update
