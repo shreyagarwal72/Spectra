@@ -135,3 +135,9 @@ No COUI-Kit AAR, ColorOS, OPPO, or HeyTap icons, images, or resources are bundle
 COUI-Kit source code is licensed under the Mozilla Public License, Version 2.0 (MPL-2.0).
 You may obtain a copy of the License at:
 https://www.mozilla.org/MPL/2.0/
+
+-------------------------------------------------------------------------------
+Oneuix (Koch2333/Oneuix)
+https://github.com/Koch2333/Oneuix
+Used as design token reference for the optional "Oneuix" UI style.
+Licensed under the Apache License, Version 2.0.

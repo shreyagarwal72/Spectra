@@ -450,6 +450,7 @@ fun SettingsScreen(navController: NavController) {
                                 "M3E" to "M3E",
                                 "MIUIX" to "Miuix (beta)",
                                 "SATIN" to "Satin (beta)",
+                                "ONEUIX" to "Oneuix (beta)",
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -460,11 +461,13 @@ fun SettingsScreen(navController: NavController) {
                                     val previewBg = when (key) {
                                         "MIUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF1C1C1C) else Color(0xFFF5F5F5)
                                         "SATIN" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF141518) else Color(0xFFF5F6F8)
+                                        "ONEUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF17171A) else Color(0xFFF1F1F3)
                                         else -> MaterialTheme.colorScheme.surfaceContainerHigh
                                     }
                                     val previewCorner = when (key) {
                                         "MIUIX" -> 12.dp
                                         "SATIN" -> 18.dp
+                                        "ONEUIX" -> 22.dp
                                         else -> 16.dp
                                     }
                                     Surface(

@@ -58,6 +58,9 @@ fun isMiuix(): Boolean = LocalUiStyle.current == UiStyle.MIUIX
 fun isSatin(): Boolean = LocalUiStyle.current == UiStyle.SATIN
 
 @Composable
+fun isOneuix(): Boolean = LocalUiStyle.current == UiStyle.ONEUIX
+
+@Composable
 private fun MiuixKitButton(
     onClick: () -> Unit,
     modifier: Modifier,

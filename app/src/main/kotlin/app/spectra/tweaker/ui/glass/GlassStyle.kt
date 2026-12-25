@@ -7,7 +7,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 enum class UiStyle {
     M3E,
     MIUIX,
-    SATIN;
+    SATIN,
+    ONEUIX;
 
     companion object {
         /** Unknown values (including removed GLASS) resolve to M3E. */
@@ -15,6 +16,7 @@ enum class UiStyle {
             when (name) {
                 MIUIX.name -> MIUIX
                 SATIN.name -> SATIN
+                ONEUIX.name -> ONEUIX
                 else -> M3E
             }
     }
