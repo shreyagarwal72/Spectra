@@ -211,37 +211,25 @@ private fun MiuixHeader(
 ) {
     val scheme = MaterialTheme.colorScheme
     Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
-        Surface(
+        top.yukonga.miuix.kmp.basic.TopAppBar(
+            title = title,
+            modifier = Modifier.spectraHeaderContent(),
             color = scheme.background.copy(alpha = containerAlpha),
-            contentColor = scheme.onBackground,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                Modifier.fillMaxWidth().spectraHeaderContent().statusBarsPadding()
-                    .padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp),
-            ) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (onBack != null) {
-                        top.yukonga.miuix.kmp.basic.IconButton(onClick = onBack) {
-                            androidx.compose.material3.Icon(SpectraIcons.AutoMirrored.ArrowBack, backContentDescription)
-                        }
+            subtitle = subtitle.orEmpty(),
+            navigationIcon = {
+                if (onBack != null) {
+                    top.yukonga.miuix.kmp.basic.IconButton(onClick = onBack) {
+                        androidx.compose.material3.Icon(SpectraIcons.AutoMirrored.ArrowBack, backContentDescription)
                     }
-                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                    actions()
                 }
-                androidx.compose.material3.Text(title, style = MaterialTheme.typography.headlineLarge)
-                if (!subtitle.isNullOrBlank()) {
-                    androidx.compose.material3.Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
+            },
+            actions = actions,
+            bottomContent = {
                 if (bottomContent != null) {
-                    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) { bottomContent() }
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp)) { bottomContent() }
                 }
-            }
-        }
+            },
+        )
     }
 }
 

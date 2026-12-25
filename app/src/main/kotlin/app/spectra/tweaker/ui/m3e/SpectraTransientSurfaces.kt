@@ -410,6 +410,37 @@ fun PetalDialog(
     dismissText: String? = "Cancel",
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        top.yukonga.miuix.kmp.window.WindowDialog(
+            show = true,
+            modifier = modifier,
+            title = title,
+            onDismissRequest = onDismissRequest,
+        ) {
+            Column {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
+                Spacer(Modifier.height(20.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (dismissText != null) {
+                        top.yukonga.miuix.kmp.basic.TextButton(
+                            text = dismissText,
+                            onClick = onDismissRequest,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (onConfirm != null) {
+                        top.yukonga.miuix.kmp.basic.TextButton(
+                            text = confirmText,
+                            onClick = onConfirm,
+                            modifier = Modifier.weight(1f),
+                            colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.textButtonColorsPrimary(),
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
     val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
     androidx.compose.runtime.DisposableEffect(Unit) {
         SpectraDepth.openSheets++

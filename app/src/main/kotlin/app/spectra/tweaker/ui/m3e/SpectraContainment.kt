@@ -335,6 +335,30 @@ fun PetalGroupRow(
     val scale = rememberPetalGroupPressScale(source)
     val shape = rememberPetalGroupShape(position)
     val activeSurfaceColor = petalGroupSurfaceColor()
+    if (LocalUiStyle.current == UiStyle.MIUIX) {
+        Box(modifier.fillMaxWidth().clip(shape).background(activeSurfaceColor).snowCap(position)) {
+            top.yukonga.miuix.kmp.basic.BasicComponent(
+                title = title,
+                titleColor = if (danger) {
+                    top.yukonga.miuix.kmp.basic.BasicComponentDefaults.titleColor(color = MaterialTheme.colorScheme.error)
+                } else {
+                    top.yukonga.miuix.kmp.basic.BasicComponentDefaults.titleColor()
+                },
+                summary = subtitle,
+                startAction = { PetalGroupIconBadge(icon, iconContainer, iconTint, size = 36.dp, iconSize = 20.dp) },
+                endActions = {
+                    if (trailing != null) {
+                        trailing()
+                    } else {
+                        Icon(SpectraIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
+                onClick = onClick,
+                enabled = enabled,
+            )
+        }
+        return
+    }
     Card(
         onClick = onClick,
         enabled = enabled,
