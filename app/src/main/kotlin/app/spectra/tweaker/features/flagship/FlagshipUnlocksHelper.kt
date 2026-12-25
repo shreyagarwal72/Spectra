@@ -133,6 +133,7 @@ object FlagshipUnlocksHelper {
                 "settings put secure oplus_keyguard_workshop_aod_support 1",
             resetCmd = "settings put secure Setting_AodState 0 && " +
                 "settings put secure Setting_AodState_Local 0 && " +
+                "settings put secure Setting_AodUserEnergySavingSet 0 && " +
                 "settings put secure panoramic_aod_enable 0 && " +
                 "settings put secure oplus_keyguard_panoramic_aod_support 0 && " +
                 "settings put secure oplus_keyguard_panoramic_aod_all_day_support 0 && " +
