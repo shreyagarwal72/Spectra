@@ -917,6 +917,15 @@ fun PetalTooltipBox(
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
     content: @androidx.compose.runtime.Composable () -> Unit,
 ) {
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        top.yukonga.miuix.kmp.basic.TooltipBox(
+            text = tooltipText,
+            modifier = modifier,
+            positioning = top.yukonga.miuix.kmp.basic.TooltipAnchorPosition.Above,
+            content = content,
+        )
+        return
+    }
     val state = androidx.compose.material3.rememberTooltipState()
     androidx.compose.material3.TooltipBox(
         positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(
