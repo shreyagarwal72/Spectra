@@ -460,6 +460,16 @@ fun Card(
             onClick = null,
             content = content,
         )
+    } else if (isSatin()) {
+        val satinBorder = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        androidx.compose.material3.Card(
+            modifier = modifier,
+            shape = RoundedCornerShape(20.dp),
+            colors = colors,
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = satinBorder,
+            content = content,
+        )
     } else {
         androidx.compose.material3.Card(modifier, shape, colors, elevation, border, content)
     }
