@@ -12,7 +12,7 @@ android {
     namespace = "app.spectra.tweaker"
     compileSdk = 37
     // Compose UI 1.13 (needed for the native gradient blur) requires compileSdk 37.1+.
-    compileSdkMinor = 1
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.spectra.tweaker"
