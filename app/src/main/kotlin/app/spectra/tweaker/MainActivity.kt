@@ -121,7 +121,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private var firstScreenReady = false
-    private var firstScreenReady = false
     private var splashGone by mutableStateOf(false)
 
     /** Hands the system splash over to [LaunchAnimationOverlay], which starts from the same badge and prism. */
