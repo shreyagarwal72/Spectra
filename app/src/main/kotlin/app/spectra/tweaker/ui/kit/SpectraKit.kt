@@ -483,6 +483,6 @@ fun IconButton(
             ) { content() }
         }
     } else {
-        androidx.compose.material3.IconButton(onClick, modifier, enabled, colors, interactionSource, content)
+        androidx.compose.material3.IconButton(onClick, modifier, enabled, colors, interactionSource, content = content)
     }
 }
