@@ -356,25 +356,6 @@ fun PetalBottomSheet(
         onDispose { SpectraDepth.openSheets-- }
     }
     LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.window.WindowBottomSheet(
-            show = true,
-            onDismissRequest = onDismissRequest,
-            title = title?.takeIf { it.isNotBlank() },
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            cornerRadius = 28.dp,
-            modifier = modifier,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .spectraTapSounds()
-                    .padding(bottom = 16.dp),
-                content = content,
-            )
-        }
-        return
-    }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -732,40 +713,22 @@ fun SpectraColorPickerDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (app.spectra.tweaker.ui.kit.isMiuix()) {
-                val miuixColor = remember(pickedHex) {
-                    try {
-                        Color(android.graphics.Color.parseColor(pickedHex))
-                    } catch (_: Throwable) {
-                        parsedInitial
-                    }
-                }
-                top.yukonga.miuix.kmp.basic.ColorPicker(
-                    color = miuixColor,
-                    onColorChanged = { c ->
-                        pickedHex = String.format("#%06X", 0xFFFFFF and c.toArgb())
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    showPreview = true,
-                )
-            } else {
-                HsvColorPicker(
-                    modifier = Modifier.fillMaxWidth().height(210.dp),
-                    controller = controller,
-                    initialColor = parsedInitial,
-                    onColorChanged = { env ->
-                        pickedHex = String.format("#%06X", 0xFFFFFF and env.color.toArgb())
-                    },
-                )
-                BrightnessSlider(
-                    modifier = Modifier.fillMaxWidth().height(28.dp),
-                    controller = controller,
-                )
-                AlphaSlider(
-                    modifier = Modifier.fillMaxWidth().height(28.dp),
-                    controller = controller,
-                )
-            }
+            HsvColorPicker(
+                modifier = Modifier.fillMaxWidth().height(210.dp),
+                controller = controller,
+                initialColor = parsedInitial,
+                onColorChanged = { env ->
+                    pickedHex = String.format("#%06X", 0xFFFFFF and env.color.toArgb())
+                },
+            )
+            BrightnessSlider(
+                modifier = Modifier.fillMaxWidth().height(28.dp),
+                controller = controller,
+            )
+            AlphaSlider(
+                modifier = Modifier.fillMaxWidth().height(28.dp),
+                controller = controller,
+            )
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -873,20 +836,6 @@ fun SpectraPullToRefreshBox(
     modifier: Modifier = Modifier,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.basic.PullToRefresh(
-            isRefreshing = isRefreshing,
-            onRefresh = {
-                app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.REFRESH)
-                onRefresh()
-            },
-            modifier = modifier,
-            color = MaterialTheme.colorScheme.primary,
-        ) {
-            Box(modifier = Modifier.fillMaxSize(), content = content)
-        }
-        return
-    }
     val state = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = isRefreshing,
