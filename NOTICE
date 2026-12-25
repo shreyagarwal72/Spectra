@@ -126,3 +126,12 @@ Miuix (compose-miuix-ui/miuix)
 https://github.com/compose-miuix-ui/miuix
 Used as a library dependency for the optional "Miuix" UI style.
 Licensed under the Apache License, Version 2.0.
+
+-------------------------------------------------------------------------------
+COUI-Kit (ItosEO/COUI-Kit)
+https://github.com/ItosEO/COUI-Kit
+Design reference only for the optional clean-room "Satin" UI style.
+No COUI-Kit AAR, ColorOS, OPPO, or HeyTap icons, images, or resources are bundled.
+COUI-Kit source code is licensed under the Mozilla Public License, Version 2.0 (MPL-2.0).
+You may obtain a copy of the License at:
+https://www.mozilla.org/MPL/2.0/

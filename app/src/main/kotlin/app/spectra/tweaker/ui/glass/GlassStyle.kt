@@ -7,7 +7,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 enum class UiStyle {
     M3E,
     GLASS,
-    MIUIX;
+    MIUIX,
+    SATIN;
 
     companion object {
         val glassAvailable: Boolean get() = Build.VERSION.SDK_INT >= 34
@@ -16,6 +17,7 @@ enum class UiStyle {
         fun resolve(name: String): UiStyle =
             when {
                 name == MIUIX.name -> MIUIX
+                name == SATIN.name -> SATIN
                 glassAvailable && name == GLASS.name -> GLASS
                 else -> M3E
             }

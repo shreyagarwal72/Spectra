@@ -55,6 +55,9 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 fun isMiuix(): Boolean = LocalUiStyle.current == UiStyle.MIUIX
 
 @Composable
+fun isSatin(): Boolean = LocalUiStyle.current == UiStyle.SATIN
+
+@Composable
 private fun MiuixKitButton(
     onClick: () -> Unit,
     modifier: Modifier,
