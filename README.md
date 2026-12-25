@@ -1,62 +1,20 @@
 <div align="center">
 
-<br/>
-
-<img alt="Spectra App Icon" src="docs/readme/prism.png" width="96" />
+<img alt="Spectra, every shade of control" src="docs/readme/v2/banner.webp" width="100%">
 
 <br/><br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/banner.png">
-  <img alt="Spectra — Every shade of control." src="docs/readme/banner.png" width="100%">
-</picture>
-
-<br/>
-
-<p align="center"><b>Spectra — Every shade of control.</b></p>
-
-<br/>
-
 <p align="center">
-  <a href="https://github.com/shreyagarwal72/Spectra/releases">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-download.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-download.svg">
-      <img alt="Download APK" src="docs/readme/light/btn-download.svg" width="44%">
-    </picture>
-  </a>
-  <a href="https://github.com/shreyagarwal72/Spectra">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-github.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-github.svg">
-      <img alt="View on GitHub" src="docs/readme/light/btn-github.svg" width="44%">
-    </picture>
-  </a>
+  <a href="https://github.com/shreyagarwal72/Spectra/releases"><img alt="Download APK" src="docs/readme/v2/b-download.webp" width="180"></a>
+  <a href="https://spectra-tweaker.pages.dev/tour.html"><img alt="Take the tour" src="docs/readme/v2/b-website.webp" width="180"></a>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=spectra"><img alt="Get it on Orion Store" src="docs/readme/v2/b-orion.webp" width="180"></a>
+  <a href="https://github.com/shreyagarwal72/Spectra"><img alt="View on GitHub" src="docs/readme/v2/b-github.webp" width="180"></a>
   <br>
-  <a href="https://github.com/shreyagarwal72/Spectra/issues">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/dark/btn-issues.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/readme/light/btn-issues.svg">
-      <img alt="Report Issues" src="docs/readme/light/btn-issues.svg" width="44%">
-    </picture>
-  </a>
-  <a href="https://rookieenough.github.io/Orion-Data/app/?id=spectra">
-    <img alt="Get it on Orion Store" src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" width="44%">
-  </a>
-  <br><br>
-  <a href="https://buymeacoffee.com/hereyourchampion" target="_blank">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="48">
-  </a>
+  <a href="https://t.me/championworkspace"><img alt="Telegram group" src="docs/readme/v2/b-group.webp" width="180"></a>
+  <a href="https://t.me/unknown_labs"><img alt="Telegram channel" src="docs/readme/v2/b-channel.webp" width="180"></a>
+  <a href="https://github.com/shreyagarwal72/Spectra/issues"><img alt="Report a bug" src="docs/readme/v2/b-issue.webp" width="180"></a>
+  <a href="https://buymeacoffee.com/hereyourchampion"><img alt="Buy me a coffee" src="docs/readme/v2/b-coffee.webp" width="180"></a>
 </p>
-
-<p align="center">
-  <b>Support:</b>
-  <a href="https://t.me/unknown_labs">Telegram Channel</a> &middot;
-  <a href="https://t.me/championworkspace">Telegram Group</a>
-</p>
-
-<br/>
 
 <p align="center">
   <img src="docs/readme/m3-badges/android.svg" alt="Android 12+" height="30">
@@ -73,17 +31,9 @@
   <a href="https://github.com/shreyagarwal72/Spectra/pulls"><img src="docs/readme/m3-badges/prs.svg" alt="Pull requests welcome" height="30"></a>
 </p>
 
-<br/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/m3-divider-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/m3-divider-light.svg">
-  <img alt="" src="docs/readme/m3-divider-light.svg" width="100%">
-</picture>
+<img alt="" src="docs/readme/v2/divider.webp" width="100%">
 
 </div>
-
----
 
 ## Quick Facts
 
@@ -103,15 +53,11 @@
 
 <br/>
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
-  <img alt="" src="docs/readme/divider-light.svg" width="100%">
-</picture>
-</div>
+<div align="center"><img alt="" src="docs/readme/v2/divider.webp" width="100%"></div>
 
-## About
+<a id="about"></a>
+
+## <img alt="About" src="docs/readme/v2/h-about.webp" width="100%">
 
 Spectra is an Android tweak and utility app built with Jetpack Compose in **Material 3 Expressive**. Many features use Shizuku or root for system-level control.
 
@@ -124,15 +70,11 @@ Spectra is an Android tweak and utility app built with Jetpack Compose in **Mate
 
 <br/>
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
-  <img alt="" src="docs/readme/divider-light.svg" width="100%">
-</picture>
-</div>
+<div align="center"><img alt="" src="docs/readme/v2/divider.webp" width="100%"></div>
 
-## Installation
+<a id="installation"></a>
+
+## <img alt="Installation" src="docs/readme/v2/h-install.webp" width="100%">
 
 When you install Spectra you may see a warning saying the app is **blocked by Google Play Protect**, with no option to continue.
 
@@ -148,42 +90,43 @@ Only download Spectra from the [official GitHub Releases](https://github.com/shr
 
 <br/>
 
-## Screenshots
+<a id="screens"></a>
+
+## <img alt="Screenshots" src="docs/readme/v2/h-screens.webp" width="100%">
 
 <div align="center">
-  <img alt="Spectra Home Screen" src="docs/readme/mockup_home.png" width="100%" /><br/>
-  <sub><b>Home</b></sub>
-  <br/><br/>
-  <img alt="Spectra Battery Health" src="docs/readme/mockup_battery.png" width="100%" /><br/>
-  <sub><b>Battery Health</b></sub>
-  <br/><br/>
-  <img alt="Spectra Equalizer" src="docs/readme/mockup_eq.png" width="100%" /><br/>
-  <sub><b>Built-in Equalizer</b></sub>
+  <img alt="Spectra Home" src="docs/readme/v2/home.webp" width="100%">
+<br/><br/>
+  <img alt="Spectra Battery Health" src="docs/readme/v2/battery.webp" width="100%">
+<br/><br/>
+  <img alt="Spectra Control Center" src="docs/readme/v2/control.webp" width="100%">
+<br/><br/>
+  <img alt="Spectra Volume Styles" src="docs/readme/v2/volume.webp" width="100%">
+<br/><br/>
+  <img alt="Spectra Built-in Equalizer" src="docs/readme/v2/eq.webp" width="100%">
+<br/><br/>
+  <img alt="Spectra Power Menu" src="docs/readme/v2/power.webp" width="100%">
+<br/><br/>
+  <img alt="Spectra Spectra AI" src="docs/readme/v2/ai.webp" width="100%">
 </div>
 
 <br/>
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
-  <img alt="" src="docs/readme/divider-light.svg" width="100%">
-</picture>
-</div>
+<div align="center"><img alt="" src="docs/readme/v2/divider.webp" width="100%"></div>
 
-## Features
+<a id="features"></a>
+
+## <img alt="Features" src="docs/readme/v2/h-features.webp" width="100%">
 
 Spectra includes **50+ tools**. Availability depends on your device, Android version and the access you grant.
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### <img alt="Spectra AI" src="docs/readme/v2/h-ai.webp" width="100%">
 
-### <img src="docs/readme/shape-1.svg" width="22" valign="middle"/> &nbsp;Spectra AI
 - **AI assistant**: Ask about storage, battery, apps and display. It asks before changing things and keeps an action log
 - **Your own API key**: Gemini, Groq, OpenRouter, OpenAI, DeepSeek, Mistral or any OpenAI-compatible service
 
-### <img src="docs/readme/shape-2.svg" width="22" valign="middle"/> &nbsp;Control Center & System UI
+### <img alt="Control Center &amp; System UI" src="docs/readme/v2/h-ui.webp" width="100%">
+
 - **Control Center**: Live-blur replacement for the quick settings shade with a tile editor, notifications and media controls
 - **Custom Power Menu**: Blurred power dialog with triggers and shortcuts
 - **Volume Styles**: Expressive side bar and full volume panel
@@ -191,13 +134,15 @@ Spectra includes **50+ tools**. Availability depends on your device, Android ver
 - **Quick Settings Tiles**: Extra Spectra tiles
 - **Charging Animation**: Expressive charging overlays
 
-### <img src="docs/readme/shape-3.svg" width="22" valign="middle"/> &nbsp;Gestures & Automation
+### <img alt="Gestures &amp; Automation" src="docs/readme/v2/h-gestures.webp" width="100%">
+
 - **Shake, Twist, Back Tap, Flip to DND**: Quick actions without opening an app
 - **Spectra Flows**: Trigger and action automation rules
 - **Spectra Studio**: Customisation for your phone's OS
 - **Notification Hub**: History, auto-dismiss and snooze rules
 
-### <img src="docs/readme/shape-4.svg" width="22" valign="middle"/> &nbsp;Audio
+### <img alt="Audio" src="docs/readme/v2/h-audio.webp" width="100%">
+
 - **Equalizer, Volume Booster, SoundMaster**: Sound control, including per-app volume
 - **Mixed Audio**: Play media together and mute per app
 - **Live Caption**: Offline captions (optional add-on)
@@ -205,10 +150,8 @@ Spectra includes **50+ tools**. Availability depends on your device, Android ver
 - **Focus Soundscapes**: Offline noise and binaural beats
 - **Music Light & Leveler**: Lights and bars that react to music
 
-</td>
-<td width="50%" valign="top">
+### <img alt="Security" src="docs/readme/v2/h-security.webp" width="100%">
 
-### <img src="docs/readme/shape-5.svg" width="22" valign="middle"/> &nbsp;Security
 - **Intruder Selfie**: Photo after a wrong unlock attempt
 - **Fake Shutdown**: Screen looks powered off while the phone stays on
 - **Motion Alert**: Alert when the phone is moved
@@ -216,7 +159,8 @@ Spectra includes **50+ tools**. Availability depends on your device, Android ver
 - **Temporary Permissions**: Auto-revoked after a set time
 - **Privacy & Standby Guard**: Clipboard wipe and camera/mic log
 
-### <img src="docs/readme/shape-6.svg" width="22" valign="middle"/> &nbsp;System & Developer
+### <img alt="System &amp; Developer" src="docs/readme/v2/h-system.webp" width="100%">
+
 - **Debloater**: UAD-rated app remover with dependency warnings, batch history and Canta preset import
 - **Task Manager & Cache Cleaner**: Manage processes and junk
 - **System Tuner & Time Machine**: Change hidden settings, compare and revert
@@ -226,30 +170,25 @@ Spectra includes **50+ tools**. Availability depends on your device, Android ver
 - **Flagship Unlocks, OS Blur, Theme Patcher, AR Enabler**: Device-dependent extras
 - **Accessibility Manager**: Toggle and keep services alive
 
-### <img src="docs/readme/shape-7.svg" width="22" valign="middle"/> &nbsp;Network & Communication
+### <img alt="Network &amp; Communication" src="docs/readme/v2/h-network.webp" width="100%">
+
 - **Hotspot Manager, Signal Lock, LAN Inspector**: Wi-Fi and mobile network tools
 - **Walkie Talkie**: Push-to-talk over Wi-Fi Direct
 - **Fake Call**: Simulated incoming call
 
-### <img src="docs/readme/shape-8.svg" width="22" valign="middle"/> &nbsp;Visuals & Sensors
+### <img alt="Visuals &amp; Sensors" src="docs/readme/v2/h-visuals.webp" width="100%">
+
 - **Screensaver, Media Lab, Universal PiP, Extra Dim**: Screen and media tools
 - **Sensor Lab & Battery Health**: Compass, level, light meter and battery data
 
-</td>
-</tr>
-</table>
 
 <br/>
 
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
-  <img alt="" src="docs/readme/divider-light.svg" width="100%">
-</picture>
-</div>
+<div align="center"><img alt="" src="docs/readme/v2/divider.webp" width="100%"></div>
 
-## Architecture
+<a id="architecture"></a>
+
+## <img alt="Architecture" src="docs/readme/v2/h-arch.webp" width="100%">
 
 ```mermaid
 flowchart TB
@@ -274,7 +213,9 @@ spectra-site/   Website
 
 <br/>
 
-## Permissions Overview
+<a id="permissions-overview"></a>
+
+## <img alt="Permissions Overview" src="docs/readme/v2/h-perms.webp" width="100%">
 
 | Permission / Privilege | Purpose in Spectra | Required? |
 | :--- | :--- | :--- |
@@ -287,7 +228,9 @@ spectra-site/   Website
 
 <br/>
 
-## Tech Stack
+<a id="tech-stack"></a>
+
+## <img alt="Tech Stack" src="docs/readme/v2/h-tech.webp" width="100%">
 
 | Layer | Technology |
 | :--- | :--- |
@@ -309,7 +252,9 @@ Pushes to `main` run [android_build.yml](.github/workflows/android_build.yml), w
 
 <br/>
 
-## License
+<a id="license"></a>
+
+## <img alt="License" src="docs/readme/v2/h-license.webp" width="100%">
 
 Released under the [GNU General Public License v3.0 or later](LICENSE). Copyright &copy; 2026 Spectra ([shreyagarwal72](https://github.com/shreyagarwal72)).
 See [THIRD_PARTY.md](THIRD_PARTY.md) for third-party attributions and licenses.
