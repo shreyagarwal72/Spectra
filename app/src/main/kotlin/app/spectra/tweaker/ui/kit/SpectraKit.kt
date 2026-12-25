@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.LocalContentColor
@@ -206,5 +207,95 @@ fun RadioButton(
         top.yukonga.miuix.kmp.basic.RadioButton(selected, onClick, modifier, enabled = enabled)
     } else {
         androidx.compose.material3.RadioButton(selected, onClick, modifier, enabled, colors, interactionSource)
+    }
+}
+
+/** Material 3 Expressive variant with morphing [shapes]. */
+@Composable
+fun Button(
+    onClick: () -> Unit,
+    shapes: ButtonShapes,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (isMiuix()) {
+        MiuixKitButton(onClick, modifier, enabled, colors, border, contentPadding, interactionSource, content)
+    } else {
+        androidx.compose.material3.Button(
+            onClick = onClick,
+            shapes = shapes,
+            modifier = modifier,
+            enabled = enabled,
+            colors = colors,
+            border = border,
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
+}
+
+/** Material 3 Expressive variant with morphing [shapes]. */
+@Composable
+fun FilledTonalButton(
+    onClick: () -> Unit,
+    shapes: ButtonShapes,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (isMiuix()) {
+        MiuixKitButton(onClick, modifier, enabled, colors, border, contentPadding, interactionSource, content)
+    } else {
+        androidx.compose.material3.FilledTonalButton(
+            onClick = onClick,
+            shapes = shapes,
+            modifier = modifier,
+            enabled = enabled,
+            colors = colors,
+            border = border,
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
+}
+
+/** Material 3 Expressive variant with morphing [shapes]. */
+@Composable
+fun OutlinedButton(
+    onClick: () -> Unit,
+    shapes: ButtonShapes,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (isMiuix()) {
+        MiuixKitButton(onClick, modifier, enabled, colors, border, contentPadding, interactionSource, content)
+    } else {
+        androidx.compose.material3.OutlinedButton(
+            onClick = onClick,
+            shapes = shapes,
+            modifier = modifier,
+            enabled = enabled,
+            colors = colors,
+            border = border,
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
     }
 }
