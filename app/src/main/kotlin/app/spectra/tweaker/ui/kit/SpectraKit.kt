@@ -55,9 +55,6 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 fun isMiuix(): Boolean = LocalUiStyle.current == UiStyle.MIUIX
 
 @Composable
-fun isSatin(): Boolean = LocalUiStyle.current == UiStyle.SATIN
-
-@Composable
 fun isOneuix(): Boolean = LocalUiStyle.current == UiStyle.ONEUIX
 
 @Composable
@@ -470,16 +467,6 @@ fun Card(
             colors = colors,
             elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
             border = border,
-            content = content,
-        )
-    } else if (isSatin()) {
-        val satinBorder = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        androidx.compose.material3.Card(
-            modifier = modifier,
-            shape = RoundedCornerShape(20.dp),
-            colors = colors,
-            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-            border = satinBorder,
             content = content,
         )
     } else {

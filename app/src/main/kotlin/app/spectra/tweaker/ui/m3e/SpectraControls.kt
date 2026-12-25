@@ -139,20 +139,13 @@ fun PetalSwitch(
         }
     }
 
-    if (LocalUiStyle.current == UiStyle.SATIN || LocalUiStyle.current == UiStyle.ONEUIX) {
-        val isOneuix = LocalUiStyle.current == UiStyle.ONEUIX
+    if (LocalUiStyle.current == UiStyle.ONEUIX) {
         val scheme = MaterialTheme.colorScheme
         val trackColor = if (checked) scheme.primary else scheme.surfaceContainerHighest
-        val thumbOffset by animateDpAsState(
-            if (checked) (if (isOneuix) 19.dp else 20.dp) else 2.dp,
-            label = "satinOneuixSwitchThumb",
-        )
-        val width = if (isOneuix) 42.dp else 44.dp
-        val height = if (isOneuix) 24.dp else 26.dp
-        val thumbSize = if (isOneuix) 20.dp else 22.dp
+        val thumbOffset by animateDpAsState(if (checked) 19.dp else 2.dp, label = "oneuixSwitchThumb")
         Box(
             modifier = modifier
-                .size(width = width, height = height)
+                .size(width = 42.dp, height = 24.dp)
                 .clip(CircleShape)
                 .background(if (enabled) trackColor else trackColor.copy(alpha = 0.45f))
                 .clickable(
@@ -170,7 +163,7 @@ fun PetalSwitch(
             Box(
                 modifier = Modifier
                     .offset(x = thumbOffset)
-                    .size(thumbSize)
+                    .size(20.dp)
                     .clip(CircleShape)
                     .background(if (enabled) Color.White else Color.White.copy(alpha = 0.65f)),
             )
@@ -274,25 +267,7 @@ fun PetalSlider(
         lastTickBucket = tickBucket
     }
 
-    if (LocalUiStyle.current == UiStyle.SATIN || LocalUiStyle.current == UiStyle.ONEUIX) {
-        val scheme = MaterialTheme.colorScheme
-        Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            valueRange = valueRange,
-            steps = steps,
-            onValueChangeFinished = onValueChangeFinished,
-            colors = SliderDefaults.colors(
-                thumbColor = Color.White,
-                activeTrackColor = scheme.primary,
-                inactiveTrackColor = scheme.surfaceContainerHighest,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
-        )
-    } else if (LocalUiStyle.current == UiStyle.MIUIX) {
+    if (LocalUiStyle.current == UiStyle.MIUIX || LocalUiStyle.current == UiStyle.ONEUIX) {
         top.yukonga.miuix.kmp.basic.Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
