@@ -261,7 +261,10 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("dark_theme")) AppPreferences.set(AppPreferences.DARK_THEME, json.getInt("dark_theme"))
                 if (json.has("amoled_enabled")) AppPreferences.set(AppPreferences.AMOLED_ENABLED, json.getBoolean("amoled_enabled"))
                 if (json.has("bloom_enabled")) AppPreferences.set(AppPreferences.BLOOM_ENABLED, json.getBoolean("bloom_enabled"))
-                if (json.has("ui_style")) AppPreferences.set(AppPreferences.UI_STYLE, json.getString("ui_style"))
+                if (json.has("ui_style")) {
+                    val resolved = app.spectra.tweaker.ui.glass.UiStyle.resolve(json.getString("ui_style")).name
+                    AppPreferences.set(AppPreferences.UI_STYLE, resolved)
+                }
                 if (json.has("app_font")) AppPreferences.set(AppPreferences.APP_FONT, json.getString("app_font"))
                 if (json.has("launch_animation_style")) AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, json.getString("launch_animation_style"))
                 if (json.has("font_preset")) AppPreferences.set(AppPreferences.FONT_PRESET, json.getString("font_preset"))
@@ -440,29 +443,74 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
-                    PetalSettingsToggleRow(
-                        title = "Miuix style (beta)",
-                        subtitle = "HyperOS-inspired cards, switches and sliders",
-                        icon = SpectraIcons.AutoAwesome,
-                        checked = uiStyleName == "MIUIX",
-                        onCheckedChange = { on ->
-                            scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "MIUIX" else "M3E") }
-                        },
-                        position = PetalGroupPosition.MIDDLE,
-                    )
-
-                    // Android 14+ only (UiStyle.glassAvailable).
-                    if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
-                        PetalSettingsToggleRow(
-                            title = "Spectra Glass (preview)",
-                            subtitle = "Liquid glass dock & overlays (Android 14+)",
-                            icon = SpectraIcons.AutoAwesome,
-                            checked = uiStyleName == "GLASS",
-                            onCheckedChange = { on ->
-                                scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "GLASS" else "M3E") }
-                            },
-                            position = PetalGroupPosition.MIDDLE,
-                        )
+                    PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("UI Style", style = PetalText.rowTitle)
+                            val styleOptions = buildList {
+                                add("M3E" to "M3E")
+                                if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
+                                    add("GLASS" to "Glass")
+                                }
+                                add("MIUIX" to "Miuix (beta)")
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                styleOptions.forEach { (key, label) ->
+                                    val selected = app.spectra.tweaker.ui.glass.UiStyle.resolve(uiStyleName).name == key
+                                    val previewBg = when (key) {
+                                        "GLASS" -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                        "MIUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF1C1C1C) else Color(0xFFF5F5F5)
+                                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                    }
+                                    val previewCorner = when (key) {
+                                        "MIUIX" -> 12.dp
+                                        "GLASS" -> 20.dp
+                                        else -> 16.dp
+                                    }
+                                    Surface(
+                                        onClick = { scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, key) } },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+                                        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(10.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(34.dp)
+                                                    .clip(RoundedCornerShape(previewCorner))
+                                                    .background(previewBg),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(width = 28.dp, height = 8.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            if (selected) MaterialTheme.colorScheme.primary
+                                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                                                        ),
+                                                )
+                                            }
+                                            Text(
+                                                text = label,
+                                                style = PetalText.badge,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     PetalSettingsToggleRow(
