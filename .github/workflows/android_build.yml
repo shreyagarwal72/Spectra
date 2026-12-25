@@ -25,6 +25,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  unit-tests:
+    if: "!startsWith(github.event.head_commit.message, 'chore(changelog): auto-update changelog')"
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v5
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Run Unit Tests
+        run: >
+          ./gradlew :app:testGithubDebugUnitTest
+          --tests "app.spectra.tweaker.data.*"
+          --tests "app.spectra.tweaker.features.powermenu.*"
+          --tests "app.spectra.tweaker.features.renderer.*"
+          --tests "app.spectra.tweaker.features.activitystudio.*"
+          --tests "app.spectra.tweaker.features.flows.*"
+          --configuration-cache --build-cache --parallel
+
   build:
     if: "!startsWith(github.event.head_commit.message, 'chore(changelog): auto-update changelog')"
     name: Assemble Signed Release APK
@@ -218,16 +244,6 @@ jobs:
           python3 scripts/test_release_tags.py
           bash scripts/check_m3e_ui.sh
           python3 scripts/check_wiring.py
-
-      - name: Run Unit Tests
-        run: >
-          ./gradlew :app:testGithubDebugUnitTest
-          --tests "app.spectra.tweaker.data.*"
-          --tests "app.spectra.tweaker.features.powermenu.*"
-          --tests "app.spectra.tweaker.features.renderer.*"
-          --tests "app.spectra.tweaker.features.activitystudio.*"
-          --tests "app.spectra.tweaker.features.flows.*"
-          --configuration-cache --build-cache --parallel
 
       - name: Build Debug APK
         if: github.event_name == 'pull_request'
