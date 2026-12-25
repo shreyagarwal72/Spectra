@@ -303,7 +303,7 @@ fun PetalSnackbarHost(
             ),
     ) { data ->
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(if (app.spectra.tweaker.ui.kit.isMiuix()) 16.dp else 28.dp),
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             tonalElevation = 8.dp,
@@ -540,6 +540,18 @@ fun SpectraSearchField(
             runCatching { focusRequester.requestFocus() }
         }
     }
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        top.yukonga.miuix.kmp.basic.InputField(
+            query = query,
+            onQueryChange = onQueryChange,
+            onSearch = {},
+            expanded = false,
+            onExpandedChange = {},
+            modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
+            label = placeholder,
+        )
+        return
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -570,12 +582,20 @@ fun SpectraSearchField(
 
 @Composable
 fun SpectraContainedLoadingIndicator(modifier: Modifier = Modifier) {
-    ContainedLoadingIndicator(modifier = modifier)
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(modifier = modifier, color = MaterialTheme.colorScheme.primary)
+    } else {
+        ContainedLoadingIndicator(modifier = modifier)
+    }
 }
 
 @Composable
 fun PetalLoadingIndicator(modifier: Modifier = Modifier) {
-    LoadingIndicator(modifier = modifier)
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(modifier = modifier, color = MaterialTheme.colorScheme.primary)
+    } else {
+        LoadingIndicator(modifier = modifier)
+    }
 }
 
 @Composable

@@ -569,7 +569,7 @@ fun PetalHeroCard(
                 ) else Modifier
             )
             .snowCap(),
-        shape = shape,
+        shape = if (LocalUiStyle.current == UiStyle.MIUIX) RoundedCornerShape(16.dp) else shape,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
@@ -606,7 +606,7 @@ fun PetalActionCard(
                     tint = containerColor.copy(alpha = 0.62f),
                 ) else Modifier
             ),
-        shape = shape,
+        shape = if (LocalUiStyle.current == UiStyle.MIUIX) RoundedCornerShape(16.dp) else shape,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {

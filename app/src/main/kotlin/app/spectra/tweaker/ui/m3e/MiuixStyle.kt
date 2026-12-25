@@ -31,7 +31,7 @@ internal fun ColorScheme.asMiuix(dark: Boolean, amoled: Boolean, keepAccent: Boo
 }
 
 internal val MiuixShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
+    extraSmall = RoundedCornerShape(16.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(16.dp),

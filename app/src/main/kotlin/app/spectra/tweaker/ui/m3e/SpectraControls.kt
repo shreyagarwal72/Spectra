@@ -481,6 +481,20 @@ fun ExpressiveButtonGroup(
     val context = LocalContext.current
     val hasSelection = items.any { it.id == selectedId }
 
+    if (app.spectra.tweaker.ui.kit.isMiuix() && hasSelection && items.none { it.icon != null }) {
+        top.yukonga.miuix.kmp.basic.TabRowWithContour(
+            tabs = items.map { it.label },
+            selectedTabIndex = items.indexOfFirst { it.id == selectedId }.coerceAtLeast(0),
+            onTabSelected = { index ->
+                SpectraHapticEngine.selectionChanged(context)
+                onItemSelected(items[index].id)
+            },
+            modifier = modifier.fillMaxWidth(),
+            height = resolvedMinHeight,
+        )
+        return
+    }
+
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
