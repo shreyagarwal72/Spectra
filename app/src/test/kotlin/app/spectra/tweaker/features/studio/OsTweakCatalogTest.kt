@@ -16,7 +16,7 @@ class OsTweakCatalogTest {
     fun flagshipTweaksAreMergedWithAllTheirKeys() {
         val aod = OsTweakCatalog.byId("oplus_full_screen_aod")!!
         assertEquals(DeviceOs.COLOR_OS, aod.os)
-        assertEquals(3, aod.writesFor("1").size)
+        assertEquals(7, aod.writesFor("1").size)
         // Uses setprop, so it stays in Flagship Unlocks only.
         assertEquals(null, OsTweakCatalog.byId("xiaomi_blur"))
     }
