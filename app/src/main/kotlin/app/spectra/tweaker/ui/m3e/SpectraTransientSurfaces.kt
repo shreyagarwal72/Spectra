@@ -34,7 +34,7 @@ import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Button
+import app.spectra.tweaker.ui.kit.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,7 +51,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import app.spectra.tweaker.ui.kit.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -413,6 +413,7 @@ fun PetalDialog(
     // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
     // on the in-app fallback, a see-through card lets the page text ghost through it.
     val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM
+    val miuix = app.spectra.tweaker.ui.kit.isMiuix()
     // Full-window dialog: the blur and dim cover the whole page behind it (not just the card's rectangle),
     // and the card is centred with a height limit so long content scrolls instead of pushing the buttons off.
     Dialog(
@@ -442,17 +443,22 @@ fun PetalDialog(
                     .spectraTapSounds()
                     // Taps on the card must not reach the outside-tap dismiss above.
                     .pointerInput(Unit) { detectTapGestures(onTap = { }) },
-                shape = RoundedCornerShape(30.dp),
+                shape = RoundedCornerShape(if (miuix) 28.dp else 30.dp),
                 color = if (glass) {
                     MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerHigh
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                tonalElevation = 6.dp,
+                tonalElevation = if (miuix) 0.dp else 6.dp,
             ) {
                 Column(Modifier.padding(24.dp)) {
-                    Text(title, style = PetalText.dialogTitle)
+                    Text(
+                        title,
+                        style = PetalText.dialogTitle,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = if (miuix) androidx.compose.ui.text.style.TextAlign.Center else null,
+                    )
                     Spacer(Modifier.height(14.dp))
                     // Only this part scrolls; the title above and the buttons below stay in view.
                     Column(
@@ -469,12 +475,18 @@ fun PetalDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (dismissText != null) {
-                            TextButton(onClick = onDismissRequest) {
+                            FilledTonalOrTextButton(
+                                miuix = miuix,
+                                onClick = onDismissRequest,
+                                modifier = if (miuix) Modifier.weight(1f) else Modifier,
+                            ) {
                                 Text(dismissText, style = PetalText.button)
                             }
                         }
+                        if (miuix && dismissText != null && onConfirm != null) Spacer(Modifier.width(12.dp))
                         if (onConfirm != null) {
                             Button(
+                                modifier = if (miuix) Modifier.weight(1f) else Modifier,
                                 onClick = {
                                     app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
                                     onConfirm()
@@ -492,6 +504,20 @@ fun PetalDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FilledTonalOrTextButton(
+    miuix: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    if (miuix) {
+        app.spectra.tweaker.ui.kit.FilledTonalButton(onClick = onClick, modifier = modifier, content = content)
+    } else {
+        app.spectra.tweaker.ui.kit.TextButton(onClick = onClick, modifier = modifier, content = content)
     }
 }
 

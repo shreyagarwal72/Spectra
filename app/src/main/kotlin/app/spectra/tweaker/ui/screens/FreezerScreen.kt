@@ -37,7 +37,7 @@ import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Checkbox
+import app.spectra.tweaker.ui.kit.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import app.spectra.tweaker.ui.m3e.PetalSnackbarHost

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.animation.AnimatedContent
@@ -79,6 +80,10 @@ fun ExpressiveHeader(
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        MiuixHeader(title, modifier, subtitle, onBack, backContentDescription, containerAlpha, bottomContent, actions)
+        return
+    }
     val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
     val expressive = PetalHeaderState.enabled
@@ -192,6 +197,54 @@ fun ExpressiveHeader(
     }
 }
 
+/** Miuix page header: flat, small action row and a large left-aligned title. */
+@Composable
+private fun MiuixHeader(
+    title: String,
+    modifier: Modifier,
+    subtitle: String?,
+    onBack: (() -> Unit)?,
+    backContentDescription: String,
+    containerAlpha: Float,
+    bottomContent: (@Composable ColumnScope.() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
+        Surface(
+            color = scheme.background.copy(alpha = containerAlpha),
+            contentColor = scheme.onBackground,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                Modifier.fillMaxWidth().spectraHeaderContent().statusBarsPadding()
+                    .padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp),
+            ) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (onBack != null) {
+                        top.yukonga.miuix.kmp.basic.IconButton(onClick = onBack) {
+                            androidx.compose.material3.Icon(SpectraIcons.AutoMirrored.ArrowBack, backContentDescription)
+                        }
+                    }
+                    androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                    actions()
+                }
+                androidx.compose.material3.Text(title, style = MaterialTheme.typography.headlineLarge)
+                if (!subtitle.isNullOrBlank()) {
+                    androidx.compose.material3.Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                if (bottomContent != null) {
+                    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) { bottomContent() }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun HeaderTitleBlock(
     title: String,
@@ -247,8 +300,16 @@ fun HeaderActionIcon(
         contentDescription = contentDescription,
         onClick = onClick,
         size = 44.dp,
-        containerColor = if (emphasized) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
-        contentColor = if (emphasized) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = when {
+            app.spectra.tweaker.ui.kit.isMiuix() -> MaterialTheme.colorScheme.background
+            emphasized -> MaterialTheme.colorScheme.tertiaryContainer
+            else -> MaterialTheme.colorScheme.primaryContainer
+        },
+        contentColor = when {
+            app.spectra.tweaker.ui.kit.isMiuix() -> MaterialTheme.colorScheme.onBackground
+            emphasized -> MaterialTheme.colorScheme.onTertiaryContainer
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
+        },
         preset = preset,
     )
 }

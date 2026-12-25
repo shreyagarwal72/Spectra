@@ -54,13 +54,13 @@ import androidx.compose.material.icons.rounded.Emergency
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
+import app.spectra.tweaker.ui.kit.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import app.spectra.tweaker.ui.kit.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
