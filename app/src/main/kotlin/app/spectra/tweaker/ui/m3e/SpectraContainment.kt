@@ -149,7 +149,7 @@ fun petalGroupSurfaceColor(): Color {
 
 @Composable
 private fun petalGroupGap(): Dp = when (LocalUiStyle.current) {
-    UiStyle.MIUIX -> 0.dp
+    UiStyle.MIUIX, UiStyle.ONEUIX -> 0.dp
     UiStyle.SATIN -> 1.dp
     else -> 3.dp
 }
@@ -605,11 +605,16 @@ fun PetalHeroCard(
         return
     }
     val isSatin = LocalUiStyle.current == UiStyle.SATIN
+    val isOneuix = LocalUiStyle.current == UiStyle.ONEUIX
     Card(
         modifier = modifier
             .fillMaxWidth()
             .snowCap(),
-        shape = if (isSatin) RoundedCornerShape(20.dp) else shape,
+        shape = when {
+            isOneuix -> RoundedCornerShape(26.dp)
+            isSatin -> RoundedCornerShape(20.dp)
+            else -> shape
+        },
         border = if (isSatin) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
@@ -653,11 +658,16 @@ fun PetalActionCard(
         return
     }
     val isSatin = LocalUiStyle.current == UiStyle.SATIN
+    val isOneuix = LocalUiStyle.current == UiStyle.ONEUIX
     Card(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.scale(scale),
-        shape = if (isSatin) RoundedCornerShape(20.dp) else shape,
+        shape = when {
+            isOneuix -> RoundedCornerShape(26.dp)
+            isSatin -> RoundedCornerShape(20.dp)
+            else -> shape
+        },
         border = if (isSatin) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,

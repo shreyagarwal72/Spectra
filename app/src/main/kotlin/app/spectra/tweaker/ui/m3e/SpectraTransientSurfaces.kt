@@ -378,10 +378,11 @@ fun PetalBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        shape = if (app.spectra.tweaker.ui.kit.isMiuix()) {
-            RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        } else {
-            RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+        shape = when {
+            app.spectra.tweaker.ui.kit.isMiuix() -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            app.spectra.tweaker.ui.kit.isOneuix() -> RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+            app.spectra.tweaker.ui.kit.isSatin() -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            else -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
         },
         // See-through only when the OS blur is really running; otherwise the page text ghosts through.
         containerColor = if (blurState.active && blurState.mode == PetalBlurMode.SYSTEM) {
