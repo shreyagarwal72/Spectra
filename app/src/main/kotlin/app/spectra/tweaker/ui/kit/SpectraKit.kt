@@ -454,6 +454,7 @@ fun Card(
                 color = colors.containerColor,
                 contentColor = colors.contentColor,
             ),
+            onClick = null,
             content = content,
         )
     } else {

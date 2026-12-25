@@ -595,6 +595,7 @@ fun PetalHeroCard(
                 color = resolvedContainer,
                 contentColor = contentColor,
             ),
+            onClick = null,
             content = content,
         )
         return
