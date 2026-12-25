@@ -583,6 +583,22 @@ fun PetalHeroCard(
 ) {
     val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
     val resolvedContainer = if (isGlass) Color.Transparent else containerColor
+    val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
+        MaterialTheme.colorScheme.onSurface
+    }
+    if (LocalUiStyle.current == UiStyle.MIUIX) {
+        top.yukonga.miuix.kmp.basic.Card(
+            modifier = modifier.fillMaxWidth().snowCap(),
+            cornerRadius = 16.dp,
+            insideMargin = PaddingValues(0.dp),
+            colors = top.yukonga.miuix.kmp.basic.CardDefaults.defaultColors(
+                color = resolvedContainer,
+                contentColor = contentColor,
+            ),
+            content = content,
+        )
+        return
+    }
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -593,12 +609,10 @@ fun PetalHeroCard(
                 ) else Modifier
             )
             .snowCap(),
-        shape = if (LocalUiStyle.current == UiStyle.MIUIX) RoundedCornerShape(16.dp) else shape,
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
-            contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
-                MaterialTheme.colorScheme.onSurface
-            },
+            contentColor = contentColor,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         content = content,
@@ -619,6 +633,24 @@ fun PetalActionCard(
     val scale = rememberPetalGroupPressScale(source)
     val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
     val resolvedContainer = if (isGlass) Color.Transparent else containerColor
+    val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
+        MaterialTheme.colorScheme.onSurface
+    }
+    if (LocalUiStyle.current == UiStyle.MIUIX) {
+        top.yukonga.miuix.kmp.basic.Card(
+            modifier = modifier.scale(scale),
+            cornerRadius = 16.dp,
+            insideMargin = PaddingValues(0.dp),
+            colors = top.yukonga.miuix.kmp.basic.CardDefaults.defaultColors(
+                color = resolvedContainer,
+                contentColor = contentColor,
+            ),
+            onClick = if (enabled) onClick else null,
+            showIndication = true,
+            content = content,
+        )
+        return
+    }
     Card(
         onClick = onClick,
         enabled = enabled,
@@ -630,12 +662,10 @@ fun PetalActionCard(
                     tint = containerColor.copy(alpha = 0.62f),
                 ) else Modifier
             ),
-        shape = if (LocalUiStyle.current == UiStyle.MIUIX) RoundedCornerShape(16.dp) else shape,
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
-            contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
-                MaterialTheme.colorScheme.onSurface
-            },
+            contentColor = contentColor,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         interactionSource = source,

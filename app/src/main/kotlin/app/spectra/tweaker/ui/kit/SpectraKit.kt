@@ -8,11 +8,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.ButtonShapes
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.LocalContentColor
@@ -428,4 +434,54 @@ fun OutlinedTextField(
             colors
         },
     )
+}
+
+@Composable
+fun Card(
+    modifier: Modifier = Modifier,
+    shape: Shape = CardDefaults.shape,
+    colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(),
+    border: BorderStroke? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (isMiuix()) {
+        top.yukonga.miuix.kmp.basic.Card(
+            modifier = if (border != null) modifier.border(border, RoundedCornerShape(16.dp)) else modifier,
+            cornerRadius = 16.dp,
+            insideMargin = PaddingValues(0.dp),
+            colors = top.yukonga.miuix.kmp.basic.CardDefaults.defaultColors(
+                color = colors.containerColor,
+                contentColor = colors.contentColor,
+            ),
+            content = content,
+        )
+    } else {
+        androidx.compose.material3.Card(modifier, shape, colors, elevation, border, content)
+    }
+}
+
+@Composable
+fun IconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable () -> Unit,
+) {
+    if (isMiuix()) {
+        top.yukonga.miuix.kmp.basic.IconButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            backgroundColor = if (enabled) colors.containerColor else colors.disabledContainerColor,
+        ) {
+            CompositionLocalProvider(
+                LocalContentColor provides if (enabled) colors.contentColor else colors.disabledContentColor,
+            ) { content() }
+        }
+    } else {
+        androidx.compose.material3.IconButton(onClick, modifier, enabled, colors, interactionSource, content)
+    }
 }
