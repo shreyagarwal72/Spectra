@@ -28,7 +28,7 @@ import androidx.compose.material.icons.rounded.StarOutline
 import app.spectra.tweaker.ui.kit.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import app.spectra.tweaker.ui.kit.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import app.spectra.tweaker.ui.kit.TextButton

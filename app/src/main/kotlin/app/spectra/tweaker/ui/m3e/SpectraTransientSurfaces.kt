@@ -43,7 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import app.spectra.tweaker.ui.kit.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
@@ -359,7 +359,11 @@ fun PetalBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        shape = if (app.spectra.tweaker.ui.kit.isMiuix()) {
+            RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        } else {
+            RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+        },
         // See-through only when the OS blur is really running; otherwise the page text ghosts through.
         containerColor = if (blurState.active && blurState.mode == PetalBlurMode.SYSTEM) {
             MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
@@ -387,7 +391,8 @@ fun PetalBottomSheet(
                 Text(
                     text = title,
                     style = PetalText.sheetTitle,
-                    modifier = Modifier.padding(bottom = 14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                    textAlign = if (app.spectra.tweaker.ui.kit.isMiuix()) androidx.compose.ui.text.style.TextAlign.Center else null,
                 )
             }
             content()

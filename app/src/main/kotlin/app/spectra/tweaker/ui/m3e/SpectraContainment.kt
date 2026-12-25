@@ -54,11 +54,11 @@ import androidx.compose.material3.ChipColors
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import app.spectra.tweaker.ui.kit.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import app.spectra.tweaker.ui.kit.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import app.spectra.tweaker.ui.kit.RadioButton
 import androidx.compose.material3.SelectableChipColors
