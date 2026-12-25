@@ -334,6 +334,7 @@ object AppPreferences {
     val LAST_SEEN_VERSION_CODE = androidx.datastore.preferences.core.intPreferencesKey("last_seen_version_code")
     val LAST_SEEN_VERSION_NAME = stringPreferencesKey("last_seen_version_name")
     val LAUNCH_ANIMATION_STYLE = stringPreferencesKey("launch_animation_style")
+    val CHRISTMAS_GIFT_2026_SEEN = booleanPreferencesKey("christmas_gift_2026_seen")
     val RATING_PROMPT_DONE = booleanPreferencesKey("rating_prompt_done")
 
     // Bluetooth Auto-EQ & Privacy Guard

@@ -563,6 +563,14 @@ fun SettingsScreen(navController: NavController) {
                     }
 
                     PetalGroupRow(
+                        icon = SpectraIcons.AutoAwesome,
+                        title = "Aurora colours",
+                        subtitle = "Christmas Gift: tap to apply",
+                        position = PetalGroupPosition.MIDDLE,
+                        onClick = { scope.launch { app.spectra.tweaker.ui.launch.applyAuroraColours() } },
+                    ) {}
+
+                    PetalGroupRow(
                         icon = SpectraIcons.ColorLens,
                         title = "Custom Seed Accent",
                         subtitle = if (dynamicColor) "Disables Dynamic Color when picked" else customPrimary.ifBlank { "Default seed" },

@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.graphicsLayer
 import app.spectra.tweaker.ui.launch.LaunchAnimationOverlay
 import app.spectra.tweaker.ui.launch.LaunchStyle
+import app.spectra.tweaker.ui.m3e.SnowWind
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import app.spectra.tweaker.ui.launch.ChristmasGiftDialog
+import app.spectra.tweaker.ui.launch.applyAuroraColours
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -84,6 +88,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) runCatching { app.spectra.tweaker.utils.AppIconManager.applySeason(this) }
         app.spectra.tweaker.features.ai.AiTrustSession.onBackground()
         // Trust sessions end on background unless the user turned that off (default on).
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
@@ -223,6 +228,8 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(null)
             val ratingPromptDone by remember { AppPreferences.get(AppPreferences.RATING_PROMPT_DONE, false) }
                 .collectAsState(null)
+            val giftSeen by remember { AppPreferences.get(AppPreferences.CHRISTMAS_GIFT_2026_SEEN, false) }
+                .collectAsState(null)
             val screenshotBlock by AppPreferences.get(AppPreferences.SCREENSHOT_BLOCK_ENABLED, false).collectAsState(false)
             val systemDark = isSystemInDarkTheme()
 
@@ -322,7 +329,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).spectraTapSounds()) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(SnowWind.connection).spectraTapSounds()) {
                     AnimatedVisibility(
                         visible = welcomeDecided && !showWelcome,
                         enter = fadeIn(tween(300)),
@@ -366,7 +373,20 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    if (showRatingPrompt) {
+                    // One dialog at a time: the gift comes first, the rating prompt after it.
+                    val showGift = giftSeen == false && welcomeDecided && !showWelcome && !launchPlaying &&
+                        startRoute == Screen.Home.route
+                    if (showGift) {
+                        val closeGift: (Boolean) -> Unit = { useAurora ->
+                            scope.launch {
+                                if (useAurora) applyAuroraColours()
+                                AppPreferences.set(AppPreferences.CHRISTMAS_GIFT_2026_SEEN, true)
+                            }
+                        }
+                        ChristmasGiftDialog(onUseAurora = { closeGift(true) }, onDismiss = { closeGift(false) })
+                    }
+
+                    if (showRatingPrompt && !showGift) {
                         val dismissRatingPrompt = {
                             showRatingPrompt = false
                             scope.launch { AppPreferences.set(AppPreferences.RATING_PROMPT_DONE, true) }
