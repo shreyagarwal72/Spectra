@@ -337,19 +337,6 @@ fun PetalGroupRow(
     val scale = rememberPetalGroupPressScale(source)
     val shape = rememberPetalGroupShape(position)
     val activeSurfaceColor = petalGroupSurfaceColor()
-    if (LocalUiStyle.current == UiStyle.MIUIX && glassCard && LocalSpectraGlassBackdrop.current != null) {
-        top.yukonga.miuix.kmp.glass.GlassCard(
-            modifier = modifier.fillMaxWidth().snowCap(),
-            cornerRadius = 20.dp,
-            insideMargin = PaddingValues(0.dp),
-            colors = top.yukonga.miuix.kmp.glass.GlassCardDefaults.colors(
-                color = resolvedContainer.copy(alpha = 0.72f),
-                contentColor = contentColor,
-            ),
-            content = content,
-        )
-        return
-    }
     if (LocalUiStyle.current == UiStyle.MIUIX) {
         Box(modifier.fillMaxWidth().clip(shape).background(activeSurfaceColor).snowCap(position)) {
             top.yukonga.miuix.kmp.basic.BasicComponent(
