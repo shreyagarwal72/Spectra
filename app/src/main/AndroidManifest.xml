@@ -86,7 +86,7 @@
     <uses-feature android:name="android.hardware.sensor.proximity"     android:required="false" />
     <uses-feature android:name="android.hardware.telephony"            android:required="false" />
 
-    <uses-sdk tools:overrideLibrary="rikka.shizuku.api"/>
+    <uses-sdk tools:overrideLibrary="rikka.shizuku.api, top.yukonga.miuix.kmp.blur"/>
     <!-- Play-restricted: Cache Cleaner and App Picker -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission"/>

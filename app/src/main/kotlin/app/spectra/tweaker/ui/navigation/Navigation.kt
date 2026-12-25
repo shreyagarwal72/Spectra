@@ -7,6 +7,9 @@ import androidx.compose.ui.draw.drawWithContent
 import app.spectra.tweaker.ui.m3e.SpectraHapticEngine
 import app.spectra.tweaker.ui.screens.SecurityGate
 import app.spectra.tweaker.ui.m3e.spectraContainer
+import app.spectra.tweaker.ui.m3e.rememberSpectraGlassBackdrop
+import app.spectra.tweaker.ui.m3e.spectraGlassSource
+import app.spectra.tweaker.ui.m3e.useGlass
 import app.spectra.tweaker.ui.m3e.LocalHeaderCollapsed
 import app.spectra.tweaker.ui.m3e.SpectraDepth
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -500,16 +503,20 @@ fun SpectraNavHost(
     }
     // The glass dock replaces the floating bar, except while searching: the bar owns the search field.
     val glassDock = glass && currentRoute != null && !SpectraSearchState.active
-    if (android.os.Build.VERSION.SDK_INT >= 34 && glass) {
-        app.spectra.tweaker.ui.glass.shell.GlassShell(
-            navController = navController,
-            currentRoute = currentRoute,
-            title = currentRoute?.let(::spectraRouteTitle).orEmpty(),
-            showDock = glassDock,
-            content = pageContent,
-        )
-    } else {
-        pageContent()
+    // OS4 glass: pages are recorded here. Bars and popups that sample it must stay outside this Box.
+    val os4Backdrop = rememberSpectraGlassBackdrop(useGlass(blurEnabled = navbarBlur), baseColor)
+    Box(Modifier.fillMaxSize().spectraGlassSource(os4Backdrop)) {
+        if (android.os.Build.VERSION.SDK_INT >= 34 && glass) {
+            app.spectra.tweaker.ui.glass.shell.GlassShell(
+                navController = navController,
+                currentRoute = currentRoute,
+                title = currentRoute?.let(::spectraRouteTitle).orEmpty(),
+                showDock = glassDock,
+                content = pageContent,
+            )
+        } else {
+            pageContent()
+        }
     }
 
     // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.
