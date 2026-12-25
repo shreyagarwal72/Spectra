@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import app.spectra.tweaker.ui.m3e.LocalSpectraGlassBackdrop
+import app.spectra.tweaker.ui.m3e.LocalSpectraPopupHost
+import app.spectra.tweaker.ui.m3e.SpectraPopupHost
+import app.spectra.tweaker.ui.m3e.SpectraPopupLayer
 import app.spectra.tweaker.ui.screens.AudioHubScreen
 import app.spectra.tweaker.ui.screens.AppManagerScreen
 import androidx.compose.ui.draw.drawWithContent
@@ -505,6 +509,12 @@ fun SpectraNavHost(
     val glassDock = glass && currentRoute != null && !SpectraSearchState.active
     // OS4 glass: pages are recorded here. Bars and popups that sample it must stay outside this Box.
     val os4Backdrop = rememberSpectraGlassBackdrop(useGlass(blurEnabled = navbarBlur), baseColor)
+    val rootView = androidx.compose.ui.platform.LocalView.current.rootView
+    val popupHost = remember(rootView) { SpectraPopupHost(rootView) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSpectraGlassBackdrop provides os4Backdrop,
+        LocalSpectraPopupHost provides popupHost,
+    ) {
     Box(Modifier.fillMaxSize().spectraGlassSource(os4Backdrop)) {
         if (android.os.Build.VERSION.SDK_INT >= 34 && glass) {
             app.spectra.tweaker.ui.glass.shell.GlassShell(
@@ -529,6 +539,7 @@ fun SpectraNavHost(
         val isDetail = !isTabPage
         val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
         SpectraFloatingNavBar(
+            glassBackdrop = os4Backdrop,
             currentRoute = currentRoute,
             detailTitle = detailTitle,
             searchActive = SpectraSearchState.active,
@@ -598,6 +609,8 @@ fun SpectraNavHost(
                 navController.navigate(Screen.Shizuku.route) { launchSingleTop = true }
             },
         )
+    }
+    SpectraPopupLayer(popupHost, os4Backdrop)
     }
     }
 }

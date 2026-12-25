@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import android.os.Build
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -71,6 +75,12 @@ fun SpectraDropdownMenu(
 ) {
     val hostView = LocalView.current
     var anchor by remember { mutableStateOf<IntRect?>(null) }
+    var windowAnchor by remember { mutableStateOf<Rect?>(null) }
+    val host = LocalSpectraPopupHost.current
+    // Miuix glass popup. Menus opened inside another window (dialog, sheet) keep the Dialog below,
+    // because the page-level popup layer would be drawn behind that window.
+    val os4 = isMiuix() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        host != null && host.rootView === hostView.rootView
 
     // Zero-size probe: its parent is the anchor.
     Box(
@@ -80,9 +90,23 @@ fun SpectraDropdownMenu(
             val position = parent.positionInRoot()
             val left = origin[0] + position.x.roundToInt()
             val top = origin[1] + position.y.roundToInt()
+            windowAnchor = parent.boundsInWindow()
             anchor = IntRect(left, top, left + parent.size.width, top + parent.size.height)
         },
     )
+
+    if (os4 && host != null) {
+        val entry = remember(host) { SpectraPopupEntry() }
+        SideEffect {
+            entry.onDismiss = onDismissRequest
+            entry.content = content
+            windowAnchor?.let { entry.bounds = it }
+            entry.show = expanded && windowAnchor != null
+            if (entry.show && entry !in host.entries) host.entries.add(entry)
+        }
+        DisposableEffect(entry) { onDispose { host.entries.remove(entry) } }
+        return
+    }
 
     val bounds = anchor
     if (!expanded || bounds == null) return

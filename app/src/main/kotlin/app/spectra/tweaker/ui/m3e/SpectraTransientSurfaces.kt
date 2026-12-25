@@ -134,20 +134,24 @@ fun SpectraScaffold(
         )
         return
     }
+    val headerBlurOn by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
+    val headerBackdrop = rememberSpectraGlassBackdrop(useGlass(headerBlurOn), MaterialTheme.colorScheme.background)
     Box(Modifier.fillMaxSize()) {
-        PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
+        PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize().spectraGlassSource(headerBackdrop))
         Scaffold(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                ExpressiveHeader(
-                    title = title,
-                    subtitle = subtitle,
-                    onBack = onBack,
-                    actions = headerActions,
-                    bottomContent = headerBottomContent,
-                )
+                CompositionLocalProvider(LocalSpectraHeaderBackdrop provides headerBackdrop) {
+                    ExpressiveHeader(
+                        title = title,
+                        subtitle = subtitle,
+                        onBack = onBack,
+                        actions = headerActions,
+                        bottomContent = headerBottomContent,
+                    )
+                }
             },
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
@@ -208,6 +212,8 @@ private fun SpectraOverlayScaffold(
     val headerBlurPref by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
     val glassAllowed = headerBlurPref && !rememberSpectraPowerSave()
 
+    val headerBackdrop = rememberSpectraGlassBackdrop(useGlass(headerBlurPref), MaterialTheme.colorScheme.background)
+
     var headerHeight by remember { mutableStateOf(SpectraHeaderMetrics.lastHeight) }
 
     // Counts how far the content has scrolled, from what the page's own scrollable consumed.
@@ -229,6 +235,8 @@ private fun SpectraOverlayScaffold(
     )
 
     Box(Modifier.fillMaxSize()) {
+        // Recorded for the header glass; the header itself stays outside this Box.
+        Box(Modifier.fillMaxSize().spectraGlassSource(headerBackdrop)) {
         PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
         Scaffold(
             containerColor = Color.Transparent,
@@ -243,7 +251,7 @@ private fun SpectraOverlayScaffold(
                     Modifier
                         .fillMaxSize()
                         .nestedScroll(connection)
-                        .spectraTopBlur(enabled = glassAllowed, height = headerHeight + 16.dp),
+                        .spectraTopBlur(enabled = glassAllowed && headerBackdrop == null, height = headerHeight + 16.dp),
                 ) {
                     CompositionLocalProvider(LocalSpectraHeaderHeight provides headerHeight) {
                         content(
@@ -258,6 +266,7 @@ private fun SpectraOverlayScaffold(
                 }
             },
         )
+        }
         Box(
             Modifier
                 .align(Alignment.TopCenter)
@@ -270,14 +279,16 @@ private fun SpectraOverlayScaffold(
                     }
                 },
         ) {
-            ExpressiveHeader(
-                title = title,
-                subtitle = subtitle,
-                onBack = onBack,
-                actions = headerActions,
-                bottomContent = headerBottomContent,
-                containerAlpha = headerAlpha,
-            )
+            CompositionLocalProvider(LocalSpectraHeaderBackdrop provides headerBackdrop) {
+                ExpressiveHeader(
+                    title = title,
+                    subtitle = subtitle,
+                    onBack = onBack,
+                    actions = headerActions,
+                    bottomContent = headerBottomContent,
+                    containerAlpha = headerAlpha,
+                )
+            }
         }
     }
 }

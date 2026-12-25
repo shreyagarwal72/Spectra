@@ -131,6 +131,7 @@ fun NotificationHubScreen(navController: NavController) {
         ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
+                    glass = true,
                     title = if (enabled && listenerOk) "Hub is active" else "Hub is off",
                     subtitle = "${rules.count { it.enabled }} active rules · ${history.size} logged",
                     statusText = if (enabled && listenerOk) "Running" else "Idle",

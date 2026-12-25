@@ -337,6 +337,19 @@ fun PetalGroupRow(
     val scale = rememberPetalGroupPressScale(source)
     val shape = rememberPetalGroupShape(position)
     val activeSurfaceColor = petalGroupSurfaceColor()
+    if (LocalUiStyle.current == UiStyle.MIUIX && glassCard && LocalSpectraGlassBackdrop.current != null) {
+        top.yukonga.miuix.kmp.glass.GlassCard(
+            modifier = modifier.fillMaxWidth().snowCap(),
+            cornerRadius = 20.dp,
+            insideMargin = PaddingValues(0.dp),
+            colors = top.yukonga.miuix.kmp.glass.GlassCardDefaults.colors(
+                color = resolvedContainer.copy(alpha = 0.72f),
+                contentColor = contentColor,
+            ),
+            content = content,
+        )
+        return
+    }
     if (LocalUiStyle.current == UiStyle.MIUIX) {
         Box(modifier.fillMaxWidth().clip(shape).background(activeSurfaceColor).snowCap(position)) {
             top.yukonga.miuix.kmp.basic.BasicComponent(
@@ -581,6 +594,7 @@ fun PetalHeroCard(
     shape: Shape = RoundedCornerShape(30.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     useGlass: Boolean = true,
+    glassCard: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isGlass = false
@@ -677,6 +691,7 @@ fun PetalStatusHeroCard(
     onActionClick: (() -> Unit)? = null,
     busy: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
+    glass: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val containerColor = if (statusActive) scheme.surfaceContainerHigh else scheme.errorContainer
@@ -688,6 +703,7 @@ fun PetalStatusHeroCard(
         modifier = modifier,
         shape = RoundedCornerShape(24.dp),
         containerColor = containerColor,
+        glassCard = glass,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),

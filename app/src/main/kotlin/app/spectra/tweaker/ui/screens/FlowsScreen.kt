@@ -437,6 +437,7 @@ fun FlowsScreen(navController: NavController) {
             if (activeTab == "NFC") {
                 item(key = "nfc_hero") {
                     PetalStatusHeroCard(
+                        glass = true,
                         title = when {
                             !nfcSupported -> "NFC not supported"
                             nfcEnabled -> "NFC is ready"

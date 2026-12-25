@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.runtime.CompositionLocalProvider
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
@@ -210,6 +213,37 @@ private fun MiuixHeader(
     actions: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val backdrop = LocalSpectraHeaderBackdrop.current
+    if (backdrop != null) {
+        Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
+            CompositionLocalProvider(LocalInGlassHeader provides true) {
+                GlassTopAppBar(
+                    title = title,
+                    // The overlay scaffold lowers containerAlpha once content is under the header.
+                    isContentScrolled = containerAlpha < 0.99f,
+                    modifier = Modifier.spectraHeaderContent(),
+                    expandable = false,
+                    progressiveBlur = true,
+                    backdrop = backdrop,
+                    subtitle = subtitle.orEmpty(),
+                    navigationIcon = {
+                        if (onBack != null) {
+                            GlassIconButton(onClick = onBack) {
+                                androidx.compose.material3.Icon(SpectraIcons.AutoMirrored.ArrowBack, backContentDescription)
+                            }
+                        }
+                    },
+                    actions = actions,
+                    bottomContent = {
+                        if (bottomContent != null) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp)) { bottomContent() }
+                        }
+                    },
+                )
+            }
+        }
+        return
+    }
     Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
         top.yukonga.miuix.kmp.basic.TopAppBar(
             title = title,
@@ -283,6 +317,12 @@ fun HeaderActionIcon(
     preset: ExpressiveButtonPreset? = null,
     emphasized: Boolean = false,
 ) {
+    if (LocalInGlassHeader.current) {
+        GlassIconButton(onClick = onClick) {
+            androidx.compose.material3.Icon(icon, contentDescription)
+        }
+        return
+    }
     ExpressiveIconButton(
         icon = icon,
         contentDescription = contentDescription,

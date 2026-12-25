@@ -3,6 +3,7 @@
 // with the same parameters as the Material 3 original so screens only need to change an import.
 package app.spectra.tweaker.ui.kit
 
+import app.spectra.tweaker.ui.m3e.LocalInGlassHeader
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -492,7 +493,11 @@ fun IconButton(
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
-    if (isMiuix()) {
+    if (LocalInGlassHeader.current && enabled) {
+        top.yukonga.miuix.kmp.glass.GlassIconButton(onClick = onClick, modifier = modifier) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { content() }
+        }
+    } else if (isMiuix()) {
         top.yukonga.miuix.kmp.basic.IconButton(
             onClick = onClick,
             modifier = modifier,
