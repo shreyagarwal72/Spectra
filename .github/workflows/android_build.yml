@@ -4,6 +4,14 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+    paths-ignore:
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - 'NOTICE'
+      - 'AGENTS.md'
+      - 'docs/**'
+      - 'spectra-site/**'
+      - 'release-notes/**'
   workflow_dispatch:
 
 permissions:
@@ -256,11 +264,14 @@ jobs:
 
           echo "BUILD_APP=true" >> $GITHUB_ENV
 
-          if [ "$IS_BETA" = "true" ]; then
+          if [ "$IS_BETA" = "true" ] || ( [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" != refs/tags/v* ]] ); then
             TASKS=":app:assembleGithubRelease"
+            SKIP_AAB="true"
           else
             TASKS=":app:assembleGithubRelease :app:bundlePlaystoreRelease"
+            SKIP_AAB="false"
           fi
+          echo "SKIP_AAB=$SKIP_AAB" >> $GITHUB_ENV
           ./gradlew $TASKS $SIGN_ARGS --configuration-cache --build-cache --parallel --no-daemon
 
       - name: Package Release APK
@@ -272,7 +283,7 @@ jobs:
           VERSION="${{ steps.versioning.outputs.VERSION_NAME }}"
           mkdir -p build/release
           cp app/build/outputs/apk/github/release/*.apk "build/release/Spectra-v${VERSION}-release.apk"
-          if [ "$IS_BETA" != "true" ]; then
+          if [ "$IS_BETA" != "true" ] && [ "$SKIP_AAB" != "true" ]; then
             cp app/build/outputs/bundle/playstoreRelease/*.aab "build/release/Spectra-PlayStore-v${VERSION}.aab"
           fi
           ls -lh build/release/
