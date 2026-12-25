@@ -440,6 +440,17 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
+                    PetalSettingsToggleRow(
+                        title = "Miuix style (beta)",
+                        subtitle = "HyperOS-inspired cards, switches and sliders",
+                        icon = SpectraIcons.AutoAwesome,
+                        checked = uiStyleName == "MIUIX",
+                        onCheckedChange = { on ->
+                            scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "MIUIX" else "M3E") }
+                        },
+                        position = PetalGroupPosition.MIDDLE,
+                    )
+
                     // Android 14+ only (UiStyle.glassAvailable).
                     if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
                         PetalSettingsToggleRow(

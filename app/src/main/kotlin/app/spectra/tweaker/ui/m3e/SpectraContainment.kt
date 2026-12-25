@@ -148,6 +148,9 @@ fun petalGroupSurfaceColor(): Color {
 }
 
 @Composable
+private fun petalGroupGap(): Dp = if (LocalUiStyle.current == UiStyle.MIUIX) 0.dp else 3.dp
+
+@Composable
 fun PetalSectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
@@ -198,7 +201,7 @@ fun PetalSettingsSection(
             enter = PetalMotion.expandEnter(),
             exit = PetalMotion.collapseExit(),
         ) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp), content = content)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(petalGroupGap()), content = content)
         }
     }
 }
@@ -209,7 +212,7 @@ fun PetalGroup(
     modifier: Modifier = Modifier,
     content: @Composable (Int, PetalGroupPosition) -> Unit,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(petalGroupGap())) {
         repeat(rowCount) { index ->
             content(index, petalGroupPositionFor(index, rowCount))
         }

@@ -27,9 +27,11 @@ gson = "2.11.0"
 glance = "1.2.0"
 colorpickerCompose = "1.1.0"
 desugarJdkLibs = "2.1.2"
+miuix = "0.9.5-rc06"
 vosk = "0.3.75"
 
 [libraries]
+miuix-ui = { group = "top.yukonga.miuix.kmp", name = "miuix-ui", version.ref = "miuix" }
 vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }

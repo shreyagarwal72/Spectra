@@ -134,6 +134,23 @@ fun PetalSwitch(
         }
     }
 
+    if (LocalUiStyle.current == UiStyle.MIUIX) {
+        top.yukonga.miuix.kmp.basic.Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange?.let { cb ->
+                { next ->
+                    cb(next)
+                    SpectraHapticEngine.selectionChanged(context, sound = null)
+                    SpectraSounds.play(if (next) Sfx.TOGGLE_ON else Sfx.TOGGLE_OFF)
+                    focus.clearFocus()
+                }
+            },
+            modifier = modifier,
+            enabled = enabled,
+        )
+        return
+    }
+
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         Switch(
             checked = checked,
@@ -213,7 +230,17 @@ fun PetalSlider(
         lastTickBucket = tickBucket
     }
 
-    if (LocalLegacySliderUi.current) {
+    if (LocalUiStyle.current == UiStyle.MIUIX) {
+        top.yukonga.miuix.kmp.basic.Slider(
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            onValueChange = onValueChange,
+            modifier = modifier,
+            enabled = enabled,
+            valueRange = valueRange,
+            steps = steps,
+            onValueChangeFinished = onValueChangeFinished,
+        )
+    } else if (LocalLegacySliderUi.current) {
         val scheme = MaterialTheme.colorScheme
         val sliderColors = colors ?: SliderDefaults.colors(
             thumbColor = scheme.onPrimaryContainer,

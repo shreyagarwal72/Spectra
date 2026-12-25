@@ -211,6 +211,15 @@ fun SpectraExpressiveTheme(
         )
     }
 
+    val miuix = uiStyle == app.spectra.tweaker.ui.glass.UiStyle.MIUIX
+    if (miuix) {
+        colorScheme = colorScheme.asMiuix(
+            dark = darkTheme,
+            amoled = useAmoled,
+            keepAccent = dynamicColor || customPrimaryHex.isNotBlank(),
+        )
+    }
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -270,9 +279,9 @@ fun SpectraExpressiveTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = shapes,
+            shapes = if (miuix) MiuixShapes else shapes,
             motionScheme = motionScheme,
-            content = content,
+            content = { if (miuix) SpectraMiuixTheme(colorScheme, darkTheme, content) else content() },
         )
     }
 }
