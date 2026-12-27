@@ -234,6 +234,12 @@ fun SettingsScreen(navController: NavController) {
                     put("shake_torch_enabled", AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first())
                     put("twist_camera_enabled", AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first())
                     put("custom_haptics_enabled", AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first())
+                    put("haptics_scroll_enabled", AppPreferences.get(AppPreferences.HAPTICS_SCROLL_ENABLED, false).first())
+                    put("haptics_tap_intensity", AppPreferences.get(AppPreferences.HAPTICS_TAP_INTENSITY, 150).first())
+                    put("haptics_scroll_intensity", AppPreferences.get(AppPreferences.HAPTICS_SCROLL_INTENSITY, 80).first())
+                    put("haptics_pattern", AppPreferences.get(AppPreferences.HAPTICS_PATTERN, "Click").first())
+                    put("haptics_scroll_pattern", AppPreferences.get(AppPreferences.HAPTICS_SCROLL_PATTERN, "Short").first())
+                    put("haptics_excluded_apps", org.json.JSONArray(AppPreferences.get(AppPreferences.HAPTICS_EXCLUDED_APPS, emptySet()).first().toList()))
                     put("double_tap_back_enabled", AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).first())
                     put("flip_dnd_enabled", AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first())
                 }
@@ -272,6 +278,17 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("shake_torch_enabled")) AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, json.getBoolean("shake_torch_enabled"))
                 if (json.has("twist_camera_enabled")) AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, json.getBoolean("twist_camera_enabled"))
                 if (json.has("custom_haptics_enabled")) AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, json.getBoolean("custom_haptics_enabled"))
+                if (json.has("haptics_scroll_enabled")) AppPreferences.set(AppPreferences.HAPTICS_SCROLL_ENABLED, json.getBoolean("haptics_scroll_enabled"))
+                if (json.has("haptics_tap_intensity")) AppPreferences.set(AppPreferences.HAPTICS_TAP_INTENSITY, json.getInt("haptics_tap_intensity").coerceIn(10, 255))
+                if (json.has("haptics_scroll_intensity")) AppPreferences.set(AppPreferences.HAPTICS_SCROLL_INTENSITY, json.getInt("haptics_scroll_intensity").coerceIn(10, 255))
+                if (json.has("haptics_pattern")) AppPreferences.set(AppPreferences.HAPTICS_PATTERN, json.getString("haptics_pattern"))
+                if (json.has("haptics_scroll_pattern")) AppPreferences.set(AppPreferences.HAPTICS_SCROLL_PATTERN, json.getString("haptics_scroll_pattern"))
+                json.optJSONArray("haptics_excluded_apps")?.let { list ->
+                    AppPreferences.set(AppPreferences.HAPTICS_EXCLUDED_APPS, List(list.length()) { list.getString(it) }.toSet())
+                }
+                if (!AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first()) {
+                    app.spectra.tweaker.features.haptics.SystemTouchHaptics.restore(context)
+                }
                 if (json.has("double_tap_back_enabled")) AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_ENABLED, json.getBoolean("double_tap_back_enabled"))
                 if (json.has("flip_dnd_enabled")) AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, json.getBoolean("flip_dnd_enabled"))
                 SpectraSounds.toastText(context, "Settings restored", Toast.LENGTH_SHORT).show()
@@ -327,6 +344,7 @@ fun SettingsScreen(navController: NavController) {
                     onClick = {
                         showResetDialog = false
                         scope.launch {
+                            app.spectra.tweaker.features.haptics.SystemTouchHaptics.restore(context)
                             AppPreferences.clearAll()
                             AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
                             SpectraSounds.toastText(context, "All settings reset", Toast.LENGTH_SHORT).show()

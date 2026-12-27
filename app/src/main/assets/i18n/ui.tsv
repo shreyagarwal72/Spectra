@@ -91,3 +91,13 @@ Christmas Gift	क्रिसमस गिफ़्ट	Christmas Gift
 Use Aurora	ऑरोरा लगाएँ	Aurora lagayein
 Keep my colours	मेरे रंग रहने दें	Mere colours rehne dein
 Aurora colours	ऑरोरा रंग	Aurora colours
+Tap and scroll haptics	टैप और स्क्रॉल वाइब्रेशन	Tap aur scroll haptics
+Works in apps that report taps and scrolls	उन ऐप्स में काम करता है जो टैप और स्क्रॉल बताते हैं	Un apps mein kaam karta hai jo tap aur scroll report karte hain
+Vibrate when an app reports a tap	ऐप के टैप बताने पर वाइब्रेट करें	App tap report kare to vibrate
+Plays exactly what a tap plays	वही वाइब्रेशन जो टैप पर होता है	Wahi vibration jo tap par hota hai
+Test Tap	टैप आज़माएँ	Tap test karein
+Test Scroll	स्क्रॉल आज़माएँ	Scroll test karein
+Plays one scroll tick	एक स्क्रॉल टिक चलाता है	Ek scroll tick chalata hai
+Off In These Apps	इन ऐप्स में बंद	In apps mein band
+Turn Off Android Touch Vibration	Android का टच वाइब्रेशन बंद करें	Android touch vibration band karein
+Stops double buzz. Needs Shizuku or ADB. Apps you excluded will not vibrate on touch. Turn off before uninstalling.	दोहरा वाइब्रेशन रोकता है। Shizuku या ADB चाहिए। बाहर रखे ऐप्स टच पर वाइब्रेट नहीं करेंगे। हटाने से पहले बंद करें।	Double vibration rokta hai. Shizuku ya ADB chahiye. Excluded apps touch par vibrate nahi karenge. Uninstall se pehle band karein.
