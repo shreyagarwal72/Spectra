@@ -33,14 +33,13 @@ Branch `themes`, Miuix `0.9.5-rc06`. **The changes below have not been compiled 
 
 ## Dead code
 
-Glass UI was switched off but its code remains: `ui/glass/` except `GlassStyle.kt`
-(`val glass = false` in `Navigation.kt`, early return in `maybeGlass`).
-This includes the only two other drop-downs.
+The unused parts of Glass UI and their always-off checks were removed in 3.2.4. What is left in `ui/glass/`
+is `GlassStyle.kt` plus the files used by the debug-only `GlassSpikeActivity`.
 
 ## Plan
 
 1. Build the APK and check every row above in light, dark and AMOLED; test the menu with blur on, off and in battery saver.
-2. Delete the dead Glass code and the `maybeGlass` calls.
+2. Done: delete the dead Glass code and the `maybeGlass` calls.
 3. Move group cards to Miuix `Card` with press feedback.
 4. Wrap overlay windows in the app theme, then route their controls through the kit.
 5. Consider `miuix-glass` later: its blur module needs Android 13, Spectra supports 12.

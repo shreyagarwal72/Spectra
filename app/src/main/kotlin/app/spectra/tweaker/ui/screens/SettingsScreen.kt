@@ -449,7 +449,6 @@ fun SettingsScreen(navController: NavController) {
                             val styleOptions = listOf(
                                 "M3E" to "M3E",
                                 "MIUIX" to "Miuix (beta)",
-                                "ONEUIX" to "Oneuix (beta)",
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -459,12 +458,10 @@ fun SettingsScreen(navController: NavController) {
                                     val selected = app.spectra.tweaker.ui.glass.UiStyle.resolve(uiStyleName).name == key
                                     val previewBg = when (key) {
                                         "MIUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF1C1C1C) else Color(0xFFF5F5F5)
-                                        "ONEUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF17171A) else Color(0xFFF1F1F3)
                                         else -> MaterialTheme.colorScheme.surfaceContainerHigh
                                     }
                                     val previewCorner = when (key) {
                                         "MIUIX" -> 12.dp
-                                        "ONEUIX" -> 22.dp
                                         else -> 16.dp
                                     }
                                     Surface(

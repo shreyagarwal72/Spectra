@@ -391,7 +391,6 @@ fun PetalBottomSheet(
         sheetState = sheetState,
         shape = when {
             app.spectra.tweaker.ui.kit.isMiuix() -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-            app.spectra.tweaker.ui.kit.isOneuix() -> RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
             else -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
         },
         // See-through only when the OS blur is really running; otherwise the page text ghosts through.

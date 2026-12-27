@@ -65,9 +65,6 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 fun isMiuix(): Boolean = LocalUiStyle.current == UiStyle.MIUIX
 
 @Composable
-fun isOneuix(): Boolean = LocalUiStyle.current == UiStyle.ONEUIX
-
-@Composable
 private fun MiuixKitButton(
     onClick: () -> Unit,
     modifier: Modifier,
@@ -468,15 +465,6 @@ fun Card(
                 contentColor = colors.contentColor,
             ),
             onClick = null,
-            content = content,
-        )
-    } else if (isOneuix()) {
-        androidx.compose.material3.Card(
-            modifier = modifier,
-            shape = RoundedCornerShape(26.dp),
-            colors = colors,
-            elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
-            border = border,
             content = content,
         )
     } else {

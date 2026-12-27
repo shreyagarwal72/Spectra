@@ -93,7 +93,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.glass.LocalUiStyle
 import app.spectra.tweaker.ui.glass.UiStyle
-import app.spectra.tweaker.ui.glass.engine.maybeGlass
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -137,38 +136,6 @@ fun PetalSwitch(
                 )
             }
         }
-    }
-
-    if (LocalUiStyle.current == UiStyle.ONEUIX) {
-        val scheme = MaterialTheme.colorScheme
-        val trackColor = if (checked) scheme.primary else scheme.surfaceContainerHighest
-        val thumbOffset by animateDpAsState(if (checked) 19.dp else 2.dp, label = "oneuixSwitchThumb")
-        Box(
-            modifier = modifier
-                .size(width = 42.dp, height = 24.dp)
-                .clip(CircleShape)
-                .background(if (enabled) trackColor else trackColor.copy(alpha = 0.45f))
-                .clickable(
-                    enabled = enabled && onCheckedChange != null,
-                    role = androidx.compose.ui.semantics.Role.Switch,
-                ) {
-                    val next = !checked
-                    onCheckedChange?.invoke(next)
-                    SpectraHapticEngine.selectionChanged(context, sound = null)
-                    SpectraSounds.play(if (next) Sfx.TOGGLE_ON else Sfx.TOGGLE_OFF)
-                    focus.clearFocus()
-                },
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Box(
-                modifier = Modifier
-                    .offset(x = thumbOffset)
-                    .size(20.dp)
-                    .clip(CircleShape)
-                    .background(if (enabled) Color.White else Color.White.copy(alpha = 0.65f)),
-            )
-        }
-        return
     }
 
     if (LocalUiStyle.current == UiStyle.MIUIX) {
@@ -267,7 +234,7 @@ fun PetalSlider(
         lastTickBucket = tickBucket
     }
 
-    if (LocalUiStyle.current == UiStyle.MIUIX || LocalUiStyle.current == UiStyle.ONEUIX) {
+    if (LocalUiStyle.current == UiStyle.MIUIX) {
         top.yukonga.miuix.kmp.basic.Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
@@ -777,23 +744,14 @@ fun PetalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalButtonScale",
     )
-    val isGlass = false
-    val resolvedColors = if (isGlass) {
-        colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
-    } else colors
     Button(
         onClick = onClick,
         modifier = modifier
             .scale(scale)
-            .defaultMinSize(minHeight = 44.dp)
-            .maybeGlass(
-                cornerRadius = 22.dp,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.58f),
-                heightHint = 44.dp,
-            ),
+            .defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
         shapes = petalButtonShapes(),
-        colors = resolvedColors,
+        colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
         content = content,
@@ -816,23 +774,14 @@ fun PetalTonalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalTonalButtonScale",
     )
-    val isGlass = false
-    val resolvedColors = if (isGlass) {
-        colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
-    } else colors
     FilledTonalButton(
         onClick = onClick,
         modifier = modifier
             .scale(scale)
-            .defaultMinSize(minHeight = 44.dp)
-            .maybeGlass(
-                cornerRadius = 22.dp,
-                tint = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                heightHint = 44.dp,
-            ),
+            .defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
         shapes = petalButtonShapes(),
-        colors = resolvedColors,
+        colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
         content = content,
@@ -860,12 +809,7 @@ fun PetalOutlinedButton(
         onClick = onClick,
         modifier = modifier
             .scale(scale)
-            .defaultMinSize(minHeight = 44.dp)
-            .maybeGlass(
-                cornerRadius = 22.dp,
-                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.42f),
-                heightHint = 44.dp,
-            ),
+            .defaultMinSize(minHeight = 44.dp),
         enabled = enabled,
         shapes = petalButtonShapes(),
         colors = colors,
@@ -919,18 +863,12 @@ fun PetalFloatingToolbar(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val isGlass = false
     Surface(
-        modifier = modifier.maybeGlass(
-            cornerRadius = 32.dp,
-            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.62f),
-            heightHint = 56.dp,
-        ),
+        modifier = modifier,
         shape = CircleShape,
-        color = if (isGlass) androidx.compose.ui.graphics.Color.Transparent
-        else MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = if (isGlass) 0.dp else 4.dp,
-        shadowElevation = if (isGlass) 0.dp else 6.dp,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 4.dp,
+        shadowElevation = 6.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

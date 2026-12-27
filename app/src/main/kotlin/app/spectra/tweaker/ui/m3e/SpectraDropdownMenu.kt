@@ -57,7 +57,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import app.spectra.tweaker.ui.kit.isMiuix
-import app.spectra.tweaker.ui.kit.isOneuix
 import kotlin.math.roundToInt
 
 /**
@@ -117,7 +116,6 @@ fun SpectraDropdownMenu(
     val metrics = LocalContext.current.resources.displayMetrics
     val radius = when {
         isMiuix() -> 24.dp
-        isOneuix() -> 26.dp
         else -> 20.dp
     }
     val panel = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (glass) 0.68f else 1f)

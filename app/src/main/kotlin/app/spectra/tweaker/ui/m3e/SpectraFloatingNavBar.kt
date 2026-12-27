@@ -177,10 +177,9 @@ fun SpectraFloatingNavBar(
     val scheme = MaterialTheme.colorScheme
     val amoled = LocalAmoledEnabled.current
 
-    // Miuix / Oneuix: a neutral bar with an accent pill. Layout and behaviour are the same in every style.
+    // Miuix: a neutral bar with an accent pill. Layout and behaviour are the same in every style.
     val miuix = app.spectra.tweaker.ui.kit.isMiuix()
-    val oneuix = app.spectra.tweaker.ui.kit.isOneuix()
-    val neutralBar = miuix || oneuix
+    val neutralBar = miuix
     val glassBar = miuix && glassBackdrop != null
     val barGlass = if (glassBackdrop != null && glassBar) {
         Modifier.outsetSurface(

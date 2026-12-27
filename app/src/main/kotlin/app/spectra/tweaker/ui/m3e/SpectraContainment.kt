@@ -106,7 +106,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.glass.LocalUiStyle
 import app.spectra.tweaker.ui.glass.UiStyle
-import app.spectra.tweaker.ui.glass.engine.maybeGlass
 
 enum class PetalBadgeVariant {
     PRIMARY,
@@ -148,7 +147,7 @@ fun petalGroupSurfaceColor(): Color {
 
 @Composable
 private fun petalGroupGap(): Dp = when (LocalUiStyle.current) {
-    UiStyle.MIUIX, UiStyle.ONEUIX -> 0.dp
+    UiStyle.MIUIX -> 0.dp
     else -> 3.dp
 }
 
@@ -580,11 +579,9 @@ fun PetalHeroCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(30.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    useGlass: Boolean = true,
     glassCard: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isGlass = false
     val resolvedContainer = containerColor
     val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
         MaterialTheme.colorScheme.onSurface
@@ -603,12 +600,11 @@ fun PetalHeroCard(
         )
         return
     }
-    val isOneuix = LocalUiStyle.current == UiStyle.ONEUIX
     Card(
         modifier = modifier
             .fillMaxWidth()
             .snowCap(),
-        shape = if (isOneuix) RoundedCornerShape(26.dp) else shape,
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
             contentColor = contentColor,
@@ -625,12 +621,10 @@ fun PetalActionCard(
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(24.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
-    val isGlass = false
     val resolvedContainer = containerColor
     val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
         MaterialTheme.colorScheme.onSurface
@@ -650,12 +644,11 @@ fun PetalActionCard(
         )
         return
     }
-    val isOneuix = LocalUiStyle.current == UiStyle.ONEUIX
     Card(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.scale(scale),
-        shape = if (isOneuix) RoundedCornerShape(26.dp) else shape,
+        shape = shape,
         colors = CardDefaults.cardColors(
             containerColor = resolvedContainer,
             contentColor = contentColor,
@@ -829,12 +822,6 @@ fun PetalFilterChip(
     border: BorderStroke? = null,
 ) {
     val context = LocalContext.current
-    val isGlass = false
-    val chipTint = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f)
-    }
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         FilterChip(
             selected = selected,
@@ -843,18 +830,14 @@ fun PetalFilterChip(
                 onClick()
             },
             label = label,
-            modifier = modifier.maybeGlass(
-                cornerRadius = 14.dp,
-                tint = chipTint,
-                heightHint = 36.dp,
-            ),
+            modifier = modifier,
             enabled = enabled,
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             shape = if (LocalUiStyle.current == UiStyle.MIUIX) CircleShape else shape,
             colors = colors ?: FilterChipDefaults.filterChipColors(
-                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                selectedContainerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 labelColor = MaterialTheme.colorScheme.onSurface,
                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -875,21 +858,16 @@ fun PetalAssistChip(
     shape: Shape = RoundedCornerShape(14.dp),
     colors: ChipColors? = null,
 ) {
-    val isGlass = false
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         AssistChip(
             onClick = onClick,
             label = label,
-            modifier = modifier.maybeGlass(
-                cornerRadius = 14.dp,
-                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f),
-                heightHint = 36.dp,
-            ),
+            modifier = modifier,
             enabled = enabled,
             leadingIcon = leadingIcon,
             shape = if (LocalUiStyle.current == UiStyle.MIUIX) CircleShape else shape,
             colors = colors ?: AssistChipDefaults.assistChipColors(
-                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 labelColor = MaterialTheme.colorScheme.onSurface,
             ),
             border = null,
