@@ -419,6 +419,7 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                         items = StateFilter.entries.map { PetalConnectedButtonItem(it.label) },
                         selectedIndex = StateFilter.entries.indexOf(state.filter.state),
                         onSelect = { vm.setStateFilter(StateFilter.entries[it]) },
+                        miuixTabs = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

@@ -67,6 +67,7 @@ import androidx.compose.material3.Text
 import app.spectra.tweaker.ui.kit.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.ripple
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -533,7 +534,7 @@ fun PetalGroupListRow(
             .clip(shape)
             .combinedClickable(
                 interactionSource = source,
-                indication = ripple(),
+                indication = if (LocalUiStyle.current == UiStyle.MIUIX) LocalIndication.current else ripple(),
                 onClick = onClick,
                 onLongClick = onLongClick?.let {
                     {

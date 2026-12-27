@@ -68,20 +68,41 @@ fun SpectraChatInput(
                 }
             },
         )
-        FilledIconButton(
-            onClick = { if (busy) onStop() else onSend() },
-            enabled = busy || value.isNotBlank(),
-            shape = CircleShape,
-            modifier = Modifier.size(40.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = scheme.primary,
-                contentColor = scheme.onPrimary,
-            ),
-        ) {
+        val sendEnabled = busy || value.isNotBlank()
+        val sendIcon: @Composable (androidx.compose.ui.graphics.Color) -> Unit = { tint ->
             Icon(
                 imageVector = if (busy) SpectraIcons.Stop else SpectraIcons.ArrowUpward,
                 contentDescription = if (busy) "Stop" else "Send",
+                tint = tint,
             )
+        }
+        if (app.spectra.tweaker.ui.kit.isMiuix()) {
+            top.yukonga.miuix.kmp.basic.IconButton(
+                onClick = { if (busy) onStop() else onSend() },
+                enabled = sendEnabled,
+                modifier = Modifier.size(40.dp),
+                backgroundColor = if (sendEnabled) scheme.primary else scheme.onSurface.copy(alpha = 0.12f),
+                minWidth = 40.dp,
+                minHeight = 40.dp,
+            ) {
+                sendIcon(if (sendEnabled) scheme.onPrimary else scheme.onSurface.copy(alpha = 0.38f))
+            }
+        } else {
+            FilledIconButton(
+                onClick = { if (busy) onStop() else onSend() },
+                enabled = busy || value.isNotBlank(),
+                shape = CircleShape,
+                modifier = Modifier.size(40.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = scheme.primary,
+                    contentColor = scheme.onPrimary,
+                ),
+            ) {
+                Icon(
+                    imageVector = if (busy) SpectraIcons.Stop else SpectraIcons.ArrowUpward,
+                    contentDescription = if (busy) "Stop" else "Send",
+                )
+            }
         }
     }
 }

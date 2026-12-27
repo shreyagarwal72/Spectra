@@ -7,6 +7,7 @@ import app.spectra.tweaker.ui.m3e.LocalInGlassHeader
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -380,7 +381,11 @@ fun CircularProgressIndicator(
     }
 }
 
-/** Text field; the Miuix style uses a borderless filled box with 16dp corners. */
+/**
+ * Text field. In the Miuix style, callers that pass [miuixLabel] or [miuixPlaceholder] get the official
+ * Miuix TextField. Anything it cannot show (prefix, suffix, a label without [miuixLabel]) keeps the
+ * Material field with Miuix styling.
+ */
 @Composable
 fun OutlinedTextField(
     value: String,
@@ -406,8 +411,46 @@ fun OutlinedTextField(
     interactionSource: MutableInteractionSource? = null,
     shape: Shape = OutlinedTextFieldDefaults.shape,
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
+    miuixLabel: String? = null,
+    miuixPlaceholder: String? = null,
 ) {
     val miuix = isMiuix()
+    val official = miuix && prefix == null && suffix == null &&
+        (miuixLabel != null || (miuixPlaceholder != null && label == null))
+    if (official) {
+        val field: @Composable (Modifier) -> Unit = { fieldModifier ->
+            top.yukonga.miuix.kmp.basic.TextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = fieldModifier,
+                colors = top.yukonga.miuix.kmp.basic.TextFieldDefaults.textFieldColors(
+                    borderColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                ),
+                label = miuixLabel ?: miuixPlaceholder.orEmpty(),
+                useLabelAsPlaceholder = miuixLabel == null,
+                enabled = enabled,
+                readOnly = readOnly,
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                leadingIcon = leadingIcon?.let { icon -> { Box(Modifier.padding(start = 12.dp)) { icon() } } },
+                trailingIcon = trailingIcon,
+                singleLine = singleLine,
+                maxLines = maxLines,
+                minLines = minLines,
+                visualTransformation = visualTransformation,
+                interactionSource = interactionSource,
+            )
+        }
+        if (supportingText == null) {
+            field(modifier)
+        } else {
+            Column(modifier) {
+                field(Modifier.fillMaxWidth())
+                Box(Modifier.padding(start = 16.dp, top = 4.dp)) { supportingText() }
+            }
+        }
+        return
+    }
     val fill = MaterialTheme.colorScheme.surfaceContainerHighest
     androidx.compose.material3.OutlinedTextField(
         value = value,

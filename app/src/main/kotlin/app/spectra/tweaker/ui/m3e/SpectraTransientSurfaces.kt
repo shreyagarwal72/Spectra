@@ -616,6 +616,7 @@ fun SpectraSearchField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
+        miuixPlaceholder = placeholder,
         placeholder = {
             Text(placeholder, style = PetalText.rowSubtitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         },

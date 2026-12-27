@@ -237,6 +237,7 @@ fun WalkieTalkieScreen(navController: NavController) {
                             value = chatText,
                             onValueChange = { chatText = it },
                             placeholder = { Text("Type a message…") },
+                            miuixPlaceholder = "Type a message…",
                             modifier = Modifier.weight(1f),
                             maxLines = 3,
                             shape = MaterialTheme.shapes.extraLarge,

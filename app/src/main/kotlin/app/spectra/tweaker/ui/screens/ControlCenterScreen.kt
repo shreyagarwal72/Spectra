@@ -443,19 +443,11 @@ fun ControlCenterScreen(navController: NavController) {
                                     valueRange = 0.5f..1.5f,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
-                                androidx.compose.material3.TextField(
+                                app.spectra.tweaker.ui.kit.SpectraTextField(
                                     value = coverKeyword,
                                     onValueChange = { save(AppPreferences.CC_COVER_KEYWORD, it) },
-                                    label = { Text("Shade keyword (optional)") },
-                                    supportingText = { Text("Only if your language or OEM labels the system shade differently") },
-                                    singleLine = true,
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                                    colors = androidx.compose.material3.TextFieldDefaults.colors(
-                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                        unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    ),
+                                    label = "Shade keyword (optional)",
+                                    supportingText = "Only if your language or OEM labels the system shade differently",
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 Text(
