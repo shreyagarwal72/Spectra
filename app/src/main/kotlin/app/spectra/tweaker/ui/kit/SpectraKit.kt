@@ -418,6 +418,10 @@ fun OutlinedTextField(
     val official = miuix && prefix == null && suffix == null &&
         (miuixLabel != null || (miuixPlaceholder != null && label == null))
     if (official) {
+        // Miuix puts no inset before the leading icon.
+        val paddedIcon: (@Composable () -> Unit)? = if (leadingIcon == null) null else {
+            { Box(Modifier.padding(start = 12.dp)) { leadingIcon() } }
+        }
         val field: @Composable (Modifier) -> Unit = { fieldModifier ->
             top.yukonga.miuix.kmp.basic.TextField(
                 value = value,
@@ -432,7 +436,7 @@ fun OutlinedTextField(
                 readOnly = readOnly,
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
-                leadingIcon = leadingIcon?.let { icon -> { Box(Modifier.padding(start = 12.dp)) { icon() } } },
+                leadingIcon = paddedIcon,
                 trailingIcon = trailingIcon,
                 singleLine = singleLine,
                 maxLines = maxLines,
