@@ -6,14 +6,15 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 enum class UiStyle {
     M3E,
-    GLASS;
+    MIUIX;
 
     companion object {
-        val glassAvailable: Boolean get() = Build.VERSION.SDK_INT >= 34
-
-        /** Unknown values, and GLASS restored onto an older phone, resolve to M3E. */
+        /** Unknown values (including removed GLASS, SATIN and ONEUIX) resolve to M3E. */
         fun resolve(name: String): UiStyle =
-            if (glassAvailable && name == GLASS.name) GLASS else M3E
+            when (name) {
+                MIUIX.name -> MIUIX
+                else -> M3E
+            }
     }
 }
 

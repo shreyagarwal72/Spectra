@@ -39,9 +39,9 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.FilledTonalButton
+import app.spectra.tweaker.ui.kit.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import app.spectra.tweaker.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -437,6 +437,7 @@ fun FlowsScreen(navController: NavController) {
             if (activeTab == "NFC") {
                 item(key = "nfc_hero") {
                     PetalStatusHeroCard(
+                        glass = true,
                         title = when {
                             !nfcSupported -> "NFC not supported"
                             nfcEnabled -> "NFC is ready"

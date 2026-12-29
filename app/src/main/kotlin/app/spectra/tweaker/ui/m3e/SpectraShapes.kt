@@ -245,4 +245,17 @@ fun petalGroupShape(position: PetalGroupPosition): CornerBasedShape = when (posi
 }
 
 @Composable
-fun rememberPetalGroupShape(position: PetalGroupPosition): CornerBasedShape = petalGroupShape(position)
+fun rememberPetalGroupShape(position: PetalGroupPosition): CornerBasedShape =
+    if (app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.MIUIX) {
+        miuixGroupShape(position)
+    } else {
+        petalGroupShape(position)
+    }
+
+/** Miuix groups read as one card: rounded outer corners, square joins. */
+private fun miuixGroupShape(position: PetalGroupPosition): CornerBasedShape = when (position) {
+    PetalGroupPosition.SINGLE -> RoundedCornerShape(16.dp)
+    PetalGroupPosition.TOP -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+    PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+    PetalGroupPosition.MIDDLE -> RoundedCornerShape(0.dp)
+}

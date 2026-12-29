@@ -58,10 +58,10 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material3.CircularProgressIndicator
+import app.spectra.tweaker.ui.kit.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import app.spectra.tweaker.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -1097,6 +1097,77 @@ private fun ModelPickerDialog(
         }
     }
     val scheme = MaterialTheme.colorScheme
+    val body: @Composable (Modifier) -> Unit = { columnModifier ->
+        Column(columnModifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Choose a model", style = PetalText.sheetTitle)
+                    val countLabel = if (filtered.size == models.size) {
+                        "$providerName · ${models.size} models"
+                    } else {
+                        "$providerName · ${filtered.size} of ${models.size} models"
+                    }
+                    Text(countLabel, style = PetalText.rowSubtitle)
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(SpectraIcons.Close, contentDescription = "Close")
+                }
+            }
+            PetalGroupTextFieldRow(
+                icon = SpectraIcons.Search,
+                label = "Search models",
+                value = query,
+                onValueChange = { query = it },
+                placeholder = "Filter by name or ID",
+                position = PetalGroupPosition.SINGLE,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModelFilter.entries.forEach { f ->
+                    PetalFilterChip(
+                        selected = filter == f,
+                        onClick = { filter = f },
+                        label = { Text(f.label) },
+                    )
+                }
+            }
+            if (sections.isEmpty()) {
+                Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+                    Text("No models match this filter.", style = PetalText.rowSubtitle)
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    sections.forEach { (header, group) ->
+                        stickyHeader(key = "hdr_$header") {
+                            Surface(color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = "$header (${group.size})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = scheme.primary,
+                                    modifier = Modifier.padding(vertical = 6.dp),
+                                )
+                            }
+                        }
+                        items(group, key = { it.id }) { m ->
+                            ModelPickerRow(
+                                model = m,
+                                selected = m.id == selectedModelId,
+                                onClick = { onSelect(m) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        top.yukonga.miuix.kmp.window.WindowDialog(show = true, onDismissRequest = onDismiss) {
+            body(Modifier.heightIn(max = screenHeight * 0.75f))
+        }
+        return
+    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -1110,69 +1181,7 @@ private fun ModelPickerDialog(
                 .padding(horizontal = 16.dp, vertical = 24.dp)
                 .heightIn(max = screenHeight * 0.85f),
         ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Choose a model", style = PetalText.sheetTitle)
-                        val countLabel = if (filtered.size == models.size) {
-                            "$providerName · ${models.size} models"
-                        } else {
-                            "$providerName · ${filtered.size} of ${models.size} models"
-                        }
-                        Text(countLabel, style = PetalText.rowSubtitle)
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(SpectraIcons.Close, contentDescription = "Close")
-                    }
-                }
-                PetalGroupTextFieldRow(
-                    icon = SpectraIcons.Search,
-                    label = "Search models",
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = "Filter by name or ID",
-                    position = PetalGroupPosition.SINGLE,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ModelFilter.entries.forEach { f ->
-                        PetalFilterChip(
-                            selected = filter == f,
-                            onClick = { filter = f },
-                            label = { Text(f.label) },
-                        )
-                    }
-                }
-                if (sections.isEmpty()) {
-                    Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        Text("No models match this filter.", style = PetalText.rowSubtitle)
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        sections.forEach { (header, group) ->
-                            stickyHeader(key = "hdr_$header") {
-                                Surface(color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                                    Text(
-                                        text = "$header (${group.size})",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = scheme.primary,
-                                        modifier = Modifier.padding(vertical = 6.dp),
-                                    )
-                                }
-                            }
-                            items(group, key = { it.id }) { m ->
-                                ModelPickerRow(
-                                    model = m,
-                                    selected = m.id == selectedModelId,
-                                    onClick = { onSelect(m) },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            body(Modifier.padding(20.dp))
         }
     }
 }

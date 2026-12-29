@@ -20,6 +20,14 @@ class SpectraChoice(val id: String, val label: String, val font: FontFamily? = n
 /** Equal-width choices in two columns, so long names are never cut off and rows line up. */
 @Composable
 fun SpectraChoiceGrid(choices: List<SpectraChoice>, selectedId: String, onSelect: (String) -> Unit) {
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        SpectraDropdownSelector(
+            options = choices.map { SpectraDropdownOption(it.id, it.label, font = it.font) },
+            selectedId = selectedId,
+            onSelect = onSelect,
+        )
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         choices.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

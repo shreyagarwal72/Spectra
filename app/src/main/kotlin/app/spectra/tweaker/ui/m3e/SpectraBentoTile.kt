@@ -194,7 +194,7 @@ fun SpectraBentoTile(
         modifier
             .petalPressScale(source, 0.96f)
             .spectraContainer("cat_${category.id}", isPage = false)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(if (app.spectra.tweaker.ui.kit.isMiuix()) 16.dp else 28.dp))
             .background(bg)
             .clickable(source, ripple(), onClick = onClick),
     ) {

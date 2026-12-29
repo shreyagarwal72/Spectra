@@ -48,7 +48,7 @@ fun Modifier.spectraBottomBlur(
         Modifier.blur {
             edgeTreatment = BlurredEdgeTreatment.Rectangle
             val sizeHeightPx = size.height.toPx()
-            radius = if (sizeHeightPx > 0f) {
+            blurRadiusSpec = if (sizeHeightPx > 0f) {
                 val fraction = (heightPx / sizeHeightPx).coerceIn(0f, 1f)
                 BlurRadiusSpec.verticalGradient(
                     listOf(
@@ -108,7 +108,7 @@ fun Modifier.spectraTopBlur(
         Modifier.blur {
             edgeTreatment = BlurredEdgeTreatment.Rectangle
             val sizeHeightPx = size.height.toPx()
-            radius = if (sizeHeightPx > 0f) {
+            blurRadiusSpec = if (sizeHeightPx > 0f) {
                 val fraction = (heightPx / sizeHeightPx).coerceIn(0.01f, 1f)
                 BlurRadiusSpec.verticalGradient(
                     listOf(

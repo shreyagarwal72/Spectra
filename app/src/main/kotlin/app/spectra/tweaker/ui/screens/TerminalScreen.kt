@@ -38,12 +38,10 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import app.spectra.tweaker.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -288,18 +286,12 @@ fun TerminalScreen(navController: NavController) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        TextField(
+                        app.spectra.tweaker.ui.kit.SpectraTextField(
                             value = command,
                             onValueChange = { command = it },
-                            placeholder = { Text("Enter ADB shell command…", style = PetalText.rowSubtitle) },
-                            singleLine = true,
+                            placeholder = "Enter ADB shell command…",
                             shape = RoundedCornerShape(24.dp),
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = scheme.surfaceContainerHigh,
-                                unfocusedContainerColor = scheme.surfaceContainerHigh,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                            ),
+                            focusedColor = scheme.surfaceContainerHigh,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                             keyboardActions = KeyboardActions(onSend = { runCommand(command) }),
                             trailingIcon = {
@@ -374,18 +366,12 @@ fun TerminalScreen(navController: NavController) {
             }
 
             if (showSearch) {
-                TextField(
+                app.spectra.tweaker.ui.kit.SpectraTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Filter output…", style = PetalText.rowSubtitle) },
-                    singleLine = true,
+                    placeholder = "Filter output…",
                     shape = RoundedCornerShape(18.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = scheme.surfaceContainerHigh,
-                        unfocusedContainerColor = scheme.surfaceContainerHigh,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                    ),
+                    focusedColor = scheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

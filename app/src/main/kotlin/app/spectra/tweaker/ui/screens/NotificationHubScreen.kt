@@ -25,7 +25,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import app.spectra.tweaker.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -131,6 +131,7 @@ fun NotificationHubScreen(navController: NavController) {
         ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
+                    glass = true,
                     title = if (enabled && listenerOk) "Hub is active" else "Hub is off",
                     subtitle = "${rules.count { it.enabled }} active rules · ${history.size} logged",
                     statusText = if (enabled && listenerOk) "Running" else "Idle",

@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import app.spectra.tweaker.ui.m3e.LocalSpectraGlassBackdrop
+import app.spectra.tweaker.ui.m3e.LocalSpectraPopupHost
+import app.spectra.tweaker.ui.m3e.SpectraPopupHost
+import app.spectra.tweaker.ui.m3e.SpectraPopupLayer
 import app.spectra.tweaker.ui.screens.AudioHubScreen
 import app.spectra.tweaker.ui.screens.AppManagerScreen
 import androidx.compose.ui.draw.drawWithContent
 import app.spectra.tweaker.ui.m3e.SpectraHapticEngine
 import app.spectra.tweaker.ui.screens.SecurityGate
 import app.spectra.tweaker.ui.m3e.spectraContainer
+import app.spectra.tweaker.ui.m3e.rememberSpectraGlassBackdrop
+import app.spectra.tweaker.ui.m3e.spectraGlassSource
+import app.spectra.tweaker.ui.m3e.useGlass
 import app.spectra.tweaker.ui.m3e.LocalHeaderCollapsed
 import app.spectra.tweaker.ui.m3e.SpectraDepth
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -276,8 +283,6 @@ private val TabRoutes by lazy {
 private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier = composed {
     val index = tabIndex(route)
     if (index < 0) return@composed Modifier
-    // Glass has no Settings tab, so swiping stops at Alerts.
-    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -301,7 +306,6 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
                     else -> index
                 }
                 val target = TabRoutes.getOrNull(next)
-                    ?.takeUnless { glass && it == Screen.Settings.route }
                 if (target != null && next != index && nav.currentDestination?.route == route) {
                     SpectraHapticEngine.selectionChanged(context, sound = null)
                     if (next == 0) nav.popBackStack(Screen.Home.route, inclusive = false)
@@ -339,8 +343,6 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
-    val glass = android.os.Build.VERSION.SDK_INT >= 34 &&
-        app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
     // Opaque base so no cross-fade / scale gap ever shows the transparent window (black flash).
     val baseColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(baseColor)) {
@@ -498,22 +500,20 @@ fun SpectraNavHost(
     }
 
     }
-    // The glass dock replaces the floating bar, except while searching: the bar owns the search field.
-    val glassDock = glass && currentRoute != null && !SpectraSearchState.active
-    if (android.os.Build.VERSION.SDK_INT >= 34 && glass) {
-        app.spectra.tweaker.ui.glass.shell.GlassShell(
-            navController = navController,
-            currentRoute = currentRoute,
-            title = currentRoute?.let(::spectraRouteTitle).orEmpty(),
-            showDock = glassDock,
-            content = pageContent,
-        )
-    } else {
+    // OS4 glass: pages are recorded here. Bars and popups that sample it must stay outside this Box.
+    val os4Backdrop = rememberSpectraGlassBackdrop(useGlass(blurEnabled = navbarBlur), baseColor)
+    val rootView = androidx.compose.ui.platform.LocalView.current.rootView
+    val popupHost = remember(rootView) { SpectraPopupHost(rootView) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSpectraGlassBackdrop provides os4Backdrop,
+        LocalSpectraPopupHost provides popupHost,
+    ) {
+    Box(Modifier.fillMaxSize().spectraGlassSource(os4Backdrop)) {
         pageContent()
     }
 
     // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.
-    if (currentRoute != null && !glassDock) {
+    if (currentRoute != null) {
         val isTabPage = currentRoute == Screen.Home.route ||
             currentRoute == Screen.Flows.route ||
             currentRoute == Screen.AppProfiles.route ||
@@ -522,6 +522,7 @@ fun SpectraNavHost(
         val isDetail = !isTabPage
         val detailTitle = if (isTabPage) null else spectraRouteTitle(currentRoute)
         SpectraFloatingNavBar(
+            glassBackdrop = os4Backdrop,
             currentRoute = currentRoute,
             detailTitle = detailTitle,
             searchActive = SpectraSearchState.active,
@@ -591,6 +592,8 @@ fun SpectraNavHost(
                 navController.navigate(Screen.Shizuku.route) { launchSingleTop = true }
             },
         )
+    }
+    SpectraPopupLayer(popupHost, os4Backdrop)
     }
     }
 }

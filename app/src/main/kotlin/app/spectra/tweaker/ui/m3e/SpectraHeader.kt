@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.runtime.CompositionLocalProvider
+import top.yukonga.miuix.kmp.glass.GlassIconButton
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.animation.AnimatedContent
@@ -79,6 +83,10 @@ fun ExpressiveHeader(
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    if (app.spectra.tweaker.ui.kit.isMiuix()) {
+        MiuixHeader(title, modifier, subtitle, onBack, backContentDescription, containerAlpha, bottomContent, actions)
+        return
+    }
     val motion = MaterialTheme.motionScheme
     val scheme = MaterialTheme.colorScheme
     val expressive = PetalHeaderState.enabled
@@ -192,6 +200,73 @@ fun ExpressiveHeader(
     }
 }
 
+/** Miuix page header: flat, small action row and a large left-aligned title. */
+@Composable
+private fun MiuixHeader(
+    title: String,
+    modifier: Modifier,
+    subtitle: String?,
+    onBack: (() -> Unit)?,
+    backContentDescription: String,
+    containerAlpha: Float,
+    bottomContent: (@Composable ColumnScope.() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val backdrop = LocalSpectraHeaderBackdrop.current
+    if (backdrop != null) {
+        Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
+            CompositionLocalProvider(LocalInGlassHeader provides true) {
+                GlassTopAppBar(
+                    title = title,
+                    // The overlay scaffold lowers containerAlpha once content is under the header.
+                    isContentScrolled = containerAlpha < 0.99f,
+                    modifier = Modifier.spectraHeaderContent(),
+                    expandable = false,
+                    progressiveBlur = true,
+                    backdrop = backdrop,
+                    subtitle = subtitle.orEmpty(),
+                    navigationIcon = {
+                        if (onBack != null) {
+                            GlassIconButton(onClick = onBack) {
+                                androidx.compose.material3.Icon(SpectraIcons.AutoMirrored.ArrowBack, backContentDescription)
+                            }
+                        }
+                    },
+                    actions = actions,
+                    bottomContent = {
+                        if (bottomContent != null) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp)) { bottomContent() }
+                        }
+                    },
+                )
+            }
+        }
+        return
+    }
+    Box(modifier.fillMaxWidth().zIndex(1f).spectraHeaderShared()) {
+        top.yukonga.miuix.kmp.basic.TopAppBar(
+            title = title,
+            modifier = Modifier.spectraHeaderContent(),
+            color = scheme.background.copy(alpha = containerAlpha),
+            subtitle = subtitle.orEmpty(),
+            navigationIcon = {
+                if (onBack != null) {
+                    top.yukonga.miuix.kmp.basic.IconButton(onClick = onBack) {
+                        androidx.compose.material3.Icon(SpectraIcons.AutoMirrored.ArrowBack, backContentDescription)
+                    }
+                }
+            },
+            actions = actions,
+            bottomContent = {
+                if (bottomContent != null) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp)) { bottomContent() }
+                }
+            },
+        )
+    }
+}
+
 @Composable
 private fun HeaderTitleBlock(
     title: String,
@@ -242,13 +317,27 @@ fun HeaderActionIcon(
     preset: ExpressiveButtonPreset? = null,
     emphasized: Boolean = false,
 ) {
+    if (LocalInGlassHeader.current) {
+        GlassIconButton(onClick = onClick) {
+            androidx.compose.material3.Icon(icon, contentDescription)
+        }
+        return
+    }
     ExpressiveIconButton(
         icon = icon,
         contentDescription = contentDescription,
         onClick = onClick,
         size = 44.dp,
-        containerColor = if (emphasized) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
-        contentColor = if (emphasized) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+        containerColor = when {
+            app.spectra.tweaker.ui.kit.isMiuix() -> MaterialTheme.colorScheme.background
+            emphasized -> MaterialTheme.colorScheme.tertiaryContainer
+            else -> MaterialTheme.colorScheme.primaryContainer
+        },
+        contentColor = when {
+            app.spectra.tweaker.ui.kit.isMiuix() -> MaterialTheme.colorScheme.onBackground
+            emphasized -> MaterialTheme.colorScheme.onTertiaryContainer
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
+        },
         preset = preset,
     )
 }

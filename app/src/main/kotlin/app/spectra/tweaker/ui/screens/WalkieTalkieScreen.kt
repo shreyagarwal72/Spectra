@@ -46,9 +46,9 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import app.spectra.tweaker.ui.kit.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import app.spectra.tweaker.ui.kit.OutlinedTextField
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -110,13 +110,23 @@ fun WalkieTalkieScreen(navController: NavController) {
         contentBehindNavBar = true,
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            TabRow(selectedTabIndex = activeTab, modifier = Modifier.fillMaxWidth()) {
-                listOf("Talk", "Chat", "Setup").forEachIndexed { i, title ->
-                    Tab(
-                        selected = activeTab == i,
-                        onClick = { activeTab = i },
-                        text = { Text(title, style = PetalText.tabLabel) },
-                    )
+            val tabs = listOf("Talk", "Chat", "Setup")
+            if (app.spectra.tweaker.ui.kit.isMiuix()) {
+                top.yukonga.miuix.kmp.basic.TabRow(
+                    tabs = tabs,
+                    selectedTabIndex = activeTab,
+                    onTabSelected = { activeTab = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                )
+            } else {
+                TabRow(selectedTabIndex = activeTab, modifier = Modifier.fillMaxWidth()) {
+                    tabs.forEachIndexed { i, title ->
+                        Tab(
+                            selected = activeTab == i,
+                            onClick = { activeTab = i },
+                            text = { Text(title, style = PetalText.tabLabel) },
+                        )
+                    }
                 }
             }
 
@@ -227,21 +237,35 @@ fun WalkieTalkieScreen(navController: NavController) {
                             value = chatText,
                             onValueChange = { chatText = it },
                             placeholder = { Text("Type a message…") },
+                            miuixPlaceholder = "Type a message…",
                             modifier = Modifier.weight(1f),
                             maxLines = 3,
                             shape = MaterialTheme.shapes.extraLarge,
                         )
-                        FloatingActionButton(
-                            onClick = {
-                                if (chatText.isNotBlank()) {
-                                    WalkieTalkieManager.sendChatMessage(chatText)
-                                    chatText = ""
-                                }
-                            },
-                            modifier = Modifier.size(48.dp),
-                            containerColor = MaterialTheme.colorScheme.primary,
-                        ) {
+                        val send = {
+                            if (chatText.isNotBlank()) {
+                                WalkieTalkieManager.sendChatMessage(chatText)
+                                chatText = ""
+                            }
+                        }
+                        val sendIcon: @Composable () -> Unit = {
                             Icon(Icons.AutoMirrored.Rounded.Send, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
+                        }
+                        if (app.spectra.tweaker.ui.kit.isMiuix()) {
+                            top.yukonga.miuix.kmp.basic.FloatingActionButton(
+                                onClick = send,
+                                modifier = Modifier.size(48.dp),
+                                minWidth = 48.dp,
+                                minHeight = 48.dp,
+                                content = sendIcon,
+                            )
+                        } else {
+                            FloatingActionButton(
+                                onClick = send,
+                                modifier = Modifier.size(48.dp),
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                content = sendIcon,
+                            )
                         }
                     }
                 }

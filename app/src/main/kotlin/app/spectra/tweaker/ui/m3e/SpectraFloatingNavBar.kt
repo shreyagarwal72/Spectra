@@ -3,6 +3,10 @@
 // (EssentialsFloatingToolbar.kt, MIT, sameerasw.com).
 package app.spectra.tweaker.ui.m3e
 
+import top.yukonga.miuix.kmp.blur.LayerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
+import top.yukonga.miuix.kmp.glass.glass
+import top.yukonga.miuix.kmp.material.GlassShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material3.SmallFloatingActionButton
@@ -162,6 +166,7 @@ fun SpectraFloatingNavBar(
     onSearch: () -> Unit,
     onAi: () -> Unit,
     modifier: Modifier = Modifier,
+    glassBackdrop: LayerBackdrop? = null,
 ) {
     val view = LocalView.current
     val tick: () -> Unit = {
@@ -172,10 +177,32 @@ fun SpectraFloatingNavBar(
     val scheme = MaterialTheme.colorScheme
     val amoled = LocalAmoledEnabled.current
 
-    val toolbarContainer = scheme.primary
-    val toolbarContent = if (amoled) Color.Black else scheme.background
-    val pillColor = toolbarContent
-    val selectedContent = scheme.primary
+    // Miuix: a neutral bar with an accent pill. Layout and behaviour are the same in every style.
+    val miuix = app.spectra.tweaker.ui.kit.isMiuix()
+    val neutralBar = miuix
+    val glassBar = miuix && glassBackdrop != null
+    val barGlass = if (glassBackdrop != null && glassBar) {
+        Modifier.outsetSurface(
+            4.dp,
+            Modifier.glass(
+                backdrop = glassBackdrop,
+                shape = remember { GlassShape(28.dp) },
+                material = GlassTopAppBarDefaults.buttonMaterial(),
+                stroke = GlassTopAppBarDefaults.buttonStroke(),
+                shading = false,
+            ),
+        ).padding(4.dp)
+    } else {
+        Modifier
+    }
+    val toolbarContainer = if (glassBar) Color.Transparent else if (neutralBar) scheme.surfaceContainer else scheme.primary
+    val toolbarContent = when {
+        neutralBar -> scheme.onSurface
+        amoled -> Color.Black
+        else -> scheme.background
+    }
+    val pillColor = if (neutralBar) scheme.primary else toolbarContent
+    val selectedContent = if (neutralBar) scheme.onPrimary else scheme.primary
 
     val isDetail = detailTitle != null
     val routeIndex = when (currentRoute) {
@@ -410,7 +437,7 @@ fun SpectraFloatingNavBar(
                 }
             },
             content = {
-                SharedTransitionLayout {
+                SharedTransitionLayout(barGlass) {
                     AnimatedContent(
                         targetState = isDetail,
                         transitionSpec = {
