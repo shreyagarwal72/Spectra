@@ -271,6 +271,7 @@ class MainActivity : ComponentActivity() {
                 var showWelcome by rememberSaveable { mutableStateOf(false) }
                 var welcomeIsUpdate by rememberSaveable { mutableStateOf(false) }
                 var welcomePreviousVersion by rememberSaveable { mutableStateOf("") }
+                var welcomeLeaving by remember { mutableStateOf(false) }
                 var showRatingPrompt by rememberSaveable { mutableStateOf(false) }
                 var ratingPromptChecked by rememberSaveable { mutableStateOf(false) }
 
@@ -331,7 +332,7 @@ class MainActivity : ComponentActivity() {
 
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(SnowWind.connection).spectraTapSounds()) {
                     AnimatedVisibility(
-                        visible = welcomeDecided && !showWelcome,
+                        visible = welcomeDecided && (!showWelcome || welcomeLeaving),
                         enter = fadeIn(tween(300)),
                         modifier = Modifier.graphicsLayer {
                             val p = if (launchPlaying) homeReveal.floatValue else 1f
@@ -369,6 +370,10 @@ class MainActivity : ComponentActivity() {
                         WelcomeScreen(
                             isUpdate = welcomeIsUpdate,
                             previousVersionName = welcomePreviousVersion.ifEmpty { null },
+                            onLeaving = {
+                                launchPlaying = false
+                                welcomeLeaving = true
+                            },
                             onFinished = {
                                 showWelcome = false
                                 scope.launch { AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) }

@@ -1,6 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.R
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asComposePath
+import androidx.graphics.shapes.Morph
+import androidx.graphics.shapes.toPath
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -24,8 +46,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -132,15 +152,16 @@ import kotlinx.coroutines.withContext
 fun WelcomeScreen(
     isUpdate: Boolean,
     previousVersionName: String?,
+    onLeaving: () -> Unit,
     onFinished: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val exit = remember { Animatable(0f) }
+    val noMotion = rememberReduceMotion()
     var exiting by remember { mutableStateOf(false) }
     var showAdbDialog by rememberSaveable { mutableStateOf(false) }
-    val pager = rememberPagerState { PAGE_COUNT }
-    val page = pager.currentPage
+    var page by rememberSaveable { mutableStateOf(0) }
 
     val notes by produceState(emptyList<ReleaseNote>(), isUpdate, previousVersionName) {
         if (isUpdate) {
@@ -153,14 +174,30 @@ fun WelcomeScreen(
     fun dismiss() {
         if (exiting) return
         exiting = true
+        // Home has to be composed underneath before the hole opens.
+        onLeaving()
         scope.launch {
-            exit.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+            if (!noMotion) exit.animateTo(1f, tween(560, easing = FastOutSlowInEasing))
             onFinished()
         }
     }
 
     fun goTo(target: Int) {
-        scope.launch { pager.animateScrollToPage(target) }
+        page = target
+    }
+
+    var menu by remember { mutableStateOf(false) }
+    val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val result = runCatching {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                }
+                restoreSettings(text)
+            }
+            val message = if (result.isSuccess) R.string.welcome_restored else R.string.welcome_restore_failed
+            SpectraSounds.toastText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+        }
     }
 
     BackHandler { if (!isUpdate && page > 0) goTo(page - 1) else dismiss() }
@@ -169,9 +206,16 @@ fun WelcomeScreen(
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer {
-                    alpha = 1f - exit.value
-                    translationY = -exit.value * size.height * 0.25f
+                .drawWithContent {
+                    if (exit.value == 0f) {
+                        drawContent()
+                    } else {
+                        // A growing circle cut out of this screen shows Home through it.
+                        val centre = Offset(size.width / 2f, size.height * 0.92f)
+                        val radius = exit.value * kotlin.math.hypot(size.width, size.height)
+                        val hole = Path().apply { addOval(androidx.compose.ui.geometry.Rect(centre, radius)) }
+                        clipPath(hole, ClipOp.Difference) { this@drawWithContent.drawContent() }
+                    }
                 },
         ) {
             PetalPageBackground(pageKey = "spectra_onboarding", modifier = Modifier.fillMaxSize())
@@ -191,35 +235,58 @@ fun WelcomeScreen(
                             progress = { (page + 1f) / PAGE_COUNT },
                             modifier = Modifier.weight(1f).padding(end = 12.dp).semantics { contentDescription = pageLabel },
                         )
-                        TextButton(onClick = ::dismiss) { Text(stringResource(R.string.welcome_skip), style = PetalText.button) }
+                        HeaderPill(page, onSkip = ::dismiss, onBack = { goTo(page - 1) })
                     }
-                    HorizontalPager(state = pager, modifier = Modifier.weight(1f).widthIn(max = 600.dp)) { index ->
+                    AnimatedContent(
+                        targetState = page,
+                        transitionSpec = {
+                            // Forward grows out of the button; back shrinks into it.
+                            val origin = TransformOrigin(0.5f, 1f)
+                            val move = spring<Float>(dampingRatio = 0.85f, stiffness = 380f)
+                            val transform = if (noMotion) {
+                                fadeIn() togetherWith fadeOut()
+                            } else if (targetState > initialState) {
+                                (scaleIn(move, 0.2f, origin) + fadeIn()) togetherWith fadeOut()
+                            } else {
+                                fadeIn() togetherWith (scaleOut(move, 0.2f, origin) + fadeOut())
+                            }
+                            transform.targetContentZIndex = targetState.toFloat()
+                            transform
+                        },
+                        modifier = Modifier.weight(1f).widthIn(max = 600.dp),
+                        label = "page",
+                    ) { index ->
                         // Every page scrolls, so large text and small screens never cut anything off.
                         Column(
                             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
+                            StaggeredItem(1) {
+                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             when (index) {
-                                0 -> HelloPage()
+                                0 -> HelloPage(onRestore = { restore.launch(arrayOf("application/json", "*/*")) })
                                 1 -> ChoicesPage()
                                 2 -> SetupPage(onAdb = { showAdbDialog = true })
                                 else -> DonePage(onFix = { goTo(2) })
+                            }
+                            }
                             }
                         }
                     }
                 }
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
                 ) {
-                    if (!isUpdate && page > 0) {
-                        PetalTonalButton(onClick = { goTo(page - 1) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.welcome_back), style = PetalText.button)
-                        }
-                    }
-                    PetalButton(
+                    val split = !isUpdate && page < PAGE_COUNT - 1
+                    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    val pressed by press.collectIsPressedAsState()
+                    val outer by animateDpAsState(if (pressed && !noMotion) 12.dp else 28.dp, spring(dampingRatio = 0.6f), label = "squish")
+                    androidx.compose.material3.Button(
+                        interactionSource = press,
                         onClick = { if (isUpdate || page == PAGE_COUNT - 1) dismiss() else goTo(page + 1) },
+                        shape = if (split) RoundedCornerShape(outer, 6.dp, 6.dp, outer) else RoundedCornerShape(outer),
                         modifier = Modifier.weight(1f).heightIn(min = 56.dp),
                     ) {
                         Text(
@@ -230,6 +297,28 @@ fun WelcomeScreen(
                             },
                             style = PetalText.button,
                         )
+                    }
+                    if (!isUpdate && page < PAGE_COUNT - 1) {
+                        Box {
+                            val more = stringResource(R.string.welcome_more)
+                            androidx.compose.material3.FilledTonalButton(
+                                onClick = { menu = true },
+                                shape = RoundedCornerShape(6.dp, 28.dp, 28.dp, 6.dp),
+                                modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = more },
+                            ) {
+                                Text("▾", style = PetalText.button)
+                            }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.welcome_skip)) },
+                                    onClick = { menu = false; dismiss() },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.welcome_restore)) },
+                                    onClick = { menu = false; restore.launch(arrayOf("application/json", "*/*")) },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -242,6 +331,7 @@ fun WelcomeScreen(
 }
 
 private const val PAGE_COUNT = 4
+private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
 
 private val DisplayFamily by lazy {
     VariableFontFactory.flexFamily(FontAxes(weight = 900f, width = 130f, opsz = 72f), 72f)
@@ -292,9 +382,19 @@ private fun PageHeading(text: String) {
 }
 
 @Composable
-private fun HelloPage() {
+private fun HelloPage(onRestore: () -> Unit) {
     Greeting()
-    PrismArt(Modifier.fillMaxWidth().widthIn(max = 360.dp).aspectRatio(1f))
+    val still = rememberReduceMotion()
+    val angle = remember { Animatable(0f) }
+    LaunchedEffect(still) {
+        if (!still) angle.animateTo(360f, infiniteRepeatable(tween(24000, easing = LinearEasing)))
+    }
+    Box(Modifier.fillMaxWidth().widthIn(max = 320.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
+        MorphingBackdrop(still, Modifier.fillMaxSize().graphicsLayer { rotationZ = angle.value })
+        val pop = remember { Animatable(if (still) 1f else 0.4f) }
+        LaunchedEffect(still) { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 200f)) }
+        PrismArt(Modifier.fillMaxSize(0.72f).graphicsLayer { scaleX = pop.value; scaleY = pop.value })
+    }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sized from the width, so the name always stays on one line.
         val size = with(LocalDensity.current) { (maxWidth / 10f).toSp() }
@@ -314,6 +414,80 @@ private fun HelloPage() {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
+    StaggeredItem(2) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.language_title), style = PetalText.sectionHeader, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+            app.spectra.tweaker.ui.m3e.SpectraLanguagePicker()
+        }
+    }
+    StaggeredItem(4) {
+        TextButton(onClick = onRestore, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.welcome_restore), style = PetalText.button)
+        }
+    }
+}
+
+/** Language on the first page, Skip in the middle, Back on the last. */
+@Composable
+private fun HeaderPill(page: Int, onSkip: () -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val languages = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish")
+    val current = app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)
+    Box {
+        PetalTonalButton(
+            onClick = {
+                when (page) {
+                    0 -> open = true
+                    PAGE_COUNT - 1 -> onBack()
+                    else -> onSkip()
+                }
+            },
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Text(
+                when (page) {
+                    0 -> languages.firstOrNull { it.first == current }?.second ?: languages[0].second
+                    PAGE_COUNT - 1 -> stringResource(R.string.welcome_back)
+                    else -> stringResource(R.string.welcome_skip)
+                },
+                style = PetalText.button,
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            languages.forEach { (tag, name) ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = { open = false; app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag) },
+                )
+            }
+        }
+    }
+}
+
+/** Flows between M3E shapes forever. Holds the first shape when motion is reduced. */
+@Composable
+private fun MorphingBackdrop(still: Boolean, modifier: Modifier) {
+    val morphs = remember {
+        val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst, MaterialShapes.Clover8Leaf)
+        shapes.indices.map { Morph(shapes[it], shapes[(it + 1) % shapes.size]) }
+    }
+    val phase = remember { Animatable(0f) }
+    LaunchedEffect(still) {
+        if (still) {
+            phase.snapTo(0f)
+        } else {
+            phase.animateTo(morphs.size.toFloat(), infiniteRepeatable(tween(2400 * morphs.size, easing = LinearEasing)))
+        }
+    }
+    val color = MaterialTheme.colorScheme.surfaceContainerHigh
+    Canvas(modifier) {
+        val step = phase.value.toInt() % morphs.size
+        val path = morphs[step].toPath(phase.value % 1f)
+        // MaterialShapes are defined in a 1 x 1 box.
+        path.transform(android.graphics.Matrix().apply { setScale(size.width, size.height) })
+        drawPath(path.asComposePath(), color)
+    }
 }
 
 /** One greeting at a time, rolling upward inside a fixed height. */
@@ -362,7 +536,27 @@ private fun DonePage(onFix: () -> Unit) {
             delay(1000)
         }
     }
+    val themeMode by remember { AppPreferences.get(AppPreferences.DARK_THEME, 0) }.collectAsState(0)
+    val still = rememberReduceMotion()
+    val burst = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(still) { burst.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 180f)) }
+    Box(Modifier.size(160.dp).graphicsLayer { scaleX = burst.value; scaleY = burst.value }, contentAlignment = Alignment.Center) {
+        MorphingBackdrop(still, Modifier.fillMaxSize())
+        Icon(SpectraIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(64.dp))
+    }
     PageHeading(stringResource(R.string.welcome_all_set))
+    val theme = stringResource(
+        when (themeMode) {
+            1, 4 -> R.string.welcome_light
+            2, 3 -> R.string.welcome_dark
+            else -> R.string.language_system
+        },
+    )
+    Text(
+        stringResource(R.string.welcome_theme) + ": " + theme,
+        style = PetalText.rowSubtitle,
+        modifier = Modifier.padding(bottom = 12.dp),
+    )
     val titles = listOf("Shizuku", stringResource(R.string.welcome_accessibility), stringResource(R.string.welcome_overlay))
     PetalGroup(rowCount = 3) { index, position ->
         PetalGroupRow(
@@ -441,18 +635,21 @@ private fun ChoicesPage() {
     val dynamicColor by remember { AppPreferences.get(AppPreferences.DYNAMIC_COLOR, true) }.collectAsState(true)
 
     PageHeading(stringResource(R.string.welcome_make_yours))
-    Text(stringResource(R.string.language_title), style = PetalText.sectionHeader)
-    app.spectra.tweaker.ui.m3e.SpectraLanguagePicker()
+    StaggeredItem(2) { HomePreview(bento) }
+    val amoled by remember { AppPreferences.get(AppPreferences.AMOLED_ENABLED, false) }.collectAsState(false)
+    val haptics by remember { AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false) }.collectAsState(false)
+    val sounds by remember { AppPreferences.get(AppPreferences.TAP_SOUND_ENABLED, false) }.collectAsState(false)
+    var showMore by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.welcome_home_layout), style = PetalText.sectionHeader)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LayoutChoice(stringResource(R.string.welcome_list), isBento = false, selected = !bento, Modifier.weight(1f)) {
-                scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, false) }
-            }
-            LayoutChoice(stringResource(R.string.welcome_bento), isBento = true, selected = bento, Modifier.weight(1f)) {
-                scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, true) }
-            }
-        }
+        ExpressiveButtonGroup(
+            items = listOf(
+                ExpressiveSegmentItem("list", stringResource(R.string.welcome_list)),
+                ExpressiveSegmentItem("grid", stringResource(R.string.welcome_bento)),
+            ),
+            selectedId = if (bento) "grid" else "list",
+            onItemSelected = { id -> scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, id == "grid") } },
+        )
         if (bento) {
             Text(stringResource(R.string.welcome_bento_colors), style = PetalText.sectionHeader)
             ExpressiveButtonGroup(
@@ -481,6 +678,42 @@ private fun ChoicesPage() {
                 onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.DYNAMIC_COLOR, it) } },
             )
         }
+        PetalSettingsToggleRow(
+            title = stringResource(R.string.welcome_amoled),
+            subtitle = stringResource(R.string.welcome_amoled_desc),
+            icon = SpectraIcons.Palette,
+            checked = amoled,
+            onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AMOLED_ENABLED, it) } },
+        )
+        TextButton(onClick = { showMore = !showMore }) {
+            Text(stringResource(R.string.welcome_more), style = PetalText.button)
+        }
+        if (showMore) {
+            val launch by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, "SPECTRUM") }.collectAsState("SPECTRUM")
+            Text(stringResource(R.string.welcome_launch_animation), style = PetalText.sectionHeader)
+            app.spectra.tweaker.ui.m3e.SpectraChoiceGrid(
+                choices = listOf(
+                    app.spectra.tweaker.ui.m3e.SpectraChoice("DEPTH", stringResource(R.string.welcome_launch_depth)),
+                    app.spectra.tweaker.ui.m3e.SpectraChoice("SPECTRUM", stringResource(R.string.welcome_launch_spectrum)),
+                ),
+                selectedId = launch,
+                onSelect = { scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, it) } },
+            )
+            PetalSettingsToggleRow(
+                title = stringResource(R.string.welcome_haptics),
+                subtitle = stringResource(R.string.welcome_haptics_desc),
+                icon = SpectraIcons.TouchApp,
+                checked = haptics,
+                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, it) } },
+            )
+            PetalSettingsToggleRow(
+                title = stringResource(R.string.welcome_sounds),
+                subtitle = stringResource(R.string.welcome_sounds_desc),
+                icon = SpectraIcons.Tune,
+                checked = sounds,
+                onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.TAP_SOUND_ENABLED, it) } },
+            )
+        }
         Text(
             stringResource(R.string.welcome_later),
             style = PetalText.rowSubtitle,
@@ -490,39 +723,28 @@ private fun ChoicesPage() {
     }
 }
 
-/** A small drawing of the two home layouts. */
+/** Miniature Home. It uses theme colors, so theme choices show at once. */
 @Composable
-private fun LayoutChoice(label: String, isBento: Boolean, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun HomePreview(bento: Boolean) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) scheme.primaryContainer else scheme.surfaceContainer)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.widthIn(max = 220.dp).fillMaxWidth().padding(bottom = 16.dp)
+            .clip(RoundedCornerShape(28.dp)).background(scheme.background)
+            .background(scheme.surfaceContainerLow.copy(alpha = 0.5f)).padding(14.dp).animateContentSize(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val block = scheme.primary.copy(alpha = 0.55f)
-        Canvas(Modifier.fillMaxWidth().aspectRatio(0.9f)) {
-            val gap = size.width * 0.04f
-            val half = (size.width - gap) / 2f
-            fun tile(x: Float, y: Float, w: Float, h: Float) =
-                drawRoundRect(block, Offset(x, y), Size(w, h), CornerRadius(gap * 2f))
-            if (isBento) {
-                val row = (size.height - 3 * gap) / 4f
-                tile(0f, 0f, size.width, row)
-                tile(0f, row + gap, half, 2 * row + gap)
-                tile(half + gap, row + gap, half, row)
-                tile(half + gap, 2 * (row + gap), half, row)
-                tile(0f, 3 * (row + gap), half, row)
-                tile(half + gap, 3 * (row + gap), half, row)
-            } else {
-                val row = (size.height - 5 * gap) / 6f
-                repeat(6) { tile(0f, it * (row + gap), size.width, row) }
+        Text("Spectra", style = PetalText.sectionHeader, color = scheme.primary)
+        val tile = Modifier.height(28.dp).clip(RoundedCornerShape(10.dp))
+        if (bento) {
+            repeat(2) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.weight(1f).then(tile).background(scheme.primaryContainer))
+                    Box(Modifier.weight(1f).then(tile).background(scheme.secondaryContainer))
+                }
             }
+        } else {
+            repeat(3) { Box(Modifier.fillMaxWidth().then(tile).background(scheme.surfaceContainerHighest)) }
         }
-        Text(label, style = PetalText.chip, textAlign = TextAlign.Center)
     }
 }
 
@@ -542,7 +764,61 @@ private fun SetupPage(onAdb: () -> Unit) {
         }
     }
 
+    var notifications by remember { mutableStateOf(PermissionManager.hasPostNotifications(context)) }
+    var installed by remember { mutableStateOf(false) }
+    var running by remember { mutableStateOf(false) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifications = it }
+    LaunchedEffect(Unit) {
+        while (true) {
+            installed = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE) != null
+            running = PermissionManager.isShizukuRunning()
+            notifications = PermissionManager.hasPostNotifications(context)
+            delay(1000)
+        }
+    }
+
     PageHeading(stringResource(R.string.welcome_almost))
+    val grantScope = rememberCoroutineScope()
+    var granting by remember { mutableStateOf(false) }
+    val step = when {
+        shizuku -> 3
+        running -> 2
+        installed -> 1
+        else -> 0
+    }
+    PetalGroupContainerCard {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Shizuku", style = PetalText.sectionHeader)
+            androidx.compose.material3.LinearWavyProgressIndicator(progress = { step / 3f }, modifier = Modifier.fillMaxWidth())
+            Text(
+                stringResource(
+                    when (step) {
+                        0 -> R.string.welcome_shizuku_get
+                        1 -> R.string.welcome_start_shizuku
+                        2 -> R.string.welcome_shizuku_desc
+                        else -> R.string.welcome_granted
+                    },
+                ),
+                style = PetalText.rowSubtitle,
+            )
+            if (step < 3) {
+                PetalButton(
+                    onClick = {
+                        runCatching {
+                            when (step) {
+                                0 -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
+                                1 -> context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)?.let(context::startActivity)
+                                else -> PermissionManager.requestShizukuPermission(context)
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.welcome_fix), style = PetalText.button)
+                }
+            }
+        }
+    }
     Text(
         stringResource(R.string.welcome_optional),
         style = PetalText.rowSubtitle,
@@ -553,23 +829,19 @@ private fun SetupPage(onAdb: () -> Unit) {
         val granted = when (index) {
             0 -> accessibility
             1 -> overlay
-            else -> shizuku
+            else -> notifications
         }
         val (icon, title, subtitle) = when (index) {
             0 -> Triple(SpectraIcons.TouchApp, stringResource(R.string.welcome_accessibility), stringResource(R.string.welcome_accessibility_desc))
             1 -> Triple(SpectraIcons.Tune, stringResource(R.string.welcome_overlay), stringResource(R.string.welcome_overlay_desc))
-            else -> Triple(SpectraIcons.Terminal, "Shizuku", stringResource(R.string.welcome_shizuku_desc))
+            else -> Triple(SpectraIcons.Notifications, stringResource(R.string.welcome_notifications), stringResource(R.string.welcome_notifications_desc))
         }
         val fix: () -> Unit = {
             runCatching {
                 when (index) {
                     0 -> PermissionManager.openAccessibilitySettings(context)
                     1 -> PermissionManager.openOverlaySettings(context)
-                    else -> if (PermissionManager.isShizukuRunning()) {
-                        PermissionManager.requestShizukuPermission(context)
-                    } else {
-                        SpectraSounds.toastText(context, context.getString(R.string.welcome_start_shizuku), Toast.LENGTH_SHORT).show()
-                    }
+                    else -> askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
             Unit
@@ -580,49 +852,65 @@ private fun SetupPage(onAdb: () -> Unit) {
             subtitle = if (granted) stringResource(R.string.welcome_granted) else subtitle,
             position = position,
             onClick = { if (!granted) fix() },
+            iconContainer = if (granted) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
+            iconTint = if (granted) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
             trailing = {
-                if (granted) {
-                    Icon(SpectraIcons.Check, contentDescription = stringResource(R.string.welcome_granted), tint = MaterialTheme.colorScheme.primary)
+                AnimatedContent(
+                    targetState = granted,
+                    transitionSpec = {
+                        (scaleIn(spring(dampingRatio = 0.5f)) + fadeIn()) togetherWith (scaleOut() + fadeOut())
+                    },
+                    label = "allow",
+                ) { done ->
+                if (done) {
+                    Icon(SpectraIcons.Check, contentDescription = stringResource(R.string.welcome_granted), tint = MaterialTheme.colorScheme.tertiary)
                 } else {
                     PetalTonalButton(onClick = fix) { Text(stringResource(R.string.welcome_fix), style = PetalText.button) }
                 }
+                }
             },
         )
+    }
+    if (shizuku) {
+        PetalButton(
+            onClick = {
+                if (!granting) grantScope.launch {
+                    granting = true
+                    withContext(Dispatchers.IO) {
+                        app.spectra.tweaker.shizuku.ShizukuProcessHelper.runCommand(
+                            PermissionManager.buildGrantAllShellScript(context.packageName),
+                        )
+                    }
+                    granting = false
+                }
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Text(stringResource(R.string.welcome_grant_all), style = PetalText.button)
+        }
     }
     TextButton(onClick = onAdb) { Text(stringResource(R.string.welcome_adb), style = PetalText.button) }
 }
 
 @Composable
 private fun UpdateNotes(notes: List<ReleaseNote>, modifier: Modifier) {
-    val scope = rememberCoroutineScope()
-    val bento by remember { AppPreferences.get(AppPreferences.HOME_BENTO_BETA, false) }.collectAsState(true)
-    var tried by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = modifier.widthIn(max = 600.dp).fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        item(key = "hero") {
+            Box(Modifier.size(160.dp), contentAlignment = Alignment.Center) {
+                MorphingBackdrop(rememberReduceMotion(), Modifier.fillMaxSize())
+                PrismArt(Modifier.fillMaxSize(0.7f))
+            }
+        }
         item(key = "title") {
             StaggeredItem(1) { PageHeading(stringResource(R.string.welcome_whats_new, BuildConfig.VERSION_NAME)) }
         }
         notes.firstOrNull()?.name?.let { updateName ->
             item(key = "chip") { StaggeredItem(2) { UpdateNameChip(updateName) } }
-        }
-        // Existing users never see the first-run pages, so offer the new home here.
-        if (!bento || tried) {
-            item(key = "bento") {
-                PetalSettingsToggleRow(
-                    title = stringResource(R.string.welcome_try_bento),
-                    subtitle = stringResource(R.string.welcome_try_bento_desc),
-                    icon = SpectraIcons.Dashboard,
-                    checked = bento,
-                    onCheckedChange = {
-                        tried = true
-                        scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, it) }
-                    },
-                )
-            }
         }
         itemsIndexed(notes, key = { _, note -> note.version }) { index, note ->
             StaggeredItem(index + 3) { VersionCard(note) }
