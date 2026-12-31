@@ -20,7 +20,7 @@ object AppIconManager {
         val seasonal: Boolean = false,
     ) {
         PRISM("IconPrism", "Prism", app.spectra.tweaker.R.mipmap.ic_launcher, isDefault = true),
-        MONOGRAM("IconMonogram", "Monogram", app.spectra.tweaker.R.mipmap.ic_launcher_monogram),
+        MONOGRAM("IconMonogram", "Light Loop", app.spectra.tweaker.R.mipmap.ic_launcher_monogram),
         PINWHEEL("IconPinwheel", "Pinwheel", app.spectra.tweaker.R.mipmap.ic_launcher_pinwheel),
         FROST("IconFrost", "Frost Prism", app.spectra.tweaker.R.mipmap.ic_launcher_frost, seasonal = true),
         CHRISTMAS("IconChristmas", "Christmas", app.spectra.tweaker.R.mipmap.ic_launcher_christmas, seasonal = true),

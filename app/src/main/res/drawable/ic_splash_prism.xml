@@ -18,14 +18,13 @@
     <!-- Center Spectra Prism -->
     <group
         android:name="prism"
-        android:pivotX="44"
-        android:pivotY="54">
+        android:pivotX="47"
+        android:pivotY="55">
         <path
             android:fillColor="@color/spectra_splash_prism"
-            android:pathData="M44,33 L27,67 L61,67 Z"
+            android:pathData="M47,36 L33,65 L61,65 Z"
             android:strokeColor="@color/spectra_splash_prism"
-            android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:strokeWidth="10" />
+            android:strokeWidth="9" />
     </group>
 </vector>

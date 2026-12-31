@@ -111,6 +111,7 @@ fun SpectraScaffold(
     onBack: (() -> Unit)? = null,
     headerActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
     headerBottomContent: (@Composable ColumnScope.() -> Unit)? = null,
+    customHeader: (@Composable (containerAlpha: Float) -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     bottomBar: (@Composable () -> Unit)? = null,
@@ -127,6 +128,7 @@ fun SpectraScaffold(
             onBack = onBack,
             headerActions = headerActions,
             headerBottomContent = headerBottomContent,
+            customHeader = customHeader,
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
             bottomBar = bottomBar,
@@ -141,13 +143,17 @@ fun SpectraScaffold(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                ExpressiveHeader(
-                    title = title,
-                    subtitle = subtitle,
-                    onBack = onBack,
-                    actions = headerActions,
-                    bottomContent = headerBottomContent,
-                )
+                if (customHeader != null) {
+                    customHeader(1f)
+                } else {
+                    ExpressiveHeader(
+                        title = title,
+                        subtitle = subtitle,
+                        onBack = onBack,
+                        actions = headerActions,
+                        bottomContent = headerBottomContent,
+                    )
+                }
             },
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
@@ -199,6 +205,7 @@ private fun SpectraOverlayScaffold(
     onBack: (() -> Unit)?,
     headerActions: @Composable RowScope.() -> Unit,
     headerBottomContent: (@Composable ColumnScope.() -> Unit)?,
+    customHeader: (@Composable (containerAlpha: Float) -> Unit)? = null,
     floatingActionButton: @Composable () -> Unit,
     snackbarHost: @Composable () -> Unit,
     bottomBar: (@Composable () -> Unit)?,
@@ -270,14 +277,18 @@ private fun SpectraOverlayScaffold(
                     }
                 },
         ) {
-            ExpressiveHeader(
-                title = title,
-                subtitle = subtitle,
-                onBack = onBack,
-                actions = headerActions,
-                bottomContent = headerBottomContent,
-                containerAlpha = headerAlpha,
-            )
+            if (customHeader != null) {
+                customHeader(headerAlpha)
+            } else {
+                ExpressiveHeader(
+                    title = title,
+                    subtitle = subtitle,
+                    onBack = onBack,
+                    actions = headerActions,
+                    bottomContent = headerBottomContent,
+                    containerAlpha = headerAlpha,
+                )
+            }
         }
     }
 }

@@ -333,44 +333,55 @@ fun HomeScreen(navController: NavController) {
 
     val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
 
-    SpectraScaffold(
-        title = "Spectra",
-        subtitle = if (winter) "Happy holidays" else "${visibleFeatures.size} system tweaks ready",
-        pageKey = "spectra_home",
-        headerActions = {
-            if (glass) {
-                HeaderActionIcon(
+    val homeHeaderActions = buildList {
+        if (glass) {
+            add(
+                HomeHeaderAction(
                     icon = Icons.Rounded.Settings,
                     contentDescription = "Settings",
                     onClick = { navController.navigate(Screen.Settings.route) { launchSingleTop = true } },
                 )
-            }
-            HeaderActionIcon(
+            )
+        }
+        add(
+            HomeHeaderAction(
                 icon = if (bentoHome) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
                 contentDescription = if (bentoHome) "Switch to list view" else "Switch to grid view",
-                preset = ExpressiveButtonPreset.COOKIE,
                 onClick = {
                     selectedCategory = "All"
                     scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, !bentoHome) }
                 },
             )
-            HeaderActionIcon(
+        )
+        add(
+            HomeHeaderAction(
                 icon = Icons.Rounded.Visibility,
                 contentDescription = "Visible Features",
-                preset = ExpressiveButtonPreset.COOKIE,
                 onClick = { navController.navigate(Screen.VisibleFeatures.route) },
             )
+        )
+    }
+
+    SpectraScaffold(
+        title = "Spectra",
+        pageKey = "spectra_home",
+        customHeader = { alpha ->
+            SpectraHomeHeader(
+                title = "Spectra",
+                actions = homeHeaderActions,
+                containerAlpha = alpha,
+                bottomContent = if (searchActive) {
+                    {
+                        SpectraSearchField(
+                            query = searchQuery,
+                            onQueryChange = { SpectraSearchState.query = it },
+                            placeholder = "Search gestures, audio, system…",
+                            autoFocus = true,
+                        )
+                    }
+                } else null,
+            )
         },
-        headerBottomContent = if (searchActive) {
-            {
-                SpectraSearchField(
-                    query = searchQuery,
-                    onQueryChange = { SpectraSearchState.query = it },
-                    placeholder = "Search gestures, audio, system…",
-                    autoFocus = true,
-                )
-            }
-        } else null,
         snackbarHost = { PetalSnackbarHost(snackbarHostState, contentBehindNavBar = true) },
         contentBehindNavBar = true,
     ) { padding ->
