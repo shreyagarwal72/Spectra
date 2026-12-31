@@ -126,4 +126,24 @@
         <item>Non-whitelisted freeze karein</item>
         <item>Screen lock karein</item>
     </string-array>
+    <string name="welcome_meet">Spectra se milein.</string>
+    <string name="welcome_all_set">Sab taiyaar hai</string>
+    <string name="welcome_not_set">Set nahi hai</string>
+    <string name="welcome_shizuku_get">Shizuku app lein</string>
+    <string name="welcome_notifications">Notifications</string>
+    <string name="welcome_notifications_desc">Spectra ke alerts dikhayein</string>
+    <string name="welcome_restore">Backup restore karein</string>
+    <string name="welcome_restored">Settings restore ho gayi</string>
+    <string name="welcome_restore_failed">Restore nahi hua</string>
+    <string name="welcome_more">Aur options</string>
+    <string name="welcome_amoled">AMOLED black</string>
+    <string name="welcome_amoled_desc">Dark mode mein pura black</string>
+    <string name="welcome_haptics">Haptics</string>
+    <string name="welcome_haptics_desc">Touch par vibration</string>
+    <string name="welcome_sounds">Sounds</string>
+    <string name="welcome_sounds_desc">Tap sound chalayein</string>
+    <string name="welcome_grant_all">Shizuku se sab allow karein</string>
+    <string name="welcome_launch_animation">Launch animation</string>
+    <string name="welcome_launch_depth">Depth</string>
+    <string name="welcome_launch_spectrum">Spectrum</string>
 </resources>

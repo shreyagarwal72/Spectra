@@ -126,4 +126,24 @@
         <item>श्वेतसूची से बाहर के फ़्रीज़ करें</item>
         <item>स्क्रीन लॉक करें</item>
     </string-array>
+    <string name="welcome_meet">Spectra से मिलें।</string>
+    <string name="welcome_all_set">सब तैयार है</string>
+    <string name="welcome_not_set">सेट नहीं है</string>
+    <string name="welcome_shizuku_get">Shizuku ऐप पाएँ</string>
+    <string name="welcome_notifications">सूचनाएँ</string>
+    <string name="welcome_notifications_desc">Spectra के अलर्ट दिखाएँ</string>
+    <string name="welcome_restore">बैकअप वापस लाएँ</string>
+    <string name="welcome_restored">सेटिंग वापस आ गईं</string>
+    <string name="welcome_restore_failed">रीस्टोर नहीं हुआ</string>
+    <string name="welcome_more">और विकल्प</string>
+    <string name="welcome_amoled">AMOLED काला</string>
+    <string name="welcome_amoled_desc">डार्क मोड में पूरा काला</string>
+    <string name="welcome_haptics">हैप्टिक्स</string>
+    <string name="welcome_haptics_desc">छूने पर कंपन</string>
+    <string name="welcome_sounds">आवाज़ें</string>
+    <string name="welcome_sounds_desc">टैप की आवाज़ चलाएँ</string>
+    <string name="welcome_grant_all">Shizuku से सब अनुमति दें</string>
+    <string name="welcome_launch_animation">लॉन्च एनिमेशन</string>
+    <string name="welcome_launch_depth">डेप्थ</string>
+    <string name="welcome_launch_spectrum">स्पेक्ट्रम</string>
 </resources>

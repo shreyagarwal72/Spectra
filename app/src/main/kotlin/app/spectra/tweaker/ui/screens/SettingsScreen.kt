@@ -147,7 +147,7 @@ fun SettingsScreen(navController: NavController) {
     val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
     val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
     val uiStyleName by rememberCachedPref(AppPreferences.UI_STYLE, "M3E")
-    val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "SPECTRUM")
+    val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "M3E")
     val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
     val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
     val sfxTaps by rememberCachedPref(AppPreferences.SFX_TAPS, true)
@@ -256,24 +256,7 @@ fun SettingsScreen(navController: NavController) {
                 val text = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText() ?: ""
                 }
-                val json = JSONObject(text)
-                if (json.has("dynamic_color")) AppPreferences.set(AppPreferences.DYNAMIC_COLOR, json.getBoolean("dynamic_color"))
-                if (json.has("dark_theme")) AppPreferences.set(AppPreferences.DARK_THEME, json.getInt("dark_theme"))
-                if (json.has("amoled_enabled")) AppPreferences.set(AppPreferences.AMOLED_ENABLED, json.getBoolean("amoled_enabled"))
-                if (json.has("bloom_enabled")) AppPreferences.set(AppPreferences.BLOOM_ENABLED, json.getBoolean("bloom_enabled"))
-                if (json.has("ui_style")) AppPreferences.set(AppPreferences.UI_STYLE, json.getString("ui_style"))
-                if (json.has("app_font")) AppPreferences.set(AppPreferences.APP_FONT, json.getString("app_font"))
-                if (json.has("launch_animation_style")) AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, json.getString("launch_animation_style"))
-                if (json.has("font_preset")) AppPreferences.set(AppPreferences.FONT_PRESET, json.getString("font_preset"))
-                if (json.has("color_style")) AppPreferences.set(AppPreferences.COLOR_STYLE, json.getString("color_style"))
-                if (json.has("custom_primary_color")) AppPreferences.set(AppPreferences.CUSTOM_PRIMARY_COLOR, json.getString("custom_primary_color"))
-                if (json.has("icon_style_solid")) AppPreferences.set(AppPreferences.ICON_STYLE_SOLID, json.getBoolean("icon_style_solid"))
-                if (json.has("legacy_slider_ui")) AppPreferences.set(AppPreferences.LEGACY_SLIDER_UI, json.getBoolean("legacy_slider_ui"))
-                if (json.has("shake_torch_enabled")) AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, json.getBoolean("shake_torch_enabled"))
-                if (json.has("twist_camera_enabled")) AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, json.getBoolean("twist_camera_enabled"))
-                if (json.has("custom_haptics_enabled")) AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, json.getBoolean("custom_haptics_enabled"))
-                if (json.has("double_tap_back_enabled")) AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_ENABLED, json.getBoolean("double_tap_back_enabled"))
-                if (json.has("flip_dnd_enabled")) AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, json.getBoolean("flip_dnd_enabled"))
+                restoreSettings(text)
                 SpectraSounds.toastText(context, "Settings restored", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 SpectraSounds.toastText(context, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
@@ -468,10 +451,10 @@ fun SettingsScreen(navController: NavController) {
                             Text("Launch Animation", style = PetalText.rowTitle)
                             ExpressiveButtonGroup(
                                 items = listOf(
-                                    ExpressiveSegmentItem("DEPTH", "Prism Depth"),
+                                    ExpressiveSegmentItem("M3E", "Shape Morph"),
                                     ExpressiveSegmentItem("SPECTRUM", "Spectrum Reveal"),
                                 ),
-                                selectedId = launchStyle,
+                                selectedId = if (launchStyle == "DEPTH") "M3E" else launchStyle,
                                 onItemSelected = { id ->
                                     scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, id) }
                                 },

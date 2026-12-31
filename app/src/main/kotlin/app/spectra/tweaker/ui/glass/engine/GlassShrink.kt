@@ -86,7 +86,11 @@ internal fun DelegatableNode.glassShrink(root: LayoutCoordinates, center: Offset
                 center
             } else {
                 val size = coords.size
-                root.localPositionOf(coords, Offset(size.width / 2f, size.height / 2f))
+                try {
+                    root.localPositionOf(coords, Offset(size.width / 2f, size.height / 2f))
+                } catch (_: IllegalArgumentException) {
+                    center
+                }
             }
         }
         // p -> pivot + (p - pivot) * s, after what's folded so far.

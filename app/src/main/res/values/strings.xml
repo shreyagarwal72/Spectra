@@ -135,4 +135,24 @@
     <string name="welcome_copied">ADB command copied</string>
     <string name="welcome_close">Close</string>
     <string name="welcome_adb_body">Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:</string>
+    <string name="welcome_meet">Meet Spectra.</string>
+    <string name="welcome_all_set">You\'re all set</string>
+    <string name="welcome_not_set">Not set</string>
+    <string name="welcome_shizuku_get">Get the Shizuku app</string>
+    <string name="welcome_notifications">Notifications</string>
+    <string name="welcome_notifications_desc">Show alerts from Spectra</string>
+    <string name="welcome_restore">Restore backup</string>
+    <string name="welcome_restored">Settings restored</string>
+    <string name="welcome_restore_failed">Restore failed</string>
+    <string name="welcome_more">More options</string>
+    <string name="welcome_amoled">AMOLED black</string>
+    <string name="welcome_amoled_desc">Pure black in dark mode</string>
+    <string name="welcome_haptics">Haptics</string>
+    <string name="welcome_haptics_desc">Vibrate on touch</string>
+    <string name="welcome_sounds">Sounds</string>
+    <string name="welcome_sounds_desc">Play tap sounds</string>
+    <string name="welcome_grant_all">Grant all with Shizuku</string>
+    <string name="welcome_launch_animation">Launch animation</string>
+    <string name="welcome_launch_depth">Depth</string>
+    <string name="welcome_launch_spectrum">Spectrum</string>
 </resources>

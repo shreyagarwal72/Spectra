@@ -46,10 +46,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 enum class LaunchStyle {
-    DEPTH, SPECTRUM;
+    M3E, SPECTRUM;
 
     companion object {
-        fun fromName(name: String) = entries.firstOrNull { it.name == name } ?: SPECTRUM
+        fun fromName(name: String) = if (name == "DEPTH") M3E else entries.firstOrNull { it.name == name } ?: M3E
     }
 }
 
@@ -78,12 +78,12 @@ private fun DrawScope.viewport(block: DrawScope.() -> Unit) =
     scale(size.width / 108f, pivot = Offset.Zero, block = block)
 
 private fun prismPath() = Path().apply {
-    moveTo(44f, 33f); lineTo(27f, 67f); lineTo(61f, 67f); close()
+    moveTo(47f, 36f); lineTo(33f, 65f); lineTo(61f, 65f); close()
 }
 
 private fun DrawScope.prism(color: Color, alpha: Float = 1f) {
     drawPath(prismPath(), color, alpha)
-    drawPath(prismPath(), color, alpha, Stroke(10f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(prismPath(), color, alpha, Stroke(9f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 /** Small tilt relative to how the phone was held at launch, each axis in -1..1. */
@@ -144,17 +144,28 @@ fun LaunchAnimationOverlay(
         if (skipped) {
             progress.animateTo(1f, tween(150))
         } else if (ready) {
-            progress.animateTo(1f, tween(DURATION_MS, easing = LinearEasing))
+            val duration = if (style == LaunchStyle.M3E) (M3E_SECONDS * 1000).toInt() else DURATION_MS
+            progress.animateTo(1f, tween(duration, easing = LinearEasing))
         } else {
             return@LaunchedEffect
         }
         reveal(1f)
         finish()
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(style) {
         androidx.compose.runtime.snapshotFlow { progress.value }
-            .collect { reveal(ease(seg(it, 0.66f, 1f))) }
+            .collect {
+            if (style == LaunchStyle.M3E) {
+                // Home stays unscaled so the header can be measured; only its list rises.
+                reveal(1f)
+                LaunchTarget.content = ease(seg(it * M3E_SECONDS, 1.55f, 2.2f))
+            } else {
+                reveal(ease(seg(it, 0.66f, 1f)))
+            }
+        }
     }
+
+    DisposableEffect(Unit) { onDispose { LaunchTarget.content = 1f } }
 
     val background = colorResource(R.color.spectra_splash_bg)
     Box(
@@ -165,11 +176,12 @@ fun LaunchAnimationOverlay(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val t = progress.value
-            drawRect(background, alpha = 1f - ease(seg(t, 0.64f, 0.9f)))
+            val fade = if (style == LaunchStyle.M3E) seg(t * M3E_SECONDS, 1.5f, 1.95f) else seg(t, 0.64f, 0.9f)
+            drawRect(background, alpha = 1f - ease(fade))
             if (snow) snowfall(t, tilt())
         }
-        if (style == LaunchStyle.DEPTH) {
-            PrismDepth({ progress.value }, tilt)
+        if (style == LaunchStyle.M3E || style == null) {
+            M3eSplash { if (style == null) 0f else progress.value * M3E_SECONDS }
         } else {
             SpectrumReveal({ progress.value }, tilt)
         }
@@ -183,65 +195,6 @@ private fun DrawScope.snowfall(t: Float, tilt: Offset) {
         val y = size.height * ((i * 0.61f) % 1f) + t * 40.dp.toPx()
         drawCircle(Spectrum[4], 2.5.dp.toPx(), Offset(x, y), alpha = 0.5f * (1f - seg(t, 0.6f, 0.9f)))
     }
-}
-
-@Composable
-private fun PrismDepth(progress: () -> Float, tilt: () -> Offset) {
-    val cookie = colorResource(R.color.spectra_splash_cookie)
-    val prism = colorResource(R.color.spectra_splash_prism)
-    val beam = colorResource(R.color.spectra_splash_beam)
-    val rays = listOf(
-        colorResource(R.color.spectra_splash_ray_top),
-        colorResource(R.color.spectra_splash_ray_mid),
-        colorResource(R.color.spectra_splash_ray_bot),
-    )
-    val cookiePath = remember { PathParser().parsePathString(COOKIE).toPath() }
-
-    @Composable
-    fun layer(depth: Float, appearsAt: Float?, draw: DrawScope.() -> Unit) {
-        Canvas(
-            Modifier
-                .size(288.dp)
-                .graphicsLayer {
-                    val t = progress()
-                    val lean = tilt()
-                    val fly = seg(t, 0.55f, 0.9f).let { it * it }
-                    // One swing out and back, starting and ending square to the viewer.
-                    val swing = sin(PI.toFloat() * ease(seg(t, 0f, 0.6f)))
-                    val yaw = -30f * swing + lean.x * 10f * (1f - fly)
-                    val pitch = 12f * swing + lean.y * 10f * (1f - fly)
-                    val pop = appearsAt?.let { overshoot(seg(t, it, it + 0.25f)) } ?: 1f
-                    val z = depth * ease(seg(t, 0f, 0.3f))
-                    val zoom = pop * (1f + fly * (3f + depth / 40f))
-                    rotationY = yaw
-                    rotationX = pitch
-                    translationX = sin(yaw * PI.toFloat() / 180f) * z * density
-                    translationY = -sin(pitch * PI.toFloat() / 180f) * z * density
-                    scaleX = zoom
-                    scaleY = zoom
-                    alpha = if (pop <= 0f) 0f else 1f - seg(t, 0.68f, 0.86f)
-                    cameraDistance = 16f * density
-                },
-        ) { viewport(draw) }
-    }
-
-    fun DrawScope.ray(color: Color, angle: Float) {
-        val radians = angle * PI.toFloat() / 180f
-        drawLine(
-            color,
-            Offset(58f, 54f),
-            Offset(58f + 25f * cos(radians), 54f + 25f * sin(radians)),
-            strokeWidth = 8f,
-            cap = StrokeCap.Round,
-        )
-    }
-
-    layer(-70f, null) { drawPath(cookiePath, cookie) }
-    layer(-25f, 0.08f) { drawLine(beam, Offset(19.5f, 54f), Offset(38.5f, 54f), 7f, StrokeCap.Round) }
-    layer(15f, 0.2f) { ray(rays[0], -21f) }
-    layer(30f, 0.25f) { ray(rays[1], 0f) }
-    layer(45f, 0.3f) { ray(rays[2], 21f) }
-    layer(75f, null) { prism(prism) }
 }
 
 @Composable

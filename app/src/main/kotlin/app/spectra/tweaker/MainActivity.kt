@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(null)
             val lastSeenVersionName by remember { AppPreferences.get(AppPreferences.LAST_SEEN_VERSION_NAME, "") }
                 .collectAsState(null)
-            val launchStyle by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, LaunchStyle.SPECTRUM.name) }
+            val launchStyle by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, LaunchStyle.M3E.name) }
                 .collectAsState(null)
             val ratingPromptDone by remember { AppPreferences.get(AppPreferences.RATING_PROMPT_DONE, false) }
                 .collectAsState(null)
@@ -271,6 +271,7 @@ class MainActivity : ComponentActivity() {
                 var showWelcome by rememberSaveable { mutableStateOf(false) }
                 var welcomeIsUpdate by rememberSaveable { mutableStateOf(false) }
                 var welcomePreviousVersion by rememberSaveable { mutableStateOf("") }
+                var welcomeLeaving by remember { mutableStateOf(false) }
                 var showRatingPrompt by rememberSaveable { mutableStateOf(false) }
                 var ratingPromptChecked by rememberSaveable { mutableStateOf(false) }
 
@@ -298,8 +299,8 @@ class MainActivity : ComponentActivity() {
                         welcomeIsUpdate = launchedBefore
                         welcomePreviousVersion = seenName
                         showWelcome = true
-                        // Saved when shown, so a kill mid-screen does not show it again.
-                        scope.launch {
+                        // An update notice is saved when shown; first-run setup only once it is finished.
+                        if (launchedBefore) scope.launch {
                             AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
                         }
                     }
@@ -331,7 +332,7 @@ class MainActivity : ComponentActivity() {
 
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).nestedScroll(SnowWind.connection).spectraTapSounds()) {
                     AnimatedVisibility(
-                        visible = welcomeDecided && !showWelcome,
+                        visible = welcomeDecided && (!showWelcome || welcomeLeaving),
                         enter = fadeIn(tween(300)),
                         modifier = Modifier.graphicsLayer {
                             val p = if (launchPlaying) homeReveal.floatValue else 1f
@@ -369,7 +370,14 @@ class MainActivity : ComponentActivity() {
                         WelcomeScreen(
                             isUpdate = welcomeIsUpdate,
                             previousVersionName = welcomePreviousVersion.ifEmpty { null },
-                            onFinished = { showWelcome = false },
+                            onLeaving = {
+                                launchPlaying = false
+                                welcomeLeaving = true
+                            },
+                            onFinished = {
+                                showWelcome = false
+                                scope.launch { AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) }
+                            },
                         )
                     }
 

@@ -88,6 +88,18 @@ To install anyway:
 
 Only download Spectra from the [official GitHub Releases](https://github.com/shreyagarwal72/Spectra/releases).
 
+### VirusTotal & antivirus false positives
+
+Scanning a Spectra APK on VirusTotal can show heuristic alerts (sometimes 10–20+). These are **false positives** — Spectra is completely open source and built publicly via GitHub Actions directly from this repository.
+
+Why antivirus engines commonly flag system tweaker apps like Spectra:
+
+- **Sensitive system permissions:** Features use **Accessibility Service**, **Notification Listener**, **Display Over Other Apps**, and **Device Admin**. Many static scanners automatically flag apps that combine these APIs.
+- **Shizuku / root shell execution:** Checking for `su`/Shizuku and running `settings` or system shell commands resembles behavior looked for by heuristic malware detectors.
+- **In-app updater & R8 shrinking:** Update checks, APK install handling, and R8/ProGuard shrinking on indie-signed APKs (not signed by Google Play) frequently trigger generic warnings.
+
+You can inspect every line of code and the public build workflows in [`.github/workflows/`](.github/workflows/), or build the APK yourself from source. If you hit a suspicious alert, feel free to open an issue with the VirusTotal link and the engine names.
+
 <br/>
 
 <a id="screens"></a>

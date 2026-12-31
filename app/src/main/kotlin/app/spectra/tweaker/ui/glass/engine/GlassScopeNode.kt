@@ -170,7 +170,11 @@ private class GlassBatch(
 
 private fun GlassElementNode.memberIn(root: LayoutCoordinates, density: Density): GlassMember? {
     val coords = coordinates?.takeIf { it.isAttached } ?: return null
-    val topLeft = root.localPositionOf(coords, Offset.Zero)
+    val topLeft = try {
+        root.localPositionOf(coords, Offset.Zero)
+    } catch (_: IllegalArgumentException) {
+        return null
+    }
     val width = coords.size.width.toFloat()
     val height = coords.size.height.toFloat()
     val center = topLeft + Offset(width / 2f, height / 2f)
