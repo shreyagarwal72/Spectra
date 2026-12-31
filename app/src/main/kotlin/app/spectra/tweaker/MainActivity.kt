@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(null)
             val lastSeenVersionName by remember { AppPreferences.get(AppPreferences.LAST_SEEN_VERSION_NAME, "") }
                 .collectAsState(null)
-            val launchStyle by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, LaunchStyle.SPECTRUM.name) }
+            val launchStyle by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, LaunchStyle.M3E.name) }
                 .collectAsState(null)
             val ratingPromptDone by remember { AppPreferences.get(AppPreferences.RATING_PROMPT_DONE, false) }
                 .collectAsState(null)

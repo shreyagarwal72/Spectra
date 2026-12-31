@@ -689,7 +689,7 @@ private fun ChoicesPage() {
             Text(stringResource(R.string.welcome_more), style = PetalText.button)
         }
         if (showMore) {
-            val launch by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, "SPECTRUM") }.collectAsState("SPECTRUM")
+            val launch by remember { AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, "M3E") }.collectAsState("M3E")
             Text(stringResource(R.string.welcome_launch_animation), style = PetalText.sectionHeader)
             app.spectra.tweaker.ui.m3e.SpectraChoiceGrid(
                 choices = listOf(

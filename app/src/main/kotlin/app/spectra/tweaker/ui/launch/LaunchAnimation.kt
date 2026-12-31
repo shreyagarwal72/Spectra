@@ -49,7 +49,7 @@ enum class LaunchStyle {
     M3E, SPECTRUM;
 
     companion object {
-        fun fromName(name: String) = if (name == "DEPTH") M3E else entries.firstOrNull { it.name == name } ?: SPECTRUM
+        fun fromName(name: String) = if (name == "DEPTH") M3E else entries.firstOrNull { it.name == name } ?: M3E
     }
 }
 

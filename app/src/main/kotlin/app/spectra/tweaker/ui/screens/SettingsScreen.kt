@@ -147,7 +147,7 @@ fun SettingsScreen(navController: NavController) {
     val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
     val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
     val uiStyleName by rememberCachedPref(AppPreferences.UI_STYLE, "M3E")
-    val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "SPECTRUM")
+    val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "M3E")
     val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
     val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
     val sfxTaps by rememberCachedPref(AppPreferences.SFX_TAPS, true)
