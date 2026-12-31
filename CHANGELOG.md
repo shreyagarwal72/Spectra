@@ -1,25 +1,5 @@
 # Spectra Changelog
 
-## [v3.2.1] — 2026-12-27
-
-### Spectra v3.2.1 (321) - Haptics Fix Update
-
-Tap and scroll haptics now do what their settings say.
-
-- Fixed the strength slider and the Test button
-- Fixed nonstop buzzing while scrolling
-- Separate scroll pattern, with richer effects on phones that support them
-- Turn haptics off in chosen apps
-- Optional: turn off Android's touch vibration to stop double buzz (needs Shizuku or ADB)
-- Backup and restore now keep all haptic settings
-- Removed the Ever Haptics download card
-
-#### 🐛 Bug Fixes
-- **haptics**: accurate intensity and test, scroll limit, app exclusions, touch-vibration switch
-
----
-
-
 ## [v3.2] — 2026-12-25
 
 ### Spectra v3.2 (320) - Christmas Gift Update

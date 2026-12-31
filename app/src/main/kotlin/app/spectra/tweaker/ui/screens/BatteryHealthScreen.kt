@@ -224,7 +224,6 @@ fun BatteryHealthScreen(navController: NavController) {
         ) {
             item(key = "hero") {
                 PetalStatusHeroCard(
-                    glass = true,
                     title = "$pct% — $statusStr",
                     subtitle = "Health: $healthStr · $plugStr",
                     statusText = "${temp}°C · ${voltage} mV",

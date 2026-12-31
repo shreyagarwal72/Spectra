@@ -25,13 +25,13 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RateReview
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import app.spectra.tweaker.ui.kit.Button
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import app.spectra.tweaker.ui.kit.IconButton
-import app.spectra.tweaker.ui.kit.LinearProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import app.spectra.tweaker.ui.kit.TextButton
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

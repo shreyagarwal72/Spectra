@@ -29,11 +29,6 @@ object AppPreferences {
     val HAPTICS_SCROLL_INTENSITY = intPreferencesKey("haptics_scroll_intensity")
     val HAPTICS_SCROLL_ENABLED = booleanPreferencesKey("haptics_scroll_enabled")
     val HAPTICS_PATTERN = stringPreferencesKey("haptics_pattern")
-    val HAPTICS_SCROLL_PATTERN = stringPreferencesKey("haptics_scroll_pattern")
-    val HAPTICS_EXCLUDED_APPS = stringSetPreferencesKey("haptics_excluded_apps")
-    /** Device state, not a preference: never put these two in backups. */
-    val HAPTICS_SYSTEM_MUTED = booleanPreferencesKey("haptics_system_muted")
-    val HAPTICS_SYSTEM_ORIGINAL = stringPreferencesKey("haptics_system_original")
     val TAP_SOUND_ENABLED = booleanPreferencesKey("tap_sound_enabled")
     val TAP_SOUND_URI = stringPreferencesKey("tap_sound_uri")
     val LOCK_SOUND_ENABLED = booleanPreferencesKey("lock_sound_enabled")
@@ -567,15 +562,6 @@ object AppPreferences {
 
     // Clears every key — used by Reset All in Settings.
     suspend fun clearAll() {
-        context.dataStore.edit { prefs ->
-            // Keep the record of the old touch-vibration value, or a reset would leave it off for good.
-            val muted = prefs[HAPTICS_SYSTEM_MUTED]
-            val original = prefs[HAPTICS_SYSTEM_ORIGINAL]
-            prefs.clear()
-            if (muted == true) {
-                prefs[HAPTICS_SYSTEM_MUTED] = true
-                if (original != null) prefs[HAPTICS_SYSTEM_ORIGINAL] = original
-            }
-        }
+        context.dataStore.edit { it.clear() }
     }
 }

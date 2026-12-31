@@ -34,16 +34,16 @@ import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BottomSheetDefaults
-import app.spectra.tweaker.ui.kit.Button
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import app.spectra.tweaker.ui.kit.IconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import app.spectra.tweaker.ui.kit.OutlinedTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
@@ -51,7 +51,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import app.spectra.tweaker.ui.kit.TextButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -134,24 +134,20 @@ fun SpectraScaffold(
         )
         return
     }
-    val headerBlurOn by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
-    val headerBackdrop = rememberSpectraGlassBackdrop(useGlass(headerBlurOn), MaterialTheme.colorScheme.background)
     Box(Modifier.fillMaxSize()) {
-        PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize().spectraGlassSource(headerBackdrop))
+        PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
         Scaffold(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                CompositionLocalProvider(LocalSpectraHeaderBackdrop provides headerBackdrop) {
-                    ExpressiveHeader(
-                        title = title,
-                        subtitle = subtitle,
-                        onBack = onBack,
-                        actions = headerActions,
-                        bottomContent = headerBottomContent,
-                    )
-                }
+                ExpressiveHeader(
+                    title = title,
+                    subtitle = subtitle,
+                    onBack = onBack,
+                    actions = headerActions,
+                    bottomContent = headerBottomContent,
+                )
             },
             floatingActionButton = floatingActionButton,
             snackbarHost = snackbarHost,
@@ -212,8 +208,6 @@ private fun SpectraOverlayScaffold(
     val headerBlurPref by AppPreferences.get(AppPreferences.HEADER_BLUR_ENABLED, true).collectAsState(true)
     val glassAllowed = headerBlurPref && !rememberSpectraPowerSave()
 
-    val headerBackdrop = rememberSpectraGlassBackdrop(useGlass(headerBlurPref), MaterialTheme.colorScheme.background)
-
     var headerHeight by remember { mutableStateOf(SpectraHeaderMetrics.lastHeight) }
 
     // Counts how far the content has scrolled, from what the page's own scrollable consumed.
@@ -235,8 +229,6 @@ private fun SpectraOverlayScaffold(
     )
 
     Box(Modifier.fillMaxSize()) {
-        // Recorded for the header glass; the header itself stays outside this Box.
-        Box(Modifier.fillMaxSize().spectraGlassSource(headerBackdrop)) {
         PetalPageBackground(pageKey = pageKey, modifier = Modifier.fillMaxSize())
         Scaffold(
             containerColor = Color.Transparent,
@@ -251,7 +243,7 @@ private fun SpectraOverlayScaffold(
                     Modifier
                         .fillMaxSize()
                         .nestedScroll(connection)
-                        .spectraTopBlur(enabled = glassAllowed && headerBackdrop == null, height = headerHeight + 16.dp),
+                        .spectraTopBlur(enabled = glassAllowed, height = headerHeight + 16.dp),
                 ) {
                     CompositionLocalProvider(LocalSpectraHeaderHeight provides headerHeight) {
                         content(
@@ -266,7 +258,6 @@ private fun SpectraOverlayScaffold(
                 }
             },
         )
-        }
         Box(
             Modifier
                 .align(Alignment.TopCenter)
@@ -279,16 +270,14 @@ private fun SpectraOverlayScaffold(
                     }
                 },
         ) {
-            CompositionLocalProvider(LocalSpectraHeaderBackdrop provides headerBackdrop) {
-                ExpressiveHeader(
-                    title = title,
-                    subtitle = subtitle,
-                    onBack = onBack,
-                    actions = headerActions,
-                    bottomContent = headerBottomContent,
-                    containerAlpha = headerAlpha,
-                )
-            }
+            ExpressiveHeader(
+                title = title,
+                subtitle = subtitle,
+                onBack = onBack,
+                actions = headerActions,
+                bottomContent = headerBottomContent,
+                containerAlpha = headerAlpha,
+            )
         }
     }
 }
@@ -314,7 +303,7 @@ fun PetalSnackbarHost(
             ),
     ) { data ->
         Surface(
-            shape = RoundedCornerShape(if (app.spectra.tweaker.ui.kit.isMiuix()) 16.dp else 28.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             tonalElevation = 8.dp,
@@ -367,32 +356,10 @@ fun PetalBottomSheet(
         onDispose { SpectraDepth.openSheets-- }
     }
     LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.window.WindowBottomSheet(
-            show = true,
-            onDismissRequest = onDismissRequest,
-            title = title?.takeIf { it.isNotBlank() },
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            cornerRadius = 28.dp,
-            modifier = modifier,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .spectraTapSounds()
-                    .padding(bottom = 16.dp),
-                content = content,
-            )
-        }
-        return
-    }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        shape = when {
-            app.spectra.tweaker.ui.kit.isMiuix() -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-            else -> RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-        },
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         // See-through only when the OS blur is really running; otherwise the page text ghosts through.
         containerColor = if (blurState.active && blurState.mode == PetalBlurMode.SYSTEM) {
             MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f)
@@ -420,8 +387,7 @@ fun PetalBottomSheet(
                 Text(
                     text = title,
                     style = PetalText.sheetTitle,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-                    textAlign = if (app.spectra.tweaker.ui.kit.isMiuix()) androidx.compose.ui.text.style.TextAlign.Center else null,
+                    modifier = Modifier.padding(bottom = 14.dp),
                 )
             }
             content()
@@ -439,37 +405,6 @@ fun PetalDialog(
     dismissText: String? = "Cancel",
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.window.WindowDialog(
-            show = true,
-            modifier = modifier,
-            title = title,
-            onDismissRequest = onDismissRequest,
-        ) {
-            Column {
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
-                Spacer(Modifier.height(20.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (dismissText != null) {
-                        top.yukonga.miuix.kmp.basic.TextButton(
-                            text = dismissText,
-                            onClick = onDismissRequest,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (onConfirm != null) {
-                        top.yukonga.miuix.kmp.basic.TextButton(
-                            text = confirmText,
-                            onClick = onConfirm,
-                            modifier = Modifier.weight(1f),
-                            colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.textButtonColorsPrimary(),
-                        )
-                    }
-                }
-            }
-        }
-        return
-    }
     val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
     androidx.compose.runtime.DisposableEffect(Unit) {
         SpectraDepth.openSheets++
@@ -478,7 +413,6 @@ fun PetalDialog(
     // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
     // on the in-app fallback, a see-through card lets the page text ghost through it.
     val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM
-    val miuix = app.spectra.tweaker.ui.kit.isMiuix()
     // Full-window dialog: the blur and dim cover the whole page behind it (not just the card's rectangle),
     // and the card is centred with a height limit so long content scrolls instead of pushing the buttons off.
     Dialog(
@@ -508,22 +442,17 @@ fun PetalDialog(
                     .spectraTapSounds()
                     // Taps on the card must not reach the outside-tap dismiss above.
                     .pointerInput(Unit) { detectTapGestures(onTap = { }) },
-                shape = RoundedCornerShape(if (miuix) 28.dp else 30.dp),
+                shape = RoundedCornerShape(30.dp),
                 color = if (glass) {
                     MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
                 } else {
                     MaterialTheme.colorScheme.surfaceContainerHigh
                 },
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                tonalElevation = if (miuix) 0.dp else 6.dp,
+                tonalElevation = 6.dp,
             ) {
                 Column(Modifier.padding(24.dp)) {
-                    Text(
-                        title,
-                        style = PetalText.dialogTitle,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = if (miuix) androidx.compose.ui.text.style.TextAlign.Center else null,
-                    )
+                    Text(title, style = PetalText.dialogTitle)
                     Spacer(Modifier.height(14.dp))
                     // Only this part scrolls; the title above and the buttons below stay in view.
                     Column(
@@ -540,18 +469,12 @@ fun PetalDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (dismissText != null) {
-                            FilledTonalOrTextButton(
-                                miuix = miuix,
-                                onClick = onDismissRequest,
-                                modifier = if (miuix) Modifier.weight(1f) else Modifier,
-                            ) {
+                            TextButton(onClick = onDismissRequest) {
                                 Text(dismissText, style = PetalText.button)
                             }
                         }
-                        if (miuix && dismissText != null && onConfirm != null) Spacer(Modifier.width(12.dp))
                         if (onConfirm != null) {
                             Button(
-                                modifier = if (miuix) Modifier.weight(1f) else Modifier,
                                 onClick = {
                                     app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
                                     onConfirm()
@@ -573,20 +496,6 @@ fun PetalDialog(
 }
 
 @Composable
-private fun FilledTonalOrTextButton(
-    miuix: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) {
-    if (miuix) {
-        app.spectra.tweaker.ui.kit.FilledTonalButton(onClick = onClick, modifier = modifier, content = content)
-    } else {
-        app.spectra.tweaker.ui.kit.TextButton(onClick = onClick, modifier = modifier, content = content)
-    }
-}
-
-@Composable
 fun SpectraSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
@@ -600,23 +509,10 @@ fun SpectraSearchField(
             runCatching { focusRequester.requestFocus() }
         }
     }
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.basic.InputField(
-            query = query,
-            onQueryChange = onQueryChange,
-            onSearch = {},
-            expanded = false,
-            onExpandedChange = {},
-            modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
-            label = placeholder,
-        )
-        return
-    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
-        miuixPlaceholder = placeholder,
         placeholder = {
             Text(placeholder, style = PetalText.rowSubtitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         },
@@ -643,20 +539,12 @@ fun SpectraSearchField(
 
 @Composable
 fun SpectraContainedLoadingIndicator(modifier: Modifier = Modifier) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(modifier = modifier, color = MaterialTheme.colorScheme.primary)
-    } else {
-        ContainedLoadingIndicator(modifier = modifier)
-    }
+    ContainedLoadingIndicator(modifier = modifier)
 }
 
 @Composable
 fun PetalLoadingIndicator(modifier: Modifier = Modifier) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(modifier = modifier, color = MaterialTheme.colorScheme.primary)
-    } else {
-        LoadingIndicator(modifier = modifier)
-    }
+    LoadingIndicator(modifier = modifier)
 }
 
 @Composable
@@ -743,40 +631,22 @@ fun SpectraColorPickerDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (app.spectra.tweaker.ui.kit.isMiuix()) {
-                val miuixColor = remember(pickedHex) {
-                    try {
-                        Color(android.graphics.Color.parseColor(pickedHex))
-                    } catch (_: Throwable) {
-                        parsedInitial
-                    }
-                }
-                top.yukonga.miuix.kmp.basic.ColorPicker(
-                    color = miuixColor,
-                    onColorChanged = { c ->
-                        pickedHex = String.format("#%06X", 0xFFFFFF and c.toArgb())
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    showPreview = true,
-                )
-            } else {
-                HsvColorPicker(
-                    modifier = Modifier.fillMaxWidth().height(210.dp),
-                    controller = controller,
-                    initialColor = parsedInitial,
-                    onColorChanged = { env ->
-                        pickedHex = String.format("#%06X", 0xFFFFFF and env.color.toArgb())
-                    },
-                )
-                BrightnessSlider(
-                    modifier = Modifier.fillMaxWidth().height(28.dp),
-                    controller = controller,
-                )
-                AlphaSlider(
-                    modifier = Modifier.fillMaxWidth().height(28.dp),
-                    controller = controller,
-                )
-            }
+            HsvColorPicker(
+                modifier = Modifier.fillMaxWidth().height(210.dp),
+                controller = controller,
+                initialColor = parsedInitial,
+                onColorChanged = { env ->
+                    pickedHex = String.format("#%06X", 0xFFFFFF and env.color.toArgb())
+                },
+            )
+            BrightnessSlider(
+                modifier = Modifier.fillMaxWidth().height(28.dp),
+                controller = controller,
+            )
+            AlphaSlider(
+                modifier = Modifier.fillMaxWidth().height(28.dp),
+                controller = controller,
+            )
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -884,20 +754,6 @@ fun SpectraPullToRefreshBox(
     modifier: Modifier = Modifier,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
 ) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.basic.PullToRefresh(
-            isRefreshing = isRefreshing,
-            onRefresh = {
-                app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.REFRESH)
-                onRefresh()
-            },
-            modifier = modifier,
-            color = MaterialTheme.colorScheme.primary,
-        ) {
-            Box(modifier = Modifier.fillMaxSize(), content = content)
-        }
-        return
-    }
     val state = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -928,15 +784,6 @@ fun PetalTooltipBox(
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
     content: @androidx.compose.runtime.Composable () -> Unit,
 ) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        top.yukonga.miuix.kmp.basic.TooltipBox(
-            text = tooltipText,
-            modifier = modifier,
-            positioning = top.yukonga.miuix.kmp.basic.TooltipAnchorPosition.Above,
-            content = content,
-        )
-        return
-    }
     val state = androidx.compose.material3.rememberTooltipState()
     androidx.compose.material3.TooltipBox(
         positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(

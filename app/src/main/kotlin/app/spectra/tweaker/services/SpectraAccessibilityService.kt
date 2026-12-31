@@ -66,13 +66,6 @@ class SpectraAccessibilityService : AccessibilityService() {
     private var hapticsTapIntensity    = 150
     private var hapticsScrollIntensity = 80
     private var hapticsPattern         = "Click"
-    private var hapticsScrollPattern   = app.spectra.tweaker.data.HapticsLogic.DEFAULT_SCROLL
-    private var hapticsExcludedApps    = emptySet<String>()
-    private var hapticsSystemMuted     = false
-    private val haptics by lazy { app.spectra.tweaker.features.haptics.SpectraHaptics(this) }
-    private val scrollThrottle = app.spectra.tweaker.data.HapticsLogic.Throttle(
-        app.spectra.tweaker.data.HapticsLogic.SCROLL_MIN_GAP_MS,
-    )
     private var tapSoundEnabled        = false
     private var keepScreenOn           = false
     private var doubleTapBackEnabled   = false
@@ -607,9 +600,6 @@ class SpectraAccessibilityService : AccessibilityService() {
         scope.launch { AppPreferences.get(AppPreferences.HAPTICS_TAP_INTENSITY, 150).collect { hapticsTapIntensity = it } }
         scope.launch { AppPreferences.get(AppPreferences.HAPTICS_SCROLL_INTENSITY, 80).collect { hapticsScrollIntensity = it } }
         scope.launch { AppPreferences.get(AppPreferences.HAPTICS_PATTERN, "Click").collect { hapticsPattern = it } }
-        scope.launch { AppPreferences.get(AppPreferences.HAPTICS_SCROLL_PATTERN, app.spectra.tweaker.data.HapticsLogic.DEFAULT_SCROLL).collect { hapticsScrollPattern = it } }
-        scope.launch { AppPreferences.get(AppPreferences.HAPTICS_EXCLUDED_APPS, emptySet()).collect { hapticsExcludedApps = it } }
-        scope.launch { AppPreferences.get(AppPreferences.HAPTICS_SYSTEM_MUTED, false).collect { hapticsSystemMuted = it } }
         scope.launch { AppPreferences.get(AppPreferences.TAP_SOUND_ENABLED, false).collect { tapSoundEnabled = it } }
         scope.launch { AppPreferences.get(AppPreferences.KEEP_SCREEN_ON_ENABLED, false).collect { keepScreenOn = it } }
         scope.launch {
@@ -842,15 +832,11 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         when (event.eventType) {
             AccessibilityEvent.TYPE_VIEW_CLICKED -> {
-                if (hapticsEnabled && !hapticsExcluded(event)) performTapHaptic()
+                if (hapticsEnabled) performTapHaptic()
                 if (tapSoundEnabled) playEvent(app.spectra.tweaker.utils.EventSound.TAP)
             }
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
-                if (hapticsScrollEnabled && !hapticsExcluded(event) &&
-                    scrollThrottle.allow(android.os.SystemClock.uptimeMillis())
-                ) {
-                    performScrollHaptic()
-                }
+                if (hapticsScrollEnabled) performScrollHaptic()
             }
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> handleWindowState(event)
             else -> {}
@@ -1140,15 +1126,21 @@ class SpectraAccessibilityService : AccessibilityService() {
     }
 
     // Haptics
-    private fun hapticsExcluded(event: AccessibilityEvent): Boolean =
-        event.packageName?.toString() in hapticsExcludedApps
-
     private fun performTapHaptic() {
-        haptics.play(hapticsPattern, hapticsTapIntensity, hapticsSystemMuted)
+        val amp = hapticsTapIntensity.coerceIn(1, 255)
+        val effect = when (hapticsPattern) {
+            "Tick"         -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
+            "Heavy Click"  -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
+            "Double Click" -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK)
+            "Soft"         -> VibrationEffect.createOneShot(8, (amp * 0.4f).toInt().coerceIn(1, 255))
+            "Custom"       -> VibrationEffect.createOneShot(20, amp)
+            else           -> VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+        }
+        vibrator.vibrate(effect)
     }
 
     private fun performScrollHaptic() {
-        haptics.play(hapticsScrollPattern, hapticsScrollIntensity, hapticsSystemMuted)
+        vibrator.vibrate(VibrationEffect.createOneShot(6, hapticsScrollIntensity.coerceIn(1, 255)))
     }
 
     // Torch
@@ -1218,11 +1210,6 @@ class SpectraAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        // Nothing replaces touch vibration once the service stops. Own scope: the service one gets cancelled.
-        val appContext = applicationContext
-        CoroutineScope(Dispatchers.IO).launch {
-            app.spectra.tweaker.features.haptics.SystemTouchHaptics.restore(appContext)
-        }
         instance = null
         powerMenu?.dismiss(); powerMenu = null
         ccController?.release(); ccController = null

@@ -65,11 +65,11 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Update
-import app.spectra.tweaker.ui.kit.Button
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import app.spectra.tweaker.ui.kit.TextButton
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -234,12 +234,6 @@ fun SettingsScreen(navController: NavController) {
                     put("shake_torch_enabled", AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first())
                     put("twist_camera_enabled", AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first())
                     put("custom_haptics_enabled", AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first())
-                    put("haptics_scroll_enabled", AppPreferences.get(AppPreferences.HAPTICS_SCROLL_ENABLED, false).first())
-                    put("haptics_tap_intensity", AppPreferences.get(AppPreferences.HAPTICS_TAP_INTENSITY, 150).first())
-                    put("haptics_scroll_intensity", AppPreferences.get(AppPreferences.HAPTICS_SCROLL_INTENSITY, 80).first())
-                    put("haptics_pattern", AppPreferences.get(AppPreferences.HAPTICS_PATTERN, "Click").first())
-                    put("haptics_scroll_pattern", AppPreferences.get(AppPreferences.HAPTICS_SCROLL_PATTERN, "Short").first())
-                    put("haptics_excluded_apps", org.json.JSONArray(AppPreferences.get(AppPreferences.HAPTICS_EXCLUDED_APPS, emptySet()).first().toList()))
                     put("double_tap_back_enabled", AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).first())
                     put("flip_dnd_enabled", AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first())
                 }
@@ -267,10 +261,7 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("dark_theme")) AppPreferences.set(AppPreferences.DARK_THEME, json.getInt("dark_theme"))
                 if (json.has("amoled_enabled")) AppPreferences.set(AppPreferences.AMOLED_ENABLED, json.getBoolean("amoled_enabled"))
                 if (json.has("bloom_enabled")) AppPreferences.set(AppPreferences.BLOOM_ENABLED, json.getBoolean("bloom_enabled"))
-                if (json.has("ui_style")) {
-                    val resolved = app.spectra.tweaker.ui.glass.UiStyle.resolve(json.getString("ui_style")).name
-                    AppPreferences.set(AppPreferences.UI_STYLE, resolved)
-                }
+                if (json.has("ui_style")) AppPreferences.set(AppPreferences.UI_STYLE, json.getString("ui_style"))
                 if (json.has("app_font")) AppPreferences.set(AppPreferences.APP_FONT, json.getString("app_font"))
                 if (json.has("launch_animation_style")) AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, json.getString("launch_animation_style"))
                 if (json.has("font_preset")) AppPreferences.set(AppPreferences.FONT_PRESET, json.getString("font_preset"))
@@ -281,17 +272,6 @@ fun SettingsScreen(navController: NavController) {
                 if (json.has("shake_torch_enabled")) AppPreferences.set(AppPreferences.SHAKE_TORCH_ENABLED, json.getBoolean("shake_torch_enabled"))
                 if (json.has("twist_camera_enabled")) AppPreferences.set(AppPreferences.TWIST_CAMERA_ENABLED, json.getBoolean("twist_camera_enabled"))
                 if (json.has("custom_haptics_enabled")) AppPreferences.set(AppPreferences.CUSTOM_HAPTICS_ENABLED, json.getBoolean("custom_haptics_enabled"))
-                if (json.has("haptics_scroll_enabled")) AppPreferences.set(AppPreferences.HAPTICS_SCROLL_ENABLED, json.getBoolean("haptics_scroll_enabled"))
-                if (json.has("haptics_tap_intensity")) AppPreferences.set(AppPreferences.HAPTICS_TAP_INTENSITY, json.getInt("haptics_tap_intensity").coerceIn(10, 255))
-                if (json.has("haptics_scroll_intensity")) AppPreferences.set(AppPreferences.HAPTICS_SCROLL_INTENSITY, json.getInt("haptics_scroll_intensity").coerceIn(10, 255))
-                if (json.has("haptics_pattern")) AppPreferences.set(AppPreferences.HAPTICS_PATTERN, json.getString("haptics_pattern"))
-                if (json.has("haptics_scroll_pattern")) AppPreferences.set(AppPreferences.HAPTICS_SCROLL_PATTERN, json.getString("haptics_scroll_pattern"))
-                json.optJSONArray("haptics_excluded_apps")?.let { list ->
-                    AppPreferences.set(AppPreferences.HAPTICS_EXCLUDED_APPS, List(list.length()) { list.getString(it) }.toSet())
-                }
-                if (!AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first()) {
-                    app.spectra.tweaker.features.haptics.SystemTouchHaptics.restore(context)
-                }
                 if (json.has("double_tap_back_enabled")) AppPreferences.set(AppPreferences.DOUBLE_TAP_BACK_ENABLED, json.getBoolean("double_tap_back_enabled"))
                 if (json.has("flip_dnd_enabled")) AppPreferences.set(AppPreferences.FLIP_DND_ENABLED, json.getBoolean("flip_dnd_enabled"))
                 SpectraSounds.toastText(context, "Settings restored", Toast.LENGTH_SHORT).show()
@@ -347,7 +327,6 @@ fun SettingsScreen(navController: NavController) {
                     onClick = {
                         showResetDialog = false
                         scope.launch {
-                            app.spectra.tweaker.features.haptics.SystemTouchHaptics.restore(context)
                             AppPreferences.clearAll()
                             AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
                             SpectraSounds.toastText(context, "All settings reset", Toast.LENGTH_SHORT).show()
@@ -461,69 +440,18 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
-                    PetalGroupContainerCard(position = PetalGroupPosition.MIDDLE) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("UI Style", style = PetalText.rowTitle)
-                            val styleOptions = listOf(
-                                "M3E" to "M3E",
-                                "MIUIX" to "Miuix (beta)",
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                styleOptions.forEach { (key, label) ->
-                                    val selected = app.spectra.tweaker.ui.glass.UiStyle.resolve(uiStyleName).name == key
-                                    val previewBg = when (key) {
-                                        "MIUIX" -> if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF1C1C1C) else Color(0xFFF5F5F5)
-                                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                                    }
-                                    val previewCorner = when (key) {
-                                        "MIUIX" -> 12.dp
-                                        else -> 16.dp
-                                    }
-                                    Surface(
-                                        onClick = { scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, key) } },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
-                                        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.padding(10.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(34.dp)
-                                                    .clip(RoundedCornerShape(previewCorner))
-                                                    .background(previewBg),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(width = 28.dp, height = 8.dp)
-                                                        .clip(CircleShape)
-                                                        .background(
-                                                            if (selected) MaterialTheme.colorScheme.primary
-                                                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-                                                        ),
-                                                )
-                                            }
-                                            Text(
-                                                text = label,
-                                                style = PetalText.badge,
-                                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                    // Android 14+ only (UiStyle.glassAvailable).
+                    if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
+                        PetalSettingsToggleRow(
+                            title = "Spectra Glass (preview)",
+                            subtitle = "Liquid glass dock & overlays (Android 14+)",
+                            icon = SpectraIcons.AutoAwesome,
+                            checked = uiStyleName == "GLASS",
+                            onCheckedChange = { on ->
+                                scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "GLASS" else "M3E") }
+                            },
+                            position = PetalGroupPosition.MIDDLE,
+                        )
                     }
 
                     PetalSettingsToggleRow(

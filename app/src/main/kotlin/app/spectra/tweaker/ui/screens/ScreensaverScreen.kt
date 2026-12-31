@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.*
-import app.spectra.tweaker.ui.kit.OutlinedTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,7 +133,6 @@ private fun SsTextField(
         value         = local,
         onValueChange = { local = it },
         label         = { Text(label) },
-        miuixLabel    = if (placeholder.isNotEmpty()) "$label (e.g. $placeholder)" else label,
         placeholder   = { if (placeholder.isNotEmpty()) Text(placeholder) },
         modifier      = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         singleLine    = true,
@@ -1013,28 +1011,28 @@ fun ScreensaverScreen(navController: NavController) {
                             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 var h by remember(wpTempHigh) { mutableStateOf(wpTempHigh) }
                                 OutlinedTextField(value = h, onValueChange = { h = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_TEMP_HIGH, it) } },
-                                    label = { Text("High") }, miuixLabel = "High", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                    label = { Text("High") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                                 var l by remember(wpTempLow) { mutableStateOf(wpTempLow) }
                                 OutlinedTextField(value = l, onValueChange = { l = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_TEMP_LOW, it) } },
-                                    label = { Text("Low") }, miuixLabel = "Low", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                    label = { Text("Low") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                             }
                             Text("Forecast Day 2", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 10.dp, bottom = 2.dp))
                             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 var n by remember(wpDay2Name) { mutableStateOf(wpDay2Name) }
-                                OutlinedTextField(value = n, onValueChange = { n = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY2_NAME, it) } }, label = { Text("Label") }, placeholder = { Text("FRI") }, miuixLabel = "Label (e.g. FRI)", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                OutlinedTextField(value = n, onValueChange = { n = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY2_NAME, it) } }, label = { Text("Label") }, placeholder = { Text("FRI") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                                 var h by remember(wpDay2High) { mutableStateOf(wpDay2High) }
-                                OutlinedTextField(value = h, onValueChange = { h = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY2_HIGH, it) } }, label = { Text("High") }, miuixLabel = "High", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                OutlinedTextField(value = h, onValueChange = { h = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY2_HIGH, it) } }, label = { Text("High") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                                 var l by remember(wpDay2Low) { mutableStateOf(wpDay2Low) }
-                                OutlinedTextField(value = l, onValueChange = { l = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY2_LOW, it) } }, label = { Text("Low") }, miuixLabel = "Low", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                OutlinedTextField(value = l, onValueChange = { l = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY2_LOW, it) } }, label = { Text("Low") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                             }
                             Text("Forecast Day 3", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, top = 6.dp, bottom = 2.dp))
                             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 var n by remember(wpDay3Name) { mutableStateOf(wpDay3Name) }
-                                OutlinedTextField(value = n, onValueChange = { n = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY3_NAME, it) } }, label = { Text("Label") }, placeholder = { Text("SAT") }, miuixLabel = "Label (e.g. SAT)", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                OutlinedTextField(value = n, onValueChange = { n = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY3_NAME, it) } }, label = { Text("Label") }, placeholder = { Text("SAT") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                                 var h by remember(wpDay3High) { mutableStateOf(wpDay3High) }
-                                OutlinedTextField(value = h, onValueChange = { h = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY3_HIGH, it) } }, label = { Text("High") }, miuixLabel = "High", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                OutlinedTextField(value = h, onValueChange = { h = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY3_HIGH, it) } }, label = { Text("High") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                                 var l by remember(wpDay3Low) { mutableStateOf(wpDay3Low) }
-                                OutlinedTextField(value = l, onValueChange = { l = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY3_LOW, it) } }, label = { Text("Low") }, miuixLabel = "Low", modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
+                                OutlinedTextField(value = l, onValueChange = { l = it; scope.launch { AppPreferences.set(AppPreferences.SCREENSAVER_WP_DAY3_LOW, it) } }, label = { Text("Low") }, modifier = Modifier.weight(1f), singleLine = true, shape = MaterialTheme.shapes.large)
                             }
                             Spacer(Modifier.height(6.dp))
                         }

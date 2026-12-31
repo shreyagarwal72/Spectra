@@ -12,14 +12,14 @@ android {
     namespace = "app.spectra.tweaker"
     compileSdk = 37
     // Compose UI 1.13 (needed for the native gradient blur) requires compileSdk 37.1+.
-    compileSdkMinor = 2
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 325
-        versionName = "3.2.5"
+        versionCode = 320
+        versionName = "3.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
@@ -181,12 +181,6 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    // Miuix (Apache-2.0): components for the optional "Miuix" UI style.
-    implementation(libs.miuix.ui)
-    // OS4 glass. miuix-blur declares minSdk 33; see the manifest override and useGlass().
-    implementation(libs.miuix.blur)
-    implementation(libs.miuix.glass)
-    implementation(libs.miuix.icons.symbol)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.material.icons.extended)

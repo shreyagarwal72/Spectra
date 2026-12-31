@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
-import androidx.compose.ui.semantics.selected
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -35,17 +34,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Close
-import app.spectra.tweaker.ui.kit.Button
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import app.spectra.tweaker.ui.kit.FilledTonalButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import app.spectra.tweaker.ui.kit.OutlinedButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SliderColors
-import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -91,6 +88,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.ui.glass.LocalUiStyle
 import app.spectra.tweaker.ui.glass.UiStyle
+import app.spectra.tweaker.ui.glass.engine.maybeGlass
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -134,23 +132,6 @@ fun PetalSwitch(
                 )
             }
         }
-    }
-
-    if (LocalUiStyle.current == UiStyle.MIUIX) {
-        top.yukonga.miuix.kmp.basic.Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange?.let { cb ->
-                { next ->
-                    cb(next)
-                    SpectraHapticEngine.selectionChanged(context, sound = null)
-                    SpectraSounds.play(if (next) Sfx.TOGGLE_ON else Sfx.TOGGLE_OFF)
-                    focus.clearFocus()
-                }
-            },
-            modifier = modifier,
-            enabled = enabled,
-        )
-        return
     }
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
@@ -232,17 +213,7 @@ fun PetalSlider(
         lastTickBucket = tickBucket
     }
 
-    if (LocalUiStyle.current == UiStyle.MIUIX) {
-        top.yukonga.miuix.kmp.basic.Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            valueRange = valueRange,
-            steps = steps,
-            onValueChangeFinished = onValueChangeFinished,
-        )
-    } else if (LocalLegacySliderUi.current) {
+    if (LocalLegacySliderUi.current) {
         val scheme = MaterialTheme.colorScheme
         val sliderColors = colors ?: SliderDefaults.colors(
             thumbColor = scheme.onPrimaryContainer,
@@ -483,49 +454,6 @@ fun ExpressiveButtonGroup(
     val context = LocalContext.current
     val hasSelection = items.any { it.id == selectedId }
 
-    if (app.spectra.tweaker.ui.kit.isMiuix() && hasSelection && items.size >= 3) {
-        SpectraDropdownSelector(
-            options = items.map { SpectraDropdownOption(it.id, it.label, it.icon) },
-            selectedId = selectedId,
-            onSelect = { id ->
-                SpectraHapticEngine.selectionChanged(context)
-                onItemSelected(id)
-            },
-            modifier = modifier,
-        )
-        return
-    }
-
-    if (app.spectra.tweaker.ui.kit.isMiuix() && hasSelection && items.none { it.icon != null }) {
-        top.yukonga.miuix.kmp.basic.TabRowWithContour(
-            tabs = items.map { it.label },
-            selectedTabIndex = items.indexOfFirst { it.id == selectedId }.coerceAtLeast(0),
-            onTabSelected = { index ->
-                SpectraHapticEngine.selectionChanged(context)
-                onItemSelected(items[index].id)
-            },
-            modifier = modifier.fillMaxWidth(),
-            height = resolvedMinHeight,
-        )
-        return
-    }
-
-    // Icons, or no current selection (action buttons): official Miuix buttons, which can show both.
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        MiuixButtonRow(
-            labels = items.map { it.label },
-            icons = items.map { it.icon },
-            isSelected = { items[it].id == selectedId },
-            onClick = { index ->
-                if (items[index].id != selectedId) SpectraHapticEngine.selectionChanged(context)
-                onItemSelected(items[index].id)
-            },
-            modifier = modifier,
-            height = resolvedMinHeight,
-        )
-        return
-    }
-
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -618,57 +546,6 @@ fun ExpressiveButtonGroup(
     }
 }
 
-/** Equal-width official Miuix buttons; icons sit above the label when three or more share the row. */
-@Composable
-private fun MiuixButtonRow(
-    labels: List<String>,
-    icons: List<ImageVector?>,
-    isSelected: (Int) -> Boolean,
-    onClick: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    height: Dp = 48.dp,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        labels.forEachIndexed { index, label ->
-            val selected = isSelected(index)
-            val icon = icons[index]
-            top.yukonga.miuix.kmp.basic.Button(
-                onClick = { onClick(index) },
-                modifier = Modifier.weight(1f).semantics { this.selected = selected },
-                minWidth = 0.dp,
-                minHeight = height,
-                colors = if (selected) {
-                    top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColorsPrimary()
-                } else {
-                    top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors()
-                },
-                insideMargin = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-            ) {
-                val tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                val text: @Composable () -> Unit = {
-                    Text(label, style = PetalText.chip, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                if (icon != null && labels.size >= 3) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(icon, null, Modifier.size(18.dp), tint = tint)
-                        text()
-                    }
-                } else {
-                    if (icon != null) {
-                        Icon(icon, null, Modifier.size(18.dp), tint = tint)
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    text()
-                }
-            }
-        }
-    }
-}
-
 data class PetalConnectedButtonItem(
     val label: String,
     val icon: ImageVector? = null,
@@ -681,37 +558,8 @@ fun PetalConnectedButtonGroup(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    miuixTabs: Boolean = false,
 ) {
     val context = LocalContext.current
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        val isSelected = { index: Int -> items[index].selected || (selectedIndex >= 0 && index == selectedIndex) }
-        val pick = { index: Int ->
-            if (!isSelected(index)) SpectraHapticEngine.selectionChanged(context)
-            onSelect(index)
-        }
-        val singleChoice = items.indices.count(isSelected) == 1 && items.none { it.icon != null }
-        val current = items.indices.firstOrNull(isSelected) ?: 0
-        if (singleChoice && items.size >= 3 && !miuixTabs) {
-            SpectraDropdownSelector(
-                options = items.mapIndexed { i, item -> SpectraDropdownOption(i.toString(), item.label, null) },
-                selectedId = current.toString(),
-                onSelect = { pick(it.toInt()) },
-                modifier = modifier,
-            )
-        } else if (singleChoice) {
-            top.yukonga.miuix.kmp.basic.TabRowWithContour(
-                tabs = items.map { it.label },
-                selectedTabIndex = current,
-                onTabSelected = pick,
-                modifier = modifier.fillMaxWidth(),
-                height = 48.dp,
-            )
-        } else {
-            MiuixButtonRow(items.map { it.label }, items.map { it.icon }, isSelected, pick, modifier)
-        }
-        return
-    }
     var pressedIndex by remember { mutableStateOf<Int?>(null) }
     var clickedIndex by remember { mutableStateOf<Int?>(null) }
 
@@ -809,13 +657,7 @@ fun PetalLinearProgress(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        if (progress != null) {
-            app.spectra.tweaker.ui.kit.LinearProgressIndicator(progress = progress, modifier = modifier, color = color)
-        } else {
-            app.spectra.tweaker.ui.kit.LinearProgressIndicator(modifier = modifier, color = color)
-        }
-    } else if (progress != null) {
+    if (progress != null) {
         LinearWavyProgressIndicator(progress = progress, modifier = modifier, color = color, trackColor = trackColor)
     } else {
         LinearWavyProgressIndicator(modifier = modifier, color = color, trackColor = trackColor)
@@ -838,14 +680,23 @@ fun PetalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalButtonScale",
     )
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val resolvedColors = if (isGlass) {
+        colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+    } else colors
     Button(
         onClick = onClick,
         modifier = modifier
             .scale(scale)
-            .defaultMinSize(minHeight = 44.dp),
+            .defaultMinSize(minHeight = 44.dp)
+            .maybeGlass(
+                cornerRadius = 22.dp,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.58f),
+                heightHint = 44.dp,
+            ),
         enabled = enabled,
         shapes = petalButtonShapes(),
-        colors = colors,
+        colors = resolvedColors,
         contentPadding = contentPadding,
         interactionSource = source,
         content = content,
@@ -868,14 +719,23 @@ fun PetalTonalButton(
         animationSpec = PetalSpring.quick(),
         label = "petalTonalButtonScale",
     )
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
+    val resolvedColors = if (isGlass) {
+        colors.copy(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+    } else colors
     FilledTonalButton(
         onClick = onClick,
         modifier = modifier
             .scale(scale)
-            .defaultMinSize(minHeight = 44.dp),
+            .defaultMinSize(minHeight = 44.dp)
+            .maybeGlass(
+                cornerRadius = 22.dp,
+                tint = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                heightHint = 44.dp,
+            ),
         enabled = enabled,
         shapes = petalButtonShapes(),
-        colors = colors,
+        colors = resolvedColors,
         contentPadding = contentPadding,
         interactionSource = source,
         content = content,
@@ -903,7 +763,12 @@ fun PetalOutlinedButton(
         onClick = onClick,
         modifier = modifier
             .scale(scale)
-            .defaultMinSize(minHeight = 44.dp),
+            .defaultMinSize(minHeight = 44.dp)
+            .maybeGlass(
+                cornerRadius = 22.dp,
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.42f),
+                heightHint = 44.dp,
+            ),
         enabled = enabled,
         shapes = petalButtonShapes(),
         colors = colors,
@@ -924,33 +789,6 @@ fun PetalSplitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    if (app.spectra.tweaker.ui.kit.isMiuix()) {
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColorsPrimary()
-            val tint = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-            top.yukonga.miuix.kmp.basic.Button(
-                onClick = onPrimaryClick,
-                enabled = enabled,
-                colors = colors,
-                minHeight = 48.dp,
-                modifier = Modifier.weight(1f),
-            ) {
-                Icon(primaryIcon, null, Modifier.size(18.dp), tint = tint)
-                Spacer(Modifier.width(8.dp))
-                Text(primaryLabel, style = PetalText.button, color = tint)
-            }
-            top.yukonga.miuix.kmp.basic.Button(
-                onClick = onSecondaryClick,
-                enabled = enabled,
-                colors = colors,
-                minHeight = 48.dp,
-                insideMargin = PaddingValues(horizontal = 14.dp),
-            ) {
-                Icon(SpectraIcons.KeyboardArrowDown, contentDescription = "More actions", modifier = Modifier.size(20.dp), tint = tint)
-            }
-        }
-        return
-    }
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -984,12 +822,18 @@ fun PetalFloatingToolbar(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val isGlass = LocalUiStyle.current == UiStyle.GLASS
     Surface(
-        modifier = modifier,
+        modifier = modifier.maybeGlass(
+            cornerRadius = 32.dp,
+            tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.62f),
+            heightHint = 56.dp,
+        ),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 4.dp,
-        shadowElevation = 6.dp,
+        color = if (isGlass) androidx.compose.ui.graphics.Color.Transparent
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = if (isGlass) 0.dp else 4.dp,
+        shadowElevation = if (isGlass) 0.dp else 6.dp,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

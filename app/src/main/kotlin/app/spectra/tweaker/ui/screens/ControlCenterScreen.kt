@@ -44,11 +44,11 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Wifi
-import app.spectra.tweaker.ui.kit.Button
-import app.spectra.tweaker.ui.kit.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import app.spectra.tweaker.ui.kit.OutlinedTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -443,11 +443,19 @@ fun ControlCenterScreen(navController: NavController) {
                                     valueRange = 0.5f..1.5f,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
-                                app.spectra.tweaker.ui.kit.SpectraTextField(
+                                androidx.compose.material3.TextField(
                                     value = coverKeyword,
                                     onValueChange = { save(AppPreferences.CC_COVER_KEYWORD, it) },
-                                    label = "Shade keyword (optional)",
-                                    supportingText = "Only if your language or OEM labels the system shade differently",
+                                    label = { Text("Shade keyword (optional)") },
+                                    supportingText = { Text("Only if your language or OEM labels the system shade differently") },
+                                    singleLine = true,
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                    colors = androidx.compose.material3.TextFieldDefaults.colors(
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                        unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    ),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                                 Text(
