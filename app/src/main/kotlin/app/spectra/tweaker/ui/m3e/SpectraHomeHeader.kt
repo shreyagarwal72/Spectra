@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import app.spectra.tweaker.ui.launch.LaunchTarget
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -89,7 +91,7 @@ fun SpectraHomeHeader(
             contentColor = scheme.onSurface,
             tonalElevation = 0.dp,
             shadowElevation = if (containerAlpha >= 0.99f) 1.dp else 0.dp,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().onGloballyPositioned { LaunchTarget.header = it },
         ) {
             Column(Modifier.fillMaxWidth().spectraHeaderContent()) {
                 Column(
@@ -105,7 +107,9 @@ fun SpectraHomeHeader(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SpectraUnboxedMark(
-                            modifier = Modifier.size(width = markWidth, height = markHeight),
+                            modifier = Modifier
+                                .size(width = markWidth, height = markHeight)
+                                .onGloballyPositioned { LaunchTarget.mark = it },
                             beamColor = scheme.onSurface,
                             prismColor = scheme.primary,
                             topRayColor = scheme.tertiary,

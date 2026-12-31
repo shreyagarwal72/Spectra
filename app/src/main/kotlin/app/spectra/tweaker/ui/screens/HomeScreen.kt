@@ -3,6 +3,7 @@ package app.spectra.tweaker.ui.screens
 
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -390,7 +391,11 @@ fun HomeScreen(navController: NavController) {
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding).graphicsLayer {
+                val shown = app.spectra.tweaker.ui.launch.LaunchTarget.content
+                alpha = shown
+                translationY = (1f - shown) * 72.dp.toPx()
+            },
             contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {

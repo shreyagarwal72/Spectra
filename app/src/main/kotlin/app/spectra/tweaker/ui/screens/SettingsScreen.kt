@@ -468,10 +468,10 @@ fun SettingsScreen(navController: NavController) {
                             Text("Launch Animation", style = PetalText.rowTitle)
                             ExpressiveButtonGroup(
                                 items = listOf(
-                                    ExpressiveSegmentItem("DEPTH", "Prism Depth"),
+                                    ExpressiveSegmentItem("M3E", "Shape Morph"),
                                     ExpressiveSegmentItem("SPECTRUM", "Spectrum Reveal"),
                                 ),
-                                selectedId = launchStyle,
+                                selectedId = if (launchStyle == "DEPTH") "M3E" else launchStyle,
                                 onItemSelected = { id ->
                                     scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, id) }
                                 },
