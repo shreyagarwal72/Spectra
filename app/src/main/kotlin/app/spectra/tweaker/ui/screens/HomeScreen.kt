@@ -112,11 +112,13 @@ import app.spectra.tweaker.data.FavoriteFeaturesCodec
 import app.spectra.tweaker.features.appupdater.SelfUpdater
 import app.spectra.tweaker.features.appupdater.UpdateState
 import app.spectra.tweaker.ui.m3e.FeaturedCardVariant
+import app.spectra.tweaker.ui.m3e.HomeHeaderAction
 import app.spectra.tweaker.ui.m3e.PetalMotion
 import app.spectra.tweaker.ui.m3e.PetalSnackbarHost
 import app.spectra.tweaker.ui.m3e.PetalSwipeActionRow
 import app.spectra.tweaker.ui.m3e.SpectraFeaturedCard
 import app.spectra.tweaker.ui.m3e.SpectraFeaturedCarousel
+import app.spectra.tweaker.ui.m3e.SpectraHomeHeader
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
