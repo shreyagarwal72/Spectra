@@ -126,4 +126,7 @@
         <item>Non-whitelisted freeze karein</item>
         <item>Screen lock karein</item>
     </string-array>
+    <string name="welcome_meet">Spectra se milein.</string>
+    <string name="welcome_all_set">Sab taiyaar hai</string>
+    <string name="welcome_not_set">Set nahi hai</string>
 </resources>

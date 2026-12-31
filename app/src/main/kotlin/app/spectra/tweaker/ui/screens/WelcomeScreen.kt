@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.R
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.stringResource
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -180,8 +186,11 @@ fun WelcomeScreen(
                         Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        PageDots(page)
-                        Spacer(Modifier.weight(1f))
+                        val pageLabel = stringResource(R.string.welcome_page, page + 1, PAGE_COUNT)
+                        androidx.compose.material3.LinearWavyProgressIndicator(
+                            progress = { (page + 1f) / PAGE_COUNT },
+                            modifier = Modifier.weight(1f).padding(end = 12.dp).semantics { contentDescription = pageLabel },
+                        )
                         TextButton(onClick = ::dismiss) { Text(stringResource(R.string.welcome_skip), style = PetalText.button) }
                     }
                     HorizontalPager(state = pager, modifier = Modifier.weight(1f).widthIn(max = 600.dp)) { index ->
@@ -193,7 +202,8 @@ fun WelcomeScreen(
                             when (index) {
                                 0 -> HelloPage()
                                 1 -> ChoicesPage()
-                                else -> SetupPage(onAdb = { showAdbDialog = true })
+                                2 -> SetupPage(onAdb = { showAdbDialog = true })
+                                else -> DonePage(onFix = { goTo(2) })
                             }
                         }
                     }
@@ -231,7 +241,7 @@ fun WelcomeScreen(
     }
 }
 
-private const val PAGE_COUNT = 3
+private const val PAGE_COUNT = 4
 
 private val DisplayFamily by lazy {
     VariableFontFactory.flexFamily(FontAxes(weight = 900f, width = 130f, opsz = 72f), 72f)
@@ -282,34 +292,14 @@ private fun PageHeading(text: String) {
 }
 
 @Composable
-private fun PageDots(page: Int) {
-    val pageLabel = stringResource(R.string.welcome_page, page + 1, PAGE_COUNT)
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.semantics { contentDescription = pageLabel },
-    ) {
-        repeat(PAGE_COUNT) { i ->
-            val width by animateDpAsState(if (i == page) 28.dp else 8.dp, label = "dotWidth")
-            Box(
-                Modifier
-                    .size(width, 8.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    ),
-            )
-        }
-    }
-}
-
-@Composable
 private fun HelloPage() {
+    Greeting()
     PrismArt(Modifier.fillMaxWidth().widthIn(max = 360.dp).aspectRatio(1f))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Sized from the width, so the name always stays on one line.
-        val size = with(LocalDensity.current) { (maxWidth / 5.8f).toSp() }
+        val size = with(LocalDensity.current) { (maxWidth / 10f).toSp() }
         Text(
-            "Spectra",
+            stringResource(R.string.welcome_meet),
             style = MaterialTheme.typography.displayLarge.copy(fontSize = size, lineHeight = size * 1.15f),
             color = MaterialTheme.colorScheme.primary,
             textAlign = TextAlign.Center,
@@ -324,6 +314,65 @@ private fun HelloPage() {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
+}
+
+/** One greeting at a time, rolling upward inside a fixed height. */
+@Composable
+private fun Greeting() {
+    val words = listOf("Hello", "Hola", "Bonjour", "Ciao", "Hallo", "Olá", "नमस्ते", "こんにちは", "안녕하세요", "你好")
+    val reduceMotion = rememberReduceMotion()
+    val context = LocalContext.current
+    var index by rememberSaveable {
+        mutableStateOf(if (app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context) == "hi") words.indexOf("नमस्ते") else 0)
+    }
+    LaunchedEffect(reduceMotion) {
+        while (!reduceMotion) {
+            delay(1200)
+            index = (index + 1) % words.size
+        }
+    }
+    AnimatedContent(
+        targetState = index,
+        transitionSpec = { slideInVertically { it } togetherWith slideOutVertically { -it } },
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth().height(56.dp).clipToBounds(),
+        label = "greeting",
+    ) { i ->
+        Text(
+            words[i],
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun DonePage(onFix: () -> Unit) {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(listOf(false, false, false)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            granted = listOf(
+                PermissionManager.isShizukuGranted(),
+                PermissionManager.isAccessibilityEnabled(context),
+                PermissionManager.hasOverlayPermission(context),
+            )
+            delay(1000)
+        }
+    }
+    PageHeading(stringResource(R.string.welcome_all_set))
+    val titles = listOf("Shizuku", stringResource(R.string.welcome_accessibility), stringResource(R.string.welcome_overlay))
+    PetalGroup(rowCount = 3) { index, position ->
+        PetalGroupRow(
+            icon = if (granted[index]) SpectraIcons.Check else SpectraIcons.Tune,
+            title = titles[index],
+            subtitle = stringResource(if (granted[index]) R.string.welcome_granted else R.string.welcome_not_set),
+            position = position,
+            onClick = { if (!granted[index]) onFix() },
+        )
+    }
 }
 
 /** Light enters a prism from above and fans out in the theme's colors. Plays once, centered, inside its box. */
@@ -581,29 +630,6 @@ private fun UpdateNotes(notes: List<ReleaseNote>, modifier: Modifier) {
     }
 }
 
-/** Fades and slides its content in, once, delayed by its position. */
-@Composable
-internal fun StaggeredItem(index: Int, content: @Composable () -> Unit) {
-    // Saveable so that items scrolled back into view do not replay.
-    var shown by rememberSaveable { mutableStateOf(false) }
-    val progress = remember { Animatable(if (shown) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        if (progress.value < 1f) {
-            delay(index.coerceAtMost(8) * 60L)
-            progress.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
-            shown = true
-        }
-    }
-    Box(
-        Modifier.graphicsLayer {
-            alpha = progress.value
-            translationY = (1f - progress.value) * 24.dp.toPx()
-        },
-    ) {
-        content()
-    }
-}
-
 @Composable
 private fun UpdateNameChip(name: String) {
     Surface(
@@ -616,63 +642,6 @@ private fun UpdateNameChip(name: String) {
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-    }
-}
-
-@Composable
-internal fun VersionCard(
-    note: ReleaseNote,
-    expanded: Boolean = true,
-    onToggle: (() -> Unit)? = null,
-) {
-    PetalGroupContainerCard {
-        val toggle = if (onToggle != null) {
-            Modifier.clickable(onClickLabel = if (expanded) stringResource(R.string.welcome_collapse) else stringResource(R.string.welcome_expand), onClick = onToggle)
-        } else {
-            Modifier
-        }
-        Column(
-            toggle.fillMaxWidth().animateContentSize().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column {
-                Text("v${note.version}", style = PetalText.sectionHeader)
-                note.name?.let { Text(it, style = PetalText.rowTitle) }
-                if (note.summary.isNotEmpty()) Text(note.summary, style = PetalText.rowSubtitle)
-            }
-            if (expanded) {
-                note.changes.forEach { ChangeRow(it) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChangeRow(change: ReleaseChange) {
-    val colors = MaterialTheme.colorScheme
-    val icon = when (change.type) {
-        ChangeType.NEW -> SpectraIcons.AutoAwesome
-        ChangeType.FIXED -> SpectraIcons.BugReport
-        ChangeType.IMPROVED -> SpectraIcons.Tune
-        ChangeType.OTHER -> SpectraIcons.Check
-    }
-    val (container, tint) = when (change.type) {
-        ChangeType.NEW -> colors.primaryContainer to colors.onPrimaryContainer
-        ChangeType.FIXED -> colors.tertiaryContainer to colors.onTertiaryContainer
-        ChangeType.IMPROVED -> colors.secondaryContainer to colors.onSecondaryContainer
-        ChangeType.OTHER -> colors.surfaceContainerHighest to colors.onSurfaceVariant
-    }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PetalGroupIconBadge(icon = icon, container = container, tint = tint, size = 36.dp, iconSize = 18.dp)
-        Text(
-            text = change.text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurface,
-            modifier = Modifier.weight(1f),
         )
     }
 }

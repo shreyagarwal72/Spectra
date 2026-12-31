@@ -126,4 +126,7 @@
         <item>श्वेतसूची से बाहर के फ़्रीज़ करें</item>
         <item>स्क्रीन लॉक करें</item>
     </string-array>
+    <string name="welcome_meet">Spectra से मिलें।</string>
+    <string name="welcome_all_set">सब तैयार है</string>
+    <string name="welcome_not_set">सेट नहीं है</string>
 </resources>

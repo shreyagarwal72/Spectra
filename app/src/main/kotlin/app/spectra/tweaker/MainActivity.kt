@@ -298,8 +298,8 @@ class MainActivity : ComponentActivity() {
                         welcomeIsUpdate = launchedBefore
                         welcomePreviousVersion = seenName
                         showWelcome = true
-                        // Saved when shown, so a kill mid-screen does not show it again.
-                        scope.launch {
+                        // An update notice is saved when shown; first-run setup only once it is finished.
+                        if (launchedBefore) scope.launch {
                             AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
                         }
                     }
@@ -369,7 +369,10 @@ class MainActivity : ComponentActivity() {
                         WelcomeScreen(
                             isUpdate = welcomeIsUpdate,
                             previousVersionName = welcomePreviousVersion.ifEmpty { null },
-                            onFinished = { showWelcome = false },
+                            onFinished = {
+                                showWelcome = false
+                                scope.launch { AppPreferences.markWelcomeSeen(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) }
+                            },
                         )
                     }
 

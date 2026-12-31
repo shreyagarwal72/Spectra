@@ -135,4 +135,7 @@
     <string name="welcome_copied">ADB command copied</string>
     <string name="welcome_close">Close</string>
     <string name="welcome_adb_body">Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:</string>
+    <string name="welcome_meet">Meet Spectra.</string>
+    <string name="welcome_all_set">You\'re all set</string>
+    <string name="welcome_not_set">Not set</string>
 </resources>
