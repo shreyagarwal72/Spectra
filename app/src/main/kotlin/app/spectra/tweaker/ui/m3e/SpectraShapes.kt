@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import android.graphics.Matrix
@@ -244,3 +247,14 @@ fun petalGroupShape(position: PetalGroupPosition): CornerBasedShape = when (posi
 
 @Composable
 fun rememberPetalGroupShape(position: PetalGroupPosition): CornerBasedShape = petalGroupShape(position)
+
+/** Group shape whose corners spring to a pill while the row is switched on. */
+@Composable
+fun rememberPetalActiveShape(position: PetalGroupPosition, active: Boolean): CornerBasedShape {
+    val top = position == PetalGroupPosition.TOP || position == PetalGroupPosition.SINGLE
+    val bottom = position == PetalGroupPosition.BOTTOM || position == PetalGroupPosition.SINGLE
+    val spec = spring<Dp>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)
+    val topCorner by animateDpAsState(if (active) 40.dp else if (top) 28.dp else 8.dp, spec, label = "rowTopCorner")
+    val bottomCorner by animateDpAsState(if (active) 40.dp else if (bottom) 28.dp else 8.dp, spec, label = "rowBottomCorner")
+    return RoundedCornerShape(topStart = topCorner, topEnd = topCorner, bottomStart = bottomCorner, bottomEnd = bottomCorner)
+}

@@ -366,6 +366,20 @@ fun HomeScreen(navController: NavController) {
         )
     }
 
+    var quickPanel by remember { mutableStateOf(false) }
+    if (quickPanel) {
+        HomeQuickPanel(
+            features = favoriteFeatures.ifEmpty {
+                visibleFeatures.filter { it.route in setOf(Screen.ShakeTorch.route, Screen.Haptics.route, Screen.Flows.route) }
+            }.take(5),
+            shizukuReady = shizukuOk,
+            accessibilityOn = a11yOk,
+            onOpen = { quickPanel = false; navController.navigate(it) },
+            onSearch = { quickPanel = false; SpectraSearchState.open() },
+            onDismiss = { quickPanel = false },
+        )
+    }
+
     SpectraScaffold(
         title = "Spectra",
         pageKey = "spectra_home",
@@ -374,6 +388,7 @@ fun HomeScreen(navController: NavController) {
                 title = "Spectra",
                 actions = homeHeaderActions,
                 containerAlpha = alpha,
+                onPull = { quickPanel = true },
                 bottomContent = if (searchActive) {
                     {
                         SpectraSearchField(

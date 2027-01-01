@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.LoadingIndicator
 import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import androidx.compose.foundation.basicMarquee
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -677,7 +678,7 @@ private fun ToolRow(item: AiChatItem.Tool) {
                 Icon(SpectraIcons.Build, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
                 Text(item.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 when (item.status) {
-                    AiToolStatus.RUNNING -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    AiToolStatus.RUNNING -> LoadingIndicator(modifier = Modifier.size(22.dp))
                     AiToolStatus.DONE -> Icon(SpectraIcons.Check, contentDescription = "Done", modifier = Modifier.size(18.dp), tint = scheme.primary)
                     AiToolStatus.FAILED -> Icon(SpectraIcons.Close, contentDescription = "Failed", modifier = Modifier.size(18.dp), tint = scheme.error)
                 }

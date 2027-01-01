@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.material3.LinearWavyProgressIndicator
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.graphics.Bitmap
@@ -455,11 +456,10 @@ fun ImageUpscalerScreen(navController: NavController) {
                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
                             textAlign = TextAlign.Center
                         )
-                        LinearProgressIndicator(
+                        LinearWavyProgressIndicator(
                             progress = { progress },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.extraLarge),
+                                .fillMaxWidth(),
                             color = MaterialTheme.colorScheme.secondary
                         )
                     }

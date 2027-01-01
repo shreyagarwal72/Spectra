@@ -235,6 +235,9 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         // Read inside the provider: the container transform needs this page's animation scope.
         val morph = if (route == Screen.Category.route) {
             Modifier.spectraContainer("cat_${entry.arguments?.getString("id")}", isPage = true)
+        } else if (route != null && tabIndex(route) < 0) {
+            // Grows out of the category row that opened it; does nothing when there is no matching row.
+            Modifier.spectraContainer("feat_$route", isPage = true)
         } else {
             Modifier
         }

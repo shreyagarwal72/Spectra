@@ -119,7 +119,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                     position = petalGroupPositionFor(idx, features.size),
                     iconContainer = container,
                     iconTint = tint,
-                    modifier = Modifier,
+                    modifier = Modifier.spectraContainer("feat_${f.route}", isPage = false),
                     onClick = { navController.navigate(f.route) },
                 )
             }

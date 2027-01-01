@@ -313,6 +313,7 @@ fun PetalGroupRow(
     danger: Boolean = false,
     enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
+    active: Boolean = false,
 ) {
     @Suppress("NAME_SHADOWING")
     val title = tr(title)
@@ -320,7 +321,7 @@ fun PetalGroupRow(
     val subtitle = subtitle?.let { tr(it) }
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
-    val shape = rememberPetalGroupShape(position)
+    val shape = rememberPetalActiveShape(position, active)
     val activeSurfaceColor = petalGroupSurfaceColor()
     SegmentedListItem(
         onClick = onClick,
@@ -410,6 +411,7 @@ fun PetalSettingsToggleRow(
         iconContainer = badgeContainer,
         iconTint = badgeTint,
         enabled = enabled,
+        active = checked,
         trailing = {
             IconSwitch(
                 checked = checked,
@@ -444,6 +446,7 @@ fun PetalGroupToggleRow(
         iconContainer = iconContainer,
         iconTint = iconTint,
         enabled = enabled,
+        active = checked,
         trailing = {
             IconSwitch(
                 checked = checked,

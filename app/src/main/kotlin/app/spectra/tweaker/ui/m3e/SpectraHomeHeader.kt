@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.foundation.shape.CornerSize
@@ -75,6 +77,7 @@ fun SpectraHomeHeader(
     modifier: Modifier = Modifier,
     containerAlpha: Float = 1f,
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
+    onPull: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val winter = rememberWinterSpectrum()
@@ -94,7 +97,17 @@ fun SpectraHomeHeader(
             contentColor = scheme.onSurface,
             tonalElevation = 0.dp,
             shadowElevation = if (containerAlpha >= 0.99f) 1.dp else 0.dp,
-            modifier = Modifier.fillMaxWidth().onGloballyPositioned { LaunchTarget.header = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { LaunchTarget.header = it }
+                .pointerInput(onPull) {
+                    if (onPull == null) return@pointerInput
+                    var total = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = { if (total > 32.dp.toPx()) onPull() },
+                    ) { _, dy -> total += dy }
+                },
         ) {
             Column(Modifier.fillMaxWidth().spectraHeaderContent()) {
                 Column(
@@ -148,6 +161,15 @@ fun SpectraHomeHeader(
                     if (bottomContent != null) {
                         Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                             bottomContent()
+                        }
+                    }
+                    if (onPull != null) {
+                        // Handle: tap or pull down to open the quick panel.
+                        Box(
+                            Modifier.fillMaxWidth().clickable(onClickLabel = "Open quick panel", role = Role.Button) { onPull() }.padding(top = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(scheme.outlineVariant))
                         }
                     }
                 }

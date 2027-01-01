@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalSnackbarHost
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBox
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
@@ -79,6 +86,7 @@ private fun appLabel(context: Context, pkg: String): String = try {
 fun NotificationHubScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { NotificationHub.ensureStarted(context) }
 
     val enabled by AppPreferences.get(AppPreferences.NOTIF_HUB_ENABLED, false).collectAsState(false)
@@ -118,6 +126,7 @@ fun NotificationHubScreen(navController: NavController) {
     }
 
     SpectraScaffold(
+        snackbarHost = { PetalSnackbarHost(snackbar, contentBehindNavBar = true) },
         title = "Notification Hub",
         subtitle = "History, auto-dismiss & snooze rules",
         pageKey = "notification_hub",
@@ -194,6 +203,23 @@ fun NotificationHubScreen(navController: NavController) {
             if (rules.isNotEmpty()) {
                 item(key = "rules_header") { PetalSettingsSection(title = "Rules") {} }
                 itemsIndexed(rules, key = { _, r -> r.id }) { index, r ->
+                    SwipeToDismissBox(
+                        state = rememberSwipeToDismissBoxState(),
+                        enableDismissFromStartToEnd = false,
+                        backgroundContent = {
+                            Box(Modifier.fillMaxSize().padding(end = 24.dp), contentAlignment = Alignment.CenterEnd) {
+                                Icon(SpectraIcons.Delete, null, tint = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        onDismiss = {
+                            val before = rules
+                            saveRules(rules.filterNot { it.id == r.id })
+                            scope.launch {
+                                val result = snackbar.showSnackbar("Rule removed", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                                if (result == SnackbarResult.ActionPerformed) saveRules(before)
+                            }
+                        },
+                    ) {
                     PetalGroupRow(
                         icon = SpectraIcons.Block,
                         title = r.action.label + if (r.keyword.isNotBlank()) " · “${r.keyword}”" else "",
@@ -212,6 +238,7 @@ fun NotificationHubScreen(navController: NavController) {
                             }
                         },
                     )
+                    }
                 }
             }
 

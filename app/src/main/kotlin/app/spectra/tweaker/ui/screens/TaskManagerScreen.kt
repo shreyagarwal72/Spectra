@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraPullToRefreshBox
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.graphics.Bitmap
@@ -199,6 +200,7 @@ fun TaskManagerScreen(navController: NavController) {
         },
         contentBehindNavBar = true,
     ) { padding ->
+        SpectraPullToRefreshBox(isRefreshing = loading, onRefresh = { refresh() }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = spectraNavBarContentPadding(),
@@ -363,6 +365,7 @@ fun TaskManagerScreen(navController: NavController) {
                     }
                 }
             }
+        }
         }
     }
 
