@@ -35,6 +35,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -134,24 +137,22 @@ fun PetalSwitch(
         }
     }
 
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange?.let { cb ->
-                { next ->
-                    cb(next)
-                    SpectraHapticEngine.selectionChanged(context, sound = null)
-                    SpectraSounds.play(if (next) Sfx.TOGGLE_ON else Sfx.TOGGLE_OFF)
-                    focus.clearFocus()
-                }
-            },
-            modifier = modifier.scale(scale),
-            thumbContent = thumbContent,
-            enabled = enabled,
-            colors = switchColors,
-            interactionSource = interactionSource,
-        )
-    }
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange?.let { cb ->
+            { next ->
+                cb(next)
+                SpectraHapticEngine.selectionChanged(context, sound = null)
+                SpectraSounds.play(if (next) Sfx.TOGGLE_ON else Sfx.TOGGLE_OFF)
+                focus.clearFocus()
+            }
+        },
+        modifier = modifier.scale(scale),
+        thumbContent = thumbContent,
+        enabled = enabled,
+        colors = switchColors,
+        interactionSource = interactionSource,
+    )
 }
 
 @Composable
@@ -560,82 +561,42 @@ fun PetalConnectedButtonGroup(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var pressedIndex by remember { mutableStateOf<Int?>(null) }
-    var clickedIndex by remember { mutableStateOf<Int?>(null) }
-
-    LaunchedEffect(clickedIndex) {
-        if (clickedIndex != null) {
-            delay(240L)
-            clickedIndex = null
-        }
-    }
-    val currentActiveIndex = pressedIndex ?: clickedIndex
+    val compact = items.size >= 3
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { index, item ->
-            val selected = item.selected || (selectedIndex >= 0 && index == selectedIndex)
-            val shape = expressiveButtonShape(index, items.size)
-            val interactionSource = remember { MutableInteractionSource() }
-            val isPressed by interactionSource.collectIsPressedAsState()
-
-            LaunchedEffect(isPressed) {
-                if (isPressed) pressedIndex = index else if (pressedIndex == index) pressedIndex = null
-            }
-
-            val animatedWeight by animateFloatAsState(
-                targetValue = when (currentActiveIndex) {
-                    null -> 1f
-                    index -> 1.15f
-                    else -> 0.88f
-                },
-                animationSpec = PetalSpring.quick(),
-                label = "connectedButtonWeight",
-            )
-
-            Surface(
-                onClick = {
-                    clickedIndex = index
+            val selected = item.selected || index == selectedIndex
+            ToggleButton(
+                checked = selected,
+                onCheckedChange = {
                     if (!selected) SpectraHapticEngine.selectionChanged(context)
                     onSelect(index)
                 },
                 modifier = Modifier
-                    .then(
-                        if (selected && items.size > 1) Modifier.animateContentSize(PetalSpring.quick())
-                        else Modifier.weight(animatedWeight)
-                    )
-                    .defaultMinSize(minHeight = 48.dp),
-                shape = shape,
-                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                border = null,
-                interactionSource = interactionSource,
+                    .weight(1f)
+                    .defaultMinSize(minHeight = 48.dp)
+                    .semantics { role = Role.RadioButton },
+                shapes = when {
+                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    index == items.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 10.dp, vertical = 8.dp),
             ) {
-                val compact = items.size >= 3
-                Row(
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .padding(horizontal = if (compact) 4.dp else 8.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    item.icon?.let {
-                        Icon(it, null, Modifier.size(if (compact) 16.dp else 18.dp))
-                        Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
-                    }
-                    Text(
-                        text = item.label,
-                        style = (if (compact) PetalText.tabLabel else PetalText.chip).copy(
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                        ),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = if (selected && items.size > 1) TextOverflow.Clip else TextOverflow.Ellipsis,
-                    )
+                item.icon?.let {
+                    Icon(it, contentDescription = null, modifier = Modifier.size(if (compact) 16.dp else 18.dp))
+                    Spacer(Modifier.width(if (compact) 4.dp else 6.dp))
                 }
+                Text(
+                    text = item.label,
+                    style = if (compact) PetalText.tabLabel else PetalText.chip,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -789,31 +750,29 @@ fun PetalSplitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    Row(
+    SplitButtonLayout(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Button(
-            onClick = onPrimaryClick,
-            enabled = enabled,
-            shape = expressiveButtonShape(0, 2),
-            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
-        ) {
-            Icon(primaryIcon, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(primaryLabel, style = PetalText.button)
-        }
-        Button(
-            onClick = onSecondaryClick,
-            enabled = enabled,
-            shape = expressiveButtonShape(1, 2),
-            contentPadding = PaddingValues(horizontal = 14.dp),
-            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-        ) {
-            Icon(SpectraIcons.KeyboardArrowDown, contentDescription = "More actions", modifier = Modifier.size(20.dp))
-        }
-    }
+        leadingButton = {
+            SplitButtonDefaults.LeadingButton(onClick = onPrimaryClick, enabled = enabled) {
+                Icon(primaryIcon, contentDescription = null, modifier = Modifier.size(SplitButtonDefaults.LeadingIconSize))
+                Spacer(Modifier.width(8.dp))
+                Text(primaryLabel, style = PetalText.button)
+            }
+        },
+        trailingButton = {
+            SplitButtonDefaults.TrailingButton(
+                checked = false,
+                onCheckedChange = { onSecondaryClick() },
+                enabled = enabled,
+            ) {
+                Icon(
+                    SpectraIcons.KeyboardArrowDown,
+                    contentDescription = "More actions",
+                    modifier = Modifier.size(SplitButtonDefaults.TrailingIconSize),
+                )
+            }
+        },
+    )
 }
 
 // Material 3 Expressive Floating Toolbar pill container.

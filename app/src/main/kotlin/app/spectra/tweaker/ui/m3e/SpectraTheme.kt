@@ -203,6 +203,8 @@ fun SpectraExpressiveTheme(
                 surface = colorScheme.surfaceContainerLowest,
             )
         }
+    } else if (dynamicColor) {
+        colorScheme
     } else {
         colorScheme.copy(
             background = Color(0xFFFAF9FD),
@@ -255,7 +257,7 @@ fun SpectraExpressiveTheme(
         SpectraDepth.strength = if (reduceMotion) 0f else if (motionLevel == 1) 0.4f else 1f
     }
     val motionScheme = remember(reduceMotion) {
-        MotionScheme.expressive()
+        if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive()
     }
 
     androidx.compose.runtime.CompositionLocalProvider(

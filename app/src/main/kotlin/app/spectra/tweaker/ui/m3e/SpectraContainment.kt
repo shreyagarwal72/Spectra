@@ -55,6 +55,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -323,34 +325,23 @@ fun PetalGroupRow(
     val scale = rememberPetalGroupPressScale(source)
     val shape = rememberPetalGroupShape(position)
     val activeSurfaceColor = petalGroupSurfaceColor()
-    Card(
+    SegmentedListItem(
         onClick = onClick,
+        shapes = ListItemDefaults.shapes(shape = shape),
         enabled = enabled,
-        shape = shape,
-        colors = CardDefaults.cardColors(
+        modifier = modifier.fillMaxWidth().heightIn(min = 70.dp).scale(scale).snowCap(position),
+        colors = ListItemDefaults.segmentedColors(
             containerColor = activeSurfaceColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
             disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
             disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
         interactionSource = source,
-        modifier = modifier.fillMaxWidth().scale(scale).snowCap(position),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PetalGroupIconBadge(icon, iconContainer, iconTint)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(end = 6.dp)) {
-                Text(
-                    title,
-                    style = PetalText.rowTitle,
-                    color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
-                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
-            }
+        leadingContent = { PetalGroupIconBadge(icon, iconContainer, iconTint) },
+        supportingContent = subtitle?.let { text -> { Text(text, style = PetalText.rowSubtitle) } },
+        trailingContent = {
             if (trailing != null) {
                 trailing()
             } else {
@@ -360,7 +351,13 @@ fun PetalGroupRow(
                     tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
+        },
+    ) {
+        Text(
+            title,
+            style = PetalText.rowTitle,
+            color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -483,38 +480,27 @@ fun PetalGroupListRow(
     } else {
         petalGroupSurfaceColor()
     }
-    Card(
-        shape = shape,
-        colors = CardDefaults.cardColors(
+    SegmentedListItem(
+        onClick = onClick,
+        onLongClick = onLongClick?.let {
+            {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                it()
+            }
+        },
+        shapes = ListItemDefaults.shapes(shape = shape),
+        modifier = modifier.fillMaxWidth().heightIn(min = minHeight).scale(scale),
+        colors = ListItemDefaults.segmentedColors(
             containerColor = rowContainerColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .scale(scale)
-            .clip(shape)
-            .combinedClickable(
-                interactionSource = source,
-                indication = ripple(),
-                onClick = onClick,
-                onLongClick = onLongClick?.let {
-                    {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        it()
-                    }
-                },
-            ),
+        contentPadding = contentPadding,
+        verticalAlignment = Alignment.CenterVertically,
+        interactionSource = source,
+        leadingContent = leading,
+        trailingContent = trailing,
     ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = minHeight).padding(contentPadding),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leading()
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(end = 6.dp), content = content)
-            trailing?.invoke()
-        }
+        Column(content = content)
     }
 }
 
@@ -774,34 +760,32 @@ fun PetalFilterChip(
     } else {
         MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f)
     }
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        FilterChip(
-            selected = selected,
-            onClick = {
-                SpectraHapticEngine.selectionChanged(context)
-                onClick()
-            },
-            label = label,
-            modifier = modifier.maybeGlass(
-                cornerRadius = 14.dp,
-                tint = chipTint,
-                heightHint = 36.dp,
-            ),
-            enabled = enabled,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            shape = shape,
-            colors = colors ?: FilterChipDefaults.filterChipColors(
-                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                selectedContainerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
-                labelColor = MaterialTheme.colorScheme.onSurface,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
-            ),
-            border = border,
-        )
-    }
+    FilterChip(
+        selected = selected,
+        onClick = {
+            SpectraHapticEngine.selectionChanged(context)
+            onClick()
+        },
+        label = label,
+        modifier = modifier.maybeGlass(
+            cornerRadius = 14.dp,
+            tint = chipTint,
+            heightHint = 36.dp,
+        ),
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        shape = shape,
+        colors = colors ?: FilterChipDefaults.filterChipColors(
+            containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+            selectedContainerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+        ),
+        border = border,
+    )
 }
 
 @Composable

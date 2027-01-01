@@ -90,6 +90,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var isRefreshing by remember { mutableStateOf(false) }
     var writeBlocked by remember { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
+    var showApplyConfirm by remember { mutableStateOf(false) }
     val tweakStates = remember { mutableStateMapOf<String, Boolean>() }
     val effectStates = remember { mutableStateMapOf<String, Boolean>() }
     var animLevel by remember { mutableStateOf<OplusAnimLevel?>(null) }
@@ -194,6 +195,31 @@ fun FlagshipUnlocksScreen(navController: NavController) {
 
     val enabledInTab = visibleTweaks.count { tweakStates[it.id] == true }
 
+    if (showApplyConfirm) {
+        app.spectra.tweaker.ui.m3e.PetalDialog(
+            onDismissRequest = { showApplyConfirm = false },
+            title = "Apply ${visibleTweaks.size} tweaks?",
+            confirmText = "Apply all",
+            onConfirm = {
+                showApplyConfirm = false
+                if (shizukuReady && !isBusy) {
+                    isBusy = true
+                    scope.launch {
+                        val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
+                        if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
+                        refreshStates()
+                        isBusy = false
+                        SpectraSounds.toastText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+        ) {
+            Text("To undo, use Reset in the actions menu next to Apply All.")
+            Spacer(Modifier.height(8.dp))
+            visibleTweaks.forEach { Text("• ${it.title}", style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
+
     SpectraScaffold(
         title = "Flagship Unlocks",
         subtitle = "Multi-OEM overrides & presets",
@@ -278,17 +304,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     PetalSplitButton(
                         primaryLabel = "Apply All (${visibleTweaks.size})",
                         primaryIcon = Icons.Rounded.Bolt,
-                        onPrimaryClick = {
-                            if (!shizukuReady || isBusy) return@PetalSplitButton
-                            isBusy = true
-                            scope.launch {
-                                val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
-                                if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
-                                refreshStates()
-                                isBusy = false
-                                SpectraSounds.toastText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
-                            }
-                        },
+                        onPrimaryClick = { showApplyConfirm = true },
                         onSecondaryClick = { showActionsSheet = true },
                         enabled = shizukuReady && !isBusy,
                         modifier = Modifier.fillMaxWidth(),
