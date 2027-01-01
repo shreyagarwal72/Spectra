@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.PetalDialog
 import android.app.NotificationManager
 import android.content.Intent
 import android.provider.Settings
@@ -106,10 +107,28 @@ fun FakeShutdownScreen(navController: NavController) {
 
     if (pinDialogMode != null) {
         val isDuress = pinDialogMode == "duress"
-        AlertDialog(
+        PetalDialog(
             onDismissRequest = { pinDialogMode = null },
-            title = { Text(if (isDuress) "Set Duress PIN" else "Set Exit PIN") },
-            text = {
+            title = if (isDuress) "Set Duress PIN" else "Set Exit PIN",
+            confirmText = "Save",
+            onConfirm = onConfirm@{
+                        val other = if (isDuress) pin else duressPin
+                        val clash = pinDraft.isNotEmpty() && other.isNotEmpty() &&
+                            (pinDraft.startsWith(other) || other.startsWith(pinDraft))
+                        if ((pinDraft.isNotEmpty() && pinDraft.length < 4) || clash) {
+                            android.widget.Toast.makeText(
+                                context,
+                                if (clash) "The two PINs must not start the same way" else "Use at least 4 digits",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                            return@onConfirm
+                        }
+                        val value = pinDraft
+                        val key = if (isDuress) AppPreferences.FAKE_SHUTDOWN_DURESS_PIN else AppPreferences.FAKE_SHUTDOWN_PIN
+                        scope.launch { AppPreferences.set(key, value) }
+                        pinDialogMode = null
+            },
+        ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         if (isDuress) {
@@ -129,39 +148,12 @@ fun FakeShutdownScreen(navController: NavController) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     )
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val other = if (isDuress) pin else duressPin
-                        val clash = pinDraft.isNotEmpty() && other.isNotEmpty() &&
-                            (pinDraft.startsWith(other) || other.startsWith(pinDraft))
-                        if ((pinDraft.isNotEmpty() && pinDraft.length < 4) || clash) {
-                            android.widget.Toast.makeText(
-                                context,
-                                if (clash) "The two PINs must not start the same way" else "Use at least 4 digits",
-                                android.widget.Toast.LENGTH_SHORT,
-                            ).show()
-                            return@TextButton
-                        }
-                        val value = pinDraft
-                        val key = if (isDuress) AppPreferences.FAKE_SHUTDOWN_DURESS_PIN else AppPreferences.FAKE_SHUTDOWN_PIN
-                        scope.launch { AppPreferences.set(key, value) }
-                        pinDialogMode = null
-                    },
-                ) { Text("Save") }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = {
-                        val key = if (isDuress) AppPreferences.FAKE_SHUTDOWN_DURESS_PIN else AppPreferences.FAKE_SHUTDOWN_PIN
-                        scope.launch { AppPreferences.set(key, "") }
-                        pinDialogMode = null
-                    }) { Text("Clear") }
-                    TextButton(onClick = { pinDialogMode = null }) { Text("Cancel") }
-                }
-            },
-        )
+            TextButton(onClick = {
+                val key = if (isDuress) AppPreferences.FAKE_SHUTDOWN_DURESS_PIN else AppPreferences.FAKE_SHUTDOWN_PIN
+                scope.launch { AppPreferences.set(key, "") }
+                pinDialogMode = null
+            }) { Text("Clear PIN") }
+        }
     }
 
     SpectraScaffold(
