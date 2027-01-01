@@ -416,6 +416,15 @@ fun HomeScreen(navController: NavController) {
     ) { padding ->
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
 
+        if (searchActive) {
+            SpectraSearchResults(
+                features = visibleFeatures,
+                onOpen = { navController.navigate(it) },
+                modifier = Modifier.fillMaxSize().padding(padding),
+            )
+            return@SpectraScaffold
+        }
+
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).graphicsLayer {
                 val shown = app.spectra.tweaker.ui.launch.LaunchTarget.content
