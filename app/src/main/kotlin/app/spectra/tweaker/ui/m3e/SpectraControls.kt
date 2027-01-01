@@ -61,6 +61,12 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -574,7 +580,8 @@ fun PetalConnectedButtonGroup(
                     onSelect(index)
                 },
                 modifier = Modifier
-                    .weight(1f)
+                    // Longer labels get more room so they are not cut off next to short ones.
+                    .weight((item.label.length + if (item.icon != null) 3 else 0).coerceAtLeast(7).toFloat())
                     .defaultMinSize(minHeight = 48.dp)
                     .semantics { role = Role.RadioButton },
                 shapes = when {
@@ -591,7 +598,9 @@ fun PetalConnectedButtonGroup(
                 Text(
                     text = item.label,
                     style = if (compact) PetalText.tabLabel else PetalText.chip,
-                    maxLines = 1,
+                    // Two lines so large font sizes wrap instead of cutting the label off.
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -629,6 +638,7 @@ fun PetalButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    isLoading: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
@@ -643,12 +653,19 @@ fun PetalButton(
         modifier = modifier
             .scale(scale)
             .defaultMinSize(minHeight = 44.dp),
-        enabled = enabled,
+        // Busy buttons ignore taps so an action cannot start twice.
+        enabled = enabled && !isLoading,
         shapes = petalButtonShapes(),
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = source,
-        content = content,
+        content = {
+            if (isLoading) {
+                PetalLoadingIndicator(Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+            }
+            content()
+        },
     )
 }
 
@@ -718,3 +735,50 @@ fun PetalSplitButton(
     )
 }
 
+
+/** Press and hold to confirm. A fill tracks the hold; letting go early cancels. */
+@Composable
+fun PetalHoldButton(
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    holdMillis: Long = 1200L,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val haptics = LocalHapticFeedback.current
+    val confirm by rememberUpdatedState(onConfirm)
+    var progress by remember { mutableFloatStateOf(0f) }
+    val fill = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.24f)
+
+    // Frame-clock timing, so turning system animations off cannot skip the hold.
+    LaunchedEffect(pressed, enabled) {
+        progress = 0f
+        if (!pressed || !enabled) return@LaunchedEffect
+        val start = withFrameMillis { it }
+        while (progress < 1f) {
+            progress = withFrameMillis { ((it - start).toFloat() / holdMillis).coerceAtMost(1f) }
+        }
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        confirm()
+        progress = 0f
+    }
+
+    Button(
+        onClick = {},
+        modifier = modifier
+            // Screen readers cannot hold, so their activate action confirms directly.
+            .semantics { onClick { if (enabled) confirm(); enabled } }
+            .defaultMinSize(minHeight = 44.dp)
+            .clip(ExpressiveButtonShape)
+            .drawWithContent {
+                drawContent()
+                drawRect(fill, size = Size(size.width * progress, size.height))
+            },
+        enabled = enabled,
+        shapes = petalButtonShapes(),
+        interactionSource = source,
+        content = content,
+    )
+}

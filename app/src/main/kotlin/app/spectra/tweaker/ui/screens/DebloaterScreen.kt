@@ -398,7 +398,24 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                     )
                 }
 
-                item(key = "tiers") {
+                item(key = "filters") {
+                    var showFilters by remember { mutableStateOf(false) }
+                    val f = state.filter
+                    val active = listOf(f.tier != null, f.state != StateFilter.ANY, f.listName != null).count { it }
+                    app.spectra.tweaker.ui.m3e.PetalButton(onClick = { showFilters = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (active > 0) "Filters ($active)" else "Filters")
+                    }
+                    if (showFilters) {
+                        PetalBottomSheet(onDismissRequest = { showFilters = false }, title = "Filters") {
+                            Column(
+                                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                    app.spectra.tweaker.ui.m3e.PetalButton(
+                        onClick = { vm.setTier(null); vm.setStateFilter(StateFilter.ANY); vm.setListFilter(null) },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = active > 0,
+                    ) { Text("Reset filters (${state.visible.size} apps shown)") }
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PetalFilterChip(
                             selected = state.filter.tier == null,
@@ -413,19 +430,14 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                             )
                         }
                     }
-                }
 
-                item(key = "state") {
                     PetalConnectedButtonGroup(
                         items = StateFilter.entries.map { PetalConnectedButtonItem(it.label) },
                         selectedIndex = StateFilter.entries.indexOf(state.filter.state),
                         onSelect = { vm.setStateFilter(StateFilter.entries[it]) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-
                 if (state.listCategories.size > 1) {
-                    item(key = "lists") {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PetalFilterChip(selected = state.filter.listName == null, onClick = { vm.setListFilter(null) }, label = { Text("All lists") })
                             state.listCategories.forEach { cat ->
@@ -437,10 +449,28 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                             }
                         }
                     }
+                            }
+                        }
+                    }
                 }
 
                 if (state.loading) {
                     item(key = "loading") { PetalLinearProgress(modifier = Modifier.fillMaxWidth()) }
+                }
+
+                if (!state.loading && state.visible.isEmpty()) {
+                    item(key = "empty") {
+                        PetalInfoCard(
+                            icon = SpectraIcons.Search,
+                            title = "No apps match",
+                            subtitle = "Your search or filters are hiding every app.",
+                            actionLabel = "Reset",
+                            onAction = {
+                                vm.setQuery(""); vm.setTier(null)
+                                vm.setStateFilter(StateFilter.ANY); vm.setListFilter(null)
+                            },
+                        )
+                    }
                 }
 
                 item(key = "select_all") {

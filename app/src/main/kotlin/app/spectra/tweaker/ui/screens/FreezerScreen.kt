@@ -1,6 +1,13 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -233,11 +240,13 @@ fun FreezerScreen(navController: NavController) {
             })
         },
     ) { padding ->
+        Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp, top = 8.dp,
-                bottom = spectraNavBarContentPadding().calculateBottomPadding() + 16.dp,
+                bottom = spectraNavBarContentPadding().calculateBottomPadding() +
+                    if (multiSelect && selectedPkgs.isNotEmpty()) 88.dp else 16.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -330,27 +339,7 @@ fun FreezerScreen(navController: NavController) {
                 )
             }
 
-            if (multiSelect && selectedPkgs.isNotEmpty() && ready) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        ,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PetalButton(
-                        onClick = {
-                            val list = selectedPkgs.toList()
-                            if (settings.confirmBatch && list.size > 1) confirmBatchFreeze = list
-                            else runBatch(list, freeze = true)
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.freezer_freeze_selected, selectedPkgs.size)) }
-                    PetalTonalButton(
-                        onClick = { runBatch(selectedPkgs.toList(), freeze = false) },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.freezer_unfreeze_selected, selectedPkgs.size)) }
-                }
-            }
+
 
             } }
             if (loading) {
@@ -460,6 +449,30 @@ fun FreezerScreen(navController: NavController) {
                         }
                     }
             }
+        }
+        AnimatedVisibility(
+            visible = multiSelect && selectedPkgs.isNotEmpty() && ready,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp)
+                .padding(bottom = spectraNavBarContentPadding().calculateBottomPadding() + 8.dp),
+            enter = fadeIn() + slideInVertically { it / 2 },
+            exit = fadeOut() + slideOutVertically { it / 2 },
+        ) {
+            HorizontalFloatingToolbar(expanded = true) {
+                Row(
+                    Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PetalButton(onClick = {
+                        val list = selectedPkgs.toList()
+                        if (settings.confirmBatch && list.size > 1) confirmBatchFreeze = list
+                        else runBatch(list, freeze = true)
+                    }) { Text(stringResource(R.string.freezer_freeze_selected, selectedPkgs.size)) }
+                    PetalTonalButton(onClick = { runBatch(selectedPkgs.toList(), freeze = false) }) {
+                        Text(stringResource(R.string.freezer_unfreeze_selected, selectedPkgs.size))
+                    }
+                }
+            }
+        }
         }
     }
 

@@ -102,3 +102,8 @@ See `app/src/main/res/raw/licenses` for the complete list of Jetpack, Kotlin, Sh
 - **Source**: https://github.com/samolego/Canta
 - **License**: GNU LGPL v3 (combined here under GPL-3.0-or-later, which LGPL-3.0 permits)
 - **Usage**: The Debloater's direct package engine (`BinderPackageEngine.kt`) is adapted from Canta's `PackageOperations`, `HiddenApis` and `LocalIntentSender`, and its UAD update flow and preset format follow Canta's. Changes: reflection instead of compile-time hidden-API stubs, Shizuku wired in directly, and Spectra's result types.
+
+## Zenith (`1372Slash/Zenith`)
+- **Source**: https://github.com/1372Slash/Zenith
+- **License**: GPL-3.0
+- **Usage**: Design reference for the hold-to-confirm button and tinted dropdown menu.

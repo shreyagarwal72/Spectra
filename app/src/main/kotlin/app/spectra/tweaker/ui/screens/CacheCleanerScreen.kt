@@ -523,15 +523,7 @@ private fun LazyListScope.appCacheSection(
     }
 
     item(key = "actions") {
-        PetalButton(
-            onClick = onClean,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = shizukuReady && !cleaning,
-        ) {
-            if (cleaning) {
-                PetalLoadingIndicator(Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-            }
+        val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
             Icon(Icons.Rounded.CleaningServices, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
@@ -539,10 +531,17 @@ private fun LazyListScope.appCacheSection(
                     cleaning && progress != null -> "Clearing ${progress.first}/${progress.second}…"
                     cleaning -> "Clearing…"
                     selected.isNotEmpty() -> "Clear ${selected.size} selected"
-                    else -> "Clean all caches"
+                    else -> "Hold to clean all caches"
                 },
                 style = PetalText.button,
             )
+        }
+        val canClean = shizukuReady && !cleaning
+        if (selected.isEmpty() && !cleaning) {
+            // Clearing everything needs a deliberate hold.
+            app.spectra.tweaker.ui.m3e.PetalHoldButton(onClean, Modifier.fillMaxWidth(), canClean, content = label)
+        } else {
+            PetalButton(onClick = onClean, modifier = Modifier.fillMaxWidth(), enabled = canClean, isLoading = cleaning, content = label)
         }
     }
 
@@ -697,7 +696,7 @@ private fun LazyListScope.junkSection(
                     onSecondaryClick = { menu = true },
                     enabled = allFiles && !busy,
                 )
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                app.spectra.tweaker.ui.m3e.PetalDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(if (scanned) "Rescan" else "Scan") }, onClick = { menu = false; onScan() })
                 }
             }
