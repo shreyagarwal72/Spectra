@@ -77,7 +77,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                         Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
-                            .clip(RoundedCornerShape(32.dp))
+                            .clip(MaterialTheme.shapes.extraLarge)
                             .background(bg),
                     ) {
                         SpectraBentoSpinner(

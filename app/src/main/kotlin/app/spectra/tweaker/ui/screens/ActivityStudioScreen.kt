@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -255,7 +256,7 @@ fun ActivityStudioScreen(navController: NavController) {
                 }
             } else {
                 val shown = (if (tab == "favorites") favorites else recents).filter { matches(it) }
-                if (shown.isEmpty()) item(key = "empty") { Text("Nothing here yet.", style = PetalText.rowSubtitle) }
+                if (shown.isEmpty()) item(key = "empty") { PetalEmptyState("Nothing here yet.") }
                 itemsIndexed(shown, key = { _, c -> c }) { i, c ->
                     val pkg = c.substringBefore('/')
                     StudioRow(i, shown.size, pkg, c.substringAfter('/'), c.substringAfterLast('.'), pkg, { openDetails(c) }) {

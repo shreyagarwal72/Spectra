@@ -353,12 +353,13 @@ fun ImageUpscalerScreen(navController: NavController) {
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "anim")
-    val borderAlpha by infiniteTransition.animateFloat(
+    val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.3f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1000, easing = EaseInOutSine), RepeatMode.Reverse),
         label = "border"
     )
+    val borderAlpha = if (app.spectra.tweaker.ui.m3e.PetalSpring.reduceMotion) 1f else pulseAlpha
 
     SpectraScaffold(
         title = "Image Resizer",

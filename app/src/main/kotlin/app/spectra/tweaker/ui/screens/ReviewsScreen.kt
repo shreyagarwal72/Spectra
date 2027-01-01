@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -197,7 +198,7 @@ fun ReviewsScreen(navController: NavController) {
 
             item(key = "list_title") { Text("Latest reviews", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
             if (reviews.isEmpty() && error == null) {
-                item { Text("No reviews yet. Be the first!", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { PetalEmptyState("No reviews yet. Be the first!") }
             }
             items(reviews, key = { it.id }) { r -> ReviewCard(r, isMine = r.id == repo.uid) }
             if (canLoadMore) {

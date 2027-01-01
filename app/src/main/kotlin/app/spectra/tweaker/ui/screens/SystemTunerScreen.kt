@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.widget.Toast
@@ -299,7 +300,7 @@ fun SystemTunerScreen(navController: NavController) {
             }
 
             if (shown.isEmpty()) item(key = "empty") {
-                Text("No settings match \"$query\".", style = PetalText.rowSubtitle, modifier = Modifier.padding(16.dp))
+                PetalEmptyState("No settings match \"$query\".")
             }
         }
     }

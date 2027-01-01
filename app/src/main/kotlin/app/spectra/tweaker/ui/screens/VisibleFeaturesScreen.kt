@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
@@ -143,7 +144,7 @@ fun VisibleFeaturesScreen(navController: NavController) {
             if (filteredFeatures.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
-                        Text("No features match \"$searchQuery\"", style = PetalText.rowSubtitle)
+                        PetalEmptyState("No features match \"$searchQuery\"")
                     }
                 }
             }

@@ -178,6 +178,18 @@ data class FeatureItem(
     val badge: String? = null,
 )
 
+/** Features whose own screen blocks its main action until Shizuku is ready. */
+private val ShizukuOnlyRoutes by lazy {
+    setOf(
+        Screen.GpuRenderer.route,
+        Screen.SettingsTimeMachine.route,
+        Screen.TempPermissions.route,
+        Screen.TaskManager.route,
+        Screen.MixedAudio.route,
+        Screen.UniversalPip.route,
+    )
+}
+
 val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Flagship Unlocks
     FeatureItem("Live FPS Monitor", "Floating real-time FPS & frame time overlay", Icons.Rounded.Speed, Screen.LiveFps.route, "Developer", iconColor = 0xFF00BCD4L),
@@ -765,7 +777,13 @@ private fun HomeFeatureRow(
                     }
                 } else null,
             )
-            if (feature.badge != null) {
+            // Say what a feature needs before the user opens it.
+            val badge = if (feature.route in ShizukuOnlyRoutes && !app.spectra.tweaker.shizuku.ShizukuManager.isReady()) {
+                "Needs Shizuku"
+            } else {
+                feature.badge
+            }
+            if (badge != null) {
                 Surface(
                     shape = RoundedCornerShape(999.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer,
@@ -775,7 +793,7 @@ private fun HomeFeatureRow(
                         .padding(top = 10.dp, end = 12.dp),
                 ) {
                     Text(
-                        text = feature.badge,
+                        text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     )

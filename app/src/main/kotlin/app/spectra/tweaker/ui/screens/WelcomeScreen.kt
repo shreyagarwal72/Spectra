@@ -776,7 +776,7 @@ private fun HomePreview(bento: Boolean) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text("Spectra", style = PetalText.sectionHeader, color = scheme.primary)
-        val tile = Modifier.height(28.dp).clip(RoundedCornerShape(10.dp))
+        val tile = Modifier.height(28.dp).clip(MaterialTheme.shapes.extraSmall)
         if (bento) {
             repeat(2) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

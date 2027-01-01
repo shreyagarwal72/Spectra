@@ -508,13 +508,13 @@ private fun ActiveAppRow(
                 Image(
                     bitmap = iconBitmap!!.asImageBitmap(),
                     contentDescription = null,
-                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)),
+                    modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.extraSmall),
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.extraSmall)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {

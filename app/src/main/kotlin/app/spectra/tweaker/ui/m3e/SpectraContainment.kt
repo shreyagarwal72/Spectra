@@ -1697,3 +1697,14 @@ fun PetalSwipeActionRow(
 
 
 
+
+/** One look for "nothing to show" states. */
+@Composable
+fun PetalEmptyState(message: String, modifier: Modifier = Modifier) {
+    Text(
+        text = tr(message),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp),
+        style = PetalText.rowSubtitle,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}

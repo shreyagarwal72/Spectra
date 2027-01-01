@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -221,7 +222,7 @@ fun NotificationsScreen(navController: NavController) {
             }
 
             if (notes != null && visibleNotes.isEmpty()) {
-                item(key = "empty") { Text("No matching changes", style = PetalText.rowSubtitle) }
+                item(key = "empty") { PetalEmptyState("No matching changes") }
             }
 
             itemsIndexed(visibleNotes, key = { _, note -> note.version }) { index, note ->

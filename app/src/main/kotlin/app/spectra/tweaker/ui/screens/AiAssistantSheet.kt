@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
 import androidx.compose.foundation.basicMarquee
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -473,7 +474,7 @@ private fun HeaderChip(text: String, icon: ImageVector, active: Boolean, descrip
 @Composable
 private fun SetupBanner(text: String, action: String, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
     ) {
@@ -503,7 +504,7 @@ private fun CollapsedErrorRow(
     } else {
         val scheme = MaterialTheme.colorScheme
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.small,
             color = scheme.surfaceContainer,
             contentColor = scheme.onSurfaceVariant,
             onClick = { expanded = true },
@@ -537,7 +538,7 @@ private fun ErrorCard(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = scheme.errorContainer,
         contentColor = scheme.onErrorContainer,
         modifier = Modifier.fillMaxWidth(),
@@ -601,7 +602,7 @@ private fun AiLogPage(modifier: Modifier = Modifier) {
     val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT) }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         status?.let { Text(it, style = PetalText.rowSubtitle) }
-        if (entries.isEmpty()) Text("No actions yet.", style = PetalText.rowSubtitle)
+        if (entries.isEmpty()) PetalEmptyState("No actions yet.")
         entries.forEachIndexed { i, e ->
             PetalGroupRow(
                 icon = SpectraIcons.Build,
@@ -1144,7 +1145,7 @@ private fun ModelPickerDialog(
                 }
                 if (sections.isEmpty()) {
                     Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        Text("No models match this filter.", style = PetalText.rowSubtitle)
+                        PetalEmptyState("No models match this filter.")
                     }
                 } else {
                     LazyColumn(
