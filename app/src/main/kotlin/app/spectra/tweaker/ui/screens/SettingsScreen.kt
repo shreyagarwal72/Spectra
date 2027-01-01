@@ -423,6 +423,14 @@ fun SettingsScreen(navController: NavController) {
                         position = PetalGroupPosition.MIDDLE,
                     )
 
+                    PetalSettingsToggleRow(
+                        title = "COUI (beta)",
+                        subtitle = "ColorOS-style Home and Settings",
+                        checked = uiStyleName == "COUI",
+                        onCheckedChange = { on ->
+                            scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "COUI" else "M3E") }
+                        },
+                    )
                     // Android 14+ only (UiStyle.glassAvailable).
                     if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
                         PetalSettingsToggleRow(

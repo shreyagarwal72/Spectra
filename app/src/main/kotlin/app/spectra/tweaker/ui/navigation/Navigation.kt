@@ -347,6 +347,9 @@ fun SpectraNavHost(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
+    val coui = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.COUI
+    // Routes that have their own COUI screen and therefore no M3E chrome.
+    val couiPage = coui && (currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route)
     val animationSpeed by AppPreferences.get(AppPreferences.ANIMATION_SPEED_SCALE, 1f).collectAsState(1f)
     androidx.compose.runtime.SideEffect { PetalSpring.durationScale = animationSpeed }
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
@@ -358,7 +361,7 @@ fun SpectraNavHost(
         modifier = Modifier
             .fillMaxSize()
             .spectraBottomBlur(
-                enabled = navbarBlur,
+                enabled = navbarBlur && !couiPage,
                 height = SpectraNavBarInset + navBottomInset + 40.dp,
                 scrim = Color.Transparent,
             ),
@@ -420,9 +423,9 @@ fun SpectraNavHost(
             else PetalMotion.gestureExit(fromRight = edge == BackEventCompat.EDGE_RIGHT)
         },
     ) {
-        composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { HomeScreen(navController) } }
+        composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiHomeScreen(navController) else HomeScreen(navController) } }
         composable(Screen.Notifications.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { NotificationsScreen(navController) } }
-        composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SettingsScreen(navController) } }
+        composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiSettingsScreen(navController) else SettingsScreen(navController) } }
         composable(
             Screen.Category.route,
             arguments = listOf(androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.StringType }),
@@ -513,7 +516,7 @@ fun SpectraNavHost(
     }
 
     // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.
-    if (currentRoute != null && !glassDock) {
+    if (currentRoute != null && !glassDock && !couiPage) {
         val isTabPage = currentRoute == Screen.Home.route ||
             currentRoute == Screen.Flows.route ||
             currentRoute == Screen.AppProfiles.route ||

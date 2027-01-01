@@ -23,6 +23,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v5
+      - name: COUI independence check
+        run: bash scripts/check_coui_ui.sh
       - name: Build signed release APK
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
