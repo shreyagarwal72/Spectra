@@ -123,13 +123,20 @@ fun SpectraScaffold(
     contentBehindNavBar: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val toolInfo = LocalToolInfoAction.current
+    val allActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        headerActions()
+        if (toolInfo != null) {
+            HeaderActionIcon(icon = SpectraIcons.Info, contentDescription = "About this tool", onClick = toolInfo)
+        }
+    }
     if (contentBehindNavBar) {
         SpectraOverlayScaffold(
             title = title,
             pageKey = pageKey,
             subtitle = subtitle,
             onBack = onBack,
-            headerActions = headerActions,
+            headerActions = allActions,
             headerBottomContent = headerBottomContent,
             customHeader = customHeader,
             floatingActionButton = floatingActionButton,
@@ -153,7 +160,7 @@ fun SpectraScaffold(
                         title = title,
                         subtitle = subtitle,
                         onBack = onBack,
-                        actions = headerActions,
+                        actions = allActions,
                         bottomContent = headerBottomContent,
                     )
                 }
@@ -746,6 +753,9 @@ fun SpectraColorPickerRow(
         }
     }
 }
+
+/** Set by tool pages so the shared header can offer an "About" button. */
+val LocalToolInfoAction = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
 
 // Official Material 3 Expressive PullToRefreshBox with morphing LoadingIndicator.
 @OptIn(ExperimentalMaterial3Api::class)

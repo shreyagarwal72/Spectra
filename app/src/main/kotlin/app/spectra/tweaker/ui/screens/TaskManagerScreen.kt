@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.CircularWavyProgressIndicator
 import app.spectra.tweaker.ui.m3e.SpectraPullToRefreshBox
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -246,9 +247,9 @@ fun TaskManagerScreen(navController: NavController) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        LinearProgressIndicator(
+                        CircularWavyProgressIndicator(
                             progress = { frac },
-                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                            modifier = Modifier.size(96.dp).align(Alignment.CenterHorizontally),
                         )
                         Text(
                             "${availMb} MB available • ${apps.count { it.hasForegroundService }} with foreground services",

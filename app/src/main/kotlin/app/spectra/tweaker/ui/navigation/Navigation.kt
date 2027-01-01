@@ -260,7 +260,9 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
             if (scaleStyle && depth > 0.001f) drawRect(Color.Black, alpha = 0.40f * depth)
         }
         Box(morph.then(card).then(dim).nestedScroll(scrollWatch).fillMaxSize().background(pageColor).tabSwipe(navController, route)) {
-            content()
+            app.spectra.tweaker.ui.screens.ToolHost(route, onSetUpShizuku = { navController.navigate(Screen.Shizuku.route) }) {
+                content()
+            }
         }
     }
 }

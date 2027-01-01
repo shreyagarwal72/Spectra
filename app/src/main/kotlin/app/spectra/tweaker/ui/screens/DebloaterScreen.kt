@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.material3.HorizontalFloatingToolbar
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -491,22 +492,21 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) {
-                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${selectedItems.size} selected", style = PetalText.rowTitle, modifier = Modifier.weight(1f))
-                            PetalTonalButton(onClick = vm::clearSelection) { Text("Clear") }
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(DebloatAction.DISABLE, DebloatAction.ENABLE, DebloatAction.UNINSTALL, DebloatAction.RESTORE).forEach { action ->
-                                val n = selectedItems.count { it.isEligibleFor(action) }
-                                if (n > 0) {
-                                    val click = { vm.request(action) }
-                                    if (action == DebloatAction.UNINSTALL) {
-                                        PetalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
-                                    } else {
-                                        PetalTonalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
-                                    }
+                HorizontalFloatingToolbar(expanded = true) {
+                    Row(
+                        Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        PetalTonalButton(onClick = vm::clearSelection) { Text("Clear ${selectedItems.size}") }
+                        listOf(DebloatAction.DISABLE, DebloatAction.ENABLE, DebloatAction.UNINSTALL, DebloatAction.RESTORE).forEach { action ->
+                            val n = selectedItems.count { it.isEligibleFor(action) }
+                            if (n > 0) {
+                                val click = { vm.request(action) }
+                                if (action == DebloatAction.UNINSTALL) {
+                                    PetalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
+                                } else {
+                                    PetalTonalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
                                 }
                             }
                         }

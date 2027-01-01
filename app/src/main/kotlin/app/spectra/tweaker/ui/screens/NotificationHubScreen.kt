@@ -87,6 +87,7 @@ fun NotificationHubScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     LaunchedEffect(Unit) { NotificationHub.ensureStarted(context) }
 
     val enabled by AppPreferences.get(AppPreferences.NOTIF_HUB_ENABLED, false).collectAsState(false)
@@ -212,6 +213,7 @@ fun NotificationHubScreen(navController: NavController) {
                             }
                         },
                         onDismiss = {
+                            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                             val before = rules
                             saveRules(rules.filterNot { it.id == r.id })
                             scope.launch {

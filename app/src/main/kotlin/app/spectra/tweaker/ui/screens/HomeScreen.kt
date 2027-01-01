@@ -179,7 +179,7 @@ data class FeatureItem(
 )
 
 /** Features whose own screen blocks its main action until Shizuku is ready. */
-private val ShizukuOnlyRoutes by lazy {
+internal val ShizukuOnlyRoutes by lazy {
     setOf(
         Screen.GpuRenderer.route,
         Screen.SettingsTimeMachine.route,
@@ -366,7 +366,14 @@ fun HomeScreen(navController: NavController) {
         )
     }
 
+    // Starts as "seen" so nothing flashes while the stored value loads.
+    val tourSeen by remember { AppPreferences.get(AppPreferences.FIRST_RUN_TOUR_SEEN, false) }.collectAsState(initial = true)
+    if (!tourSeen) {
+        FirstRunTour(onDone = { scope.launch { AppPreferences.set(AppPreferences.FIRST_RUN_TOUR_SEEN, true) } })
+    }
+
     var quickPanel by remember { mutableStateOf(false) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     if (quickPanel) {
         HomeQuickPanel(
             features = favoriteFeatures.ifEmpty {
@@ -388,7 +395,10 @@ fun HomeScreen(navController: NavController) {
                 title = "Spectra",
                 actions = homeHeaderActions,
                 containerAlpha = alpha,
-                onPull = { quickPanel = true },
+                onPull = {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    quickPanel = true
+                },
                 bottomContent = if (searchActive) {
                     {
                         SpectraSearchField(
