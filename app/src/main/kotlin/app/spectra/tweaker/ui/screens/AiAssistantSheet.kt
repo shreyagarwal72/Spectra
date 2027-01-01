@@ -1098,20 +1098,11 @@ private fun ModelPickerDialog(
         }
     }
     val scheme = MaterialTheme.colorScheme
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = scheme.surfaceContainerHigh,
-            tonalElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-                .heightIn(max = screenHeight * 0.85f),
+    PetalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.heightIn(max = screenHeight * 0.85f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Choose a model", style = PetalText.sheetTitle)
@@ -1154,7 +1145,7 @@ private fun ModelPickerDialog(
                     ) {
                         sections.forEach { (header, group) ->
                             stickyHeader(key = "hdr_$header") {
-                                Surface(color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                                Surface(color = scheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                                     Text(
                                         text = "$header (${group.size})",
                                         style = MaterialTheme.typography.labelLarge,
@@ -1173,7 +1164,6 @@ private fun ModelPickerDialog(
                         }
                     }
                 }
-            }
         }
     }
 }
