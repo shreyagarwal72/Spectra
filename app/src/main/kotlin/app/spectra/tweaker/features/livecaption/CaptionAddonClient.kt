@@ -37,7 +37,10 @@ object CaptionAddonClient {
     const val ACTION_QUERY_STATE = "app.spectra.tweaker.captions.ACTION_QUERY_STATE"
     const val ACTION_STATE_CHANGED = "app.spectra.tweaker.captions.ACTION_STATE_CHANGED"
     const val EXTRA_RUNNING = "running"
-    const val MIN_ADDON_VERSION_CODE = 196L
+    const val MIN_ADDON_VERSION_CODE = 100L
+    // Standalone Spectra-Captions release signing certificate (SHA-256, lowercase hex).
+    const val OFFICIAL_CAPTIONS_CERT_SHA256 =
+        "3a7b50d66b68eff75d00b8aa2f12a05bfe1c798236d9347dc277fda8ecb24ab4"
 
     private val running = MutableStateFlow(false)
     val isRunning = running.asStateFlow()
@@ -58,7 +61,10 @@ object CaptionAddonClient {
             pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         }.getOrNull() ?: return AddonStatus.Untrusted
 
-        if (!signingCertsMatch(appInfo, addonInfo)) {
+        val actualDigests = certDigests(addonInfo)
+        val trusted = signingCertsMatch(appInfo, addonInfo) ||
+            OFFICIAL_CAPTIONS_CERT_SHA256 in actualDigests
+        if (!trusted) {
             return AddonStatus.Untrusted
         }
         val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) addonInfo.longVersionCode else @Suppress("DEPRECATION") addonInfo.versionCode.toLong()
