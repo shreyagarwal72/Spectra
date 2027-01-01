@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -99,7 +100,7 @@ fun ChargeLimitScreen(navController: NavController) {
                 app.spectra.tweaker.ui.m3e.PetalTonalButton(
                     onClick = { app.spectra.tweaker.features.chargelimit.ChargeLimitManager.silence() },
                     modifier = Modifier.fillMaxWidth(),
-                ) { androidx.compose.material3.Text("Stop alarm") }
+                ) { app.spectra.tweaker.ui.m3e.TrText("Stop alarm") }
             }
 
             item(key = "controls") {
@@ -172,8 +173,8 @@ fun ChargeLimitScreen(navController: NavController) {
                                     nm?.notify(
                                         3001,
                                         NotificationCompat.Builder(context, SpectraApp.CHANNEL_ALERTS)
-                                            .setContentTitle("Charge Alarm Test")
-                                            .setContentText("This is how the alarm looks when battery hits the limit.")
+                                            .setContentTitle(trText("Charge Alarm Test"))
+                                            .setContentText(trText("This is how the alarm looks when battery hits the limit."))
                                             .setSmallIcon(android.R.drawable.ic_dialog_alert)
                                             .setPriority(NotificationCompat.PRIORITY_HIGH)
                                             .setAutoCancel(true)

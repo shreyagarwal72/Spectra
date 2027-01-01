@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -40,7 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -197,7 +198,7 @@ private fun WhatsNewCard(note: ReleaseNote, isUpdate: Boolean, startOpen: Boolea
                         maxLines = 1,
                     )
                 }
-                Icon(Icons.Rounded.ExpandMore, contentDescription = if (open) "Hide changelog" else "Show changelog", modifier = Modifier.graphicsLayer { rotationZ = turn })
+                Icon(Icons.Rounded.ExpandMore, contentDescription = trText(if (open) "Hide changelog" else "Show changelog"), modifier = Modifier.graphicsLayer { rotationZ = turn })
             }
             if (open) {
                 Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
@@ -283,7 +284,7 @@ fun AppUpdatesScreen(navController: NavController) {
         onBack = { navController.popBackStack() },
         headerActions = {
             IconButton(onClick = { SelfUpdater.check(context, includePre) }, enabled = !checking) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Check for updates", tint = cs.primary)
+                Icon(Icons.Rounded.Refresh, contentDescription = trText("Check for updates"), tint = cs.primary)
             }
         },
         contentBehindNavBar = true,

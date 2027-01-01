@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.universalpip
+import app.spectra.tweaker.i18n.trText
 import kotlinx.coroutines.launch
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -30,7 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -88,23 +89,23 @@ class PipControlActivity : ComponentActivity() {
                             Text("Universal PiP Remote", style = MaterialTheme.typography.titleMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 IconButton(onClick = { dispatchKeys(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }) {
-                                    Icon(SpectraIcons.SkipPrevious, "Previous")
+                                    Icon(SpectraIcons.SkipPrevious, trText("Previous"))
                                 }
                                 IconButton(onClick = {
                                     dispatchKeys(KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_DPAD_LEFT)
                                 }) {
-                                    Icon(SpectraIcons.FastRewind, "Rewind")
+                                    Icon(SpectraIcons.FastRewind, trText("Rewind"))
                                 }
                                 FilledTonalIconButton(onClick = { dispatchKeys(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) }) {
-                                    Icon(SpectraIcons.PlayArrow, "Play/Pause")
+                                    Icon(SpectraIcons.PlayArrow, trText("Play/Pause"))
                                 }
                                 IconButton(onClick = {
                                     dispatchKeys(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_DPAD_RIGHT)
                                 }) {
-                                    Icon(SpectraIcons.FastForward, "Forward")
+                                    Icon(SpectraIcons.FastForward, trText("Forward"))
                                 }
                                 IconButton(onClick = { dispatchKeys(KeyEvent.KEYCODE_MEDIA_NEXT) }) {
-                                    Icon(SpectraIcons.SkipNext, "Next")
+                                    Icon(SpectraIcons.SkipNext, trText("Next"))
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

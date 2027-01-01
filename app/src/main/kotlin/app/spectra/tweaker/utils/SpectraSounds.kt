@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.utils
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -185,7 +186,7 @@ object SpectraSounds {
     /** Drop-in for Toast.makeText that also plays an error/success sound judged from the message. */
     fun toastText(ctx: Context, text: CharSequence, duration: Int): Toast {
         toastCue(text)
-        return Toast.makeText(ctx, text, duration)
+        return Toast.makeText(ctx, trText(text.toString()), duration)
     }
 
     fun toastText(ctx: Context, @StringRes res: Int, duration: Int): Toast {

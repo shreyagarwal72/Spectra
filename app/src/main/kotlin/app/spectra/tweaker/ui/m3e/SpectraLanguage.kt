@@ -55,6 +55,7 @@ fun SpectraLanguagePicker() {
             SpectraChoice("en", "English"),
             SpectraChoice("hi", "हिन्दी"),
             SpectraChoice("hi-Latn", "Hinglish"),
+            SpectraChoice("pt-BR", "Português (Brasil)"),
         ),
         selectedId = selected,
         onSelect = { SpectraLanguage.set(context, it) },

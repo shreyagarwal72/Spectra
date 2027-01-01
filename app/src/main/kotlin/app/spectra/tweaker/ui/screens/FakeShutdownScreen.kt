@@ -2,6 +2,7 @@
 package app.spectra.tweaker.ui.screens
 
 import app.spectra.tweaker.ui.m3e.PetalDialog
+import app.spectra.tweaker.i18n.trText
 import android.app.NotificationManager
 import android.content.Intent
 import android.provider.Settings
@@ -30,7 +31,7 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

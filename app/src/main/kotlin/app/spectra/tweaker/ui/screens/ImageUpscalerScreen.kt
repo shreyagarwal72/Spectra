@@ -2,6 +2,7 @@
 package app.spectra.tweaker.ui.screens
 
 import androidx.compose.material3.LinearWavyProgressIndicator
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.graphics.Bitmap
@@ -54,7 +55,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -539,7 +540,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         ) {
                             Image(
                                 bitmap = preview.asImageBitmap(),
-                                contentDescription = "Selected image",
+                                contentDescription = trText("Selected image"),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxWidth()

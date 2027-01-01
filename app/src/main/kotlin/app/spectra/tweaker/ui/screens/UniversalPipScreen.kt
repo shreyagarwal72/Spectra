@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -26,7 +27,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -211,8 +212,8 @@ fun UniversalPipScreen(navController: NavController) {
                                     )
                                     val noti = NotificationCompat.Builder(context, SpectraApp.CHANNEL_FOREGROUND)
                                         .setSmallIcon(R.drawable.ic_launcher_foreground)
-                                        .setContentTitle("Tap to toggle Universal PiP")
-                                        .setContentText("Captures foreground app into overlay PiP")
+                                        .setContentTitle(trText("Tap to toggle Universal PiP"))
+                                        .setContentText(trText("Captures foreground app into overlay PiP"))
                                         .setOngoing(true)
                                         .setContentIntent(pi)
                                         .setPriority(NotificationCompat.PRIORITY_LOW)

@@ -1,25 +1,57 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
-import android.content.Context
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-
-/** English text to Hindi and Hinglish, from assets/i18n/ui.tsv. Unknown text stays as it is. */
-private var table: Map<String, List<String>>? = null
-
-private fun load(context: Context): Map<String, List<String>> = table ?: runCatching {
-    context.assets.open("i18n/ui.tsv").bufferedReader().useLines { lines ->
-        lines.map { it.split('\t') }.filter { it.size == 3 }.associateBy { it[0] }
-    }
-}.getOrDefault(emptyMap()).also { table = it }
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import app.spectra.tweaker.i18n.translated
 
 /** Translates at display time only, so English stays the value used by code and search. */
 @Composable
-fun tr(text: String): String {
-    val locale = LocalConfiguration.current.locales[0]
-    if (locale.language != "hi") return text
-    val row = load(LocalContext.current)[text] ?: return text
-    return if (locale.script == "Latn") row[2] else row[1]
+fun tr(text: String): String =
+    translated(LocalContext.current, LocalConfiguration.current.locales[0], text)
+
+/** Material Text that shows [tr] of its text. Use the plain one for what people wrote themselves. */
+@Composable
+fun TrText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontWeight: FontWeight? = null,
+    fontFamily: FontFamily? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    style: TextStyle = LocalTextStyle.current,
+) {
+    Text(
+        text = tr(text),
+        modifier = modifier,
+        color = color,
+        fontSize = fontSize,
+        fontWeight = fontWeight,
+        fontFamily = fontFamily,
+        textAlign = textAlign,
+        lineHeight = lineHeight,
+        overflow = overflow,
+        softWrap = softWrap,
+        maxLines = maxLines,
+        onTextLayout = onTextLayout,
+        style = style,
+    )
 }

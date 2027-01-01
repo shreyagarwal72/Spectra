@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.shared
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -15,9 +16,9 @@ fun setLiveFps(context: Context, enable: Boolean, shizukuReady: Boolean) {
         LiveFpsService.stop(context)
     } else if (!shizukuReady) {
         ShizukuManager.requestPermission()
-        Toast.makeText(context, "Start Shizuku and allow Spectra first", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, trText("Start Shizuku and allow Spectra first"), Toast.LENGTH_LONG).show()
     } else if (!Settings.canDrawOverlays(context)) {
-        Toast.makeText(context, "Allow \"Display over other apps\" for Spectra first", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, trText("Allow \"Display over other apps\" for Spectra first"), Toast.LENGTH_LONG).show()
         context.startActivity(
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

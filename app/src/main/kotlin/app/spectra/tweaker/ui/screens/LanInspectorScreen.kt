@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -118,7 +119,7 @@ fun LanInspectorScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(
                 icon = Icons.Rounded.Refresh,
-                contentDescription = "Refresh network",
+                contentDescription = trText("Refresh network"),
                 onClick = { refreshNetwork() },
             )
         }, contentBehindNavBar = true) { padding ->

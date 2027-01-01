@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker
 
+import app.spectra.tweaker.i18n.SpectraTr
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.features.systemsettings.SettingsPersistence
 import app.spectra.tweaker.features.systemsettings.SystemSettingsRepository
 import android.app.Application
@@ -26,6 +28,7 @@ class SpectraApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        SpectraTr.init(this)
 
         ShizukuManager.initialize()
         createNotificationChannels()
@@ -61,25 +64,25 @@ class SpectraApp : Application() {
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_FOREGROUND,
-                "Background Service",
+                trText("Background Service"),
                 NotificationManager.IMPORTANCE_LOW
-            ).apply { description = "Keeps gesture/haptic features running" }
+            ).apply { description = trText("Keeps gesture/haptic features running") }
         )
 
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ALERTS,
-                "Alerts",
+                trText("Alerts"),
                 NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "App alerts and notifications" }
+            ).apply { description = trText("App alerts and notifications") }
         )
 
         nm.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_UPDATES,
-                "App updates",
+                trText("App updates"),
                 NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "New Spectra versions, update progress and what's new" }
+            ).apply { description = trText("New Spectra versions, update progress and what's new") }
         )
     }
 

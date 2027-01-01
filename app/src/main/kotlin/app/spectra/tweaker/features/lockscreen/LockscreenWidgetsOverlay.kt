@@ -2,6 +2,8 @@
 // Lock screen widget frame & side drawer overlay adapted from
 // zacharee/LockscreenWidgets (MIT License, https://github.com/zacharee/LockscreenWidgets).
 package app.spectra.tweaker.features.lockscreen
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.AlarmManager
@@ -95,7 +97,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -445,7 +447,7 @@ private fun LockscreenDrawerContent(
                             fontWeight = FontWeight.SemiBold,
                         )
                         IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                            Icon(SpectraIcons.Close, contentDescription = "Close drawer")
+                            Icon(SpectraIcons.Close, contentDescription = trText("Close drawer"))
                         }
                     }
 
@@ -638,19 +640,19 @@ fun LockscreenWidgetsContent(
                         IconButton(
                             onClick = { onUpdateConfig(cfg.copy(frameWidthDp = (cfg.frameWidthDp - 20).coerceAtLeast(220))) },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(SpectraIcons.Remove, "Narrower", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Remove, trText("Narrower"), tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                         IconButton(
                             onClick = { onUpdateConfig(cfg.copy(frameWidthDp = (cfg.frameWidthDp + 20).coerceAtMost(440))) },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(SpectraIcons.Add, "Wider", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Add, trText("Wider"), tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                         IconButton(
                             onClick = { onUpdateConfig(cfg.copy(lockWidgetFrame = true)); editMode = false },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(SpectraIcons.Lock, "Lock frame", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Lock, trText("Lock frame"), tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                         IconButton(
                             onClick = { editMode = false },
                             modifier = Modifier.size(28.dp),
-                        ) { Icon(SpectraIcons.Check, "Done", tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
+                        ) { Icon(SpectraIcons.Check, trText("Done"), tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp)) }
                     }
                 }
             }
@@ -720,8 +722,8 @@ fun LockscreenWidgetsContent(
                                             }
                                         }
                                         Column(Modifier.weight(1f)) {
-                                            Text(
-                                                media?.title ?: "Now Playing",
+                                            RawText(
+                                                media?.title ?: trText("Now Playing"),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
@@ -732,8 +734,8 @@ fun LockscreenWidgetsContent(
                                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
                                                 if (media?.playing == true) MiniEqualizerBars(scheme.primary)
-                                                Text(
-                                                    media?.artist?.ifBlank { "Tap play" } ?: "Pixel Media",
+                                                RawText(
+                                                    media?.artist?.ifBlank { trText("Tap play") } ?: trText("Pixel Media"),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = scheme.onSurfaceVariant,
                                                     maxLines = 1,
@@ -804,8 +806,8 @@ fun LockscreenWidgetsContent(
                                         }
                                         Column {
                                             Text("Quick Note", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                                            Text(
-                                                noteText.ifBlank { "Tap to jot…" },
+                                            RawText(
+                                                noteText.ifBlank { trText("Tap to jot…") },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,

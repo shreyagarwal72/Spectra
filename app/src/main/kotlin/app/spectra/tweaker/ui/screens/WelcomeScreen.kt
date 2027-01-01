@@ -108,7 +108,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -495,22 +495,24 @@ private fun TravellingGreeting(word: String, index: Int, intro: () -> Float) {
     }
 }
 
-/** Language as a connected 2 x 2 group: outer corners round, inner corners tight, selection a pill. */
+/** Language as a connected group, two per row: outer corners round, inner corners tight, selection a pill. */
 @Composable
 private fun SegmentedLanguage() {
     val context = LocalContext.current
     val selected = app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)
-    val options = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish")
+    val options = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish", "pt-BR" to "Português (Brasil)")
+    val rows = options.chunked(2)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        options.chunked(2).forEachIndexed { row, pair ->
+        rows.forEachIndexed { row, pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 pair.forEachIndexed { column, (tag, name) ->
                     fun corner(r: Int, c: Int) = if (row == r && column == c) 28.dp else 8.dp
+                    val last = rows.lastIndex
                     androidx.compose.material3.ToggleButton(
                         checked = selected == tag,
                         onCheckedChange = { app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag) },
                         shapes = androidx.compose.material3.ToggleButtonShapes(
-                            shape = RoundedCornerShape(corner(0, 0), corner(0, 1), corner(1, 1), corner(1, 0)),
+                            shape = RoundedCornerShape(corner(0, 0), corner(0, 1), corner(last, pair.lastIndex), corner(last, 0)),
                             pressedShape = RoundedCornerShape(12.dp),
                             checkedShape = CircleShape,
                         ),

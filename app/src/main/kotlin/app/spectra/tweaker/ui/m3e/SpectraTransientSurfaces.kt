@@ -4,6 +4,7 @@ package app.spectra.tweaker.ui.m3e
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.AlertDialog
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.foundation.background
@@ -53,7 +54,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -531,7 +532,7 @@ fun SpectraSearchField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(SpectraIcons.Close, contentDescription = "Clear")
+                    Icon(SpectraIcons.Close, contentDescription = trText("Clear"))
                 }
             }
         },

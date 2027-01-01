@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.musicleveler
 
+import app.spectra.tweaker.i18n.trText
 import android.app.Notification
 import android.app.Service
 import androidx.core.app.NotificationCompat
@@ -52,8 +53,8 @@ class MusicLevelerOverlayService : Service() {
 
     private fun buildNotification(): Notification =
         NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
-            .setContentTitle("Music Leveler Active")
-            .setContentText("Visualizing audio levels")
+            .setContentTitle(trText("Music Leveler Active"))
+            .setContentText(trText("Visualizing audio levels"))
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .build()

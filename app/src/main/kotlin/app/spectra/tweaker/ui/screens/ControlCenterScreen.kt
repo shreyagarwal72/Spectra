@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -49,7 +50,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -616,7 +617,7 @@ fun ControlCenterScreen(navController: NavController) {
                                             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                                                 listenerOn = PermissionManager.isNotificationListenerEnabled(context)
                                                 if (ok) {
-                                                    Toast.makeText(context, "Notification access granted via Shizuku", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(context, trText("Notification access granted via Shizuku"), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     PermissionManager.openNotificationListenerSettings(context)
                                                 }
@@ -643,7 +644,7 @@ fun ControlCenterScreen(navController: NavController) {
                                 } else {
                                     "Could not read system Quick Settings (connect Shizuku or grant permission)."
                                 }
-                                Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, trText(reason), Toast.LENGTH_LONG).show()
                                 return@launch
                             }
                             val layout15 = CcTiles.fromSystemSpecsOrNull(raw, CC_STYLE_15)
@@ -651,7 +652,7 @@ fun ControlCenterScreen(navController: NavController) {
                             if (layout15 == null || layout17 == null) {
                                 Toast.makeText(
                                     context,
-                                    "No supported Quick Settings tiles matched ($raw).",
+                                    trText("No supported Quick Settings tiles matched ($raw)."),
                                     Toast.LENGTH_LONG,
                                 ).show()
                                 return@launch
@@ -662,7 +663,7 @@ fun ControlCenterScreen(navController: NavController) {
                             val more = if (layout17.size > 4) " +${layout17.size - 4} more" else ""
                             Toast.makeText(
                                 context,
-                                "Copied ${layout17.size} tiles via $source: $names$more",
+                                trText("Copied ${layout17.size} tiles via $source: $names$more"),
                                 Toast.LENGTH_LONG,
                             ).show()
                         }
@@ -706,7 +707,7 @@ fun ControlCenterScreen(navController: NavController) {
                     val msg = if (specs.isBlank()) "None of these tiles exist in system Quick Settings"
                     else SystemSettingsRepository.write(SettingsNamespace.SECURE, "sysui_qs_tiles", specs, context).message +
                         " - undo or restore it in System Tuner"
-                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, trText(msg), Toast.LENGTH_LONG).show()
                 }
             },
         ) {

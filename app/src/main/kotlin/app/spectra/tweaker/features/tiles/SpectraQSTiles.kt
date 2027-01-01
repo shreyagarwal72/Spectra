@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.tiles
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.utils.SpectraSounds
 import android.app.PendingIntent
 import android.content.Intent
@@ -98,9 +99,9 @@ abstract class SpectraTileService : TileService() {
     protected suspend fun show(ui: TileUi) = withContext(Dispatchers.Main.immediate) {
         val tile = qsTile ?: return@withContext
         tile.icon = Icon.createWithResource(this@SpectraTileService, ui.iconRes ?: iconRes)
-        tile.label = ui.label
+        tile.label = trText(ui.label)
         tile.state = ui.state
-        tile.subtitle = ui.subtitle
+        tile.subtitle = ui.subtitle?.let { trText(it) }
         tile.updateTile()
     }
 

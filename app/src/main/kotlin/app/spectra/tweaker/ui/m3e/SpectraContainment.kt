@@ -3,6 +3,7 @@ package app.spectra.tweaker.ui.m3e
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.toShape
 import androidx.compose.material3.MaterialShapes
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.basicMarquee
 
 import android.view.HapticFeedbackConstants
@@ -68,7 +69,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.contentColorFor
@@ -189,7 +190,7 @@ fun PetalSettingsSection(
             if (collapsible) {
                 Icon(
                     imageVector = SpectraIcons.ExpandMore,
-                    contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                    contentDescription = trText(if (expanded) "Collapse $title" else "Expand $title"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 4.dp).size(20.dp).rotate(chevronRotation),
                 )

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
 
+import app.spectra.tweaker.i18n.trText
 import android.accessibilityservice.AccessibilityService
 import android.os.Handler
 import android.os.Looper
@@ -39,10 +40,10 @@ class ControlCenterTileService : TileService() {
             val enabled = AppPreferences.get(AppPreferences.CC_ENABLED, false).first()
             when {
                 !enabled -> Toast.makeText(
-                    this@ControlCenterTileService, "Turn on Control Center in Spectra first", Toast.LENGTH_SHORT
+                    this@ControlCenterTileService, trText("Turn on Control Center in Spectra first"), Toast.LENGTH_SHORT
                 ).show()
                 service == null -> Toast.makeText(
-                    this@ControlCenterTileService, "Turn on the Spectra accessibility service first", Toast.LENGTH_SHORT
+                    this@ControlCenterTileService, trText("Turn on the Spectra accessibility service first"), Toast.LENGTH_SHORT
                 ).show()
                 else -> {
                     service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)

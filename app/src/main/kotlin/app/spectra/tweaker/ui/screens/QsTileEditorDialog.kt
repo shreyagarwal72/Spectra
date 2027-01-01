@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -20,7 +21,7 @@ import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -85,7 +86,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
                 ) {
                     Icon(
                         SpectraIcons.DragHandle,
-                        contentDescription = "Drag ${tile.label}",
+                        contentDescription = trText("Drag ${tile.label}"),
                         modifier = Modifier
                             .size(40.dp)
                             .padding(8.dp)
@@ -113,7 +114,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
                         Text(tile.label, style = PetalText.rowTitle, maxLines = 1)
                         Text(tile.spec, style = PetalText.caption, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
-                    IconButton(onClick = { tiles.remove(tile) }) { Icon(SpectraIcons.Close, "Remove ${tile.label}") }
+                    IconButton(onClick = { tiles.remove(tile) }) { Icon(SpectraIcons.Close, trText("Remove ${tile.label}")) }
                 }
             }
         }
@@ -136,7 +137,7 @@ fun QsTileEditorDialog(current: String?, onDismiss: () -> Unit, onSave: (String)
                             Text(c.label, style = PetalText.rowSubtitle, maxLines = 1)
                             if (c.isCustom) Text("App tile", style = PetalText.caption)
                         }
-                        IconButton(onClick = { tiles.add(c) }) { Icon(SpectraIcons.Add, "Add ${c.label}") }
+                        IconButton(onClick = { tiles.add(c) }) { Icon(SpectraIcons.Add, trText("Add ${c.label}")) }
                     }
                 }
             }

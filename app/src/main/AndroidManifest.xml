@@ -250,7 +250,7 @@
             android:name=".features.powermenu.PowerMenuTileService"
             android:exported="true"
             android:icon="@drawable/ic_tile_power"
-            android:label="Spectra Power menu"
+            android:label="@string/label_power_menu"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -290,7 +290,7 @@
             android:name=".features.volume.VolumePanelTileService"
             android:exported="true"
             android:icon="@drawable/ic_launcher_foreground"
-            android:label="Spectra Volume"
+            android:label="@string/label_volume"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -300,7 +300,7 @@
             android:name=".features.controlcenter.ControlCenterTileService"
             android:exported="true"
             android:icon="@drawable/ic_launcher_foreground"
-            android:label="Spectra Control Center"
+            android:label="@string/label_control_center"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -310,7 +310,7 @@
             android:name=".features.displayscaling.DisplayScalingTileService"
             android:exported="true"
             android:icon="@drawable/ic_launcher_foreground"
-            android:label="Display Scale"
+            android:label="@string/label_display_scale"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -399,7 +399,7 @@
             android:name=".features.tiles.ArmedModeTileService"
             android:exported="true"
             android:icon="@drawable/ic_launcher_foreground"
-            android:label="Arm Spectra"
+            android:label="@string/label_arm"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -451,37 +451,37 @@
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.SoundscapesTileService" android:icon="@drawable/ic_tile_soundscapes" android:exported="true"
-            android:label="Soundscapes" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_soundscapes" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.keepon.KeepScreenOnTileService" android:icon="@drawable/ic_tile_bulb" android:exported="true"
-            android:label="Keep Screen On" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/keep_screen_on_label" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.ShakeTorchTileService" android:icon="@drawable/ic_tile_torch" android:exported="true"
-            android:label="Shake Torch" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_shake_torch" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.TwistCameraTileService" android:icon="@drawable/ic_tile_camera" android:exported="true"
-            android:label="Twist Camera" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_twist_camera" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.UniversalPipTileService" android:icon="@drawable/ic_tile_pip" android:exported="true"
-            android:label="Universal PiP" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_universal_pip" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
         <service android:name=".features.tiles.MonoAudioTileService" android:icon="@drawable/ic_tile_mono" android:exported="true"
-            android:label="Mono Audio" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/tile_mono_audio" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.ShowTapsTileService" android:icon="@drawable/ic_tile_touch" android:exported="true"
-            android:label="Show Taps" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_show_taps" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.CleanCacheTileService" android:icon="@drawable/ic_tile_clean" android:exported="true"
-            android:label="Clean Caches" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_clean_caches" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
         <service android:name=".features.tiles.RendererTileService" android:icon="@drawable/ic_tile_gpu" android:exported="true"
-            android:label="GPU Renderer" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            android:label="@string/label_gpu_renderer" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/></service>
         <service android:name=".features.tiles.AiTileService" android:icon="@drawable/ic_tile_ai" android:exported="true"
@@ -493,7 +493,7 @@
             android:foregroundServiceType="camera" />
         <receiver android:name=".features.intruder.IntruderAdminReceiver"
             android:exported="true"
-            android:label="Spectra Intruder Selfie"
+            android:label="@string/label_intruder_selfie"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/intruder_admin"/>
             <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
@@ -589,7 +589,7 @@
         <receiver
             android:name=".features.widgets.SpectraQuickTogglesWidgetProvider"
             android:exported="true"
-            android:label="Spectra Quick Toggles">
+            android:label="@string/label_widget_toggles">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -601,7 +601,7 @@
         <receiver
             android:name=".features.widgets.SpectraStatusWidgetProvider"
             android:exported="true"
-            android:label="Spectra Status &amp; Cache">
+            android:label="@string/label_widget_status">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -613,7 +613,7 @@
         <receiver
             android:name=".features.widgets.SpectraSoundscapesWidgetProvider"
             android:exported="true"
-            android:label="Spectra Soundscapes">
+            android:label="@string/label_widget_soundscapes">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -625,7 +625,7 @@
         <receiver
             android:name=".features.widgets.SpectraBatteryWidgetProvider"
             android:exported="true"
-            android:label="Spectra Battery Ring">
+            android:label="@string/label_widget_battery">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -637,7 +637,7 @@
         <receiver
             android:name=".features.widgets.SpectraLauncherWidgetProvider"
             android:exported="true"
-            android:label="Spectra Tool Launcher">
+            android:label="@string/label_widget_launcher">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

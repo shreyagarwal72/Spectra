@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.ui.m3e.PetalEmptyState
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -63,6 +64,8 @@ fun VisibleFeaturesScreen(navController: NavController) {
         else SpectraAllFeatures.filter {
             it.title.contains(searchQuery, ignoreCase = true) ||
                 it.subtitle.contains(searchQuery, ignoreCase = true) ||
+                trText(it.title).contains(searchQuery, ignoreCase = true) ||
+                trText(it.subtitle).contains(searchQuery, ignoreCase = true) ||
                 it.category.contains(searchQuery, ignoreCase = true)
         }
     }
@@ -79,7 +82,7 @@ fun VisibleFeaturesScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(
                 icon = if (allVisible) SpectraIcons.VisibilityOff else SpectraIcons.Visibility,
-                contentDescription = if (allVisible) "Hide All" else "Show All",
+                contentDescription = trText(if (allVisible) "Hide All" else "Show All"),
                 onClick = {
                     scope.launch {
                         val next = if (allVisible) SpectraAllFeatures.joinToString(",") { it.route } else ""
