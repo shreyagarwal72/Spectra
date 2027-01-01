@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import android.graphics.Matrix
 import android.graphics.RectF
 import androidx.compose.foundation.shape.CornerBasedShape
@@ -203,28 +205,24 @@ fun ExpressiveIconButton(
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     preset: ExpressiveButtonPreset? = null,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.90f else 1f,
-        animationSpec = PetalSpring.quick(),
-        label = "expressiveIconScale",
-    )
-    val shape = expressiveIconShape(preset ?: PetalShapeState.preset)
-    Surface(
+    val resolved = preset ?: PetalShapeState.preset
+    // Round presets use the official press morph; custom shapes keep their outline.
+    val shapes = if (resolved == ExpressiveButtonPreset.PILL || resolved == ExpressiveButtonPreset.CIRCLE) {
+        IconButtonDefaults.shapes()
+    } else {
+        val shape = expressiveIconShape(resolved)
+        IconButtonDefaults.shapes(shape = shape, pressedShape = shape)
+    }
+    FilledTonalIconButton(
         onClick = onClick,
-        modifier = modifier
-            .size(size)
-            .scale(scale)
-            .clip(shape),
-        shape = shape,
-        color = containerColor,
-        contentColor = contentColor,
-        interactionSource = source,
+        shapes = shapes,
+        modifier = modifier.size(size),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize))
-        }
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize))
     }
 }
 
