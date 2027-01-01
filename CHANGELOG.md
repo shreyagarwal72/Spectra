@@ -1,5 +1,68 @@
 # Spectra Changelog
 
+## [v3.2.2] — 2027-01-01
+
+### Spectra v3.2.2 (322)
+
+#### ✨ New Features
+- **welcome**: apply spectra-welcome-redesign.patch [skip ci]
+- **launch**: make Shape Morph (M3E) the default splash animation
+- **welcome**: apply welcome-all.patch (replacing welcome-m3e.patch)
+- **welcome**: apply welcome-m3e.patch
+- **launch**: apply splash-m3e.patch (M3E shape morph launch animation)
+- **home,icon**: add Light Loop icon, sync splash geometry, and add one-row Expressive Home header
+- **icon**: refine default launcher icon
+- **miuix**: use Miuix text fields, buttons and dialog where Material was left
+- **miuix**: import spectra-os4-glass.patch
+- **miuix**: add OS4 glass libraries, capability gate and backdrop host
+- **miuix**: import spectra-updated-files.zip
+- **oneuix**: remove Satin theme completely and use Miuix Slider in Oneuix
+- **oneuix**: wire containment, cards, Switch, Slider and BottomSheet
+- **oneuix**: add Oneuix UI style using Apache-2.0 tokens
+- **satin**: add distinct pill Switch, flat Slider, bordered Card and neutral NavBar
+- **ui**: remove Glass UI completely and make Satin containment distinct from M3E
+- **satin**: add clean-room Satin UI style (zero OEM assets)
+- **miuix**: use Miuix TooltipBox and add UI Style translations
+- **settings**: replace Glass and Miuix switches with unified UI style picker
+- **miuix**: use real Miuix Card, IconButton, WindowBottomSheet, ColorPicker and PullToRefresh
+- **miuix**: use Miuix BasicComponent, TopAppBar and WindowDialog
+- **miuix**: search, segmented tabs, snackbar, loading, menus, hero and home tiles
+- **miuix**: section headers, icon badges, chips and navbar colours
+- **miuix**: progress indicators, text fields and bottom sheet
+- **miuix**: component kit (buttons, switch, checkbox, radio) app-wide, Miuix header and dialog
+- add optional Miuix UI style (beta): theme, group cards, switch, slider
+
+#### 🐛 Bug Fixes
+- **welcome**: use ToggleButtonShapes instead of ToggleButtonDefaults.shapes
+- **manifest**: handle orientation/screenSize configChanges in MainActivity (issue #25)
+- **glass**: guard localPositionOf against cross-hierarchy crash (fixes #27)
+- **home**: import SpectraHomeHeader and HomeHeaderAction
+- **miuix**: type the padded leading icon explicitly
+- **miuix**: remove misplaced GlassCard block in PetalGroupRow
+- **satin**: add missing clickable import in SpectraControls
+- **satin**: add missing background import in SpectraControls
+- **satin**: add missing clip, offset and Slider imports in SpectraControls
+- **miuix**: pass named content parameter to M3 IconButton and restore Miuix transient surfaces
+- **miuix**: revert SpectraTransientSurfaces to fe48263 to isolate release build failure
+- **miuix**: disambiguate Card overload by passing onClick = null
+- **miuix**: Compose 1.13.0 blur API and expressive button shapes
+
+#### 🎨 UI / Design
+- remove Oneuix style and unused Glass UI code
+
+#### 🔧 Chores
+- drop imports left over from the Oneuix switch
+
+#### 📝 Docs
+- explain VirusTotal false positives in README [skip ci]
+
+#### 🗒 Other
+- revert: restore Spectra codebase to v3.2 (versionCode 320)
+- build: compile against Android 37.2 for Miuix
+
+---
+
+
 ## [v3.2] — 2026-12-25
 
 ### Spectra v3.2 (320) - Christmas Gift Update
