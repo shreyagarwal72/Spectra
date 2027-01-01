@@ -509,7 +509,7 @@ private fun SegmentedLanguage() {
                     androidx.compose.material3.ToggleButton(
                         checked = selected == tag,
                         onCheckedChange = { app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag) },
-                        shapes = androidx.compose.material3.ToggleButtonDefaults.shapes(
+                        shapes = androidx.compose.material3.ToggleButtonShapes(
                             shape = RoundedCornerShape(corner(0, 0), corner(0, 1), corner(1, 1), corner(1, 0)),
                             pressedShape = RoundedCornerShape(12.dp),
                             checkedShape = CircleShape,
