@@ -14,9 +14,14 @@ import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
 
 @Composable
-fun CouiScreen(title: String, snow: Boolean = false, content: LazyListScope.() -> Unit) {
+fun CouiScreen(
+    title: String,
+    snow: Boolean = false,
+    bottomBar: @Composable () -> Unit = {},
+    content: LazyListScope.() -> Unit,
+) {
     Box(Modifier.fillMaxSize()) {
-        Scaffold(topBar = { SmallTopAppBar(title = title) }) { padding ->
+        Scaffold(topBar = { SmallTopAppBar(title = title) }, bottomBar = bottomBar) { padding ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(

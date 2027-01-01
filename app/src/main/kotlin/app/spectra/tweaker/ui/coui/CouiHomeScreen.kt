@@ -40,19 +40,13 @@ fun CouiHomeScreen(navController: NavController) = CouiPageTheme {
         .toList()
         .sortedBy { SpectraCategoryOrder.indexOf(it.first).let { i -> if (i < 0) Int.MAX_VALUE else i } }
 
-    CouiScreen(title = "Spectra", snow = couiSnowEnabled()) {
+    CouiScreen(
+        title = "Spectra",
+        snow = couiSnowEnabled(),
+        bottomBar = { CouiNavBar(navController, Screen.Home.route) },
+    ) {
         item {
             TextField(state = query, label = "Search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-        }
-        item {
-            CouiSection("Spectra") {
-                CouiNavRow("Settings", CouiIcons.Settings) {
-                    navController.navigate(Screen.Settings.route) { launchSingleTop = true }
-                }
-                CouiNavRow("Notifications", CouiIcons.Info) {
-                    navController.navigate(Screen.Notifications.route) { launchSingleTop = true }
-                }
-            }
         }
         groups.forEach { (category, features) ->
             item(key = category) {

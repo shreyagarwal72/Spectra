@@ -127,12 +127,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import app.spectra.tweaker.ui.m3e.PetalDialog
 import app.spectra.tweaker.utils.PermissionManager
+import app.spectra.tweaker.ui.shared.rememberPermissionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import app.spectra.tweaker.ui.shared.buildSettingsBackup
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -177,37 +178,21 @@ fun SettingsScreen(navController: NavController) {
     val adbGrantCmd = remember(context.packageName) {
         PermissionManager.buildGrantAllAdbCommand(context.packageName)
     }
-    var permA11y by remember { mutableStateOf(PermissionManager.isAccessibilityEnabled(context)) }
-    var permOverlay by remember { mutableStateOf(PermissionManager.hasOverlayPermission(context)) }
-    var permNotif by remember { mutableStateOf(PermissionManager.isNotificationListenerEnabled(context)) }
-    var permUsage by remember { mutableStateOf(PermissionManager.hasUsageStatsPermission(context)) }
-    var permAlarm by remember { mutableStateOf(PermissionManager.hasExactAlarmPermission(context)) }
-    var permShizuku by remember { mutableStateOf(PermissionManager.isShizukuGranted()) }
-    var permPostNotif by remember { mutableStateOf(PermissionManager.hasPostNotifications(context)) }
-    var permCamera by remember { mutableStateOf(PermissionManager.hasCamera(context)) }
-    var permAudio by remember { mutableStateOf(PermissionManager.hasRecordAudio(context)) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            permA11y = PermissionManager.isAccessibilityEnabled(context)
-            permOverlay = PermissionManager.hasOverlayPermission(context)
-            permNotif = PermissionManager.isNotificationListenerEnabled(context)
-            permUsage = PermissionManager.hasUsageStatsPermission(context)
-            permAlarm = PermissionManager.hasExactAlarmPermission(context)
-            permShizuku = PermissionManager.isShizukuGranted()
-            permPostNotif = PermissionManager.hasPostNotifications(context)
-            permCamera = PermissionManager.hasCamera(context)
-            permAudio = PermissionManager.hasRecordAudio(context)
-            delay(2000L)
-        }
-    }
+    val permissions = rememberPermissionStatus()
+    val permA11y = permissions.a11y
+    val permOverlay = permissions.overlay
+    val permNotif = permissions.notificationListener
+    val permUsage = permissions.usage
+    val permAlarm = permissions.exactAlarm
+    val permShizuku = permissions.shizuku
+    val permPostNotif = permissions.postNotifications
+    val permCamera = permissions.camera
+    val permAudio = permissions.recordAudio
 
     val runtimePermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
-        permPostNotif = PermissionManager.hasPostNotifications(context)
-        permCamera = PermissionManager.hasCamera(context)
-        permAudio = PermissionManager.hasRecordAudio(context)
+        permissions.refresh()
     }
 
     val backupLauncher = rememberLauncherForActivityResult(
@@ -216,27 +201,7 @@ fun SettingsScreen(navController: NavController) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             try {
-                val json = JSONObject().apply {
-                    put("app", "spectra")
-                    put("version", BuildConfig.VERSION_NAME)
-                    put("dynamic_color", dynamicColor)
-                    put("dark_theme", themeMode)
-                    put("amoled_enabled", amoledEnabled)
-                    put("bloom_enabled", bloomEnabled)
-                    put("ui_style", uiStyleName)
-                    put("app_font", appFontName)
-                    put("launch_animation_style", launchStyle)
-                    put("font_preset", fontPresetName)
-                    put("color_style", colorStyleName)
-                    put("custom_primary_color", customPrimary)
-                    put("icon_style_solid", iconStyleSolid)
-                    put("legacy_slider_ui", legacySliderUi)
-                    put("shake_torch_enabled", AppPreferences.get(AppPreferences.SHAKE_TORCH_ENABLED, false).first())
-                    put("twist_camera_enabled", AppPreferences.get(AppPreferences.TWIST_CAMERA_ENABLED, false).first())
-                    put("custom_haptics_enabled", AppPreferences.get(AppPreferences.CUSTOM_HAPTICS_ENABLED, false).first())
-                    put("double_tap_back_enabled", AppPreferences.get(AppPreferences.DOUBLE_TAP_BACK_ENABLED, false).first())
-                    put("flip_dnd_enabled", AppPreferences.get(AppPreferences.FLIP_DND_ENABLED, false).first())
-                }
+                val json = buildSettingsBackup()
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { it.write(json.toString(2).toByteArray()) }
                 }
