@@ -276,8 +276,6 @@ private val TabRoutes by lazy {
 private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier = composed {
     val index = tabIndex(route)
     if (index < 0) return@composed Modifier
-    // Glass has no Settings tab, so swiping stops at Alerts.
-    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -301,7 +299,6 @@ private fun Modifier.tabSwipe(nav: NavHostController, route: String?): Modifier 
                     else -> index
                 }
                 val target = TabRoutes.getOrNull(next)
-                    ?.takeUnless { glass && it == Screen.Settings.route }
                 if (target != null && next != index && nav.currentDestination?.route == route) {
                     SpectraHapticEngine.selectionChanged(context, sound = null)
                     if (next == 0) nav.popBackStack(Screen.Home.route, inclusive = false)
@@ -339,17 +336,12 @@ fun SpectraNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Screen.Home.route,
 ) {
-    val glass = android.os.Build.VERSION.SDK_INT >= 34 &&
-        app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
     // Opaque base so no cross-fade / scale gap ever shows the transparent window (black flash).
     val baseColor = if (LocalAmoledEnabled.current) Color.Black else MaterialTheme.colorScheme.background
     Box(Modifier.fillMaxSize().background(baseColor)) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
-    val coui = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.COUI
-    // Routes that have their own COUI screen and therefore no M3E chrome.
-    val couiPage = coui && currentRoute in app.spectra.tweaker.ui.coui.CouiRoutes
     val animationSpeed by AppPreferences.get(AppPreferences.ANIMATION_SPEED_SCALE, 1f).collectAsState(1f)
     androidx.compose.runtime.SideEffect { PetalSpring.durationScale = animationSpeed }
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
@@ -361,7 +353,7 @@ fun SpectraNavHost(
         modifier = Modifier
             .fillMaxSize()
             .spectraBottomBlur(
-                enabled = navbarBlur && !couiPage,
+                enabled = navbarBlur,
                 height = SpectraNavBarInset + navBottomInset + 40.dp,
                 scrim = Color.Transparent,
             ),
@@ -423,9 +415,9 @@ fun SpectraNavHost(
             else PetalMotion.gestureExit(fromRight = edge == BackEventCompat.EDGE_RIGHT)
         },
     ) {
-        composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiHomeScreen(navController) else HomeScreen(navController) } }
+        composable(Screen.Home.route)               { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { HomeScreen(navController) } }
         composable(Screen.Notifications.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { NotificationsScreen(navController) } }
-        composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiSettingsScreen(navController) else SettingsScreen(navController) } }
+        composable(Screen.Settings.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SettingsScreen(navController) } }
         composable(
             Screen.Category.route,
             arguments = listOf(androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.StringType }),
@@ -434,8 +426,8 @@ fun SpectraNavHost(
                 app.spectra.tweaker.ui.screens.CategoryScreen(navController, entry.arguments?.getString("id"))
             }
         }
-        composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiShakeTorchScreen(navController) else ShakeTorchScreen(navController) } }
-        composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiTwistCameraScreen(navController) else TwistCameraScreen(navController) } }
+        composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ShakeTorchScreen(navController) } }
+        composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TwistCameraScreen(navController) } }
         composable(Screen.TaskManager.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TaskManagerScreen(navController) } }
         composable(Screen.Terminal.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TerminalScreen(navController) } }
         composable(Screen.AudioHub.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { AudioHubScreen(navController) } }
@@ -451,8 +443,8 @@ fun SpectraNavHost(
         composable(Screen.PowerMenu.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { PowerMenuScreen(navController) } }
         composable(Screen.ControlCenter.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ControlCenterScreen(navController) } }
         composable(Screen.LockscreenWidgets.route)  { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { LockscreenWidgetsScreen(navController) } }
-        composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiBackTapScreen(navController) else DoubleTapBackScreen(navController) } }
-        composable(Screen.LiveFps.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiLiveFpsScreen(navController) else LiveFpsScreen(navController) } }
+        composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { DoubleTapBackScreen(navController) } }
+        composable(Screen.LiveFps.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { LiveFpsScreen(navController) } }
         composable(Screen.FlipToDnd.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FlipToDndScreen(navController) } }
         composable(Screen.ChargingAnimation.route)  { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ChargingAnimationScreen(navController) } }
         composable(Screen.VolumeBooster.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { VolumeBoosterScreen(navController) } }
@@ -467,7 +459,7 @@ fun SpectraNavHost(
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ChargeLimitScreen(navController) } }
         composable(Screen.BatteryHealth.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { BatteryHealthScreen(navController) } }
         composable(Screen.Shizuku.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ShizukuScreen(navController) } }
-        composable(Screen.AccessibilityManager.route) { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiAccessibilityScreen(navController) else AccessibilityManagerScreen(navController) } }
+        composable(Screen.AccessibilityManager.route) { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { AccessibilityManagerScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ImageUpscalerScreen(navController) } }
         composable(Screen.VisibleFeatures.route)    { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { VisibleFeaturesScreen(navController) } }
         composable(Screen.FocusSoundscapes.route)   { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FocusSoundscapesScreen(navController) } }
@@ -479,7 +471,7 @@ fun SpectraNavHost(
         composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SecurityGate(navController) { PrivacyGuardScreen(navController) } } }
         composable(Screen.Debloater.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { DebloaterScreen(navController) } }
         composable(Screen.Freezer.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FreezerScreen(navController) } }
-        composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiMixedAudioScreen(navController) else MixedAudioScreen(navController) } }
+        composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { MixedAudioScreen(navController) } }
         composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SoundMasterScreen(navController) } }
         composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { UniversalPipScreen(navController) } }
         composable(Screen.Flows.route)              { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FlowsScreen(navController) } }
@@ -501,22 +493,10 @@ fun SpectraNavHost(
     }
 
     }
-    // The glass dock replaces the floating bar, except while searching: the bar owns the search field.
-    val glassDock = glass && currentRoute != null && !SpectraSearchState.active
-    if (android.os.Build.VERSION.SDK_INT >= 34 && glass) {
-        app.spectra.tweaker.ui.glass.shell.GlassShell(
-            navController = navController,
-            currentRoute = currentRoute,
-            title = currentRoute?.let(::spectraRouteTitle).orEmpty(),
-            showDock = glassDock,
-            content = pageContent,
-        )
-    } else {
-        pageContent()
-    }
+    pageContent()
 
     // The bar is shown on every page. Tab pages get tabs, every other page gets back + title.
-    if (currentRoute != null && !glassDock && !couiPage) {
+    if (currentRoute != null) {
         val isTabPage = currentRoute == Screen.Home.route ||
             currentRoute == Screen.Flows.route ||
             currentRoute == Screen.AppProfiles.route ||

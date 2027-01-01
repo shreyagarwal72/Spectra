@@ -147,7 +147,6 @@ fun SettingsScreen(navController: NavController) {
     val themeMode by rememberCachedPref(AppPreferences.DARK_THEME, 0)
     val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
     val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
-    val uiStyleName by rememberCachedPref(AppPreferences.UI_STYLE, "M3E")
     val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "M3E")
     val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
     val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
@@ -387,30 +386,6 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AMOLED_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
-
-                    PetalSettingsToggleRow(
-                        title = "COUI (beta)",
-                        subtitle = "ColorOS-style Home and Settings",
-                        icon = SpectraIcons.Palette,
-                        checked = uiStyleName == "COUI",
-                        onCheckedChange = { on ->
-                            scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "COUI" else "M3E") }
-                        },
-                        position = PetalGroupPosition.MIDDLE,
-                    )
-                    // Android 14+ only (UiStyle.glassAvailable).
-                    if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
-                        PetalSettingsToggleRow(
-                            title = "Spectra Glass (preview)",
-                            subtitle = "Liquid glass dock & overlays (Android 14+)",
-                            icon = SpectraIcons.AutoAwesome,
-                            checked = uiStyleName == "GLASS",
-                            onCheckedChange = { on ->
-                                scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "GLASS" else "M3E") }
-                            },
-                            position = PetalGroupPosition.MIDDLE,
-                        )
-                    }
 
                     PetalSettingsToggleRow(
                         title = "Expressive Bloom Background",

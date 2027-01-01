@@ -6,7 +6,7 @@ import app.spectra.tweaker.data.AppPreferences
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 
-/** The backup file contents, shared by the M3E and COUI Settings screens. */
+/** The backup file contents, used by the Settings screen. */
 suspend fun buildSettingsBackup(): JSONObject {
     val json = JSONObject()
     json.put("app", "spectra")
@@ -15,7 +15,6 @@ suspend fun buildSettingsBackup(): JSONObject {
     json.put("dark_theme", AppPreferences.get(AppPreferences.DARK_THEME, 0).first())
     json.put("amoled_enabled", AppPreferences.get(AppPreferences.AMOLED_ENABLED, false).first())
     json.put("bloom_enabled", AppPreferences.get(AppPreferences.BLOOM_ENABLED, false).first())
-    json.put("ui_style", AppPreferences.get(AppPreferences.UI_STYLE, "M3E").first())
     json.put("app_font", AppPreferences.get(AppPreferences.APP_FONT, "SPECTRA").first())
     json.put("launch_animation_style", AppPreferences.get(AppPreferences.LAUNCH_ANIMATION_STYLE, "M3E").first())
     json.put("font_preset", AppPreferences.get(AppPreferences.FONT_PRESET, "SIGNATURE").first())
