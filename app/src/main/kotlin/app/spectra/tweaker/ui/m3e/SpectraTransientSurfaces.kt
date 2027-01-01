@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.material3.AlertDialog
 import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.foundation.background
@@ -424,86 +425,44 @@ fun PetalDialog(
     // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
     // on the in-app fallback, a see-through card lets the page text ghost through it.
     val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM
-    // Full-window dialog: the blur and dim cover the whole page behind it (not just the card's rectangle),
-    // and the card is centred with a height limit so long content scrolls instead of pushing the buttons off.
-    Dialog(
+    AlertDialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
-        PetalWindowBlurEffect(
-            state = blurState,
-            fallbackDim = 0.32f,
-            visible = true,
-            manageDim = true,
-        )
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) { detectTapGestures(onTap = { onDismissRequest() }) }
-                .imePadding()
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Surface(
-                modifier = modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = maxHeight)
-                    .spectraTapSounds()
-                    // Taps on the card must not reach the outside-tap dismiss above.
-                    .pointerInput(Unit) { detectTapGestures(onTap = { }) },
-                shape = RoundedCornerShape(30.dp),
-                color = if (glass) {
-                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                tonalElevation = 6.dp,
-            ) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(title, style = PetalText.dialogTitle)
-                    Spacer(Modifier.height(14.dp))
-                    // Only this part scrolls; the title above and the buttons below stay in view.
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        content()
-                    }
-                    Spacer(Modifier.height(20.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (dismissText != null) {
-                            TextButton(onClick = onDismissRequest) {
-                                Text(dismissText, style = PetalText.button)
-                            }
-                        }
-                        if (onConfirm != null) {
-                            Button(
-                                onClick = {
-                                    app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
-                                    onConfirm()
-                                },
-                                shape = ExpressiveButtonShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                            ) {
-                                Text(confirmText, style = PetalText.button)
-                            }
-                        }
-                    }
+        modifier = modifier.spectraTapSounds(),
+        title = { Text(title, style = PetalText.dialogTitle) },
+        text = {
+            // Runs inside the dialog window, so the blur and dim apply to it.
+            LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
+            PetalWindowBlurEffect(
+                state = blurState,
+                fallbackDim = 0.32f,
+                visible = true,
+                manageDim = true,
+            )
+            Column(Modifier.verticalScroll(rememberScrollState())) { content() }
+        },
+        confirmButton = {
+            if (onConfirm != null) {
+                Button(
+                    onClick = {
+                        app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
+                        onConfirm()
+                    },
+                    shapes = petalButtonShapes(),
+                ) {
+                    Text(confirmText, style = PetalText.button)
                 }
             }
-        }
-    }
+        },
+        dismissButton = dismissText?.let { label ->
+            { TextButton(onClick = onDismissRequest) { Text(label, style = PetalText.button) } }
+        },
+        shape = RoundedCornerShape(30.dp),
+        containerColor = if (glass) {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+    )
 }
 
 @Composable
