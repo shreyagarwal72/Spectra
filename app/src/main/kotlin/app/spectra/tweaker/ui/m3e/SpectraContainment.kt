@@ -312,8 +312,8 @@ fun PetalGroupRow(
     iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     danger: Boolean = false,
     enabled: Boolean = true,
-    trailing: (@Composable () -> Unit)? = null,
     active: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     @Suppress("NAME_SHADOWING")
     val title = tr(title)
