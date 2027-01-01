@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.AlertDialog
 import androidx.compose.animation.core.animateFloat
 
@@ -360,9 +362,10 @@ fun PetalBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     title: String? = null,
+    blurSurface: PetalBlurSurface = PetalBlurSurface.SHEETS,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val blurState = rememberPetalBlurState(PetalBlurSurface.SHEETS)
+    val blurState = rememberPetalBlurState(blurSurface)
     androidx.compose.runtime.DisposableEffect(Unit) {
         SpectraDepth.openSheets++
         onDispose { SpectraDepth.openSheets-- }
@@ -378,12 +381,12 @@ fun PetalBottomSheet(
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
-        scrimColor = rememberPetalSheetScrim(PetalBlurSurface.SHEETS),
+        scrimColor = rememberPetalSheetScrim(blurSurface),
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         dragHandle = { BottomSheetDefaults.DragHandle() },
         modifier = modifier,
     ) {
-        PetalSheetBlur(PetalBlurSurface.SHEETS)
+        PetalSheetBlur(blurSurface)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -407,6 +410,10 @@ fun PetalBottomSheet(
     }
 }
 
+/**
+ * Every Spectra popup: a bottom sheet with a centred icon and title, a full-width main button and a
+ * quiet dismiss button under it. Swiping it away only dismisses, it never confirms.
+ */
 @Composable
 fun PetalDialog(
     onDismissRequest: () -> Unit,
@@ -417,52 +424,77 @@ fun PetalDialog(
     dismissText: String? = "Cancel",
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        SpectraDepth.openSheets++
-        onDispose { SpectraDepth.openSheets-- }
-    }
-    // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
-    // on the in-app fallback, a see-through card lets the page text ghost through it.
-    val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM
-    AlertDialog(
+    val scheme = MaterialTheme.colorScheme
+    val destructive = onConfirm != null &&
+        listOf("Delete", "Clear", "Reset", "Remove", "Uninstall", "Wipe").any { confirmText.startsWith(it, true) }
+    PetalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier.spectraTapSounds(),
-        title = { Text(title, style = PetalText.dialogTitle) },
-        text = {
-            // Runs inside the dialog window, so the blur and dim apply to it.
-            LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
-            PetalWindowBlurEffect(
-                state = blurState,
-                fallbackDim = 0.32f,
-                visible = true,
-                manageDim = true,
-            )
-            Column(Modifier.verticalScroll(rememberScrollState())) { content() }
-        },
-        confirmButton = {
-            if (onConfirm != null) {
-                Button(
-                    onClick = {
-                        app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
-                        onConfirm()
-                    },
-                    shapes = petalButtonShapes(),
-                ) {
-                    Text(confirmText, style = PetalText.button)
+        modifier = modifier,
+        blurSurface = PetalBlurSurface.DIALOGS,
+    ) {
+        // Only this part scrolls, so the buttons below always stay in view.
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (destructive) scheme.errorContainer else scheme.surfaceContainerHighest,
+                contentColor = if (destructive) scheme.onErrorContainer else scheme.primary,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(72.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        if (destructive) SpectraIcons.Warning else SpectraIcons.Info,
+                        contentDescription = null,
+                        modifier = Modifier.size(34.dp),
+                    )
                 }
             }
-        },
-        dismissButton = dismissText?.let { label ->
-            { TextButton(onClick = onDismissRequest) { Text(label, style = PetalText.button) } }
-        },
-        shape = RoundedCornerShape(30.dp),
-        containerColor = if (glass) {
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-    )
+            Text(
+                title,
+                style = PetalText.dialogTitle.copy(fontWeight = FontWeight.ExtraBold),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp, bottom = 20.dp),
+            )
+            content()
+        }
+        Spacer(Modifier.height(20.dp))
+        if (onConfirm != null) {
+            Button(
+                onClick = {
+                    app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
+                    onConfirm()
+                },
+                shapes = petalButtonShapes(),
+                colors = if (destructive) {
+                    ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError)
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Text(confirmText, style = PetalText.button)
+            }
+        }
+        if (dismissText != null) {
+            TextButton(
+                onClick = onDismissRequest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(dismissText, style = PetalText.button)
+            }
+        }
+    }
 }
 
 @Composable
