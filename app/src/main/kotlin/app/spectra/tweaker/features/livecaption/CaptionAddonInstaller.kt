@@ -41,7 +41,7 @@ sealed interface AddonInstallState {
  */
 object CaptionAddonInstaller {
     const val ACTION_INSTALL_RESULT = "app.spectra.tweaker.CAPTION_ADDON_INSTALL_RESULT"
-    private const val RELEASES_BASE = "https://api.github.com/repos/shreyagarwal72/Spectra/releases"
+    private const val RELEASES_BASE = "https://api.github.com/repos/shreyagarwal72/Spectra-Captions/releases"
 
     private val state = MutableStateFlow<AddonInstallState>(AddonInstallState.Idle)
     val installState = state.asStateFlow()
@@ -73,10 +73,9 @@ object CaptionAddonInstaller {
 
     suspend fun fetchAddonAsset(): Result<AddonReleaseAsset> = withContext(Dispatchers.IO) {
         runCatching {
-            val tagUrl = "$RELEASES_BASE/tags/v${BuildConfig.VERSION_NAME}"
-            val release = fetchJson(tagUrl) ?: fetchJson("$RELEASES_BASE/latest")
-                ?: error("Could not reach GitHub Releases")
-            val tagName = release.optString("tag_name", "v${BuildConfig.VERSION_NAME}")
+            val release = fetchJson("$RELEASES_BASE/latest")
+                ?: error("Could not reach Spectra-Captions GitHub Releases")
+            val tagName = release.optString("tag_name", "latest")
             val abi = preferredAbi()
             val assets = release.optJSONArray("assets") ?: error("No assets in release $tagName")
             val list = (0 until assets.length()).map { assets.getJSONObject(it) }
@@ -185,8 +184,10 @@ object CaptionAddonInstaller {
         @Suppress("DEPRECATION")
         val appInfo = runCatching { pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES) }.getOrNull()
             ?: return "Cannot verify main app signature"
-        if (!CaptionAddonClient.signingCertsMatch(appInfo, archiveInfo)) {
-            return "Add-on signing certificate does not match Spectra"
+        val trusted = CaptionAddonClient.signingCertsMatch(appInfo, archiveInfo) ||
+            CaptionAddonClient.isTrustedStandaloneCert(archiveInfo)
+        if (!trusted) {
+            return "Add-on signing certificate does not match Spectra or official Spectra Captions"
         }
         return null
     }

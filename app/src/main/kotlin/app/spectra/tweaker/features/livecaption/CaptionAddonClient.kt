@@ -81,6 +81,9 @@ object CaptionAddonClient {
         return expectedDigests.isNotEmpty() && expectedDigests == actualDigests
     }
 
+    fun isTrustedStandaloneCert(info: PackageInfo): Boolean =
+        OFFICIAL_CAPTIONS_CERT_SHA256 in certDigests(info)
+
     private fun certDigests(info: PackageInfo): Set<String> {
         val signers = info.signingInfo?.apkContentsSigners ?: return emptySet()
         val md = MessageDigest.getInstance("SHA-256")
