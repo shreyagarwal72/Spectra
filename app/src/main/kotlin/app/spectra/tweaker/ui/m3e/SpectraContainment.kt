@@ -652,42 +652,24 @@ fun PetalSelectableOptionCard(
     subtitle: String? = null,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    val cardShape = RoundedCornerShape(24.dp)
-    val source = remember { MutableInteractionSource() }
-    val scale = rememberPetalGroupPressScale(source)
-    val container by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else petalGroupSurfaceColor(),
-        animationSpec = PetalSpring.quick(),
-        label = "petalOptionContainer",
-    )
-    Surface(
+    SegmentedListItem(
+        selected = selected,
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().scale(scale),
-        shape = cardShape,
-        color = container,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-        interactionSource = source,
-        border = null,
+        shapes = ListItemDefaults.shapes(shape = RoundedCornerShape(24.dp)),
+        modifier = modifier.fillMaxWidth().heightIn(min = 70.dp),
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = petalGroupSurfaceColor(),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedSupportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        leadingContent = leading,
+        supportingContent = subtitle?.let { text -> { Text(text, style = PetalText.rowSubtitle) } },
     ) {
-        Row(
-            Modifier.heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leading?.invoke()
-            if (leading != null) Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(end = 6.dp)) {
-                Text(title, style = PetalText.rowTitle)
-                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
-            }
-            if (selected) {
-                Box(
-                    Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(SpectraIcons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-                }
-            }
-        }
+        Text(title, style = PetalText.rowTitle)
     }
 }
 
