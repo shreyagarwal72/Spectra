@@ -1,5 +1,15 @@
 # Spectra Changelog
 
+## [v3.2.4] — 2027-01-01
+
+### Spectra v3.2.4 (324)
+
+#### 🐛 Bug Fixes
+- **captions**: download add-on from Spectra-Captions/releases/latest and trust standalone cert [skip ci]
+
+---
+
+
 ## [v3.2.3] — 2027-01-01
 
 ### Spectra v3.2.3 (323)

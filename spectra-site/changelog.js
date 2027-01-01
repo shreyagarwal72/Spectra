@@ -9,6 +9,10 @@
   var API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
   // EMBEDDED — offline/fallback copy. CI auto-prepends each release here via scripts/update_changelog_js.py.
   var EMBEDDED = [  {
+    version: "3.2.4", date: "2027-01-01", url: "https://github.com/" + REPO + "/releases/tag/v3.2.4",
+    body: "### Spectra v3.2.4 (324)\n\n#### 🐛 Bug Fixes\n- **captions**: download add-on from Spectra-Captions/releases/latest and trust standalone cert [skip ci]"
+  },
+  {
     version: "3.2.3", date: "2027-01-01", url: "https://github.com/" + REPO + "/releases/tag/v3.2.3",
     body: "### Spectra v3.2.3 (323)\n\n#### ✨ New Features\n- **captions**: trust standalone Spectra-Captions signing cert and lower min versionCode to 100\n- **coui**: apply spectra-coui-tools2.patch (includes tools1 & tools2) [skip ci]\n- **coui**: apply spectra-coui-backup.patch (includes navbar, settings, permissions, backup) [skip ci]\n- **coui**: apply spectra-coui-all.patch [skip ci]\n\n#### 🐛 Bug Fixes\n- **manifest**: switch CAPTION_CONTROL to normal for standalone Spectra Captions [skip ci]\n- **settings**: pass icon and position to COUI toggle row [skip ci]"
   },
