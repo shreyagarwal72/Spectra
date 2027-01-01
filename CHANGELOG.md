@@ -1,5 +1,22 @@
 # Spectra Changelog
 
+## [v3.2.3] — 2027-01-01
+
+### Spectra v3.2.3 (323)
+
+#### ✨ New Features
+- **captions**: trust standalone Spectra-Captions signing cert and lower min versionCode to 100
+- **coui**: apply spectra-coui-tools2.patch (includes tools1 & tools2) [skip ci]
+- **coui**: apply spectra-coui-backup.patch (includes navbar, settings, permissions, backup) [skip ci]
+- **coui**: apply spectra-coui-all.patch [skip ci]
+
+#### 🐛 Bug Fixes
+- **manifest**: switch CAPTION_CONTROL to normal for standalone Spectra Captions [skip ci]
+- **settings**: pass icon and position to COUI toggle row [skip ci]
+
+---
+
+
 ## [v3.2.2] — 2027-01-01
 
 ### Spectra v3.2.2 (322)
