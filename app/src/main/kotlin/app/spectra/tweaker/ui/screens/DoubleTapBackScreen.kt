@@ -40,6 +40,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import app.spectra.tweaker.data.AppPreferences
+import app.spectra.tweaker.ui.shared.backTapActions
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalGroupRadioRow
@@ -81,17 +82,18 @@ fun DoubleTapBackScreen(navController: NavController) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    val actionOptions = listOf(
-        Triple("torch", "Toggle Flashlight", SpectraIcons.FlashlightOn),
-        Triple("screenshot", "Take Screenshot", SpectraIcons.Screenshot),
-        Triple("notifications", "Expand Notifications", SpectraIcons.Notifications),
-        Triple("quick_settings", "Quick Settings", SpectraIcons.Settings),
-        Triple("media_play_pause", "Play / Pause Media", SpectraIcons.PlayArrow),
-        Triple("volume_panel", "Open Volume Panel", SpectraIcons.Tune),
-        Triple("home", "Go Home", SpectraIcons.Home),
-        Triple("recents", "Recents", SpectraIcons.Apps),
-        Triple("app", if (savedAppName.isNotEmpty()) "Launch: $savedAppName" else "Launch App", SpectraIcons.Apps),
+    val actionIcons = mapOf(
+        "torch" to SpectraIcons.FlashlightOn,
+        "screenshot" to SpectraIcons.Screenshot,
+        "notifications" to SpectraIcons.Notifications,
+        "quick_settings" to SpectraIcons.Settings,
+        "media_play_pause" to SpectraIcons.PlayArrow,
+        "volume_panel" to SpectraIcons.Tune,
+        "home" to SpectraIcons.Home,
+        "recents" to SpectraIcons.Apps,
+        "app" to SpectraIcons.Apps,
     )
+    val actionOptions = backTapActions(savedAppName).map { (id, label) -> Triple(id, label, actionIcons.getValue(id)) }
 
     SpectraScaffold(
         title = "Back Tap",

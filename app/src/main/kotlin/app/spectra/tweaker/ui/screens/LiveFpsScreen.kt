@@ -15,13 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import android.widget.Toast
 import app.spectra.tweaker.features.fps.FpsStatus
 import app.spectra.tweaker.features.fps.LiveFpsOverlay
-import app.spectra.tweaker.features.fps.LiveFpsService
 import app.spectra.tweaker.shizuku.ShizukuManager
 import app.spectra.tweaker.ui.m3e.PetalGroupPosition
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
@@ -30,6 +25,7 @@ import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
+import app.spectra.tweaker.ui.shared.setLiveFps
 
 @Composable
 fun LiveFpsScreen(navController: NavController) {
@@ -71,22 +67,7 @@ fun LiveFpsScreen(navController: NavController) {
                         title = "Show Floating FPS Pill",
                         subtitle = "Draggable real-time FPS & frame time sparkline",
                         checked = running,
-                        onCheckedChange = { enable ->
-                            if (!enable) {
-                                LiveFpsService.stop(context)
-                            } else if (!shizukuReady) {
-                                ShizukuManager.requestPermission()
-                                Toast.makeText(context, "Start Shizuku and allow Spectra first", Toast.LENGTH_LONG).show()
-                            } else if (!Settings.canDrawOverlays(context)) {
-                                Toast.makeText(context, "Allow \"Display over other apps\" for Spectra first", Toast.LENGTH_LONG).show()
-                                context.startActivity(
-                                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                )
-                            } else {
-                                LiveFpsService.start(context)
-                            }
-                        },
+                        onCheckedChange = { setLiveFps(context, it, shizukuReady) },
                         position = PetalGroupPosition.SINGLE,
                     )
                 }

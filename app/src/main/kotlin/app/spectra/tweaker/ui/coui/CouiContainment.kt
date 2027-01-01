@@ -52,6 +52,18 @@ fun CouiToggleRow(
 }
 
 @Composable
-fun CouiSliderRow(title: String, value: Float, onValueChange: (Float) -> Unit, icon: ImageVector) {
-    SliderPreference(value = value, onValueChange = onValueChange, title = title, startAction = { RowIcon(icon) })
+fun CouiSliderRow(
+    title: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    icon: ImageVector,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+) {
+    SliderPreference(
+        value = value,
+        onValueChange = onValueChange,
+        title = title,
+        startAction = { RowIcon(icon) },
+        valueRange = valueRange,
+    )
 }

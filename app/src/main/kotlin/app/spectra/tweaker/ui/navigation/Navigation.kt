@@ -349,7 +349,7 @@ fun SpectraNavHost(
     val navbarBlur by AppPreferences.get(AppPreferences.NAVBAR_BLUR_ENABLED, true).collectAsState(true)
     val coui = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.COUI
     // Routes that have their own COUI screen and therefore no M3E chrome.
-    val couiPage = coui && (currentRoute == Screen.Home.route || currentRoute == Screen.Settings.route)
+    val couiPage = coui && currentRoute in app.spectra.tweaker.ui.coui.CouiRoutes
     val animationSpeed by AppPreferences.get(AppPreferences.ANIMATION_SPEED_SCALE, 1f).collectAsState(1f)
     androidx.compose.runtime.SideEffect { PetalSpring.durationScale = animationSpeed }
     val navbarLabels by AppPreferences.get(AppPreferences.NAVBAR_LABELS_ENABLED, false).collectAsState(false)
@@ -434,8 +434,8 @@ fun SpectraNavHost(
                 app.spectra.tweaker.ui.screens.CategoryScreen(navController, entry.arguments?.getString("id"))
             }
         }
-        composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ShakeTorchScreen(navController) } }
-        composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TwistCameraScreen(navController) } }
+        composable(Screen.ShakeTorch.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiShakeTorchScreen(navController) else ShakeTorchScreen(navController) } }
+        composable(Screen.TwistCamera.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiTwistCameraScreen(navController) else TwistCameraScreen(navController) } }
         composable(Screen.TaskManager.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TaskManagerScreen(navController) } }
         composable(Screen.Terminal.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { TerminalScreen(navController) } }
         composable(Screen.AudioHub.route)           { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { AudioHubScreen(navController) } }
@@ -451,8 +451,8 @@ fun SpectraNavHost(
         composable(Screen.PowerMenu.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { PowerMenuScreen(navController) } }
         composable(Screen.ControlCenter.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ControlCenterScreen(navController) } }
         composable(Screen.LockscreenWidgets.route)  { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { LockscreenWidgetsScreen(navController) } }
-        composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { DoubleTapBackScreen(navController) } }
-        composable(Screen.LiveFps.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { LiveFpsScreen(navController) } }
+        composable(Screen.DoubleTapBack.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiBackTapScreen(navController) else DoubleTapBackScreen(navController) } }
+        composable(Screen.LiveFps.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiLiveFpsScreen(navController) else LiveFpsScreen(navController) } }
         composable(Screen.FlipToDnd.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FlipToDndScreen(navController) } }
         composable(Screen.ChargingAnimation.route)  { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ChargingAnimationScreen(navController) } }
         composable(Screen.VolumeBooster.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { VolumeBoosterScreen(navController) } }
@@ -467,7 +467,7 @@ fun SpectraNavHost(
         composable(Screen.ChargeLimit.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ChargeLimitScreen(navController) } }
         composable(Screen.BatteryHealth.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { BatteryHealthScreen(navController) } }
         composable(Screen.Shizuku.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ShizukuScreen(navController) } }
-        composable(Screen.AccessibilityManager.route) { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { AccessibilityManagerScreen(navController) } }
+        composable(Screen.AccessibilityManager.route) { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiAccessibilityScreen(navController) else AccessibilityManagerScreen(navController) } }
         composable(Screen.ImageUpscaler.route)      { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { ImageUpscalerScreen(navController) } }
         composable(Screen.VisibleFeatures.route)    { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { VisibleFeaturesScreen(navController) } }
         composable(Screen.FocusSoundscapes.route)   { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FocusSoundscapesScreen(navController) } }
@@ -479,7 +479,7 @@ fun SpectraNavHost(
         composable(Screen.PrivacyGuard.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SecurityGate(navController) { PrivacyGuardScreen(navController) } } }
         composable(Screen.Debloater.route)          { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { DebloaterScreen(navController) } }
         composable(Screen.Freezer.route)            { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FreezerScreen(navController) } }
-        composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { MixedAudioScreen(navController) } }
+        composable(Screen.MixedAudio.route)         { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { if (coui) app.spectra.tweaker.ui.coui.CouiMixedAudioScreen(navController) else MixedAudioScreen(navController) } }
         composable(Screen.SoundMaster.route)        { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { SoundMasterScreen(navController) } }
         composable(Screen.UniversalPip.route)       { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { UniversalPipScreen(navController) } }
         composable(Screen.Flows.route)              { entry -> PredictiveScreen(navController, entry, pages, scaleStyle) { FlowsScreen(navController) } }

@@ -10,18 +10,37 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
 
 @Composable
 fun CouiScreen(
     title: String,
     snow: Boolean = false,
     bottomBar: @Composable () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        Scaffold(topBar = { SmallTopAppBar(title = title) }, bottomBar = bottomBar) { padding ->
+        Scaffold(
+            topBar = {
+                SmallTopAppBar(
+                    title = title,
+                    navigationIcon = {
+                        if (onBack != null) {
+                            IconButton(onClick = onBack) {
+                                Icon(imageVector = COUIIcons.Back, contentDescription = "Back")
+                            }
+                        }
+                    },
+                )
+            },
+            bottomBar = bottomBar,
+        ) { padding ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(

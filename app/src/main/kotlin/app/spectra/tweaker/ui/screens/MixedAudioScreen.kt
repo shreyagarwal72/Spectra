@@ -44,6 +44,7 @@ import app.spectra.tweaker.features.mixedaudio.MixedAudioAppState
 import app.spectra.tweaker.features.mixedaudio.MixedAudioHelper
 import app.spectra.tweaker.features.soundmaster.SoundMasterService
 import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.ui.shared.rememberMixedAudioController
 import app.spectra.tweaker.ui.m3e.HeaderActionIcon
 import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
 import app.spectra.tweaker.ui.m3e.PetalConnectedButtonGroup
@@ -65,33 +66,12 @@ import kotlinx.coroutines.withContext
 @Composable
 fun MixedAudioScreen(navController: NavController) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val controller = rememberMixedAudioController()
     val shizukuReady by ShizukuManager.readyFlow.collectAsState()
-    LaunchedEffect(Unit) { ShizukuManager.refreshState() }
-
-    var loading by remember { mutableStateOf(true) }
-    var states by remember { mutableStateOf<List<MixedAudioAppState>>(emptyList()) }
-    var query by remember { mutableStateOf("") }
-
-    fun reload() {
-        scope.launch {
-            loading = true
-            states = withContext(Dispatchers.IO) { MixedAudioHelper.loadAppStates(context) }
-            loading = false
-        }
-    }
-
-    LaunchedEffect(shizukuReady) {
-        if (shizukuReady) reload() else loading = false
-    }
-
-    val filtered = remember(states, query) {
-        if (query.isBlank()) states
-        else states.filter {
-            it.appName.contains(query, ignoreCase = true) ||
-                it.packageName.contains(query, ignoreCase = true)
-        }
-    }
+    val loading = controller.loading
+    val states = controller.states
+    val query = controller.query
+    val filtered = controller.filtered
 
     SpectraScaffold(
         title = "Mixed Audio",
@@ -101,11 +81,7 @@ fun MixedAudioScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(SpectraIcons.Restore, "Restore All", onClick = {
                 if (!shizukuReady) return@HeaderActionIcon
-                scope.launch {
-                    withContext(Dispatchers.IO) { MixedAudioHelper.restoreAll(states) }
-                    SpectraSounds.toastText(context, "Restored all audio appops", Toast.LENGTH_SHORT).show()
-                    reload()
-                }
+                controller.restoreAll()
             })
         },
         contentBehindNavBar = true,
@@ -156,7 +132,7 @@ fun MixedAudioScreen(navController: NavController) {
                     icon = SpectraIcons.Search,
                     label = "Filter apps",
                     value = query,
-                    onValueChange = { query = it },
+                    onValueChange = { controller.query = it },
                 )
             }
 
@@ -199,14 +175,7 @@ fun MixedAudioScreen(navController: NavController) {
                             PetalSwitch(
                                 checked = item.isMuted,
                                 enabled = shizukuReady,
-                                onCheckedChange = { mute ->
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) { MixedAudioHelper.setMuted(item.packageName, mute) }
-                                        states = states.map {
-                                            if (it.packageName == item.packageName) it.copy(isMuted = mute) else it
-                                        }
-                                    }
-                                },
+                                onCheckedChange = { controller.setMuted(item.packageName, it) },
                             )
                         }
 
@@ -221,15 +190,7 @@ fun MixedAudioScreen(navController: NavController) {
                                 selectedIndex = modes.indexOf(item.focusMode),
                                 onSelect = { i ->
                                     if (!shizukuReady) return@PetalConnectedButtonGroup
-                                    val mode = modes[i]
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) {
-                                            MixedAudioHelper.setFocusMode(item.packageName, mode)
-                                        }
-                                        states = states.map {
-                                            if (it.packageName == item.packageName) it.copy(focusMode = mode) else it
-                                        }
-                                    }
+                                    controller.setFocusMode(item.packageName, modes[i])
                                 },
                             )
                         }
