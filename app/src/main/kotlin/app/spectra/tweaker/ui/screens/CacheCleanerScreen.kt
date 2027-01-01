@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.SpectraIcons
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
 import android.net.Uri
@@ -681,18 +684,22 @@ private fun LazyListScope.junkSection(
     }
 
     item(key = "junk_actions") {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PetalTonalButton(onClick = onScan, modifier = Modifier.weight(1f), enabled = allFiles && !scanning && !junkCleaning) {
-                if (scanning) { PetalLoadingIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
-                Text(if (scanned) "Rescan" else "Scan", style = PetalText.button)
-            }
-            PetalButton(
-                onClick = onClean,
-                modifier = Modifier.weight(1f),
-                enabled = !scanning && !junkCleaning && junk.any { it.category in selectedCats },
-            ) {
-                if (junkCleaning) { PetalLoadingIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
-                Text(if (junkCleaning) "Cleaning…" else "Clean ${fmt(selectedBytes)}", style = PetalText.button)
+        val busy = scanning || junkCleaning
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            if (busy) { PetalLoadingIndicator(Modifier.size(24.dp)); Spacer(Modifier.width(8.dp)) }
+            val canClean = !busy && junk.any { it.category in selectedCats }
+            var menu by remember { mutableStateOf(false) }
+            Box {
+                app.spectra.tweaker.ui.m3e.PetalSplitButton(
+                    primaryLabel = if (canClean) "Clean ${fmt(selectedBytes)}" else if (scanned) "Rescan" else "Scan",
+                    primaryIcon = SpectraIcons.Refresh,
+                    onPrimaryClick = { if (canClean) onClean() else onScan() },
+                    onSecondaryClick = { menu = true },
+                    enabled = allFiles && !busy,
+                )
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(if (scanned) "Rescan" else "Scan") }, onClick = { menu = false; onScan() })
+                }
             }
         }
     }

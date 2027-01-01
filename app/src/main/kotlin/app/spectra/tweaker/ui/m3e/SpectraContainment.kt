@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.foundation.basicMarquee
 
 import android.view.HapticFeedbackConstants
@@ -591,13 +594,17 @@ fun PetalStatusHeroCard(
                         PetalLoadingIndicator(Modifier.size(24.dp))
                     }
                 } else {
-                    PetalGroupIconBadge(
-                        icon = icon,
-                        container = badgeContainer,
-                        tint = badgeContent,
-                        size = 48.dp,
-                        iconSize = 24.dp,
+                    val turn by animateFloatAsState(
+                        if (statusActive) 180f else 0f,
+                        spring(dampingRatio = 0.6f, stiffness = 300f),
+                        label = "heroTurn",
                     )
+                    // The badge spins and swaps circle for a cookie shape when the tool turns on.
+                    val badgeShape = if (turn > 90f) MaterialShapes.Cookie9Sided.toShape() else CircleShape
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.matchParentSize().rotate(turn).clip(badgeShape).background(badgeContainer))
+                        Icon(icon, contentDescription = null, tint = badgeContent, modifier = Modifier.size(24.dp))
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, style = PetalText.cardTitle, color = contentColor)

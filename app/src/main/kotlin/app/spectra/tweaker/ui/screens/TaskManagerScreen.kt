@@ -242,7 +242,7 @@ fun TaskManagerScreen(navController: NavController) {
                                 Text("Memory", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             }
                             Text(
-                                "${usedMb} / ${totalMb} MB",
+                                "${androidx.compose.animation.core.animateIntAsState(usedMb.toInt(), label = "ram").value} / ${totalMb} MB",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

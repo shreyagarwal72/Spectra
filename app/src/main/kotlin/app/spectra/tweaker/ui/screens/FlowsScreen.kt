@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
+import androidx.compose.material3.ToggleFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.material3.FloatingActionButtonMenu
 import app.spectra.tweaker.features.flows.FlowActionApproval
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -165,6 +169,26 @@ fun FlowsScreen(navController: NavController) {
         pageKey = "flows",
         onBack = null,
         contentBehindNavBar = true,
+        floatingActionButton = {
+            var fabOpen by remember { mutableStateOf(false) }
+            FloatingActionButtonMenu(
+                modifier = Modifier.padding(bottom = 96.dp),
+                expanded = fabOpen,
+                button = {
+                    ToggleFloatingActionButton(checked = fabOpen, onCheckedChange = { fabOpen = it }) {
+                        Icon(
+                            if (checkedProgress > 0.5f) SpectraIcons.Close else SpectraIcons.Add,
+                            contentDescription = "Flow actions",
+                            modifier = Modifier.animateIcon({ checkedProgress }),
+                        )
+                    }
+                },
+            ) {
+                FloatingActionButtonMenuItem(onClick = { fabOpen = false; creatingNew = true }, icon = { Icon(SpectraIcons.Add, null) }, text = { Text("New flow") })
+                FloatingActionButtonMenuItem(onClick = { fabOpen = false; activeTab = "Templates" }, icon = { Icon(SpectraIcons.Check, null) }, text = { Text("From template") })
+                FloatingActionButtonMenuItem(onClick = { fabOpen = false; showImportDialog = true }, icon = { Icon(SpectraIcons.KeyboardArrowDown, null) }, text = { Text("Import") })
+            }
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier
