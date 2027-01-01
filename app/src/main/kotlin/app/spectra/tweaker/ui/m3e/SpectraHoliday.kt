@@ -244,7 +244,7 @@ fun Modifier.winterSnow(color: Color, accent: Color): Modifier {
                 val span = size.height + radius * 2
                 val y = (f.phase * span + seconds * speed) % span - radius
                 val sway = sin(seconds * (0.6f + f.depth * 0.2f) + f.sway) * (3f + f.depth * 4f).dp.toPx()
-                val lean = (tilt * (6f + f.depth * 14f) + wind * (10f + f.depth * 18f)).dp.toPx()
+                val lean = (tilt * (28f + f.depth * 36f) + wind * (10f + f.depth * 18f)).dp.toPx()
                 val spin = f.sway + swirl * 2f * PI.toFloat()
                 val orbit = whirl * (18f + f.depth * 16f).dp.toPx()
                 val at = Offset(

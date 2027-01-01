@@ -218,7 +218,11 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
         transitionSpec = { tween(PetalSpring.scaledMillis(PetalMotion.BACK_MILLIS), easing = LinearEasing) },
         label = "pageDepth",
     ) { if (it != EnterExitState.Visible && isUnder && !PetalSpring.reduceMotion) 1f else 0f }
-    val blurAllowed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !rememberSpectraPowerSave()
+    // Follows Settings: the master "Blur Effects" switch and "Blur During Back Gesture".
+    val backBlurOn = app.spectra.tweaker.ui.m3e.rememberPetalBlurState(
+        app.spectra.tweaker.ui.m3e.PetalBlurSurface.PREDICTIVE_BACK,
+    ).enabled
+    val blurAllowed = backBlurOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !rememberSpectraPowerSave()
 
     androidx.compose.runtime.CompositionLocalProvider(
         app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
