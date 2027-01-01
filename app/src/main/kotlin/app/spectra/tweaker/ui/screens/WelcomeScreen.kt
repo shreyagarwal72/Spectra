@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.R
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -186,7 +189,32 @@ fun WelcomeScreen(
         page = target
     }
 
-    var menu by remember { mutableStateOf(false) }
+    // Greeting intro: runs once, before the first page. Back from page two does not replay it.
+    var introDone by rememberSaveable { mutableStateOf(isUpdate) }
+    val intro = remember { Animatable(if (introDone) 1f else 0f) }
+    val greetings = remember {
+        val last = when (app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)) {
+            "hi" -> "नमस्ते"
+            else -> "Hello"
+        }
+        listOf("Hello", "Hola", "Bonjour", "Ciao", "こんにちは", last)
+    }
+    var greeting by remember { mutableStateOf(if (introDone) greetings.lastIndex else 0) }
+    var skipIntro by remember { mutableStateOf(false) }
+    LaunchedEffect(noMotion, skipIntro) {
+        if (introDone || noMotion || skipIntro) {
+            greeting = greetings.lastIndex
+            if (noMotion) intro.snapTo(1f) else intro.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 300f))
+        } else {
+            while (greeting < greetings.lastIndex) {
+                delay(330)
+                greeting++
+            }
+            delay(330)
+            intro.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 220f))
+        }
+        introDone = true
+    }
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val result = runCatching {
@@ -226,16 +254,22 @@ fun WelcomeScreen(
                 if (isUpdate) {
                     UpdateNotes(notes, Modifier.weight(1f))
                 } else {
-                    Row(
-                        Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    val pageLabel = stringResource(R.string.welcome_page, page + 1, PAGE_COUNT)
+                    Column(
+                        Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp)
+                            .graphicsLayer { alpha = intro.value.coerceIn(0f, 1f) },
                     ) {
-                        val pageLabel = stringResource(R.string.welcome_page, page + 1, PAGE_COUNT)
-                        androidx.compose.material3.LinearWavyProgressIndicator(
-                            progress = { (page + 1f) / PAGE_COUNT },
-                            modifier = Modifier.weight(1f).padding(end = 12.dp).semantics { contentDescription = pageLabel },
+                        SegmentedProgress(
+                            count = PAGE_COUNT,
+                            filled = page + 1,
+                            modifier = Modifier.padding(top = 12.dp).semantics { contentDescription = pageLabel },
                         )
-                        HeaderPill(page, onSkip = ::dismiss, onBack = { goTo(page - 1) })
+                        // The height is kept on the last page so the content does not jump.
+                        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.CenterEnd) {
+                            if (page < PAGE_COUNT - 1) {
+                                TextButton(onClick = ::dismiss) { Text(stringResource(R.string.welcome_skip), style = PetalText.button) }
+                            }
+                        }
                     }
                     AnimatedContent(
                         targetState = page,
@@ -264,7 +298,7 @@ fun WelcomeScreen(
                             StaggeredItem(1) {
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             when (index) {
-                                0 -> HelloPage(onRestore = { restore.launch(arrayOf("application/json", "*/*")) })
+                                0 -> HelloPage(greetings[greeting], greeting, { intro.value }, introDone)
                                 1 -> ChoicesPage()
                                 2 -> SetupPage(onAdb = { showAdbDialog = true })
                                 else -> DonePage(onFix = { goTo(2) })
@@ -275,19 +309,36 @@ fun WelcomeScreen(
                     }
                 }
 
+                // Connected pair: the quiet action on the left, the main one on the right.
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)
+                        .graphicsLayer {
+                            alpha = intro.value.coerceIn(0f, 1f)
+                            translationY = (1f - intro.value) * 48.dp.toPx()
+                        },
                 ) {
-                    val split = !isUpdate && page < PAGE_COUNT - 1
                     val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     val pressed by press.collectIsPressedAsState()
                     val outer by animateDpAsState(if (pressed && !noMotion) 12.dp else 28.dp, spring(dampingRatio = 0.6f), label = "squish")
+                    if (!isUpdate) {
+                        androidx.compose.material3.FilledTonalButton(
+                            onClick = { if (page == 0) restore.launch(arrayOf("application/json", "*/*")) else goTo(page - 1) },
+                            shape = RoundedCornerShape(28.dp, 8.dp, 8.dp, 28.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        ) {
+                            Text(
+                                stringResource(if (page == 0) R.string.welcome_restore else R.string.welcome_back),
+                                style = PetalText.button,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
                     androidx.compose.material3.Button(
                         interactionSource = press,
                         onClick = { if (isUpdate || page == PAGE_COUNT - 1) dismiss() else goTo(page + 1) },
-                        shape = if (split) RoundedCornerShape(outer, 6.dp, 6.dp, outer) else RoundedCornerShape(outer),
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        shape = if (isUpdate) RoundedCornerShape(outer) else RoundedCornerShape(8.dp, outer, outer, 8.dp),
+                        modifier = Modifier.weight(1.7f).heightIn(min = 56.dp),
                     ) {
                         Text(
                             when {
@@ -298,29 +349,16 @@ fun WelcomeScreen(
                             style = PetalText.button,
                         )
                     }
-                    if (!isUpdate && page < PAGE_COUNT - 1) {
-                        Box {
-                            val more = stringResource(R.string.welcome_more)
-                            androidx.compose.material3.FilledTonalButton(
-                                onClick = { menu = true },
-                                shape = RoundedCornerShape(6.dp, 28.dp, 28.dp, 6.dp),
-                                modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = more },
-                            ) {
-                                Text("▾", style = PetalText.button)
-                            }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.welcome_skip)) },
-                                    onClick = { menu = false; dismiss() },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.welcome_restore)) },
-                                    onClick = { menu = false; restore.launch(arrayOf("application/json", "*/*")) },
-                                )
-                            }
-                        }
-                    }
                 }
+            }
+            // Until the greeting has landed, a tap anywhere skips it.
+            if (!introDone) {
+                Box(
+                    Modifier.fillMaxSize().clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                    ) { skipIntro = true },
+                )
             }
         }
 
@@ -382,20 +420,22 @@ private fun PageHeading(text: String) {
 }
 
 @Composable
-private fun HelloPage(onRestore: () -> Unit) {
-    Greeting()
+private fun HelloPage(greeting: String, greetingIndex: Int, intro: () -> Float, introDone: Boolean) {
     val still = rememberReduceMotion()
     val angle = remember { Animatable(0f) }
     LaunchedEffect(still) {
         if (!still) angle.animateTo(360f, infiniteRepeatable(tween(24000, easing = LinearEasing)))
     }
-    Box(Modifier.fillMaxWidth().widthIn(max = 320.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
-        MorphingBackdrop(still, Modifier.fillMaxSize().graphicsLayer { rotationZ = angle.value })
-        val pop = remember { Animatable(if (still) 1f else 0.4f) }
-        LaunchedEffect(still) { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 200f)) }
-        PrismArt(Modifier.fillMaxSize(0.72f).graphicsLayer { scaleX = pop.value; scaleY = pop.value })
+    val appear = Modifier.graphicsLayer {
+        alpha = intro().coerceIn(0f, 1f)
+        translationY = (1f - intro()) * 48.dp.toPx()
     }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth().widthIn(max = 280.dp).aspectRatio(1f).then(appear), contentAlignment = Alignment.Center) {
+        MorphingBackdrop(still, Modifier.fillMaxSize().graphicsLayer { rotationZ = angle.value })
+        PrismArt(Modifier.fillMaxSize(0.78f), play = introDone || intro() > 0.5f)
+    }
+    TravellingGreeting(greeting, greetingIndex, intro)
+    BoxWithConstraints(Modifier.fillMaxWidth().then(appear)) {
         // Sized from the width, so the name always stays on one line.
         val size = with(LocalDensity.current) { (maxWidth / 10f).toSp() }
         Text(
@@ -413,54 +453,91 @@ private fun HelloPage(onRestore: () -> Unit) {
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
+        modifier = appear,
     )
-    StaggeredItem(2) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.language_title), style = PetalText.sectionHeader, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
-            app.spectra.tweaker.ui.m3e.SpectraLanguagePicker()
-        }
+    Column(appear.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.language_title), style = PetalText.sectionHeader, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+        SegmentedLanguage()
     }
-    StaggeredItem(4) {
-        TextButton(onClick = onRestore, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.welcome_restore), style = PetalText.button)
+}
+
+/** Starts large in the middle of the screen, then shrinks into its place above the title. */
+@Composable
+private fun TravellingGreeting(word: String, index: Int, intro: () -> Float) {
+    val screenCentre = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height / 2f
+    var slotCentre by remember { mutableStateOf(0f) }
+    Box(
+        Modifier.fillMaxWidth().height(40.dp).onGloballyPositioned { slotCentre = it.positionInRoot().y + it.size.height / 2f },
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = index to word,
+            transitionSpec = { (slideInVertically(tween(160)) { it } + fadeIn(tween(160))) togetherWith (slideOutVertically(tween(160)) { -it } + fadeOut(tween(120))) },
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.graphicsLayer {
+                val rest = 1f - intro()
+                if (slotCentre > 0f) translationY = (screenCentre - slotCentre) * rest
+                scaleX = 1f + 1.6f * rest
+                scaleY = 1f + 1.6f * rest
+            },
+            label = "greeting",
+        ) { (_, text) ->
+            Text(
+                text,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.tertiary,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(0.38f),
+                softWrap = false,
+            )
         }
     }
 }
 
-/** Language on the first page, Skip in the middle, Back on the last. */
+/** Language as a connected 2 x 2 group: outer corners round, inner corners tight, selection a pill. */
 @Composable
-private fun HeaderPill(page: Int, onSkip: () -> Unit, onBack: () -> Unit) {
+private fun SegmentedLanguage() {
     val context = LocalContext.current
-    var open by remember { mutableStateOf(false) }
-    val languages = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish")
-    val current = app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)
-    Box {
-        PetalTonalButton(
-            onClick = {
-                when (page) {
-                    0 -> open = true
-                    PAGE_COUNT - 1 -> onBack()
-                    else -> onSkip()
+    val selected = app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)
+    val options = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish")
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        options.chunked(2).forEachIndexed { row, pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                pair.forEachIndexed { column, (tag, name) ->
+                    fun corner(r: Int, c: Int) = if (row == r && column == c) 28.dp else 8.dp
+                    androidx.compose.material3.ToggleButton(
+                        checked = selected == tag,
+                        onCheckedChange = { app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag) },
+                        shapes = androidx.compose.material3.ToggleButtonDefaults.shapes(
+                            shape = RoundedCornerShape(corner(0, 0), corner(0, 1), corner(1, 1), corner(1, 0)),
+                            pressedShape = RoundedCornerShape(12.dp),
+                            checkedShape = CircleShape,
+                        ),
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp).semantics { role = Role.RadioButton },
+                    ) {
+                        if (selected == tag) {
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                        }
+                        Text(name, style = PetalText.button, maxLines = 1)
+                    }
                 }
-            },
-            modifier = Modifier.heightIn(min = 48.dp),
-        ) {
-            Text(
-                when (page) {
-                    0 -> languages.firstOrNull { it.first == current }?.second ?: languages[0].second
-                    PAGE_COUNT - 1 -> stringResource(R.string.welcome_back)
-                    else -> stringResource(R.string.welcome_skip)
-                },
-                style = PetalText.button,
-            )
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            languages.forEach { (tag, name) ->
-                DropdownMenuItem(
-                    text = { Text(name) },
-                    onClick = { open = false; app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag) },
-                )
             }
+        }
+    }
+}
+
+/** One segment per step. */
+@Composable
+private fun SegmentedProgress(count: Int, filled: Int, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        repeat(count) { i ->
+            val color by androidx.compose.animation.animateColorAsState(
+                if (i < filled) scheme.primary else scheme.surfaceContainerHighest,
+                label = "segment",
+            )
+            Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(color))
         }
     }
 }
@@ -487,38 +564,6 @@ private fun MorphingBackdrop(still: Boolean, modifier: Modifier) {
         // MaterialShapes are defined in a 1 x 1 box.
         path.transform(android.graphics.Matrix().apply { setScale(size.width, size.height) })
         drawPath(path.asComposePath(), color)
-    }
-}
-
-/** One greeting at a time, rolling upward inside a fixed height. */
-@Composable
-private fun Greeting() {
-    val words = listOf("Hello", "Hola", "Bonjour", "Ciao", "Hallo", "Olá", "नमस्ते", "こんにちは", "안녕하세요", "你好")
-    val reduceMotion = rememberReduceMotion()
-    val context = LocalContext.current
-    var index by rememberSaveable {
-        mutableStateOf(if (app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context) == "hi") words.indexOf("नमस्ते") else 0)
-    }
-    LaunchedEffect(reduceMotion) {
-        while (!reduceMotion) {
-            delay(1200)
-            index = (index + 1) % words.size
-        }
-    }
-    AnimatedContent(
-        targetState = index,
-        transitionSpec = { slideInVertically { it } togetherWith slideOutVertically { -it } },
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.fillMaxWidth().height(56.dp).clipToBounds(),
-        label = "greeting",
-    ) { i ->
-        Text(
-            words[i],
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.tertiary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -569,54 +614,51 @@ private fun DonePage(onFix: () -> Unit) {
     }
 }
 
-/** Light enters a prism from above and fans out in the theme's colors. Plays once, centered, inside its box. */
+/** The launcher mark: the beam enters the prism, then three rays leave it. Plays once. */
 @Composable
-private fun PrismArt(modifier: Modifier) {
+private fun PrismArt(modifier: Modifier, play: Boolean = true) {
     val reduceMotion = rememberReduceMotion()
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(reduceMotion) {
-        if (reduceMotion) progress.snapTo(1f) else progress.animateTo(1f, tween(1100, easing = FastOutSlowInEasing))
+    LaunchedEffect(reduceMotion, play) {
+        if (reduceMotion) progress.snapTo(1f) else if (play) progress.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
     }
     val winter = rememberWinterSpectrum()
     val scheme = MaterialTheme.colorScheme
-    val rays = listOf(
-        scheme.primary,
-        lerp(scheme.primary, scheme.tertiary, 0.5f),
-        scheme.tertiary,
-        lerp(scheme.tertiary, scheme.secondary, 0.5f),
-        scheme.secondary,
-    )
     Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val t = progress.value
-        val entry = (t / 0.35f).coerceIn(0f, 1f)
-        val fan = ((t - 0.35f) / 0.65f).coerceIn(0f, 1f)
-        val stroke = w * 0.065f
-        val origin = Offset(w * 0.5f, h * 0.48f)
-        drawLine(scheme.onBackground, Offset(w * 0.5f, h * 0.04f), Offset(w * 0.5f, h * 0.04f + h * 0.22f * entry), stroke * 0.6f, StrokeCap.Round)
+        // Icon viewport, cropped to the mark.
+        val scale = size.width / 66f
+        fun pt(x: Float, y: Float) = Offset((x - 20f) * scale, (y - 52f) * scale + size.height / 2f)
+        val entry = (progress.value / 0.4f).coerceIn(0f, 1f)
+        val fan = ((progress.value - 0.4f) / 0.6f).coerceIn(0f, 1f)
+        val width = 6f * scale
+        val start = pt(23.5f, 60.5f)
+        drawLine(scheme.onBackground, start, start + (pt(36f, 56.5f) - start) * entry, width, StrokeCap.Round)
         if (fan > 0f) {
-            rays.forEachIndexed { i, color ->
-                val end = Offset(w * (0.12f + 0.19f * i), h * (if (i == 2) 0.93f else if (i % 4 == 0) 0.83f else 0.89f))
-                drawLine(color, origin, origin + (end - origin) * fan, stroke, StrokeCap.Round)
-            }
+            listOf(
+                Triple(pt(70f, 46.5f), pt(81f, 40.5f), scheme.tertiary),
+                Triple(pt(69f, 55f), pt(82f, 55f), scheme.primary),
+                Triple(pt(71f, 63.5f), pt(81f, 69f), scheme.secondary),
+            ).forEach { (from, to, color) -> drawLine(color, from, from + (to - from) * fan, width, StrokeCap.Round) }
         }
         val prism = Path().apply {
-            moveTo(w * 0.5f, h * 0.24f)
-            lineTo(w * 0.73f, h * 0.62f)
-            lineTo(w * 0.27f, h * 0.62f)
+            val a = pt(47f, 36f)
+            val b = pt(33f, 65f)
+            val c = pt(61f, 65f)
+            moveTo(a.x, a.y)
+            lineTo(b.x, b.y)
+            lineTo(c.x, c.y)
             close()
         }
-        drawPath(prism, scheme.primaryContainer)
-        drawPath(prism, scheme.primaryContainer, style = Stroke(width = stroke, join = StrokeJoin.Round))
+        drawPath(prism, scheme.primary)
+        drawPath(prism, scheme.primary, style = Stroke(width = 9f * scale, join = StrokeJoin.Round))
         if (winter) {
             // Five-point star where the light enters.
             val star = Path().apply {
                 repeat(10) { i ->
-                    val r = w * if (i % 2 == 0) 0.055f else 0.024f
+                    val r = (if (i % 2 == 0) 4f else 1.8f) * scale
                     val a = Math.PI * i / 5 - Math.PI / 2
-                    val x = w * 0.5f + (kotlin.math.cos(a) * r).toFloat()
-                    val y = h * 0.055f + (kotlin.math.sin(a) * r).toFloat()
+                    val x = start.x + (kotlin.math.cos(a) * r).toFloat()
+                    val y = start.y + (kotlin.math.sin(a) * r).toFloat()
                     if (i == 0) moveTo(x, y) else lineTo(x, y)
                 }
                 close()
@@ -693,10 +735,10 @@ private fun ChoicesPage() {
             Text(stringResource(R.string.welcome_launch_animation), style = PetalText.sectionHeader)
             app.spectra.tweaker.ui.m3e.SpectraChoiceGrid(
                 choices = listOf(
-                    app.spectra.tweaker.ui.m3e.SpectraChoice("DEPTH", stringResource(R.string.welcome_launch_depth)),
+                    app.spectra.tweaker.ui.m3e.SpectraChoice("M3E", stringResource(R.string.welcome_launch_m3e)),
                     app.spectra.tweaker.ui.m3e.SpectraChoice("SPECTRUM", stringResource(R.string.welcome_launch_spectrum)),
                 ),
-                selectedId = launch,
+                selectedId = app.spectra.tweaker.ui.launch.LaunchStyle.fromName(launch).name,
                 onSelect = { scope.launch { AppPreferences.set(AppPreferences.LAUNCH_ANIMATION_STYLE, it) } },
             )
             PetalSettingsToggleRow(
@@ -789,7 +831,7 @@ private fun SetupPage(onAdb: () -> Unit) {
     PetalGroupContainerCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Shizuku", style = PetalText.sectionHeader)
-            androidx.compose.material3.LinearWavyProgressIndicator(progress = { step / 3f }, modifier = Modifier.fillMaxWidth())
+            SegmentedProgress(count = 3, filled = step)
             Text(
                 stringResource(
                     when (step) {

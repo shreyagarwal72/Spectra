@@ -144,6 +144,7 @@
     <string name="welcome_sounds_desc">Tap sound chalayein</string>
     <string name="welcome_grant_all">Shizuku se sab allow karein</string>
     <string name="welcome_launch_animation">Launch animation</string>
+    <string name="welcome_launch_m3e">Shape Morph</string>
     <string name="welcome_launch_depth">Depth</string>
     <string name="welcome_launch_spectrum">Spectrum</string>
 </resources>

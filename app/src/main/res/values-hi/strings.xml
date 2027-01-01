@@ -144,6 +144,7 @@
     <string name="welcome_sounds_desc">टैप की आवाज़ चलाएँ</string>
     <string name="welcome_grant_all">Shizuku से सब अनुमति दें</string>
     <string name="welcome_launch_animation">लॉन्च एनिमेशन</string>
+    <string name="welcome_launch_m3e">Shape Morph</string>
     <string name="welcome_launch_depth">डेप्थ</string>
     <string name="welcome_launch_spectrum">स्पेक्ट्रम</string>
 </resources>

@@ -153,6 +153,7 @@
     <string name="welcome_sounds_desc">Play tap sounds</string>
     <string name="welcome_grant_all">Grant all with Shizuku</string>
     <string name="welcome_launch_animation">Launch animation</string>
+    <string name="welcome_launch_m3e">Shape Morph</string>
     <string name="welcome_launch_depth">Depth</string>
     <string name="welcome_launch_spectrum">Spectrum</string>
 </resources>
