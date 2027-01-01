@@ -1,163 +1,146 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Layout idea inspired by Zenith's search screen (https://github.com/1372Slash/Zenith); no code copied.
 package app.spectra.tweaker.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import app.spectra.tweaker.data.AppPreferences
-import app.spectra.tweaker.data.rememberCachedPref
-import app.spectra.tweaker.shizuku.ShizukuManager
+import app.spectra.tweaker.ui.m3e.PetalBadgeVariant
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalGroupIconBadge
 import app.spectra.tweaker.ui.m3e.PetalGroupListRow
-import app.spectra.tweaker.ui.m3e.PetalSectionLabel
 import app.spectra.tweaker.ui.m3e.PetalText
-import app.spectra.tweaker.ui.m3e.SpectraSearchState
 import app.spectra.tweaker.ui.m3e.petalGroupPositionFor
 import app.spectra.tweaker.ui.m3e.spectraNavBarContentPadding
 import kotlinx.coroutines.launch
 
-/** Extra words people type that are not in a tool's title or subtitle. */
-private val SearchKeywords = mapOf(
+/** Extra words people type for a tool, keyed by tool title. */
+private val Keywords = mapOf(
     "Shake for Torch" to "flashlight light lamp",
-    "Extra Dim" to "brightness night dark eyes",
-    "Custom Haptics" to "vibration feedback",
-    "Cache Cleaner" to "storage space junk free up",
-    "Task Manager" to "ram memory kill running",
-    "App Manager" to "debloat uninstall bloatware freeze",
-    "Battery Health" to "capacity cycle charge",
-    "Charge Alarm" to "battery limit save",
     "Flip to DND" to "silent mute quiet stop noise",
-    "Fake Shutdown" to "theft power off",
-    "Hotspot Manager" to "wifi tethering share internet",
-    "Display Scaling (DPI)" to "screen size font bigger smaller",
+    "Back Tap" to "gesture double tap",
+    "Extra Dim" to "dark night brightness eyes",
+    "Battery Health" to "capacity cycles power",
+    "Charge Alarm" to "battery limit full",
+    "Cache Cleaner" to "storage junk space free",
+    "App Manager" to "uninstall bloat disable freeze debloat",
+    "Task Manager" to "ram memory kill running",
+    "Custom Haptics" to "vibration feel",
+    "Volume Styles" to "sound loud",
+    "Notification Hub" to "history alerts snooze",
+    "Intruder Selfie" to "thief photo unlock",
+    "Spectra Flows" to "automation automate routine",
+    "Display Scaling (DPI)" to "resolution size zoom",
+    "Hotspot Manager" to "tethering wifi share",
 )
 
-private val SearchSuggestions = listOf("flashlight", "battery", "silent", "storage", "vibration")
-
-/** True when [a] and [b] differ by at most one typed, missing or extra letter. */
-private fun oneTypo(a: String, b: String): Boolean {
+private fun oneEditApart(a: String, b: String): Boolean {
     if (kotlin.math.abs(a.length - b.length) > 1) return false
     var i = 0
     while (i < a.length && i < b.length && a[i] == b[i]) i++
-    return when {
-        a.length == b.length -> a.drop(i + 1) == b.drop(i + 1)
-        a.length > b.length -> a.drop(i + 1) == b.drop(i)
-        else -> a.drop(i) == b.drop(i + 1)
-    }
+    return a.drop(i + 1) == b.drop(i + 1) || a.drop(i) == b.drop(i + 1) || a.drop(i + 1) == b.drop(i)
 }
 
-private fun words(text: String) = text.lowercase().split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
-
-/** Higher is better; 0 means a typed word matched nothing. Title beats keyword beats description. */
-private fun score(item: FeatureItem, query: String): Int {
+/** Higher is better; null means some typed word matched nothing. */
+private fun score(item: FeatureItem, query: String): Int? {
+    val title = item.title.lowercase()
+    val other = "${item.subtitle} ${item.category} ${Keywords[item.title].orEmpty()}".lowercase()
     var total = 0
-    for (token in words(query)) {
-        fun hit(text: String) = words(text).any { it.startsWith(token) || (token.length >= 4 && oneTypo(it, token)) }
+    for (word in query.lowercase().split(' ').filter { it.isNotBlank() }) {
         total += when {
-            item.title.contains(token, ignoreCase = true) -> 100
-            hit(item.title) -> 80
-            hit(SearchKeywords[item.title].orEmpty()) -> 60
-            hit(item.category) -> 40
-            hit(item.subtitle) -> 20
-            else -> return 0
+            title.startsWith(word) -> 100
+            word in title -> 60
+            word in other -> 30
+            word.length >= 4 && "$title $other".split(' ').any { oneEditApart(word, it) } -> 10
+            else -> return null
         }
     }
     return total
 }
 
-@Composable
-private fun highlight(text: String, query: String): AnnotatedString {
-    val style = SpanStyle(
-        background = MaterialTheme.colorScheme.primaryContainer,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-    )
-    return buildAnnotatedString {
-        append(text)
-        words(query).forEach { token ->
-            val at = text.indexOf(token, ignoreCase = true)
-            if (at >= 0) addStyle(style, at, at + token.length)
-        }
-    }
-}
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SpectraSearchResults(
+    query: String,
     features: List<FeatureItem>,
+    onQuery: (String) -> Unit,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val query = SpectraSearchState.query
     val scope = rememberCoroutineScope()
-    val recentRaw by rememberCachedPref(AppPreferences.SEARCH_RECENT, "")
-    val recent = remember(recentRaw, features) {
-        recentRaw.split(",").mapNotNull { route -> features.firstOrNull { it.route == route } }
-    }
-    val results = remember(query, features) {
-        features.map { it to score(it, query) }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }
-    }
-    val open: (String) -> Unit = { route ->
-        val next = (listOf(route) + recentRaw.split(",")).filter { it.isNotBlank() }.distinct().take(4)
-        scope.launch { AppPreferences.set(AppPreferences.SEARCH_RECENT, next.joinToString(",")) }
-        onOpen(route)
-    }
-    val shown = if (query.isBlank()) recent else results
-
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = spectraNavBarContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
+    val haptics = LocalHapticFeedback.current
+    val recentRaw by remember { AppPreferences.get(AppPreferences.SEARCH_RECENT, "") }.collectAsState(initial = "")
+    val recent = recentRaw.split(',').filter { it.isNotBlank() }
+    val results = remember(query, features, recentRaw) {
         if (query.isBlank()) {
-            item(key = "try") {
-                PetalSectionLabel("Try")
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SearchSuggestions.forEach { word ->
-                        PetalFilterChip(selected = false, onClick = { SpectraSearchState.query = word }, label = { Text(word) })
+            recent.mapNotNull { route -> features.firstOrNull { it.route == route } }
+        } else {
+            features.mapNotNull { f -> score(f, query)?.let { f to it } }.sortedByDescending { it.second }.map { it.first }
+        }
+    }
+    val mark = SpanStyle(background = MaterialTheme.colorScheme.primaryContainer, color = MaterialTheme.colorScheme.onPrimaryContainer)
+
+    LazyColumn(modifier, contentPadding = spectraNavBarContentPadding(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        if (query.isBlank()) {
+            item(key = "suggestions") {
+                FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("flashlight", "battery", "silent", "storage", "automation").forEach { word ->
+                        PetalFilterChip(selected = false, onClick = { onQuery(word) }, label = { Text(word) })
                     }
                 }
             }
         }
-        if (shown.isNotEmpty() || query.isNotBlank()) {
-            item(key = "label") {
-                PetalSectionLabel(
-                    if (query.isBlank()) "Recent" else if (shown.isEmpty()) "No results" else "${shown.size} results",
-                )
-            }
+        item(key = "heading") {
+            Text(
+                when {
+                    query.isNotBlank() -> "${results.size} results"
+                    results.isEmpty() -> "Type to search tools"
+                    else -> "Recent"
+                },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
         }
-        items(shown.size, key = { shown[it].route }) { index ->
-            val item = shown[index]
+        items(results, key = { it.route }) { f ->
+            val title = buildAnnotatedString {
+                append(f.title)
+                val at = if (query.isBlank()) -1 else f.title.indexOf(query.trim(), ignoreCase = true)
+                if (at >= 0) addStyle(mark, at, at + query.trim().length)
+            }
             PetalGroupListRow(
-                position = petalGroupPositionFor(index, shown.size),
-                onClick = { open(item.route) },
+                position = petalGroupPositionFor(results.indexOf(f), results.size),
                 modifier = Modifier.padding(horizontal = 16.dp),
-                leading = { PetalGroupIconBadge(item.icon) },
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    scope.launch {
+                        val next = (listOf(f.route) + recent.filter { it != f.route }).take(5)
+                        AppPreferences.set(AppPreferences.SEARCH_RECENT, next.joinToString(","))
+                    }
+                    onOpen(f.route)
+                },
+                leading = { PetalGroupIconBadge(icon = f.icon, variant = PetalBadgeVariant.PRIMARY) },
                 content = {
-                    Text(highlight(item.title, query), style = PetalText.rowTitle)
-                    Text(highlight(item.subtitle, query), style = PetalText.rowSubtitle)
-                    val needs = item.route in ShizukuOnlyRoutes && !ShizukuManager.isReady()
-                    Text(
-                        if (needs) "${item.category} · Needs Shizuku" else item.category,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    Text(title, style = PetalText.rowTitle)
+                    val needs = if (f.route in ShizukuOnlyRoutes) " · Needs Shizuku" else ""
+                    Text(f.category + needs, style = PetalText.rowSubtitle)
                 },
             )
         }

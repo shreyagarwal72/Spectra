@@ -372,6 +372,16 @@ fun HomeScreen(navController: NavController) {
         FirstRunTour(onDone = { scope.launch { AppPreferences.set(AppPreferences.FIRST_RUN_TOUR_SEEN, true) } })
     }
 
+    val guideSeen by remember { AppPreferences.get(AppPreferences.GUIDE_SEEN, false) }.collectAsState(initial = true)
+    if (!guideSeen) {
+        val done: () -> Unit = { scope.launch { AppPreferences.set(AppPreferences.GUIDE_SEEN, true) } }
+        app.spectra.tweaker.ui.m3e.PetalBottomSheet(onDismissRequest = done, title = "Welcome to Spectra") {
+            PetalGroupRow(Icons.Rounded.Star, "Home", PetalGroupPosition.TOP, onClick = {}, subtitle = "Swipe a tool right to favorite it")
+            PetalGroupRow(Icons.Rounded.Visibility, "Search", PetalGroupPosition.MIDDLE, onClick = {}, subtitle = "Use the search button in the bottom bar")
+            PetalGroupRow(Icons.Rounded.GridView, "Quick panel", PetalGroupPosition.BOTTOM, onClick = {}, subtitle = "Pull the Home header down")
+            PetalTonalButton(onClick = done, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Got it") }
+        }
+    }
     var quickPanel by remember { mutableStateOf(false) }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     if (quickPanel) {
@@ -421,6 +431,17 @@ fun HomeScreen(navController: NavController) {
                 features = visibleFeatures,
                 onOpen = { navController.navigate(it) },
                 modifier = Modifier.fillMaxSize().padding(padding),
+            )
+            return@SpectraScaffold
+        }
+
+        if (searchActive) {
+            SpectraSearchResults(
+                query = searchQuery,
+                features = visibleFeatures,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                onQuery = { SpectraSearchState.query = it },
+                onOpen = { navController.navigate(it) },
             )
             return@SpectraScaffold
         }

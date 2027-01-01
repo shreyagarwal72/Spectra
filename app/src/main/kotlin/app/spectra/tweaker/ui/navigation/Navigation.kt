@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.navigation
 
+import androidx.compose.runtime.mutableStateOf
 import app.spectra.tweaker.ui.screens.AudioHubScreen
 import app.spectra.tweaker.ui.screens.AppManagerScreen
 import androidx.compose.ui.draw.drawWithContent
@@ -173,6 +174,23 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     val route = entry.destination.route
     // Saveable, so a page you come back to keeps its collapsed header.
     var scrolled by rememberSaveable { mutableFloatStateOf(0f) }
+    val tool = app.spectra.tweaker.ui.screens.SpectraAllFeatures.firstOrNull { it.route == route && tabIndex(route) < 0 }
+    val needsShizuku = route in app.spectra.tweaker.ui.screens.ShizukuOnlyRoutes
+    var showInfo by rememberSaveable { mutableStateOf(needsShizuku && !app.spectra.tweaker.shizuku.ShizukuManager.isReady()) }
+    if (tool != null && showInfo) {
+        app.spectra.tweaker.ui.m3e.PetalBottomSheet(onDismissRequest = { showInfo = false }, title = tool.title) {
+            androidx.compose.material3.Text(tool.subtitle)
+            if (needsShizuku) {
+                val ready = app.spectra.tweaker.shizuku.ShizukuManager.isReady()
+                androidx.compose.material3.Text(if (ready) "Shizuku is ready." else "This tool needs Shizuku.")
+                if (!ready) {
+                    app.spectra.tweaker.ui.m3e.PetalButton(onClick = { showInfo = false; navController.navigate(Screen.Shizuku.route) }) {
+                        androidx.compose.material3.Text("Set up Shizuku")
+                    }
+                }
+            }
+        }
+    }
     val scrollWatch = remember {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -227,6 +245,7 @@ private fun AnimatedVisibilityScope.PredictiveScreen(
     androidx.compose.runtime.CompositionLocalProvider(
         app.spectra.tweaker.ui.m3e.LocalSpectraAnimatedScope provides this@PredictiveScreen,
         LocalHeaderCollapsed provides (scrolled / 240f),
+        app.spectra.tweaker.ui.m3e.LocalToolInfo provides (if (tool != null) ({ showInfo = true }) else null),
         // A shared header floats above both pages and would not scale with them.
         app.spectra.tweaker.ui.m3e.LocalSpectraHeaderShared provides !scaleStyle,
         app.spectra.tweaker.ui.m3e.LocalPageBloomSettled provides true,

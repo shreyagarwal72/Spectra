@@ -56,6 +56,8 @@ object AppPreferences {
     // Beta: bento tile grid on Home with a full page per category. Default off.
     val FIRST_RUN_TOUR_SEEN = booleanPreferencesKey("spectra_first_run_tour_seen")
     val SEARCH_RECENT = stringPreferencesKey("spectra_search_recent")
+    val SEARCH_RECENT = stringPreferencesKey("spectra_search_recent")
+    val GUIDE_SEEN = booleanPreferencesKey("spectra_guide_seen")
     val HOME_BENTO_BETA = booleanPreferencesKey("spectra_home_bento_beta")
     /** Bento tile colors: "theme" follows the app palette, "soft" gives each tile its own muted hue. */
     val BENTO_COLOR_STYLE = stringPreferencesKey("spectra_bento_color_style")
