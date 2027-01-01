@@ -682,37 +682,6 @@ fun PetalTonalButton(
     )
 }
 
-@Composable
-fun PetalOutlinedButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    content: @Composable RowScope.() -> Unit,
-) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = PetalSpring.quick(),
-        label = "petalOutlinedButtonScale",
-    )
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier
-            .scale(scale)
-            .defaultMinSize(minHeight = 44.dp),
-        enabled = enabled,
-        shapes = petalButtonShapes(),
-        colors = colors,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = source,
-        content = content,
-    )
-}
 
 // Material 3 Expressive SplitButton: connected primary action + trailing menu/sheet trigger.
 @Composable
@@ -749,24 +718,3 @@ fun PetalSplitButton(
     )
 }
 
-// Material 3 Expressive Floating Toolbar pill container.
-@Composable
-fun PetalFloatingToolbar(
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 4.dp,
-        shadowElevation = 6.dp,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-    }
-}

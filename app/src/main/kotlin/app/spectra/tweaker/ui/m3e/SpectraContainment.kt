@@ -543,34 +543,6 @@ fun PetalHeroCard(
     )
 }
 
-@Composable
-fun PetalActionCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(24.dp),
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val source = remember { MutableInteractionSource() }
-    val scale = rememberPetalGroupPressScale(source)
-    Card(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .scale(scale),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
-                MaterialTheme.colorScheme.onSurface
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        interactionSource = source,
-        content = content,
-    )
-}
 
 @Composable
 fun PetalStatusHeroCard(
@@ -757,32 +729,6 @@ fun PetalFilterChip(
     )
 }
 
-@Composable
-fun PetalAssistChip(
-    onClick: () -> Unit,
-    label: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(14.dp),
-    colors: ChipColors? = null,
-) {
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        AssistChip(
-            onClick = onClick,
-            label = label,
-            modifier = modifier,
-            enabled = enabled,
-            leadingIcon = leadingIcon,
-            shape = shape,
-            colors = colors ?: AssistChipDefaults.assistChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                labelColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            border = null,
-        )
-    }
-}
 
 @Composable
 fun PetalInfoCard(
@@ -836,13 +782,6 @@ fun PetalInfoCard(
     }
 }
 
-@Composable
-fun PetalDivider(modifier: Modifier = Modifier) {
-    androidx.compose.material3.HorizontalDivider(
-        modifier = modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-    )
-}
 
 @Composable
 fun PetalToggleRow(
@@ -865,18 +804,6 @@ fun PetalToggleRow(
     )
 }
 
-@Composable
-fun PetalFeatureSection(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    PetalSettingsSection(
-        title = title,
-        modifier = modifier,
-        content = content,
-    )
-}
 
 private val PetalRotatingBadgeVariants = listOf(
     PetalBadgeVariant.PRIMARY,
@@ -1470,64 +1397,6 @@ fun PetalRowGroup(
     }
 }
 
-// Signature M3E attribution footer placed at the end of Home and Settings.
-@Composable
-fun SpectraSignatureFooter(
-    modifier: Modifier = Modifier,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    PetalGroupContainerCard(
-        modifier = modifier.fillMaxWidth(),
-        position = PetalGroupPosition.SINGLE,
-        containerColor = colorScheme.surfaceContainerLow,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    Modifier
-                        .width(24.dp)
-                        .height(1.dp)
-                        .background(colorScheme.primary.copy(alpha = 0.30f)),
-                )
-                Box(
-                    Modifier
-                        .size(28.dp)
-                        .clip(PetalMaterialShapes.Flower.toShape())
-                        .background(colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = SpectraIcons.AutoAwesome,
-                        contentDescription = null,
-                        tint = colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
-                Box(
-                    Modifier
-                        .width(24.dp)
-                        .height(1.dp)
-                        .background(colorScheme.primary.copy(alpha = 0.30f)),
-                )
-            }
-
-            Text(
-                text = "Crafted with Material 3 Expressive",
-                style = PetalText.caption,
-                color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-            )
-        }
-    }
-}
 
 /**
  * Petal-styled Material 3 Expressive swipe row backed by [Animatable] + [draggable]:

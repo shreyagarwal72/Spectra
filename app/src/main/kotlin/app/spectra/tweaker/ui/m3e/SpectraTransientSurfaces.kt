@@ -785,35 +785,3 @@ fun SpectraPullToRefreshBox(
     )
 }
 
-/**
- * Reusable Material 3 1.5.0 tooltip wrapper with a caret.
- */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@androidx.compose.runtime.Composable
-fun PetalTooltipBox(
-    tooltipText: String,
-    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
-    content: @androidx.compose.runtime.Composable () -> Unit,
-) {
-    val state = androidx.compose.material3.rememberTooltipState()
-    androidx.compose.material3.TooltipBox(
-        positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(
-            androidx.compose.material3.TooltipAnchorPosition.Above,
-        ),
-        tooltip = {
-            androidx.compose.material3.Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                color = androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface,
-            ) {
-                androidx.compose.material3.Text(
-                    text = tooltipText,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface,
-                    modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-        },
-        state = state,
-        modifier = modifier,
-        content = content,
-    )
-}
