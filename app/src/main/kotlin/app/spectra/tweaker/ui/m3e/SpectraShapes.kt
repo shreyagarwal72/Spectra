@@ -236,10 +236,10 @@ fun petalGroupPositionFor(index: Int, count: Int): PetalGroupPosition = when {
 }
 
 fun petalGroupShape(position: PetalGroupPosition): CornerBasedShape = when (position) {
-    PetalGroupPosition.SINGLE -> RoundedCornerShape(24.dp)
-    PetalGroupPosition.TOP -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-    PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
-    PetalGroupPosition.MIDDLE -> RoundedCornerShape(6.dp)
+    PetalGroupPosition.SINGLE -> RoundedCornerShape(28.dp)
+    PetalGroupPosition.TOP -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
+    PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 28.dp, bottomEnd = 28.dp)
+    PetalGroupPosition.MIDDLE -> RoundedCornerShape(8.dp)
 }
 
 @Composable
