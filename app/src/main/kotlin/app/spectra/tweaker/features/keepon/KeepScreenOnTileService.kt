@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.keepon
 
+import app.spectra.tweaker.i18n.trText
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.drawable.Icon
@@ -77,8 +78,8 @@ class KeepScreenOnTileService : TileService() {
 
     private fun showTimeoutDialog() {
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Keep Screen On — Duration")
-            .setItems(TIMEOUT_LABELS.toTypedArray()) { _, which ->
+            .setTitle(trText("Keep Screen On — Duration"))
+            .setItems(TIMEOUT_LABELS.map { trText(it) }.toTypedArray()) { _, which ->
                 val minutes = TIMEOUT_OPTIONS[which]
                 globalScope.launch { doEnable(minutes) }
             }
@@ -113,13 +114,13 @@ class KeepScreenOnTileService : TileService() {
     private fun updateTile(enabled: Boolean, timeout: Int) {
         qsTile?.apply {
             state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-            label = "Keep Screen On"
-            subtitle = when {
+            label = trText("Keep Screen On")
+            subtitle = trText(when {
                 !enabled     -> "Tap to enable"
                 timeout <= 0 -> "Active — up to 2h"
                 timeout < 60 -> "Active — ${timeout}m"
                 else         -> "Active — ${timeout / 60}h"
-            }
+            })
             icon = Icon.createWithResource(this@KeepScreenOnTileService, R.drawable.ic_tile_bulb)
             updateTile()
         }

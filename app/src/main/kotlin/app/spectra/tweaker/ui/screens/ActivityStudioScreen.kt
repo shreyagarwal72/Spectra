@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -47,7 +48,7 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -238,7 +239,7 @@ fun ActivityStudioScreen(navController: NavController) {
                     StudioRow(i, shown.size, a.packageName, a.className, a.label,
                         (if (a.directlyLaunchable) "" else "Private · ") + a.className, { selected = a }) {
                         IconButton(onClick = { runLaunch(LaunchSpec(a.packageName, a.className)) }) {
-                            Icon(SpectraIcons.RocketLaunch, "Launch")
+                            Icon(SpectraIcons.RocketLaunch, trText("Launch"))
                         }
                     }
                 }
@@ -260,7 +261,7 @@ fun ActivityStudioScreen(navController: NavController) {
                     val pkg = c.substringBefore('/')
                     StudioRow(i, shown.size, pkg, c.substringAfter('/'), c.substringAfterLast('.'), pkg, { openDetails(c) }) {
                         IconButton(onClick = { ActivityStudioHelper.parseComponent(c)?.let { runLaunch(it) } }) {
-                            Icon(SpectraIcons.RocketLaunch, "Launch")
+                            Icon(SpectraIcons.RocketLaunch, trText("Launch"))
                         }
                     }
                 }
@@ -291,7 +292,7 @@ fun ActivityStudioScreen(navController: NavController) {
 
 private fun share(context: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    runCatching { context.startActivity(Intent.createChooser(send, "Share launch command")) }
+    runCatching { context.startActivity(Intent.createChooser(send, trText("Share launch command"))) }
 }
 
 @Composable

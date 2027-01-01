@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +22,7 @@ import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -202,7 +203,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(
                 icon = Icons.Rounded.Refresh,
-                contentDescription = "Refresh states",
+                contentDescription = trText("Refresh states"),
                 onClick = { refreshStates() },
             )
         },

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
@@ -108,7 +110,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1121,7 +1123,7 @@ private fun CcHeader(snapshot: CcSnapshot, controller: ControlCenterController) 
         ) {
             Icon(
                 if (isNotif) SpectraIcons.Tune else SpectraIcons.Notifications,
-                contentDescription = if (isNotif) "Control Center" else "Notifications",
+                contentDescription = trText(if (isNotif) "Control Center" else "Notifications"),
                 tint = scheme.primary,
                 modifier = Modifier.size(15.dp),
             )
@@ -1252,7 +1254,7 @@ private fun CcSliders(
                     ) {
                         Icon(
                             SpectraIcons.BrightnessAuto,
-                            contentDescription = "Adaptive brightness",
+                            contentDescription = trText("Adaptive brightness"),
                             tint = if (auto) scheme.onPrimary else scheme.onSurface,
                             modifier = Modifier.size(24.dp),
                         )
@@ -1685,7 +1687,7 @@ private fun CcTileView(
                     spec = iconSpecOverride ?: spec,
                     on = iconOnOverride ?: on,
                     tint = iconTint,
-                    contentDescription = spec.label,
+                    contentDescription = trText(spec.label),
                     modifier = Modifier
                         .size(28.dp)
                         .graphicsLayer { scaleX = contentBounce; scaleY = contentBounce },
@@ -1696,7 +1698,7 @@ private fun CcTileView(
                 spec = iconSpecOverride ?: spec,
                 on = iconOnOverride ?: on,
                 tint = content,
-                contentDescription = spec.label,
+                contentDescription = trText(spec.label),
                 modifier = Modifier
                     .size(if (is15) 24.dp else 32.dp)
                     .graphicsLayer { scaleX = contentBounce; scaleY = contentBounce },
@@ -1752,7 +1754,7 @@ private fun CcTileView(
                 ) {
                     Icon(
                         SpectraIcons.ChevronRight,
-                        contentDescription = "${spec.label} details",
+                        contentDescription = trText("${spec.label} details"),
                         tint = content.copy(alpha = 0.75f),
                         modifier = Modifier.size(18.dp),
                     )
@@ -1760,7 +1762,7 @@ private fun CcTileView(
             } else if (is15 && spec.hasDetails && onDetails != null && interactive) {
                 Icon(
                     SpectraIcons.ChevronRight,
-                    contentDescription = "${spec.label} details",
+                    contentDescription = trText("${spec.label} details"),
                     tint = content,
                     modifier = Modifier
                         .size(22.dp)
@@ -1840,7 +1842,7 @@ private fun CcTileGrid(
             ) {
                 Icon(
                     SpectraIcons.Edit,
-                    contentDescription = "Edit tiles",
+                    contentDescription = trText("Edit tiles"),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp),
                 )
@@ -2003,7 +2005,7 @@ private fun CcEditRow(controller: ControlCenterController, cfg: CcConfig) {
                 .pointerInput(Unit) { detectTapGestures { controller.editing.value = true } },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(SpectraIcons.Edit, contentDescription = "Edit tiles", tint = scheme.onSurface, modifier = Modifier.size(20.dp))
+            Icon(SpectraIcons.Edit, contentDescription = trText("Edit tiles"), tint = scheme.onSurface, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -2247,7 +2249,7 @@ private fun CcEditor(
                                 ) {
                                     Icon(
                                         SpectraIcons.Remove,
-                                        contentDescription = "Remove ${spec.label}",
+                                        contentDescription = trText("Remove ${spec.label}"),
                                         tint = scheme.onPrimaryContainer,
                                         modifier = Modifier.size(16.dp),
                                     )
@@ -2335,7 +2337,7 @@ private fun CcEditor(
             trailingIcon = {
                 if (tileQuery.isNotEmpty()) {
                     IconButton(onClick = { tileQuery = "" }) {
-                        Icon(SpectraIcons.Close, contentDescription = "Clear search")
+                        Icon(SpectraIcons.Close, contentDescription = trText("Clear search"))
                     }
                 }
             },
@@ -2441,7 +2443,7 @@ private fun CcEditor(
                     }
                     Icon(
                         SpectraIcons.ExpandMore,
-                        contentDescription = if (isExpanded) "Collapse" else "Expand",
+                        contentDescription = trText(if (isExpanded) "Collapse" else "Expand"),
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(20.dp)
@@ -2490,7 +2492,7 @@ private fun CcEditor(
                                             )
                                             Icon(
                                                 SpectraIcons.Add,
-                                                contentDescription = "Add ${spec.label}",
+                                                contentDescription = trText("Add ${spec.label}"),
                                                 tint = scheme.primary,
                                                 modifier = Modifier
                                                     .align(Alignment.TopEnd)
@@ -2680,7 +2682,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                         .pointerInput(media.packageName) { detectTapGestures { onOpenApp() } },
                 ) { (title, artist) ->
                     Column {
-                        Text(
+                        RawText(
                             title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -2689,7 +2691,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (artist.isNotBlank()) {
-                            Text(
+                            RawText(
                                 artist,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = fg.copy(alpha = 0.78f),
@@ -2708,7 +2710,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                         .pointerInput(Unit) { detectTapGestures { onOutput() } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(SpectraIcons.Cast, contentDescription = "Output", tint = fg, modifier = Modifier.size(18.dp))
+                    Icon(SpectraIcons.Cast, contentDescription = trText("Output"), tint = fg, modifier = Modifier.size(18.dp))
                 }
             }
             Row(
@@ -2725,7 +2727,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     )
                 } else {
                     IconButton(onClick = { controls.skipToPrevious() }) {
-                        Icon(SpectraIcons.SkipPrevious, "Previous", tint = fg)
+                        Icon(SpectraIcons.SkipPrevious, trText("Previous"), tint = fg)
                     }
                 }
                 if (media.durationMs > 0L) {
@@ -2762,7 +2764,7 @@ private fun CcMediaCard(media: CcMedia, style: String, onOpenApp: () -> Unit, on
                     )
                 } else {
                     IconButton(onClick = { controls.skipToNext() }) {
-                        Icon(SpectraIcons.SkipNext, "Next", tint = fg)
+                        Icon(SpectraIcons.SkipNext, trText("Next"), tint = fg)
                     }
                 }
                 // Pill play button that morphs wider when playing.
@@ -3128,7 +3130,7 @@ private fun CcActiveAppsSheet(
                             )
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(SpectraIcons.Close, contentDescription = "Close")
+                            Icon(SpectraIcons.Close, contentDescription = trText("Close"))
                         }
                     }
 
@@ -3195,7 +3197,7 @@ private fun CcActiveAppsSheet(
                                             )
                                         }
                                         IconButton(onClick = { onAppInfo(app.packageName) }, modifier = Modifier.size(34.dp)) {
-                                            Icon(SpectraIcons.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.Info, contentDescription = trText("App info"), modifier = Modifier.size(18.dp))
                                         }
                                         FilledTonalButton(
                                             onClick = { onStop(app.packageName) },

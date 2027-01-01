@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.rounded.Dashboard
@@ -27,7 +28,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.navigation.NavController
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,7 +126,7 @@ private fun StudioList(navController: NavController) {
         if (busy) return
         busy = true
         scope.launch {
-            if (!action()) Toast.makeText(context, "Could not change the setting", Toast.LENGTH_SHORT).show()
+            if (!action()) Toast.makeText(context, trText("Could not change the setting"), Toast.LENGTH_SHORT).show()
             revision++
             busy = false
         }

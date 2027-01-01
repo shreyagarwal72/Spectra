@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.fillMaxWidth
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
@@ -28,7 +29,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -413,7 +414,7 @@ fun ShizukuScreen(navController: NavController) {
                             }
                             android.widget.Toast.makeText(
                                 context,
-                                if (ok) "Done. Check each feature's status." else "Some grants may have failed",
+                                trText(if (ok) "Done. Check each feature's status." else "Some grants may have failed"),
                                 android.widget.Toast.LENGTH_LONG,
                             ).show()
                         }

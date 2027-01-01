@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.tiles
 
+import app.spectra.tweaker.i18n.trText
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import app.spectra.tweaker.features.securitymotion.ChargerTamperReceiver
@@ -42,7 +43,7 @@ class ArmedModeTileService : TileService() {
         val tile = qsTile ?: return
         val armed = isArmed()
         tile.state = if (armed) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = if (armed) "Spectra Armed" else "Arm Spectra"
+        tile.label = trText(if (armed) "Spectra Armed" else "Arm Spectra")
         tile.updateTile()
     }
 }

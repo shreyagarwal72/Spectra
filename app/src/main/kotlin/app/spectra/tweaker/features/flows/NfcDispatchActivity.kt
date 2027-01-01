@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.flows
 
+import app.spectra.tweaker.i18n.trText
 import android.app.Activity
 import android.content.Intent
 import android.nfc.NdefMessage
@@ -42,7 +43,7 @@ class NfcDispatchActivity : Activity() {
                 FlowEngine.pendingNfc = Triple(uid, payload, System.currentTimeMillis())
                 app.spectra.tweaker.services.SpectraForegroundService.start(applicationContext)
             }
-            Toast.makeText(this, "NFC tag read: ${payload.ifBlank { uid }}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, trText("NFC tag read: ${payload.ifBlank { uid }}"), Toast.LENGTH_SHORT).show()
         }
     }
 

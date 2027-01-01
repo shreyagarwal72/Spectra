@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.spectra.tweaker.i18n
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.Build
+import android.util.LruCache
+import app.spectra.tweaker.ui.m3e.SpectraLanguage
+import java.util.Locale
+
+/** English text to Hindi and Hinglish, from assets/i18n/ui.tsv. Unknown text stays as it is. */
+private var table: Map<String, List<String>>? = null
+
+private fun load(context: Context): Map<String, List<String>> = table ?: runCatching {
+    context.assets.open("i18n/ui.tsv").bufferedReader().useLines { lines ->
+        lines.map { it.split('\t') }.filter { it.size == 3 }.associateBy { it[0] }
+    }
+}.getOrDefault(emptyMap()).also { table = it }
+
+/** English text to Brazilian Portuguese, from assets/i18n/pt-BR.tsv. */
+private object Portuguese {
+    @Volatile private var book: SpectraPhrasebook? = null
+    private val cache = LruCache<String, String>(1024)
+
+    fun translate(context: Context, text: String): String {
+        if (text.isBlank()) return text
+        cache.get(text)?.let { return it }
+        return book(context).translate(text).also { cache.put(text, it) }
+    }
+
+    @Synchronized
+    private fun book(context: Context): SpectraPhrasebook = book ?: runCatching {
+        context.assets.open("i18n/pt-BR.tsv").bufferedReader().useLines { SpectraPhrasebook(it) }
+    }.getOrElse { SpectraPhrasebook(emptySequence()) }.also { book = it }
+}
+
+internal fun translated(context: Context, locale: Locale, text: String): String = when (locale.language) {
+    "pt" -> Portuguese.translate(context, text)
+    "hi" -> load(context)[text]?.let { if (locale.script == "Latn") it[2] else it[1] } ?: text
+    else -> text
+}
+
+/** The same lookup outside composition: toasts, notifications, tiles and content descriptions. */
+@SuppressLint("StaticFieldLeak") // Application context only.
+object SpectraTr {
+    private var app: Context? = null
+
+    fun init(context: Context) {
+        app = context.applicationContext
+    }
+
+    fun text(text: String): String {
+        val context = app ?: return text
+        // Android 12 has no per-app language, so the app context still has the phone's.
+        val tag = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) SpectraLanguage.current(context) else ""
+        val locale = if (tag.isEmpty()) context.resources.configuration.locales[0] else Locale.forLanguageTag(tag)
+        return translated(context, locale, text)
+    }
+}
+
+fun trText(text: String): String = SpectraTr.text(text)

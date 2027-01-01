@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.coui
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -53,7 +54,7 @@ fun CouiMixedAudioScreen(navController: NavController) = CouiPageTheme {
             }
         }
         item {
-            TextField(state = search, label = "Filter apps", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            TextField(state = search, label = trText("Filter apps"), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         }
         if (controller.loading) {
             item { CouiSection("Loading apps") {} }
@@ -63,7 +64,7 @@ fun CouiMixedAudioScreen(navController: NavController) = CouiPageTheme {
                 CouiToggleRow("Muted", app.isMuted, { if (ready) controller.setMuted(app.packageName, it) },
                     CouiIcons.Volume, app.packageName)
                 TabRow(
-                    tabs = modes.map { it.label },
+                    tabs = modes.map { trText(it.label) },
                     selectedTabIndex = modes.indexOf(app.focusMode),
                     onTabSelected = { if (ready) controller.setFocusMode(app.packageName, modes[it]) },
                     modifier = Modifier.fillMaxWidth().padding(12.dp),

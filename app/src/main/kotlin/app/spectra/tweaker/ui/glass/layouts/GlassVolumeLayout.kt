@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.glass.layouts
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +66,7 @@ fun GlassVolumeLayout(
                     checked = enabled,
                     onCheckedChange = onToggle,
                     modifier = Modifier.semantics {
-                        contentDescription = "Enable Volume Booster"
+                        contentDescription = trText("Enable Volume Booster")
                     },
                 )
             }
@@ -77,7 +78,7 @@ fun GlassVolumeLayout(
                 enabled = enabled,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = "Volume boost level $boostPercent percent" },
+                    .semantics { contentDescription = trText("Volume boost level $boostPercent percent") },
             )
 
             GlassPresetStrip(

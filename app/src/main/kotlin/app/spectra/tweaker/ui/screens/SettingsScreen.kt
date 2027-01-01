@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.VariableFontFactory
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -68,7 +69,7 @@ import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -993,7 +994,7 @@ fun SettingsScreen(navController: NavController) {
                                 ) {
                                     Image(
                                         painter = painterResource(id = R.drawable.avatar_developer),
-                                        contentDescription = "Developer Profile Picture",
+                                        contentDescription = trText("Developer Profile Picture"),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize(),
                                     )

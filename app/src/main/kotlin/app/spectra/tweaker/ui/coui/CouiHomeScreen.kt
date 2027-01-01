@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.coui
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -35,7 +36,7 @@ fun CouiHomeScreen(navController: NavController) = CouiPageTheme {
     val hiddenRoutes = hidden.split(",").toSet()
     val groups = SpectraAllFeatures
         .filter { it.route !in hiddenRoutes }
-        .filter { text.isEmpty() || it.title.contains(text, true) || it.subtitle.contains(text, true) }
+        .filter { text.isEmpty() || it.title.contains(text, true) || it.subtitle.contains(text, true) || trText(it.title).contains(text, true) }
         .groupBy { it.category }
         .toList()
         .sortedBy { SpectraCategoryOrder.indexOf(it.first).let { i -> if (i < 0) Int.MAX_VALUE else i } }
@@ -46,7 +47,7 @@ fun CouiHomeScreen(navController: NavController) = CouiPageTheme {
         bottomBar = { CouiNavBar(navController, Screen.Home.route) },
     ) {
         item {
-            TextField(state = query, label = "Search", modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            TextField(state = query, label = trText("Search"), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         }
         groups.forEach { (category, features) ->
             item(key = category) {

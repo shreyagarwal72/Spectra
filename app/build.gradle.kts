@@ -141,7 +141,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "hi", "b+hi+Latn")
+        localeFilters += listOf("en", "hi", "b+hi+Latn", "pt")
     }
 
     bundle {

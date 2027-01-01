@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -48,7 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import app.spectra.tweaker.ui.m3e.sliders.FancySlider
 import app.spectra.tweaker.ui.m3e.sliders.fancyThumbShape
 import androidx.compose.material3.ButtonShapes
@@ -811,7 +812,7 @@ fun PetalSplitButton(
             contentPadding = PaddingValues(horizontal = 14.dp),
             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
         ) {
-            Icon(SpectraIcons.KeyboardArrowDown, contentDescription = "More actions", modifier = Modifier.size(20.dp))
+            Icon(SpectraIcons.KeyboardArrowDown, contentDescription = trText("More actions"), modifier = Modifier.size(20.dp))
         }
     }
 }

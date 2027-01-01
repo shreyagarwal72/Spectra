@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.coui
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +20,7 @@ import io.github.suqi8.coui.kmp.preference.SwitchPreference
 @Composable
 fun CouiSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        SmallTitle(text = title)
+        SmallTitle(text = trText(title))
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp), content = content)
     }
 }
@@ -31,7 +32,7 @@ private fun RowIcon(icon: ImageVector) {
 
 @Composable
 fun CouiNavRow(title: String, icon: ImageVector, summary: String? = null, onClick: () -> Unit) {
-    ArrowPreference(title = title, summary = summary, startAction = { RowIcon(icon) }, onClick = onClick)
+    ArrowPreference(title = trText(title), summary = summary?.let { trText(it) }, startAction = { RowIcon(icon) }, onClick = onClick)
 }
 
 @Composable
@@ -45,8 +46,8 @@ fun CouiToggleRow(
     SwitchPreference(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        title = title,
-        summary = summary,
+        title = trText(title),
+        summary = summary?.let { trText(it) },
         startAction = { RowIcon(icon) },
     )
 }
@@ -62,7 +63,7 @@ fun CouiSliderRow(
     SliderPreference(
         value = value,
         onValueChange = onValueChange,
-        title = title,
+        title = trText(title),
         startAction = { RowIcon(icon) },
         valueRange = valueRange,
     )

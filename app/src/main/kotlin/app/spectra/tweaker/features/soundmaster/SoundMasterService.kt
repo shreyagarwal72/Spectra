@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.soundmaster
 
+import app.spectra.tweaker.i18n.trText
 import android.app.Activity
 import android.app.Service
 import android.content.Context
@@ -53,8 +54,8 @@ class SoundMasterService : Service() {
     override fun onCreate() {
         super.onCreate()
         val builder = NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
-            .setContentTitle("SoundMaster Active")
-            .setContentText("Routing per-app audio streams")
+            .setContentTitle(trText("SoundMaster Active"))
+            .setContentText(trText("Routing per-app audio streams"))
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)

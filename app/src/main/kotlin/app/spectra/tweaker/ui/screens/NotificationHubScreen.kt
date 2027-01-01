@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
@@ -27,7 +28,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -207,7 +208,7 @@ fun NotificationHubScreen(navController: NavController) {
                                     onCheckedChange = { on -> saveRules(rules.map { if (it.id == r.id) it.copy(enabled = on) else it }) },
                                 )
                                 IconButton(onClick = { saveRules(rules.filterNot { it.id == r.id }) }) {
-                                    Icon(SpectraIcons.Delete, "Delete rule", tint = MaterialTheme.colorScheme.error)
+                                    Icon(SpectraIcons.Delete, trText("Delete rule"), tint = MaterialTheme.colorScheme.error)
                                 }
                             }
                         },
@@ -290,10 +291,10 @@ fun NotificationHubScreen(navController: NavController) {
                         trailing = {
                             Row {
                             IconButton(onClick = { saveExcluded(excluded + rec.packageName) }) {
-                                Icon(SpectraIcons.Delete, "Stop logging this app")
+                                Icon(SpectraIcons.Delete, trText("Stop logging this app"))
                             }
                             IconButton(onClick = { prefill = rec.packageName; showEditor = true }) {
-                                Icon(SpectraIcons.Block, "Create rule for this app")
+                                Icon(SpectraIcons.Block, trText("Create rule for this app"))
                             }
                             }
                         },

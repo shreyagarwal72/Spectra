@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.applock
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Intent
@@ -21,7 +22,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -196,7 +197,7 @@ class AppLockGateActivity : FragmentActivity() {
         )
 
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Unlock ${appLabel(targetPackage)}")
+            .setTitle(trText("Unlock ${appLabel(targetPackage)}"))
             .setAllowedAuthenticators(AUTHENTICATORS)
             .build()
 

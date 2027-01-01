@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.utils.SpectraSounds
 import android.app.Service
 import android.content.Intent
@@ -75,7 +76,7 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -770,7 +771,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             ) {
                                 Icon(
                                     if (moreExpanded) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
-                                    contentDescription = if (moreExpanded) "Show fewer options" else "Show more options",
+                                    contentDescription = trText(if (moreExpanded) "Show fewer options" else "Show more options"),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
@@ -916,7 +917,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             M3EActionItem(
                                 label = "Settings",
                                 icon = Icons.Rounded.SettingsIcon,
-                                contentDescription = "Sound settings",
+                                contentDescription = trText("Sound settings"),
                                 onClick = {
                                     val intent = Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     runCatching { startActivity(intent) }
@@ -927,7 +928,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             M3EActionItem(
                                 label = null,
                                 icon = if (captionOn) Icons.Rounded.ClosedCaption else Icons.Rounded.ClosedCaptionOff,
-                                contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                                contentDescription = trText(if (captionOn) "Stop Live Caption" else "Start Live Caption"),
                                 selected = captionOn,
                                 weight = 0.55f,
                                 onClick = { toggleCaption() },
@@ -935,7 +936,7 @@ class VolumeOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner 
                             M3EActionItem(
                                 label = "Done",
                                 icon = Icons.Rounded.Check,
-                                contentDescription = "Done",
+                                contentDescription = trText("Done"),
                                 emphasized = true,
                                 onClick = { dismiss() },
                             ),

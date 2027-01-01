@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.adb
 
+import app.spectra.tweaker.i18n.trText
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -73,8 +74,8 @@ class AdbPairingService : Service() {
     private fun build(title: String, text: String, withInput: Boolean): Notification {
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(trText(title))
+            .setContentText(trText(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -85,14 +86,14 @@ class AdbPairingService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
             val input = RemoteInput.Builder(KEY_CODE).setLabel("Pairing code").build()
-            b.addAction(NotificationCompat.Action.Builder(0, "Enter pairing code", reply).addRemoteInput(input).build())
+            b.addAction(NotificationCompat.Action.Builder(0, trText("Enter pairing code"), reply).addRemoteInput(input).build())
         }
         val stop = PendingIntent.getService(
             this, 2,
             Intent(this, AdbPairingService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        b.addAction(NotificationCompat.Action.Builder(0, "Cancel", stop).build())
+        b.addAction(NotificationCompat.Action.Builder(0, trText("Cancel"), stop).build())
         return b.build()
     }
 
@@ -173,7 +174,7 @@ class AdbPairingService : Service() {
 
         private fun ensureChannel(ctx: Context) {
             ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, "ADB pairing", NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL, trText("ADB pairing"), NotificationManager.IMPORTANCE_HIGH),
             )
         }
 

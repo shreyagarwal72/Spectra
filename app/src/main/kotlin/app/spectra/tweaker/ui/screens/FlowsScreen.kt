@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.features.flows.FlowActionApproval
 import app.spectra.tweaker.ui.m3e.PetalTonalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -43,7 +44,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -141,7 +142,7 @@ fun FlowsScreen(navController: NavController) {
                 commit(newRules)
             },
         ) {
-            androidx.compose.material3.Text(
+            app.spectra.tweaker.ui.m3e.TrText(
                 risky.joinToString("\n") { rule ->
                     rule.name + ": " + FlowActionApproval.dangerousActionsIn(rule).joinToString()
                 },
@@ -221,7 +222,7 @@ fun FlowsScreen(navController: NavController) {
                             Text("Vars", maxLines = 1)
                         }
                         IconButton(onClick = { importError = null; importJsonText = ""; showImportDialog = true }) {
-                            Icon(Icons.Rounded.FileDownload, contentDescription = "Import flows from JSON")
+                            Icon(Icons.Rounded.FileDownload, contentDescription = trText("Import flows from JSON"))
                         }
                         if (rules.isNotEmpty()) {
                             IconButton(
@@ -231,12 +232,12 @@ fun FlowsScreen(navController: NavController) {
                                         putExtra(android.content.Intent.EXTRA_TEXT, FlowCodec.encode(rules))
                                     }
                                     context.startActivity(
-                                        android.content.Intent.createChooser(shareIntent, "Export Spectra Flows")
+                                        android.content.Intent.createChooser(shareIntent, trText("Export Spectra Flows"))
                                             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
                                     )
                                 },
                             ) {
-                                Icon(Icons.Rounded.Share, contentDescription = "Export / share flows")
+                                Icon(Icons.Rounded.Share, contentDescription = trText("Export / share flows"))
                             }
                         }
                     }
@@ -346,7 +347,7 @@ fun FlowsScreen(navController: NavController) {
                                     IconButton(onClick = { FlowEngine.runFlowNow(context, rule) }) {
                                         Icon(
                                             SpectraIcons.PlayArrow,
-                                            contentDescription = "Run flow now",
+                                            contentDescription = trText("Run flow now"),
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
                                     }
@@ -355,7 +356,7 @@ fun FlowsScreen(navController: NavController) {
                                     }) {
                                         Icon(
                                             Icons.Rounded.ContentCopy,
-                                            contentDescription = "Duplicate flow",
+                                            contentDescription = trText("Duplicate flow"),
                                         )
                                     }
                                     PetalSwitch(
@@ -367,7 +368,7 @@ fun FlowsScreen(navController: NavController) {
                                     IconButton(onClick = { save(rules.filterNot { it.id == rule.id }) }) {
                                         Icon(
                                             SpectraIcons.Delete,
-                                            contentDescription = "Delete flow",
+                                            contentDescription = trText("Delete flow"),
                                             tint = MaterialTheme.colorScheme.error,
                                         )
                                     }
@@ -736,7 +737,7 @@ private fun FlowEditorSheet(
                         onClick = {},
                         trailing = {
                             IconButton(onClick = { conditions.removeAt(idx) }) {
-                                Icon(SpectraIcons.Delete, "Remove condition", tint = MaterialTheme.colorScheme.error)
+                                Icon(SpectraIcons.Delete, trText("Remove condition"), tint = MaterialTheme.colorScheme.error)
                             }
                         },
                     )
@@ -772,17 +773,17 @@ private fun FlowEditorSheet(
                                     IconButton(onClick = {
                                         val item = steps.removeAt(idx)
                                         steps.add(idx - 1, item)
-                                    }) { Icon(SpectraIcons.ArrowUpward, "Move up") }
+                                    }) { Icon(SpectraIcons.ArrowUpward, trText("Move up")) }
                                 }
                                 if (idx < steps.lastIndex) {
                                     IconButton(onClick = {
                                         val item = steps.removeAt(idx)
                                         steps.add(idx + 1, item)
-                                    }) { Icon(SpectraIcons.ArrowDownward, "Move down") }
+                                    }) { Icon(SpectraIcons.ArrowDownward, trText("Move down")) }
                                 }
                                 if (steps.size > 1) {
                                     IconButton(onClick = { steps.removeAt(idx) }) {
-                                        Icon(SpectraIcons.Delete, "Remove step", tint = MaterialTheme.colorScheme.error)
+                                        Icon(SpectraIcons.Delete, trText("Remove step"), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }
@@ -859,7 +860,7 @@ private fun FlowEditorSheet(
                                     showTriggerPicker = false
                                 },
                                 trailing = {
-                                    if (t == trigger) Icon(SpectraIcons.CheckCircle, "Selected", tint = MaterialTheme.colorScheme.primary)
+                                    if (t == trigger) Icon(SpectraIcons.CheckCircle, trText("Selected"), tint = MaterialTheme.colorScheme.primary)
                                 },
                             )
                         }

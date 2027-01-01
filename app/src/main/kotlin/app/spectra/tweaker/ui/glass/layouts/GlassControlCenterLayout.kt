@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.glass.layouts
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +61,7 @@ fun GlassControlCenterLayout(
                             .weight(1f)
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "${tile.label}, ${if (tile.active) "on" else "off"}"
+                                contentDescription = trText("${tile.label}, ${if (tile.active) "on" else "off"}")
                             },
                     ) {
                         Row(

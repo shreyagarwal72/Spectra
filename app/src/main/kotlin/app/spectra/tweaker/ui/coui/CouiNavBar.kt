@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.coui
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import app.spectra.tweaker.ui.navigation.Screen
@@ -29,7 +30,7 @@ fun CouiNavBar(navController: NavController, current: String) {
                     }
                 },
                 icon = icon,
-                label = label,
+                label = trText(label),
             )
         }
     }

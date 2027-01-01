@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.pixelgrid
 
+import app.spectra.tweaker.i18n.trText
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -251,7 +252,7 @@ class PixelGridService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "OLED Pixel Saver",
+                trText("OLED Pixel Saver"),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 description = "Keeps the AMOLED subpixel saver overlay active"
@@ -264,8 +265,8 @@ class PixelGridService : Service() {
 
     private fun buildNotification(): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("OLED Pixel Saver Active")
-            .setContentText("Subpixel grid is active to reduce OLED power draw.")
+            .setContentTitle(trText("OLED Pixel Saver Active"))
+            .setContentText(trText("Subpixel grid is active to reduce OLED power draw."))
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

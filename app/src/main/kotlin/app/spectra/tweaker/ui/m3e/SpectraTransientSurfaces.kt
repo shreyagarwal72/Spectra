@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.foundation.background
@@ -50,7 +51,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -533,7 +534,7 @@ fun SpectraSearchField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(SpectraIcons.Close, contentDescription = "Clear")
+                    Icon(SpectraIcons.Close, contentDescription = trText("Clear"))
                 }
             }
         },
@@ -805,7 +806,7 @@ fun PetalTooltipBox(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 color = androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface,
             ) {
-                androidx.compose.material3.Text(
+                app.spectra.tweaker.ui.m3e.TrText(
                     text = tooltipText,
                     color = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface,
                     modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 6.dp),

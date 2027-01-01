@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.graphics.Bitmap
@@ -36,7 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -136,7 +137,7 @@ fun TaskManagerScreen(navController: NavController) {
             stoppingPkg = null
             Toast.makeText(
                 context,
-                if (ok) "Stopped ${request.appName}" else "Could not stop ${request.appName}",
+                trText(if (ok) "Stopped ${request.appName}" else "Could not stop ${request.appName}"),
                 Toast.LENGTH_SHORT,
             ).show()
             if (ok) refresh()
@@ -193,7 +194,7 @@ fun TaskManagerScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(
                 icon = SpectraIcons.Refresh,
-                contentDescription = "Refresh",
+                contentDescription = trText("Refresh"),
                 onClick = { refresh() },
             )
         },
@@ -282,7 +283,7 @@ fun TaskManagerScreen(navController: NavController) {
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
                                     IconButton(onClick = { query = "" }) {
-                                        Icon(SpectraIcons.Clear, contentDescription = "Clear")
+                                        Icon(SpectraIcons.Clear, contentDescription = trText("Clear"))
                                     }
                                 }
                             },
@@ -567,7 +568,7 @@ private fun ActiveAppRow(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     IconButton(onClick = onAppInfo, modifier = Modifier.size(30.dp)) {
-                        Icon(SpectraIcons.Info, contentDescription = "App info", modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.Info, contentDescription = trText("App info"), modifier = Modifier.size(18.dp))
                     }
                     PetalButton(
                         onClick = onStop,

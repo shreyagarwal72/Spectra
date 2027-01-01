@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -24,7 +25,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -261,7 +262,7 @@ fun SettingsTimeMachineScreen(navController: NavController) {
                                             reload()
                                         }
                                     }) {
-                                        Icon(SpectraIcons.Delete, "Delete snapshot", tint = MaterialTheme.colorScheme.error)
+                                        Icon(SpectraIcons.Delete, trText("Delete snapshot"), tint = MaterialTheme.colorScheme.error)
                                     }
                                 },
                             )

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -43,7 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import app.spectra.tweaker.ui.m3e.PetalSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import app.spectra.tweaker.ui.m3e.PetalSwitch
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -204,7 +205,7 @@ fun FreezerScreen(navController: NavController) {
                 if (skipped > 0) append(", $skipped skipped")
                 if (failed > 0) append(", $failed failed")
             }
-            snackbar.showSnackbar(summary)
+            snackbar.showSnackbar(trText(summary))
         }
     }
 
@@ -391,7 +392,7 @@ fun FreezerScreen(navController: NavController) {
                                                     FreezerManager.freeze(context, item.pkg, settings.mode, settings.forceStop)
                                                 }
                                                 reloadApps()
-                                                snackbar.showSnackbar("${item.label}: ${res.message}")
+                                                snackbar.showSnackbar(trText("${item.label}: ${res.message}"))
                                             }
                                         }
                                     },
@@ -525,7 +526,7 @@ fun FreezerScreen(navController: NavController) {
                                 val res = if (item.isFrozen) FreezerManager.unfreeze(context, item.pkg)
                                 else FreezerManager.freeze(context, item.pkg, settings.mode, settings.forceStop)
                                 reloadApps()
-                                snackbar.showSnackbar("${item.label}: ${res.message}")
+                                snackbar.showSnackbar(trText("${item.label}: ${res.message}"))
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),

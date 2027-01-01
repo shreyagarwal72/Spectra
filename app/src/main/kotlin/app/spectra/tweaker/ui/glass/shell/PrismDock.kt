@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.glass.shell
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
@@ -35,7 +36,7 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -154,11 +155,11 @@ fun GlassScope.PrismDock(
                     )
                     // Keeps the ripple inside the glass circle.
                     .clip(CircleShape)
-                    .clickable(onClickLabel = "Search", role = Role.Button, onClick = onSearch)
+                    .clickable(onClickLabel = trText("Search"), role = Role.Button, onClick = onSearch)
                     // After clickable, so it sees the long press first and cancels the tap.
                     .glassRadialMenuSource(radialState, "dockAction")
                     .semantics {
-                        contentDescription = "Search"
+                        contentDescription = trText("Search")
                         customActions = actions.map { item ->
                             CustomAccessibilityAction(item.label) { item.onClick(); true }
                         }
@@ -236,7 +237,7 @@ private fun DetailBar(state: PrismDockMode.Detail, onBack: () -> Unit, onPin: ()
         Box(
             Modifier.size(48.dp).clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = scheme.onSurface) }
+        ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = trText("Back"), tint = scheme.onSurface) }
         Text(
             state.title,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
@@ -252,7 +253,7 @@ private fun DetailBar(state: PrismDockMode.Detail, onBack: () -> Unit, onPin: ()
             ) {
                 Icon(
                     Icons.Rounded.PushPin,
-                    contentDescription = "Pin",
+                    contentDescription = trText("Pin"),
                     tint = if (state.pinned) scheme.primary else scheme.onSurfaceVariant,
                 )
             }

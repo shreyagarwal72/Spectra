@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.themepatcher
 
+import app.spectra.tweaker.i18n.trText
 import android.Manifest
 import android.app.Service
 import android.content.Context
@@ -53,8 +54,8 @@ class ThemePatcherService : Service() {
         _isRunningFlow.value = true
 
         val builder = NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
-            .setContentTitle("Theme Patcher")
-            .setContentText("Waiting for trial theme/font/wallpaper...")
+            .setContentTitle(trText("Theme Patcher"))
+            .setContentText(trText("Waiting for trial theme/font/wallpaper..."))
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
@@ -196,8 +197,8 @@ class ThemePatcherService : Service() {
         ) return
         val noti = NotificationCompat.Builder(this, SpectraApp.CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(title)
-            .setContentText(message)
+            .setContentTitle(trText(title))
+            .setContentText(trText(message))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         NotificationManagerCompat.from(this).notify(NOTI_ID * 10, noti)

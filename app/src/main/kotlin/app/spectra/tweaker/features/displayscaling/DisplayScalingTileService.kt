@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.displayscaling
 
+import app.spectra.tweaker.i18n.trText
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
@@ -59,8 +60,8 @@ class DisplayScalingTileService : TileService() {
         val canApply = DisplayScalingManager.canApply(this)
         val currentWidth = DisplayScalingManager.getSmallestWidth(this)
         val forced = DisplayScalingManager.getForcedDensity(this) != null
-        tile.label = "Display Scale"
-        tile.subtitle = "${currentWidth} dp"
+        tile.label = trText("Display Scale")
+        tile.subtitle = trText("${currentWidth} dp")
         tile.state = when {
             !canApply -> Tile.STATE_UNAVAILABLE
             forced -> Tile.STATE_ACTIVE

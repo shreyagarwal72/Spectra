@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Alternâncias de lanterna, Virar para Não perturbe, sons e DNS</string>
+    <string name="widget_desc_status">Bateria, temperatura e limpeza de cache com um toque</string>
+    <string name="widget_desc_dns">Alterne o DNS privado com um toque</string>
+    <string name="widget_desc_soundscapes">Toque sons para foco e troque de modo</string>
+    <string name="widget_desc_battery">Anel da bateria com temperatura e limite de carga</string>
+    <string name="widget_desc_freezer">Force a parada dos apps escolhidos e abra-os de novo</string>
+    <string name="widget_desc_launcher">Atalhos para suas ferramentas favoritas do Spectra</string>
+</resources>

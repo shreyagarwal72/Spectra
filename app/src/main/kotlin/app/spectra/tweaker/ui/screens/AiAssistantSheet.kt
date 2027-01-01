@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.basicMarquee
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -64,7 +66,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -206,7 +208,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showSettings || showLog) {
                     IconButton(onClick = { if (showLog) showLog = false else showSettings = false }) {
-                        Icon(SpectraIcons.AutoMirrored.ArrowBack, contentDescription = "Back")
+                        Icon(SpectraIcons.AutoMirrored.ArrowBack, contentDescription = trText("Back"))
                     }
                 }
                 Text(
@@ -238,10 +240,10 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                         )
                     }
                     IconButton(onClick = { showSettings = true }) {
-                        Icon(SpectraIcons.Settings, contentDescription = "AI settings")
+                        Icon(SpectraIcons.Settings, contentDescription = trText("AI settings"))
                     }
                 }
-                IconButton(onClick = onDismiss) { Icon(SpectraIcons.Close, contentDescription = "Close") }
+                IconButton(onClick = onDismiss) { Icon(SpectraIcons.Close, contentDescription = trText("Close")) }
             }
             AiTrustSession.endReason?.let { reason ->
                 if (sessionEnds == 0L && !showSettings && !showLog) {
@@ -656,7 +658,7 @@ private fun ChatBubble(item: AiChatItem) {
         ) {
             // Selectable so users can copy commands or values the assistant suggests.
             SelectionContainer {
-                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+                RawText(if (isError) trText(text) else text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
             }
         }
     }
@@ -677,8 +679,8 @@ private fun ToolRow(item: AiChatItem.Tool) {
                 Text(item.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 when (item.status) {
                     AiToolStatus.RUNNING -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    AiToolStatus.DONE -> Icon(SpectraIcons.Check, contentDescription = "Done", modifier = Modifier.size(18.dp), tint = scheme.primary)
-                    AiToolStatus.FAILED -> Icon(SpectraIcons.Close, contentDescription = "Failed", modifier = Modifier.size(18.dp), tint = scheme.error)
+                    AiToolStatus.DONE -> Icon(SpectraIcons.Check, contentDescription = trText("Done"), modifier = Modifier.size(18.dp), tint = scheme.primary)
+                    AiToolStatus.FAILED -> Icon(SpectraIcons.Close, contentDescription = trText("Failed"), modifier = Modifier.size(18.dp), tint = scheme.error)
                 }
             }
             if (expanded) {
@@ -861,7 +863,7 @@ private fun AiSettingsPage(
                             pickedNoToolsId = null
                             scope.launch { AppPreferences.set(modelKey, m) }
                         },
-                        trailing = { if (m == model) Icon(SpectraIcons.Check, contentDescription = "Selected") },
+                        trailing = { if (m == model) Icon(SpectraIcons.Check, contentDescription = trText("Selected")) },
                     )
                 }
             }
@@ -1122,7 +1124,7 @@ private fun ModelPickerDialog(
                         Text(countLabel, style = PetalText.rowSubtitle)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(SpectraIcons.Close, contentDescription = "Close")
+                        Icon(SpectraIcons.Close, contentDescription = trText("Close"))
                     }
                 }
                 PetalGroupTextFieldRow(
@@ -1231,7 +1233,7 @@ private fun ModelPickerRow(
                 }
             }
             if (selected) {
-                Icon(SpectraIcons.Check, contentDescription = "Selected", modifier = Modifier.size(20.dp))
+                Icon(SpectraIcons.Check, contentDescription = trText("Selected"), modifier = Modifier.size(20.dp))
             }
         }
     }

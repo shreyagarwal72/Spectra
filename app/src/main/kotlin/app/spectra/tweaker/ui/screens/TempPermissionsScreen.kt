@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -28,7 +29,7 @@ import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -146,7 +147,7 @@ fun TempPermissionsScreen(navController: NavController) {
                                             ).show()
                                         }
                                     }) {
-                                        Icon(SpectraIcons.Lock, "Revoke now", tint = MaterialTheme.colorScheme.error)
+                                        Icon(SpectraIcons.Lock, trText("Revoke now"), tint = MaterialTheme.colorScheme.error)
                                     }
                                 },
                             )
@@ -266,7 +267,7 @@ private fun GrantSheet(
                                 position = petalGroupPositionFor(i, list.size),
                                 onClick = { perm = p },
                                 trailing = {
-                                    if (perm == p) Icon(SpectraIcons.Check, "Selected", tint = MaterialTheme.colorScheme.primary)
+                                    if (perm == p) Icon(SpectraIcons.Check, trText("Selected"), tint = MaterialTheme.colorScheme.primary)
                                 },
                             )
                         }

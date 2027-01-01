@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.coui
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,7 +67,7 @@ fun CouiBackTapScreen(navController: NavController) = CouiPageTheme {
             CouiSection("Double tap action") {
                 actions.forEach { (id, label) ->
                     RadioButtonPreference(
-                        title = label,
+                        title = trText(label),
                         selected = doubleAction == id,
                         onClick = { save(AppPreferences.DOUBLE_TAP_BACK_ACTION, id) },
                     )
@@ -77,7 +78,7 @@ fun CouiBackTapScreen(navController: NavController) = CouiPageTheme {
             CouiSection("Triple tap action") {
                 (listOf("none" to "Disabled") + actions).forEach { (id, label) ->
                     RadioButtonPreference(
-                        title = label,
+                        title = trText(label),
                         selected = tripleAction == id,
                         onClick = { save(AppPreferences.TRIPLE_TAP_BACK_ACTION, id) },
                     )

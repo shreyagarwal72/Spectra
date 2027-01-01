@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.Notification
@@ -61,7 +63,7 @@ import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -483,7 +485,7 @@ private fun CcNotifGroupCard(
                             .background(scheme.surfaceContainerHighest.copy(alpha = 0.7f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(SpectraIcons.ExpandMore, contentDescription = "Expand group", tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                        Icon(SpectraIcons.ExpandMore, contentDescription = trText("Expand group"), tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -496,7 +498,7 @@ private fun CcNotifGroupCard(
                             }
                         }
                         if (summaryLine.isNotBlank()) {
-                            Text(
+                            RawText(
                                 summaryLine,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = scheme.onSurface.copy(alpha = 0.88f),
@@ -564,7 +566,7 @@ private fun CcNotifGroupCard(
                         ) {
                             Icon(
                                 SpectraIcons.ExpandMore,
-                                contentDescription = "Collapse group",
+                                contentDescription = trText("Collapse group"),
                                 tint = scheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = 180f },
                             )
@@ -748,7 +750,7 @@ private fun CcNotifCard(
                             ) {
                                 Icon(
                                     SpectraIcons.ExpandMore,
-                                    contentDescription = if (expanded) "Collapse" else "Expand",
+                                    contentDescription = trText(if (expanded) "Collapse" else "Expand"),
                                     tint = scheme.onSurfaceVariant,
                                     modifier = Modifier
                                         .size(16.dp)
@@ -759,7 +761,7 @@ private fun CcNotifCard(
                     }
                 }
                 if (n.title.isNotBlank()) {
-                    Text(
+                    RawText(
                         n.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
@@ -769,7 +771,7 @@ private fun CcNotifCard(
                     )
                 }
                 if (displayBody.isNotBlank()) {
-                    Text(
+                    RawText(
                         displayBody,
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurface.copy(alpha = 0.85f),
@@ -874,7 +876,7 @@ private fun CcNotifActionRow(controller: ControlCenterController, n: CcNotif, mo
                         modifier = Modifier.size(20.dp),
                     )
                 } else {
-                    Text(
+                    RawText(
                         action.title,
                         style = MaterialTheme.typography.labelLarge,
                         color = scheme.onSecondaryContainer,
@@ -937,7 +939,7 @@ internal fun CcNotifShortDialog(
                         else Icon(SpectraIcons.Notifications, null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(n.app, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
+                        RawText(n.app, style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
                         Text(time, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                     }
                     Box(
@@ -948,7 +950,7 @@ internal fun CcNotifShortDialog(
                             .pointerInput(Unit) { detectTapGestures { onDismiss() } },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(SpectraIcons.Close, contentDescription = "Close", tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        Icon(SpectraIcons.Close, contentDescription = trText("Close"), tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }
                 }
                 Column(
@@ -959,10 +961,10 @@ internal fun CcNotifShortDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (n.title.isNotBlank()) {
-                        Text(n.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                        RawText(n.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
                     }
                     if (fullBody.isNotBlank()) {
-                        Text(fullBody, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.88f))
+                        RawText(fullBody, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface.copy(alpha = 0.88f))
                     }
                     val pic = n.picture
                     if (pic != null) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Adapted from Zenith's FeaturedCarousel (https://github.com/1372Slash/Zenith, GPL-3.0).
 package app.spectra.tweaker.ui.m3e
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.basicMarquee
 
 import androidx.compose.animation.AnimatedContent
@@ -45,7 +46,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -283,7 +284,7 @@ private fun RowScope.FeaturedStepCard(
             .fillMaxHeight()
             .clip(shape)
             .semantics(mergeDescendants = true) {
-                contentDescription = "${item.title}. ${item.subtitle}"
+                contentDescription = trText("${item.title}. ${item.subtitle}")
             }
             .clickable(interactionSource = interactionSource, indication = ripple(), role = Role.Button, onClick = {}),
         colors = CardDefaults.cardColors(containerColor = base.copy(alpha = containerAlpha)),

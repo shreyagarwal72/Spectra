@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog
 import androidx.compose.ui.graphics.graphicsLayer
@@ -99,7 +100,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -322,6 +323,8 @@ fun HomeScreen(navController: NavController) {
             val matchesQuery = searchQuery.isBlank() ||
                 item.title.contains(searchQuery, ignoreCase = true) ||
                 item.subtitle.contains(searchQuery, ignoreCase = true) ||
+                trText(item.title).contains(searchQuery, ignoreCase = true) ||
+                trText(item.subtitle).contains(searchQuery, ignoreCase = true) ||
                 item.category.contains(searchQuery, ignoreCase = true)
             matchesCat && matchesQuery
         }
@@ -341,7 +344,7 @@ fun HomeScreen(navController: NavController) {
             add(
                 HomeHeaderAction(
                     icon = Icons.Rounded.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = trText("Settings"),
                     onClick = { navController.navigate(Screen.Settings.route) { launchSingleTop = true } },
                 )
             )
@@ -349,7 +352,7 @@ fun HomeScreen(navController: NavController) {
         add(
             HomeHeaderAction(
                 icon = if (bentoHome) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                contentDescription = if (bentoHome) "Switch to list view" else "Switch to grid view",
+                contentDescription = trText(if (bentoHome) "Switch to list view" else "Switch to grid view"),
                 onClick = {
                     selectedCategory = "All"
                     scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, !bentoHome) }
@@ -359,7 +362,7 @@ fun HomeScreen(navController: NavController) {
         add(
             HomeHeaderAction(
                 icon = Icons.Rounded.Visibility,
-                contentDescription = "Visible Features",
+                contentDescription = trText("Visible Features"),
                 onClick = { navController.navigate(Screen.VisibleFeatures.route) },
             )
         )
@@ -655,8 +658,8 @@ fun HomeScreen(navController: NavController) {
                     AppPreferences.setFeatureHidden(feature.route, true)
                     snackbarHostState.currentSnackbarData?.dismiss()
                     val res = snackbarHostState.showSnackbar(
-                        message = "Hid ${feature.title}",
-                        actionLabel = "Undo",
+                        message = trText("Hid ${feature.title}"),
+                        actionLabel = trText("Undo"),
                         duration = SnackbarDuration.Short,
                     )
                     if (res == SnackbarResult.ActionPerformed) {
@@ -803,7 +806,7 @@ private fun HomeFeatureRow(
                     {
                         Icon(
                             imageVector = Icons.Rounded.Star,
-                            contentDescription = "Favorite",
+                            contentDescription = trText("Favorite"),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),
                         )

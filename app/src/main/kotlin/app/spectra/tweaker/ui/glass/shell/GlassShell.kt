@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.glass.shell
 
+import app.spectra.tweaker.i18n.trText
 import android.animation.ValueAnimator
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
@@ -23,7 +24,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -171,7 +172,7 @@ fun GlassShell(
                             var menuOpen by remember { mutableStateOf(false) }
                             Box {
                                 FilledTonalIconButton(onClick = { menuOpen = true }) {
-                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Quick actions")
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = trText("Quick actions"))
                                 }
                                 DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }) {
                                     actions.forEach { item ->

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -30,7 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -129,7 +131,7 @@ fun ReviewsScreen(navController: NavController) {
                                     IconButton(onClick = { rating = s }) {
                                         Icon(
                                             if (s <= rating) SpectraIcons.Star else SpectraIcons.StarOutline,
-                                            contentDescription = "$s star${if (s > 1) "s" else ""}",
+                                            contentDescription = trText("$s star${if (s > 1) "s" else ""}"),
                                             tint = if (s <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                         )
                                     }
@@ -259,7 +261,7 @@ private fun ReviewCard(r: Review, isMine: Boolean) {
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (r.text.isNotBlank()) Text(r.text, style = MaterialTheme.typography.bodyMedium)
+            if (r.text.isNotBlank()) RawText(r.text, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

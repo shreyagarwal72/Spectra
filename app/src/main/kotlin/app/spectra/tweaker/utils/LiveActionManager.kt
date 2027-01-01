@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.utils
 
+import app.spectra.tweaker.i18n.trText
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
@@ -51,8 +52,8 @@ object LiveActionManager {
             val useLive = isEnabled(context)
             val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle(title)
-                .setContentText(text)
+                .setContentTitle(trText(title))
+                .setContentText(trText(text))
                 .setOnlyAlertOnce(true)
                 .setOngoing(useLive || (progress != null && progress < maxProgress))
 

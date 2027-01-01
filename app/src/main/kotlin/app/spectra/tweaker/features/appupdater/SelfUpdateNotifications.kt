@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.appupdater
 
+import app.spectra.tweaker.i18n.trText
 import android.Manifest
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -51,7 +52,7 @@ object SelfUpdateNotifications {
         post(context, ID_AVAILABLE) {
             setContentTitle("Spectra v${info.version} is available")
             setContentText(info.title.ifBlank { "Tap to see what's new" })
-            if (summary.isNotBlank()) setStyle(NotificationCompat.BigTextStyle().bigText((if (info.title.isNotBlank()) info.title + "\n" else "") + summary))
+            if (summary.isNotBlank()) setStyle(NotificationCompat.BigTextStyle().bigText(trText((if (info.title.isNotBlank()) info.title + "\n" else "") + summary)))
             setContentIntent(openScreen(context, ID_AVAILABLE))
         }
     }
@@ -75,7 +76,7 @@ object SelfUpdateNotifications {
     fun failed(context: Context, message: String) = post(context, ID_FAILED) {
         setContentTitle("Spectra update failed")
         setContentText(message)
-        setStyle(NotificationCompat.BigTextStyle().bigText(message))
+        setStyle(NotificationCompat.BigTextStyle().bigText(trText(message)))
         setContentIntent(openScreen(context, ID_FAILED))
     }
 

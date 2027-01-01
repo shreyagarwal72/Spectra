@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.coui
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,11 +30,11 @@ fun CouiScreen(
         Scaffold(
             topBar = {
                 SmallTopAppBar(
-                    title = title,
+                    title = trText(title),
                     navigationIcon = {
                         if (onBack != null) {
                             IconButton(onClick = onBack) {
-                                Icon(imageVector = COUIIcons.Back, contentDescription = "Back")
+                                Icon(imageVector = COUIIcons.Back, contentDescription = trText("Back"))
                             }
                         }
                     },

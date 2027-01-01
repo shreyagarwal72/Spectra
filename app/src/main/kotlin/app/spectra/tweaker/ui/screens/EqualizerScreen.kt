@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.utils.SpectraSounds
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -23,6 +24,7 @@ import app.spectra.tweaker.ui.m3e.PetalRowGroup
 import app.spectra.tweaker.ui.m3e.PetalSettingsSection
 import org.json.JSONObject
 import androidx.compose.material3.*
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -373,7 +375,7 @@ fun EqualizerScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(
                 icon = Icons.Rounded.RestartAlt,
-                contentDescription = "Reset",
+                contentDescription = trText("Reset"),
                 onClick = {
                     bandLevels.indices.forEach { bandLevels[it] = 0f }
                     selectedPreset = -1

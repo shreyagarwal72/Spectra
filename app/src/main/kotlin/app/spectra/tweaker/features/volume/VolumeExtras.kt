@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -34,7 +35,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -138,16 +139,16 @@ fun VolumePanelExtras(style: String, hapticsEnabled: Boolean, onLeave: () -> Uni
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FilledTonalIconButton(onClick = { sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS) }) {
-                Icon(SpectraIcons.SkipPrevious, contentDescription = "Previous track")
+                Icon(SpectraIcons.SkipPrevious, contentDescription = trText("Previous track"))
             }
             FilledIconButton(
                 onClick = { sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) },
                 modifier = Modifier.size(56.dp),
             ) {
-                Icon(SpectraIcons.PlayArrow, contentDescription = "Play or pause")
+                Icon(SpectraIcons.PlayArrow, contentDescription = trText("Play or pause"))
             }
             FilledTonalIconButton(onClick = { sendMediaKey(context, KeyEvent.KEYCODE_MEDIA_NEXT) }) {
-                Icon(SpectraIcons.SkipNext, contentDescription = "Next track")
+                Icon(SpectraIcons.SkipNext, contentDescription = trText("Next track"))
             }
         }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import android.Manifest
 import android.app.KeyguardManager
 import android.app.admin.DevicePolicyManager
@@ -20,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -43,7 +44,7 @@ private fun authenticate(context: Context, onSuccess: () -> Unit) {
     // Without a screen lock there is nothing to verify against.
     if (!context.getSystemService(KeyguardManager::class.java).isDeviceSecure) return onSuccess()
     BiometricPrompt.Builder(context)
-        .setTitle("Unlock Intruder Selfie")
+        .setTitle(trText("Unlock Intruder Selfie"))
         .setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
         .build()
         .authenticate(CancellationSignal(), context.mainExecutor,
@@ -204,7 +205,7 @@ private fun EventCard(event: IntruderEvent) {
             Text(DateFormat.getDateTimeInstance().format(Date(event.time)))
             val shot = bitmap
             if (shot != null) {
-                Image(shot.asImageBitmap(), contentDescription = "Front camera photo",
+                Image(shot.asImageBitmap(), contentDescription = trText("Front camera photo"),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp), contentScale = ContentScale.Fit)
             } else if (event.photo == null) {
                 Text("No photo captured")
