@@ -130,12 +130,6 @@ fun SpectraScaffold(
             HeaderActionIcon(icon = SpectraIcons.Info, contentDescription = "About this tool", onClick = toolInfo)
         }
     }
-    val toolInfo = LocalToolInfo.current
-    @Suppress("NAME_SHADOWING")
-    val headerActions: @Composable RowScope.() -> Unit = {
-        headerActions()
-        if (toolInfo != null) HeaderActionIcon(icon = SpectraIcons.Info, contentDescription = "About this tool", onClick = toolInfo)
-    }
     if (contentBehindNavBar) {
         SpectraOverlayScaffold(
             title = title,
