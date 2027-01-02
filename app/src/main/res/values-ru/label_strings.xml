@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Меню питания Spectra</string>
+    <string name="label_volume">Громкость Spectra</string>
+    <string name="label_control_center">Центр управления Spectra</string>
+    <string name="label_display_scale">Масштаб экрана</string>
+    <string name="label_arm">Активировать Spectra</string>
+    <string name="label_soundscapes">Звуковые фоны</string>
+    <string name="label_shake_torch">Фонарик встряхиванием</string>
+    <string name="label_twist_camera">Камера поворотом</string>
+    <string name="label_universal_pip">Универсальный PiP</string>
+    <string name="label_show_taps">Показывать нажатия</string>
+    <string name="label_clean_caches">Очистить кэш</string>
+    <string name="label_gpu_renderer">Рендерер GPU</string>
+    <string name="label_intruder_selfie">Селфи нарушителя Spectra</string>
+    <string name="label_widget_toggles">Быстрые переключатели Spectra</string>
+    <string name="label_widget_status">Статус и кэш Spectra</string>
+    <string name="label_widget_soundscapes">Звуковые фоны Spectra</string>
+    <string name="label_widget_battery">Кольцо батареи Spectra</string>
+    <string name="label_widget_launcher">Инструменты Spectra</string>
+    <string name="widget_preview_freezer_count">Выбрано 4 приложения</string>
+    <string name="widget_preview_stop_all">Остановить все</string>
+    <string name="widget_preview_brown_noise">Коричневый шум</string>
+    <string name="widget_preview_pink">Розовый</string>
+    <string name="widget_preview_white">Белый</string>
+    <string name="widget_preview_brown_on">● Коричневый</string>
+    <string name="widget_preview_flip_dnd">Flip DND</string>
+    <string name="widget_preview_sound">Звук</string>
+    <string name="widget_preview_torch">Фонарик</string>
+    <string name="widget_preview_freezer">Заморозка</string>
+    <string name="widget_preview_tasks">Задачи</string>
+    <string name="widget_preview_battery">31.0°C • Лимит 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku готов</string>
+    <string name="widget_preview_clean">Очистить</string>
+</resources>

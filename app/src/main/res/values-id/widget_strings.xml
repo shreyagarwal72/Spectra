@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Tombol senter, Balik DND, soundscapes, dan DNS</string>
+    <string name="widget_desc_status">Baterai, suhu, dan pembersihan cache sekali ketuk</string>
+    <string name="widget_desc_dns">Ganti DNS Pribadi dengan sekali ketuk</string>
+    <string name="widget_desc_soundscapes">Putar suara fokus dan ganti mode</string>
+    <string name="widget_desc_battery">Cincin baterai dengan suhu dan batas pengisian</string>
+    <string name="widget_desc_freezer">Paksa berhenti aplikasi pilihan dan buka lagi</string>
+    <string name="widget_desc_launcher">Pintasan ke alat Spectra favorit Anda</string>
+</resources>

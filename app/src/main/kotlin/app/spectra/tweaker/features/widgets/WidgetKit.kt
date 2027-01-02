@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.widgets
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -167,7 +168,7 @@ fun WidgetScope.Label(
     modifier: GlanceModifier = GlanceModifier,
 ) {
     Text(
-        text = text,
+        text = trText(text),
         modifier = modifier,
         maxLines = 1,
         style = TextStyle(
@@ -209,7 +210,7 @@ fun WidgetScope.ShapeButton(
             )
             Image(
                 provider = ImageProvider(icon),
-                contentDescription = label,
+                contentDescription = trText(label),
                 modifier = GlanceModifier.size(size / 2),
                 colorFilter = ColorFilter.tint(if (active) colors.onOn else colors.onOff),
             )

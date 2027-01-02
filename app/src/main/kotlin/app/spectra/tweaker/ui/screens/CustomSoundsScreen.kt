@@ -36,7 +36,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.PetalSlider
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable

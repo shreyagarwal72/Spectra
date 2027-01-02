@@ -1,0 +1,4444 @@
+Ended when the app went to the background	应用退到后台时已结束
+Enjoying Spectra?	喜欢 Spectra 吗？
+Rate Spectra	为 Spectra 评分
+Maybe later	以后再说
+If Spectra has been helpful, a quick rating or review helps others discover it.	如果 Spectra 对您有帮助，简短的评分或评价能让更多人发现它。
+Background Service	后台服务
+Keeps gesture/haptic features running	保持手势/触感反馈功能运行
+Alerts	提醒
+App alerts and notifications	应用提醒与通知
+App updates	应用更新
+New Spectra versions, update progress and what's new	Spectra 新版本、更新进度与更新内容
+Pairing…	正在配对…
+Checking the code	正在验证配对码
+Looking for pairing port…	正在查找配对端口…
+Open Wireless debugging → Pair device with pairing code	打开“无线调试” → “使用配对码配对设备”
+Pairing code	配对码
+Enter pairing code	输入配对码
+Cancel	取消
+Pairing port found	已找到配对端口
+Tap the button, then type the code from the dialog	点击按钮，然后输入弹窗中的配对码
+No pairing port yet	暂未找到配对端口
+Keep the pairing dialog open and try again	请保持配对弹窗打开并重试
+Pairing failed	配对失败
+Check the code and that the dialog is still open	请检查配对码并确保弹窗仍处于打开状态
+Paired	已配对
+Connecting…	正在连接…
+Connected	已连接
+Paired, connect failed	已配对，但连接失败
+Spectra now has ADB access	Spectra 已获得 ADB 访问权限
+Turn Wireless debugging on and tap Connect in Spectra	开启“无线调试”，然后在 Spectra 中点击“连接”
+ADB pairing	ADB 配对
+ADB command still running	ADB 命令仍在运行
+pair failed: {0}: {1}	配对失败：{0}：{1}
+No Wi-Fi connection. Wireless debugging needs a Wi-Fi network.	未连接 Wi-Fi。无线调试需要 Wi-Fi 网络。
+Wireless debugging is switched off in Developer options.	开发者选项中的无线调试已关闭。
+Could not connect. Pair Spectra first, or the saved key was rejected (forget it and pair again).	无法连接。请先配对 Spectra，或已保存的密钥被拒绝（请忽略后重新配对）。
+Nothing is listening on 127.0.0.1:{0}. Run adb tcpip {1} from a PC first.	127.0.0.1:{0} 上无监听服务。请先在电脑上运行 adb tcpip {1}。
+connect({0}) failed: {1}: {2}	connect({0}) 失败：{1}：{2}
+openStream failed: {0}: {1}	openStream 失败：{0}：{1}
+ADB is not connected	ADB 未连接
+ADB command failed	ADB 命令执行失败
+Open the Shizuku app once so it creates start.sh, then try again	请先打开一次 Shizuku 应用以生成 start.sh，然后重试
+Shizuku started	Shizuku 已启动
+Shizuku did not start in time	Shizuku 未能及时启动
+Invalid component name	组件名称无效
+Extra keys may only use letters, digits, . _ -	Extra 键名只能包含字母、数字、. _ -
+Could not start activity	无法启动 Activity
+This activity is private. Grant Shizuku to launch it.	此 Activity 为私有。请授予 Shizuku 权限以启动。
+I stopped after 12 tool steps. Ask me to continue if you want more.	我在执行 12 个工具步骤后已停止。如需继续，请告诉我。
+Too many tool calls in one step. Call fewer tools at once.	单步工具调用过多。请减少同时调用的工具数量。
+Unknown tool '{0}'.	未知工具“{0}”。
+Invalid call.	无效调用。
+Invalid argument.	无效参数。
+Shizuku or ADB connection lost	Shizuku 或 ADB 连接已断开
+user denied	用户已拒绝
+denied	已拒绝
+confirmed	已确认
+Something went wrong.	出了点问题。
+Cancelled	已取消
+Confirm that you agree to send chats to your AI provider first.	请先确认同意将对话发送至您的 AI 服务商。
+Set a valid https:// endpoint in AI settings.	请在 AI 设置中填入有效的 https:// 接口地址。
+Choose a model in AI settings.	请在 AI 设置中选择一个模型。
+Add your API key in AI settings.	请在 AI 设置中添加 API 密钥。
+The provider rejected your API key. Check it in AI settings.	服务商拒绝了您的 API 密钥。请在 AI 设置中检查。
+Your provider credit is too low for this model. Top up, or pick a cheaper or free model.	您的服务商余额不足以使用此模型。请充值，或选择更便宜或免费的模型。
+This model can't use tools, so Spectra AI can't read or change your system with it. Pick a model that supports tool calling, or answer without tools.	此模型不支持工具调用，Spectra AI 无法用它读取或更改系统。请选择支持工具调用的模型，或不使用工具回答。
+The provider couldn't find this model. Pick another one in AI settings.	服务商找不到此模型。请在 AI 设置中选择其他模型。
+Rate limit or quota reached. Wait a moment and try again.	已达到速率限制或配额上限。请稍后再试。
+The provider had a server error ({0}). Try again shortly.	服务商发生服务器错误（{0}）。请稍后重试。
+The provider rejected the request ({0}).	服务商拒绝了请求（{0}）。
+Network problem. Check your connection and the endpoint.	网络异常。请检查网络连接和接口地址。
+Unexpected error talking to the provider.	与服务商通信时发生意外错误。
+Only https:// endpoints are supported.	仅支持 https:// 接口地址。
+The endpoint address is not valid.	接口地址无效。
+Request cancelled	请求已取消
+Request failed after retries.	重试后请求仍然失败。
+Key is empty.	密钥为空。
+Secure storage is unavailable on this device, so the key was not saved.	此设备不支持安全存储，因此未保存密钥。
+Could not write the key to storage.	无法将密钥写入存储。
+Saved key is corrupted. Remove it and add it again.	已保存的密钥已损坏。请删除后重新添加。
+Saved key cannot be decrypted. Remove it and add it again.	无法解密已保存的密钥。请删除后重新添加。
+Custom (OpenAI-compatible)	自定义（兼容 OpenAI）
+Custom	自定义
+Invalid input.	无效输入。
+The command timed out.	命令执行超时。
+Failed (exit {0}): {1}	失败（退出码 {0}）：{1}
+Could not tell which app is in front, so input is refused.	无法确定前台应用，已拒绝输入操作。
+The screenshot timed out.	截图超时。
+The screenshot was too large.	截图过大。
+The screenshot is too large to send.	截图过大，无法发送。
+Could not read the screenshot.	无法读取截图。
+Could not decode the screenshot.	无法解码截图。
+Blocked: {0}	已阻止：{0}
+The command timed out after {0} s.	命令在 {0} 秒后超时。
+Exit code {0}: {1}	退出码 {0}：{1}
+(no output, exit 0)	（无输出，退出码 0）
+No Shizuku or ADB connection.	无 Shizuku 或 ADB 连接。
+Could not start a shell process.	无法启动 Shell 进程。
+Brace expansion is not allowed. Write each argument out.	不允许使用花括号展开。请逐个写出参数。
+Heredocs are not allowed.	不允许使用 Heredoc。
+Unterminated quote.	引号未闭合。
+Variables, command substitution and backticks are not allowed. Write the literal command.	不允许使用变量、命令替换和反引号。请填写字面量命令。
+Privilege escalation	权限提升
+Root tooling	Root 工具
+Changing SELinux	修改 SELinux
+Nested shells	嵌套 Shell
+Interpreters	解释器
+Archive extraction (can overwrite files)	解压压缩包（可能覆盖文件）
+Formatting	格式化
+Partitioning	分区
+Wiping storage	擦除存储
+Disk encryption	磁盘加密
+Volume daemon	卷管理守护进程
+Boot control	启动控制
+Verified boot	已验证启动
+Flashing	刷写
+Mounting	挂载
+Kernel modules	内核模块
+Use force_stop instead	请改用 force_stop
+Stopping system services	停止系统服务
+Starting system services	启动系统服务
+Raw binder calls	原始 Binder 调用
+Device policy	设备策略
+Lock settings	锁定设置
+Network tools	网络工具
+Use the input tool	请使用 input 工具
+Random UI events	随机界面事件
+Raw input events	原始输入事件
+Use the screen_dump tool	请使用 screen_dump 工具
+Use the screenshot tool	请使用 screenshot 工具
+Screen recording	屏幕录制
+Empty command.	命令为空。
+Command is longer than {0} characters.	命令长度超过 {0} 个字符。
+Control characters are not allowed.	不允许包含控制字符。
+A redirect has no target.	重定向缺少目标。
+Redirects may only write to /dev/null, /sdcard/<folder>/<item> or /data/local/tmp/<item>.	重定向仅允许写入 /dev/null、/sdcard/<folder>/<item> 或 /data/local/tmp/<item>。
+Blocked command '{0}': {1}.	已阻止命令“{0}”：{1}。
+Blocked command '{0}': formatting.	已阻止命令“{0}”：格式化。
+reboot with an argument (bootloader, recovery, ...) is blocked. Plain 'reboot' is allowed.	已阻止带参数的 reboot（bootloader、recovery 等）。仅允许不带参数的“reboot”。
+Rebooting into bootloader, recovery or fastboot is blocked.	已阻止重启到 bootloader、recovery 或 fastboot。
+Changing input methods is blocked. Only 'ime list' is allowed.	已阻止更改输入法。仅允许“ime list”。
+'~' is not allowed. Use absolute paths.	不允许使用“~”。请使用绝对路径。
+Touches protected data ('{0}').	涉及受保护的数据（“{0}”）。
+Reading private data providers ('{0}') is blocked.	已阻止读取私有数据提供程序（“{0}”）。
+'..' in paths is not allowed.	路径中不允许包含“..”。
+Wildcards in the first path component are not allowed.	不允许在路径的第一层使用通配符。
+Wildcards directly under /data are not allowed.	不允许直接在 /data 下使用通配符。
+Changing files is only allowed on /sdcard/<folder>/<item> or /data/local/tmp/<item> with absolute paths and no wildcard in the first folder.	仅允许使用绝对路径修改 /sdcard/<folder>/<item> 或 /data/local/tmp/<item> 下的文件，且第一层目录中不得包含通配符。
+{0} refused for '{1}'. {2}	已拒绝针对“{1}”的 {0}。{2}
+dd of='{0}' refused. {1}	已拒绝 dd of='{0}'。{1}
+Changing the launcher is blocked.	已阻止更改桌面启动器。
+'{0}' is protected (system core, Spectra, Shizuku, launcher or keyboard).	“{0}”受保护（系统核心、Spectra、Shizuku、桌面启动器或输入法）。
+Could not read the setting key.	无法读取设置项键名。
+Writing the setting '{0}' is blocked.	已阻止写入设置项“{0}”。
+Writing settings through content providers is blocked.	已阻止通过内容提供程序写入设置。
+Setting the property '{0}' is blocked.	已阻止设置属性“{0}”。
+Session expired	会话已过期
+Ended after 3 failed tool calls	连续 3 次工具调用失败后已结束
+Ended while the app was in the background	应用位于后台时已结束
+{0} is protected (system core, Spectra, Shizuku, launcher or keyboard).	{0} 受保护（系统核心、Spectra、Shizuku、桌面启动器或输入法）。
+Writing '{0}' is not allowed.	不允许写入“{0}”。
+Invalid value.	无效值。
+Cannot restore this setting.	无法恢复此设置。
+on	开启
+off	关闭
+No flashlight found.	未找到手电筒。
+Notification service unavailable.	通知服务不可用。
+Do Not Disturb access is not granted to Spectra.	尚未授予 Spectra 勿扰模式访问权限。
+Do Not Disturb {0}	勿扰模式已{0}
+media volume {0}%	媒体音量 {0}%
+Cannot open {0} (no launcher activity)	无法打开 {0}（无启动 Activity）
+No launcher activity for {0}	未找到 {0} 的启动 Activity
+Open {0}	打开 {0}
+Per-app cache clearing needs Android 13+.	按应用清理缓存需要 Android 13 及以上版本。
+Failed: {0}	失败：{0}
+cache cleared	缓存已清理
+{0} is not a grantable permission for {1} right now.	{0} 目前不是可授予 {1} 的权限。
+The grant failed.	授权失败。
+granted for {0} min	已授权 {0} 分钟
+Invalid permission.	无效权限。
+Path not allowed. It must be below /sdcard and at least two levels deep.	路径不允许。必须位于 /sdcard 下且至少两级目录。
+Path must be a .apk below /sdcard.	路径必须是 /sdcard 下的 .apk 文件。
+Invalid mode.	无效模式。
+Invalid Gemini model id	无效的 Gemini 模型 ID
+The provider sent a response Spectra could not read.	服务商返回了 Spectra 无法解析的响应。
+The provider blocked this request.	服务商阻止了此请求。
+The provider returned an empty reply.	服务商返回了空回复。
+The endpoint did not return a model list.	该接口未返回模型列表。
+App Locked	应用已锁定
+Authenticate to open {0}	验证身份以打开 {0}
+Unlock	解锁
+Set a screen lock or fingerprint in system settings to unlock apps.	请在系统设置中设置锁屏密码或指纹以解锁应用。
+Unlock {0}	解锁 {0}
+Shizuku process unavailable	Shizuku 进程不可用
+Shizuku install failed	Shizuku 安装失败
+Could not start the installer	无法启动安装程序
+Installation was cancelled	安装已取消
+Installation was blocked. Allow Spectra to install apps and try again.	安装被阻止。请允许 Spectra 安装应用后重试。
+Conflicts with the installed version (signature mismatch?)	与已安装版本冲突（签名不一致？）
+This build is not compatible with your device	此版本与您的设备不兼容
+Not enough storage to install the update	存储空间不足，无法安装更新
+Installation failed (code {0})	安装失败（错误码 {0}）
+Spectra v{0} is available	发现 Spectra 新版本 v{0}
+Tap to see what's new	点击查看更新内容
+Spectra update is ready	Spectra 更新已就绪
+Tap to finish installing	点击完成安装
+Allow Spectra to install updates	允许 Spectra 安装更新
+v{0} is downloaded. Tap to grant permission and finish.	v{0} 已下载完成。点击授权并完成安装。
+Spectra update failed	Spectra 更新失败
+Spectra updated to v{0}	Spectra 已更新至 v{0}
+In-app updates are disabled in this build ({0})	此版本已禁用应用内更新（{0}）
+GitHub rate limit reached. Try again in a while.	已达到 GitHub 请求频率限制，请稍后再试。
+GitHub returned HTTP {0}	GitHub 返回 HTTP {0}
+No releases published yet	暂无已发布的版本
+The latest release has no APK attached	最新版本未附带 APK 文件
+No internet connection	无网络连接
+Connection timed out	连接超时
+Could not check for updates	无法检查更新
+Another update is already running	已有更新正在进行中
+Verifying…	正在验证…
+Installing with Shizuku…	正在通过 Shizuku 安装…
+Installing…	正在安装…
+Download failed	下载失败
+Not enough free storage for the update	可用存储空间不足，无法下载更新
+Download failed (HTTP {0})	下载失败（HTTP {0}）
+Download was interrupted. Tap retry to continue.	下载已中断，点击重试以继续。
+Could not save the downloaded file	无法保存下载的文件
+No internet connection. Tap retry to continue.	无网络连接，点击重试以继续。
+Connection timed out. Tap retry to continue.	连接超时，点击重试以继续。
+The download is corrupt (checksum mismatch)	下载的文件已损坏（校验和不匹配）
+The downloaded file is not a valid APK	下载的文件不是有效的 APK
+The downloaded APK is for a different app	下载的 APK 属于其他应用
+This build is not newer than the installed one	此版本不高于当前已安装版本
+File not found or empty	文件不存在或为空
+Installing via Shizuku...	正在通过 Shizuku 安装...
+Extracting compatible APK slices...	正在提取兼容的 APK 分包...
+No APK files found inside bundle	安装包内未找到 APK 文件
+Committing installation session...	正在提交安装会话...
+Install code {0}	安装代码 {0}
+Android version	Android 版本
+ARCore needs Android 7.0 (API 24) or newer	ARCore 需要 Android 7.0（API 24）或更高版本
+Accelerometer	加速度传感器
+Gyroscope	陀螺仪
+Version {0}.{1}	版本 {0}.{1}
+64-bit support	64 位支持
+arm64 available	支持 arm64
+32-bit only. Current ARCore builds target 64-bit	仅支持 32 位。当前 ARCore 版本需要 64 位
+Phone declares AR support	手机声明支持 AR
+The system reports the AR camera feature	系统报告支持 AR 相机特性
+Not declared by the phone maker. This is what 'unsupported' usually means	手机厂商未声明此特性。这通常是显示“不支持”的原因
+ARCore (Google Play Services for AR)	ARCore（Google Play Services for AR）
+Installed, version {0}	已安装，版本 {0}
+Not installed	未安装
+Camera2 (back camera)	Camera2（后置摄像头）
+No back camera found	未找到后置摄像头
+LIMITED	LIMITED
+FULL	FULL
+LEVEL 3	LEVEL 3
+EXTERNAL	EXTERNAL
+unknown	未知
+Hardware level {0}	硬件级别 {0}
+Hardware level LEGACY. Camera2 is too limited for AR	硬件级别为 LEGACY。Camera2 功能过少，无法支持 AR
+Could not read the camera: {0}	无法读取摄像头信息：{0}
+unknown error	未知错误
+Present	存在
+Missing. ARCore needs it for motion tracking	缺失。ARCore 需要此传感器进行运动跟踪
+Reading the file...	正在读取文件...
+Could not open the selected file	无法打开所选文件
+That file is not a valid APK	该文件不是有效的 APK
+That APK is {0}, not ARCore ({1})	该 APK 为 {0}，而非 ARCore（{1}）
+Install failed	安装失败
+ARCore is not installed	ARCore 未安装
+ARCore removed	ARCore 已卸载
+Could not remove ARCore: {0}	无法卸载 ARCore：{0}
+Confirm the removal in the system dialog	请在系统弹窗中确认卸载
+Package Names	包名
+Cache Sizes	缓存大小
+Invalid package name	无效的包名
+Per-app cache clearing needs Android 13+. Use Clean All instead.	按应用清理缓存需要 Android 13 及以上版本。请改用“一键清理”。
+trim-caches failed ({0}): {1}	trim-caches 失败（{0}）：{1}
+trim-caches failed	trim-caches 失败
+Spectra cleaned your device	Spectra 已清理您的设备
+Freed {0}	已释放 {0}
+Logs & temp files	日志与临时文件
+*.log, *.tmp and logs/temp folders	*.log、*.tmp 及 logs/temp 文件夹
+Empty files & folders	空文件与空文件夹
+Zero-byte files and folders with nothing in them	零字节文件及不包含任何内容的文件夹
+Ad & tracker leftovers	广告与追踪器残留
+Known ad SDK, analytics and thumbnail junk	已知广告 SDK、统计分析及缩略图垃圾
+Installer files	安装包文件
+Downloaded .apk / .apks / .apkm / .aab packages	已下载的 .apk / .apks / .apkm / .aab 安装包
+Orphaned app folders	残留应用文件夹
+Android/data and obb folders of uninstalled apps (needs Shizuku)	已卸载应用的 Android/data 和 obb 文件夹（需要 Shizuku）
+Custom rules	自定义规则
+Items matched by your own regex rules	符合您自定义正则规则的项目
+Charge Alarm — {0}%	充电提醒 — {0}%
+Battery at {0}%. Unplug now to protect battery health (limit: {1}%)	电量已达 {0}%。请立即拔掉充电器以保护电池健康（上限：{1}%）
+Lock screen launch failed	锁屏启动失败
+Power	功率
+Time left	剩余时间
+Temperature	温度
+Wireless	无线充电
+Fast charging	快速充电
+Charging	正在充电
+{0}h {1}m to full	预计 {0} 小时 {1} 分钟充满
+{0}m to full	预计 {0} 分钟充满
+Pixel Ripple	Pixel 涟漪
+Android 17 Pixel sparkle ripple expanding from the USB-C port	仿 Android 17 Pixel 星光涟漪，从 USB-C 接口向外扩散
+M3E Loader Ring	M3E 加载环
+Wavy circular progress ring that ripples faster on fast chargers	波浪状环形进度条，快充时波动更快
+Morph Orbit	形变轨道
+Morphing Material shape inside a wavy ring with an orbiting bolt	波浪环内变形的 Material 图形与环绕的闪电图标
+Liquid Fill	液体填充
+Layered waves rise to your battery level	层叠波浪随电量水位上升
+Bloom	光晕绽放
+Soft morphing shapes drifting behind a bold percentage	柔和的变形图形在醒目的电量百分比后缓缓流动
+Pill	胶囊
+Small pill at the top that never blocks touches	顶部小巧胶囊，从不遮挡触摸操作
+Minimal	极简
+Tiny text and a thin bar, easy on OLED	精致文字与细长进度条，对 OLED 屏幕友好
+Monitoring (shell uid)	监控中（shell uid）
+startMonitor failed: {0}	startMonitor 失败：{0}
+Active	已激活
+Cleared	已清除
+{0} needs Shizuku, wireless ADB or root. Opening Android's page instead.	{0} 需要 Shizuku、无线 ADB 或 Root。正在改为打开 Android 设置页。
+Private DNS	私人 DNS
+Mobile data	移动数据
+Allow Do Not Disturb access for Spectra to switch it directly.	请允许 Spectra 访问勿扰模式以直接切换。
+This phone has no flashlight.	此手机没有手电筒。
+Unable to toggle flashlight.	无法切换手电筒。
+Airplane mode	飞行模式
+Allow "Modify system settings" for Spectra to switch rotation.	请允许 Spectra“修改系统设置”以切换自动旋转。
+Location	位置信息
+Hotspot	热点
+Could not change the hotspot.	无法更改热点状态。
+Battery Saver	省电模式
+Dark theme	深色主题
+Color inversion	颜色反转
+Color correction	色彩校正
+Night Light	夜灯模式
+Extra dim	极暗
+One-handed mode	单手模式
+Mic access	麦克风权限
+Camera access	相机权限
+Ringer mode	响铃模式
+Adaptive brightness	自适应亮度
+Unknown tile.	未知磁贴。
+That switch failed.	该开关切换失败。
+Rear Flashlight	后置手电筒
+Front Flashlight	前置手电筒
+Secondary Flashlight	副手电筒
+System Screen Record tile is internal to SystemUI on this device.	此设备上的系统录屏磁贴为 SystemUI 内部组件。
+QR scanner is not available on this device.	此设备不支持二维码扫描。
+Device controls are not available on this device.	此设备不支持设备控制。
+Wallet app is not installed.	未安装钱包应用。
+System	系统
+Allow "Modify system settings" for Spectra to change the font size.	请允许 Spectra“修改系统设置”以更改字体大小。
+Could not change the font size.	无法更改字体大小。
+Could not open that page.	无法打开该页面。
+Could not stop app (connect Shizuku).	无法停止应用（请连接 Shizuku）。
+{0} needs Shizuku, wireless ADB or root. Opening its app instead.	{0} 需要 Shizuku、无线 ADB 或 Root。正在改为打开对应应用。
+Nothing more to show for this tile.	此磁贴没有更多内容可显示。
+Connect Shizuku (or allow "Modify system settings") to change brightness.	请连接 Shizuku（或允许“修改系统设置”）以调整亮度。
+Allow "Modify system settings" or connect Shizuku to change adaptive brightness.	请允许“修改系统设置”或连接 Shizuku 以切换自适应亮度。
+Allow notification access	允许通知使用权
+Tap to turn it on for Spectra so notifications can show here.	点击为 Spectra 开启，以便在此显示通知。
+No notifications	无通知
+Show fewer groups	收起部分通知组
++{0} more notification groups	另有 {0} 组通知
+Manage	管理
+Clear all	全部清除
+Expand group	展开通知组
++{0} more	另有 {0} 条
+Clear	清除
+Collapse group	收起通知组
+Collapse	收起
+Expand	展开
+Close	关闭
+Dismiss	忽略
+Open	打开
+Unavailable	不可用
+Data saver is on	流量节省程序已开启
+On	开启
+Off	关闭
+Connecting...	正在连接...
+1 device	1 台设备
+Alarm: 	闹钟：
+No alarm set	未设置闹钟
+Silent	静音
+Vibrate	振动
+Sound	响铃
+Capture screen	截取屏幕
+Tap to cast	点击投屏
+Recording	正在录制
+Tap to record	点击录屏
+Available	可用
+Blocked	已阻止
+Paused	已暂停
+Priority only	仅限优先
+Alarms only	仅限闹钟
+Total silence	完全静音
+Until sunrise	直到日出
+On at sunset	日落时开启
+Until {0}	直到 {0}
+On at {0}	在 {0} 开启
+Until bedtime ends	直到就寝时间结束
+On at bedtime	就寝时开启
+Turn on Control Center in Spectra first	请先在 Spectra 中开启控制中心
+Turn on the Spectra accessibility service first	请先开启 Spectra 无障碍服务
+Do Not Disturb	勿扰模式
+DND	DND
+Dark	深色
+Flashlight	手电筒
+Airplane	飞行
+Auto-rotate	自动旋转
+Saver	省电
+Invert	反色
+Night	夜灯
+One-handed	单手
+Mic	麦克风
+Camera	相机
+Device controls	设备控制
+Controls	控制
+QR scanner	二维码扫描
+QR scan	扫码
+Screen record	屏幕录制
+Record	录屏
+Work profile	工作资料
+Work	工作
+Colors	色彩
+Hearing devices	助听设备
+Hearing	助听
+Wallet	钱包
+Record issue	记录问题
+Ringer	响铃
+Auto	自动
+Screen saver	屏保
+Notes	便签
+Cast	投屏
+Alarm	闹钟
+Screenshot	截屏
+Font size	字体大小
+Lock screen	锁屏
+Power menu	电源菜单
+Connectivity	连接
+Utilities	实用工具
+Display	显示
+Privacy	隐私
+Accessibility	无障碍
+Tile	磁贴
+None	无
+Unknown	未知
+Hidden	已隐藏
+Error (bind timeout)	错误（绑定超时）
+Off (Shizuku not ready)	关闭（Shizuku 未就绪）
+Error (null binder)	错误（binder 为空）
+Off (disconnected)	关闭（已断开连接）
+Error (binding died)	错误（绑定已失效）
+Binding...	正在绑定...
+Error ({0})	错误（{0}）
+Fallback (bind timeout)	回退（绑定超时）
+Fallback ({0})	回退（{0}）
+Fallback (Shizuku not ready)	回退（Shizuku 未就绪）
+Fallback (null binder)	回退（binder 为空）
+Fallback (disconnected)	回退（已断开连接）
+Fallback (binding died)	回退（绑定已失效）
+Probing...	正在探测...
+Level {0} / {1}	等级 {0} / {1}
+Turn off	关闭
+Turn on	开启
+Wi-Fi: On	Wi-Fi：开
+Wi-Fi: Off	Wi-Fi：关
+Data: On	数据：开
+Data: Off	数据：关
+Internet settings	互联网设置
+Open settings	打开设置
+Control Center	控制中心
+Notifications	通知
+Full in {0}m	{0} 分钟后充满
+Full in {0}h	{0} 小时后充满
+Full in {0}h {1}m	{0} 小时 {1} 分钟后充满
+Edit tiles	编辑磁贴
+Back	返回
+Reset	重置
+Select tiles to rearrange and resize	选择磁贴以重新排列和调整大小
+Page {0}	第 {0} 页
+Remove {0}	移除 {0}
+Small	小
+Wide	宽
+Large	大
+From system apps	来自系统应用
+From apps	来自应用
+Search tiles or apps	搜索磁贴或应用
+Clear search	清除搜索
+Add {0}	添加 {0}
+Output	输出
+Previous	上一曲
+Next	下一曲
+Pause	暂停
+Play	播放
+1 app is active	1 个应用正在运行
+{0} apps are active	{0} 个应用正在运行
+Owner	所有者
+Spectra settings	Spectra 设置
+Android settings	Android 设置
+Active apps	活跃应用
+{0} running foreground {1}	{0} 个正在运行的前台{1}
+service	服务
+services	服务
+No active foreground services.	无正在运行的前台服务。
+App info	应用信息
+Stop	停止
+Hidden API restrictions could not be lifted	无法解除隐藏 API 限制
+Unknown package	未知包名
+Reset of '{0}' failed ({1}); uninstalling anyway	重置“{0}”失败（{1}）；仍将继续卸载
+'{0}': installer reported success but the package is still installed	“{0}”：安装程序报告成功，但该应用仍处于已安装状态
+Installer reported success but the package is still installed	安装程序报告成功，但该应用仍处于已安装状态
+Restoring '{0}'	正在恢复“{0}”
+The installer did not answer in time	安装程序未及时响应
+Operation on '{0}' failed	对“{0}”的操作失败
+Spectra backup (v1)	Spectra 备份（v1）
+Spectra backup	Spectra 备份
+Canta preset	Canta 预设
+Previous batch	上一批
+Recommended	推荐
+Advanced	高级
+Expert	专家
+Unsafe	不安全
+Unlisted	未列出
+Disable	停用
+Disabled	已停用
+Enable	启用
+Enabled	已启用
+Uninstall	卸载
+Uninstalled	已卸载
+Restore	恢复
+Restored	已恢复
+Any	任意
+Removed	已移除
+Could not refresh the list: {0}	无法刷新列表：{0}
+Debloat list is up to date	精简列表已是最新
+Connect Shizuku or ADB first	请先连接 Shizuku 或 ADB
+Protected apps can't be changed	受保护的应用无法更改
+Nothing to {0}	没有可{0}的项目
+Undid	已撤销
+That file isn't a Spectra backup or a Canta preset	该文件不是 Spectra 备份或 Canta 预设
+Imported	已导入
+Shizuku or ADB is not connected	Shizuku 或 ADB 未连接
+Protected: core system, launcher, keyboard, Shizuku or Spectra	受保护：系统核心、桌面启动器、输入法、Shizuku 或 Spectra
+Undid “{0}”	已撤销“{0}”
+{0} (partly undone)	{0}（部分已撤销）
+Failed	失败
+The package state did not change	应用状态未发生变化
+Downloaded list was empty or invalid	下载的列表为空或无效
+Could not check for list updates	无法检查列表更新
+No debloat list available	无可用的精简列表
+List server answered HTTP {0}	列表服务器返回 HTTP {0}
+Network error	网络错误
+{0} Ready	{0} 已就绪
+Secure Settings Ready	安全设置已就绪
+Root Ready	Root 已就绪
+Permission Needed	需要权限
+Grant Shizuku or Secure Settings to scale display	请授予 Shizuku 或安全设置权限以调整显示缩放
+Reset to stock scaling	重置为默认缩放
+Failed to change display scaling	无法更改显示缩放
+Mom	妈妈
+Hello? Can you hear me?\nWhere are you right now?\nOkay, please come home soon, I need your help.	喂？能听到我说话吗？\n你现在在哪里？\n好的，请尽快回家，我需要你帮个忙。
+Boss	老板
+Hi, sorry to call you like this.\nSomething urgent came up with the work.\nCan you step out and call me back in five minutes?	嗨，不好意思突然打给你。\n工作上出了点急事。\n你能出来一下，五分钟后给我回个电话吗？
+Friend	朋友
+Hey! What are you doing?\nI'm waiting outside.\nHurry up, we're going to be late.	嘿！你在干嘛呢？\n我在外面等你呢。\n快点，我们要迟到了。
+Delivery	快递
+Hello, I have a delivery for you.\nI'm near your address.\nCan you come and collect it, please?	您好，您有快递到了。\n我就在您地址附近。\n方便下来取一下吗？
+Default	默认
+Vibrate Only	仅振动
+Mobile	手机
+Message sent to {0}	消息已发送至 {0}
+Reminder set for {0} min	已设置 {0} 分钟后提醒
+Allow Microphone permission in Fake Call settings for voice echo	请在模拟来电设置中允许麦克风权限以启用语音回声
+Enter a number first	请先输入号码
+Calling {0}…	正在呼叫 {0}…
+Incoming fake calls	模拟来电
+Ongoing fake call	进行中的模拟通话
+Missed fake calls	未接模拟来电
+Call	通话
+Incoming call	来电
+On hold	通话保持中
+Ongoing call	正在通话
+Missed call	未接来电
+Can't talk right now. What's up?	现在不方便接听，有什么事吗？
+I'll call you back.	我稍后回电给您。
+I'm on my way.	我正在路上。
+Can I call you later?	我能稍后再打给您吗？
+In 5 minutes	5 分钟后
+In 15 minutes	15 分钟后
+In 1 hour	1 小时后
+Incoming call · Silenced	来电 · 已静音
+Suspected spam caller	疑似骚扰来电
+Reply	回复
+Remind me	提醒我
+Silence	静音
+Decline	拒接
+Answer	接听
+Swipe right to answer, left to decline	向右滑动接听，向左滑动拒接
+Speaker	扬声器
+Phone	听筒
+Unmute	取消静音
+Mute	静音
+Keypad	拨号盘
+Add call	添加通话
+Resume	恢复通话
+Hold	保持
+Echo On	回声已开
+Echo	回声
+End call	挂断
+Delete	删除
+Hide	隐藏
+End	结束
+Call declined	通话已拒接
+Call ended · {0}	通话已结束 · {0}
+Reply with a message	使用短信回复
+Minimize	最小化
+Spectra Fake Call	Spectra 模拟来电
+Flagship · 1	旗舰 · 1
+Full real-time Gaussian blur and flagship system animations.	完整实时高斯模糊与旗舰级系统动画。
+Midrange · 2	中端 · 2
+Balanced transitions with lighter blur layers.	均衡的过渡动画与轻量级模糊图层。
+Low end · 3	低端 · 3
+Minimal animations and opaque surfaces without live blur.	极简动画与不透明界面，无实时模糊。
+Control Center Glass Blur	控制中心玻璃模糊
+Temporary SystemUI Gaussian blur (debug.systemui.gaussblur_level). Restart SystemUI to apply.	临时 SystemUI 高斯模糊 (debug.systemui.gaussblur_level)。重启 SystemUI 后生效。
+Live Control Center Blur	实时控制中心模糊
+Enable translucent material blur across SystemUI panels	在 SystemUI 面板中启用半透明材质模糊
+Live Alert Blur	实时提醒模糊
+Temporary Live Alert / Capsule blur (debug.systemui.anim_level). Restart SystemUI to apply.	临时实时提醒/胶囊模糊 (debug.systemui.anim_level)。重启 SystemUI 后生效。
+Contour Glow	轮廓发光
+Enable luminous edge stroke borders on cards & sheets	在卡片和底部表单上启用发光边缘描边
+Wallpaper Blur	壁纸模糊
+Blur wallpaper & background during app open/close transitions	在应用打开/关闭过渡期间模糊壁纸与背景
+Full-Screen AOD	全屏 AOD
+TrueColorOS 7-key AOD unlock (Full/Partial, Local, Energy override, Panoramic, All-day & Workshop).	TrueColorOS 7 键 AOD 解锁（全屏/局部、本地、能耗覆盖、全景、全天及工坊）。
+Force 120Hz Everywhere	全局强制 120Hz
+Set peak_refresh_rate=120, min_refresh_rate=0 and user_refresh_rate=120 across HyperOS apps	在 HyperOS 应用中设置 peak_refresh_rate=120、min_refresh_rate=0 和 user_refresh_rate=120
+Stacked Recent Apps	堆叠式最近任务
+Set task_stack_view_layout_style=2 for stacked card recents on supported HyperOS/POCO launchers	在支持的 HyperOS/POCO 桌面中设置 task_stack_view_layout_style=2 以启用堆叠卡片最近任务
+Control Center Blur (Glassy)	控制中心模糊（玻璃质感）
+Experimental: enable persist.sys.background_blur_supported (HyperOS 3.0 and earlier)	实验性：启用 persist.sys.background_blur_supported（HyperOS 3.0 及更早版本）
+View Smooth Corners	视图平滑圆角
+Window Smooth Corners	窗口平滑圆角
+MI Shadow Renderer	MI 阴影渲染器
+Default Blur Status	默认模糊状态
+Blur Noise	模糊噪点
+Enhanced Device Level List	增强设备分级列表
+Linkage State	联动状态
+Force Max Refresh Rate (144Hz)	强制最高刷新率 (144Hz)
+Pin peak & min refresh rate to 144Hz to bypass OriginOS per-app clamps	将最高与最低刷新率锁定为 144Hz，绕过 OriginOS 单应用限制
+Live Refresh Rate Overlay	实时刷新率悬浮窗
+Show current display refresh rate in the corner of the screen	在屏幕角落显示当前显示刷新率
+Fast Animation Speed (0.5×)	快速动画速度 (0.5×)
+Cut window, transition and animator duration scales in half	将窗口、过渡和动画程序时长缩放减半
+Disable Window Blurs	禁用窗口模糊
+Turn off compositor window blurs for lower GPU load and smoother UI	关闭合成器窗口模糊以降低 GPU 负载并提升界面流畅度
+Force GPU Rendering	强制 GPU 渲染
+Force 2D hardware rendering via GPU (global/force_gpu_rendering)	通过 GPU 强制 2D 硬件渲染 (global/force_gpu_rendering)
+Disable Wi-Fi Background Scanning	禁用 Wi-Fi 后台扫描
+Stop background Wi-Fi scanning when Wi-Fi is off	当 Wi-Fi 关闭时停止后台 Wi-Fi 扫描
+Disable Bluetooth Scanning	禁用 Bluetooth 扫描
+Stop background BLE scanning when Bluetooth is off	当 Bluetooth 关闭时停止后台 BLE 扫描
+Disable Mobile Data Always On	禁用移动数据始终开启
+Let cellular radio sleep when connected to Wi-Fi	在连接 Wi-Fi 时允许蜂窝网络休眠
+Enable App Standby	启用应用待机
+Ensure unused apps are throttled by Android App Standby	确保未使用的应用受 Android 应用待机机制限制
+Battery Saver at 30%	30% 电量时开启省电模式
+Automatically trigger Battery Saver when battery drops to 30%	当电量降至 30% 时自动触发省电模式
+Private DNS (AdGuard)	私人 DNS (AdGuard)
+Use encrypted DNS (dns.adguard-dns.com) to block ads and trackers	使用加密 DNS (dns.adguard-dns.com) 拦截广告和追踪器
+Disable Ad Tracking	禁用广告追踪
+Set secure/limit_ad_tracking=1 to opt out of ad personalization	设置 secure/limit_ad_tracking=1 以退出个性化广告
+Hide Sensitive Lockscreen Content	隐藏锁屏敏感内容
+Hide private notification details on the lock screen	在锁屏上隐藏私密通知详情
+Extra-Wide Back Gesture	超宽返回手势区域
+Enable wider edge swipe zone for gesture back navigation	为手势返回导航启用更宽的边缘滑动区域
+Skip Immersive Mode Prompt	跳过沉浸模式提示
+Suppress full-screen confirmation dialogs inside games and videos	隐藏游戏和视频内的全屏确认对话框
+Extra Brightness Mode	额外亮度模式
+Unlock peak manual outdoor display brightness	解锁户外手动最高屏幕亮度
+Enhanced CPU Responsiveness	增强 CPU 响应速度
+Enable One UI high-responsiveness processing profile	启用 One UI 高响应处理配置文件
+Adaptive High Refresh Rate	自适应高刷新率
+Force One UI motion smoothness mode to High (2)	强制将 One UI 动态流畅度模式设为高 (2)
+Keep Wireless in Airplane Mode	飞行模式下保留无线连接
+Keep Wi-Fi, Bluetooth & NFC enabled when Airplane Mode turns on	开启飞行模式时保持 Wi-Fi、Bluetooth 和 NFC 开启
+System Window Blurs	系统窗口模糊
+Enable AOSP translucent window blur rendering	启用 AOSP 半透明窗口模糊渲染
+External Display Desktop Mode	外接显示器桌面模式
+Unlock desktop windowing on secondary HDMI/Miracast screens (pair with Force Resizeable & Freeform)	在外接 HDMI/Miracast 屏幕上解锁桌面窗口模式（需配合强制可调整大小与自由窗口）
+Force Peak 120Hz Refresh Rate	强制最高 120Hz 刷新率
+Lock min & peak refresh rate to 120Hz on supported panels	在支持的屏幕上将最低和最高刷新率锁定为 120Hz
+Force Resizeable & Freeform Windows	强制可调整大小与自由窗口
+Allow any app to open in split-screen or floating windows	允许任意应用以分屏或浮窗模式打开
+SkiaVK Vulkan UI Renderer	SkiaVK Vulkan 界面渲染器
+Switch HWUI 2D rendering pipeline to Vulkan	将 HWUI 2D 渲染管线切换至 Vulkan
+0.5× Expressive Animation Speed	0.5× 灵动动画速度
+Snappier window, transition & animator scales	更利落的窗口、过渡与动画程序缩放
+Android is blocking settings writes. Turn on "Disable permission monitoring" in Developer Options, reboot, then try again.	Android 正在阻止写入设置。请在开发者选项中开启“禁止权限监控”，重启后重试。
+command failed	命令执行失败
+{0}: the system ignored {1}	{0}：系统已忽略 {1}
+persist.sys.* requires root access on most ColorOS/OxygenOS builds.	在大多数 ColorOS/OxygenOS 版本上，persist.sys.* 需要 root 权限。
+The system ignored {0} (requires root on most builds).	系统已忽略 {0}（在大多数版本上需要 root 权限）。
+Max Perf	极致性能
+Balanced	均衡
+Gaming	游戏
+Battery	省电
+Stock	默认
+{0} ignored by system (HyperOS 3.1+ blocks persist.sys.* without root).	系统已忽略 {0}（HyperOS 3.1+ 在无 root 情况下阻止 persist.sys.*）。
+Failed to set {0} (may require root).	无法设置 {0}（可能需要 root 权限）。
+active	已激活
+{0} applied (CPU/GPU levels skipped — blocked on this build)	{0} 已应用（已跳过 CPU/GPU 等级——当前版本已阻止）
+{0} preset applied	已应用 {0} 预设
+AI dictation via the Essential Key and keyboard voice button (NTF_ESSENTIAL_VOICE). Reboot required.	通过 Essential Key 和键盘语音按钮进行 AI 听写 (NTF_ESSENTIAL_VOICE)。需要重启。
+Lightweight SystemUI blur flag from Phone (4a) (NTF_SUPPORT_BACKGROUND_BLUR_LITE). Reboot required.	来自 Phone (4a) 的轻量级 SystemUI 模糊标志 (NTF_SUPPORT_BACKGROUND_BLUR_LITE)。需要重启。
+Glass Panels	玻璃面板
+Control centre, notification shade, volume panel and power menu blur what is behind them. Combines Live Control Center blur with optional session-only Gauss blur.	控制中心、通知栏、音量面板和电源菜单将模糊其后方内容。结合实时控制中心模糊与可选的仅限当前会话高斯模糊。
+Glass tiles and cards get a bright edge highlight.	为玻璃磁贴和卡片添加明亮的边缘高光。
+cancelled	已取消
+Back Tap	轻敲背面
+Flip to DND	翻转开启 DND
+Motion Alert	移动警报
+Intruder Selfie	入侵者自拍
+SOS Emergency	SOS 紧急求助
+Notification Hub	通知中心
+App Freezer	应用冻结
+Temp Permissions	临时权限
+Charge Alarm	充电提醒
+Universal PiP	通用 PiP
+Volume Panel	音量面板
+Display Scaling	显示缩放
+Power Menu	电源菜单
+Paused for 10 minutes: it ran too often and may be looping	已暂停 10 分钟：触发过于频繁，可能陷入死循环
+Sub-flow recursion limit (5) reached	已达到子流程递归上限 (5)
+Skipped overlapping run	已跳过重叠运行
+Execution error	执行出错
+Flow '{0}' failed	流程“{0}”执行失败
+Did not succeed. The step has no parameter ({0})	执行失败。该步骤缺少参数 ({0})
+The action did not succeed	操作未成功
+Spectra Flow	Spectra 流程
+Charger connected	充电器已连接
+Charger disconnected	充电器已断开
+Battery low	电量低
+Battery okay again	电量恢复正常
+Battery drops below %	电量低于 %
+Percent (1-99), e.g. 20	百分比 (1-99)，例如 20
+Battery reaches above %	电量高于 %
+Percent (1-100), e.g. 80	百分比 (1-100)，例如 80
+Screen turns on	屏幕亮起
+Device	设备
+Screen turns off	屏幕关闭
+Device unlocked	设备已解锁
+Airplane mode toggled	飞行模式已切换
+Wi-Fi connected	Wi-Fi 已连接
+Optional SSID filter (blank = any)	可选 SSID 筛选（留空 = 任意）
+Wi-Fi disconnected	Wi-Fi 已断开
+Bluetooth device connected	Bluetooth 设备已连接
+Bluetooth device disconnected	Bluetooth 设备已断开
+Wired headset plugged in	有线耳机已插入
+Audio	音频
+Wired headset unplugged	有线耳机已拔出
+Ringer mode changed	响铃模式已更改
+App opened	应用已打开
+Apps & Time	应用与时间
+Package name filter (blank = any)	包名筛选（留空 = 任意）
+Notification received	收到通知
+Package or keyword (blank = any)	包名或关键词（留空 = 任意）
+Time of day (HH:MM)	当天时间 (HH:MM)
+24h time, e.g. 22:30	24 小时制时间，例如 22:30
+NFC tag scanned	扫描到 NFC 标签
+NFC & Tags	NFC 与标签
+Tag UID or NDEF payload (blank = any)	标签 UID 或 NDEF 载荷（留空 = 任意）
+Device booted	设备已开机
+USB / OTG connected	USB / OTG 已连接
+USB / OTG disconnected	USB / OTG 已断开
+Hotspot turned on	热点已开启
+Hotspot turned off	热点已关闭
+VPN connected	VPN 已连接
+VPN disconnected	VPN 已断开
+Phone shaken	摇晃手机
+Sensors	传感器
+Proximity sensor waved	挥手触发距离传感器
+Flipped face down	手机翻转朝下
+Battery temp above °C	电池温度高于 °C
+Celsius, e.g. 40	摄氏度，例如 40
+App closed	应用已关闭
+Package name filter	包名筛选
+App installed	应用已安装
+App uninstalled	应用已卸载
+Custom broadcast intent	自定义广播 Intent
+Scripting	脚本
+Intent action string	Intent 操作字符串
+Quick Settings tile clicked	快捷设置磁贴被点击
+Tile label or ID	磁贴标签或 ID
+Back Tap gesture	轻敲背面手势
+Gestures	手势
+Twist gesture	扭转手势
+Flip-to-DND gesture	翻转开启 DND 手势
+Wrong unlock attempt	解锁尝试失败
+Security	安全
+Charge limit reached	达到充电限制
+SIM card changed	SIM 卡已更换
+Entered geofence	进入地理围栏
+Geofence name	地理围栏名称
+Exited geofence	离开地理围栏
+Exact time of day	当天精确时间
+Every N minutes	每隔 N 分钟
+Interval in minutes	间隔分钟数
+Bluetooth device by name	按名称指定 Bluetooth 设备
+Device name filter	设备名称筛选
+Charger type changed	充电器类型已更改
+AC, USB, or WIRELESS	AC、USB 或 WIRELESS
+Media playback started	媒体开始播放
+Media playback stopped	媒体停止播放
+Cell network type changed	蜂窝网络类型已更改
+5G, 4G, 3G, etc.	5G、4G、3G 等
+Manual / Shortcut only	仅限手动/快捷方式
+Battery below %	电量低于 %
+Percent (1-100), e.g. 30	百分比 (1-100)，例如 30
+Battery at or above %	电量高于或等于 %
+Percent (0-100), e.g. 80	百分比 (0-100)，例如 80
+Device is charging	设备正在充电
+Device is not charging	设备未在充电
+Time between (HH:MM-HH:MM)	时间段 (HH:MM-HH:MM)
+Wi-Fi is connected	Wi-Fi 已连接
+Wi-Fi SSID equals	Wi-Fi SSID 等于
+Network name (SSID)	网络名称 (SSID)
+Screen is on	屏幕已亮起
+Headset is plugged in	已插入耳机
+Dark theme is on	深色主题已开启
+Shizuku / ADB is ready	Shizuku / ADB 已就绪
+Foreground app is	前台应用为
+Package name	包名
+Bluetooth is connected	Bluetooth 已连接
+Airplane mode is on	飞行模式已开启
+Battery saver is on	省电模式已开启
+NFC is enabled	NFC 已启用
+Day of week is	星期几为
+e.g. MON,TUE,WED	例如 MON,TUE,WED
+Variable equals	变量等于
+Variable contains	变量包含
+App is frozen	应用已冻结
+Inside geofence	位于地理围栏内
+Charger type is	充电器类型为
+Screen is locked	屏幕已锁定
+Media is playing	正在播放媒体
+App is running	应用正在运行
+Turn Wi-Fi on (Shizuku)	开启 Wi-Fi (Shizuku)
+Turn Wi-Fi off (Shizuku)	关闭 Wi-Fi (Shizuku)
+Turn Mobile Data on (Shizuku)	开启移动数据 (Shizuku)
+Turn Mobile Data off (Shizuku)	关闭移动数据 (Shizuku)
+Turn Bluetooth on (Shizuku)	开启 Bluetooth (Shizuku)
+Turn Bluetooth off (Shizuku)	关闭 Bluetooth (Shizuku)
+Turn NFC on (Shizuku)	开启 NFC (Shizuku)
+Turn NFC off (Shizuku)	关闭 NFC (Shizuku)
+Airplane mode on (Shizuku)	开启飞行模式 (Shizuku)
+Airplane mode off (Shizuku)	关闭飞行模式 (Shizuku)
+Dark theme on (Shizuku)	开启深色主题 (Shizuku)
+Dark theme off (Shizuku)	关闭深色主题 (Shizuku)
+Battery Saver on (Shizuku)	开启省电模式 (Shizuku)
+Battery Saver off (Shizuku)	关闭省电模式 (Shizuku)
+Auto-rotate on	开启自动旋转
+Auto-rotate off	关闭自动旋转
+Night Light on	开启夜览
+Night Light off	关闭夜览
+Extra dim on	开启极暗
+Extra dim off	关闭极暗
+Set brightness %	设置亮度 %
+Percent (0-100)	百分比 (0-100)
+Adaptive brightness on	开启自适应亮度
+Adaptive brightness off	关闭自适应亮度
+Turn flashlight on	开启手电筒
+Turn flashlight off	关闭手电筒
+Ringer: sound	响铃：声音
+Audio & Media	音频与媒体
+Ringer: vibrate	响铃：振动
+Ringer: silent	响铃：静音
+Do Not Disturb on	开启勿扰模式
+Do Not Disturb off	关闭勿扰模式
+Set media volume %	设置媒体音量 %
+Volume percent (0-100)	音量百分比 (0-100)
+Set ring volume %	设置铃声音量 %
+Set alarm volume %	设置闹钟音量 %
+Media: Play / Pause	媒体：播放/暂停
+Media: Next track	媒体：下一曲
+Media: Previous track	媒体：上一曲
+Press Home	按下主屏幕键
+Press Back	按下返回键
+Open Recents	打开最近任务
+Take screenshot	截取屏幕
+Open Spectra Control Center	打开 Spectra 控制中心
+Open Spectra Power Menu	打开 Spectra 电源菜单
+Tap screen (x,y)	点击屏幕 (x,y)
+Coordinates, e.g. 540,1200	坐标，例如 540,1200
+Swipe screen (x1,y1,x2,y2,ms)	滑动屏幕 (x1,y1,x2,y2,ms)
+Wait (delay)	等待（延迟）
+Seconds, e.g. 3 or 0.5	秒数，例如 3 或 0.5
+Set clipboard text	设置剪贴板文本
+Text (supports %BATTERY, %TIME, %APP, etc.)	文本（支持 %BATTERY、%TIME、%APP 等）
+Duration in ms, e.g. 120	持续时间（ms），例如 120
+Show toast	显示 Toast 提示
+Message (supports %VAR variables)	消息（支持 %VAR 变量）
+Show notification	显示通知
+Text (supports %VAR variables)	文本（支持 %VAR 变量）
+Launch app	启动应用
+Apps & Web	应用与网页
+Package name, e.g. com.spotify.music	包名，例如 com.spotify.music
+Freeze app	冻结应用
+Package name, e.g. com.instagram.android	包名，例如 com.instagram.android
+Unfreeze app	解冻应用
+Freeze app group	冻结应用组
+Group name or ID	组名称或 ID
+Unfreeze app group	解冻应用组
+Launch activity	启动 Activity
+Component, e.g. com.android.settings/.Settings	组件，例如 com.android.settings/.Settings
+Open URL	打开网址
+URL, e.g. https://example.com	网址，例如 https://example.com
+HTTP GET webhook	HTTP GET Webhook
+URL (stores body in %HTTP_RESP)	网址（响应正文存入 %HTTP_RESP）
+HTTP POST webhook	HTTP POST Webhook
+Force-stop app (Shizuku)	强行停止应用 (Shizuku)
+Clear app cache (Shizuku)	清除应用缓存 (Shizuku)
+Set global setting (Shizuku)	设置全局设置 (Shizuku)
+Set secure setting (Shizuku)	设置安全设置 (Shizuku)
+Set system setting (Shizuku)	设置系统设置 (Shizuku)
+Send keyevent (Shizuku)	发送按键事件 (Shizuku)
+Keycode, e.g. 26 (power), 3 (home)	键码，例如 26（电源）、3（主屏幕）
+Tap screen (Shizuku)	点击屏幕 (Shizuku)
+Type text (Shizuku)	输入文本 (Shizuku)
+Text (supports %VAR)	文本（支持 %VAR）
+Speak text aloud (TTS)	朗读文本 (TTS)
+Message (supports %VAR)	消息（支持 %VAR）
+Send broadcast intent	发送广播 Intent
+Set screen timeout (sec)	设置屏幕超时（秒）
+Seconds, e.g. 30, 60, 300	秒数，例如 30、60、300
+Set animation scale	设置动画缩放
+Scale, e.g. 0, 0.5, 1.0	缩放比例，例如 0、0.5、1.0
+Run another flow	运行其他流程
+Flow name or ID	流程名称或 ID
+Set global variable	设置全局变量
+Stop this flow	停止此流程
+Toggle flashlight	切换手电筒
+Toggle Do Not Disturb	切换勿扰模式
+Toggle Wi-Fi (Shizuku)	切换 Wi-Fi (Shizuku)
+Toggle Bluetooth (Shizuku)	切换 Bluetooth (Shizuku)
+Toggle Hotspot (Shizuku)	切换热点 (Shizuku)
+Run shell command (Shizuku)	运行 Shell 命令 (Shizuku)
+Command (supports %VAR variables)	命令（支持 %VAR 变量）
+No actions	无操作
+{0} + {1} more	{0} + 另 {1} 项
+Bedtime Quiet Mode (23:00)	睡前安静模式 (23:00)
+Bedtime mode enabled at %TIME	已在 %TIME 开启睡前模式
+Freeze social apps when I sleep	睡觉时冻结社交应用
+NFC: Car Dock Mode	NFC：车载底座模式
+Car mode enabled	已开启车载模式
+NFC: Nightstand Sleep Mode	NFC：床头睡眠模式
+Shake to Toggle Flashlight	摇晃切换手电筒
+Home Wi-Fi (Ringer Normal, Data Off)	家庭 Wi-Fi（响铃正常，关闭数据）
+Home	家庭
+College Wi-Fi (Vibrate & DND)	校园 Wi-Fi（振动与 DND）
+College	校园
+YouTube Comfort (Long Timeout)	YouTube 舒适模式（长亮屏）
+Notification → ntfy Webhook	通知 → ntfy Webhook
+Hotspot Auto-Off (15 min)	热点自动关闭（15 分钟）
+Night Routine	夜间日常
+Battery Overheat Alert (>42°C)	电池过热警报 (>42°C)
+Battery temperature high (%TEMP°C)	电池温度过高 (%TEMP°C)
+Headphones Music Ready	耳机音乐就绪
+Battery 80% Charge Alert	电池 80% 充电提醒
+Battery reached %BATTERY% — unplug to protect battery health	电量已达 %BATTERY% —— 请拔下充电器以保护电池健康
+Low Battery Power Saver (<20%)	低电量省电模式 (<20%)
+Power saver enabled at %BATTERY%	已在 %BATTERY% 开启省电模式
+Screen Off Cleanup	息屏清理
+Desk Tag — Focus Mode	办公桌标签 — 专注模式
+Bedside Tag — Sleep	床头标签 — 睡眠
+Car Mount — Drive Mode	车载支架 — 驾驶模式
+Front Door — Home Entry	玄关门标签 — 回家
+Gym Locker — Workout	健身房储物柜 — 锻炼
+Guest Tag — Share Wi-Fi	访客标签 — 分享 Wi-Fi
+Continue	继续
+Stop flow	停止流程
+Retry, then continue	重试后继续
+Log it and carry on	记录日志并继续执行
+Stop the flow	停止流程
+Retry up to {0} more time(s), then carry on	最多重试 {0} 次后继续执行
+Shizuku is not running	Shizuku 未运行
+The Spectra accessibility service is not enabled	未启用 Spectra 无障碍服务
+Stopped by STOP_FLOW	已被 STOP_FLOW 停止
+Completed {0} step(s)	已完成 {0} 个步骤
+skipped	已跳过
+failed	失败
+ (+{0} more)	（另外 {0} 项）
+Step {0} '{1}' {2}{3}{4}	步骤 {0}“{1}”{2}{3}{4}
+{0}. Flow stopped.	{0}。流程已停止。
+NFC tag read: {0}	已读取 NFC 标签：{0}
+Screen	屏幕
+Needs Shizuku	需要 Shizuku
+No data	无数据
+Measuring…	测量中…
+Live FPS Monitor	实时 FPS 监视器
+Live FPS Monitor active	实时 FPS 监视器已开启
+Tap Turn Off to hide the floating FPS overlay	点击“关闭”以隐藏悬浮 FPS 叠加层
+Turn Off	关闭
+Protected: Spectra add-on	受保护：Spectra 插件
+Protected: current default app (dialer, SMS or assistant)	受保护：当前默认应用（拨号、短信或语音助手）
+Shizuku or ADB is not ready	Shizuku 或 ADB 未就绪
+force-stop failed	强行停止失败
+Frozen	已冻结
+Unfrozen	已解冻
+Connection lost, batch stopped	连接断开，批量操作已停止
+frozen	已冻结
+Unfreeze & open {0}	解冻并打开 {0}
+Freeze {0}	冻结 {0}
+Froze {0}	已冻结 {0}
+No group	无分组
+Failed to start hotspot across all strategies	所有策略均无法开启热点
+Failed to stop hotspot across all strategies	所有策略均无法关闭热点
+{0} failed unlock attempts	{0} 次解锁尝试失败
+Intruder Selfie is on	入侵者自拍已开启
+Tap to re-arm Intruder Selfie	点击以重新布防入侵者自拍
+Until I turn it off (max 2 h)	直到我关闭（最长 2 小时）
+1 hour	1 小时
+2 hours	2 小时
+Keep Screen On — Duration	保持屏幕常亮 — 持续时间
+Tap to enable	点击开启
+Active — up to 2h	已激活 — 最长 2 小时
+Active — {0}m	已激活 — {0} 分钟
+Active — {0}h	已激活 — {0} 小时
+Insecure download URL	不安全的下载网址
+Invalid APK package	无效的 APK 安装包
+Unexpected package: {0}	意外的包名：{0}
+Add-on APK version ({0}) is outdated	插件 APK 版本 ({0}) 已过时
+Cannot verify main app signature	无法验证主应用签名
+Add-on signing certificate does not match Spectra	插件签名证书与 Spectra 不匹配
+Could not start installer	无法启动安装程序
+Installation cancelled	安装已取消
+Installation failed ({0})	安装失败 ({0})
+Widget Drawer	小部件抽屉
+Close drawer	关闭抽屉
+No drawer widgets added yet.\nAdd widgets in Lock Screen Widgets settings.	尚未添加抽屉小部件。\n请在锁屏小部件设置中添加。
+Drag to move · {0}dp	拖动移动 · {0}dp
+Narrower	更窄
+Wider	更宽
+Lock frame	锁定边框
+Done	完成
+Now Playing	正在播放
+Tap play	点击播放
+Pixel Media	Pixel 媒体
+None set	未设置
+Quick Note	快捷便签
+Tap to jot…	点击记下…
+Drawer	抽屉
+Tap to interact	点击互动
+Widget unavailable	小部件不可用
+Allow	允许
+Ignore	忽略
+Deny	拒绝
+Music Leveler Active	音乐均衡器已开启
+Visualizing audio levels	正在可视化音频电平
+Snooze 15 min	暂停 15 分钟
+Snooze 1 hour	暂停 1 小时
+Snooze 4 hours	暂停 4 小时
+Could not apply rule to {0}	无法将规则应用至 {0}
+Could not save history	无法保存历史记录
+Failed to update disable_window_blurs	无法更新 disable_window_blurs
+OLED Pixel Saver	OLED 像素省电
+Keeps the AMOLED subpixel saver overlay active	保持 AMOLED 子像素省电叠加层开启
+OLED Pixel Saver Active	OLED 像素省电已开启
+Subpixel grid is active to reduce OLED power draw.	子像素网格已激活，以降低 OLED 功耗。
+Share screenshot	分享截图
+Share	分享
+Duress PIN entered in Fake Shutdown	在模拟关机中输入了胁迫 PIN
+Incorrect PIN	PIN 不正确
+Exit Fake Shutdown	退出模拟关机
+Power off	关机
+Tap again to turn off your phone	再次点击以关闭手机
+Test mode · auto-exits in 3 min	测试模式 · 3 分钟后自动退出
+Powering off…	正在关机…
+Powering off	正在关机
+0% · Shutting down…	0% · 正在关机…
+Enter PIN to exit	输入 PIN 以退出
+Biometric	生物识别
+Backspace	退格
+accessibility service is off	无障碍服务已关闭
+no Shizuku or root	无 Shizuku 或 root 权限
+This screen is protected, so the menu uses a plain dim background.	此屏幕受保护，因此菜单使用纯色变暗背景。
+Could not blur the background ({0}). Using a plain dim instead.	无法模糊背景 ({0})，已改用纯色变暗背景。
+screenshot decode failed	截图解码失败
+accessibility screenshot error {0}	无障碍截图错误 {0}
+accessibility screenshot unavailable	无障碍截图不可用
+shell screencap failed	Shell 截屏失败
+Could not show the power menu: {0}	无法显示电源菜单：{0}
+window was refused	窗口被拒绝
+System power menu	系统电源菜单
+Power off?	确定关机？
+Restart?	确定重启？
+Your phone will shut down.	您的手机即将关机。
+Your phone will restart now.	您的手机即将重新启动。
+Restart	重启
+Lock needs Shizuku (start it and grant access) or root	锁定需要 Shizuku（请启动并授权）或 root 权限
+Power off needs Shizuku (start it and grant access) or root	关机需要 Shizuku（请启动并授权）或 root 权限
+Restart needs Shizuku (start it and grant access) or root	重启需要 Shizuku（请启动并授权）或 root 权限
+The phone did not accept the command{0}	手机未接受该命令{0}
+No dialer app found to open the emergency dialer	未找到可用于打开紧急拨号的拨号应用
+Turn on the Spectra accessibility service or allow "Display over other apps" to show the power menu.	请开启 Spectra 无障碍服务或允许“显示在其他应用上层”以显示电源菜单。
+Could not start the power menu: {0}	无法启动电源菜单：{0}
+not set	未设置
+Turn on the Spectra accessibility service first. Cover system menu cannot work without it.	请先开启 Spectra 无障碍服务，否则“覆盖系统菜单”无法工作。
+Cover system menu is on.	覆盖系统菜单已开启。
+Cover system menu is on, but Spectra has not learned your phone's power dialog yet. Use "Learn power dialog" below.	覆盖系统菜单已开启，但 Spectra 尚未学习您手机的电源对话框。请使用下方的“学习电源对话框”。
+Power menu trigger is off. The system power menu is unchanged.	电源菜单触发已关闭。系统电源菜单保持不变。
+Assistant mode needs Shizuku (running, with access granted) or root to change the power button setting. Nothing was changed.	助手模式需要 Shizuku（运行中且已授权）或 Root 权限以更改电源键设置。未做任何更改。
+Could not read the current power button setting, so it was left alone.	无法读取当前电源键设置，已保持不变。
+The phone refused to change the power button setting. Nothing was changed.	手机拒绝更改电源键设置。未做任何更改。
+This phone ignored the power button setting (it still reads {0}). Assistant mode cannot work here. Try Cover system menu instead.	此手机忽略了电源键设置（读取结果仍为 {0}）。助手模式无法在此设备上工作，请改用“覆盖系统菜单”。
+Assistant mode is on. Long-press the power button to test it.	助手模式已开启。长按电源键进行测试。
+Power button is set to the assistant action. Now pick Spectra as your default digital assistant (setup card below), otherwise a long press opens your current assistant instead.	电源键已设为助手操作。现在请在下方设置卡片中将 Spectra 设为默认数字助手，否则长按仍会打开当前助手。
+(remove the key)	（移除此键）
+Could not restore your original power button setting because Shizuku or root is not available. Start Shizuku and try again, or run: {0}	无法恢复原电源键设置，因为 Shizuku 或 Root 不可用。请启动 Shizuku 后重试，或运行：{0}
+Could not restore the original power button setting {0}. Try again, or run: {1}	无法恢复原电源键设置 {0}。请重试，或运行：{1}
+The phone did not keep the restored power button setting (reads {0}). Run: {1}	手机未保留已恢复的电源键设置（当前为 {0}）。请运行：{1}
+Could not read usage events	无法读取使用情况事件
+Shizuku is not running or permission is not granted	Shizuku 未运行或未授予权限
+Property reads back as '{0}' after applying {1}	应用 {1} 后，属性回读为 '{0}'
+Matrix Rain	矩阵雨
+Floating Orbs	悬浮光球
+Deep Space	深空
+Ocean Wave	海浪
+Percent	百分比
+Thin	细体
+Light	轻体
+Bold	粗体
+Breathe	呼吸
+Static	静态
+Your phone was unplugged while locked.	您的手机在锁屏时被拔掉了充电器。
+Could not play alarm	无法播放警报
+Enhanced open	增强开放
+Not supported (enterprise/WEP)	不支持（企业/WEP）
+5G SA only	仅 5G SA
+4G only	仅 4G
+Shizuku command could not run	无法运行 Shizuku 命令
+Could not read the mode back	无法回读模式
+saved network not restored: Shizuku unavailable	未恢复已保存的网络：Shizuku 不可用
+Locked · {0}	已锁定 · {0}
+Locked · waiting for Android to switch	已锁定 · 等待 Android 切换
+Locked · not connected	已锁定 · 未连接
+Fallback · normal Wi-Fi	回退 · 普通 Wi-Fi
+Starting	正在启动
+password rejected for {0}	{0} 密码被拒绝
+Starting…	正在启动…
+Lock turned off: Android didn't let BandLock run in the background. Open BandLock to turn it on again.	锁定已关闭：Android 不允许 BandLock 在后台运行。请打开 BandLock 重新开启。
+No networks	无网络
+Signal Lock status	信号锁定状态
+Signal Lock alerts	信号锁定警报
+Signal Lock	信号锁定
+Wrong password for {0}. Remove it and add it again.	{0} 密码错误。请移除后重新添加。
+{0}: {1} not usable, using normal Wi-Fi for now.	{0}：{1} 不可用，暂时使用普通 Wi-Fi。
+Not running	未运行
+Needs permission	需要权限
+Ready	就绪
+none	无
+Battery is critically low{0}.	电量严重不足{0}。
+Location: https://maps.google.com/?q={0},{1}	位置：https://maps.google.com/?q={0},{1}
+Last known location: https://maps.google.com/?q={0},{1}	最后已知位置：https://maps.google.com/?q={0},{1}
+Location: unavailable	位置：不可用
+EMERGENCY SOS from Spectra.	来自 Spectra 的紧急 SOS。
+EMERGENCY SOS from Spectra: {0}	来自 Spectra 的紧急 SOS：{0}
+SOS not sent	SOS 未发送
+Add an SOS contact in Privacy & Standby Guard.	请在“隐私与待机守护”中添加 SOS 联系人。
+SOS sent to {0} contact(s)	SOS 已发送给 {0} 位联系人
+Send SOS now	立即发送 SOS
+Tap to send your emergency message.	点按以发送您的紧急消息。
+SOS alert copied to clipboard	SOS 警报已复制到剪贴板
+SIM card removed	SIM 卡已移除
+Earpiece	听筒
+Wired Headset	有线耳麦
+Headphones	耳机
+Line Analog	模拟线路
+Line Digital	数字线路
+BT Call	Bluetooth 通话
+BT Audio	Bluetooth 音频
+USB Audio	USB 音频
+Telephony	电话音频
+Aux	Aux
+Bus	总线
+Hearing Aid	助听器
+Remote Submix	远程子混音
+BLE Audio	BLE 音频
+Output {0}	输出 {0}
+SoundMaster Active	SoundMaster 已激活
+Routing per-app audio streams	正在路由分应用音频流
+Brown Noise	棕噪声
+Deep warm rumble for deep focus	低沉温暖的隆隆声，助您深度专注
+Pink Noise	粉噪声
+Balanced natural rain-like masking	均衡自然的雨声级掩蔽
+White Noise	白噪声
+Crisp full-spectrum sound masking	清晰的全频谱声音掩蔽
+40 Hz Gamma	40 Hz 伽马波
+Binaural 200/240 Hz alertness	双耳 200/240 Hz 提神醒脑
+10 Hz Alpha	10 Hz 阿尔法波
+Binaural 180/190 Hz calm flow	双耳 180/190 Hz 平静心流
+4 Hz Theta	4 Hz 西塔波
+Binaural 140/144 Hz deep rest	双耳 140/144 Hz 深度休息
+Lock Screen Studio	锁屏工作室
+Notification Studio	通知工作室
+Status Bar Studio	状态栏工作室
+Volume Studio	音量工作室
+Gesture Studio	手势工作室
+Performance Studio	性能工作室
+Multitasking Studio	多任务工作室
+Theme Studio	主题工作室
+All devices	所有设备
+Battery percentage	电池百分比
+Lock screen notifications	锁屏通知
+Always-on display	息屏显示
+Lock and unlock sounds	锁屏与解锁提示音
+Pop-up notifications	弹出通知
+Notification badges	通知角标
+Touch sounds	触摸提示音
+Touch vibration	触摸振动
+Show taps	显示点按操作
+Animation speed	动画速度
+Fast	快
+Refresh rate	刷新率
+Clock seconds	时钟秒数
+Hide status bar icons	隐藏状态栏图标
+All three	全部三项
+Extra brightness	额外亮度
+Motion smoothness	动态流畅度
+Standard	标准
+High	高
+Enhanced CPU responsiveness	增强 CPU 响应速度
+Modes	模式
+Battery saver	省电模式
+Battery saver (old)	省电模式（旧版）
+Screen cast	投屏
+Microphone access	麦克风访问
+QR code scanner	二维码扫描器
+Work apps	工作应用
+Data saver	流量节省程序
+Location (old)	位置（旧版）
+Data saver (old)	流量节省程序（旧版）
+User switcher	用户切换器
+Re-applied {0} of {1} kept settings	已重新应用 {0}/{1} 项保留设置
+ after a SystemUI restart	在 SystemUI 重启后
+. Failed: 	。失败：
+Other	其他
+Status bar	状态栏
+Quick Settings	快捷设置
+UI & gestures	界面与手势
+Developer	开发者
+Cellular & SMS	蜂窝网络与短信
+Tethering	网络共享
+Airplane-mode radios	飞行模式无线电
+Storage	存储
+Power & night mode	电源与夜间模式
+Needs Android API {0} or newer (this phone is API {1}).	需要 Android API {0} 或更高版本（当前手机为 API {1}）。
+Removed after Android API {0}; this phone (API {1}) ignores it.	在 Android API {0} 后已移除；当前手机（API {1}）会忽略它。
+Only works on {0}; this phone is {1}.	仅适用于 {0}；当前手机为 {1}。
+Clock	时钟
+Mobile signal	移动信号
+Rotation	旋转
+Sensors off	传感器关闭
+Speakerphone	扬声器
+Volume / vibrate	音量 / 振动
+Pick which icons SystemUI hides	选择 SystemUI 要隐藏的图标
+Samsung and some OEM skins ignore part or all of this list.	三星和部分 OEM 皮肤会忽略部分或全部列表项。
+Show seconds in the status bar clock	在状态栏时钟中显示秒数
+Pixel/AOSP. Many OEM clocks ignore it.	Pixel/AOSP 适用。许多 OEM 时钟会忽略此项。
+Show the battery percent next to the icon	在电池图标旁显示百分比
+Clock position (One UI)	时钟位置（One UI）
+Move the status bar clock	移动状态栏时钟
+Left	左侧
+Middle	居中
+Right	右侧
+Quick Settings tiles	快捷设置磁贴
+Reorder, add or remove system tiles, including app tiles	重新排序、添加或移除系统磁贴（含应用磁贴）
+Samsung, Xiaomi and ColorOS keep their own tile lists and may override this.	三星、小米和 ColorOS 维护各自的磁贴列表，可能会覆盖此设置。
+Header tile count	顶部磁贴数量
+Tiles in the collapsed Quick Settings row	收起的快捷设置栏中的磁贴数
+Older AOSP builds read this; Android 13+ Pixel layouts mostly ignore it.	较旧的 AOSP 版本读取此项；Android 13+ Pixel 布局大多会忽略。
+Fancy expand animation	灵动展开动画
+Animated tile movement when pulling down	下拉时的动态磁贴位移效果
+Move whole rows	整行移动
+Header animation moves full rows of tiles	顶部动画整行移动磁贴
+Tile rows (One UI)	磁贴行数（One UI）
+Rows of tiles in the expanded panel	展开面板中的磁贴行数
+Tile columns (One UI)	磁贴列数（One UI）
+Columns of tiles in the expanded panel	展开面板中的磁贴列数
+Heads-up notifications	悬浮通知
+Pop-up banners for new notifications	新通知的弹出横幅
+Heads-up snooze length	悬浮通知推迟时长
+How long a swiped-up banner stays snoozed	上滑横幅后保持推迟的时间
+Full Do Not Disturb panel	完整勿扰面板
+Show the detailed DND options in the volume dialog	在音量对话框中显示详细的 DND 选项
+Notification snooze times	通知推迟时间
+Format: default=60,options_array=15:30:60:120 (minutes)	格式：default=60,options_array=15:30:60:120（分钟）
+Screen timeout	屏幕超时
+Turn the screen off after	无操作后熄屏时间
+15 seconds	15 秒
+30 seconds	30 秒
+1 minute	1 分钟
+2 minutes	2 分钟
+5 minutes	5 分钟
+10 minutes	10 分钟
+30 minutes	30 分钟
+Lock after screen off	熄屏后锁定
+Delay before the phone locks	手机锁定前的延迟
+Immediately	立即
+5 seconds	5 秒
+Battery saver trigger	省电模式触发电量
+Auto battery saver at this level (0 = off)	达到此电量时自动开启省电模式（0 = 关闭）
+Font scale	字体缩放
+System text size beyond the Settings presets	超出系统设置预设的文字大小
+Locked rotation	锁定旋转方向
+Orientation used when auto-rotate is off	关闭自动旋转时使用的方向
+Portrait	竖屏
+Landscape	横屏
+Upside down	倒置竖屏
+Reverse landscape	反向横屏
+Show touches	显示触摸
+Draw a dot where you touch	在触摸位置绘制圆点
+Brightness level	亮度等级
+Manual brightness (turns adaptive off on some phones)	手动亮度（在部分手机上会关闭自动亮度）
+Some OEMs use a wider range (up to 4095) and clamp this value.	部分 OEM 使用更宽的范围（最高 4095）并会限制此值。
+Long-press delay	长按延迟
+Time before a press counts as long-press	按住判定为长按所需时间
+Back gesture width (left)	返回手势宽度（左侧）
+Sensitivity of the left edge	左边缘敏感度
+Pixel/AOSP gesture navigation only.	仅限 Pixel/AOSP 手势导航。
+Back gesture width (right)	返回手势宽度（右侧）
+Sensitivity of the right edge	右边缘敏感度
+New Internet panel flag	新版互联网面板开关
+settings_provider_model feature flag	settings_provider_model 功能开关
+Window animation scale	窗口动画缩放
+Transition animation scale	过渡动画缩放
+Animator duration scale	动画程序时长缩放
+Safe headphone volume warning	安全耳机音量警告
+State of the loud-volume warning	高音量警告的状态
+Inactive (warn again later)	未激活（稍后再警告）
+Regions with hearing rules (EU) re-arm it after reboot or 20 h of listening.	有听力规范的地区（欧盟）会在重启或收听 20 小时后重新启用。
+Freeform windows	自由窗口
+Allow apps in floating windows	允许应用以悬浮窗口运行
+Default install location	默认安装位置
+Automatic	自动
+Internal	内部存储
+External / SD	外部 / SD 卡
+USB debugging	USB 调试
+Turning this off stops wireless ADB and Shizuku started by ADB	关闭此项会停止无线 ADB 和由 ADB 启动的 Shizuku
+Wireless debugging	无线调试
+Turning this off cuts Spectra's own ADB link	关闭此项会断开 Spectra 自身的 ADB 连接
+Premium SMS confirmation	付费短信确认
+Ask before sending to short codes	发送到短代码号码前询问
+SMS send limit	短信发送限制
+Messages allowed per interval before a warning	触发警告前每个时间间隔允许的条数
+SMS limit interval	短信限制间隔
+Require DUN APN	需要 DUN APN
+Carrier tethering APN check (0 lets tethering use your normal APN)	运营商网络共享 APN 检查（0 表示允许使用常规 APN）
+Many carriers enforce this on the network side; the switch may change nothing.	许多运营商在网络端强制检查，此开关可能无效。
+Disable tethering offload	禁用网络共享卸载
+Turn off hardware offload (fixes some hotspot drops)	关闭硬件卸载（可修复部分热点断连）
+Radios turned off by airplane mode	飞行模式关闭的无线电
+Comma list: cell,bluetooth,wifi,nfc,wimax	逗号列表：cell,bluetooth,wifi,nfc,wimax
+Radios you can re-enable in airplane mode	飞行模式下可重新启用的无线电
+Comma list	逗号列表
+Low-storage warning	低存储警告
+Warn when free space drops below this percent	可用空间低于此百分比时发出警告
+Stay awake while plugged in	充电时保持常亮
+Any charger	任意充电器
+Any charger or dock	任意充电器或底座
+Dark theme mode	深色主题模式
+Custom schedule	自定义时间表
+Takes effect on the next UI-mode change or reboot on some phones.	在部分手机上下次界面模式切换或重启后生效。
+Left lock-screen shortcut	左侧锁屏快捷方式
+Component name (pkg/cls)	组件名（pkg/cls）
+Android 12+ replaced this with its own shortcut picker.	Android 12+ 已将其替换为自带的快捷方式选择器。
+Right lock-screen shortcut	右侧锁屏快捷方式
+Lock-screen shortcuts (One UI)	锁屏快捷方式（One UI）
+Samsung shortcut string, e.g. pkg/cls;pkg/cls	三星快捷方式字符串，如 pkg/cls;pkg/cls
+Android API	Android API
+Shizuku shell	Shizuku shell
+Wireless ADB shell	无线 ADB shell
+Root shell	Root shell
+No access	无权限
+Applied via {0}	已通过 {0} 应用
+Your phone ignored it (now {0}, wanted {1})	手机已忽略（当前 {0}，期望 {1}）
+unexpected error	意外错误
+invalid key name	无效的键名
+value too long	值过长
+needs Shizuku, wireless ADB, root or WRITE_SECURE_SETTINGS for {0}/{1}	需要 Shizuku、无线 ADB、Root 或 {0}/{1} 的 WRITE_SECURE_SETTINGS 权限
+nothing to undo	无内容可撤销
+no backup for this key	此键无备份
+Foreground Service	前台服务
+Running	运行中
+Foreground	前台
+Service	服务
+Perceptible	可感知
+Cached	已缓存
+Background	后台
+Could not revoke {0} from {1} yet	尚无法从 {1} 撤销 {0}
+Waiting for trial theme/font/wallpaper...	等待试用主题/字体/壁纸…
+Applying on {0}	正在 {0} 上应用
+Patched {0}	已修补 {0}
+Patch failed — check Shizuku permission	修补失败 — 请检查 Shizuku 权限
+Trial	试用
+Theme: {0}	主题：{0}
+Font: {0}	字体：{0}
+Live Wallpaper	动态壁纸
+Active Item	当前项目
+Spectra Armed	Spectra 已就绪布防
+Arm Spectra	布防 Spectra
+Tap to set up Shizuku	点按设置 Shizuku
+Volume Boost	音量增强
+Shake Torch	摇一摇手电筒
+Twist Camera	翻转手腕相机
+Soundscapes	音景
+Tap to play	点按播放
+Couldn't change {0}	无法更改 {0}
+Mono Audio	单声道音频
+Show Taps	显示点按
+Tap to enter PiP	点按进入 PiP
+Clean Caches	清理缓存
+Tap to trim	点按清理
+Trimming…	正在清理…
+App caches trimmed	已清理应用缓存
+Cache trim failed	缓存清理失败
+Switching…	正在切换…
+Failed – tap to retry	失败 – 点按重试
+Vulkan · tap for OpenGL	Vulkan · 点按切换为 OpenGL
+OpenGL · tap for Vulkan	OpenGL · 点按切换为 Vulkan
+System default · tap for Vulkan	系统默认 · 点按切换为 Vulkan
+GPU Renderer	GPU 渲染器
+Ask anything	随意提问
+Could not save snapshot	无法保存快照
+Before revert	恢复前
+Universal PiP Remote	通用 PiP 遥控器
+Rewind	快退
+Forward	快进
+ Skip Ad	跳过广告
+ Exit PiP	退出 PiP
+Ringer silent	响铃静音
+Ringer vibrate	响铃振动
+Ringer normal	响铃正常
+Stop Live Caption	停止实时字幕
+Start Live Caption	启动实时字幕
+Open volume panel	打开音量面板
+Unavailable because ring is muted	响铃已静音，不可用
+Fewer options	更少选项
+More options	更多选项
+Show fewer options	显示更少选项
+Show more options	显示更多选项
+Device Settings	设备设置
+Live Caption	实时字幕
+Settings	设置
+Wired	有线
+This phone	本机
+Media output	媒体输出
+Choose where audio plays	选择音频播放位置
+Pair new device	配对新设备
+Turn on the Spectra accessibility service to open the system power menu	开启 Spectra 无障碍服务以打开系统电源菜单
+Previous track	上一曲
+Play or pause	播放或暂停
+Next track	下一曲
+DND on	DND 已开启
+DND off	DND 已关闭
+Per-app	分应用
+Sleep off	睡眠定时已关
+Sleep {0}m	睡眠 {0} 分钟
+Sleep timer off	睡眠定时器已关闭
+Media pauses in about {0} minutes	媒体将在约 {0} 分钟后暂停
+Wired headphones	有线耳机
+Phone speaker	手机扬声器
+Grant Do Not Disturb access to change this volume	授予勿扰权限以更改此音量
+Grant Do Not Disturb access for Silent mode	授予勿扰权限以使用静音模式
+Audio will play on	音频将在以下设备播放
+Media	媒体
+Ring	响铃
+Notification	通知
+Sound settings	声音设置
+Enable M3E Volume Panel in Spectra first	请先在 Spectra 中启用 M3E 音量面板
+Nearby user	附近用户
+Walkie Talkie message	对讲机消息
+Walkie Talkie	对讲机
+Walkie Talkie listening	对讲机正在收听
+Channel: {0}	频道：{0}
+TALK	对讲
+Hold to talk, drag to move	按住说话，拖动移动
+Spectra was updated to v{0}	Spectra 已更新至 v{0}
+Shizuku ready	Shizuku 就绪
+Shizuku off	Shizuku 未开启
+Clean	清理
+Limit {0}%	限制 {0}%
+Cleaner	清理器
+Tasks	任务
+Sounds	声音
+Torch	手电筒
+Spectra tools	Spectra 工具
+Action {0} failed	操作 {0} 失败
+Shizuku required to trim caches	清理缓存需要 Shizuku
+Quick Toggles	快捷开关
+Status & Cache	状态与缓存
+Battery Ring	电量环
+Tool Launcher	工具启动器
+App theme	应用主题
+Cookie	饼干
+Flower	花朵
+Clover	三叶草
+Gem	宝石
+Flip DND	翻转 DND
+Widget update failed	小组件更新失败
+Wireless ADB	无线 ADB
+Wireless ADB is not connected	无线 ADB 未连接
+Command failed	命令失败
+Dhizuku does not provide a shell backend	Dhizuku 不提供 shell 后端
+Remove all Google/work accounts and secondary users (including Private Space / app clones) before activation.	激活前请移除所有 Google/工作账号和辅助用户（包括私密空间 / 应用分身）。
+Device-owner status persists across reboots and is difficult to undo without removing Dhizuku properly.	设备所有者状态在重启后依然保留，若未正确移除 Dhizuku 将难以撤销。
+Some OEM devices report freezes or lost work profiles after activation — proceed only if you understand the risk.	部分 OEM 设备反馈激活后出现卡死或工作资料丢失 — 仅在您了解风险后继续。
+No shell-capable privilege backend is ready	没有可用的支持 shell 的提权后端
+⚠️ Motion Detected!	⚠️ 检测到移动！
+Device was moved or tampered with.	设备被移动或遭到触碰。
+Spectra Active	Spectra 运行中
+Gesture & feature monitoring running	手势与功能监控正在运行
+Click	咔嗒
+Classic Ring	经典铃声
+Urgent	紧急
+Gentle Pulse	轻柔脉冲
+Short Tap	短按
+Long Press	长按
+Double Tap	双击
+Triple Tap	三击
+Heartbeat	心跳
+Double Heart	双重心跳
+Rapid Fire	连击
+Slow Pulse	慢速脉冲
+Escalating	渐强
+Descending	渐弱
+Drumroll	鼓点
+Tick Tock	滴答
+Knock Knock	敲门声
+Buzz Buzz	嗡嗡
+Wave	波浪
+Syncopated	切分节奏
+Alarm Clock	闹钟
+Incoming Call	来电
+Military	军号
+Morse Hi	摩尔斯 Hi
+Learned power dialog: {0} / {1}	已学习电源对话框：{0} / {1}
+Power menu failed: {0}	电源菜单失败：{0}
+Android refused to open the system power menu	Android 拒绝打开系统电源菜单
+Tick	轻滴
+Heavy Click	重击
+Double Click	双击反馈
+Soft	柔和
+Invalid package name: {0}	无效的包名：{0}
+Invalid hostname: {0}	无效的主机名：{0}
+Accessibility Manager	无障碍管理器
+{0} of {1} services active	已激活 {0}/{1} 项服务
+Refresh	刷新
+Enforce Keep-Alive	强制保活
+Restored {0} service(s)	已恢复 {0} 项服务
+All keep-alive services active	所有保活服务均已激活
+Grant WRITE_SECURE_SETTINGS or Shizuku first	请先授予 WRITE_SECURE_SETTINGS 或 Shizuku 权限
+Keep-Alive	保活
+Setup needed	需要设置
+Enable accessibility service	启用无障碍服务
+Needed to run back-tap actions	运行背部敲击操作所需
+Gesture engine	手势引擎
+Enable Back Tap	启用背部敲击
+Tap sensitivity: {0}%	敲击灵敏度：{0}%
+Double tap action	双击操作
+Triple tap action	三击操作
+Contextual gates	情景开关
+Block when screen is off	息屏时屏蔽
+Block during a call	通话时屏蔽
+Block in pocket	放入口袋时屏蔽
+Spectra backup saved	Spectra 备份已保存
+Backup failed: {0}	备份失败：{0}
+Settings restored	设置已恢复
+Restore failed: {0}	恢复失败：{0}
+Backup and setup	备份与设置
+Back up settings	备份设置
+Save to a file	保存到文件
+Restore settings	恢复设置
+Load from a file	从文件加载
+Copy ADB grant command	复制 ADB 授权命令
+Run it from a computer to grant permissions	在电脑上运行以授予权限
+ADB command	ADB 命令
+Command copied	命令已复制
+Shake for Torch	摇一摇开手电筒
+Enable Shake Torch	启用摇一摇手电筒
+Shake device to toggle flashlight	摇晃设备切换手电筒
+Twist for Camera	翻转手腕开相机
+Enable Twist Gesture	启用翻转手势
+Double wrist twist opens camera	双击翻转手腕打开相机
+Gesture controls	手势控制
+Proximity Guard	距离传感器防误触
+Prevents accidental triggers	防止误触发
+Sensitivity: {0}	灵敏度：{0}
+Threshold (lower is more sensitive)	阈值（越低越灵敏）
+Audio & Haptics	音频与触感
+Music & Light	音乐与灯光
+Customization	自定义
+Visuals	视觉效果
+System controls	系统控制
+Developer & Power	开发者与电源
+Requires Shizuku or ADB	需要 Shizuku 或 ADB
+Overlay	悬浮窗
+Show floating FPS pill	显示悬浮 FPS 胶囊
+Mixed Audio	混合音频
+Shizuku required	需要 Shizuku
+Grant Shizuku permission	授予 Shizuku 权限
+Needed to change audio focus and mute apps	更改音频焦点和静音应用所需
+Actions	操作
+Restore all	全部恢复
+Undo every mute and focus change	撤销所有静音和焦点更改
+SoundMaster is active	SoundMaster 运行中
+Do not unmute captured apps	不取消已捕获应用的静音
+Loading apps	正在加载应用
+Muted	已静音
+Granted	已授予
+Not granted. Tap to set up	未授予。点按进行设置
+Permissions	权限
+Post notifications	发送通知
+Microphone	麦克风
+Accessibility service	无障碍服务
+Display over other apps	显示在其他应用上层
+Notification listener	通知使用权
+Usage access	使用情况访问权限
+Exact alarms	精确闹钟
+Appearance	外观
+Light theme	浅色主题
+Dynamic colour	动态配色
+Snow	雪花
+Live Actions	实时活动
+Status bar Live Updates instead of normal notifications	使用状态栏实时更新替代普通通知
+Block screenshots	禁止截屏
+Allow external automation	允许外部自动化
+Let Tasker and other apps trigger freeze and lock	允许 Tasker 等其他应用触发冻结和锁定
+More	更多
+Back to Material 3	返回 Material 3
+All other settings are there for now	其余所有设置暂存于此
+Sound effects	音效
+Tap sounds	点按音效
+Switch and slider sounds	开关与滑块音效
+Navigation sounds	导航音效
+Status sounds	状态音效
+Expanded	已展开
+Collapsed	已收起
+Unpin	取消固定
+Pin	固定
+Tile actions	磁贴操作
+Undo	撤销
+Equalizer	均衡器
+Equalizer presets	均衡器预设
+{0} band level	{0} 频段电平
+Off (0%)	关闭 (0%)
+Mild (25%)	轻微 (25%)
+Medium (50%)	中等 (50%)
+High (75%)	高 (75%)
+Max (100%)	最大 (100%)
+Extra large	特大
+Flat	平坦
+Bass Boost	低音增强
+Treble	高音
+Volume Booster	音量增强器
+{0}% boost active	已开启 {0}% 增强
+Enable Volume Booster	启用音量增强器
+Volume boost level {0} percent	音量增强级别：{0}%
+Volume boost presets	音量增强预设
+Ask AI	询问 AI
+Freeze	冻结
+Clean cache	清理缓存
+Quick actions	快捷操作
+Flows	流程
+Profiles	情景模式
+Search	搜索
+Christmas Gift	圣诞礼物
+Use Aurora	使用极光配色
+Keep my colours	保留当前配色
+From Spectra to you: the new Aurora colours. They are yours to keep, and you can apply them any time from Settings.	Spectra 送你的礼物：全新极光配色。永久归你所有，随时可在设置中应用。
+Stacked	堆叠
+Side by side	并排
+Peak	峰值
+Freeform	自由窗口
+Full screen	全屏
+Blur	模糊
+Tue, 1 Dec · 22°	12月1日 周二 · 22°
+{0}/3 protections active	已启用 {0}/3 项防护
+ • App Lock off	 • 应用锁已关闭
+ • No SOS contact	 • 未设置 SOS 联系人
+Security Health: Strong	安全健康度：强
+Security Health: {0}/3	安全健康度：{0}/3
+Shake, twist, tap and flip actions	摇一摇、翻转、轻敲与倒扣操作
+Equalizer, volume, sounds and vibration	均衡器、音量、提示音与振动
+Colors, blur, tiles and theme tools	配色、模糊、磁贴与主题工具
+Screensaver, media lab, PiP and dimming	屏保、媒体实验室、PiP 与调光
+Productivity	效率工具
+Flows, studio, freezer and notifications	流程、工作室、冻结器与通知
+Cleaner, DPI, GPU, pixel saver and more	清理器、DPI、GPU、像素保护等
+Network	网络
+Wi-Fi, DNS, hotspot and signal	Wi-Fi、DNS、热点与信号
+Developer tools	开发者工具
+Terminal, intents, patcher and Shizuku	终端、Intent、修补器与 Shizuku
+App & process control	应用与进程控制
+Debloat, downgrade, kill and manage apps	精简预装、降级、强制停止与管理应用
+Audit, quarantine and intruder alerts	审计、隔离与入侵警报
+Communication	通信
+Fake calls	模拟来电
+Sensors & info	传感器与信息
+Battery, device info and benchmarks	电池、设备信息与基准测试
+Music & light	音乐与灯光
+Beat-reactive light and level bars	律动灯光与电平条
+1 tweak	1 项调整
+Ask Spectra AI…	询问 Spectra AI…
+Send	发送
+Collapse {0}	收起 {0}
+Expand {0}	展开 {0}
+Crafted with Material 3 Expressive	基于 Material 3 Expressive 打造
+Unfavorite	取消收藏
+Favorite	收藏
+More actions	更多操作
+Studio	工作室
+Updates	更新
+Close search	关闭搜索
+Expressive	灵动
+Impact	冲击
+Airy	轻盈
+Circle	圆形
+Sunny	晴朗
+Ghostish	幽灵
+Square	方形
+Cookie 4-Sided	4 瓣饼干
+Cookie 7-Sided	7 瓣饼干
+Cookie 9-Sided	9 瓣饼干
+Cookie 12-Sided	12 瓣饼干
+Clover 4-Leaf	四叶草
+Clover 8-Leaf	八叶草
+Soft Burst	柔和星芒
+Puffy	蓬松
+Puffy Diamond	蓬松菱形
+Burst	星芒
+Slanted	倾斜
+Arch	拱形
+Very Sunny	灿烂阳光
+Pentagon	五边形
+Diamond	菱形
+Tonal Spot	色调点缀
+Vibrant	鲜明
+Search…	搜索…
+Pick Accent Color	选择强调色
+Apply	应用
+Full Picker	完整取色器
+Auto (Best)	自动（最佳）
+In-App	应用内
+Category	分类
+Toggle & Keep-Alive	开关与保活
+Enable or disable any Accessibility Service via WRITE_SECURE_SETTINGS or Shizuku, and pin services to Keep-Alive.	通过 WRITE_SECURE_SETTINGS 或 Shizuku 启停任意无障碍服务，并将服务固定为保活状态。
+ Enforce Keep-Alive ({0})	强制保活 ({0})
+Installed Services	已安装的服务
+No accessibility services found.	未找到无障碍服务。
+Keep-Alive On	保活已开启
+Pin Keep-Alive	固定保活
+That activity is no longer installed	该 Activity 已不再安装
+Activity Studio	Activity 工作室
+Launch any activity, even hidden ones	启动任意 Activity，包括隐藏页面
+Private activities need Shizuku	私有 Activity 需要 Shizuku
+Public ones launch without it.	公开 Activity 可直接启动。
+Grant	授权
+Favorites	收藏夹
+Recents	最近使用
+Private · 	私有 · 
+Launch	启动
+Show system apps	显示系统应用
+Nothing here yet.	这里暂时什么都没有。
+Confirm the shortcut on your home screen	请在主屏幕上确认添加快捷方式
+Your launcher does not support this	你的启动器不支持此功能
+Activity	Activity
+Copied	已复制
+Share launch command	分享启动命令
+Shortcut name	快捷方式名称
+Action	Action
+Data URI	数据 URI
+MIME type	MIME 类型
+Extras: key=value, int:/long:/bool:	Extras：key=value, int:/long:/bool:
+Shortcut	快捷方式
+Copy name	复制名称
+Share command	分享命令
+Free up storage	释放存储空间
+Which apps use the most space?	哪些应用占用空间最多？
+Clear app caches safely	安全清理应用缓存
+What drains my battery?	是什么在消耗我的电量？
+Which apps run in the background?	哪些应用在后台运行？
+Suggest battery-saving tweaks	推荐省电调整方案
+Freeze apps I don't use	冻结我不常用的应用
+List apps I haven't opened in a while	列出我很久没打开的应用
+Which apps have risky permissions?	哪些应用有高风险权限？
+Make animations faster	加快动画速度
+Show my display settings	显示我的显示设置
+Suggest a smoother display setup	推荐更流畅的显示设置
+Give me a device health summary	给我一份设备健康摘要
+How much RAM is free?	还剩多少可用内存？
+What Android version and patch am I on?	我当前的 Android 版本和安全补丁是什么？
+Thinking…	正在思考…
+Reading your device…	正在读取设备信息…
+Checking settings…	正在检查设置…
+Putting it together…	正在整理结果…
+Action log	操作日志
+AI settings	AI 设置
+End trusted session	结束信任会话
+Ended by you	已由你结束
+Trust	信任
+Start trusted session	开启信任会话
+Start trusted session?	开启信任会话？
+Start	开始
+Reversible actions run without asking until the session ends. Destructive actions always ask. The session ends on timer, when you leave the app, if Shizuku or ADB disconnects, or after 3 failed calls.	会话结束前，可逆操作将直接执行而不再询问；破坏性操作始终会请求确认。定时结束、离开应用、Shizuku 或 ADB 断开，或连续失败 3 次时，会话将自动结束。
+Send chats to {0}?	是否将对话发送给 {0}？
+I agree	我同意
+Your messages, and any device information the assistant reads for you, are sent to the provider you chose using your own API key. Spectra has no server in between. You can revoke this by clearing AI data.	你的消息以及助手为你读取的所有设备信息，将通过你自己的 API 密钥发送至所选服务商。Spectra 不会经过任何中转服务器。你可以清除 AI 数据以撤销此授权。
+Add your API key to start.	请先添加你的 API 密钥以开始使用。
+Add key	添加密钥
+Shizuku isn't running. The assistant can chat, but can't read or change the system.	Shizuku 未运行。助手仍可聊天，但无法读取或更改系统设置。
+Answer without tools	不使用工具直接回答
+Change model	更换模型
+Top up	充值
+Allow destructive action?	允许执行破坏性操作？
+Allow this action?	允许执行此操作？
+Arguments: {0}	参数：{0}
+Allow once	仅允许一次
+No actions yet.	暂无操作记录。
+Undone.	已撤销。
+Undo failed: {0}	撤销失败：{0}
+Provider	服务商
+API key	API 密钥
+Key saved	密钥已保存
+Encrypted on this device and excluded from backups	已在本机加密保存，且不会纳入备份
+Remove key	移除密钥
+Could not remove the key.	无法移除密钥。
+Replace key	更换密钥
+Paste your key	粘贴你的密钥
+Save	保存
+Get key	获取密钥
+Model	模型
+Spectra AI needs a model with tool calling. Browse models to see which ones support it.	Spectra AI 需要支持工具调用的模型。浏览模型列表以查看哪些模型支持该功能。
+This model can't use tools, so Spectra AI can only chat with it	此模型不支持工具调用，Spectra AI 仅能与其聊天
+Selected	已选择
+No models returned.	未返回任何模型。
+Could not fetch models.	无法获取模型列表。
+Fetching…	正在获取…
+Browse models	浏览模型
+Show {0}	显示 {0}
+Trust session	信任会话
+Default duration	默认时长
+End when app goes to background	应用进入后台时结束
+Access	权限
+Full shell access	完整 Shell 访问权限
+Lets the AI propose raw shell commands. Each one is checked against a denylist and needs your approval.	允许 AI 提出原始 Shell 命令。每条命令都会经过黑名单检查并需要你的批准。
+Share screen and notifications with AI	与 AI 共享屏幕和通知
+Off by default. Lets the AI read your screen and notifications, tap and type, and take screenshots (vision models). Content is sent to your provider.	默认关闭。允许 AI 读取屏幕和通知、执行点击和输入以及截屏（视觉模型）。相关内容将发送至你的服务商。
+Data	数据
+View action log	查看操作日志
+Recent tool calls, with undo where possible	最近的工具调用记录（支持时可撤销）
+Clear chat	清空对话
+Clear all AI data	清除所有 AI 数据
+Removes saved keys, settings and the action log	移除已保存的密钥、设置及操作日志
+Enable full shell access?	启用完整 Shell 访问权限？
+The AI will be able to propose any shell command with Shizuku or ADB privileges. A wrong command can break your device or lose data. Every command is shown in full and needs your approval, even in a trusted session.	AI 将能够提出具有 Shizuku 或 ADB 权限的任意 Shell 命令。错误的命令可能损坏设备或导致数据丢失。即使在信任会话中，每条命令也会完整显示并需要你批准。
+Are you sure?	确定要继续吗？
+Enable shell access	启用 Shell 访问权限
+Spectra blocks the most dangerous commands, but no filter is perfect. Read every command on the approval card before you tap Allow, and deny anything you do not understand. You can turn this off at any time.	Spectra 会拦截最危险的命令，但没有任何过滤机制是绝对完善的。点击“允许”前请务必仔细阅读每条命令，拒绝任何你不理解的指令。你可以随时关闭此选项。
+Share screen with AI?	与 AI 共享屏幕？
+The AI will be able to read the text on your screen and your recent notifications, send screenshots, and tap or type in other apps. Everything it reads is sent to your chosen provider. It never taps inside Spectra, system dialogs or permission prompts. Do not enable this while sensitive content, such as banking or messages, is on screen.	AI 将能够读取屏幕文字与近期通知、发送截图，并在其他应用中执行点击或输入。所有读取内容都会发送至你选定的服务商。它绝不会在 Spectra 内部、系统对话框或权限弹窗中执行点击。屏幕显示银行应用或隐私消息等敏感内容时，请勿开启此功能。
+Clear all AI data?	清除所有 AI 数据？
+Saved API keys and every AI setting will be removed from this device.	已保存的 API 密钥和所有 AI 设置都将从此设备移除。
+Tools	工具
+Free	免费
+All	全部
+Works with Spectra AI	支持 Spectra AI
+Chat only	仅聊天
+Choose a model	选择模型
+{0} · {1} models	{0} · {1} 个模型
+{0} · {1} of {2} models	{0} · {1}/{2} 个模型
+Filter by name or ID	按名称或 ID 筛选
+No models match this filter.	没有符合筛选条件的模型。
+CAMERA	相机
+LOCATION	位置
+CONTACTS	通讯录
+STORAGE	存储
+MEDIA	媒体
+{0} · v{1} ({2} MB)\n\nPermissions ({3}, {4} sensitive):\n	{0} · v{1} ({2} MB)\n\n权限（共 {3} 项，敏感 {4} 项）：\n
+None declared	未声明
+Saved to Downloads/Spectra/	已保存至 Downloads/Spectra/
+Failed to extract APK	提取 APK 失败
+Extract APK	提取 APK
+APK & Permission Auditor	APK 与权限审计
+{0} user apps scanned	已扫描 {0} 个用户应用
+APK Extractor & Auditor	APK 提取与审计器
+Audit sensitive permissions and export clean base APKs to Downloads/Spectra	审计敏感权限并将纯净基础 APK 导出至 Downloads/Spectra
+Filter apps by name or package…	按名称或包名筛选应用…
+Installed Apps ({0})	已安装应用 ({0})
+{0} sensitive perms · {1} MB · v{2}	{0} 项敏感权限 · {1} MB · v{2}
+Inspect	检查
+Local Privacy Audit	本地隐私审计
+Apps are sorted by sensitive permission count (Camera, Mic, Location, Contacts, SMS). Tap Inspect to view permissions or export the APK.	应用按敏感权限数量排序（相机、麦克风、位置、通讯录、短信）。点击“检查”可查看权限详情或导出 APK。
+App Icon	应用图标
+Launcher icon	启动器图标
+Seasonal icons	季节限定图标
+Christmas 20 Dec–1 Jan, Winter 1–19 Dec & 2 Jan–end Feb	圣诞 12月20日–1月1日，冬季 12月1–19日及1月2日–2月底
+Icons follow your Material You wallpaper colors. Turn on “Themed icons” in your launcher to use the monochrome style. Some launchers take a few seconds to refresh.	图标会跟随 Material You 壁纸配色。在启动器中开启“主题图标”可使用单色风格。部分启动器需要几秒钟才能刷新。
+Hide changelog	隐藏更新日志
+Show changelog	显示更新日志
+This release came without notes.	此版本未附带更新说明。
+Check for updates	检查更新
+v{0} · update available	v{0} · 有可用更新
+v{0} · up to date	v{0} · 已是最新版本
+v{0} · downloading	v{0} · 正在下载
+v{0} · installing	v{0} · 正在安装
+v{0} · permission needed	v{0} · 需要权限
+v{0} · couldn't update	v{0} · 更新失败
+v{0} · checking…	v{0} · 正在检查…
+Update to v{0}	更新至 v{0}
+Update now	立即更新
+Downloading v{0}	正在下载 v{0}
+Installing v{0}	正在安装 v{0}
+Spectra will close and reopen when the update is done.	更新完成后 Spectra 将关闭并自动重新打开。
+v{0} is downloaded and checked. Android needs your OK once before an app can install its own updates.	v{0} 已下载并校验完成。Android 需要你授权一次，应用才能安装自身更新。
+Update didn't finish	更新未完成
+Try again	重试
+You're on the latest version	你已使用最新版本
+What's new	更新内容
+What's in this version	此版本的新内容
+Automatic updates	自动更新
+Check automatically	自动检查
+Look for new Spectra releases in the background	在后台检查 Spectra 的新版本
+Install automatically	自动安装
+Downloads and installs new versions silently with Shizuku	通过 Shizuku 静默下载并安装新版本
+Downloads new versions and installs them without opening a page	下载新版本并直接安装，无需打开页面
+Wi-Fi only	仅 Wi-Fi
+Don't download updates on mobile data	不使用移动数据下载更新
+Join beta program	加入 Beta 测试计划
+Receive early beta builds before stable release	在正式版发布前抢先体验 Beta 版本
+Check every	检查频率
+How often Spectra looks for updates	Spectra 检查更新的时间间隔
+Allow installing updates	允许安装更新
+Needed once so Spectra can replace itself	需授权一次，以便 Spectra 覆盖安装自身
+Join beta program?	加入 Beta 测试计划？
+Beta builds include unfinished features and may be unstable.	Beta 版本包含尚未完成的功能，可能不够稳定。
+If you leave the beta program later, Android cannot downgrade to an older stable version without uninstalling Spectra and losing your data. Back up your settings first.	如果以后退出 Beta 计划，Android 无法降级到旧的正式版，除非卸载 Spectra 并丢失数据。请先备份你的设置。
+Join beta	加入 Beta
+ARCore installed	ARCore 已安装
+Confirm the install in the system prompt	请在系统弹窗中确认安装
+Install failed: {0}	安装失败：{0}
+ARCore Checker	ARCore 检测器
+ARCore checks & install	ARCore 检测与安装
+ARCore on this phone	此手机上的 ARCore
+Checking your hardware...	正在检测硬件…
+Hardware is capable and ARCore is installed	硬件支持且已安装 ARCore
+Hardware looks capable. ARCore is not installed	硬件似乎支持，但尚未安装 ARCore
+Required hardware is missing. ARCore cannot work here	缺少必要硬件，无法在此设备上运行 ARCore
+Checking	检测中
+Capable	支持
+Not capable	不支持
+Device checks	设备检测
+Install ARCore APK	安装 ARCore APK
+Pick an ARCore APK from your storage	从存储空间选择 ARCore APK
+Remove current ARCore	移除当前 ARCore
+Needed first if the new APK is signed differently	如果新 APK 签名不同，需先移除旧版本
+Open Play Store page	打开 Play 商店页面
+Official Google Play Services for AR	官方 Google Play AR 服务
+Re-check	重新检测
+Run the checks again	再次运行检测
+How this works	工作原理
+Google decides which phones are supported with a list on its servers, and ADB or Shizuku cannot change it. If your hardware checks pass, an ARCore build that you choose and trust may run AR apps on a phone Google did not list. Spectra does not include or download ARCore. Results vary by phone and Google can block them. Silent removal needs Shizuku; otherwise Android asks you to confirm.	Google 通过服务器上的名单决定哪些手机受支持，ADB 或 Shizuku 无法修改该名单。如果硬件检测通过，你自行选择并信任的 ARCore 安装包或许能在未列出的手机上运行 AR 应用。Spectra 不包含也不会下载 ARCore。效果因机型而异，Google 也可能会屏蔽。静默移除需要 Shizuku；否则 Android 会提示你确认。
+Good	良好
+Overheating	过热
+Dead	已损坏
+Over Voltage	过压
+Cold	过冷
+Full	已充满
+Discharging	放电中
+Not Charging	未充电
+AC Adapter	交流适配器
+Unplugged	未连接电源
+{0} mAh remaining	剩余 {0} mAh
+Battery Health	电池健康
+Health: {0} · {1}	健康度：{0} · {1}
+Battery Details	电池详情
+Charge Level	当前电量
+Peak {0} W	峰值 {0} W
+Maximum Capacity (Shizuku)	最大容量（Shizuku）
+Maximum Capacity	最大容量
+Estimated battery health vs design	估算电池健康度与设计容量对比
+Kernel Nodes Restricted	内核节点受限
+Shizuku Recommended	推荐使用 Shizuku
+This kernel does not expose charge_full / charge_full_design.	此内核未公开 charge_full / charge_full_design。
+Grant Shizuku permission to read kernel charge_full, design capacity, and cycle count.	授予 Shizuku 权限以读取内核 charge_full、设计容量和循环次数。
+OEM Battery Data	OEM 电池数据
+OEM Data Unavailable	OEM 数据不可用
+Grant Shizuku to read full dumpsys battery diagnostics.	授予 Shizuku 以读取完整的 dumpsys battery 诊断信息。
+Keep Battery Healthy	保持电池健康
+Stay between 20–80% charge, avoid overnight charging, and keep temperature below 35°C for maximum battery lifespan.	电量保持在 20–80% 之间，避免整夜充电，并将温度控制在 35°C 以下，以最大限度延长电池寿命。
+Delete {0} items?	删除这 {0} 项？
+Freed {0} from {1} items	已从 {1} 项中释放 {0}
+ ({0} could not be removed)	（{0} 项无法移除）
+This permanently removes {0} of files. Review each group first if unsure; anything on your whitelist is skipped.	这将永久移除 {0} 的文件。如不确定，请先检查每个分组；白名单中的内容将被跳过。
+\n\nOrphaned app folders can hold saves or downloads of apps you removed earlier.	\n\n孤立的应用文件夹中可能包含你之前卸载的应用存档或下载内容。
+{0} items • {1}	{0} 项 • {1}
+Keep	保留
+Whitelist & custom rules	白名单与自定义规则
+/storage/emulated/0/DCIM or Backups	/storage/emulated/0/DCIM 或 Backups
+Remove	移除
+Add to whitelist	添加到白名单
+Matched against the path inside shared storage	匹配共享存储内的路径
+Invalid regex	正则表达式无效
+Add rule	添加规则
+Cache Cleaner	缓存清理器
+Clear app caches via Shizuku	通过 Shizuku 清理应用缓存
+Logs, temp files & leftovers	日志、临时文件与残留
+Search apps…	搜索应用…
+App cache	应用缓存
+Junk files	垃圾文件
+ • {0} failed	 • {0} 项失败
+Nothing was cleared	未清理任何内容
+{0} of cache	{0} 缓存
+{0} free of {1}	可用 {0} / 共 {1}
+Shizuku Ready	Shizuku 已就绪
+Shizuku Needed	需要 Shizuku
+Get Shizuku	获取 Shizuku
+Shizuku required to clean	需要 Shizuku 才能清理
+Start Shizuku and grant Spectra permission. Sizes may be incomplete until Usage Access or Shizuku is available.	请启动 Shizuku 并向 Spectra 授权。在获得使用情况访问权限或 Shizuku 前，容量大小可能不完整。
+Clearing {0}/{1}…	正在清理 {0}/{1}…
+Clearing…	正在清理…
+Clear {0} selected	清理所选 {0} 项
+Clean all caches	清理全部缓存
+Clean status	清理状态
+Clean finished	清理完成
+With cache	有缓存
+User apps	用户应用
+System apps	系统应用
+Selection	选择
+Select all ({0} apps)	全选（{0} 个应用）
+{0} selected • leave empty to clean everything	已选 {0} 项 • 留空则清理全部
+Scanning… {0} found	正在扫描… 已找到 {0} 项
+{0} of junk	{0} 垃圾文件
+{0} items in {1} groups	{1} 个分组共 {0} 项
+Logs, temp files, ad leftovers and empty folders	日志、临时文件、广告残留和空文件夹
+Access needed	需要权限
+All files access	所有文件访问权限
+Spectra needs it to find and remove junk on shared storage. Nothing is deleted until you confirm.	Spectra 需要此权限以查找并移除共享存储中的垃圾文件。在你确认前不会删除任何内容。
+Rescan	重新扫描
+Scan	扫描
+Cleaning…	正在清理…
+Clean {0}	清理 {0}
+Junk cleaned	垃圾已清理
+Nothing to clean	无需清理
+No junk matched your current rules.	没有符合当前规则的垃圾文件。
+{0} items • {1} • tap to review	{0} 项 • {1} • 点击查看
+What to scan	扫描范围
+Protect paths, add your own regex rules	保护路径或添加自定义正则规则
+Automation	自动化
+Manual only	仅手动
+Clean daily	每天清理
+While idle and battery not low	设备空闲且电量充足时
+Clean weekly	每周清理
+Also trim app caches	同时清理应用缓存
+Scheduled runs call trim-caches when Shizuku is on	定时运行会在 Shizuku 开启时调用 trim-caches
+Clear clipboard after cleaning	清理后清空剪贴板
+Android may ignore this while Spectra is in the background	Spectra 位于后台时，Android 可能会忽略此操作
+{0} tweaks · {1}	{0} 项调整 · {1}
+Now: {0}% · Limit: {1}%	当前：{0}% · 上限：{1}%
+Battery Health Guard	电池健康守护
+UNPLUG NOW — Target {0}% reached	请立即拔下充电器 — 已达目标电量 {0}%
+Armed at {0}%	已在 {0}% 设防
+Stop alarm	停止提醒
+Current Battery Level	当前电量
+Limit reached — unplug charger	已达上限 — 请拔下充电器
+Charging toward {0}%	正在充电至 {0}%
+Enable Charge Limit Alarm	启用充电上限提醒
+Alarm + notification at set %	达到设定电量时发出警报与通知
+50% – 100% (80% ideal)	50% – 100%（建议 80%）
+Repeat Alarm	重复警报
+Keep playing until phone is unplugged	持续响铃直到拔下充电器
+Alarm Sound	警报铃声
+Custom Ringtone	自定义铃声
+Default alarm ringtone	默认警报铃声
+Custom file	自定义文件
+Browse	浏览
+Reset Ringtone	重置铃声
+Use system default alarm	使用系统默认警报音
+Preview Alarm	预览警报
+Send test notification and vibration	发送测试通知与振动
+Preview	预览
+Charge Alarm Test	充电警报测试
+This is how the alarm looks when battery hits the limit.	电量达到上限时，警报将以此样式呈现。
+Battery Health Tip	电池健康提示
+Keeping battery between 20–80% can almost double total battery lifespan. Charging to 100% regularly degrades capacity faster.	将电量保持在 20–80% 之间几乎可使电池总寿命翻倍。经常充至 100% 会加速容量衰减。
+Charging Animation	充电动画
+Expressive plug-in overlay	灵动插电悬浮动画
+Shows expressive animation when charger connects	连接充电器时显示灵动动画
+Overlay Permission Required	需要悬浮窗权限
+Display Over Other Apps must be granted for the animation to appear.	必须授予“显示在其他应用上层”权限才能显示动画。
+Live Preview	实时预览
+Test on screen	在屏幕上测试
+Animation Controls	动画控制
+Enable Charging Animation	启用充电动画
+Show animation overlay when charger is connected	连接充电器时显示动画悬浮层
+Display Duration	显示时长
+0s = Until unplugged	0 秒 = 持续至拔下充电器
+Until unplugged	持续至拔下充电器
+Show Battery Percentage	显示电量百分比
+Display current % inside the animation	在动画中显示当前电量 %
+Show Charging Details	显示充电详情
+Charging speed, watts, time to full and temperature	充电速度、功率、充满时间与温度
+Animation Style	动画样式
+Animation Color	动画颜色
+Use Dynamic Color	使用动态取色
+Match your wallpaper colors instead of a custom color	跟随壁纸配色而非自定义颜色
+Behavior	行为
+Tap or Swipe Up to Dismiss	点击或上滑关闭
+Full-screen styles only. The Pill never blocks touches.	仅限全屏样式。胶囊样式从不拦截触摸。
+Only When Screen Is On	仅在亮屏时显示
+If you plug in with the screen off, show it when you wake the phone	息屏插入充电器时，在唤醒手机后显示
+Haptic Feedback	触觉反馈
+A short tick when the animation appears	动画出现时轻振一下
+Show on Lock Screen	在锁屏上显示
+When the phone is locked, shows a full-screen version above the lock screen. It never unlocks the phone.	手机锁屏时在锁屏上方显示全屏版本，不会解锁手机。
+Battery Impact	耗电影响
+The animation runs briefly (default 4 seconds), stops when you unplug or turn the screen off, and uses minimal battery.	动画仅短暂播放（默认 4 秒），拔出充电器或息屏时立即停止，耗电微乎其微。
+Classic	经典
+Space	太空
+Ocean	海洋
+SW	西南
+NW	西北
+Sensor Lab	传感器实验室
+Orientation & Level	方向与水平仪
+Level	水平
+Tilted	倾斜
+High Interference	强干扰
+Moderate	中等
+No reading	无读数
+3-Axis Magnetometer	三轴磁力计
+Magnetic Field Strength ({0})	磁场强度 ({0})
+Acoustic Decibel Meter	声学分贝仪
+Live Sound Level (dB)	实时声级 (dB)
+Tap to measure ambient noise	点击测量环境噪音
+Ambient Noise	环境噪音
+Calibration	校准
+Move your phone in a figure-8 pattern to calibrate. Keep away from metal objects for accurate readings.	以“8”字形挥动手机进行校准。远离金属物体以获取准确读数。
+Android 15 Control Center	Android 15 控制中心
+Android 17 Control Center	Android 17 控制中心
+Live-blur quick settings that replace the system shade	替代系统通知栏的实时模糊快捷设置
+Accessibility Service Required	需要无障碍服务
+Hosts the overlay, detects the system shade and handles the Back gesture.	用于承载悬浮层、检测系统通知栏并处理返回手势。
+Open Control Center	打开控制中心
+Enable Control Center	启用控制中心
+Swipe down to open it instead of the system shade	下滑打开此控制中心而非系统通知栏
+Hide system shade (Shizuku)	隐藏系统通知栏（Shizuku）
+Disables the stock shade while unlocked so it never flashes	解锁状态下禁用原生通知栏，避免闪烁
+Allow on Lock Screen	允许在锁屏上使用
+Off keeps the system shade while the device is locked	关闭则在设备锁定时保留系统通知栏
+Style	样式
+Swipe Zone	滑动区域
+Side	单侧
+Swipe down on the left half for notifications, on the right half for the Control Center.	在左半侧下滑打开通知，在右半侧下滑打开控制中心。
+Split	分屏滑动
+Width {0}%	宽度 {0}%
+Advanced & Diagnostics	高级与诊断
+Edge zone tuning, Shizuku pass-through, and live debug stats	边缘区域调整、Shizuku 穿透与实时调试统计
+Cover System Quick Settings	覆盖系统快捷设置
+Closes the system shade the moment it appears and opens this one	系统通知栏出现时立即关闭并打开此控制中心
+Edge Swipe Zone	边缘滑动区域
+A thin strip at the top of the screen that follows your finger	位于屏幕顶部、跟随手指的细长区域
+Pass-through touch (Shizuku)	穿透触摸（Shizuku）
+Reads top-edge pulls without an overlay; falls back to edge zone if unavailable	无需悬浮层即可读取顶部边缘下滑；不可用时回退至边缘区域
+Zone height {0}% of status bar	区域高度：状态栏的 {0}%
+Shade keyword (optional)	通知栏关键字（可选）
+Only if your language or OEM labels the system shade differently	仅当你的系统语言或 OEM 对通知栏命名不同时使用
+added	已添加
+not added	未添加
+, unmapped={0}	，未映射={0}
+Theme	主题
+Live blur is enabled ({0}).	已启用实时模糊 ({0})。
+Window blur is disabled in system developer options, so a static blurred screenshot is used.	系统开发者选项中已禁用窗口模糊，因此改为使用静态模糊截图。
+Blur {0} dp	模糊度 {0} dp
+Dim {0}%	暗度 {0}%
+Dynamic Monet Colors	动态莫奈配色
+Follow your wallpaper colors	跟随壁纸颜色
+Tick on taps, drags and reorder	点击、拖动与排序时提供微振反馈
+Volume Slider	音量滑块
+Show a media volume slider under brightness	在亮度滑块下方显示媒体音量滑块
+Media Card	媒体卡片
+Now playing with controls (needs notification access)	正在播放及控制按钮（需要通知访问权限）
+Custom Accent Color	自定义强调色
+Tile Permissions	磁贴权限
+Shizuku / ADB ready	Shizuku / ADB 已就绪
+Shizuku not connected	Shizuku 未连接
+Lets Wi-Fi, Bluetooth, mobile data, airplane mode, location and more toggle exactly like the system.	让 Wi-Fi、Bluetooth、移动数据、飞行模式、位置等开关表现与系统完全一致。
+Set up	去设置
+Modify system settings granted	已授予修改系统设置权限
+Modify system settings needed	需要修改系统设置权限
+Live brightness, auto-rotate and font scale.	用于实时亮度、自动旋转与字体缩放。
+Do Not Disturb access granted	已授予勿扰权限
+Do Not Disturb access needed	需要勿扰权限
+Needed for the Do Not Disturb tile without Shizuku.	无需 Shizuku 即可使用勿扰磁贴。
+Notification access granted	已授予通知访问权限
+Notification access needed	需要通知访问权限
+Lets the media card read the current player.	让媒体卡片读取当前播放器。
+Notification access granted via Shizuku	已通过 Shizuku 授予通知访问权限
+System Quick Settings list was empty or unavailable.	系统快捷设置列表为空或不可用。
+Could not read system Quick Settings (connect Shizuku or grant permission).	无法读取系统快捷设置（请连接 Shizuku 或授予权限）。
+No supported Quick Settings tiles matched ({0}).	未匹配到受支持的快捷设置磁贴 ({0})。
+ +{0} more	 +{0} 项更多
+Copied {0} tiles via {1}: {2}{3}	已通过 {1} 复制 {0} 个磁贴：{2}{3}
+Copy tiles from system Quick Settings	从系统快捷设置复制磁贴
+Use this layout for system Quick Settings	将此布局用于系统快捷设置
+Reset tile layouts	重置磁贴布局
+Replace system Quick Settings tiles?	替换系统快捷设置磁贴？
+Replace	替换
+None of these tiles exist in system Quick Settings	这些磁贴在系统快捷设置中均不存在
+ - undo or restore it in System Tuner	 - 可在系统调校中撤销或恢复
+Writes this Control Center layout to Android's own tile list (sysui_qs_tiles). Spectra-only tiles (lock, power, Private DNS) are skipped. Your current system list is backed up first. Samsung, Xiaomi and ColorOS may keep their own list and ignore this.	将此控制中心布局写入 Android 原生磁贴列表（sysui_qs_tiles）。仅限 Spectra 的磁贴（锁屏、电源、私人 DNS）会被跳过。系统当前列表会先备份。三星、小米和 ColorOS 可能会保留各自列表并忽略此操作。
+Keep Screen On	屏幕常亮
+Wake-lock tile to inhibit display sleep	防止屏幕休眠的唤醒锁磁贴
+Toggle face-down Do Not Disturb	切换翻转静音 DND 模式
+Toggle media gain booster	切换媒体增益放大器
+Focus Soundscapes	专注声景
+Start or stop offline noise & binaural beats	启动或停止离线白噪音与双耳节拍
+Switch Vulkan / OpenGL in one tap (Shizuku)	一键切换 Vulkan / OpenGL（Shizuku）
+Toggle shake-for-flashlight gesture	切换摇一摇手电筒手势
+Toggle twist-to-launch camera gesture	切换转动手腕启动相机手势
+Toggle virtual display PiP via Shizuku	通过 Shizuku 切换虚拟显示 PiP
+Toggle system-wide mono audio via Shizuku	通过 Shizuku 切换系统级单声道音频
+Toggle touch feedback dots via Shizuku	通过 Shizuku 切换触摸反馈圆点
+Trim app caches via Shizuku	通过 Shizuku 清理应用缓存
+{0} added to Quick Settings	{0} 已添加到快捷设置
+{0} is already in Quick Settings	{0} 已在快捷设置中
+Dismissed or not added	已取消或未添加
+Swipe down twice → Edit tiles → drag {0}	下滑两次 → 编辑磁贴 → 拖动 {0}
+Custom QS Tiles	自定义快捷设置磁贴
+Spectra Quick Settings controls	Spectra 快捷设置控件
+Quick Settings Tiles	快捷设置磁贴
+Spectra-exclusive tiles for your notification shade	通知栏专属 Spectra 磁贴
+{0} of {1} active	已启用 {0} / {1}
+QS Settings	快捷设置选项
+Add to Quick Settings	添加到快捷设置
+Add	添加
+Enable / Disable Tile Components	启用 / 禁用磁贴组件
+Visible in QS editor	在快捷设置编辑器中显示
+Hidden from QS editor	在快捷设置编辑器中隐藏
+M3E Home Widgets	M3E 桌面小组件
+Spectra Widgets	Spectra 小组件
+Add and customise home screen widgets	添加并自定义主屏幕小组件
+One-Tap Add (Android 13+)	一键添加（Android 13+）
+Tap Add on any tile to pin it directly to your Quick Settings panel, or toggle components off to keep your QS editor uncluttered.	点击任意磁贴上的“添加”即可将其直接固定到快捷设置面板，或关闭组件以保持快捷设置编辑器整洁。
+Couldn't import: use an audio file under 5 MB	无法导入：请使用小于 5 MB 的音频文件
+Custom Sounds	自定义提示音
+Lock, tap and power audio	锁屏、点击与电源音效
+Accessibility required	需要无障碍权限
+Tap, lock and unlock sounds need the Accessibility Service.	点击、锁屏和解锁提示音需要无障碍服务。
+Play in silent and vibrate	在静音和振动模式下播放
+Off: event sounds follow your ringer mode	关闭：事件提示音跟随响铃模式
+Your own file	自定义文件
+Built-in: {0}	内置：{0}
+Pick an audio file, up to 5 MB	选择音频文件，最大 5 MB
+Exported debloat backup	已导出精简备份
+Could not write the file	无法写入文件
+Could not read that file	无法读取该文件
+Disabled apps stay on the device and can be switched back on at any time.	停用的应用仍保留在设备上，可随时重新启用。
+Apps are removed for your user only. System apps stay on the device and can be restored; user-installed apps lose their data.	应用仅对当前用户移除。系统应用仍保留在设备上并可恢复；用户安装的应用将丢失数据。
+{0} {1} Expert or Unsafe: removing them can break calls, boot or the UI.	{0} {1}属于高级或不安全级别：移除它们可能导致通话、开机或界面异常。
+is	项
+are	项
+ {0} could stop the phone from booting. Export a backup first.	 {0} 可能会导致手机无法开机，请先导出备份。
+Other active apps rely on some of these:	其他活跃应用依赖以下项目：
+• {0} is needed by 	• {0} 被以下应用需要：
+ and {0} more	 以及另外 {0} 项
+…and {0} more	…以及另外 {0} 项
+{0} protected {1} left out.	已跳过 {0} 个受保护的{1}。
+app is	应用
+apps are	应用
+Remove updates of system apps first (reset to factory)	先移除系统应用更新（恢复出厂版本）
+Working…	正在处理…
+{0} of {1} done	已完成 {0} / {1}
+ (stopped early)	 （已提前停止）
+You can undo this from the history.	可在历史记录中撤销此操作。
+Import: {0}	导入：{0}
+Apply {0}	应用 {0}
+To apply: {0}	待应用：{0}
+Already in that state: {0}	已处于该状态：{0}
+Not on this device: {0}	此设备上不存在：{0}
+Protected, skipped: {0}	受保护，已跳过：{0}
+It runs as one batch you can undo.	它将作为一个可撤销的批次运行。
+History	历史记录
+Batches you disable or uninstall show up here so you can undo them.	停用或卸载的批次会显示在这里，方便你随时撤销。
+UAD-rated app remover with undo	支持撤销的 UAD 评级应用卸载工具
+Export backup	导出备份
+Import backup or Canta preset	导入备份或 Canta 预设
+Refresh list	刷新列表
+{0} removed · {1} disabled · {2} UAD ratings	{0} 已移除 · {1} 已停用 · {2} 条 UAD 评级
+Shizuku needed	需要 Shizuku
+Connect Shizuku (or Spectra's ADB) to disable, uninstall or restore apps. You can still browse and search.	连接 Shizuku（或 Spectra 的 ADB）以停用、卸载或恢复应用。你仍可浏览和搜索。
+No debloat list	无精简列表
+Using the saved list	正在使用已保存的列表
+Apps show without UAD ratings. 	应用不显示 UAD 评级。
+Saved {0}. 	已于 {0} 保存。
+Retry	重试
+All {0}	全部 {0}
+All lists	所有列表
+Select all in view ({0})	全选当前视图（{0}）
+Skips protected apps and the Unsafe tier · {0} shown	跳过受保护应用与不安全级别 · 显示 {0} 项
+No apps match	没有匹配的应用
+Try another tier, state or search.	请尝试其他级别、状态或搜索关键词。
+Protected	受保护
+User app	用户应用
+No version information	无版本信息
+System app	系统应用
+Updated	已更新
+No UAD description for this package.	此软件包暂无 UAD 描述。
+Needed by: 	被依赖：
+Depends on: 	依赖于：
+Core system, launcher, keyboard, Shizuku and Spectra are protected and can't be disabled or removed here.	核心系统、启动器、输入法、Shizuku 和 Spectra 受保护，无法在此处停用或移除。
+Package name copied	已复制包名
+Copy package	复制包名
+never	从不
+Reverted display scaling	已还原显示缩放
+Grant Shizuku or WRITE_SECURE_SETTINGS first	请先授予 Shizuku 或 WRITE_SECURE_SETTINGS 权限
+Applied {0} ({1} DPI)	已应用 {0}（{1} DPI）
+Failed to apply display scaling	应用显示缩放失败
+Applied {0} DPI	已应用 {0} DPI
+Failed to set DPI	设置 DPI 失败
+Display scaling reset to stock	显示缩放已重置为默认
+Failed to reset display scaling	重置显示缩放失败
+Keep {0}?	保留 {0}？
+Display scaling changed to {0}. Auto-reverting in {1}s if you don't confirm.	显示缩放已更改为 {0}。如果未确认，将在 {1}s 后自动还原。
+Revert	还原
+Keep ({0}s)	保留（{0}s）
+Saved preset "{0}"	已保存预设“{0}”
+Smallest width (dp), DPI, presets & per-app scaling	最小宽度（dp）、DPI、预设及分应用缩放
+Global & per-app display density scaling	全局与分应用显示密度缩放
+Permission Required	需要权限
+Grant Shizuku, Root, or WRITE_SECURE_SETTINGS to adjust display scaling.	请授予 Shizuku、Root 或 WRITE_SECURE_SETTINGS 权限以调整显示缩放。
+Grant Shizuku	授予 Shizuku 权限
+Quick Scale Presets	快捷缩放预设
+Smallest Width Mode	最小宽度模式
+Compact\n360 dp	紧凑\n360 dp
+Default\n411 dp	默认\n411 dp
+Crisp\n480 dp	清晰\n480 dp
+Reset to Stock Scaling	重置为出厂缩放
+Restore OEM default display density	恢复 OEM 默认显示密度
+Custom Smallest Width & DPI	自定义最小宽度与 DPI
+Equivalent density: {0} DPI	等效密度：{0} DPI
+Enter a value between {0} and {1} dp	请输入 {0} 到 {1} dp 之间的数值
+Apply Width	应用宽度
+Equivalent smallest width: {0} dp	等效最小宽度：{0} dp
+Enter a value between {0} and {1} DPI	请输入 {0} 到 {1} DPI 之间的数值
+Apply DPI	应用 DPI
+Saved Width Presets	已保存的宽度预设
+Create Width Preset	创建宽度预设
+Save custom dp presets for one-tap & Quick Settings tile cycling	保存自定义 dp 预设，便于一键切换及快捷设置磁贴循环切换
+Delete {0}	删除 {0}
+Remove saved preset	移除已保存的预设
+Per-App Display Scaling	分应用显示缩放
+Accessibility Service Inactive	无障碍服务未启用
+Enable Spectra Accessibility Service so per-app scaling activates automatically when switching apps.	请启用 Spectra 无障碍服务，以便在切换应用时自动应用分应用缩放。
+Configure Per-App Width	配置分应用宽度
+Set a custom smallest width (dp) for individual apps	为单个应用设置自定义最小宽度（dp）
+{0} app override(s) active	{0} 个应用覆盖规则生效中
+Choose App	选择应用
+Edit	编辑
+Clear All Per-App Overrides	清除所有分应用覆盖
+Remove all per-app width rules and compat overrides	移除所有分应用宽度规则与兼容覆盖项
+15-Second Safety Auto-Revert & QS Tile	15 秒安全自动还原与快捷设置磁贴
+Global scaling via Shizuku/Root opens a 15-second confirmation sheet. You can also add Spectra's "Display Scale" tile to Quick Settings to cycle saved presets.	通过 Shizuku/Root 修改全局缩放时会弹出 15 秒确认面板。你也可以将 Spectra 的“显示缩放”磁贴添加到快捷设置以循环切换已保存的预设。
+New Width Preset	新建宽度预设
+Set	设置
+Current device width is {0} dp. Set a custom smallest width ({1}–{2} dp) for {3}.	当前设备宽度为 {0} dp。为 {3} 设置自定义最小宽度（{1}–{2} dp）。
+Double & Triple Tap with Gates	带门控的双击与三击
+Back Tap Gestures	背部轻敲手势
+Tap the back of your phone to trigger actions	轻敲手机背面触发操作
+Enable Spectra Accessibility to run back-tap actions.	请启用 Spectra 无障碍服务以运行背部轻敲操作。
+Gesture Engine	手势引擎
+Detect double & triple taps on the back of your device	检测手机背面的双击与三击
+Tap Sensitivity: {0}%	轻敲灵敏度：{0}%
+Double Tap Action	双击操作
+Triple Tap Action	三击操作
+Contextual Gates	场景门控
+Block When Screen Is Off	息屏时拦截
+Prevent accidental taps while locked	锁屏时防止误触
+Block During Phone Call	通话时拦截
+Ignore taps while in an active call	通话期间忽略轻敲
+Block In Pocket	口袋模式拦截
+Use proximity sensor to block pocket triggers	使用距离传感器阻止口袋内误触
+Electronic	电子
+Classical	古典
+Bass	重低音
+Built-in Equalizer	内置均衡器
+{0}-Band Audio Engine	{0} 段音频引擎
+Turn on the equaliser first before you play any music to make it work.	播放音乐前请先打开均衡器，以确保正常生效。
+Equalizer unavailable — AudioEffect API blocked by this ROM.	均衡器不可用 — 此 ROM 屏蔽了 AudioEffect API。
+Active — {0}-band processing ({1} hw bands)	已启用 — {0} 段处理（{1} 个硬件频段）
+Tap switch to enable	点击开关启用
+Curve	曲线
+avg {0}{1} dB	平均 {0}{1} dB
+{0}-Band EQ	{0} 段 EQ
+±{0} dB · real-time	±{0} dB · 实时
+Bass Booster	低音增强
+Drag ring up/down · {0}% strength	上下拖动圆环 · 强度 {0}%
+Enable to boost low frequencies	启用以增强低频
+Medium	中
+Heavy	重
+Max	最大
+Presets	预设
+Bluetooth Device Auto-EQ	Bluetooth 设备自动 EQ
+Save Current EQ for {0}	为 {0} 保存当前 EQ
+Profile saved — tap to overwrite	配置已保存 — 点击覆盖
+Bind current bands to this device	将当前频段绑定到此设备
+Saved EQ for {0}	已为 {0} 保存 EQ
+Load Saved Profile	加载已保存的配置
+Apply saved EQ curve for {0}	为 {0} 应用已保存的 EQ 曲线
+Load	加载
+Audio Engine	音频引擎
+Hardware: {0} bands · UI: {1} bands · EQ applies in real time while dragging.	硬件：{0} 段 · 界面：{1} 段 · 拖动时实时应用 EQ。
+Extra Dim	极暗
+Reduce bright colors beyond minimum brightness	将亮色降至最低亮度以下
+Dim the display below hardware minimum for comfortable night viewing.	将屏幕亮度降至硬件最低值以下，便于夜间舒适浏览。
+Turn On	开启
+Grant WRITE_SECURE_SETTINGS or Shizuku	授予 WRITE_SECURE_SETTINGS 或 Shizuku 权限
+Dimming Intensity: {0}%	变暗强度：{0}%
+Couldn't load that photo	无法加载该照片
+Microphone permission is needed for voice echo	语音回声需要麦克风权限
+Fake Call	模拟来电
+Simulated incoming call	模拟来电提醒
+Android 17 style call screen with in-call controls	Android 17 风格来电界面与通话控件
+Ringing in {0}s	{0}s 后响铃
+Notifications Off	通知已关闭
+Notifications Required	需要通知权限
+The call runs as a call notification, which also shows the call chip in the status bar.	来电以来电通知形式运行，并会在状态栏显示通话胶囊。
+Full-Screen Calls Off	全屏来电已关闭
+Without this the call can't open over the lock screen.	未开启此项时，来电无法在锁屏界面上打开。
+Display Over Other Apps (Recommended)	显示在其他应用上层（推荐）
+Lets the call screen open straight away while you're using another app.	让你在使用其他应用时也能直接打开来电界面。
+Caller Details	来电人信息
+Pick from Contacts	从通讯录选择
+Auto-fill name, number and photo	自动填充姓名、号码和照片
+Pick	选择
+Caller Photo	来电人头像
+Using the letter avatar below	使用下方字母头像
+Custom photo set	已设置自定义照片
+Choose	选择
+Remove Photo	移除照片
+Letter Avatar	字母头像
+Leave empty to show just the number	留空则仅显示号码
+Mobile, Work, Home…	手机、工作、住宅…
+Second SIM	副卡
+Show "SIM 2" instead of "SIM 1"	显示“SIM 2”而非“SIM 1”
+HD Voice Badge	HD 高清通话徽章
+Spam Warning	骚扰电话警告
+Show "Suspected spam caller"	显示“疑似骚扰来电”
+Call Screen Style	来电界面样式
+Material 3 Expressive, follows your theme	Material 3 Expressive，跟随主题配色
+Detected for your device	已为你的设备检测到
+Simulated OEM call screen	模拟 OEM 来电界面
+Call Engine	通话引擎
+Standalone	独立模式
+Spectra rings and plays the call itself	由 Spectra 自行响铃并播放通话
+System call (Telecom)	系统通话（Telecom）
+A real self-managed call: system audio routing, Bluetooth and headset buttons	真实的自管理通话：支持系统音频路由、Bluetooth 及耳机按键
+Use phone's dialer	使用手机自带拨号盘
+Your own call screen and ringtone. One-tap setup with Shizuku	使用你自己的来电界面和铃声。通过 Shizuku 一键设置
+Turn on Spectra Fake Call, then come back	开启 Spectra 模拟来电后返回此处
+Ringing	响铃
+Default ringtone	默认铃声
+Your phone's ringtone	手机自带铃声
+Vibrate only	仅振动
+Silent vibration	静音振动
+No sound or vibration	无声音且无振动
+Custom ringtone	自定义铃声
+Custom file selected	已选择自定义文件
+Pick an audio file	选择音频文件
+Vibrate while ringing	响铃时振动
+Ring Timeout	响铃超时
+Unanswered calls become a missed call	未接来电将转为未接提醒
+Answering	接听方式
+Swipe to answer	滑动接听
+Use a slide track instead of two buttons	使用滑动条而非两个按钮
+Reply & remind options	回复与提醒选项
+Voice audio	语音音频
+Play a recording after you answer	接听后播放一段录音
+Audio file selected	已选择音频文件
+Remove voice audio	移除语音音频
+Voice echo	语音回声
+Repeats what you say back into the call	将你说的话回传到通话中
+Auto-end Call	自动挂断
+End the call by itself after answering	接听后自动结束通话
+Never	从不
+Caller voice (text-to-speech)	来电人语音（文字转语音）
+No spoken lines	无语音台词
+A chosen Voice audio file plays instead of these lines	若已选择语音音频文件，将替代这些台词播放
+Trigger	触发
+Trigger Delay	触发延迟
+Works even if you close the app or lock the phone	即使关闭应用或锁屏也能正常工作
+Exact alarms are off, timing may drift a little	精确定时闹钟已关闭，时间可能略有偏差
+Instant	立即
+Scheduled	定时
+Incoming call in {0}s…	{0}s 后模拟来电…
+Cancel Scheduled Call	取消定时来电
+Exact alarms are off, timing may drift	精确定时闹钟已关闭，时间可能略有偏差
+Trigger Fake Call Now	立即触发模拟来电
+Schedule Fake Call ({0}s)	定时模拟来电（{0}s）
+How It Works	工作原理
+The call opens as a full-screen call screen (over the lock screen too) and stays in the status bar as a call chip when minimized. If your phone is on silent or vibrate, the ringer follows that, just like a real call.	来电会以全屏界面打开（支持锁屏显示），最小化后在状态栏保留为通话胶囊。如果手机处于静音或振动模式，响铃会与真实来电一样遵循系统设置。
+Set Duress PIN	设置胁迫 PIN
+Set Exit PIN	设置退出 PIN
+Entering this PIN exits Fake Shutdown normally while silently sending an SOS alert.	输入此 PIN 可正常退出模拟关机，同时静默发送 SOS 求救警报。
+Require a 4–12 digit PIN after 5 taps to exit Fake Shutdown. Leave empty to disable.	连点 5 次后需输入 4–12 位 PIN 才能退出模拟关机。留空则禁用。
+The two PINs must not start the same way	两个 PIN 的开头不能相同
+Use at least 4 digits	请至少输入 4 位数字
+Fake Shutdown	模拟关机
+Simulate power-off while keeping anti-theft active	模拟关机状态，同时保持防盗功能运行
+Armed (auto)	已布防（自动）
+Intercepts the power menu, silences alerts, locks the screen and keeps tracking running.	拦截电源菜单、静音所有警报、锁屏并持续保持追踪运行。
+  Test Fake Shutdown (3 min auto-end)	  测试模拟关机（3 分钟自动结束）
+To exit early: tap the black screen 5 times, then enter your PIN or unlock with biometrics.	如需提前退出：连点黑屏 5 次，然后输入 PIN 或使用生物识别解锁。
+Trigger & Interception	触发与拦截
+Enable Fake Shutdown	启用模拟关机
+Allow Fake Shutdown from triggers and the Spectra power menu	允许通过触发器及 Spectra 电源菜单启动模拟关机
+Auto-trigger on power menu	弹出电源菜单时自动触发
+Close the system power dialog and start Fake Shutdown automatically	关闭系统电源对话框并自动进入模拟关机
+Always active (even when unlocked)	始终生效（即使已解锁）
+Off = only intercepts when the lock screen is active	关闭 = 仅在锁屏界面生效时拦截
+Route Spectra Power Off to Fake Shutdown	将 Spectra 关机操作路由至模拟关机
+Tapping Power off in Spectra's own power menu triggers Fake Shutdown instead of reboot -p	在 Spectra 电源菜单中点击关机时触发模拟关机，而非执行 reboot -p
+Appearance & Silence	外观与静音
+Shutdown animation style	关机动画样式
+Allow alarms during Fake Shutdown	模拟关机期间允许闹钟
+Keep alarm clock sounds active while muting calls, media and notifications	保持闹钟响铃，同时静音通话、媒体和通知
+Hide incoming call screen	隐藏来电界面
+Pull the black screen back over incoming calls so the phone stays looking off	在来电时重新拉起黑屏，使手机保持看似关机的状态
+Offline charging indicator	离线充电指示
+Show a dim battery percentage when plugged in while faked off	模拟关机状态下插电时显示微弱电量百分比
+Exit & Safety Net	退出与安全保障
+Biometric / screen-lock exit	生物识别 / 锁屏密码退出
+Prompt for fingerprint or device PIN after 5 taps	连点 5 次后提示使用指纹或设备 PIN 解锁
+Custom Spectra PIN	自定义 Spectra PIN
+Configured ({0} digits)	已配置（{0} 位）
+Not set (uses device lock)	未设置（使用设备锁屏）
+Change	更改
+Duress PIN (Silent SOS)	胁迫 PIN（静默 SOS）
+Configured · sends SOS on exit	已配置 · 退出时发送 SOS
+Optional secondary PIN that triggers SOS	可选的辅助 PIN，用于触发 SOS
+Intruder Selfie on wrong PIN	输错 PIN 时拍摄入侵者自拍
+Capture an intruder event after 3 wrong PIN attempts	连续输错 3 次 PIN 后记录入侵者事件
+Maximum duration	最长持续时间
+Unlimited	不限
+Permissions & Diagnostics	权限与诊断
+Enabled (locks & intercepts)	已启用（锁屏与拦截）
+Required for auto-trigger & instant lock	自动触发和即时锁屏需要此权限
+Granted (total silence)	已授予（完全静音）
+Optional · falls back to silent ringer	可选 · 未授予时回退为静音响铃
+Using GlobalActions heuristic	正在使用 GlobalActions 启发式检测
+Learn	学习
+Forget learned dialog	忘记已学习的对话框
+Long-press the power button now, wait for the power menu, then close it (15 s window).	请立即长按电源键，等待电源菜单出现后将其关闭（15s 窗口）。
+Recent windows seen:	最近检测到的窗口：
+How Fake Shutdown protects you	模拟关机如何保护你
+Once triggered, Spectra dismisses the real power dialog, plays a short shutdown animation, mutes streams & enables DND, and locks the screen via Accessibility. Any attempt to wake the phone re-shows the black screen and locks again after 1 second.	触发后，Spectra 会关闭真实电源对话框、播放简短关机动画、静音音频流并开启 DND，再通过无障碍服务锁屏。任何唤醒手机的尝试都会重新显示黑屏，并在 1 秒后再次锁屏。
+Saved, but System UI did not restart — use Force Stop	已保存，但 System UI 未重启 — 请使用强行停止
+Failed to apply {0}	应用 {0} 失败
+Flagship Actions	旗舰功能操作
+Reset {0} to Stock	将 {0} 重置为默认
+Revert all overrides in this tab back to OEM defaults	将此标签页中的所有覆盖项还原为 OEM 默认值
+Reset {0} tweaks to stock	将 {0} 调校项重置为默认
+Reload SystemUI	重载 SystemUI
+Restart SystemUI so blur, keyguard & prop overrides apply	重启 SystemUI 以使模糊、锁屏与属性覆盖生效
+Reload	重载
+SystemUI reloaded	SystemUI 已重载
+Failed to reload SystemUI — check Shizuku	重载 SystemUI 失败 — 请检查 Shizuku
+Flagship Unlocks	旗舰解锁
+Multi-OEM overrides & presets	多品牌 OEM 覆盖与预设
+Refresh states	刷新状态
+{0} · {1} of {2} unlocked	{0} · 已解锁 {1} / {2}
+Shizuku Permission Required	需要 Shizuku 权限
+Flagship Unlocks executes privileged settings & system properties via Shizuku without root.	旗舰解锁通过 Shizuku 执行特权设置与系统属性，无需 Root。
+Setup	设置
+Start Shizuku service first	请先启动 Shizuku 服务
+Showing {0}	当前显示 {0}
+Tailored to your detected device. Tap to browse other OEMs.	已针对你检测到的设备量身定制。点击浏览其他 OEM。
+Other OEMs	其他 OEM
+Apply All ({0})	全部应用（{0}）
+Applied {0}/{1} flagship tweaks	已应用 {0}/{1} 项旗舰调校
+SystemUI Service	SystemUI 服务
+Restart SystemUI so blur, keyguard & prop overrides apply immediately	重启 SystemUI 以使模糊、锁屏与属性覆盖立即生效
+Safe & Reversible	安全且可逆
+All tweaks run via Shizuku shell and can be reverted anytime with Reset Stock or a reboot (for debug.* props).	所有调校均通过 Shizuku shell 运行，可随时通过“重置为默认”或重启（针对 debug.* 属性）还原。
+Face-down Do Not Disturb	翻转屏幕朝下开启 DND
+Flip to Silence	翻转静音
+Place your phone face-down to activate Do Not Disturb	将手机屏幕朝下放置以开启 DND
+Do Not Disturb Access Required	需要 DND 访问权限
+Tap Grant to allow this app to manage DND mode.	点击“授予”以允许此应用管理 DND 模式。
+Enable Flip to DND	启用翻转开启 DND
+Flip face-down → DND on, flip back → DND off	翻转朝下 → 开启 DND，翻回 → 关闭 DND
+How it Works	工作原理
+The accelerometer detects when the Z-axis reads below -7 m/s² (face-down). DND is activated immediately and disabled when you flip the phone back up.	加速度传感器检测到 Z 轴低于 -7 m/s²（屏幕朝下）时，会立即开启 DND，并在你将手机翻回后关闭。
+Allow risky actions?	允许高风险操作？
+Spectra Flows	Spectra 自动化流
+Automation hub • {0}/{1} active	自动化中心 • {0}/{1} 启用中
+Flows ({0})	流程（{0}）
+Templates	模板
+Templates ({0})	模板（{0}）
+Logs	日志
+Logs ({0})	日志（{0}）
+New flow	新建流程
+Vars	变量
+Import flows from JSON	从 JSON 导入流程
+Export Spectra Flows	导出 Spectra 流程
+Export / share flows	导出 / 分享流程
+Quick start	快速开始
+NFC Tag	NFC 标签
+Scan any tag by UID or NDEF to run a flow	扫描任意标签的 UID 或 NDEF 以运行流程
+NFC Flow	NFC 流程
+Battery & Power	电池与电源
+Automate low battery, charging, or overheat alerts	自动化低电量、充电或过热提醒
+Battery Alert	电池提醒
+Bedtime & Freeze	睡前与冻结
+Schedule dark mode, DND, and app freezing	定时开启深色模式、DND 与应用冻结
+Bedtime Freeze	睡前冻结
+Shake & Sensors	摇一摇与传感器
+Trigger actions by shaking or waving over proximity	通过摇晃或挥过距离传感器触发操作
+Shake Flashlight	摇一摇手电筒
+{0} ready-made templates	{0} 个现成模板
+Switch to the Templates tab for NFC Car Mode, Nightstand Mode, Bedtime Freeze, and more.	切换到“模板”标签页即可使用 NFC 车载模式、床头模式、睡前冻结等模板。
+Name, trigger or action	名称、触发器或操作
+Pause all	全部暂停
+Resume all	全部恢复
+ • {0} cond	 • {0} 个条件
+Run flow now	立即运行流程
+{0} (Copy)	{0}（副本）
+Duplicate flow	复制流程
+Delete flow	删除流程
+Sleep	休眠
+NFC not supported	不支持 NFC
+NFC is ready	NFC 已就绪
+NFC is turned off	NFC 已关闭
+Scan any tag by UID or NDEF MIME (application/vnd.spectra.flow) to trigger flows silently with zero UI.	扫描任意标签的 UID 或 NDEF MIME（application/vnd.spectra.flow）即可静默触发流程，无任何界面。
+NFC settings	NFC 设置
+New NFC Tag Flow	新建 NFC 标签流程
+Create NFC tag flow	创建 NFC 标签流程
+No NFC flows yet	暂无 NFC 流程
+Create an NFC flow above or add NFC Car Dock / Nightstand Mode from the Templates tab.	请在上方创建 NFC 流程，或从“模板”标签页添加 NFC 车载底座 / 床头模式。
+Any tag	任意标签
+No runs recorded yet	暂无运行记录
+Run a flow manually or wait for a trigger to see live execution history here.	手动运行流程或等待触发器激活，即可在此查看实时执行历史。
+Import	导入
+Invalid or empty Flows JSON	Flows JSON 无效或为空
+Flow Variables	流程变量
+Built-in Variables	内置变量
+Writing variables	变量写法
+Write %NAME or %NAME% (old style) or {{NAME}}. A name that does not exist stays as typed, and %APP never matches inside %APP_NAME.	使用 %NAME、%NAME%（旧写法）或 {{NAME}}。不存在的变量名会原样保留，且 %APP 不会匹配 %APP_NAME 中的内容。
+Custom Global Variables	自定义全局变量
+Use SET_GLOBAL_VAR (name=value) in any flow, and gate other flows with VAR_EQUALS or VAR_CONTAINS.	在任意流程中使用 SET_GLOBAL_VAR（name=value），并在其他流程中使用 VAR_EQUALS 或 VAR_CONTAINS 作为条件门控。
+Flow templates	流程模板
+Edit flow	编辑流程
+1 trigger	1 个触发器
+{0}s cooldown	{0}s 冷却
+Details	详情
+When (Trigger)	当（触发器）
+{0} • Tap to change	{0} • 点击更改
+If (Conditions — optional)	如果（条件 — 可选）
+Required	必需
+Remove condition	移除条件
+Add condition	添加条件
+Then (Action steps)	则执行（操作步骤）
+Move up	上移
+Move down	下移
+Remove step	移除步骤
+If this step fails	如果此步骤失败
+Add action step	添加操作步骤
+Save flow	保存流程
+Select trigger	选择触发器
+Boolean gate	布尔门控
+Instant action	即时操作
+Offline synthesized noise & binaural beats	离线合成白噪音与双耳节拍
+Playing	播放中
+Stopped	已停止
+Output Level	输出电平
+Soundscape Volume	声景音量
+Soundscape Profile	声景预设
+Continuous	持续播放
+15 minutes	15 分钟
+60 minutes	60 分钟
+Sleep Timer	睡眠定时器
+Zero-Asset Audio Synthesis	零资源音频合成
+Generated in real time on-device with zero network or storage overhead. Use stereo headphones for binaural beats.	在设备端实时生成，无网络或存储开销。使用双耳节拍请佩戴立体声耳机。
+unfrozen	已解冻
+, {0} skipped	，已跳过 {0} 项
+, {0} failed	，失败 {0} 项
+Not ready	未就绪
+Remove from {0}	从 {0} 移除
+Add to {0}	添加到 {0}
+System default	系统默认
+Override active	覆盖已生效
+No override	无覆盖
+Switch the system graphics API	切换系统图形 API
+Hardware-accelerated UI rendering backend (debug.hwui.renderer)	硬件加速界面渲染后端（debug.hwui.renderer）
+Shizuku Required	需要 Shizuku
+Changing the renderer needs shell access. Start Shizuku and grant permission.	更改渲染器需要 shell 权限。请启动 Shizuku 并授予权限。
+Renderer	渲染器
+Graphics API	图形 API
+Vulkan can lower temperatures and improve battery life on supported GPU drivers.	在受支持的 GPU 驱动上，Vulkan 可降低温度并改善续航。
+OpenGL is the most compatible choice and the safe fallback.	OpenGL 兼容性最佳，是最安全的回退选项。
+Applying…	正在应用…
+options	选项
+Options	选项
+Restart SystemUI after switching	切换后重启 SystemUI
+Soft-restarts the status bar and shade so they use the new renderer	软重启状态栏和下拉通知栏以使用新渲染器
+Restore on boot	开机后恢复
+Re-apply your choice after a reboot, once Shizuku is available	重启后在 Shizuku 可用时自动重新应用你的选择
+Apply & Reset	应用并重置
+Restarted {0} user apps so they pick up the new renderer	已重启 {0} 个用户应用以应用新渲染器
+Force-stop user apps (Gama apply)	强行停止用户应用（Gama 应用）
+Renderer override cleared	渲染器覆盖已清除
+Could not clear the override	无法清除该覆盖
+Reset to system default	重置为系统默认
+Good to know	温馨提示
+The setting is runtime-only and resets on reboot unless Restore on boot is on. Running apps keep their old renderer until relaunched. Vulkan support depends on your GPU driver and ROM — if the UI misbehaves, switch back to OpenGL or reboot.	此设置仅在运行时生效，除非开启“开机后恢复”，否则重启后会重置。正在运行的应用需重新启动才会使用新渲染器。Vulkan 支持取决于你的 GPU 驱动和 ROM — 如界面异常，请切回 OpenGL 或重启。
+Custom Haptics needs the Accessibility Service. Open Settings → Accessibility → Spectra and enable it.	自定义触感需要无障碍服务。请打开 设置 → 无障碍 → Spectra 并启用。
+Custom Haptics	自定义触感
+Tap & scroll vibration tuning	点击与滚动振动调校
+Custom Haptic Engine	自定义触感引擎
+Custom feedback for taps and scrolling	为点击与滚动提供自定义反馈
+Accessibility Service not enabled	无障碍服务未启用
+Required for custom haptics	自定义触感需要此服务
+Custom Tap Haptics	自定义点击触感
+Haptic feedback on every tap	每次点击提供触感反馈
+Haptics While Scrolling	滚动时触感
+Gentle ticks while scrolling	滚动时提供轻柔微振
+Tap Intensity	点击强度
+Vibration amplitude for tap events	点击事件的振动幅度
+Scroll Intensity	滚动强度
+Vibration amplitude while scrolling	滚动时的振动幅度
+Pattern	模式
+Test Haptic	测试触感
+Preview {0} pattern	预览 {0} 模式
+Test	测试
+Download Ever Haptics	下载 Ever Haptics
+Get the full system-wide haptics engine (github.com/hari161008/Ever-Haptics)	获取完整的系统级触感引擎（github.com/hari161008/Ever-Haptics）
+Floating real-time FPS & frame time overlay	实时悬浮 FPS 与帧时间监控
+Z Tweaks blur, glow, 120Hz & OEM overrides	Z Tweaks 模糊、发光、120Hz 与 OEM 覆盖
+Shake phone to toggle flashlight	摇一摇手机切换手电筒
+Twist wrist to open camera	转动手腕打开相机
+Double & triple-tap back for actions	双击和三击背面执行操作
+Flip face-down to enable Do Not Disturb	翻转手机朝下开启 DND
+Expressive M3E animation when charger connects	连接充电器时显示灵动的 M3E 动画
+Audio Hub	音频中心
+Equalizer, volume boost, leveler & per-app sound	均衡器、音量增强、音量平衡与分应用音效
+Volume Styles	音量样式
+Custom volume panel styles	自定义音量面板样式
+M3E replacement for the quick settings shade	替代快捷设置下拉栏的 M3E 面板
+Custom Power Menu	自定义电源菜单
+Pixel-style blurred power dialog, triggers & shortcuts	Pixel 风格模糊电源对话框、触发器与快捷方式
+Lock Screen Widgets	锁屏小组件
+Glanceable Pixel lockscreen carousel, quick toggles & Hub	一目了然的 Pixel 锁屏轮播、快捷开关与信息中心
+Offline, private captions for phone audio	离线、私密的手机音频实时字幕
+Customize tap & scroll vibration	自定义点击与滚动振动
+Lock, unlock, tap & charging sounds	锁屏、解锁、点击与充电提示音
+Offline noise & binaural beats	离线白噪音与双耳节拍
+Simultaneous media & per-app mute	同时播放媒体与分应用静音
+Add Spectra Quick Settings tiles	添加 Spectra 快捷设置磁贴
+Check ARCore hardware support & manage the package	检查 ARCore 硬件支持并管理软件包
+OS Level Blur	系统级模糊
+Turn built-in blur on or off, where supported	在受支持的设备上开启或关闭内置模糊
+Compass, magnetometer, level & lux meter	指南针、磁力计、水平仪与照度计
+Screensaver	屏保
+Beautiful screensaver themes	精美的屏保主题
+Image Resizer	图片调整大小
+Resize, strip EXIF & compress to WebP	调整尺寸、清除 EXIF 并压缩为 WebP
+Force Picture-in-Picture for any app	为任意应用强制开启画中画
+Dim screen beyond minimum brightness	将屏幕亮度降至系统最低值以下
+Launch any activity, pin shortcuts & run with extras	启动任意 Activity、固定快捷方式并附加参数运行
+History log, auto-dismiss & snooze rules	历史记录、自动关闭与延后提醒规则
+Spectra Studio	Spectra 工作室
+Customization for your phone's OS	针对手机系统的深度自定义
+Automate any trigger → action rule	自动化任意“触发 → 动作”规则
+Alert at your set level (does not stop charging)	在设定电量时提醒（不会停止充电）
+Task Manager	任务管理器
+View & kill running processes	查看并结束正在运行的进程
+Run local or Shizuku shell commands	运行本地或 Shizuku Shell 命令
+App Manager	应用管理器
+Freeze, disable or remove apps	冻结、停用或卸载应用
+App cache, junk files & scheduled cleaning	应用缓存、垃圾文件与定时清理
+Display Scaling (DPI)	显示缩放 (DPI)
+Safe DPI presets with 15s auto-revert	安全的 DPI 预设，支持 15 秒自动恢复
+Switch the system graphics API between Vulkan and OpenGL	在 Vulkan 与 OpenGL 之间切换系统图形 API
+Hotspot Manager	热点管理器
+Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list	高级 Wi-Fi 共享 — SSID、加密方式、MAC 随机化与连接设备列表
+Lock Wi-Fi band and mobile network mode	锁定 Wi-Fi 频段与移动网络模式
+Hardware-level subpixel black grid saving 11% to 50% battery	硬件级子像素黑色网格，省电 11% 至 50%
+Shizuku Bridge	Shizuku 桥接
+Manage privileged shell access	管理特权 Shell 访问权限
+Toggle & keep-alive accessibility services	开关并保活无障碍服务
+Security Motion Alert	安全移动警报
+Alert when device is moved	设备被移动时发出警报
+Photo of whoever tries to unlock your phone	拍下试图解锁你手机的人
+Audit sensitive permissions & export APKs	审计敏感权限并导出 APK
+Temporary Permissions	临时权限
+Grant a permission for minutes, auto-revoked after	授予权限数分钟，到期后自动回收
+Privacy & Standby Guard	隐私与待机守护
+Clipboard wipe, cam/mic log & standby buckets	剪贴板清理、相机/麦克风日志与待机分组
+Simulate an incoming call	模拟来电
+Battery stats & OEM data	电池统计与 OEM 数据
+Music Reactive Light	音乐律动灯
+Flash & vibrate to music beats	随音乐节拍闪烁与振动
+System Tuner	系统调校器
+Hidden status bar, QS, display & radio settings with undo	隐藏的状态栏、快捷设置、显示与射频选项（支持撤销）
+New	新功能
+Settings Time Machine	设置时光机
+Snapshot, diff & revert every system setting	为每项系统设置创建快照、对比差异并还原
+Switch to list view	切换为列表视图
+Switch to grid view	切换为网格视图
+Visible Features	显示的功能
+Search gestures, audio, system…	搜索手势、音频、系统…
+ • Root available	 • Root 可用
+Update available	有可用更新
+Version {0} is ready	版本 {0} 已就绪
+Star on GitHub	在 GitHub 上点星
+Follow Spectra's development	关注 Spectra 的开发进展
+All permissions on	所有权限已开启
+{0} of 3 permissions	已授权 {0}/3 项权限
+Optional: haptics, key controls and lock-screen overlays	可选：用于触感反馈、按键控制与锁屏悬浮层
+Display over apps	显示在其他应用的上层
+Needed for overlays and floating tools	悬浮层与浮动工具需要此权限
+Shizuku bridge	Shizuku 桥接
+Needed for privileged shell tweaks	特权 Shell 调校需要此权限
+Fix	修复
+System settings	系统设置
+No matching features	没有匹配的功能
+Try another search term or category.	请尝试其他搜索词或分类。
+Hid {0}	已隐藏 {0} 项
+Everyday	日常使用
+System & security	系统与安全
+Power & info	电源与信息
+WPA3 (Compat)	WPA3（兼容模式）
+Use device's real MAC address	使用设备真实 MAC 地址
+Persistent	固定随机
+Same random MAC per network	同一网络始终使用相同的随机 MAC
+Non-persistent	每次随机
+New random MAC each hotspot session	每次开启热点时使用新的随机 MAC
+Advanced Wi-Fi tethering — via Shizuku	高级 Wi-Fi 共享 — 通过 Shizuku
+Hotspot Active	热点已开启
+Hotspot Off	热点已关闭
+{0} device(s) connected	已连接 {0} 台设备
+Toggle to start sharing your connection	切换开关以开始共享网络
+Inactive	未启用
+Hotspot control requires Shizuku to be running and authorized. Go to Shizuku Bridge to set it up.	热点控制需要 Shizuku 处于运行且已授权状态。请前往 Shizuku 桥接进行设置。
+Wi-Fi Hotspot	Wi-Fi 热点
+Sharing via {0}	正通过 {0} 共享
+Tap to start tethering	点击开始共享网络
+Network Identity	网络标识
+No passphrase needed for open networks	开放网络无需设置密码
+Hidden Network	隐藏网络
+SSID not broadcast — devices must connect manually	不广播 SSID — 设备需手动连接
+Apply Network Settings	应用网络设置
+Save SSID, passphrase & config via SoftApConfiguration	通过 SoftApConfiguration 保存 SSID、密码与配置
+Hotspot configuration applied	已应用热点配置
+Failed to apply hotspot config	应用热点配置失败
+Frequency Band	频段
+Security Type	加密类型
+Auto-Shutdown	自动关闭
+Max Connected Devices	最大连接设备数
+Connected Devices ({0})	已连接设备 ({0})
+Advanced Hotspot Control	高级热点控制
+Controls Wi-Fi tethering via Shizuku shell commands. Config changes may briefly restart the hotspot. Connected device list reads the kernel ARP table (no root required).	通过 Shizuku Shell 命令控制 Wi-Fi 共享。更改配置可能会短暂重启热点。已连接设备列表读取自内核 ARP 表（无需 Root）。
+Sound tools in one place	音频工具一站式集合
+Tune frequencies	调节频段
+Louder than the system maximum	突破系统最大音量限制
+Music Leveler	音乐律动条
+Animated equalizer bar across screen	屏幕边缘的动态均衡器律动条
+Per-app volume and multi-output	分应用音量控制与多设备输出
+Freeze apps without uninstalling	无需卸载即可冻结应用
+Disable or remove with undo	停用或卸载，并支持撤销
+Decoding image without metadata…	正在去除元数据并解码图片…
+Saving clean copy to Pictures/Spectra…	正在将纯净副本保存至 Pictures/Spectra…
+{0}×{1} px · EXIF stripped	{0}×{1} px · 已清除 EXIF
+Reading original image…	正在读取原图…
+Compressing to WebP ({0}%)…	正在压缩为 WebP ({0}%)…
+Pass {0} of {1} — scaling 2×…	第 {0}/{1} 轮 — 放大 2×…
+Applying edge sharpening…	正在应用边缘锐化…
+Saving to Pictures/Spectra…	正在保存至 Pictures/Spectra…
+Preview decode failed	预览解码失败
+No image selected.	未选择图片。
+Preparing image…	正在准备图片…
+Applied theme seed {0}	已应用主题种子色 {0}
+Saved to Pictures/Spectra	已保存至 Pictures/Spectra
+Image is too large for {0} on this device.	图片过大，当前设备无法进行 {0} 放大。
+Upscale failed	放大失败
+Upscaling failed.	图片放大失败。
+Resizer, EXIF stripper & WebP compressor	尺寸调整、EXIF 清除与 WebP 压缩工具
+Upscale	放大
+Image Upscaler	图片无损放大
+Enhance photos 2×, 4×, or 8× locally with multi-pass scaling & sharpening.	在本地通过多轮缩放与锐化，将照片放大 2×、4× 或 8×。
+Upscaling On-Device…	正在本地放大图片…
+Image Saved!	图片已保存！
+Upscaled {0} ({1}) · Saved to Pictures/Spectra	已放大至 {0} ({1}) · 已保存至 Pictures/Spectra
+Something Went Wrong	出错了
+Could not upscale the selected image. Try a smaller scale.	无法放大所选图片，请尝试较小的放大倍数。
+Selected image	已选图片
+Tap to Choose an Image	点击选择图片
+JPG, PNG or WebP — processed locally	JPG、PNG 或 WebP — 仅在本地处理
+Upscale Factor	放大倍数
+1 pass	1 轮
+2 passes	2 轮
+3 passes	3 轮
+WebP Quality	WebP 画质
+Compression Quality	压缩质量
+Strip EXIF Again	再次清除 EXIF
+Strip EXIF & GPS Metadata	清除 EXIF 与 GPS 元数据
+Compress Again	再次压缩
+Compress to WebP ({0}%)	压缩为 WebP ({0}%)
+Extract Palette & Apply M3E Theme	提取配色并应用 M3E 主题
+Upscale Another Image	放大另一张图片
+Upscale Locally ({0})	本地放大 ({0})
+Select any JPEG, PNG, or WebP photo from your gallery.	从相册中选择任意 JPEG、PNG 或 WebP 照片。
+Step 1	步骤 1
+2×, 4×, or 8× progressive resizing (adds no new detail) (capped at 8192 px).	2×、4× 或 8× 渐进式放大（不增加新细节，上限 8192 px）。
+Step 2	步骤 2
+Multi-pass bilinear scaling with 3×3 unsharp-mask detail enhancement.	多轮双线性缩放，配合 3×3 非锐化掩模增强细节。
+Step 3	步骤 3
+Result saved directly to Pictures/Spectra and shown in your gallery.	结果将直接保存至 Pictures/Spectra 并显示在相册中。
+Step 4	步骤 4
+100% On-Device Processing	100% 本地处理
+All upscaling and sharpening runs locally on your device. No images are ever uploaded.	所有放大与锐化均在你的设备上本地完成，绝不会上传任何图片。
+Unlock Intruder Selfie	解锁抓拍
+See who tried your phone	看看谁动过你的手机
+Locked	已锁定
+Verify it's you to see photos and settings.	请验证身份以查看照片和设置。
+Camera Access Required	需要相机权限
+Needed to take the front camera photo.	用于通过前置摄像头拍照。
+Wrong-Password Detection	错误密码检测
+Activate device admin so Spectra can see failed unlock attempts.	激活设备管理器，以便 Spectra 检测解锁失败尝试。
+Activate	激活
+Lets Spectra notice wrong PIN, pattern or password attempts.	允许 Spectra 检测错误的 PIN、图案或密码尝试。
+App Log (optional)	应用记录（可选）
+Grant usage access to list apps opened after an unlock.	授予使用情况访问权限，以记录解锁后打开的应用。
+Protection	防护
+Enable Intruder Selfie	启用解锁抓拍
+Photo on every wrong unlock attempt	每次解锁失败时自动拍照
+Also on successful unlock	解锁成功时也拍照
+Photo and app log each time the phone is unlocked	每次解锁手机时拍照并记录打开的应用
+Good to Know	温馨提示
+Photos stay on this device. Wrong fingerprint or face attempts are not reported by Android; wrong PIN, pattern and password are. Open Spectra once after a reboot to re-arm.	照片仅保存在本机。Android 不会上报失败的指纹或人脸尝试，仅上报错误的 PIN、图案和密码。重启后请打开一次 Spectra 以重新布防。
+Delete all {0} records	删除全部 {0} 条记录
+Phone unlocked	手机已解锁
+Front camera photo	前置摄像头照片
+No photo captured	未拍到照片
+Apps opened: 	打开的应用：
+Tap Ping	点击测速
+LAN & Wi-Fi Inspector	局域网与 Wi-Fi 检测
+Link speed, DNS latency & subnet scan	连接速率、DNS 延迟与子网扫描
+Refresh network	刷新网络
+Network Interface	网络接口
+Measure DNS / TCP Latency	测量 DNS / TCP 延迟
+1.1.1.1:443 · Last: {0}	1.1.1.1:443 · 上次：{0}
+Timeout	超时
+Copy Network Summary	复制网络摘要
+Copy IP, gateway & DNS to clipboard	将 IP、网关和 DNS 复制到剪贴板
+Copy	复制
+Copied!	已复制！
+ARP Integrity: Clean	ARP 完整性：正常
+ARP Anomaly Detected	检测到 ARP 异常
+No duplicate MAC addresses found across {0} neighbor entries.	在 {0} 个邻居条目中未发现重复 MAC 地址。
+Duplicate MAC(s) detected: {0}	检测到重复 MAC 地址：{0}
+Neighbor Cache ({0})	邻居缓存 ({0})
+Zero-Permission Network Diagnostics	零权限网络诊断
+Inspects active Wi-Fi link speed, frequency band, gateway, DNS servers, and TCP latency locally.	在本地检测当前 Wi-Fi 连接速率、频段、网关、DNS 服务器与 TCP 延迟。
+Could not check add-on release	无法检查插件版本
+Unknown size	未知大小
+Install Spectra Captions Add-on	安装 Spectra 字幕插件
+Install add-on	安装插件
+Not now	暂不安装
+Offline Live Caption runs in an optional signed add-on app ({0}, {1}) so the main Spectra app stays small. Download and install it from GitHub Releases?	离线实时字幕运行在可选的签名插件应用（{0}，{1}）中，以保持 Spectra 主应用精简。是否从 GitHub Releases 下载并安装？
+Offline captions for phone audio	为手机音频提供离线实时字幕
+Signed add-on installed. English captions for media and games.	已安装签名插件，可为媒体和游戏生成英文字幕。
+Add-on update required.	需要更新插件。
+Add-on signature does not match Spectra.	插件签名与 Spectra 不匹配。
+Requires the optional Spectra Captions add-on.	需要安装可选的 Spectra 字幕插件。
+Update	更新
+♪ [Music / Audio]	♪ [音乐 / 音频]
+Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition.	实时字幕完全在设备本地离线运行。点击此胶囊可随时在 2 至 5 行间展开/收起，也可拖动调整位置。
+Collapse (2 lines)	收起（2 行）
+Expand (5 lines)	展开（5 行）
+ Speech	 语音
+ Music tag	 音乐标签
+Untrusted Add-on Signature	插件签名不受信任
+The installed captions add-on is not signed with the same key as Spectra. Uninstall it before reinstalling.	已安装的字幕插件未使用与 Spectra 相同的密钥签名。请先卸载后再重新安装。
+Downloading add-on {0}%…	正在下载插件 {0}%…
+Installing add-on…	正在安装插件…
+Add-on installed.	插件已安装。
+Add-on Installer	插件安装器
+Add-on & Speech Model	插件与语音模型
+Add-on Setup & Appearance	插件设置与外观
+Permissions, position, text size & offline Vosk model (~40 MB)	权限、位置、字号与离线 Vosk 模型（约 40 MB）
+Uninstall Captions Add-on	卸载字幕插件
+Remove the optional add-on and its offline speech model	移除可选插件及其离线语音模型
+Foreground app FPS overlay via Shizuku	通过 Shizuku 显示前台应用 FPS 悬浮层
+Live FPS Overlay	实时 FPS 悬浮层
+Requires Shizuku / ADB	需要 Shizuku / ADB
+Show Floating FPS Pill	显示浮动 FPS 胶囊
+Draggable real-time FPS & frame time sparkline	可拖动的实时 FPS 与帧耗时折线图
+Added "{0}"	已添加“{0}”
+Could not bind widget	无法绑定小部件
+Android Widgets, Glanceable Cards & Side Drawer	Android 小部件、速览卡片与侧边抽屉
+Host any Android widget, app shortcut & Spectra M3E glanceables on your lock screen and side drawer	在锁屏与侧边抽屉中托管任意 Android 小部件、应用快捷方式与 Spectra M3E 速览卡片
+Frame + Drawer	画框 + 抽屉
+Frame Active	画框已启用
+Drawer Active	抽屉已启用
+Test Frame	测试画框
+Overlay & Security	悬浮层与安全
+Enable Lock Screen Frame	启用锁屏画框
+Show the widget frame on lock screen via Accessibility	通过无障碍服务在锁屏界面显示小部件画框
+Enable Side Widget Drawer	启用侧边小部件抽屉
+Swipe-in edge handle to open widgets anywhere	从屏幕边缘滑动呼出，随时随地打开小部件
+Lock Frame Position	锁定画框位置
+Prevent long-press dragging and resizing on the overlay	防止在悬浮层上长按拖动或调整大小
+Touch Protection	误触保护
+Require an initial tap to arm touches on the lock screen	在锁屏界面需先轻触一次才能激活操作
+Require Unlock for Sensitive	敏感操作需解锁
+Guard DND and camera shortcuts while keyguard is locked	锁屏状态下保护 DND 和相机快捷方式
+Frame Widgets & Shortcuts	画框小部件与快捷方式
+Add Android Widget	添加 Android 小部件
+Host any installed home-screen widget in the lock frame	在锁屏画框中托管任意已安装的桌面小部件
+Add App Shortcut	添加应用快捷方式
+Quick-launch any app from the widget frame	从小部件画框中快速启动任意应用
+Built-in M3E Glanceables	内置 M3E 速览卡片
+Battery Card	电量卡片
+Level & charging status	电量百分比与充电状态
+Now Playing Card	正在播放卡片
+Album art, animated bars & playback controls	专辑封面、动态频谱与播放控制
+Next Alarm Card	下次闹钟卡片
+Quick Note Card	便签卡片
+Quick-Toggle Pills	快捷开关胶囊
+Flashlight, DND, Camera & Hub	手电筒、DND、相机与通知中心
+Frame Layout & Appearance	画框布局与外观
+Grid Columns ({0})	网格列数 ({0})
+{0} Col	{0} 列
+Page Indicator	页面指示器
+Always	始终显示
+Frame Width	画框宽度
+Top Offset	顶部偏移
+Frame Corner Radius	画框圆角
+Widget Corner Radius	小部件圆角
+Opacity	不透明度
+Blur Background	背景模糊
+Live window blur behind the widget frame (Android 12+)	在小部件画框后方显示实时窗口模糊 (Android 12+)
+Masked Mode	蒙版模式
+Transparent wallpaper-tinted scrim instead of solid surface	使用壁纸取色的半透明遮罩代替纯色背景
+Remember Last Page	记住上次页面
+Visibility & Context Rules	显示与场景规则
+Show on Main Lock Screen	在主锁屏界面显示
+Show in Notification Shade	在通知栏下拉时显示
+Hide on Security / PIN Page	在密码 / PIN 输入页隐藏
+Hide When Notifications Present	存在通知时隐藏
+Hide When Shade Expanded	展开通知栏时隐藏
+Hide in Landscape	横屏时隐藏
+Hide on Specific Apps	在指定应用中隐藏
+None selected	未选择
+{0} app(s) hidden	已隐藏 {0} 个应用
+Side Widget Drawer	侧边小部件抽屉
+Handle Side	把手位置
+Handle Vertical Position	把手垂直位置
+Handle Height	把手高度
+Add Widget to Drawer	向抽屉添加小部件
+{0} widget(s) in drawer	抽屉中有 {0} 个小部件
+Add Shortcut to Drawer	向抽屉添加快捷方式
+Open Drawer Preview	打开抽屉预览
+{0}×{1} · Drawer	{0}×{1} · 抽屉
+Drawer Background Blur	抽屉背景模糊
+Close Drawer on Empty Tap	点击空白处关闭抽屉
+Column Span ({0} / {1})	列宽跨度 ({0} / {1})
+Height Span ({0})	高度跨度 ({0})
+{0}× Height	{0}× 高度
+Move Up	上移
+Move Down	下移
+Hide on Apps	在指定应用中隐藏
+Restore All	全部恢复
+Multi-Stream Audio	多路音频共存
+Set TAKE_AUDIO_FOCUS to Ignore so apps play together, or mute PLAY_AUDIO	将 TAKE_AUDIO_FOCUS 设为 Ignore 以允许多个应用同时发声，或静音 PLAY_AUDIO
+Grant Shizuku permission to modify app audio focus and mute appops.	请授予 Shizuku 权限以修改应用音频焦点和静音 appops。
+Do not unmute apps currently captured by SoundMaster.	请勿取消静音当前正被 SoundMaster 捕获的应用。
+Audio focus	音频焦点
+Bottom	底部
+32-bar audio overlay	32 段音频悬浮层
+Active — auto-hides when silent	已启用 — 静音时自动隐藏
+Animated 32-bar equalizer overlay	动态 32 段均衡器悬浮条
+Display Over Other Apps must be granted first.	请先授予“显示在其他应用的上层”权限。
+Microphone Permission Required	需要麦克风权限
+Android requires Record Audio permission to read live Visualizer waveforms.	Android 需要录音权限才能读取实时 Visualizer 波形数据。
+Overlay Controls	悬浮层控制
+Show Music Leveler	显示音乐律动条
+Auto-Hide When Silent	静音时自动隐藏
+Hides when no audio is playing	无音频播放时自动隐藏
+Position	位置
+Edge of screen	屏幕边缘
+Top	顶部
+Size & Opacity	尺寸与不透明度
+Bar Height	柱条高度
+Bar Color	柱条颜色
+Apply Changes	应用更改
+Restart overlay with updated settings	使用新设置重启悬浮层
+Microphone Access Required	需要麦克风权限
+Music Reactive Light uses the microphone to detect audio. Tap Grant to allow.	音乐律动灯需要使用麦克风检测音频。点击“授权”以允许。
+Beat-synced torch & haptics	节拍同步闪光灯与触感反馈
+Glyph-Style Reactive Light	Glyph 风格律动灯
+Flashlight and vibration pulses in sync with music	闪光灯与振动随音乐节奏脉冲闪烁
+Flash with Music	随音乐闪烁
+Pulse torch to the music beat	随音乐节拍闪烁闪光灯
+Vibrate with Music	随音乐振动
+Vibration pulses match the music rhythm	振动脉冲与音乐节奏同步
+Very Reactive	极为灵敏
+Only Loud Beats	仅强节拍
+Very Slow	极慢
+Slow	较慢
+Very Fast	极快
+Very Short	极短
+Short	较短
+Long	较长
+Very Long	极长
+Beat Tuning	节拍调校
+Sensitivity ({0})	灵敏度 ({0})
+Low = quiet audio · High = loud beats	低 = 轻柔声音 · 高 = 强节拍
+Flash/Vibrate Speed ({0})	闪烁/振动速度 ({0})
+Low = slow blink · High = rapid flash	低 = 慢速闪烁 · 高 = 快速闪烁
+Blink Duration ({0})	闪烁持续时间 ({0})
+Short = sharp strobe · Long = sustained glow	短 = 锐利频闪 · 长 = 持续发光
+Vibration Intensity	振动强度
+Beat vibration amplitude	节拍振动幅度
+History, auto-dismiss & snooze rules	历史记录、自动关闭与延后规则
+Hub is active	通知中心已开启
+Hub is off	通知中心已关闭
+{0} active rules · {1} logged	{0} 条生效规则 · 已记录 {1} 条
+Idle	空闲
+Allow Spectra under Notification access. On sideloaded installs, Android 13+ may first need “Allow restricted settings” in App Info.	请在“通知使用权”中允许 Spectra。对于侧载安装的应用，Android 13+ 可能需先在应用信息中开启“允许受限制的设置”。
+Open App Info (Restricted Settings)	打开应用信息（受限制的设置）
+Tap ⋮ → Allow restricted settings if Notification access is greyed out	若“通知使用权”呈灰色，请点击 ⋮ → 允许受限制的设置
+Hub	通知中心
+Enable Notification Hub	启用通知中心
+Apply rules and (optionally) log incoming notifications	应用规则并（可选）记录收到的通知
+Keep history log	保留历史记录
+On this device: last 200, 7 days, codes hidden	仅存本地：最近 200 条、7 天，自动隐藏验证码
+New rule	新建规则
+Rules	规则
+Any app	任意应用
+Delete rule	删除规则
+Recent notifications	最近通知
+Clear log	清空记录
+Not logged · tap to log again	未记录 · 点击恢复记录
+Export history	导出历史
+Nothing logged yet	暂无记录
+Turn on the hub and history logging; new notifications will appear here.	开启通知中心与历史记录后，新通知将显示在这里。
+ by rule	 按规则
+Stop logging this app	停止记录此应用
+Create rule for this app	为此应用创建规则
+Match (fill at least one)	匹配条件（至少填写一项）
+Then	则执行
+Save rule	保存规则
+Fixed	已修复
+Improved	已优化
+What's new in v{0}	v{0} 更新内容
+System & Service Alerts	系统与服务提醒
+Running & authorized	正在运行且已授权
+Granted for Volume & Power overlays	已为音量面板与电源菜单授权
+Required for Volume Panel & overlays	音量面板与悬浮层需要此权限
+Community & Support	社区与支持
+Announcements & releases	公告与版本发布
+Join	加入
+Get help & chat	获取帮助与交流
+Share feedback, ideas & questions	分享反馈、建议与问题
+Support Spectra development	支持 Spectra 开发
+Support	支持
+Search changelogs	搜索更新日志
+No matching changes	没有匹配的更新记录
+Could not open overlay settings	无法打开悬浮层设置
+System-wide window & compositor blur	系统级窗口与合成器模糊
+Checking...	正在检查…
+Not Supported	不支持
+OS Blur Enabled	系统模糊已启用
+OS Blur Disabled	系统模糊已禁用
+Inspecting SurfaceFlinger & WindowManager	正在检测 SurfaceFlinger 与 WindowManager
+Requires Android 12 (API 31) or higher	需要 Android 12 (API 31) 或更高版本
+SurfaceFlinger background blur is disabled on this ROM	此 ROM 已禁用 SurfaceFlinger 背景模糊
+Cross-window and system UI blurs are active	跨窗口与系统 UI 模糊已启用
+Global blur is enabled, but Battery Saver or Reduced Transparency is suppressing it	全局模糊已开启，但省电模式或“降低透明度”正抑制其效果
+Window blurs are currently turned off	窗口模糊当前已关闭
+Unsupported	不支持
+Privilege Required	需要特权权限
+Grant Shizuku or WRITE_SECURE_SETTINGS to toggle global window blurs.	请授予 Shizuku 或 WRITE_SECURE_SETTINGS 权限以切换全局窗口模糊。
+Enable OS Level Blur	启用系统级模糊
+Toggles global disable_window_blurs setting	切换全局 disable_window_blurs 设置
+OS level blur enabled.	系统级模糊已启用。
+OS level blur disabled.	系统级模糊已禁用。
+Failed to toggle OS blur.	切换系统级模糊失败。
+Refresh Status	刷新状态
+Re-check WindowManager & SurfaceFlinger state	重新检测 WindowManager 与 SurfaceFlinger 状态
+Supported	支持
+Unknown (default)	未知（默认）
+Diagnostics	诊断信息
+SurfaceFlinger: {0} • WindowManager: {1} • Global setting: {2}	SurfaceFlinger：{0} • WindowManager：{1} • 全局设置：{2}
+Enabled (0)	已启用 (0)
+Disabled (1)	已禁用 (1)
+Permission Setup	权限设置
+Required for features to work	功能正常运行所需权限
+{0} / {1} permissions granted	已授予 {0} / {1} 项权限
+All Set - Continue	已就绪 - 继续
+Grant required permissions above	请先授予上方的必需权限
+Skip (some features may not work)	跳过（部分功能可能无法使用）
+System Permissions	系统权限
+All required permissions granted	所有必需权限已授予
+Grant permissions to unlock all tweaks	授予权限以解锁全部调校功能
+{0} of {1} granted	已授予 {0}/{1} 项
+{0} (Optional)	{0}（可选）
+Basic Permissions	基础权限
+Camera, microphone, notifications, and media access. Required for Shake Torch, Music Light, and Custom Sounds.	相机、麦克风、通知与媒体访问权限。摇一摇手电筒、音乐律动灯与自定义音效需要这些权限。
+Accessibility Service (optional)	无障碍服务（可选）
+Powers Custom Haptics, Custom Sounds, Screenshot Blocker, Volume Styles, and Custom Nav Bar. Tap 'Open Settings' → find 'Spectra Accessibility' and enable it.	驱动自定义触感、自定义音效、防截屏、音量样式与自定义导航栏。点击“打开设置”→ 找到“Spectra Accessibility”并启用。
+Display Over Other Apps	显示在其他应用的上层
+Required for Custom Nav Bar overlay and Volume Style overlays. Tap 'Open Settings' and enable for this app.	自定义导航栏悬浮层与音量样式悬浮层需要此权限。点击“打开设置”并为本应用开启。
+Notification Access	通知使用权
+Required for Music Reactive Light to detect music playback. Tap 'Open Settings' → find 'Spectra' and enable.	音乐律动灯检测音乐播放需要此权限。点击“打开设置”→ 找到“Spectra”并启用。
+Usage Access (Stats)	使用情况访问权限（统计）
+Required for Task Manager to show accurate app memory usage. Tap 'Open Settings' → find this app and allow.	任务管理器显示准确的应用内存占用需要此权限。点击“打开设置”→ 找到本应用并允许。
+Schedule Exact Alarms	闹钟和提醒（精确闹钟）
+Required for Auto Reboot scheduling to trigger at precise times. Tap 'Open Settings' → enable for this app.	自动重启按精确时间触发需要此权限。点击“打开设置”→ 为本应用开启。
+Shizuku Permission	Shizuku 权限
+Powers App Freezer, Cache Cleaner, and advanced shell features. Install & start Shizuku, then tap 'Grant Permission'.	驱动应用冻结、缓存清理与高级 Shell 功能。请安装并启动 Shizuku，然后点击“授权”。
+Open Settings	打开设置
+Subtle (~11%)	轻度 (~11%)
+1 black subpixel per 3x3 block. Virtually invisible.	每 3x3 像素块关闭 1 个子像素，肉眼几乎不可见。
+Balanced (25%)	均衡 (25%)
+1 black subpixel per 2x2 block. Recommended daily driver.	每 2x2 像素块关闭 1 个子像素，推荐日常使用。
+Extreme (50%)	极致 (50%)
+Checkerboard grid. Maximum battery reduction for critical battery.	棋盘格阵列，低电量时的极限省电模式。
+Hardware-level subpixel black grid	硬件级子像素黑色网格
+~11% subpixel shutoff	约 11% 子像素关闭
+50% subpixel shutoff	50% 子像素关闭
+25% subpixel shutoff	25% 子像素关闭
+Pixel Grid Active	像素网格已启用
+OLED Grid Inactive	OLED 网格未启用
+{0} · Battery: {1}	{0} · 电量：{1}
+Turns completely off physical subpixels on OLED screens	在 OLED 屏幕上完全关闭部分物理子像素
+Standby	待机中
+Spectra needs 'Display over other apps' to project the repeating 1px black subpixel mesh.	Spectra 需要“显示在其他应用的上层”权限以投射 1px 黑色子像素重复网格。
+Grant Overlay Permission	授予悬浮窗权限
+Open system settings to allow drawing over apps	打开系统设置以允许显示在其他应用上层
+Display Mesh	显示网格
+Enable Pixel Grid	启用像素网格
+Active across system and all apps	在系统及所有应用中生效
+Tap to activate black subpixel grid	点击激活黑色子像素网格
+Subpixel Density	子像素密度
+Standard subpixel reduction.	标准子像素削减比例。
+Selected Profile	当前配置
+Battery Automation	电量自动化
+Auto-Enable on Low Battery	低电量时自动开启
+Automatically project grid when unplugged and battery is low	未充电且电量较低时自动投射网格
+Trigger Battery Level	触发电量阈值
+How OLED Power Saving Works	OLED 省电原理
+Unlike LCD panels which use a uniform backlight, AMOLED and OLED displays illuminate every subpixel individually. True black (#000000) pixels are completely unpowered. By blanking 11% to 50% of screen pixels in an un-interpolated repeating mesh, battery drain drops proportionally without degrading touch responsiveness.	与使用均匀背光的 LCD 面板不同，AMOLED 和 OLED 屏幕会独立点亮每个子像素。纯黑 (#000000) 像素完全不耗电。通过无插值重复网格关闭 11% 至 50% 的屏幕像素，可在不影响触控响应的前提下等比例降低屏幕功耗。
+Replace or augment the system power dialog with live blur, lock, emergency & restart actions.	以带实时模糊、锁定、紧急呼叫与重启操作的菜单替换或增强系统电源菜单。
+Needs Permission	需要权限
+Test Power Menu	测试电源菜单
+Power menu trigger	电源菜单触发方式
+Open the Spectra power menu with	打开 Spectra 电源菜单的方式
+Assistant	数字助理
+Cover system menu	覆盖系统菜单
+A long press on the power button opens the digital assistant, which is Spectra, and Spectra shows only its power menu. Your original power button setting is saved and put back when you switch this off.	长按电源键会呼出数字助理（即 Spectra），Spectra 仅会显示其电源菜单。你原本的电源键设置会被保存，关闭此功能时自动还原。
+The system power menu still opens, then Spectra replaces it with its own. Nothing in system settings is changed.	系统电源菜单仍会打开，随后由 Spectra 的菜单覆盖替代，不会修改任何系统设置。
+Off: the system power menu is used. The Quick Settings tile "Spectra Power menu" still opens this menu.	关闭：使用系统电源菜单。你仍可通过快捷设置磁贴“Spectra Power menu”打开此菜单。
+Could not change the trigger	无法更改触发方式
+The phone is not using the assistant action	手机未使用数字助理动作
+power_button_long_press reads {0} instead of 5. Some phones reset or ignore it. Select Assistant again, and if it keeps reverting, use Cover system menu.	power_button_long_press 当前值为 {0} 而非 5。部分手机会重置或忽略该设置。请重新选择“数字助理”，若仍被还原，请改用“覆盖系统菜单”。
+Allowed	已允许
+Not allowed (only needed when the accessibility service is off)	未允许（仅在无障碍服务关闭时需要）
+Off (needed for Cover system menu and for showing the menu over the lock screen)	已关闭（“覆盖系统菜单”及在锁屏上显示菜单时需要开启）
+Root available	Root 可用
+Not available (needed for Assistant mode, Power off and Restart)	不可用（数字助理模式、关机和重启需要）
+Not Spectra (needed for Assistant mode)	不是 Spectra（数字助理模式需要）
+Choosing Spectra replaces your current assistant (for example Google Assistant or Gemini) as the default.	选择 Spectra 会将你当前的默认数字助理（例如 Google Assistant 或 Gemini）替换为 Spectra。
+  Show power menu now	  立即显示电源菜单
+System power dialog	系统电源对话框
+Not learned yet. Cover system menu only reacts to the exact window learned here, so it never fires on other system windows.	尚未学习。“覆盖系统菜单”仅对在此学习到的精确窗口做出反应，因此绝不会误触发其他系统窗口。
+Learned: {0} / {1}	已学习：{0} / {1}
+Waiting...	等待中…
+Learn power dialog	学习电源对话框
+Forget	忘记
+Now long-press the power button on this phone, wait for the power menu to appear, then close it. This window waits 15 seconds.	现在请长按手机电源键，等待电源菜单出现后再将其关闭。此窗口将等待 15 秒。
+Recent windows seen (also in logcat, tag SpectraPowerMenu):	最近检测到的窗口（亦见 logcat，标签 SpectraPowerMenu）：
+Blur strength	模糊强度
+Dim	背景变暗
+Always blur from a screenshot	始终使用截图模糊
+Use if the background looks only dimmed. Skips the system blur and blurs a screenshot instead	若背景看起来仅变暗而无模糊，请开启此项。它会跳过系统模糊，改为对屏幕截图进行模糊处理
+Missing	缺失
+Tap Scan to inspect	点击扫描以检查
+Clipboard cleared	剪贴板已清空
+Standby Bucket · {0}	待机分组 · {0}
+Active (unrestricted)	活跃（无限制）
+Working Set	工作集
+Frequent	常用
+Rare (battery saver)	罕用（省电）
+Restricted (deep sleep)	受限（深度休眠）
+Failed (Shizuku required)	失败（需要 Shizuku）
+Clipboard guard, sensor log & standby buckets	剪贴板守护、传感器日志与待机分组
+Wipe clipboard, audit camera/mic clients, and restrict background standby	清空剪贴板、审计相机/麦克风调用应用，并限制后台待机
+Auto-clear {0}s	{0} 秒后自动清空
+Anti-Theft & SOS	防盗与 SOS
+Per-App Lock	应用锁
+Require biometric or device PIN for locked apps	为已锁定的应用要求生物识别或设备 PIN 验证
+SIM-Swap Guard	换卡守护
+Trigger SOS alert if SIM card is removed	拔出 SIM 卡时触发 SOS 警报
+Charger Tamper Guard	拔线防盗守护
+Alert if charger is unplugged while locked	锁屏状态下拔出充电器时发出警报
+Low-Battery Location Ping	低电量位置发送
+Text your last location to SOS contacts when battery is critically low	电量极低时将最后已知位置短信发送给 SOS 联系人
+Configure auto-trigger, PIN, duress SOS, and shutdown look	配置自动触发、PIN、胁迫 SOS 与关机伪装外观
+Trigger Emergency SOS	触发紧急 SOS
+Dispatch SOS alert	发送 SOS 警报
+SOS Contacts	SOS 联系人
+Who gets the alert	接收警报的人
+No contact yet: SOS can only be copied to the clipboard.	尚未添加联系人：SOS 信息目前仅能复制到剪贴板。
+Locked Apps	已锁定的应用
+Clipboard Guard	剪贴板守护
+Scheduled Wipe Timer	定时清理计时器
+Clearing clipboard in {0}s	将在 {0} 秒后清空剪贴板
+Clear Clipboard Now	立即清空剪贴板
+Immediately erase sensitive OTPs & passwords	立即清除敏感验证码和密码
+Wipe	清除
+Camera & Mic Usage Log (Shizuku)	相机与麦克风使用记录 (Shizuku)
+Scan Recent Sensor Access	扫描最近传感器访问
+Query dumpsys media.camera & audio	查询 dumpsys media.camera 和 audio
+Requires Shizuku permission	需要 Shizuku 权限
+No active camera clients	无活跃相机客户端
+No active mic clients	无活跃麦克风客户端
+App Standby Buckets (Shizuku)	应用待机分组 (Shizuku)
+Bucket	分组
+Granular Battery & Privacy Control	精细化电池与隐私控制
+Standby buckets restrict background jobs without disabling or freezing apps.	待机分组会限制后台任务，而不会停用或冻结应用。
+Your phone does not expose its tile list here; the list starts empty. Applying writes a new list.	您的手机未在此暴露磁贴列表；列表将从空开始。应用后将写入新列表。
+Drag the handle to reorder. Your original list is backed up.	拖动控点即可重新排序。您的原始列表已备份。
+Drag {0}	拖动 {0}
+Hide tile list	隐藏磁贴列表
+Add tiles	添加磁贴
+App tile	应用磁贴
+Couldn't reach the reviews server. Check your connection.	无法连接评价服务器，请检查网络连接。
+Rate & Review	评分与评价
+Tell others what you think	分享您的使用体验
+Reviews not configured	未配置评价功能
+Set SPECTRA_FIREBASE_API_KEY and SPECTRA_FIREBASE_PROJECT_ID in gradle.properties.	请在 gradle.properties 中设置 SPECTRA_FIREBASE_API_KEY 和 SPECTRA_FIREBASE_PROJECT_ID。
+Your review	您的评价
+Review updated	评价已更新
+Thanks for your review!	感谢您的评价！
+Couldn't save review	无法保存评价
+Wait 30 seconds between edits	两次编辑之间请等待 30 秒
+Almost there! Wait a minute and try again	即将完成！请稍候一分钟再试
+Post review	发布评价
+Review deleted	评价已删除
+Couldn't delete review	无法删除评价
+No account needed. Reviews are public and also appear on the Spectra website.	无需账号。评价将公开显示，并同步至 Spectra 网站。
+Latest reviews	最新评价
+No reviews yet. Be the first!	暂无评价，快来抢沙发！
+Load more	加载更多
+Anonymous	匿名
+From the app	来自应用
+From the web	来自网页
+Tap anywhere to close	点击任意位置关闭
+Filled	实心
+Windows Phone\nScreensaver Preview\ncoming in full app preview	Windows Phone\n屏保预览\n即将随完整应用预览推出
+Pulse	脉冲
+My City	我的城市
+FRI	周五
+SAT	周六
+Design workshop	设计研讨会
+Studio A	A 工作室
+All day	全天
+Numbers	数字
+Retro	复古
+Fade In	淡入
+Fade Duration	淡入时长
+Clock Style	时钟样式
+Clock Color	时钟颜色
+Show Date	显示日期
+Display date line below time	在时间下方显示日期行
+Show Battery %	显示电量百分比
+Show device battery level	显示设备电池电量
+Color & Size	颜色与大小
+Accent Color	强调色
+Content Scale	内容缩放
+Movement & Burn-in	移动与防烧屏
+Burn-in Protection	防烧屏保护
+Periodically shift content to protect OLED panels	定期偏移内容以保护 OLED 屏幕
+Shift Interval	偏移间隔
+Floating Animation	悬浮动画
+Content drifts slowly across the screen	内容在屏幕上缓慢漂移
+Drift Speed	漂移速度
+Animation	动画
+Ripple	涟漪
+Pulse Speed	脉冲速度
+Glow	光晕
+Glow Color	光晕颜色
+Glow Shape	光晕形状
+Wide Oval	宽椭圆
+Glow Size	光晕大小
+Glow Intensity	光晕强度
+Glow Layers	光晕层数
+Glow X Position	光晕 X 位置
+{0}% from left	距左侧 {0}%
+Glow Y Position	光晕 Y 位置
+{0}% from top	距顶部 {0}%
+Secondary Glow	副光晕
+Add a second offset glow bloom for depth	添加第二层偏移光晕以增强景深感
+Secondary Glow Color	副光晕颜色
+Background Color	背景颜色
+Edge Vignette	边缘暗角
+Dark radial vignette around the glow for cinematic look	在光晕周围添加深色径向暗角以营造电影感
+Number & Battery	数字与电池
+Use Real Battery Level	使用真实电池电量
+Read actual device battery %	读取设备实际电量百分比
+Preview Percentage	预览百分比
+Number Font Weight	数字字重
+Number Color	数字颜色
+Number Size	数字大小
+Number Opacity	数字不透明度
+Number X Position	数字 X 位置
+Number Y Position	数字 Y 位置
+Letter Spacing	字间距
+Percentage Suffix	百分号后缀
+Suffix Size	后缀大小
+{0}% of number	数字大小的 {0}%
+Show Charging Label	显示充电标签
+Display a custom text above the percentage	在百分比上方显示自定义文本
+Label Text	标签文本
+Arc & Bolt	圆弧与闪电
+Show Arc & Bolt	显示圆弧与闪电
+Curved progress arc below the percentage with a lightning bolt	在百分比下方显示带闪电图标的弯曲进度弧
+Arc Color	圆弧颜色
+Arc Reflects Charge Level	圆弧反映充电进度
+Arc length equals the battery percentage	圆弧长度对应电池百分比
+Arc Stroke Width	圆弧描边宽度
+Arc Radius	圆弧半径
+{0}% of width	宽度的 {0}%
+Gap: Number to Arc	数字与圆弧间距
+Arc Start Angle	圆弧起始角度
+Arc Sweep Angle	圆弧扫描角度
+Bolt Style	闪电样式
+Outline	轮廓
+Bolt Size	闪电大小
+Bolt Vertical Offset	闪电垂直偏移
+Arc X Position	圆弧 X 位置
+Arc Y Adjustment	圆弧 Y 调整
+Branding	品牌标识
+Show Branding Text	显示品牌文本
+Brand name shown at the bottom of the screen	显示在屏幕底部的品牌名称
+Branding Text	品牌文本
+Branding X Position	品牌 X 位置
+Branding Y Position	品牌 Y 位置
+Layout & Style	布局与样式
+Clock Alignment	时钟对齐方式
+Center	居中
+Clock Vertical Position	时钟垂直位置
+{0}% down screen	距屏幕顶部 {0}%
+Left Margin	左边距
+{0}% of screen width	屏幕宽度的 {0}%
+Compact Spacing	紧凑间距
+Tighter line spacing between elements	缩小元素之间的行间距
+Colors & Font	颜色与字体
+Global Text Color	全局文字颜色
+Clock Digits Color	时钟数字颜色
+Font: Segoe WP (Authentic Windows Phone)	字体：Segoe WP（经典 Windows Phone）
+Global Font Scale	全局字体缩放
+Text Sizes — 0 = auto	文字大小 — 0 = 自动
+Clock Size (sp)	时钟大小 (sp)
+Clock Multiplier	时钟倍率
+Date Size (sp)	日期大小 (sp)
+Weather Text Size (sp)	天气文字大小 (sp)
+Notification Size (sp)	通知大小 (sp)
+24-Hour Time	24 小时制
+Use 24-hour format instead of 12-hour AM/PM	使用 24 小时制而非 12 小时 AM/PM 格式
+Show Seconds	显示秒数
+Display HH:MM:SS	显示 HH:MM:SS
+Show Alarm Icon	显示闹钟图标
+Superscript alarm indicator next to the time	在时间旁显示上标闹钟图标
+Date	日期
+Display day of week and calendar date	显示星期与日历日期
+Date Opacity	日期不透明度
+Show Week Number	显示周数
+Append 'W42' week number to the date line	在日期行后追加“W42”周数
+Weather	天气
+Show Weather Block	显示天气模块
+Requires Full layout — appears above the clock	需要完整布局 — 显示在时钟上方
+Show Divider Line	显示分隔线
+Horizontal separator between weather and clock	天气与时钟之间的水平分隔线
+City Name	城市名称
+Condition	天气状况
+Light rain	小雨
+Current Temperature	当前温度
+Low	最低温
+Forecast Day 2	预报第 2 天
+Label	标签
+Forecast Day 3	预报第 3 天
+Calendar Events	日历日程
+Show Events	显示日程
+Display upcoming calendar entries below the clock	在时钟下方显示即将到来的日历日程
+Event 1	日程 1
+Time / Duration	时间 / 时长
+Event 2	日程 2
+Team standup	团队站会
+10:00 AM	上午 10:00
+Notifications & Battery	通知与电池
+Show Battery	显示电池
+Drawn battery icon with charge level and percentage	绘制带电量和百分比的电池图标
+Show Notification Counts	显示通知数量
+Phone and email counts at the bottom	底部显示未接来电和未读邮件数量
+Display Style	显示样式
+Icons	图标
+Both	两者
+Missed Calls	未接来电
+Unread Emails	未读邮件
+Preview Screensaver	预览屏保
+System Screensaver Settings	系统屏保设置
+Unlock security settings	解锁安全设置
+Anti-theft movement alarm	防盗移动警报
+ALARM: Device Moved!	警报：设备已移动！
+Motion Guard	移动守护
+Movement detected while armed	布防期间检测到移动
+Sound alarm if the locked phone is moved	手机锁屏后若被移动则触发警报
+Alarm Triggered	警报已触发
+Armed	已布防
+Disarmed	已撤防
+Stop Alarm	停止警报
+Enable Motion Guard	启用移动守护
+Sound alarm if device is moved	设备移动时发出警报
+Sensitivity	灵敏度
+Movement threshold	移动阈值
+Play loud alarm when motion detected	检测到移动时播放高音量警报
+Custom Sound	自定义铃声
+Reset Alarm Sound	重置警报铃声
+Restore default alarm ringtone	恢复默认警报铃声
+Test Alarm Sound	测试警报铃声
+Preview alarm playback	预览警报播放
+Silence active alarm	静音当前警报
+Arms when locked	锁屏时自动布防
+Lock the phone and set it down. Moving it sounds the alarm; unlocking stops it.	锁屏并放下手机。移动手机将触发警报，解锁即可停止。
+Reset All Settings?	重置所有设置？
+This resets all Spectra preferences and theme options back to defaults.	这将把所有 Spectra 偏好设置和主题选项恢复为默认值。
+All settings reset	所有设置已重置
+Build & System Diagnostics	构建与系统诊断
+Spectra Diagnostics	Spectra 诊断
+Diagnostics copied	诊断信息已复制
+Theme & Color	主题与配色
+Theme Mode	主题模式
+Dynamic Color (Monet)	动态取色 (Monet)
+Adapt palette from your wallpaper	根据壁纸自动适配配色
+AMOLED Pure Black	AMOLED 纯黑
+True #000000 window surface in dark mode	深色模式下使用纯正 #000000 窗口背景
+ColorOS-style Home and Settings	ColorOS 风格首页与设置
+Spectra Glass (preview)	Spectra 玻璃质感（预览）
+Liquid glass dock & overlays (Android 14+)	液态玻璃底栏与悬浮层（Android 14+）
+Expressive Bloom Background	灵动光晕背景
+Morphing Material 3 shapes behind cards	卡片后方动态变形的 Material 3 图形
+Launch Animation	启动动画
+Shape Morph	形状渐变
+Spectrum Reveal	光谱展开
+Expressive Icon Shapes	灵动图标形状
+Cookie, clover & flower badge silhouettes	曲奇、四叶草与花朵徽章轮廓
+Expressive Header	灵动页眉
+Tinted M3E header with decorative accents	带装饰点缀的 M3E 着色页眉
+Home Card Watermark Glyphs	首页卡片水印图标
+Large tinted M3E glyph icons on Home feature cards	首页功能卡片上的大型 M3E 着色水印图标
+Holiday theme	节日主题
+Winter Spectrum decorations. Automatic: 20 December to 2 January.	冬日光谱装饰。自动时段：12 月 20 日至 1 月 2 日。
+Snow follows tilt	雪花随倾斜飘动
+Header flakes lean with your phone. Uses the accelerometer	页眉雪花随手机倾斜，使用加速度传感器
+Bento Colors	便当配色
+Soft colors	柔和配色
+Color Style	色彩风格
+Aurora colours	极光配色
+Christmas Gift: tap to apply	圣诞礼物：点击应用
+Custom Seed Accent	自定义主题强调色
+Disables Dynamic Color when picked	选择后将关闭动态取色
+Default seed	默认种子色
+Active: System Blur	当前：系统模糊
+Active: In-App Blur	当前：应用内模糊
+Background Blur	背景模糊
+Navbar Backdrop Blur	导航栏背景模糊
+Real gaussian blur on the content behind the bottom bar	对底部栏后方的内容应用真实高斯模糊
+Header Glass Blur	页眉玻璃模糊
+Header turns see-through and blurs the content under it while you scroll	滚动时页眉变为半透明并模糊下方内容
+Navbar Tab Labels	导航栏标签文字
+Selected tab expands to show its name	选中的标签页展开显示名称
+Show status bar Live Updates instead of normal notifications	在状态栏显示实时更新而非普通通知
+Blur Effects	模糊效果
+Sheets, dialogs & back gesture · {0}	底部弹窗、对话框与返回手势 · {0}
+Blur Engine	模糊引擎
+Blur During Back Gesture	返回手势模糊
+Depth-blur the screen behind while swiping back	侧滑返回时对底层界面进行景深模糊
+Blur Strength	模糊强度
+Backdrop Dim	背景压暗
+Motion	动效
+Subtle	细微
+Sound Effects	音效
+Soft sounds for taps, switches, navigation and results	点击、切换、导航与操作的柔和提示音
+Follows your media volume	跟随媒体音量
+Tap Sounds	点击音效
+Buttons, rows and cards	按钮、列表项与卡片
+Switch & Slider Sounds	开关与滑块音效
+Toggles, chips, segmented buttons and sliders	开关、标签片、分段按钮与滑块
+Navigation Sounds	导航音效
+Bottom bar, back gesture, dialogs and sheets	底部栏、返回手势、对话框与弹窗
+Status Sounds	状态音效
+Confirm, refresh, success and error	确认、刷新、成功与错误
+Typography & Icons	字体与图标
+Variable Font Family	可变字体族
+Variable Axis Preset	可变字体轴预设
+Solid Icons	实心图标
+Use solid filled icons and badges across the app	在应用内使用实心填充图标和徽章
+Legacy Slider UI	旧版滑块样式
+Use the old star-thumb slider instead of the pill slider	使用旧版星形滑块而非胶囊滑块
+Post Notifications	发送通知
+Accessibility Service	无障碍服务
+Notification Listener	通知使用权
+Usage Access	使用情况访问权限
+Exact Alarms	精确闹钟
+Granted & ready	已授权并就绪
+Tap to grant	点击授权
+Runtime Permissions	运行时权限
+Camera, Mic & Notifications granted	相机、麦克风与通知权限已授予
+Tap to request Camera, Mic & Notifications	点击请求相机、麦克风与通知权限
+Grant All via ADB	通过 ADB 全部授权
+Copy one-line adb shell command or run via Shizuku	复制单行 adb shell 命令或通过 Shizuku 运行
+Backup & Updates	备份与更新
+Allow External Automation	允许外部自动化
+Allow Tasker / third-party apps to trigger freeze & lock intents	允许 Tasker / 第三方应用触发冻结与锁定意图
+Block Screenshots in Spectra	在 Spectra 中阻止截屏
+Prevent screenshots & screen recording of Spectra windows	防止对 Spectra 窗口进行截屏和录屏
+Check for updates, changelogs and auto-install	检查更新、更新日志与自动安装
+Rate & Review Spectra	评分与评价 Spectra
+Leave a rating, read what others say	留下评分，查看其他用户的评价
+Customise and add home screen widgets	自定义并添加主屏幕小组件
+Backup Settings	备份设置
+Export Spectra configuration to JSON	将 Spectra 配置导出为 JSON
+Restore Settings	恢复设置
+Import configuration from JSON backup	从 JSON 备份导入配置
+Reset All Settings	重置所有设置
+Restore factory defaults	恢复出厂默认设置
+Developer & Community	开发者与社区
+Developer Profile Picture	开发者头像
+Lead Architect & Android Developer	首席架构师与 Android 开发者
+Contact	联系方式
+Developer Created Apps	开发者其他应用
+Explore other open-source apps & projects by Vanshu	探索 Vanshu 的其他开源应用与项目
+About Spectra	关于 Spectra
+Spectra on GitHub	GitHub 上的 Spectra
+shreyagarwal72/Spectra · Source code & stars	shreyagarwal72/Spectra · 源代码与 Star
+Releases & Changelog	发布版本与更新日志
+Download latest builds & view release notes	下载最新版本并查看更新说明
+Community Discussions	社区讨论
+Share ideas, showcases & feedback	分享想法、展示配置与反馈
+Telegram Channel	Telegram 频道
+Announcements & releases · @unknown_labs	公告与发布 · @unknown_labs
+Telegram Support Group	Telegram 支持群组
+Get help & chat · @championworkspace	获取帮助与交流 · @championworkspace
+Report Bug / Request Feature	反馈 Bug / 功能建议
+Open an issue on GitHub	在 GitHub 上提交 Issue
+License	开源协议
+Copy Command	复制命令
+Spectra ADB Permissions	Spectra ADB 权限
+ADB command copied	ADB 命令已复制
+Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:	在电脑上启用 USB 调试后运行此命令，即可一次性授予所有 Spectra 权限：
+Permissions granted via Shizuku	已通过 Shizuku 授予权限
+Run via Shizuku	通过 Shizuku 运行
+Could not read settings (is Shizuku running?)	无法读取设置（Shizuku 是否正在运行？）
+Saved {0} settings	已保存 {0} 项设置
+Snapshot failed (is Shizuku running?)	快照失败（Shizuku 是否正在运行？）
+Backup failed, nothing was changed	备份失败，未做任何更改
+Reverted {0} of {1}	已还原 {0}/{1}
+Undid {0} of {1}	已撤销 {0}/{1}
+Snapshot, diff and revert system settings	快照、对比与还原系统设置
+Shizuku active	Shizuku 已激活
+Capture every system, secure and global setting, then see exactly what changed	捕获全部 system、secure 和 global 设置，精确查看变更内容
+Take snapshot now	立即创建快照
+Daily automatic snapshot	每日自动快照
+Taken when Spectra starts and Shizuku is ready	在 Spectra 启动且 Shizuku 就绪时自动拍摄
+Hide noisy values	隐藏噪点值
+Timestamps and counters are left out of the diff and Revert all	对比与全部还原时排除时间戳和计数器
+Undo last revert ({0})	撤销上次还原（{0}）
+Snapshots	快照列表
+{0} settings · tap to compare with now	{0} 项设置 · 点击与当前状态对比
+Delete snapshot	删除快照
+Nothing changed	无任何变更
+{0} settings differ	{0} 项设置存在差异
+Compared with “{0}”. Values that change on their own (clocks, counters) show up too, so revert only what you recognise.	与“{0}”对比。会自动变化的数值（时钟、计数器）也会显示，请仅还原您确认的项。
+Revert all ({0})	全部还原（{0}）
+Changes ({0})	变更（{0}）
+Showing the first {0}. Use the filter to narrow it down.	仅显示前 {0} 项，请使用筛选器缩小范围。
+Safety net	安全保护
+Keys that control USB debugging, accessibility, notification access and keyboards are protected and can never be reverted from here. Snapshots stay on this device.	控制 USB 调试、无障碍、通知使用权和输入法的键值受保护，不会在此处还原。快照仅保留在本机。
+Revert {0} settings?	还原 {0} 项设置？
+Every changed setting that is not protected goes back to its snapshot value.	所有未受保护的变更设置都将恢复为快照值。
+Gesture flashlight toggle	手势开关手电筒
+Shake to Toggle Torch	摇一摇开关手电筒
+Shake your phone to turn the flashlight on or off	摇动手机开启或关闭手电筒
+Gesture Controls	手势控制
+Block torch when phone is covered or in pocket	手机被遮挡或放入口袋时禁用手电筒
+Ultra Sensitive	超高灵敏度
+Very Sensitive	非常灵敏
+Sensitive	灵敏
+Firm Shake	用力摇动
+Hard Shake	剧烈摇动
+Very Hard Shake	极剧烈摇动
+Accelerometer threshold (1 – 50 m/s²)	加速度阈值（1 – 50 m/s²）
+Battery Optimized	已优化电池使用
+Uses hardware accelerometer with low-power batching. Proximity Guard prevents accidental pocket triggers.	使用硬件加速度计与低功耗批处理。距离防误触可防止在口袋中意外触发。
+Force-stop any app instantly via shell	通过 shell 立即强行停止任意应用
+Clear app caches with elevated access	使用高级权限清除应用缓存
+Maps Power Saving	地图省电模式
+Launch Maps MinMode via privileged am start	通过特权 am start 启动地图极简模式
+Kill background processes with am kill	使用 am kill 结束后台进程
+Run any shell command at adb privilege level	以 ADB 权限级别运行任意 shell 命令
+Active & ready	已激活并就绪
+Running — permission needed	运行中 — 需要授权
+ADB is Connected	ADB 已连接
+Shizuku is Active	Shizuku 已激活
+Shizuku Running	Shizuku 运行中
+Shizuku Not Running	Shizuku 未运行
+Features run through Spectra's built-in ADB connection. Shizuku is not required.	功能通过 Spectra 内置 ADB 连接运行，无需安装 Shizuku。
+All Shizuku-powered features are unlocked and ready to use.	所有 Shizuku 驱动的功能均已解锁并可使用。
+Shizuku service is running. Tap Grant Permission to unlock all features.	Shizuku 服务正在运行，点击“授予权限”即可解锁全部功能。
+Start the Shizuku service via ADB or root to unlock advanced features.	通过 ADB 或 root 启动 Shizuku 服务以解锁高级功能。
+ADB Connected	ADB 已连接
+Active & Granted	已激活并授权
+Get App	获取应用
+Open App	打开应用
+Bridge Status	桥接状态
+Not granted	未授权
+Install / Open Shizuku App	安装 / 打开 Shizuku 应用
+Download or launch Shizuku from Play Store	从 Play 商店下载或启动 Shizuku
+Grant Permission	授予权限
+Allow Spectra to use Shizuku privileged APIs	允许 Spectra 使用 Shizuku 特权 API
+Open Shizuku App	打开 Shizuku 应用
+Manage authorized apps and service status	管理已授权应用和服务状态
+How to Start Shizuku	如何启动 Shizuku
+1. Install Shizuku	1. 安装 Shizuku
+Download from Google Play or GitHub and open once.	从 Google Play 或 GitHub 下载并打开一次。
+Get	获取
+Developer Options → Wireless Debugging → Pair in Shizuku.	开发者选项 → 无线调试 → 在 Shizuku 中配对。
+Tap Grant Permission above and allow in Shizuku.	点击上方的“授予权限”并在 Shizuku 中允许。
+Built-in ADB	内置 ADB
+Spectra's own ADB client. No PC and no Shizuku app needed.	Spectra 内置的 ADB 客户端，无需电脑，也无需 Shizuku 应用。
+Not connected	未连接
+Pair with Wireless debugging	通过无线调试配对
+Needs Wi-Fi (internet not required). A notification lets you type the pairing code.	需要 Wi-Fi（无需联网）。通知栏会提示您输入配对码。
+Pair	配对
+Connect (Wireless debugging)	连接（无线调试）
+After pairing, with Wireless debugging switched on.	配对完成后，确保无线调试已开启。
+Connect	连接
+ADB connected	ADB 已连接
+Could not connect. Pair first and keep Wi-Fi on	无法连接，请先配对并保持 Wi-Fi 开启
+Connect with no Wi-Fi	无 Wi-Fi 连接
+Run `adb tcpip 5555` once from a PC over USB. Spectra then connects locally until the next reboot.	通过 USB 在电脑上运行一次 `adb tcpip 5555`，Spectra 即可在下次重启前保持本地连接。
+Could not connect. Run adb tcpip 5555 first	无法连接，请先运行 adb tcpip 5555
+Start Shizuku via ADB	通过 ADB 启动 Shizuku
+Optional. Uses the start script the Shizuku app creates.	可选。使用 Shizuku 应用生成的启动脚本。
+Disconnect	断开连接
+Close Spectra's ADB connection	关闭 Spectra 的 ADB 连接
+After Reboot	重启后
+Reconnect after reboot	重启后自动重连
+ADB sessions end on reboot. Needs Wi-Fi on, or an earlier adb tcpip 5555.	ADB 会话在重启后失效，需要开启 Wi-Fi 或此前已运行 adb tcpip 5555。
+Start Shizuku after reconnecting	重连后启动 Shizuku
+Only if the Shizuku app is installed	仅在已安装 Shizuku 应用时生效
+WRITE_SECURE_SETTINGS is granted once, so Spectra can switch debugging on itself.	只需授予一次 WRITE_SECURE_SETTINGS，Spectra 即可自行开启调试。
+Grant once from ADB: pm grant {0} android.permission.WRITE_SECURE_SETTINGS	通过 ADB 授予一次：pm grant {0} android.permission.WRITE_SECURE_SETTINGS
+Needs grant	需要授权
+One-tap setup	一键设置
+Done. Check each feature's status.	完成，请检查各项功能状态。
+Some grants may have failed	部分授权可能失败
+Grant permissions	授予权限
+Grant and enable accessibility	授予并启用无障碍
+Shizuku-Powered Features	Shizuku 驱动功能
+Quick Shizuku Tools	Shizuku 快捷工具
+Put device into idle mode immediately	立即将设备置入空闲模式
+Run	运行
+Deep Doze enabled	已启用深度打盹
+Set window, transition & animator to 0.5x	将窗口、过渡与动画时长缩放设为 0.5x
+Animations set to 0.5x	动画已设为 0.5x
+Bypass restrictive Wi-Fi login checks	绕过受限 Wi-Fi 登录检测
+Captive portal disabled	已禁用强制门户检测
+Show visual feedback for taps	显示触摸操作视觉反馈
+Toggle	切换
+Toggled show touches	已切换显示触摸操作
+About Shizuku	关于 Shizuku
+Shizuku by RikkaApps lets apps use system APIs with shell (ADB) privileges without root. API 13.1.5.	RikkaApps 开发的 Shizuku 可让应用在无需 root 的情况下以 shell (ADB) 权限调用系统 API。API 13.1.5。
+Allow notifications so Spectra can ask for the pairing code	请允许通知权限，以便 Spectra 提示您输入配对码
+Turn on Wireless debugging, tap Pair device with pairing code, then answer the notification	开启无线调试，点击“使用配对码配对设备”，然后在通知中回复配对码
+Radio Info is not available on this phone	此手机不支持无线电信息
+{0} set on data SIM	已在数据卡上设置 {0}
+No output	无输出
+Use 5G SA only?	仅使用 5G SA？
+Without 5G SA coverage you will have no mobile network. Calls, including emergency calls, may not work if your phone or carrier lacks VoNR. Tap Auto to switch back.	若无 5G SA 覆盖，您将没有移动网络。如果手机或运营商不支持 VoNR，通话（含紧急呼叫）可能无法使用。点击“自动”可切回。
+Lock your Wi-Fi band and mobile network	锁定 Wi-Fi 频段与移动网络
+No Wi-Fi	无 Wi-Fi
+Connect to Wi-Fi and turn on location	连接 Wi-Fi 并开启位置信息
+Lock on	已开启锁定
+Lock off	已关闭锁定
+Location needed	需要位置信息权限
+Android only shows Wi-Fi networks to apps with precise location.	Android 仅向拥有精确位置权限的应用显示 Wi-Fi 网络。
+Allow location all the time	始终允许位置信息
+Needed so the lock keeps working in the background.	需要此权限以保持锁定在后台持续生效。
+saved	已保存
+Locked networks	已锁定网络
+Band lock	频段锁定
+Falls back to normal Wi-Fi if your band drops	所选频段断开时将回退至普通 Wi-Fi
+Wrong password. Remove and add again.	密码错误，请移除后重新添加。
+Lock current network	锁定当前网络
+At least 8 characters. Stored encrypted on this phone.	至少 8 个字符，将加密存储在本机上。
+Lock added. Approve Android's prompt if shown.	已添加锁定。如有系统提示，请点击允许。
+Android refused the lock (code {0})	Android 拒绝了锁定（代码 {0}）
+Lock to {0}	锁定至 {0}
+{0} not found in scan	扫描中未找到 {0}
+Mobile network (Shizuku)	移动网络 (Shizuku)
+Grant Shizuku to change the mobile network mode.	授予 Shizuku 权限以更改移动网络模式。
+Mode not confirmed	模式未确认
+{0}\nCheck Phone Radio Info below.	{0}\n请查看下方的手机无线电信息。
+Return to Auto	恢复为自动
+Phone Radio Info	手机无线电信息
+Android's hidden network test menu	Android 隐藏的网络测试菜单
+SoundMaster started	SoundMaster 已启动
+Select App	选择应用
+Select Output Device	选择输出设备
+System Default Output	系统默认输出
+Balance & 3-Band EQ	声道平衡与三段均衡器
+L / R Balance: {0}	左右平衡：{0}
+Low (0–250 Hz): {0}%	低频 (0–250 Hz)：{0}%
+Mid (250–2k Hz): {0}%	中频 (250–2k Hz)：{0}%
+High (2k–20k Hz): {0}%	高频 (2k–20k Hz)：{0}%
+Per-app volume, multi-output & EQ	分应用音量、多路输出与均衡器
+Capturing {0} Streams	正在捕获 {0} 个音频流
+SoundMaster Ready	SoundMaster 已就绪
+Independent per-app volume (up to 200%), multi-output routing, balance & EQ	独立分应用音量（最高 200%）、多路输出路由、声道平衡与均衡器
+Grant Shizuku permission to mute native app audio during capture.	授予 Shizuku 权限以在捕获期间静音应用原生音频。
+Audio Capture Permission	音频捕获权限
+Android requires RECORD_AUDIO permission for AudioPlaybackCapture.	Android 要求 AudioPlaybackCapture 需具备 RECORD_AUDIO 权限。
+Engine Controls	引擎控制
+Start Audio Capture	启动音频捕获
+Add App Output	添加应用输出
+Stop Engine	停止引擎
+Default Output	默认输出
+EQ & Balance	均衡器与平衡
+Flagship & Blur Studio	旗舰与模糊工作室
+OS Blur & Glass	系统模糊与玻璃质感
+Charging animation	充电动画
+Home Screen Studio	主屏幕工作室
+Quick Panel Studio	快捷面板工作室
+Volume panel styles	音量面板样式
+Volume booster	音量增强
+Custom sounds	自定义音效
+Haptics	触感反馈
+Back tap	轻敲背面
+Automation Studio	自动化工作室
+GPU renderer	GPU 渲染器
+Could not change the setting	无法更改该设置
+Changes apply to the whole phone. Options are experimental and some may need a restart.	更改将应用于整部手机。部分选项为实验性功能，可能需要重启生效。
+Studio tools open below. Start Shizuku to use the OS options.	工作室工具在下方打开。请启动 Shizuku 以使用系统选项。
+Quick animation scale	快捷动画缩放
+tool	工具
+tools	工具
+option	选项
+Restore this studio	还原此工作室
+Restore everything	还原全部
+Check Shizuku again	重新检查 Shizuku
+Unable to open link	无法打开链接
+Applied {0}	已应用 {0}
+Requires Shizuku permission or use Radio Info	需要 Shizuku 权限或使用无线电信息
+Radio Info activity not available on this ROM	此 ROM 不支持无线电信息页面
+Wi-Fi service unavailable	Wi-Fi 服务不可用
+Wi-Fi band lock cleared (Auto)	Wi-Fi 频段锁定已清除（自动）
+Requires Android 10+	需要 Android 10+
+Connect to a Wi-Fi network first	请先连接 Wi-Fi 网络
+No {0} AP found for {1}	未找到 {1} 的 {0} 接入点
+Pinned {0} to {1}	已将 {0} 固定至 {1}
+Band suggestion status: {0}	频段建议状态：{0}
+Dedicated App	独立应用
+Install Switcher 5G	安装 Switcher 5G
+Get the standalone Switcher 5G app for quick 5G/LTE band locking, tile shortcuts, and carrier-specific radio controls.	获取独立的 Switcher 5G 应用，实现快速 5G/LTE 频段锁定、磁贴快捷方式和运营商专属射频控制。
+Install Dedicated App	安装独立应用
+Quick Network Modes (Shizuku)	快捷网络模式（Shizuku）
+5G Only (NR Only)	仅限 5G（仅 NR）
+Lock cellular radio strictly to 5G NR	将蜂窝射频严格锁定至 5G NR
+5G / LTE Auto	5G / LTE 自动
+Prefer 5G NR with LTE fallback	优先使用 5G NR，必要时回退至 LTE
+4G LTE Only	仅限 4G LTE
+Lock cellular radio to 4G LTE	将蜂窝射频锁定至 4G LTE
+System Radio Tools	系统射频工具
+Open Phone Radio Info	打开手机射频信息
+Launch hidden *#*#4636#*#* network testing menu	启动隐藏的 *#*#4636#*#* 网络测试菜单
+Wi-Fi Band Lock (BandLock)	Wi-Fi 频段锁定（BandLock）
+5 GHz Only	仅限 5 GHz
+Pin current Wi-Fi SSID to 5 GHz BSSID	将当前 Wi-Fi SSID 固定至 5 GHz BSSID
+2.4 GHz Only	仅限 2.4 GHz
+Pin current Wi-Fi SSID to 2.4 GHz BSSID	将当前 Wi-Fi SSID 固定至 2.4 GHz BSSID
+6 GHz Only (Wi-Fi 6E/7)	仅限 6 GHz（Wi-Fi 6E/7）
+Pin current Wi-Fi SSID to 6 GHz BSSID	将当前 Wi-Fi SSID 固定至 6 GHz BSSID
+Auto (Unlock Band)	自动（解锁频段）
+Clear Wi-Fi band suggestion pin	清除 Wi-Fi 频段建议固定
+ - reboot to see it	 - 重启后生效
+ - may need a SystemUI restart	 - 可能需要重启系统界面
+Hidden Android settings with backup & undo	支持备份与撤销的隐藏 Android 设置
+Limited access	访问受限
+Only public settings can change. Start Shizuku, pair wireless ADB or grant root for the rest.	仅可修改公开设置。如需修改其余设置，请启动 Shizuku、配对无线 ADB 或授予 Root 权限。
+Secure and global keys write directly. Hidden keys still need a shell to read.	安全设置和全局设置可直接写入。隐藏设置仍需通过 Shell 读取。
+Every key can be read and written. Originals are backed up before each change.	所有设置项均可读写。每次修改前都会备份原始值。
+{0} changed · {1} kept	已修改 {0} 项 · 已固定 {1} 项
+Grant WRITE_SECURE_SETTINGS	授予 WRITE_SECURE_SETTINGS
+One tap through the shell. Lets tiles and widgets change settings even when Shizuku is off.	通过 Shell 一键授予。即使 Shizuku 关闭，磁贴和小组件也能修改设置。
+Permission granted	已授予权限
+Grant failed	授予失败
+Keep applied	保持应用
+Re-apply kept settings	重新应用已固定设置
+After reboot, after a SystemUI restart and every 15 minutes. Pin a setting below to keep it.	在重启后、系统界面重启后以及每隔 15 分钟自动执行。固定下方设置以保持生效。
+Re-applied {0} settings	已重新应用 {0} 项设置
+Re-apply now	立即重新应用
+{0} settings don't apply to this phone	{0} 项设置不适用于此手机
+Shown greyed out with the reason.	以灰色显示并附带原因。
+Hidden because of your Android version or phone brand.	因您的 Android 版本或手机品牌而隐藏。
+Show why	显示原因
+Undo: {0}	撤销：{0}
+Per-app immersive mode: not available	分应用沉浸模式：不可用
+It relied on the policy_control setting, which Android 11 removed. Spectra needs Android 12+, so it is left out.	该功能依赖 Android 11 已移除的 policy_control 设置。Spectra 需要 Android 12+，因此未包含此功能。
+No settings match "{0}".	没有匹配“{0}”的设置。
+Change {0}?	确定修改 {0} 吗？
+. Spectra may lose its shell access until you turn it back on.	。在重新开启之前，Spectra 可能会失去 Shell 访问权限。
+Restore all?	确定全部恢复吗？
+Restored {0} settings	已恢复 {0} 项设置
+Restored {0}, {1} failed	已恢复 {0} 项，失败 {1} 项
+Puts back the original value of {0} changed settings and stops keeping {1} pinned ones.	恢复 {0} 项已修改设置的原始值，并停止保持 {1} 项已固定的设置。
+Not set	未设置
+ · not set	 · 未设置
+Not yet verified on a real device by Spectra.	Spectra 尚未在真机上验证此项。
+Needs a reboot.	需要重启。
+May need a SystemUI restart.	可能需要重启系统界面。
+Kept	已固定
+\nLeave empty to delete the key.	\n留空可删除此键。
+Also kept: {0}	同时保持：{0}
+Stopped {0}	已停止 {0}
+Could not stop {0}	无法停止 {0}
+Active Apps	活跃应用
+{0} with running services	{0} 个含运行中服务
+Memory	内存
+{0} MB available • {1} with foreground services	{0} MB 可用 • {1} 个含前台服务
+Shizuku is not ready	Shizuku 未就绪
+Android blocks apps from reading other running processes. Connect Shizuku (or wireless ADB) to list active apps with exact PSS/RSS memory, foreground services, CPU, and force-stop controls.	Android 阻止应用读取其他正在运行的进程。请连接 Shizuku（或无线 ADB）以列出活跃应用及其精确的 PSS/RSS 内存、前台服务、CPU 占用和强行停止控制。
+Set up Shizuku	设置 Shizuku
+Active apps or packages	活跃应用或包名
+Could not read services	无法读取服务
+No running services found	未找到运行中的服务
+Check Shizuku, then tap refresh.	请检查 Shizuku，然后点击刷新。
+Try clearing the search or turning on System apps.	请尝试清除搜索条件或开启系统应用。
+No matching active apps	没有匹配的活跃应用
+Try clearing your search filter.	请尝试清除搜索筛选条件。
+Tap refresh to query running processes.	点击刷新以查询正在运行的进程。
+Stop {0}?	确定停止 {0} 吗？
+Force stop	强行停止
+This app is important to your phone. Stopping it can break the keyboard, home screen, calls or other features until it restarts.	此应用对手机非常重要。停止它可能会导致键盘、桌面、通话或其他功能异常，直到其重新启动。
+Package	包名
+Version	版本
+State	状态
+{0} (FG Service)	{0}（前台服务）
+Uptime	运行时间
+{0} • shows notification	{0} • 显示通知
+Grant for minutes, auto-revoke after	按分钟临时授权，到期自动撤销
+Give an app camera, mic or location only while you need it	仅在需要时授予应用相机、麦克风或位置权限
+New temporary grant	新建临时授权
+Active grants ({0})	生效中的授权（{0}）
+Revokes in {0} min	{0} 分钟后撤销
+Expired, waiting for Shizuku to revoke	已过期，等待 Shizuku 撤销
+Revoked {0}	已撤销 {0}
+Could not revoke (is Shizuku running?)	无法撤销（Shizuku 是否正在运行？）
+Revoke now	立即撤销
+Only permissions the app does not hold yet can be granted, so a permission you gave permanently is never taken away. If the phone restarts or Shizuku stops, the revoke runs as soon as Shizuku is back.	仅可临时授予应用尚未持有的权限，因此不会收回您永久授予的权限。如果手机重启或 Shizuku 停止，Shizuku 恢复运行后会立即执行撤销。
+{0} granted to {1} for {2} min	已将 {0} 授予 {1}，时长 {2} 分钟
+Grant failed (is Shizuku running?)	授予失败（Shizuku 是否正在运行？）
+Choose an app	选择应用
+Reading permissions…	正在读取权限…
+This app has no runtime permission left to grant (it either holds them all or declares none).	此应用没有可临时授予的运行时权限（已全部持有或未声明任何权限）。
+Revoke after	撤销延迟
+Grant temporarily	临时授权
+Local ADB ready. Type a shell command or pick a preset below.	本地 ADB 已就绪。请输入 Shell 命令或选择下方预设。
+Error: {0}	错误：{0}
+Bookmarks & History	书签与历史
+Bookmarks	书签
+Recent	最近
+Local ADB	本地 ADB
+Shizuku ADB	Shizuku ADB
+Shizuku (Unavailable)	Shizuku（不可用）
+Local sh	本地 sh
+Enter ADB shell command…	输入 ADB Shell 命令…
+Bookmark	添加书签
+Search output	搜索输出
+Copy output	复制输出
+Local ADB Output	本地 ADB 输出
+Output copied	已复制输出
+Filter output…	筛选输出…
+Oppo / Realme / OnePlus Theme Store	Oppo / Realme / OnePlus 主题商店
+Patcher Listening	修补监听中
+Theme Patcher Ready	主题修补就绪
+Detected: {0}	已检测到：{0}
+No ColorOS/OPlus Theme Store detected	未检测到 ColorOS/OPlus 主题商店
+Grant Shizuku permission to reset trial system properties and stop Theme Store.	授予 Shizuku 权限以重置试用系统属性并停止主题商店。
+How to Use	使用方法
+1. Tap Launch & Patch below.\n2. Apply any paid theme, font, or live wallpaper as a free trial.\n3. Spectra monitors the trial flags for up to 3 minutes, force-stops Theme Store, and clears the trial expiration.	1. 点击下方的“启动并修补”。\n2. 将任意付费主题、字体或动态壁纸作为免费试用应用。\n3. Spectra 会监听试用标记最多 3 分钟，强行停止主题商店并清除试用到期时间。
+Unable to launch Theme Store	无法启动主题商店
+Launch Theme Store & Patch	启动主题商店并修补
+Stop Patcher Service	停止修补服务
+Quick wrist gesture launch	快速甩腕手势启动
+Twist Wrist to Open Camera	甩腕打开相机
+Rotate your wrist twice quickly to launch camera	快速旋转手腕两次以启动相机
+Only trigger when phone is not resting flat/covered	仅在手机未平放或未被遮挡时触发
+Firm	较重
+Strong Twist Only	仅限用力甩腕
+Gyroscope angular velocity (0.3 – 8.0 rad/s)	陀螺仪角速度（0.3 – 8.0 rad/s）
+Gyroscope Detection	陀螺仪检测
+Uses the gyroscope sensor with Proximity Guard to prevent accidental triggers on a table.	使用陀螺仪传感器并配合距离防误触，防止在桌面上意外触发。
+Overlay Display Active	叠加显示已激活
+Universal PiP Ready	通用 PiP 已就绪
+Creates a virtual overlay display via Shizuku for any app	通过 Shizuku 为任意应用创建虚拟叠加显示
+Grant Shizuku permission to manage overlay display devices.	授予 Shizuku 权限以管理叠加显示设备。
+PiP Controls	PiP 控制
+e.g. com.google.android.youtube	例如 com.google.android.youtube
+Could not start PiP	无法启动 PiP
+Start PiP	启动 PiP
+Stop PiP	停止 PiP
+Open Floating Media Remote	打开悬浮媒体遥控器
+Quick Toggle Notification	快捷开关通知
+Post a persistent notification to toggle PiP from anywhere while watching video in another app.	发送常驻通知，以便在其他应用中观看视频时随时切换 PiP。
+Notification permission required	需要通知权限
+Tap to toggle Universal PiP	点击切换通用 PiP
+Captures foreground app into overlay PiP	将前台应用捕获到叠加 PiP
+PiP notification posted	已发送 PiP 通知
+Show PiP Toggle Notification	显示 PiP 开关通知
+{0} of {1} visible on Home	首页可见 {0} / {1}
+Hide All	全部隐藏
+Show All	全部显示
+Search features…	搜索功能…
+{0} of {1} features visible	可见功能 {0} / {1}
+Tap any section header to collapse or row to toggle	点击任意分组标题以折叠，点击行以切换
+No features match "{0}"	没有匹配“{0}”的功能
+No boost (0 dB)	无增强（0 dB）
+Subtle (+{0} dB)	轻度（+{0} dB）
+Noticeable (+{0} dB)	明显（+{0} dB）
+Strong (+{0} dB)	强力（+{0} dB）
+EXTREME (+{0} dB)	极强（+{0} dB）
+LoudnessEnhancer audio gain	LoudnessEnhancer 音频增益
+Amplify media output beyond the system maximum	将媒体输出音量放大至超出系统上限
+Audio Boost	音频增强
+Enable Volume Boost	启用音量增强
+Pushes volume to max + amplifies further	将音量推至最大并进一步放大
+Boost Level	增强级别
+0 dB to +150 dB LoudnessEnhancer gain	0 dB 至 +150 dB LoudnessEnhancer 增益
+Speaker Safety Warning	扬声器安全警告
+Extremely high boost levels can permanently damage speakers and earphones. Increase gradually and test at low volumes first.	过高的增强级别可能会永久损坏扬声器和耳机。请先在低音量下测试并逐步调高。
+Volume & Power	音量与电源
+Android 15 M3E Panel	Android 15 M3E 面板
+Android 17 M3E Panel	Android 17 M3E 面板
+Interactive expressive volume bar, multi-stream sheet & 2x2 power menu	交互式灵动音量条、多音流面板与 2x2 电源菜单
+Display Over Other Apps Required	需要“显示在其他应用上层”权限
+Needed to render the M3E volume & power overlays.	用于渲染 M3E 音量与电源悬浮界面。
+Needed to intercept hardware volume key presses.	用于拦截实体音量键按键。
+Side Pill	侧边胶囊
+Full Panel	完整面板
+Output device	输出设备
+Test volume	测试音量
+Overlay Service	悬浮服务
+Enable M3E Volume Panel	启用 M3E 音量面板
+Replaces the system volume panel	替换系统音量面板
+Tick when dragging or tapping	拖动或点击时触发触感反馈
+Open More Options by Default	默认展开更多选项
+Off keeps the panel compact; expand it from the panel any time	关闭时保持面板紧凑，可随时在面板中展开
+Slider Style	滑块样式
+Placement & Timing	位置与时机
+Screen Edge	屏幕边缘
+Auto-Dismiss Timeout	自动隐藏超时
+Encrypted push-to-talk on your Wi-Fi	Wi-Fi 局域网加密对讲
+Talk	对讲
+Chat	聊天
+Transmitting…	正在发射…
+{0} is talking	{0} 正在讲话
+No one else on this channel yet	此频道暂时没有其他人
+Nearby: {0}	附近：{0}
+Live	实时
+Grant Microphone	授予麦克风权限
+Tap to stop	点击停止
+Tap to talk	点击讲话
+Microphone Required	需要麦克风权限
+Same-Network Broadcast	同网络广播
+Grant microphone permission to transmit audio.	请授予麦克风权限以传输音频。
+Both phones must be on the same Wi-Fi network or hotspot.	两台手机必须处于同一 Wi-Fi 网络或热点下。
+Messages appear here when received	收到的消息将显示在这里
+Type a message…	输入消息…
+Background talk	后台对讲
+Keeps listening and shows a hold-to-talk button	保持监听并显示按住讲话按钮
+Channel	频道
+Both phones need the same name and password	两台手机需要使用相同的名称和密码
+Joined channel	已加入频道
+Join channel	加入频道
+Hello	你好
+Color	颜色
+AMOLED black	AMOLED 纯黑
+Background & shape	背景与形状
+Opacity {0}%	不透明度 {0}%
+Corner radius {0}dp	圆角半径 {0}dp
+Compact	紧凑
+Show header	显示标题栏
+Show button labels	显示按钮标签
+Open Spectra on background tap	点击背景打开 Spectra
+Text size {0}%	文字大小 {0}%
+Quick Toggles (tap in the order you want)	快捷开关（按您希望的顺序点击）
+Stats	统计
+Shizuku status	Shizuku 状态
+Charge limit	充电限制
+Tool Launcher (up to 8)	工具启动器（最多 8 个）
+Background refresh	后台刷新
+Add to home screen	添加到主屏幕
+Add from the launcher widget picker	从桌面小组件选择器添加
+Reset to default	恢复默认
+Use global settings	使用全局设置
+Quick Presets	快捷预设
+One-tap profiles from hyperosunfcker. Experimental visual tweaks are excluded.	来自 hyperosunfcker 的一键配置。不包含实验性视觉微调。
+Visual Capability Levels	视觉能力级别
+CPU & GPU Computility levels (0 = Stock, 6 = Max). Higher values can increase heat and battery drain. HyperOS 3.1+ blocks persist.sys.* without root.	CPU 与 GPU 计算能力级别（0 = 默认，6 = 最大）。较高数值会增加发热和耗电。HyperOS 3.1+ 在无 Root 时会阻止写入 persist.sys.*。
+CPU Level: {0}	CPU 级别：{0}
+CPU level set to {0}	CPU 级别已设为 {0}
+GPU Level: {0}	GPU 级别：{0}
+GPU level set to {0}	GPU 级别已设为 {0}
+Memory, Battery & Telemetry	内存、电池与遥测
+Restrict PowerKeeper (AppOps)	限制电量与性能（AppOps）
+Deny WRITE_SETTINGS, GET_USAGE_STATS & RUN_IN_BACKGROUND for com.miui.powerkeeper	拒绝 com.miui.powerkeeper 的 WRITE_SETTINGS、GET_USAGE_STATS 和 RUN_IN_BACKGROUND 权限
+PowerKeeper updated	已更新电量与性能限制
+Optimize Doze Whitelist	优化 Doze 白名单
+Remove Facebook services/appmanager from persistent Doze allowlist	从常驻 Doze 允许列表中移除 Facebook 服务/应用管理器
+Doze whitelist updated	已更新 Doze 白名单
+Restrict GMS Standby	限制 GMS 待机
+Set GMS/GSF to rare bucket (40) and remove from Doze allowlist. May delay notifications	将 GMS/GSF 设为罕见应用分组（40）并从 Doze 允许列表中移除，可能会延迟通知
+GMS standby updated	已更新 GMS 待机策略
+Freeze Telemetry & Ads	冻结遥测与广告
+Disable com.miui.msa.global and com.miui.daemon (fallback: user uninstall)	禁用 com.miui.msa.global 和 com.miui.daemon（回退方案：对当前用户卸载）
+Telemetry updated	已更新遥测设置
+Open Hidden Performance Menu	打开隐藏性能菜单
+Launch com.android.settings/.fuelgauge.PowerModeSettings	启动 com.android.settings/.fuelgauge.PowerModeSettings
+Activity not available on this ROM	此 ROM 上无此界面
+Phantom Process Limit	幽灵进程限制
+Phantom limit: {0}	幽灵进程限制：{0}
+Experimental Visual Tweaks	实验性视觉微调
+Low-level persist.sys.* and system visual flags. Not included in presets; test one at a time.	底层 persist.sys.* 与系统视觉标志。未包含在预设中，请逐项测试。
+Show	显示
+Advanced Visual Release	高级视觉版本
+Visual release: {0}	视觉版本：{0}
+NothingProxy detected	已检测到 NothingProxy
+NothingProxy not found	未找到 NothingProxy
+Feature overrides live in persist.sys.config.custom (read at boot). Changes are reversible and require a reboot.	功能覆盖保存在 persist.sys.config.custom（启动时读取）。修改可逆且需要重启生效。
+com.nothing.proxy is only present on Nothing OS / CMF OS devices. Use Nothing-tweaks on PC if needed.	com.nothing.proxy 仅存在于 Nothing OS / CMF OS 设备。如有需要，请在电脑上使用 Nothing-tweaks。
+Feature Flags	功能标志
+Use Nothing-tweaks (com.nothing.proxy) to toggle {0}, then reboot	使用 Nothing-tweaks（com.nothing.proxy）切换 {0}，然后重启
+Reboot Device	重启设备
+Zygote reads persist.sys.config.custom at boot to apply updated feature bits	Zygote 会在启动时读取 persist.sys.config.custom 以应用更新的功能位
+Reboot	重启
+Reboot failed — check Shizuku	重启失败 — 请检查 Shizuku
+Hidden One UI Controls	隐藏 One UI 控制
+Turn Off GOS	关闭 GOS
+Disable Samsung Game Optimizing Service (com.samsung.android.game.gos). Device may run warmer	禁用三星游戏优化服务（com.samsung.android.game.gos）。设备发热可能会增加
+Turn Off Doze	关闭 Doze
+Reduce delayed notifications while screen is off (resets on reboot)	减少息屏时的通知延迟（重启后恢复）
+Mute Camera Shutter	静音相机快门
+Override region-forced camera shutter sound so it follows ringer mode	覆盖地区强制开启的相机快门声，使其跟随铃声模式
+Shutter mute {0}	快门静音{0}
+Force Dark Mode	强制深色模式
+Apply Android force-dark rendering to apps without a dark theme	对未适配深色主题的应用强制使用 Android 深色渲染
+Force dark {0}	强制深色{0}
+Settings writes are blocked	设置写入受阻
+Open Settings > Developer options manually	请手动打开“设置 > 开发者选项”
+Effects	效果
+Failed to {0} {1}	无法{0} {1}
+apply	应用
+{0} saved, but System UI did not restart — use Force Stop System UI	已保存 {0}，但系统界面未重启 — 请使用“强行停止系统界面”
+Failed to change AOD style	更改 AOD 样式失败
+Always-On Display	息屏显示
+Full-screen AOD	全屏 AOD
+Partial screen	局部显示
+Full-screen shows your wallpaper on AOD. Turn Always-On Display on in system Settings first.	全屏模式会在 AOD 上显示您的壁纸。请先在系统设置中开启息屏显示。
+Animation & Blur Tier	动画与模糊层级
+Sets persist.sys.oplus.anim_level (requires root on most builds). Reboot for full effect.	设置 persist.sys.oplus.anim_level（大多数系统需要 Root）。重启以获得完整效果。
+Set {0} = {1} ({2})	已设置 {0} = {1}（{2}）
+Failed to set animation tier	设置动画层级失败
+Behaviour	行为
+Turn Back On After Restart	重启后自动重新开启
+When Shizuku starts after a reboot, the effects you had on come back by themselves.	重启后 Shizuku 启动时，您开启的效果会自动恢复。
+Restart System UI After A Change	更改后重启系统界面
+Needed for changes to show. The screen flickers and your phone locks for a moment.	让更改生效所必需的操作。屏幕会闪烁并短暂锁屏。
+Restart UI Now	立即重启界面
+Restart System UI so pending effects show immediately	重启系统界面以立即显示待生效的效果
+System UI restarted	系统界面已重启
+Couldn't restart System UI — try Force Stop	无法重启系统界面 — 请尝试强行停止
+Force Stop System UI	强行停止系统界面
+Stronger restart when Restart UI Now does nothing. The screen flickers	当“立即重启界面”无效时使用更强力的重启方式。屏幕会闪烁
+Force stop failed — check Shizuku	强行停止失败 — 请检查 Shizuku
+Copy Oplus Diagnostics	复制 Oplus 诊断信息
+Copies device info and every blur, glass, AOD and material key your phone has, so a tweak that does nothing can be checked	复制设备信息及手机上的所有模糊、毛玻璃、AOD 和材质键值，方便排查无效微调
+Spectra diagnostics	Spectra 诊断信息
+Diagnostics copied ({0} chars)	已复制诊断信息（{0} 字符）
+Reset To Stock	恢复原厂默认
+Turn every effect above off and restore the OEM look	关闭上方所有效果并恢复原厂外观
+Some effects could not be reset	部分效果无法重置
+Reset done, but System UI did not restart — use Force Stop	重置完成，但系统界面未重启 — 请使用“强行停止”
+Reset to stock	恢复原厂默认
+Quick Profiles	快捷配置
+One-tap profiles from originos-toolkit. Every tweak is reversible.	来自 originos-toolkit 的一键配置。所有微调均可逆。
+{0} applied ({1}/{2})	已应用 {0}（{1}/{2}）
+Toggle Flashlight	切换手电筒
+Take Screenshot	截屏
+Expand Notifications	展开通知栏
+Play / Pause Media	播放 / 暂停媒体
+Open Volume Panel	打开音量面板
+Go Home	返回主屏幕
+Launch: {0}	启动：{0}
+Launch App	启动应用
+Start Shizuku and allow Spectra first	请先启动 Shizuku 并授权 Spectra
+Allow "Display over other apps" for Spectra first	请先为 Spectra 允许“显示在其他应用上层”
+Restored all audio appops	已恢复所有音频 AppOps
+Prism	棱镜
+Light Loop	光环
+Pinwheel	风车
+Frost Prism	冰霜棱镜
+Christmas	圣诞
+Glass	玻璃
+Tap	点击
+On buttons and clickable items	点击按钮和可交互项时
+Screen lock	锁屏
+When the screen turns off	屏幕关闭时
+After the device is unlocked	设备解锁后
+When power is plugged in	接通电源时
+Charger removed	拔下充电器
+When power is unplugged	拔出电源时
+Low battery	电量低
+When Android reports low battery	当 Android 报告电量低时
+screencap -p   (the image is sent to your AI provider)	screencap -p   （图像将发送至您的 AI 提供商）
+svc usb is blocked.	svc usb 已被拦截。
+find -delete, -exec and -ok are blocked.	find -delete、-exec 和 -ok 已被拦截。
+sed -i is blocked.	sed -i 已被拦截。
+cmd notification is blocked (the Share toggle governs notifications).	cmd notification 已被拦截（通知由“分享”开关控制）。
+cmd {0} is blocked.	cmd {0} 已被拦截。
+settings reset is blocked.	settings reset 已被拦截。
+setprop needs a key.	setprop 需要提供键名。
+pm grant {0} {1}   (revoked automatically after {2} min)	pm grant {0} {1}   （将在 {2} 分钟后自动撤销）
+pm install failed ({0})	pm install 失败（{0}）
+Shizuku (direct)	Shizuku（直连）
+Display Scale	显示缩放
+Daily	每日
+Could not reach GitHub Releases	无法连接到 GitHub Releases
+No assets in release {0}	版本 {0} 中没有附件
+No {0} Captions add-on APK found in {1}	在 {1} 中未找到 {0} 字幕插件 APK
+screencap failed	screencap 失败
+Emergency	紧急
+Lock	锁定
+service refused to start	服务拒绝启动
+Volume boost (sets media to max)	音量增强（将媒体音量设为最大）
+Could not open the file	无法打开该文件
+Filter apps	筛选应用
+Add QS tile	添加快捷设置磁贴
+Add shortcut	添加快捷方式
+Info	信息
+Endpoint (https only)	接口地址（仅限 https）
+Model name	模型名称
+Search models	搜索模型
+Health	健康度
+Voltage	电压
+Live Current	实时电流
+Live Power	实时功率
+Technology	电池技术
+Power Source	电源类型
+Charge Counter	充电计数器
+Design Capacity	设计容量
+Current Full Charge	当前满充容量
+Cycle Count	循环次数
+First Usage Date	首次使用日期
+Manufacturing Date	生产日期
+Protect a path or folder name	保护路径或文件夹名称
+Custom delete rule (regex)	自定义删除规则（正则）
+Bearing	方位角
+Surface Level	水平仪
+Pitch	俯仰角
+Roll	横滚角
+Ambient Light	环境光
+Brightness	亮度
+Search apps or packages	搜索应用或包名
+Smallest Width ({0}–{1} dp)	最小宽度（{0}–{1} dp）
+Display Density ({0}–{1} DPI)	显示密度（{0}–{1} DPI）
+Preset Name (e.g. Gaming, Reading)	预设名称（例如：游戏、阅读）
+Search apps	搜索应用
+Smallest Width (dp)	最小宽度（dp）
+Connected Bluetooth Output	已连接的 Bluetooth 输出
+Caller Name	来电者姓名
+Phone Number	电话号码
+Phone number	电话号码
+Call Label	通话标签
+Custom lines	自定义行
+Digits (4–12)	数字（4–12）
+Spectra Accessibility Service	Spectra 无障碍服务
+Do Not Disturb access	勿扰模式访问权限
+Power dialog signature	电源对话框签名
+Search flows	搜索流程
+Paste exported JSON	粘贴导出的 JSON
+Flow name (optional)	流程名称（可选）
+Cooldown seconds (default 2)	冷却秒数（默认 2）
+Network Name (SSID)	网络名称（SSID）
+Passphrase	密码
+Unable to read selected image	无法读取所选图像
+Unsupported or corrupted image	图像不受支持或已损坏
+Unsupported image	不支持的图像
+Pick Your Image	选择图像
+Choose Scale	选择缩放倍数
+On-Device Sharpening	设备端锐化
+Auto-Saved	自动保存
+Local IPv4	本地 IPv4
+DNS Servers	DNS 服务器
+Wi-Fi Link Speed	Wi-Fi 连接速度
+Radio Band	射频频段
+Search widgets or apps	搜索小组件或应用
+Search history	搜索历史
+App package, e.g. com.instagram.android	应用包名，例如 com.instagram.android
+Keyword in title or text	标题或正文中的关键词
+Shizuku Service	Shizuku 服务
+Overlay Permission	悬浮窗权限
+GitHub Discussions	GitHub 讨论区
+Buy Me a Coffee	请我喝杯咖啡
+Shizuku or root	Shizuku 或 Root
+Default digital assistant	默认数字助理
+Camera Clients	相机调用方
+Audio / Mic Clients	音频 / 麦克风调用方
+Name (optional)	名称（可选）
+Review	审核
+Snapshot {0}	快照 {0}
+Filter by key or namespace	按键名或命名空间筛选
+Permission	权限
+2a. Start via ADB	2a. 通过 ADB 启动
+2b. Wireless ADB (Android 11+)	2b. 无线 ADB（Android 11+）
+3. Grant Permission	3. 授予权限
+ADB connection	ADB 连接
+Turn on debugging at boot	开机时开启调试
+Force Deep Doze	强制深度 Doze
+Disable Captive Portal	禁用强制门户检测
+Toggle Show Touches	切换显示触摸操作
+Wi-Fi password	Wi-Fi 密码
+App Volume ({0}%)	应用音量（{0}%）
+Search settings or keys	搜索设置或键名
+Value	值
+Package Name (optional)	包名（可选）
+Channel name	频道名称
+Password	密码
+User	用户
+Name	名称
+Play/Pause	播放/暂停
+{0} star	{0} 颗星
+{0} stars	{0} 颗星
+{0} details	{0} 详情
+Spectra Power menu	Spectra 电源菜单
+. Failed: {0}	。失败：{0}
+• {0} is needed by {1}	• {1} 依赖 {0}
+Disable {0} app	禁用 {0} 个应用
+Disable {0} apps	禁用 {0} 个应用
+Enable {0} app	启用 {0} 个应用
+Enable {0} apps	启用 {0} 个应用
+Uninstall {0} app	卸载 {0} 个应用
+Uninstall {0} apps	卸载 {0} 个应用
+Restore {0} app	恢复 {0} 个应用
+Restore {0} apps	恢复 {0} 个应用
+Disable {0} app?	确定禁用 {0} 个应用吗？
+Disable {0} apps?	确定禁用 {0} 个应用吗？
+Enable {0} app?	确定启用 {0} 个应用吗？
+Enable {0} apps?	确定启用 {0} 个应用吗？
+Uninstall {0} app?	确定卸载 {0} 个应用吗？
+Uninstall {0} apps?	确定卸载 {0} 个应用吗？
+Restore {0} app?	确定恢复 {0} 个应用吗？
+Restore {0} apps?	确定恢复 {0} 个应用吗？
+Disable anyway	仍然禁用
+Enable anyway	仍然启用
+Uninstall anyway	仍然卸载
+Restore anyway	仍然恢复
+Previous batch {0} app	上一批 {0} 个应用
+Previous batch {0} apps	上一批 {0} 个应用
+Recommended {0}	推荐 {0}
+Advanced {0}	高级 {0}
+Expert {0}	专家 {0}
+Unsafe {0}	不安全 {0}
+Unlisted {0}	未列出 {0}
+{0} frozen	已冻结 {0}
+{0} unfrozen	已解冻 {0}
+{0} tool, {1} option	{0} 个工具，{1} 个选项
+{0} tool, {1} options	{0} 个工具，{1} 个选项
+{0} tools, {1} option	{0} 个工具，{1} 个选项
+{0} tools, {1} options	{0} 个工具，{1} 个选项
+(missing)	（缺失）
+(removed)	（已移除）
+{0} devices	{0} 台设备
+{0} active	{0} 个活跃
+{0} hidden	{0} 个隐藏
+{0} tiles	{0} 个磁贴
+{0} running	{0} 个运行中
+{0} snapshots	{0} 个快照
+{0} tweaks	{0} 项微调
+{0} selected	已选 {0} 项
+{0} applied	已应用 {0} 项
+{0} pinned	已固定 {0} 项
+{0} steps	{0} 步
+{0} step	{0} 步
+{0} blocks	{0} 个模块
+{0} cond	{0} 个条件
+{0} review	{0} 条审核
+{0} reviews	{0} 条审核
+ (you)	（您）
+0.5x Animation Scales	0.5x 动画缩放
+enabled	已启用
+disabled	已禁用
+GOS enabled	GOS 已启用
+GOS disabled	GOS 已禁用
+Doze enabled	Doze 已启用
+Doze disabled	Doze 已禁用
+The action timed out.	操作超时。
+Action failed.	操作失败。
+Action failed unexpectedly.	操作意外失败。
+Undo failed.	撤销失败。
+Tool failed.	工具执行失败。
+The tool timed out.	工具执行超时。
+Tool failed unexpectedly.	工具意外失败。
+App Lock off	应用锁已关闭
+No SOS contact	未设置紧急联系人

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.services
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.features.systemsettings.SettingsPersistence
 import android.app.*
 import android.content.*
@@ -189,8 +190,8 @@ class SpectraForegroundService : Service() {
                             val nm = getSystemService(NotificationManager::class.java)
                             nm?.notify(SECURITY_NOTIF_ID,
                                 NotificationCompat.Builder(applicationContext, SpectraApp.CHANNEL_ALERTS)
-                                    .setContentTitle("⚠️ Motion Detected!")
-                                    .setContentText("Device was moved or tampered with.")
+                                    .setContentTitle(trText("⚠️ Motion Detected!"))
+                                    .setContentText(trText("Device was moved or tampered with."))
                                     .setSmallIcon(android.R.drawable.ic_dialog_alert)
                                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                                     .setAutoCancel(true).build())
@@ -227,8 +228,8 @@ class SpectraForegroundService : Service() {
 
     private fun buildNotification(): Notification =
         NotificationCompat.Builder(this, SpectraApp.CHANNEL_FOREGROUND)
-            .setContentTitle("Spectra Active")
-            .setContentText("Gesture & feature monitoring running")
+            .setContentTitle(trText("Spectra Active"))
+            .setContentText(trText("Gesture & feature monitoring running"))
             .setSmallIcon(android.R.drawable.ic_menu_manage).setOngoing(true).build()
 
     companion object {

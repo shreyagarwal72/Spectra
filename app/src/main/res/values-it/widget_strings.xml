@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Torcia, Capovolgi DND, paesaggi sonori e DNS</string>
+    <string name="widget_desc_status">Batteria, temperatura e pulizia cache con un tocco</string>
+    <string name="widget_desc_dns">Cambia DNS privato con un tocco</string>
+    <string name="widget_desc_soundscapes">Riproduci suoni per la concentrazione e cambia modalità</string>
+    <string name="widget_desc_battery">Anello batteria con temperatura e limite di carica</string>
+    <string name="widget_desc_freezer">Termina forzatamente le app scelte e riavviale</string>
+    <string name="widget_desc_launcher">Scorciatoie ai tuoi strumenti Spectra preferiti</string>
+</resources>

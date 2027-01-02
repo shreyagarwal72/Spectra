@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">ടോർച്ച്, ഫ്ലിപ്പ് DND, സൗണ്ട്‌സ്കേപ്പുകൾ, DNS ടോഗിളുകൾ</string>
+    <string name="widget_desc_status">ബാറ്ററി, താപനില, ഒറ്റ ടാപ്പിൽ കാഷെ വൃത്തിയാക്കൽ</string>
+    <string name="widget_desc_dns">ഒറ്റ ടാപ്പിൽ പ്രൈവറ്റ് DNS മാറ്റുക</string>
+    <string name="widget_desc_soundscapes">ഫോക്കസ് ശബ്ദങ്ങൾ പ്ലേ ചെയ്യുകയും മോഡുകൾ മാറ്റുകയും ചെയ്യുക</string>
+    <string name="widget_desc_battery">താപനിലയും ചാർജ് പരിധിയുമുള്ള ബാറ്ററി റിംഗ്</string>
+    <string name="widget_desc_freezer">തിരഞ്ഞെടുത്ത ആപ്പുകൾ ഫോഴ്‌സ്-സ്റ്റോപ്പ് ചെയ്ത് വീണ്ടും തുറക്കുക</string>
+    <string name="widget_desc_launcher">നിങ്ങളുടെ പ്രിയപ്പെട്ട Spectra ടൂളുകളിലേക്കുള്ള ഷോർട്ട്കട്ടുകൾ</string>
+</resources>

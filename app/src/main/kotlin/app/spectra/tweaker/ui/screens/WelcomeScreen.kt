@@ -108,7 +108,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -193,11 +193,10 @@ fun WelcomeScreen(
     var introDone by rememberSaveable { mutableStateOf(isUpdate) }
     val intro = remember { Animatable(if (introDone) 1f else 0f) }
     val greetings = remember {
-        val last = when (app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)) {
-            "hi" -> "नमस्ते"
-            else -> "Hello"
-        }
-        listOf("Hello", "Hola", "Bonjour", "Ciao", "こんにちは", last)
+        val last = app.spectra.tweaker.ui.m3e.SpectraLanguage.greetingFor(
+            app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context),
+        )
+        listOf("Hello", "Hola", "Bonjour", "Ciao", "こんにちは", last).distinct()
     }
     var greeting by remember { mutableStateOf(if (introDone) greetings.lastIndex else 0) }
     var skipIntro by remember { mutableStateOf(false) }
@@ -495,22 +494,34 @@ private fun TravellingGreeting(word: String, index: Int, intro: () -> Float) {
     }
 }
 
-/** Language as a connected 2 x 2 group: outer corners round, inner corners tight, selection a pill. */
+/** Language quick picks + searchable M3E sheet for all 24 languages. */
 @Composable
 private fun SegmentedLanguage() {
     val context = LocalContext.current
     val selected = app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)
-    val options = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish")
+    var showSheet by remember { mutableStateOf(false) }
+    val options = listOf(
+        "" to stringResource(R.string.language_system),
+        "en" to "English",
+        "hi" to "हिन्दी",
+        "hi-Latn" to "Hinglish",
+        "es" to "Español",
+        "pt-BR" to "Português (Brasil)",
+    )
+    val selectedOption = app.spectra.tweaker.ui.m3e.SpectraLanguage.optionFor(selected)
+    val selectedOutsideQuick = options.none { it.first == selected }
+    val rows = options.chunked(2)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        options.chunked(2).forEachIndexed { row, pair ->
+        rows.forEachIndexed { row, pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 pair.forEachIndexed { column, (tag, name) ->
                     fun corner(r: Int, c: Int) = if (row == r && column == c) 28.dp else 8.dp
+                    val last = rows.lastIndex
                     androidx.compose.material3.ToggleButton(
                         checked = selected == tag,
                         onCheckedChange = { app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag) },
                         shapes = androidx.compose.material3.ToggleButtonShapes(
-                            shape = RoundedCornerShape(corner(0, 0), corner(0, 1), corner(1, 1), corner(1, 0)),
+                            shape = RoundedCornerShape(corner(0, 0), corner(0, 1), corner(last, pair.lastIndex), corner(last, 0)),
                             pressedShape = RoundedCornerShape(12.dp),
                             checkedShape = CircleShape,
                         ),
@@ -524,6 +535,58 @@ private fun SegmentedLanguage() {
                 }
             }
         }
+        androidx.compose.material3.Surface(
+            onClick = { showSheet = true },
+            shape = CircleShape,
+            color = if (selectedOutsideQuick) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = if (selectedOutsideQuick) {
+                        "${selectedOption.nativeName} · ${selectedOption.englishName}"
+                    } else {
+                        "More languages"
+                    },
+                    style = PetalText.button,
+                    color = if (selectedOutsideQuick) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                )
+                androidx.compose.material3.Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                    Text(
+                        text = "${app.spectra.tweaker.ui.m3e.SpectraLanguage.all.size - 1} available",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+    if (showSheet) {
+        app.spectra.tweaker.ui.m3e.SpectraLanguageSheet(
+            selectedTag = selected,
+            onDismiss = { showSheet = false },
+            onSelect = { tag ->
+                showSheet = false
+                app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag)
+            },
+        )
     }
 }
 
@@ -776,7 +839,7 @@ private fun HomePreview(bento: Boolean) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text("Spectra", style = PetalText.sectionHeader, color = scheme.primary)
-        val tile = Modifier.height(28.dp).clip(RoundedCornerShape(10.dp))
+        val tile = Modifier.height(28.dp).clip(MaterialTheme.shapes.extraSmall)
         if (bento) {
             repeat(2) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

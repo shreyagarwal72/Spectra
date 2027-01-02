@@ -243,7 +243,6 @@ jobs:
         run: |
           python3 scripts/test_release_tags.py
           bash scripts/check_m3e_ui.sh
-          bash scripts/check_coui_ui.sh
           python3 scripts/check_wiring.py
 
       - name: Build Debug APK

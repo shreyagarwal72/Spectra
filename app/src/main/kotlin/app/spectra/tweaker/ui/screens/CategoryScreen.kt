@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -77,7 +77,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                         Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
-                            .clip(RoundedCornerShape(32.dp))
+                            .clip(MaterialTheme.shapes.extraLarge)
                             .background(bg),
                     ) {
                         SpectraBentoSpinner(
@@ -119,7 +119,7 @@ fun CategoryScreen(navController: NavController, categoryId: String?) {
                     position = petalGroupPositionFor(idx, features.size),
                     iconContainer = container,
                     iconTint = tint,
-                    modifier = Modifier,
+                    modifier = Modifier.spectraContainer("feat_${f.route}", isPage = false),
                     onClick = { navController.navigate(f.route) },
                 )
             }

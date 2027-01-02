@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra பவர் மெனு</string>
+    <string name="label_volume">Spectra ஒலியளவு</string>
+    <string name="label_control_center">Spectra கட்டுப்பாட்டு மையம்</string>
+    <string name="label_display_scale">திரை அளவுகோல்</string>
+    <string name="label_arm">Spectra-ஐ இயக்கு</string>
+    <string name="label_soundscapes">ஒலிக்காட்சிகள்</string>
+    <string name="label_shake_torch">குலுக்கி டார்ச்</string>
+    <string name="label_twist_camera">திருப்பி கேமரா</string>
+    <string name="label_universal_pip">யுனிவர்சல் PiP</string>
+    <string name="label_show_taps">தட்டல்களைக் காட்டு</string>
+    <string name="label_clean_caches">கேஷேக்களை சுத்தம் செய்</string>
+    <string name="label_gpu_renderer">GPU ரெண்டரர்</string>
+    <string name="label_intruder_selfie">Spectra ஊடுருவல் செல்ஃபி</string>
+    <string name="label_widget_toggles">Spectra விரைவு மாற்றிகள்</string>
+    <string name="label_widget_status">Spectra நிலை &amp; கேஷே</string>
+    <string name="label_widget_soundscapes">Spectra ஒலிக்காட்சிகள்</string>
+    <string name="label_widget_battery">Spectra பேட்டரி வளையம்</string>
+    <string name="label_widget_launcher">Spectra கருவி துவக்கி</string>
+    <string name="widget_preview_freezer_count">4 செயலிகள் தேர்ந்தெடுக்கப்பட்டன</string>
+    <string name="widget_preview_stop_all">அனைத்தையும் நிறுத்து</string>
+    <string name="widget_preview_brown_noise">பிரவுன் இரைச்சல்</string>
+    <string name="widget_preview_pink">இளஞ்சிவப்பு</string>
+    <string name="widget_preview_white">வெள்ளை</string>
+    <string name="widget_preview_brown_on">● பிரவுன்</string>
+    <string name="widget_preview_flip_dnd">திருப்பி DND</string>
+    <string name="widget_preview_sound">ஒலி</string>
+    <string name="widget_preview_torch">டார்ச்</string>
+    <string name="widget_preview_freezer">முடக்கி</string>
+    <string name="widget_preview_tasks">பணிகள்</string>
+    <string name="widget_preview_battery">31.0°C • வரம்பு 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku தயார்</string>
+    <string name="widget_preview_clean">சுத்தம்</string>
+</resources>

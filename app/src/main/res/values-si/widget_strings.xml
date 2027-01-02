@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">ටෝච්, හරවා DND, ශබ්ද දර්ශන සහ DNS ටොගල්</string>
+    <string name="widget_desc_status">බැටරිය, උෂ්ණත්වය සහ එක්-තට්ටු කෑෂ් පිරිසිදු කිරීම</string>
+    <string name="widget_desc_dns">එක් තට්ටුවකින් පුද්ගලික DNS මාරු කරන්න</string>
+    <string name="widget_desc_soundscapes">අවධානය යොමු කරන ශබ්ද වාදනය කර ප්‍රකාර මාරු කරන්න</string>
+    <string name="widget_desc_battery">උෂ්ණත්වය සහ ආරෝපණ සීමාව සහිත බැටරි වළල්ල</string>
+    <string name="widget_desc_freezer">තෝරාගත් යෙදුම් බලහත්කාරයෙන් නවත්වා නැවත විවෘත කරන්න</string>
+    <string name="widget_desc_launcher">ඔබේ ප්‍රියතම Spectra මෙවලම් වෙත කෙටිමං</string>
+</resources>

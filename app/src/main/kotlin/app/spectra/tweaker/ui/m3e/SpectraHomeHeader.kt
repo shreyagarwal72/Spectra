@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.layout.onGloballyPositioned
 import app.spectra.tweaker.ui.launch.LaunchTarget
 import androidx.compose.animation.core.animateDpAsState
@@ -26,7 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -72,6 +77,7 @@ fun SpectraHomeHeader(
     modifier: Modifier = Modifier,
     containerAlpha: Float = 1f,
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
+    onPull: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val winter = rememberWinterSpectrum()
@@ -91,7 +97,17 @@ fun SpectraHomeHeader(
             contentColor = scheme.onSurface,
             tonalElevation = 0.dp,
             shadowElevation = if (containerAlpha >= 0.99f) 1.dp else 0.dp,
-            modifier = Modifier.fillMaxWidth().onGloballyPositioned { LaunchTarget.header = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { LaunchTarget.header = it }
+                .pointerInput(onPull) {
+                    if (onPull == null) return@pointerInput
+                    var total = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = { if (total > 32.dp.toPx()) onPull() },
+                    ) { _, dy -> total += dy }
+                },
         ) {
             Column(Modifier.fillMaxWidth().spectraHeaderContent()) {
                 Column(
@@ -147,6 +163,15 @@ fun SpectraHomeHeader(
                             bottomContent()
                         }
                     }
+                    if (onPull != null) {
+                        // Handle: tap or pull down to open the quick panel.
+                        Box(
+                            Modifier.fillMaxWidth().clickable(onClickLabel = "Open quick panel", role = Role.Button) { onPull() }.padding(top = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(Modifier.size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(scheme.outlineVariant))
+                        }
+                    }
                 }
             }
         }
@@ -159,83 +184,35 @@ private fun ConnectedActionGroup(
     visualHeight: androidx.compose.ui.unit.Dp,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val motion = MaterialTheme.motionScheme
     val count = actions.size
+    val outer = CornerSize(50)
+    val inner = CornerSize(6.dp)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         actions.forEachIndexed { index, action ->
-            val interactionSource = remember { MutableInteractionSource() }
-            val pressed by interactionSource.collectIsPressedAsState()
-
-            val outerRadius by animateDpAsState(
-                targetValue = if (pressed) 14.dp else visualHeight / 2f,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "home_btn_outer",
-            )
-            val innerRadius by animateDpAsState(
-                targetValue = if (pressed) 14.dp else 6.dp,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "home_btn_inner",
-            )
-
-            val shape = when {
-                count == 1 -> RoundedCornerShape(outerRadius)
-                index == 0 -> RoundedCornerShape(
-                    topStart = outerRadius,
-                    bottomStart = outerRadius,
-                    topEnd = innerRadius,
-                    bottomEnd = innerRadius,
-                )
-                index == count - 1 -> RoundedCornerShape(
-                    topStart = innerRadius,
-                    bottomStart = innerRadius,
-                    topEnd = outerRadius,
-                    bottomEnd = outerRadius,
-                )
-                else -> RoundedCornerShape(innerRadius)
+            val start = if (index == 0) outer else inner
+            val end = if (index == count - 1) outer else inner
+            val (containerColor, contentColor) = when (index) {
+                0 -> scheme.primaryContainer to scheme.onPrimaryContainer
+                1 -> scheme.secondaryContainer to scheme.onSecondaryContainer
+                else -> scheme.tertiaryContainer to scheme.onTertiaryContainer
             }
-
-            val containerColor = when (index) {
-                0 -> scheme.primaryContainer
-                1 -> scheme.secondaryContainer
-                else -> scheme.tertiaryContainer
-            }
-            val contentColor = when (index) {
-                0 -> scheme.onPrimaryContainer
-                1 -> scheme.onSecondaryContainer
-                else -> scheme.onTertiaryContainer
-            }
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .height(48.dp)
-                    .width(44.dp)
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        role = Role.Button,
-                        onClick = action.onClick,
-                    ),
+            FilledTonalIconButton(
+                onClick = action.onClick,
+                shapes = IconButtonDefaults.shapes(
+                    shape = RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start),
+                    pressedShape = RoundedCornerShape(14.dp),
+                ),
+                modifier = Modifier.width(44.dp).height(visualHeight),
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = containerColor,
+                    contentColor = contentColor,
+                ),
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(visualHeight)
-                        .clip(shape)
-                        .background(containerColor),
-                ) {
-                    Icon(
-                        imageVector = action.icon,
-                        contentDescription = action.contentDescription,
-                        tint = contentColor,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                Icon(action.icon, contentDescription = action.contentDescription, modifier = Modifier.size(20.dp))
             }
         }
     }

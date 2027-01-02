@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">手电筒、翻转勿扰、白噪音与 DNS 快捷开关</string>
+    <string name="widget_desc_status">电量、温度及一键清理缓存</string>
+    <string name="widget_desc_dns">一键切换私人 DNS</string>
+    <string name="widget_desc_soundscapes">播放专注音效并切换模式</string>
+    <string name="widget_desc_battery">显示温度和充电上限的电池圆环</string>
+    <string name="widget_desc_freezer">强行停止选定应用并重新启动</string>
+    <string name="widget_desc_launcher">快速打开常用的 Spectra 工具</string>
+</resources>

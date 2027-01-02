@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import android.graphics.Matrix
 import android.graphics.RectF
 import androidx.compose.foundation.shape.CornerBasedShape
@@ -203,28 +208,24 @@ fun ExpressiveIconButton(
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     preset: ExpressiveButtonPreset? = null,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.90f else 1f,
-        animationSpec = PetalSpring.quick(),
-        label = "expressiveIconScale",
-    )
-    val shape = expressiveIconShape(preset ?: PetalShapeState.preset)
-    Surface(
+    val resolved = preset ?: PetalShapeState.preset
+    // Round presets use the official press morph; custom shapes keep their outline.
+    val shapes = if (resolved == ExpressiveButtonPreset.PILL || resolved == ExpressiveButtonPreset.CIRCLE) {
+        IconButtonDefaults.shapes()
+    } else {
+        val shape = expressiveIconShape(resolved)
+        IconButtonDefaults.shapes(shape = shape, pressedShape = shape)
+    }
+    FilledTonalIconButton(
         onClick = onClick,
-        modifier = modifier
-            .size(size)
-            .scale(scale)
-            .clip(shape),
-        shape = shape,
-        color = containerColor,
-        contentColor = contentColor,
-        interactionSource = source,
+        shapes = shapes,
+        modifier = modifier.size(size),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize))
-        }
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(iconSize))
     }
 }
 
@@ -238,11 +239,22 @@ fun petalGroupPositionFor(index: Int, count: Int): PetalGroupPosition = when {
 }
 
 fun petalGroupShape(position: PetalGroupPosition): CornerBasedShape = when (position) {
-    PetalGroupPosition.SINGLE -> RoundedCornerShape(24.dp)
-    PetalGroupPosition.TOP -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-    PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
-    PetalGroupPosition.MIDDLE -> RoundedCornerShape(6.dp)
+    PetalGroupPosition.SINGLE -> RoundedCornerShape(28.dp)
+    PetalGroupPosition.TOP -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
+    PetalGroupPosition.BOTTOM -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 28.dp, bottomEnd = 28.dp)
+    PetalGroupPosition.MIDDLE -> RoundedCornerShape(8.dp)
 }
 
 @Composable
 fun rememberPetalGroupShape(position: PetalGroupPosition): CornerBasedShape = petalGroupShape(position)
+
+/** Group shape whose corners spring to a pill while the row is switched on. */
+@Composable
+fun rememberPetalActiveShape(position: PetalGroupPosition, active: Boolean): CornerBasedShape {
+    val top = position == PetalGroupPosition.TOP || position == PetalGroupPosition.SINGLE
+    val bottom = position == PetalGroupPosition.BOTTOM || position == PetalGroupPosition.SINGLE
+    val spec = spring<Dp>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)
+    val topCorner by animateDpAsState(if (active) 40.dp else if (top) 28.dp else 8.dp, spec, label = "rowTopCorner")
+    val bottomCorner by animateDpAsState(if (active) 40.dp else if (bottom) 28.dp else 8.dp, spec, label = "rowBottomCorner")
+    return RoundedCornerShape(topStart = topCorner, topEnd = topCorner, bottomStart = bottomCorner, bottomEnd = bottomCorner)
+}

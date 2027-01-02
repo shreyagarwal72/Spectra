@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fakecall
 
+import app.spectra.tweaker.i18n.trText
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -19,19 +20,19 @@ object FakeCallNotifications {
     fun ensureChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_INCOMING, "Incoming fake calls", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CH_INCOMING, trText("Incoming fake calls"), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_ONGOING, "Ongoing fake call", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CH_ONGOING, trText("Ongoing fake call"), NotificationManager.IMPORTANCE_LOW).apply {
                 setShowBadge(false)
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_MISSED, "Missed fake calls", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_MISSED, trText("Missed fake calls"), NotificationManager.IMPORTANCE_DEFAULT),
         )
     }
 
@@ -52,7 +53,7 @@ object FakeCallNotifications {
 
     fun placeholder(ctx: Context) = NotificationCompat.Builder(ctx, CH_ONGOING)
         .setSmallIcon(android.R.drawable.ic_menu_call)
-        .setContentTitle("Call")
+        .setContentTitle(trText("Call"))
         .setOngoing(true)
         .build()
 
@@ -63,7 +64,7 @@ object FakeCallNotifications {
             NotificationCompat.Builder(ctx, CH_INCOMING)
                 .setSmallIcon(android.R.drawable.ic_menu_call)
                 .setContentTitle(s.config.displayName)
-                .setContentText(s.config.displayNumber.ifBlank { "Incoming call" })
+                .setContentText(trText(s.config.displayNumber.ifBlank { "Incoming call" }))
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setOngoing(true)
@@ -82,7 +83,7 @@ object FakeCallNotifications {
             NotificationCompat.Builder(ctx, CH_ONGOING)
                 .setSmallIcon(android.R.drawable.ic_menu_call)
                 .setContentTitle(s.config.displayName)
-                .setContentText(if (s.onHold) "On hold" else "Ongoing call")
+                .setContentText(trText(if (s.onHold) "On hold" else "Ongoing call"))
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -103,7 +104,7 @@ object FakeCallNotifications {
         ensureChannels(ctx)
         val n = NotificationCompat.Builder(ctx, CH_MISSED)
             .setSmallIcon(android.R.drawable.sym_call_missed)
-            .setContentTitle("Missed call")
+            .setContentTitle(trText("Missed call"))
             .setContentText(config.displayName)
             .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
             .setAutoCancel(true)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.controlcenter
 
+import app.spectra.tweaker.i18n.trText
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
@@ -770,7 +771,7 @@ class ControlCenterController(
     // ---- actions used by the UI ------------------------------------------------------------
 
     fun toast(message: String) {
-        mainHandler.post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
+        mainHandler.post { Toast.makeText(app, trText(message), Toast.LENGTH_SHORT).show() }
     }
 
     /**

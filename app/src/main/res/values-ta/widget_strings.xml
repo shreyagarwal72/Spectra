@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">டார்ச், திருப்பி DND, ஒலிக்காட்சிகள் மற்றும் DNS மாற்றிகள்</string>
+    <string name="widget_desc_status">பேட்டரி, வெப்பநிலை மற்றும் ஒரே தட்டலில் கேஷே சுத்தம்</string>
+    <string name="widget_desc_dns">ஒரே தட்டலில் தனிப்பட்ட DNS-ஐ மாற்றவும்</string>
+    <string name="widget_desc_soundscapes">கவன ஒலிகளை இயக்கி பயன்முறைகளை மாற்றவும்</string>
+    <string name="widget_desc_battery">வெப்பநிலை மற்றும் சார்ஜ் வரம்புடன் பேட்டரி வளையம்</string>
+    <string name="widget_desc_freezer">தேர்ந்தெடுத்த செயலிகளை கட்டாய நிறுத்தம் செய்து மீண்டும் தொடங்கவும்</string>
+    <string name="widget_desc_launcher">உங்களுக்குப் பிடித்த Spectra கருவிகளுக்கான குறுக்குவழிகள்</string>
+</resources>

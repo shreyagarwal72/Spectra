@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.basicMarquee
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -66,7 +67,7 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -291,7 +292,7 @@ fun M3EVolumeBar(
                     ) {
                         Icon(
                             imageVector = if (captionOn) SpectraIcons.ClosedCaption else SpectraIcons.ClosedCaptionOff,
-                            contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                            contentDescription = trText(if (captionOn) "Stop Live Caption" else "Start Live Caption"),
                             tint = if (captionOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(22.dp),
                         )
@@ -311,7 +312,7 @@ fun M3EVolumeBar(
                 ) {
                     Icon(
                         imageVector = if (classic) SpectraIcons.MoreHoriz else SpectraIcons.Tune,
-                        contentDescription = "Open volume panel",
+                        contentDescription = trText("Open volume panel"),
                         tint = if (classic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(if (classic) 24.dp else 20.dp),
                     )
@@ -340,7 +341,7 @@ fun M3EVolumeBar(
                 ) {
                     Icon(
                         imageVector = if (captionOn) SpectraIcons.ClosedCaption else SpectraIcons.ClosedCaptionOff,
-                        contentDescription = if (captionOn) "Stop Live Caption" else "Start Live Caption",
+                        contentDescription = trText(if (captionOn) "Stop Live Caption" else "Start Live Caption"),
                         tint = if (captionOn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),
                     )
@@ -1063,7 +1064,7 @@ internal fun M3EChevronButton(
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             Icon(
                 if (expanded) SpectraIcons.ExpandLess else SpectraIcons.ExpandMore,
-                contentDescription = if (expanded) "Show fewer options" else "Show more options",
+                contentDescription = trText(if (expanded) "Show fewer options" else "Show more options"),
                 modifier = Modifier.size(22.dp),
             )
         }

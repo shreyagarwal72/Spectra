@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Menu nguồn Spectra</string>
+    <string name="label_volume">Âm lượng Spectra</string>
+    <string name="label_control_center">Trung tâm điều khiển Spectra</string>
+    <string name="label_display_scale">Tỷ lệ hiển thị</string>
+    <string name="label_arm">Kích hoạt Spectra</string>
+    <string name="label_soundscapes">Âm thanh nền</string>
+    <string name="label_shake_torch">Lắc để bật đèn pin</string>
+    <string name="label_twist_camera">Xoay để mở máy ảnh</string>
+    <string name="label_universal_pip">PiP đa năng</string>
+    <string name="label_show_taps">Hiện thao tác chạm</string>
+    <string name="label_clean_caches">Dọn bộ nhớ đệm</string>
+    <string name="label_gpu_renderer">Trình kết xuất GPU</string>
+    <string name="label_intruder_selfie">Chụp ảnh kẻ xâm nhập Spectra</string>
+    <string name="label_widget_toggles">Nút bật tắt nhanh Spectra</string>
+    <string name="label_widget_status">Trạng thái &amp; Bộ nhớ đệm Spectra</string>
+    <string name="label_widget_soundscapes">Âm thanh nền Spectra</string>
+    <string name="label_widget_battery">Vòng pin Spectra</string>
+    <string name="label_widget_launcher">Trình khởi chạy công cụ Spectra</string>
+    <string name="widget_preview_freezer_count">Đã chọn 4 ứng dụng</string>
+    <string name="widget_preview_stop_all">Dừng tất cả</string>
+    <string name="widget_preview_brown_noise">Tiếng ồn nâu</string>
+    <string name="widget_preview_pink">Hồng</string>
+    <string name="widget_preview_white">Trắng</string>
+    <string name="widget_preview_brown_on">● Nâu</string>
+    <string name="widget_preview_flip_dnd">Úp DND</string>
+    <string name="widget_preview_sound">Âm thanh</string>
+    <string name="widget_preview_torch">Đèn pin</string>
+    <string name="widget_preview_freezer">Đóng băng</string>
+    <string name="widget_preview_tasks">Tác vụ</string>
+    <string name="widget_preview_battery">31.0°C • Giới hạn 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku sẵn sàng</string>
+    <string name="widget_preview_clean">Dọn dẹp</string>
+</resources>

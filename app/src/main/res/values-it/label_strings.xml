@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Menu spegnimento Spectra</string>
+    <string name="label_volume">Volume Spectra</string>
+    <string name="label_control_center">Centro di controllo Spectra</string>
+    <string name="label_display_scale">Scala display</string>
+    <string name="label_arm">Attiva Spectra</string>
+    <string name="label_soundscapes">Paesaggi sonori</string>
+    <string name="label_shake_torch">Scuoti per torcia</string>
+    <string name="label_twist_camera">Ruota per fotocamera</string>
+    <string name="label_universal_pip">PiP universale</string>
+    <string name="label_show_taps">Mostra tocchi</string>
+    <string name="label_clean_caches">Pulisci cache</string>
+    <string name="label_gpu_renderer">Renderer GPU</string>
+    <string name="label_intruder_selfie">Selfie intruso Spectra</string>
+    <string name="label_widget_toggles">Interruttori rapidi Spectra</string>
+    <string name="label_widget_status">Stato e cache Spectra</string>
+    <string name="label_widget_soundscapes">Paesaggi sonori Spectra</string>
+    <string name="label_widget_battery">Anello batteria Spectra</string>
+    <string name="label_widget_launcher">Launcher strumenti Spectra</string>
+    <string name="widget_preview_freezer_count">4 app selezionate</string>
+    <string name="widget_preview_stop_all">Ferma tutte</string>
+    <string name="widget_preview_brown_noise">Rumore marrone</string>
+    <string name="widget_preview_pink">Rosa</string>
+    <string name="widget_preview_white">Bianco</string>
+    <string name="widget_preview_brown_on">● Marrone</string>
+    <string name="widget_preview_flip_dnd">Capovolgi DND</string>
+    <string name="widget_preview_sound">Suono</string>
+    <string name="widget_preview_torch">Torcia</string>
+    <string name="widget_preview_freezer">Congelatore</string>
+    <string name="widget_preview_tasks">Attività</string>
+    <string name="widget_preview_battery">31.0°C • Limite 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku pronto</string>
+    <string name="widget_preview_clean">Pulisci</string>
+</resources>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.powermenu
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.app.admin.DevicePolicyManager
@@ -45,7 +46,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -396,7 +397,7 @@ class FakeShutdownActivity : FragmentActivity() {
             },
         )
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Exit Fake Shutdown")
+            .setTitle(trText("Exit Fake Shutdown"))
             .setAllowedAuthenticators(auth)
             .build()
         runCatching { prompt.authenticate(info) }.onFailure { FakeShutdownOverlay.authInFlight = false }
@@ -441,7 +442,7 @@ private fun HammerPowerOffPrompt(
             ) {
                 Icon(
                     imageVector = SpectraIcons.PowerSettingsNew,
-                    contentDescription = "Power off",
+                    contentDescription = trText("Power off"),
                     tint = Color.White,
                     modifier = Modifier.size(36.dp),
                 )
@@ -647,7 +648,7 @@ private fun PinExitOverlay(
                                 .clickable { onBiometric() },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(SpectraIcons.Fingerprint, contentDescription = "Biometric", tint = Color.White)
+                            Icon(SpectraIcons.Fingerprint, contentDescription = trText("Biometric"), tint = Color.White)
                         }
                     } else {
                         Spacer(Modifier.size(64.dp))
@@ -661,7 +662,7 @@ private fun PinExitOverlay(
                             .clickable { onBackspace() },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(SpectraIcons.AutoMirrored.Backspace, contentDescription = "Backspace", tint = Color.White)
+                        Icon(SpectraIcons.AutoMirrored.Backspace, contentDescription = trText("Backspace"), tint = Color.White)
                     }
                 }
             }

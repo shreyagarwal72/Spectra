@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +21,10 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -90,6 +93,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
     var isRefreshing by remember { mutableStateOf(false) }
     var writeBlocked by remember { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
+    var showApplyConfirm by remember { mutableStateOf(false) }
     val tweakStates = remember { mutableStateMapOf<String, Boolean>() }
     val effectStates = remember { mutableStateMapOf<String, Boolean>() }
     var animLevel by remember { mutableStateOf<OplusAnimLevel?>(null) }
@@ -194,6 +198,31 @@ fun FlagshipUnlocksScreen(navController: NavController) {
 
     val enabledInTab = visibleTweaks.count { tweakStates[it.id] == true }
 
+    if (showApplyConfirm) {
+        app.spectra.tweaker.ui.m3e.PetalDialog(
+            onDismissRequest = { showApplyConfirm = false },
+            title = "Apply ${visibleTweaks.size} tweaks?",
+            confirmText = "Apply all",
+            onConfirm = {
+                showApplyConfirm = false
+                if (shizukuReady && !isBusy) {
+                    isBusy = true
+                    scope.launch {
+                        val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
+                        if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
+                        refreshStates()
+                        isBusy = false
+                        SpectraSounds.toastText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+        ) {
+            Text("To undo, use Reset in the actions menu next to Apply All.")
+            Spacer(Modifier.height(8.dp))
+            visibleTweaks.forEach { Text("• ${it.title}", style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
+
     SpectraScaffold(
         title = "Flagship Unlocks",
         subtitle = "Multi-OEM overrides & presets",
@@ -202,7 +231,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
         headerActions = {
             HeaderActionIcon(
                 icon = Icons.Rounded.Refresh,
-                contentDescription = "Refresh states",
+                contentDescription = trText("Refresh states"),
                 onClick = { refreshStates() },
             )
         },
@@ -278,17 +307,7 @@ fun FlagshipUnlocksScreen(navController: NavController) {
                     PetalSplitButton(
                         primaryLabel = "Apply All (${visibleTweaks.size})",
                         primaryIcon = Icons.Rounded.Bolt,
-                        onPrimaryClick = {
-                            if (!shizukuReady || isBusy) return@PetalSplitButton
-                            isBusy = true
-                            scope.launch {
-                                val count = FlagshipUnlocksHelper.applyBatch(visibleTweaks, enable = true)
-                                if (restartUiAfterChange && visibleTweaks.any { it.requiresSystemUiReload || it.oem == OemCategory.OPLUS }) FlagshipUnlocksHelper.reloadSystemUi()
-                                refreshStates()
-                                isBusy = false
-                                SpectraSounds.toastText(context, "Applied $count/${visibleTweaks.size} flagship tweaks", Toast.LENGTH_SHORT).show()
-                            }
-                        },
+                        onPrimaryClick = { showApplyConfirm = true },
                         onSecondaryClick = { showActionsSheet = true },
                         enabled = shizukuReady && !isBusy,
                         modifier = Modifier.fillMaxWidth(),

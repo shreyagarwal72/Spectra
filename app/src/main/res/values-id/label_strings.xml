@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Menu daya Spectra</string>
+    <string name="label_volume">Volume Spectra</string>
+    <string name="label_control_center">Pusat Kontrol Spectra</string>
+    <string name="label_display_scale">Skala Tampilan</string>
+    <string name="label_arm">Aktifkan Spectra</string>
+    <string name="label_soundscapes">Soundscapes</string>
+    <string name="label_shake_torch">Goyang untuk Senter</string>
+    <string name="label_twist_camera">Putar untuk Kamera</string>
+    <string name="label_universal_pip">PiP Universal</string>
+    <string name="label_show_taps">Tampilkan Ketukan</string>
+    <string name="label_clean_caches">Bersihkan Cache</string>
+    <string name="label_gpu_renderer">Renderer GPU</string>
+    <string name="label_intruder_selfie">Selfie Penyusup Spectra</string>
+    <string name="label_widget_toggles">Tombol Cepat Spectra</string>
+    <string name="label_widget_status">Status &amp; Cache Spectra</string>
+    <string name="label_widget_soundscapes">Soundscapes Spectra</string>
+    <string name="label_widget_battery">Cincin Baterai Spectra</string>
+    <string name="label_widget_launcher">Peluncur Alat Spectra</string>
+    <string name="widget_preview_freezer_count">4 aplikasi dipilih</string>
+    <string name="widget_preview_stop_all">Hentikan semua</string>
+    <string name="widget_preview_brown_noise">Brown Noise</string>
+    <string name="widget_preview_pink">Pink</string>
+    <string name="widget_preview_white">Putih</string>
+    <string name="widget_preview_brown_on">● Brown</string>
+    <string name="widget_preview_flip_dnd">Balik DND</string>
+    <string name="widget_preview_sound">Suara</string>
+    <string name="widget_preview_torch">Senter</string>
+    <string name="widget_preview_freezer">Pembeku</string>
+    <string name="widget_preview_tasks">Tugas</string>
+    <string name="widget_preview_battery">31.0°C • Batas 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku siap</string>
+    <string name="widget_preview_clean">Bersihkan</string>
+</resources>

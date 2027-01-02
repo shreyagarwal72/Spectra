@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.sos
 
+import app.spectra.tweaker.i18n.trText
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PendingIntent
@@ -142,7 +143,7 @@ object EmergencySosManager {
             } ?: "Location: unavailable"
         }
         val head = if (reason.isNullOrBlank()) "EMERGENCY SOS from Spectra." else "EMERGENCY SOS from Spectra: $reason"
-        return "$head\n$locationText"
+        return "${trText(head)}\n${trText(locationText)}"
     }
 
     private fun dispatch(context: Context, message: String, manual: Boolean) {
@@ -211,7 +212,7 @@ object EmergencySosManager {
     }
 
     private fun toast(context: Context, text: String) {
-        Handler(Looper.getMainLooper()).post { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
+        Handler(Looper.getMainLooper()).post { Toast.makeText(context, trText(text), Toast.LENGTH_SHORT).show() }
     }
 
     private fun batteryPercent(context: Context): Int? {

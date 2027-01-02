@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.freezer
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
@@ -61,7 +62,7 @@ class FreezerShortcutActivity : ComponentActivity() {
                 if (FreezerManager.isFrozen(this@FreezerShortcutActivity, pkg)) {
                     val res = FreezerManager.unfreeze(this@FreezerShortcutActivity, pkg)
                     if (!res.ok) {
-                        Toast.makeText(this@FreezerShortcutActivity, res.message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@FreezerShortcutActivity, trText(res.message), Toast.LENGTH_SHORT).show()
                         finish()
                         return@launch
                     }
@@ -75,7 +76,7 @@ class FreezerShortcutActivity : ComponentActivity() {
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(launch)
                 } else {
-                    Toast.makeText(this@FreezerShortcutActivity, "No launcher activity for $pkg", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@FreezerShortcutActivity, trText("No launcher activity for $pkg"), Toast.LENGTH_SHORT).show()
                 }
             } else if (!groupId.isNullOrBlank()) {
                 val state = FreezerStore.load()
@@ -87,7 +88,7 @@ class FreezerShortcutActivity : ComponentActivity() {
                         state.settings.mode,
                         state.settings.forceStop,
                     )
-                    Toast.makeText(this@FreezerShortcutActivity, "Froze ${group.name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@FreezerShortcutActivity, trText("Froze ${group.name}"), Toast.LENGTH_SHORT).show()
                 }
             }
             finish()

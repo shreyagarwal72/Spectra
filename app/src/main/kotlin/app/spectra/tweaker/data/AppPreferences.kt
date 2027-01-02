@@ -49,12 +49,13 @@ object AppPreferences {
     val AMOLED_ENABLED = booleanPreferencesKey("spectra_amoled_enabled")
     val BLOOM_ENABLED = booleanPreferencesKey("spectra_bloom_enabled")
     val APP_FONT = stringPreferencesKey("spectra_app_font")
-    val UI_STYLE = stringPreferencesKey("spectra_ui_style")
     val FONT_PRESET = stringPreferencesKey("spectra_font_preset")
     val COLOR_STYLE = stringPreferencesKey("spectra_color_style")
     val EXPRESSIVE_SHAPES_ENABLED = booleanPreferencesKey("spectra_expressive_shapes_enabled")
     val EXPRESSIVE_HEADER_ENABLED = booleanPreferencesKey("spectra_expressive_header_enabled")
     // Beta: bento tile grid on Home with a full page per category. Default off.
+    val FIRST_RUN_TOUR_SEEN = booleanPreferencesKey("spectra_first_run_tour_seen")
+    val SEARCH_RECENT = stringPreferencesKey("spectra_search_recent")
     val HOME_BENTO_BETA = booleanPreferencesKey("spectra_home_bento_beta")
     /** Bento tile colors: "theme" follows the app palette, "soft" gives each tile its own muted hue. */
     val BENTO_COLOR_STYLE = stringPreferencesKey("spectra_bento_color_style")

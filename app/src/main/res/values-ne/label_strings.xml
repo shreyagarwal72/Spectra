@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra पावर मेनु</string>
+    <string name="label_volume">Spectra भोल्युम</string>
+    <string name="label_control_center">Spectra नियन्त्रण केन्द्र</string>
+    <string name="label_display_scale">डिस्प्ले स्केल</string>
+    <string name="label_arm">Spectra तयार पार्नुहोस्</string>
+    <string name="label_soundscapes">साउन्डस्केपहरू</string>
+    <string name="label_shake_torch">शेक टर्च</string>
+    <string name="label_twist_camera">ट्विस्ट क्यामेरा</string>
+    <string name="label_universal_pip">युनिभर्सल PiP</string>
+    <string name="label_show_taps">ट्यापहरू देखाउनुहोस्</string>
+    <string name="label_clean_caches">क्यास सफा गर्नुहोस्</string>
+    <string name="label_gpu_renderer">GPU रेन्डरर</string>
+    <string name="label_intruder_selfie">Spectra इन्ट्रुडर सेल्फी</string>
+    <string name="label_widget_toggles">Spectra द्रुत टगलहरू</string>
+    <string name="label_widget_status">Spectra स्थिति &amp; क्यास</string>
+    <string name="label_widget_soundscapes">Spectra साउन्डस्केपहरू</string>
+    <string name="label_widget_battery">Spectra ब्याट्री रिङ</string>
+    <string name="label_widget_launcher">Spectra टुल लन्चर</string>
+    <string name="widget_preview_freezer_count">४ एपहरू चयन गरियो</string>
+    <string name="widget_preview_stop_all">सबै रोक्नुहोस्</string>
+    <string name="widget_preview_brown_noise">ब्राउन नोइज</string>
+    <string name="widget_preview_pink">गुलाबी</string>
+    <string name="widget_preview_white">सेतो</string>
+    <string name="widget_preview_brown_on">● ब्राउन</string>
+    <string name="widget_preview_flip_dnd">फ्लिप DND</string>
+    <string name="widget_preview_sound">ध्वनि</string>
+    <string name="widget_preview_torch">टर्च</string>
+    <string name="widget_preview_freezer">फ्रिजर</string>
+    <string name="widget_preview_tasks">कार्यहरू</string>
+    <string name="widget_preview_battery">31.0°C • सीमा 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku तयार</string>
+    <string name="widget_preview_clean">सफा गर्नुहोस्</string>
+</resources>

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularWavyProgressIndicator
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -230,6 +237,13 @@ fun BatteryHealthScreen(navController: NavController) {
                     icon = Icons.Rounded.BatteryChargingFull,
                     statusActive = pct > 15,
                 )
+            }
+
+            item(key = "charge_ring") {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularWavyProgressIndicator(progress = { pct / 100f }, modifier = Modifier.size(160.dp))
+                    Text("$pct%", style = MaterialTheme.typography.headlineLarge)
+                }
             }
 
             item(key = "details") {

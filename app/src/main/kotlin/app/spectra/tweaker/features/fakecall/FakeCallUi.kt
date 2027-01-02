@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fakecall
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -79,7 +80,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -487,7 +488,7 @@ private fun SwipeToAnswer(p: CallPalette, onAnswer: () -> Unit, onDecline: () ->
         ) {
             Icon(
                 if (frac < 0.5f) SpectraIcons.CallEnd else SpectraIcons.Call,
-                contentDescription = "Swipe right to answer, left to decline",
+                contentDescription = trText("Swipe right to answer, left to decline"),
                 tint = handleOn,
                 modifier = Modifier.size(30.dp),
             )
@@ -627,7 +628,7 @@ private fun KeypadScreen(
             )
             if (digits.isNotEmpty()) {
                 IconButton(onClick = onBackspace, modifier = Modifier.size(48.dp)) {
-                    Icon(SpectraIcons.AutoMirrored.Backspace, "Delete", tint = p.onBackground)
+                    Icon(SpectraIcons.AutoMirrored.Backspace, trText("Delete"), tint = p.onBackground)
                 }
             } else {
                 Spacer(Modifier.size(48.dp))
@@ -720,7 +721,7 @@ private fun SheetOption(text: String, p: CallPalette, onClick: () -> Unit) {
 private fun TopBar(p: CallPalette, onMinimize: () -> Unit, chips: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().height(48.dp)) {
         IconButton(onClick = onMinimize, modifier = Modifier.align(Alignment.CenterStart)) {
-            Icon(SpectraIcons.KeyboardArrowDown, "Minimize", Modifier.size(30.dp), tint = p.onBackground)
+            Icon(SpectraIcons.KeyboardArrowDown, trText("Minimize"), Modifier.size(30.dp), tint = p.onBackground)
         }
         Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             chips()

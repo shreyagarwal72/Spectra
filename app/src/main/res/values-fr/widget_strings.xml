@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Lampe, NPD au retournement, paysages sonores et DNS</string>
+    <string name="widget_desc_status">Batterie, température et nettoyage du cache en un geste</string>
+    <string name="widget_desc_dns">Basculer le DNS privé en un geste</string>
+    <string name="widget_desc_soundscapes">Jouer des sons de concentration et changer de mode</string>
+    <string name="widget_desc_battery">Anneau de batterie avec température et limite de charge</string>
+    <string name="widget_desc_freezer">Forcer l\'arrêt des applis choisies et les relancer</string>
+    <string name="widget_desc_launcher">Raccourcis vers vos outils Spectra favoris</string>
+</resources>

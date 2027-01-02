@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.utils.Sfx
+import androidx.compose.material3.Slider
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -14,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessLow
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -27,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.spectra.tweaker.features.extradim.ExtraDimHelper
 import app.spectra.tweaker.ui.m3e.PetalGroupContainerCard
-import app.spectra.tweaker.ui.m3e.PetalSlider
 import app.spectra.tweaker.ui.m3e.PetalStatusHeroCard
 import app.spectra.tweaker.ui.m3e.PetalText
 import app.spectra.tweaker.ui.m3e.SpectraScaffold
@@ -78,9 +79,13 @@ fun ExtraDimScreen(navController: NavController) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("Dimming Intensity: ${strength.toInt()}%", style = PetalText.cardTitle)
                         Spacer(Modifier.height(8.dp))
-                        PetalSlider(
+                        Slider(
                             value = strength,
                             onValueChange = { v ->
+                                // Same soft tick as before: 24 buckets across the track.
+                                if ((v / 100f * 24f).toInt() != (strength / 100f * 24f).toInt()) {
+                                    SpectraSounds.play(Sfx.SLIDER_TICK)
+                                }
                                 strength = v
                                 ExtraDimHelper.setStrength(context, v.toInt())
                             },

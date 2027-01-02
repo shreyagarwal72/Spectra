@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.spectra.tweaker.utils.PermissionManager
 import kotlinx.coroutines.delay
 
-/** Permission state shared by the M3E and COUI Settings screens. No UI here. */
+/** Permission state used by the Settings screen. No UI here. */
 class PermissionStatus(private val context: Context) {
     var a11y by mutableStateOf(false)
         private set

@@ -1,0 +1,4444 @@
+Ended when the app went to the background	アプリがバックグラウンドに移行したため終了しました
+Enjoying Spectra?	Spectra を気に入っていただけましたか？
+Rate Spectra	Spectra を評価
+Maybe later	後で
+If Spectra has been helpful, a quick rating or review helps others discover it.	Spectra がお役に立った場合は、評価やレビューにご協力いただけると、他のユーザーにも見つけやすくなります。
+Background Service	バックグラウンドサービス
+Keeps gesture/haptic features running	ジェスチャーや触覚フィードバック機能を常時動作させます
+Alerts	アラート
+App alerts and notifications	アプリのアラートと通知
+App updates	アプリのアップデート
+New Spectra versions, update progress and what's new	Spectra の新バージョン、更新の進行状況、新機能
+Pairing…	ペア設定中…
+Checking the code	コードを確認中
+Looking for pairing port…	ペア設定ポートを検索中…
+Open Wireless debugging → Pair device with pairing code	「ワイヤレス デバッグ」→「ペア設定コードによるデバイスのペア設定」を開いてください
+Pairing code	ペア設定コード
+Enter pairing code	ペア設定コードを入力
+Cancel	キャンセル
+Pairing port found	ペア設定ポートが見つかりました
+Tap the button, then type the code from the dialog	ボタンをタップし、ダイアログに表示されているコードを入力してください
+No pairing port yet	ペア設定ポートがまだ見つかりません
+Keep the pairing dialog open and try again	ペア設定ダイアログを開いたまま、もう一度お試しください
+Pairing failed	ペア設定に失敗しました
+Check the code and that the dialog is still open	コードが正しいことと、ダイアログが開いたままであることを確認してください
+Paired	ペア設定済み
+Connecting…	接続中…
+Connected	接続済み
+Paired, connect failed	ペア設定済み（接続に失敗）
+Spectra now has ADB access	Spectra に ADB アクセス権が付与されました
+Turn Wireless debugging on and tap Connect in Spectra	ワイヤレス デバッグをオンにして、Spectra で「接続」をタップしてください
+ADB pairing	ADB ペア設定
+ADB command still running	ADB コマンドを実行中です
+pair failed: {0}: {1}	ペア設定に失敗しました: {0}: {1}
+No Wi-Fi connection. Wireless debugging needs a Wi-Fi network.	Wi-Fi に接続されていません。ワイヤレス デバッグには Wi-Fi ネットワークが必要です。
+Wireless debugging is switched off in Developer options.	開発者向けオプションでワイヤレス デバッグがオフになっています。
+Could not connect. Pair Spectra first, or the saved key was rejected (forget it and pair again).	接続できませんでした。先に Spectra をペア設定するか、保存されたキーが拒否された可能性があります（削除して再度ペア設定してください）。
+Nothing is listening on 127.0.0.1:{0}. Run adb tcpip {1} from a PC first.	127.0.0.1:{0} でリッスンしていません。先に PC から adb tcpip {1} を実行してください。
+connect({0}) failed: {1}: {2}	connect({0}) に失敗しました: {1}: {2}
+openStream failed: {0}: {1}	openStream に失敗しました: {0}: {1}
+ADB is not connected	ADB が接続されていません
+ADB command failed	ADB コマンドが失敗しました
+Open the Shizuku app once so it creates start.sh, then try again	Shizuku アプリを一度開いて start.sh を作成させてから、もう一度お試しください
+Shizuku started	Shizuku を起動しました
+Shizuku did not start in time	Shizuku が時間内に起動しませんでした
+Invalid component name	無効なコンポーネント名です
+Extra keys may only use letters, digits, . _ -	エクストラキーに使用できるのは英数字と . _ - のみです
+Could not start activity	アクティビティを起動できませんでした
+This activity is private. Grant Shizuku to launch it.	このアクティビティは非公開です。起動するには Shizuku の権限を付与してください。
+I stopped after 12 tool steps. Ask me to continue if you want more.	ツールステップが 12 回に達したため停止しました。続ける場合はお知らせください。
+Too many tool calls in one step. Call fewer tools at once.	1 ステップ内のツール呼び出しが多すぎます。一度に呼び出すツール数を減らしてください。
+Unknown tool '{0}'.	不明なツール「{0}」です。
+Invalid call.	無効な呼び出しです。
+Invalid argument.	無効な引数です。
+Shizuku or ADB connection lost	Shizuku または ADB の接続が切断されました
+user denied	ユーザーが拒否
+denied	拒否
+confirmed	確認済み
+Something went wrong.	問題が発生しました。
+Cancelled	キャンセルされました
+Confirm that you agree to send chats to your AI provider first.	まず、チャットを AI プロバイダーに送信することに同意してください。
+Set a valid https:// endpoint in AI settings.	AI 設定で有効な https:// エンドポイントを設定してください。
+Choose a model in AI settings.	AI 設定でモデルを選択してください。
+Add your API key in AI settings.	AI 設定で API キーを追加してください。
+The provider rejected your API key. Check it in AI settings.	プロバイダーによって API キーが拒否されました。AI 設定で確認してください。
+Your provider credit is too low for this model. Top up, or pick a cheaper or free model.	このモデルを使用するにはプロバイダーのクレジットが不足しています。チャージするか、より安価または無料のモデルを選択してください。
+This model can't use tools, so Spectra AI can't read or change your system with it. Pick a model that supports tool calling, or answer without tools.	このモデルはツールを使用できないため、Spectra AI はシステムを読み取ったり変更したりできません。ツール呼び出しに対応したモデルを選択するか、ツールなしで回答させてください。
+The provider couldn't find this model. Pick another one in AI settings.	プロバイダーでこのモデルが見つかりませんでした。AI 設定で別のモデルを選択してください。
+Rate limit or quota reached. Wait a moment and try again.	レート制限またはクォータに達しました。しばらく待ってからもう一度お試しください。
+The provider had a server error ({0}). Try again shortly.	プロバイダーでサーバーエラーが発生しました ({0})。しばらくしてからもう一度お試しください。
+The provider rejected the request ({0}).	プロバイダーがリクエストを拒否しました ({0})。
+Network problem. Check your connection and the endpoint.	ネットワークの問題が発生しました。接続とエンドポイントを確認してください。
+Unexpected error talking to the provider.	プロバイダーとの通信中に予期しないエラーが発生しました。
+Only https:// endpoints are supported.	https:// エンドポイントのみサポートされています。
+The endpoint address is not valid.	エンドポイントのアドレスが無効です。
+Request cancelled	リクエストはキャンセルされました
+Request failed after retries.	再試行後もリクエストに失敗しました。
+Key is empty.	キーが空です。
+Secure storage is unavailable on this device, so the key was not saved.	このデバイスではセキュアストレージが利用できないため、キーは保存されませんでした。
+Could not write the key to storage.	キーをストレージに書き込めませんでした。
+Saved key is corrupted. Remove it and add it again.	保存されたキーが破損しています。削除してもう一度追加してください。
+Saved key cannot be decrypted. Remove it and add it again.	保存されたキーを復号できません。削除してもう一度追加してください。
+Custom (OpenAI-compatible)	カスタム（OpenAI 互換）
+Custom	カスタム
+Invalid input.	無効な入力です。
+The command timed out.	コマンドがタイムアウトしました。
+Failed (exit {0}): {1}	失敗 (終了コード {0}): {1}
+Could not tell which app is in front, so input is refused.	前面に表示されているアプリを判別できないため、入力は拒否されました。
+The screenshot timed out.	スクリーンショットがタイムアウトしました。
+The screenshot was too large.	スクリーンショットのサイズが大きすぎます。
+The screenshot is too large to send.	スクリーンショットが大きすぎるため送信できません。
+Could not read the screenshot.	スクリーンショットを読み取れませんでした。
+Could not decode the screenshot.	スクリーンショットをデコードできませんでした。
+Blocked: {0}	ブロックされました: {0}
+The command timed out after {0} s.	コマンドは {0} 秒後にタイムアウトしました。
+Exit code {0}: {1}	終了コード {0}: {1}
+(no output, exit 0)	(出力なし、終了コード 0)
+No Shizuku or ADB connection.	Shizuku または ADB に接続されていません。
+Could not start a shell process.	シェルプロセスを起動できませんでした。
+Brace expansion is not allowed. Write each argument out.	ブレース展開は許可されていません。各引数を個別に記述してください。
+Heredocs are not allowed.	ヒアドキュメントは許可されていません。
+Unterminated quote.	引用符が閉じられていません。
+Variables, command substitution and backticks are not allowed. Write the literal command.	変数、コマンド置換、バッククォートは許可されていません。リテラルコマンドを記述してください。
+Privilege escalation	権限昇格
+Root tooling	root ツール
+Changing SELinux	SELinux の変更
+Nested shells	ネストされたシェル
+Interpreters	インタプリタ
+Archive extraction (can overwrite files)	アーカイブの展開（ファイルを上書きする可能性あり）
+Formatting	フォーマット
+Partitioning	パーティション操作
+Wiping storage	ストレージの消去
+Disk encryption	ディスク暗号化
+Volume daemon	ボリュームデーモン
+Boot control	ブート制御
+Verified boot	確認付きブート
+Flashing	フラッシュ書き込み
+Mounting	マウント
+Kernel modules	カーネルモジュール
+Use force_stop instead	代わりに force_stop を使用してください
+Stopping system services	システムサービスの停止
+Starting system services	システムサービスの起動
+Raw binder calls	生の Binder 呼び出し
+Device policy	デバイスポリシー
+Lock settings	ロック設定
+Network tools	ネットワークツール
+Use the input tool	input ツールを使用してください
+Random UI events	ランダム UI イベント
+Raw input events	生の入力イベント
+Use the screen_dump tool	screen_dump ツールを使用してください
+Use the screenshot tool	screenshot ツールを使用してください
+Screen recording	画面録画
+Empty command.	コマンドが空です。
+Command is longer than {0} characters.	コマンドが {0} 文字を超えています。
+Control characters are not allowed.	制御文字は許可されていません。
+A redirect has no target.	リダイレクト先が指定されていません。
+Redirects may only write to /dev/null, /sdcard/<folder>/<item> or /data/local/tmp/<item>.	リダイレクトで書き込めるのは /dev/null、/sdcard/<folder>/<item>、または /data/local/tmp/<item> のみです。
+Blocked command '{0}': {1}.	ブロックされたコマンド「{0}」: {1}。
+Blocked command '{0}': formatting.	ブロックされたコマンド「{0}」: フォーマット。
+reboot with an argument (bootloader, recovery, ...) is blocked. Plain 'reboot' is allowed.	引数付きの reboot（bootloader、recovery など）はブロックされています。引数なしの 'reboot' は許可されています。
+Rebooting into bootloader, recovery or fastboot is blocked.	ブートローダー、リカバリー、または fastboot への再起動はブロックされています。
+Changing input methods is blocked. Only 'ime list' is allowed.	入力方法の変更はブロックされています。'ime list' のみ許可されています。
+'~' is not allowed. Use absolute paths.	'~' は許可されていません。絶対パスを使用してください。
+Touches protected data ('{0}').	保護されたデータ（「{0}」）にアクセスします。
+Reading private data providers ('{0}') is blocked.	プライベートデータプロバイダー（「{0}」）の読み取りはブロックされています。
+'..' in paths is not allowed.	パス内の '..' は許可されていません。
+Wildcards in the first path component are not allowed.	パスの最初の要素でワイルドカードは許可されていません。
+Wildcards directly under /data are not allowed.	/data 直下でのワイルドカードは許可されていません。
+Changing files is only allowed on /sdcard/<folder>/<item> or /data/local/tmp/<item> with absolute paths and no wildcard in the first folder.	ファイルの変更は、絶対パスかつ最初のフォルダにワイルドカードを含まない /sdcard/<folder>/<item> または /data/local/tmp/<item> でのみ許可されています。
+{0} refused for '{1}'. {2}	「{1}」に対する {0} は拒否されました。{2}
+dd of='{0}' refused. {1}	dd of='{0}' は拒否されました。{1}
+Changing the launcher is blocked.	ランチャーの変更はブロックされています。
+'{0}' is protected (system core, Spectra, Shizuku, launcher or keyboard).	「{0}」は保護されています（システムコア、Spectra、Shizuku、ランチャー、またはキーボード）。
+Could not read the setting key.	設定キーを読み取れませんでした。
+Writing the setting '{0}' is blocked.	設定「{0}」への書き込みはブロックされています。
+Writing settings through content providers is blocked.	コンテンツプロバイダー経由での設定の書き込みはブロックされています。
+Setting the property '{0}' is blocked.	プロパティ「{0}」の設定はブロックされています。
+Session expired	セッションの有効期限が切れました
+Ended after 3 failed tool calls	ツール呼び出しが 3 回連続で失敗したため終了しました
+Ended while the app was in the background	アプリがバックグラウンドにある間に終了しました
+{0} is protected (system core, Spectra, Shizuku, launcher or keyboard).	{0} は保護されています（システムコア、Spectra、Shizuku、ランチャー、またはキーボード）。
+Writing '{0}' is not allowed.	「{0}」への書き込みは許可されていません。
+Invalid value.	無効な値です。
+Cannot restore this setting.	この設定は復元できません。
+on	オン
+off	オフ
+No flashlight found.	フラッシュライトが見つかりません。
+Notification service unavailable.	通知サービスが利用できません。
+Do Not Disturb access is not granted to Spectra.	Spectra にサイレント モードのアクセス権が付与されていません。
+Do Not Disturb {0}	サイレント モード: {0}
+media volume {0}%	メディア音量 {0}%
+Cannot open {0} (no launcher activity)	{0} を開けません（ランチャーアクティビティがありません）
+No launcher activity for {0}	{0} のランチャーアクティビティがありません
+Open {0}	{0} を開く
+Per-app cache clearing needs Android 13+.	アプリごとのキャッシュ消去には Android 13 以降が必要です。
+Failed: {0}	失敗: {0}
+cache cleared	キャッシュを消去しました
+{0} is not a grantable permission for {1} right now.	現在、{0} は {1} に付与できる権限ではありません。
+The grant failed.	権限の付与に失敗しました。
+granted for {0} min	{0} 分間付与されました
+Invalid permission.	無効な権限です。
+Path not allowed. It must be below /sdcard and at least two levels deep.	このパスは許可されていません。/sdcard 以下で 2 階層以上の深さである必要があります。
+Path must be a .apk below /sdcard.	パスは /sdcard 以下の .apk である必要があります。
+Invalid mode.	無効なモードです。
+Invalid Gemini model id	無効な Gemini モデル ID です
+The provider sent a response Spectra could not read.	プロバイダーから Spectra が読み取れないレスポンスが送信されました。
+The provider blocked this request.	プロバイダーによってこのリクエストがブロックされました。
+The provider returned an empty reply.	プロバイダーから空の返信が返されました。
+The endpoint did not return a model list.	エンドポイントからモデル一覧が返されませんでした。
+App Locked	アプリはロックされています
+Authenticate to open {0}	{0} を開くには認証してください
+Unlock	ロック解除
+Set a screen lock or fingerprint in system settings to unlock apps.	アプリのロックを解除するには、システム設定で画面ロックまたは指紋を設定してください。
+Unlock {0}	{0} のロックを解除
+Shizuku process unavailable	Shizuku プロセスが利用できません
+Shizuku install failed	Shizuku でのインストールに失敗しました
+Could not start the installer	インストーラーを起動できませんでした
+Installation was cancelled	インストールはキャンセルされました
+Installation was blocked. Allow Spectra to install apps and try again.	インストールがブロックされました。Spectra にアプリのインストールを許可してから、もう一度お試しください。
+Conflicts with the installed version (signature mismatch?)	インストール済みバージョンと競合しています（署名が一致していない可能性があります）
+This build is not compatible with your device	このビルドはお使いのデバイスと互換性がありません
+Not enough storage to install the update	アップデートをインストールするための空き容量が不足しています
+Installation failed (code {0})	インストールに失敗しました（コード {0}）
+Spectra v{0} is available	Spectra v{0} が利用可能です
+Tap to see what's new	タップして新機能を確認
+Spectra update is ready	Spectra のアップデート準備ができました
+Tap to finish installing	タップしてインストールを完了
+Allow Spectra to install updates	Spectra にアップデートのインストールを許可
+v{0} is downloaded. Tap to grant permission and finish.	v{0} のダウンロードが完了しました。タップして権限を付与し、完了してください。
+Spectra update failed	Spectra のアップデートに失敗しました
+Spectra updated to v{0}	Spectra を v{0} に更新しました
+In-app updates are disabled in this build ({0})	このビルド（{0}）ではアプリ内アップデートは無効です
+GitHub rate limit reached. Try again in a while.	GitHub のレート制限に達しました。しばらくしてからもう一度お試しください。
+GitHub returned HTTP {0}	GitHub から HTTP {0} が返されました
+No releases published yet	リリースはまだ公開されていません
+The latest release has no APK attached	最新リリースに APK が添付されていません
+No internet connection	インターネットに接続されていません
+Connection timed out	接続がタイムアウトしました
+Could not check for updates	アップデートを確認できませんでした
+Another update is already running	別のアップデートがすでに実行中です
+Verifying…	検証中…
+Installing with Shizuku…	Shizuku でインストール中…
+Installing…	インストール中…
+Download failed	ダウンロードに失敗しました
+Not enough free storage for the update	アップデートの空き容量が不足しています
+Download failed (HTTP {0})	ダウンロードに失敗しました（HTTP {0}）
+Download was interrupted. Tap retry to continue.	ダウンロードが中断されました。再試行をタップして続行してください。
+Could not save the downloaded file	ダウンロードしたファイルを保存できませんでした
+No internet connection. Tap retry to continue.	インターネットに接続されていません。再試行をタップして続行してください。
+Connection timed out. Tap retry to continue.	接続がタイムアウトしました。再試行をタップして続行してください。
+The download is corrupt (checksum mismatch)	ダウンロードが破損しています（チェックサム不一致）
+The downloaded file is not a valid APK	ダウンロードしたファイルは有効な APK ではありません
+The downloaded APK is for a different app	ダウンロードした APK は別のアプリ用です
+This build is not newer than the installed one	このビルドはインストール済みバージョンより新しくありません
+File not found or empty	ファイルが見つからないか空です
+Installing via Shizuku...	Shizuku 経由でインストール中...
+Extracting compatible APK slices...	互換性のある APK スライスを展開中...
+No APK files found inside bundle	バンドル内に APK ファイルが見つかりませんでした
+Committing installation session...	インストールセッションをコミット中...
+Install code {0}	インストールコード {0}
+Android version	Android バージョン
+ARCore needs Android 7.0 (API 24) or newer	ARCore には Android 7.0 (API 24) 以降が必要です
+Accelerometer	加速度センサー
+Gyroscope	ジャイロスコープ
+Version {0}.{1}	バージョン {0}.{1}
+64-bit support	64 ビット対応
+arm64 available	arm64 利用可能
+32-bit only. Current ARCore builds target 64-bit	32 ビットのみ。現在の ARCore ビルドは 64 ビット向けです
+Phone declares AR support	デバイスが AR 対応を宣言
+The system reports the AR camera feature	システムが AR カメラ機能を報告しています
+Not declared by the phone maker. This is what 'unsupported' usually means	メーカーによって宣言されていません。通常、「非対応」はこれを意味します
+ARCore (Google Play Services for AR)	ARCore（Google Play 開発者サービス（AR））
+Installed, version {0}	インストール済み（バージョン {0}）
+Not installed	未インストール
+Camera2 (back camera)	Camera2（背面カメラ）
+No back camera found	背面カメラが見つかりません
+LIMITED	LIMITED
+FULL	FULL
+LEVEL 3	LEVEL 3
+EXTERNAL	EXTERNAL
+unknown	不明
+Hardware level {0}	ハードウェアレベル {0}
+Hardware level LEGACY. Camera2 is too limited for AR	ハードウェアレベル LEGACY。Camera2 の制限により AR を利用できません
+Could not read the camera: {0}	カメラを読み取れませんでした: {0}
+unknown error	不明なエラー
+Present	あり
+Missing. ARCore needs it for motion tracking	ありません。ARCore のモーショントラッキングに必要です
+Reading the file...	ファイルを読み込み中...
+Could not open the selected file	選択したファイルを開けませんでした
+That file is not a valid APK	そのファイルは有効な APK ではありません
+That APK is {0}, not ARCore ({1})	その APK は {0} であり、ARCore（{1}）ではありません
+Install failed	インストールに失敗しました
+ARCore is not installed	ARCore がインストールされていません
+ARCore removed	ARCore を削除しました
+Could not remove ARCore: {0}	ARCore を削除できませんでした: {0}
+Confirm the removal in the system dialog	システムダイアログで削除を確認してください
+Package Names	パッケージ名
+Cache Sizes	キャッシュサイズ
+Invalid package name	無効なパッケージ名です
+Per-app cache clearing needs Android 13+. Use Clean All instead.	アプリごとのキャッシュ消去には Android 13 以降が必要です。代わりに「すべて消去」を使用してください。
+trim-caches failed ({0}): {1}	trim-caches に失敗しました ({0}): {1}
+trim-caches failed	trim-caches に失敗しました
+Spectra cleaned your device	Spectra がデバイスをクリーンアップしました
+Freed {0}	{0} を解放しました
+Logs & temp files	ログと一時ファイル
+*.log, *.tmp and logs/temp folders	*.log、*.tmp およびログ／一時フォルダ
+Empty files & folders	空のファイルとフォルダ
+Zero-byte files and folders with nothing in them	0 バイトのファイルと空のフォルダ
+Ad & tracker leftovers	広告・トラッカーの残存ファイル
+Known ad SDK, analytics and thumbnail junk	既知の広告 SDK、分析データ、サムネイルの不要ファイル
+Installer files	インストーラーファイル
+Downloaded .apk / .apks / .apkm / .aab packages	ダウンロード済みの .apk / .apks / .apkm / .aab パッケージ
+Orphaned app folders	不要なアプリフォルダ
+Android/data and obb folders of uninstalled apps (needs Shizuku)	アンインストール済みアプリの Android/data および obb フォルダ（Shizuku が必要）
+Custom rules	カスタムルール
+Items matched by your own regex rules	独自の正規表現ルールに一致した項目
+Charge Alarm — {0}%	充電アラーム — {0}%
+Battery at {0}%. Unplug now to protect battery health (limit: {1}%)	バッテリー残量が {0}% です。劣化を防ぐため充電ケーブルを抜いてください（上限: {1}%）
+Lock screen launch failed	ロック画面の起動に失敗しました
+Power	電力
+Time left	残り時間
+Temperature	温度
+Wireless	ワイヤレス
+Fast charging	急速充電
+Charging	充電中
+{0}h {1}m to full	フル充電まで {0}時間{1}分
+{0}m to full	フル充電まで {0}分
+Pixel Ripple	Pixel リップル
+Android 17 Pixel sparkle ripple expanding from the USB-C port	USB-C ポートから広がる Android 17 Pixel のスパークルリップル
+M3E Loader Ring	M3E ローダーリング
+Wavy circular progress ring that ripples faster on fast chargers	急速充電時に速く波打つ円形プログレスリング
+Morph Orbit	モーフオービット
+Morphing Material shape inside a wavy ring with an orbiting bolt	波打つリングの中で変形するマテリアルシェイプと周回する稲妻
+Liquid Fill	リキッドフィル
+Layered waves rise to your battery level	バッテリー残量に合わせて波が重なり合いながら上昇します
+Bloom	ブルーム
+Soft morphing shapes drifting behind a bold percentage	太字のパーセント表示の背後で柔らかく変形する図形が漂います
+Pill	ピル
+Small pill at the top that never blocks touches	上部に表示される小さなピル型（タッチ操作を妨げません）
+Minimal	ミニマル
+Tiny text and a thin bar, easy on OLED	OLED に優しい小さなテキストと細いバー
+Monitoring (shell uid)	監視中（shell uid）
+startMonitor failed: {0}	startMonitor に失敗しました: {0}
+Active	アクティブ
+Cleared	消去済み
+{0} needs Shizuku, wireless ADB or root. Opening Android's page instead.	{0} には Shizuku、ワイヤレス ADB、または root が必要です。代わりに Android の設定ページを開きます。
+Private DNS	プライベート DNS
+Mobile data	モバイルデータ
+Allow Do Not Disturb access for Spectra to switch it directly.	直接切り替えるには、Spectra にサイレント モードのアクセス権を許可してください。
+This phone has no flashlight.	このデバイスにはフラッシュライトがありません。
+Unable to toggle flashlight.	フラッシュライトを切り替えられません。
+Airplane mode	機内モード
+Allow "Modify system settings" for Spectra to switch rotation.	回転を切り替えるには、Spectra に「システム設定の変更」を許可してください。
+Location	位置情報
+Hotspot	テザリング
+Could not change the hotspot.	テザリングを変更できませんでした。
+Battery Saver	バッテリーセーバー
+Dark theme	ダークテーマ
+Color inversion	色の反転
+Color correction	色補正
+Night Light	夜間モード
+Extra dim	さらに輝度を下げる
+One-handed mode	片手モード
+Mic access	マイクへのアクセス
+Camera access	カメラへのアクセス
+Ringer mode	着信モード
+Adaptive brightness	明るさの自動調節
+Unknown tile.	不明なタイルです。
+That switch failed.	切り替えに失敗しました。
+Rear Flashlight	背面フラッシュライト
+Front Flashlight	前面フラッシュライト
+Secondary Flashlight	サブフラッシュライト
+System Screen Record tile is internal to SystemUI on this device.	このデバイスではシステムの画面録画タイルは SystemUI 内部専用です。
+QR scanner is not available on this device.	このデバイスでは QR スキャナーを利用できません。
+Device controls are not available on this device.	このデバイスではデバイスコントロールを利用できません。
+Wallet app is not installed.	ウォレットアプリがインストールされていません。
+System	システム
+Allow "Modify system settings" for Spectra to change the font size.	フォントサイズを変更するには、Spectra に「システム設定の変更」を許可してください。
+Could not change the font size.	フォントサイズを変更できませんでした。
+Could not open that page.	そのページを開けませんでした。
+Could not stop app (connect Shizuku).	アプリを停止できませんでした（Shizuku を接続してください）。
+{0} needs Shizuku, wireless ADB or root. Opening its app instead.	{0} には Shizuku、ワイヤレス ADB、または root が必要です。代わりにアプリを開きます。
+Nothing more to show for this tile.	このタイルに表示する追加情報はありません。
+Connect Shizuku (or allow "Modify system settings") to change brightness.	明るさを変更するには、Shizuku を接続するか「システム設定の変更」を許可してください。
+Allow "Modify system settings" or connect Shizuku to change adaptive brightness.	明るさの自動調節を変更するには、「システム設定の変更」を許可するか Shizuku を接続してください。
+Allow notification access	通知へのアクセスを許可
+Tap to turn it on for Spectra so notifications can show here.	ここに通知を表示するには、タップして Spectra で有効にしてください。
+No notifications	通知はありません
+Show fewer groups	グループを折りたたむ
++{0} more notification groups	他 +{0} 件の通知グループ
+Manage	管理
+Clear all	すべて消去
+Expand group	グループを展開
++{0} more	他 +{0} 件
+Clear	消去
+Collapse group	グループを折りたたむ
+Collapse	折りたたむ
+Expand	展開
+Close	閉じる
+Dismiss	消去
+Open	開く
+Unavailable	利用不可
+Data saver is on	データセーバーがオンです
+On	オン
+Off	オフ
+Connecting...	接続中...
+1 device	1 台のデバイス
+Alarm: 	アラーム: 
+No alarm set	アラーム未設定
+Silent	マナー
+Vibrate	バイブ
+Sound	サウンド
+Capture screen	画面をキャプチャ
+Tap to cast	タップしてキャスト
+Recording	録画中
+Tap to record	タップして録画
+Available	利用可能
+Blocked	ブロック中
+Paused	一時停止中
+Priority only	優先する通知のみ
+Alarms only	アラームのみ
+Total silence	完全サイレント
+Until sunrise	日の出まで
+On at sunset	日没時にオン
+Until {0}	{0} まで
+On at {0}	{0} にオン
+Until bedtime ends	おやすみ時間の終了まで
+On at bedtime	おやすみ時間にオン
+Turn on Control Center in Spectra first	先に Spectra でコントロールセンターをオンにしてください
+Turn on the Spectra accessibility service first	先に Spectra のユーザー補助サービスをオンにしてください
+Do Not Disturb	サイレント モード
+DND	DND
+Dark	ダーク
+Flashlight	ライト
+Airplane	機内モード
+Auto-rotate	自動回転
+Saver	セーバー
+Invert	色反転
+Night	夜間
+One-handed	片手
+Mic	マイク
+Camera	カメラ
+Device controls	デバイスコントロール
+Controls	コントロール
+QR scanner	QR スキャナー
+QR scan	QR スキャン
+Screen record	画面録画
+Record	録画
+Work profile	仕事用プロファイル
+Work	仕事
+Colors	カラー
+Hearing devices	補聴器
+Hearing	聴覚
+Wallet	ウォレット
+Record issue	問題を記録
+Ringer	着信音
+Auto	自動
+Screen saver	スクリーンセーバー
+Notes	メモ
+Cast	キャスト
+Alarm	アラーム
+Screenshot	スクリーンショット
+Font size	フォントサイズ
+Lock screen	ロック画面
+Power menu	電源メニュー
+Connectivity	接続
+Utilities	ユーティリティ
+Display	ディスプレイ
+Privacy	プライバシー
+Accessibility	ユーザー補助
+Tile	タイル
+None	なし
+Unknown	不明
+Hidden	非表示
+Error (bind timeout)	エラー（バインドタイムアウト）
+Off (Shizuku not ready)	オフ（Shizuku 未準備）
+Error (null binder)	エラー（null バインダー）
+Off (disconnected)	オフ（切断）
+Error (binding died)	エラー（バインディング切断）
+Binding...	バインド中...
+Error ({0})	エラー（{0}）
+Fallback (bind timeout)	フォールバック（バインドタイムアウト）
+Fallback ({0})	フォールバック（{0}）
+Fallback (Shizuku not ready)	フォールバック（Shizuku 未準備）
+Fallback (null binder)	フォールバック（null バインダー）
+Fallback (disconnected)	フォールバック（切断）
+Fallback (binding died)	フォールバック（バインディング切断）
+Probing...	調査中...
+Level {0} / {1}	レベル {0} / {1}
+Turn off	オフにする
+Turn on	オンにする
+Wi-Fi: On	Wi-Fi: オン
+Wi-Fi: Off	Wi-Fi: オフ
+Data: On	データ: オン
+Data: Off	データ: オフ
+Internet settings	インターネット設定
+Open settings	設定を開く
+Control Center	コントロールセンター
+Notifications	通知
+Full in {0}m	フル充電まで {0}分
+Full in {0}h	フル充電まで {0}時間
+Full in {0}h {1}m	フル充電まで {0}時間{1}分
+Edit tiles	タイルを編集
+Back	戻る
+Reset	リセット
+Select tiles to rearrange and resize	タイルを選択して並べ替え・サイズ変更
+Page {0}	ページ {0}
+Remove {0}	{0} を削除
+Small	小
+Wide	横長
+Large	大
+From system apps	システムアプリから
+From apps	アプリから
+Search tiles or apps	タイルまたはアプリを検索
+Clear search	検索をクリア
+Add {0}	{0} を追加
+Output	出力
+Previous	前へ
+Next	次へ
+Pause	一時停止
+Play	再生
+1 app is active	1 個のアプリがアクティブです
+{0} apps are active	{0} 個のアプリがアクティブです
+Owner	オーナー
+Spectra settings	Spectra 設定
+Android settings	Android 設定
+Active apps	アクティブなアプリ
+{0} running foreground {1}	実行中のフォアグラウンド{1}: {0} 件
+service	サービス
+services	サービス
+No active foreground services.	アクティブなフォアグラウンドサービスはありません。
+App info	アプリ情報
+Stop	停止
+Hidden API restrictions could not be lifted	非公開 API の制限を解除できませんでした
+Unknown package	不明なパッケージ
+Reset of '{0}' failed ({1}); uninstalling anyway	「{0}」のリセットに失敗しました（{1}）。そのままアンインストールします
+'{0}': installer reported success but the package is still installed	「{0}」: インストーラーは成功を報告しましたが、パッケージはまだインストールされています
+Installer reported success but the package is still installed	インストーラーは成功を報告しましたが、パッケージはまだインストールされています
+Restoring '{0}'	「{0}」を復元中
+The installer did not answer in time	インストーラーが時間内に応答しませんでした
+Operation on '{0}' failed	「{0}」に対する操作に失敗しました
+Spectra backup (v1)	Spectra バックアップ (v1)
+Spectra backup	Spectra バックアップ
+Canta preset	Canta プリセット
+Previous batch	前回のバッチ
+Recommended	推奨
+Advanced	詳細
+Expert	上級
+Unsafe	非推奨
+Unlisted	未分類
+Disable	無効化
+Disabled	無効
+Enable	有効化
+Enabled	有効
+Uninstall	アンインストール
+Uninstalled	アンインストール済み
+Restore	復元
+Restored	復元済み
+Any	すべて
+Removed	削除済み
+Could not refresh the list: {0}	リストを更新できませんでした: {0}
+Debloat list is up to date	不要アプリリストは最新です
+Connect Shizuku or ADB first	先に Shizuku または ADB を接続してください
+Protected apps can't be changed	保護されたアプリは変更できません
+Nothing to {0}	{0}する対象がありません
+Undid	元に戻しました
+That file isn't a Spectra backup or a Canta preset	そのファイルは Spectra バックアップまたは Canta プリセットではありません
+Imported	インポートしました
+Shizuku or ADB is not connected	Shizuku または ADB が接続されていません
+Protected: core system, launcher, keyboard, Shizuku or Spectra	保護対象: コアシステム、ランチャー、キーボード、Shizuku、または Spectra
+Undid “{0}”	「{0}」を元に戻しました
+{0} (partly undone)	{0}（一部を元に戻しました）
+Failed	失敗
+The package state did not change	パッケージの状態は変更されませんでした
+Downloaded list was empty or invalid	ダウンロードしたリストが空か無効です
+Could not check for list updates	リストの更新を確認できませんでした
+No debloat list available	利用可能な不要アプリリストがありません
+List server answered HTTP {0}	リストサーバーが HTTP {0} を返しました
+Network error	ネットワークエラー
+{0} Ready	{0} の準備完了
+Secure Settings Ready	Secure Settings の準備完了
+Root Ready	Root の準備完了
+Permission Needed	権限が必要です
+Grant Shizuku or Secure Settings to scale display	表示スケーリングを変更するには Shizuku または Secure Settings を許可してください
+Reset to stock scaling	標準のスケーリングに戻す
+Failed to change display scaling	表示スケーリングの変更に失敗しました
+Mom	母
+Hello? Can you hear me?\nWhere are you right now?\nOkay, please come home soon, I need your help.	もしもし？聞こえる？\n今どこにいるの？\nわかった、手伝ってほしいから早めに帰ってきてね。
+Boss	上司
+Hi, sorry to call you like this.\nSomething urgent came up with the work.\nCan you step out and call me back in five minutes?	すみません、急な連絡で。\n仕事で至急の件が入りました。\n少し席を外して、5分後に折り返してもらえますか？
+Friend	友人
+Hey! What are you doing?\nI'm waiting outside.\nHurry up, we're going to be late.	やあ！今何してるの？\n外で待ってるよ。\n急いで、遅れちゃうよ。
+Delivery	配達員
+Hello, I have a delivery for you.\nI'm near your address.\nCan you come and collect it, please?	こんにちは、お荷物のお届けです。\nご住所の近くまで来ています。\nお受け取りいただけますか？
+Default	デフォルト
+Vibrate Only	バイブのみ
+Mobile	携帯
+Message sent to {0}	{0} にメッセージを送信しました
+Reminder set for {0} min	{0} 分後にリマインダーを設定しました
+Allow Microphone permission in Fake Call settings for voice echo	音声エコーを使用するには偽着信の設定でマイク権限を許可してください
+Enter a number first	先に番号を入力してください
+Calling {0}…	{0} に発信中…
+Incoming fake calls	偽の着信
+Ongoing fake call	偽の通話中
+Missed fake calls	偽の不在着信
+Call	通話
+Incoming call	着信中
+On hold	保留中
+Ongoing call	通話中
+Missed call	不在着信
+Can't talk right now. What's up?	今は話せません。どうしましたか？
+I'll call you back.	後で折り返します。
+I'm on my way.	今向かっています。
+Can I call you later?	後でかけ直してもいいですか？
+In 5 minutes	5分後
+In 15 minutes	15分後
+In 1 hour	1時間後
+Incoming call · Silenced	着信中 · 消音
+Suspected spam caller	迷惑電話の疑い
+Reply	返信
+Remind me	リマインド
+Silence	消音
+Decline	拒否
+Answer	応答
+Swipe right to answer, left to decline	右にスワイプして応答、左にスワイプして拒否
+Speaker	スピーカー
+Phone	電話
+Unmute	ミュート解除
+Mute	ミュート
+Keypad	キーパッド
+Add call	通話を追加
+Resume	再開
+Hold	保留
+Echo On	エコーオン
+Echo	エコー
+End call	通話を終了
+Delete	削除
+Hide	非表示
+End	終了
+Call declined	着信を拒否しました
+Call ended · {0}	通話終了 · {0}
+Reply with a message	メッセージで返信
+Minimize	最小化
+Spectra Fake Call	Spectra 偽着信
+Flagship · 1	フラッグシップ · 1
+Full real-time Gaussian blur and flagship system animations.	フルリアルタイムのガウスぼかしとフラッグシップ仕様のシステムアニメーション。
+Midrange · 2	ミドルレンジ · 2
+Balanced transitions with lighter blur layers.	軽量なぼかしレイヤーとバランスの取れたトランジション。
+Low end · 3	ローエンド · 3
+Minimal animations and opaque surfaces without live blur.	ライブぼかしなしの不透明なサーフェスと最小限のアニメーション。
+Control Center Glass Blur	コントロールセンターのガラスぼかし
+Temporary SystemUI Gaussian blur (debug.systemui.gaussblur_level). Restart SystemUI to apply.	一時的な SystemUI ガウスぼかし（debug.systemui.gaussblur_level）。適用するには SystemUI を再起動してください。
+Live Control Center Blur	ライブコントロールセンターぼかし
+Enable translucent material blur across SystemUI panels	SystemUI パネル全体で半透明マテリアルぼかしを有効にする
+Live Alert Blur	ライブアラートぼかし
+Temporary Live Alert / Capsule blur (debug.systemui.anim_level). Restart SystemUI to apply.	一時的なライブアラート／カプセルぼかし（debug.systemui.anim_level）。適用するには SystemUI を再起動してください。
+Contour Glow	輪郭グロー
+Enable luminous edge stroke borders on cards & sheets	カードやシートの縁に発光の境界線を有効にする
+Wallpaper Blur	壁紙ぼかし
+Blur wallpaper & background during app open/close transitions	アプリの開閉トランジション中に壁紙と背景をぼかす
+Full-Screen AOD	フルスクリーン AOD
+TrueColorOS 7-key AOD unlock (Full/Partial, Local, Energy override, Panoramic, All-day & Workshop).	TrueColorOS 7キー AOD ロック解除（フル／部分、ローカル、省電力上書き、パノラマ、終日、ワークショップ）。
+Force 120Hz Everywhere	どこでも 120Hz を強制
+Set peak_refresh_rate=120, min_refresh_rate=0 and user_refresh_rate=120 across HyperOS apps	HyperOS アプリ全体で peak_refresh_rate=120、min_refresh_rate=0、user_refresh_rate=120 を設定する
+Stacked Recent Apps	スタック型最近使ったアプリ
+Set task_stack_view_layout_style=2 for stacked card recents on supported HyperOS/POCO launchers	対応する HyperOS/POCO ランチャーで task_stack_view_layout_style=2 を設定してスタックカード表示にする
+Control Center Blur (Glassy)	コントロールセンターぼかし（ガラス調）
+Experimental: enable persist.sys.background_blur_supported (HyperOS 3.0 and earlier)	実験的: persist.sys.background_blur_supported を有効にする（HyperOS 3.0 以前）
+View Smooth Corners	ビューの滑らかな角丸
+Window Smooth Corners	ウィンドウの滑らかな角丸
+MI Shadow Renderer	MI シャドウレンダラー
+Default Blur Status	デフォルトのぼかし状態
+Blur Noise	ぼかしノイズ
+Enhanced Device Level List	拡張デバイスレベルリスト
+Linkage State	連動状態
+Force Max Refresh Rate (144Hz)	最大リフレッシュレートを強制 (144Hz)
+Pin peak & min refresh rate to 144Hz to bypass OriginOS per-app clamps	OriginOS のアプリごとの制限を回避するため、最大・最小リフレッシュレートを 144Hz に固定する
+Live Refresh Rate Overlay	ライブリフレッシュレートオーバーレイ
+Show current display refresh rate in the corner of the screen	画面の隅に現在のディスプレイのリフレッシュレートを表示する
+Fast Animation Speed (0.5×)	高速アニメーション速度 (0.5×)
+Cut window, transition and animator duration scales in half	ウィンドウ、トランジション、Animator の再生時間スケールを半分にする
+Disable Window Blurs	ウィンドウぼかしを無効化
+Turn off compositor window blurs for lower GPU load and smoother UI	コンポジターのウィンドウぼかしをオフにして GPU 負荷を下げ、UI を滑らかにする
+Force GPU Rendering	GPU レンダリングを強制
+Force 2D hardware rendering via GPU (global/force_gpu_rendering)	GPU による 2D ハードウェアレンダリングを強制する（global/force_gpu_rendering）
+Disable Wi-Fi Background Scanning	Wi-Fi バックグラウンドスキャンを無効化
+Stop background Wi-Fi scanning when Wi-Fi is off	Wi-Fi がオフのときのバックグラウンド Wi-Fi スキャンを停止する
+Disable Bluetooth Scanning	Bluetooth スキャンを無効化
+Stop background BLE scanning when Bluetooth is off	Bluetooth がオフのときのバックグラウンド BLE スキャンを停止する
+Disable Mobile Data Always On	モバイルデータ常時オンを無効化
+Let cellular radio sleep when connected to Wi-Fi	Wi-Fi 接続時にモバイル通信無線をスリープさせる
+Enable App Standby	アプリスタンバイを有効化
+Ensure unused apps are throttled by Android App Standby	使用していないアプリを Android のアプリスタンバイで制限する
+Battery Saver at 30%	30% でバッテリーセーバー
+Automatically trigger Battery Saver when battery drops to 30%	バッテリー残量が 30% を下回ると自動的にバッテリーセーバーを有効にする
+Private DNS (AdGuard)	プライベート DNS (AdGuard)
+Use encrypted DNS (dns.adguard-dns.com) to block ads and trackers	暗号化 DNS (dns.adguard-dns.com) を使用して広告やトラッカーをブロックする
+Disable Ad Tracking	広告トラッキングを無効化
+Set secure/limit_ad_tracking=1 to opt out of ad personalization	secure/limit_ad_tracking=1 を設定して広告のパーソナライズをオプトアウトする
+Hide Sensitive Lockscreen Content	ロック画面の機密コンテンツを非表示
+Hide private notification details on the lock screen	ロック画面でプライベートな通知内容を非表示にする
+Extra-Wide Back Gesture	ワイド戻るジェスチャー
+Enable wider edge swipe zone for gesture back navigation	戻るジェスチャーの画面端スワイプ判定エリアを広げる
+Skip Immersive Mode Prompt	没入モード確認をスキップ
+Suppress full-screen confirmation dialogs inside games and videos	ゲームや動画内の全画面確認ダイアログを非表示にする
+Extra Brightness Mode	超高輝度モード
+Unlock peak manual outdoor display brightness	屋外での手動ディスプレイ輝度の上限を解除する
+Enhanced CPU Responsiveness	CPU 応答性の強化
+Enable One UI high-responsiveness processing profile	One UI の高応答処理プロファイルを有効にする
+Adaptive High Refresh Rate	アダプティブ高リフレッシュレート
+Force One UI motion smoothness mode to High (2)	One UI の動きの滑らかさモードを「高 (2)」に強制する
+Keep Wireless in Airplane Mode	機内モードでも無線を維持
+Keep Wi-Fi, Bluetooth & NFC enabled when Airplane Mode turns on	機内モードをオンにしても Wi-Fi、Bluetooth、NFC を有効のままにする
+System Window Blurs	システムウィンドウぼかし
+Enable AOSP translucent window blur rendering	AOSP の半透明ウィンドウぼかしレンダリングを有効にする
+External Display Desktop Mode	外部ディスプレイデスクトップモード
+Unlock desktop windowing on secondary HDMI/Miracast screens (pair with Force Resizeable & Freeform)	外部 HDMI/Miracast 画面でデスクトップウィンドウを有効にする（「サイズ変更とフリーフォームを強制」と併用）
+Force Peak 120Hz Refresh Rate	最大 120Hz リフレッシュレートを強制
+Lock min & peak refresh rate to 120Hz on supported panels	対応パネルで最小・最大リフレッシュレートを 120Hz に固定する
+Force Resizeable & Freeform Windows	サイズ変更とフリーフォームウィンドウを強制
+Allow any app to open in split-screen or floating windows	すべてのアプリを分割画面やフローティングウィンドウで開けるようにする
+SkiaVK Vulkan UI Renderer	SkiaVK Vulkan UI レンダラー
+Switch HWUI 2D rendering pipeline to Vulkan	HWUI の 2D レンダリングパイプラインを Vulkan に切り替える
+0.5× Expressive Animation Speed	0.5× エクスプレッシブアニメーション速度
+Snappier window, transition & animator scales	よりキビキビしたウィンドウ、トランジション、Animator スケール
+Android is blocking settings writes. Turn on "Disable permission monitoring" in Developer Options, reboot, then try again.	Android が設定の書き込みをブロックしています。開発者向けオプションの「権限モニタリングを無効化」をオンにして再起動し、もう一度お試しください。
+command failed	コマンドが失敗しました
+{0}: the system ignored {1}	{0}: システムが {1} を無視しました
+persist.sys.* requires root access on most ColorOS/OxygenOS builds.	ほとんどの ColorOS/OxygenOS ビルドでは persist.sys.* に root アクセスが必要です。
+The system ignored {0} (requires root on most builds).	システムが {0} を無視しました（ほとんどのビルドで root が必要です）。
+Max Perf	最大パフォーマンス
+Balanced	バランス
+Gaming	ゲーム
+Battery	バッテリー重視
+Stock	標準
+{0} ignored by system (HyperOS 3.1+ blocks persist.sys.* without root).	{0} はシステムに無視されました（HyperOS 3.1 以降では root なしで persist.sys.* がブロックされます）。
+Failed to set {0} (may require root).	{0} の設定に失敗しました（root が必要な場合があります）。
+active	有効
+{0} applied (CPU/GPU levels skipped — blocked on this build)	{0} を適用しました（CPU/GPU レベルはこのビルドでブロックされているためスキップされました）
+{0} preset applied	{0} プリセットを適用しました
+AI dictation via the Essential Key and keyboard voice button (NTF_ESSENTIAL_VOICE). Reboot required.	Essential Key とキーボードの音声ボタンによる AI ディクテーション（NTF_ESSENTIAL_VOICE）。再起動が必要です。
+Lightweight SystemUI blur flag from Phone (4a) (NTF_SUPPORT_BACKGROUND_BLUR_LITE). Reboot required.	Phone (4a) の軽量 SystemUI ぼかしフラグ（NTF_SUPPORT_BACKGROUND_BLUR_LITE）。再起動が必要です。
+Glass Panels	ガラスパネル
+Control centre, notification shade, volume panel and power menu blur what is behind them. Combines Live Control Center blur with optional session-only Gauss blur.	コントロールセンター、通知シェード、音量パネル、電源メニューで背後をぼかします。ライブコントロールセンターぼかしと任意のセッション限定ガウスぼかしを組み合わせます。
+Glass tiles and cards get a bright edge highlight.	ガラスタイルとカードの縁に明るいハイライトを追加します。
+cancelled	キャンセルされました
+Back Tap	背面タップ
+Flip to DND	伏せて DND
+Motion Alert	モーションアラート
+Intruder Selfie	侵入者セルフィー
+SOS Emergency	SOS 緊急
+Notification Hub	通知ハブ
+App Freezer	アプリ凍結
+Temp Permissions	一時権限
+Charge Alarm	充電アラーム
+Universal PiP	ユニバーサル PiP
+Volume Panel	音量パネル
+Display Scaling	表示スケーリング
+Power Menu	電源メニュー
+Paused for 10 minutes: it ran too often and may be looping	10分間一時停止: 実行頻度が高すぎるためループしている可能性があります
+Sub-flow recursion limit (5) reached	サブフローの再帰上限 (5) に達しました
+Skipped overlapping run	重複実行をスキップしました
+Execution error	実行エラー
+Flow '{0}' failed	フロー「{0}」が失敗しました
+Did not succeed. The step has no parameter ({0})	成功しませんでした。ステップにパラメーターがありません ({0})
+The action did not succeed	アクションは成功しませんでした
+Spectra Flow	Spectra フロー
+Charger connected	充電器を接続
+Charger disconnected	充電器を切断
+Battery low	バッテリー低下
+Battery okay again	バッテリー回復
+Battery drops below %	バッテリーが % 未満に低下
+Percent (1-99), e.g. 20	パーセント (1-99)、例: 20
+Battery reaches above %	バッテリーが % 以上に到達
+Percent (1-100), e.g. 80	パーセント (1-100)、例: 80
+Screen turns on	画面がオン
+Device	デバイス
+Screen turns off	画面がオフ
+Device unlocked	デバイスのロック解除
+Airplane mode toggled	機内モードの切り替え
+Wi-Fi connected	Wi-Fi 接続
+Optional SSID filter (blank = any)	任意の SSID フィルター（空欄 = すべて）
+Wi-Fi disconnected	Wi-Fi 切断
+Bluetooth device connected	Bluetooth デバイス接続
+Bluetooth device disconnected	Bluetooth デバイス切断
+Wired headset plugged in	有線ヘッドセット接続
+Audio	オーディオ
+Wired headset unplugged	有線ヘッドセット切断
+Ringer mode changed	着信モード変更
+App opened	アプリを開いたとき
+Apps & Time	アプリと時刻
+Package name filter (blank = any)	パッケージ名フィルター（空欄 = すべて）
+Notification received	通知を受信
+Package or keyword (blank = any)	パッケージまたはキーワード（空欄 = すべて）
+Time of day (HH:MM)	時刻 (HH:MM)
+24h time, e.g. 22:30	24時間形式、例: 22:30
+NFC tag scanned	NFC タグをスキャン
+NFC & Tags	NFC とタグ
+Tag UID or NDEF payload (blank = any)	タグ UID または NDEF ペイロード（空欄 = すべて）
+Device booted	デバイス起動時
+USB / OTG connected	USB / OTG 接続
+USB / OTG disconnected	USB / OTG 切断
+Hotspot turned on	テザリングオン
+Hotspot turned off	テザリングオフ
+VPN connected	VPN 接続
+VPN disconnected	VPN 切断
+Phone shaken	端末をシェイク
+Sensors	センサー
+Proximity sensor waved	近接センサーに手をかざしたとき
+Flipped face down	画面を下にして置いたとき
+Battery temp above °C	バッテリー温度が °C を超過
+Celsius, e.g. 40	摂氏、例: 40
+App closed	アプリを閉じたとき
+Package name filter	パッケージ名フィルター
+App installed	アプリをインストール
+App uninstalled	アプリをアンインストール
+Custom broadcast intent	カスタムブロードキャストインテント
+Scripting	スクリプティング
+Intent action string	インテントアクション文字列
+Quick Settings tile clicked	クイック設定タイルをタップ
+Tile label or ID	タイルラベルまたは ID
+Back Tap gesture	背面タップジェスチャー
+Gestures	ジェスチャー
+Twist gesture	ツイストジェスチャー
+Flip-to-DND gesture	伏せて DND ジェスチャー
+Wrong unlock attempt	ロック解除失敗
+Security	セキュリティ
+Charge limit reached	充電上限に到達
+SIM card changed	SIM カード変更
+Entered geofence	ジオフェンスに入ったとき
+Geofence name	ジオフェンス名
+Exited geofence	ジオフェンスから出たとき
+Exact time of day	指定時刻ちょうど
+Every N minutes	N 分ごと
+Interval in minutes	間隔（分）
+Bluetooth device by name	Bluetooth デバイス（名前指定）
+Device name filter	デバイス名フィルター
+Charger type changed	充電器の種類が変更
+AC, USB, or WIRELESS	AC、USB、または WIRELESS
+Media playback started	メディア再生開始
+Media playback stopped	メディア再生停止
+Cell network type changed	モバイル回線の種類が変更
+5G, 4G, 3G, etc.	5G、4G、3G など
+Manual / Shortcut only	手動 / ショートカットのみ
+Battery below %	バッテリーが % 未満
+Percent (1-100), e.g. 30	パーセント (1-100)、例: 30
+Battery at or above %	バッテリーが % 以上
+Percent (0-100), e.g. 80	パーセント (0-100)、例: 80
+Device is charging	充電中
+Device is not charging	充電中でない
+Time between (HH:MM-HH:MM)	時間帯 (HH:MM-HH:MM)
+Wi-Fi is connected	Wi-Fi 接続中
+Wi-Fi SSID equals	Wi-Fi SSID が一致
+Network name (SSID)	ネットワーク名 (SSID)
+Screen is on	画面がオン中
+Headset is plugged in	ヘッドセット接続中
+Dark theme is on	ダークテーマがオン
+Shizuku / ADB is ready	Shizuku / ADB が準備完了
+Foreground app is	フォアグラウンドアプリ
+Package name	パッケージ名
+Bluetooth is connected	Bluetooth 接続中
+Airplane mode is on	機内モードがオン
+Battery saver is on	バッテリーセーバーがオン
+NFC is enabled	NFC が有効
+Day of week is	曜日
+e.g. MON,TUE,WED	例: MON,TUE,WED
+Variable equals	変数が一致
+Variable contains	変数に含まれる
+App is frozen	アプリが凍結中
+Inside geofence	ジオフェンス内
+Charger type is	充電器の種類
+Screen is locked	画面がロック中
+Media is playing	メディア再生中
+App is running	アプリが実行中
+Turn Wi-Fi on (Shizuku)	Wi-Fi をオン (Shizuku)
+Turn Wi-Fi off (Shizuku)	Wi-Fi をオフ (Shizuku)
+Turn Mobile Data on (Shizuku)	モバイルデータをオン (Shizuku)
+Turn Mobile Data off (Shizuku)	モバイルデータをオフ (Shizuku)
+Turn Bluetooth on (Shizuku)	Bluetooth をオン (Shizuku)
+Turn Bluetooth off (Shizuku)	Bluetooth をオフ (Shizuku)
+Turn NFC on (Shizuku)	NFC をオン (Shizuku)
+Turn NFC off (Shizuku)	NFC をオフ (Shizuku)
+Airplane mode on (Shizuku)	機内モードをオン (Shizuku)
+Airplane mode off (Shizuku)	機内モードをオフ (Shizuku)
+Dark theme on (Shizuku)	ダークテーマをオン (Shizuku)
+Dark theme off (Shizuku)	ダークテーマをオフ (Shizuku)
+Battery Saver on (Shizuku)	バッテリーセーバーをオン (Shizuku)
+Battery Saver off (Shizuku)	バッテリーセーバーをオフ (Shizuku)
+Auto-rotate on	自動回転をオン
+Auto-rotate off	自動回転をオフ
+Night Light on	ナイトライトをオン
+Night Light off	ナイトライトをオフ
+Extra dim on	さらに暗くをオン
+Extra dim off	さらに暗くをオフ
+Set brightness %	明るさを % に設定
+Percent (0-100)	パーセント (0-100)
+Adaptive brightness on	明るさの自動調整をオン
+Adaptive brightness off	明るさの自動調整をオフ
+Turn flashlight on	フラッシュライトをオン
+Turn flashlight off	フラッシュライトをオフ
+Ringer: sound	着信モード: サウンド
+Audio & Media	オーディオとメディア
+Ringer: vibrate	着信モード: バイブ
+Ringer: silent	着信モード: サイレント
+Do Not Disturb on	DND をオン
+Do Not Disturb off	DND をオフ
+Set media volume %	メディア音量を % に設定
+Volume percent (0-100)	音量パーセント (0-100)
+Set ring volume %	着信音量を % に設定
+Set alarm volume %	アラーム音量を % に設定
+Media: Play / Pause	メディア: 再生 / 一時停止
+Media: Next track	メディア: 次の曲
+Media: Previous track	メディア: 前の曲
+Press Home	ホームを押す
+Press Back	戻るを押す
+Open Recents	最近使ったアプリを開く
+Take screenshot	スクリーンショットを撮る
+Open Spectra Control Center	Spectra コントロールセンターを開く
+Open Spectra Power Menu	Spectra 電源メニューを開く
+Tap screen (x,y)	画面をタップ (x,y)
+Coordinates, e.g. 540,1200	座標、例: 540,1200
+Swipe screen (x1,y1,x2,y2,ms)	画面をスワイプ (x1,y1,x2,y2,ms)
+Wait (delay)	待機（遅延）
+Seconds, e.g. 3 or 0.5	秒、例: 3 または 0.5
+Set clipboard text	クリップボードにテキストを設定
+Text (supports %BATTERY, %TIME, %APP, etc.)	テキスト（%BATTERY、%TIME、%APP などに対応）
+Duration in ms, e.g. 120	時間 (ms)、例: 120
+Show toast	トーストを表示
+Message (supports %VAR variables)	メッセージ（%VAR 変数に対応）
+Show notification	通知を表示
+Text (supports %VAR variables)	テキスト（%VAR 変数に対応）
+Launch app	アプリを起動
+Apps & Web	アプリとウェブ
+Package name, e.g. com.spotify.music	パッケージ名、例: com.spotify.music
+Freeze app	アプリを凍結
+Package name, e.g. com.instagram.android	パッケージ名、例: com.instagram.android
+Unfreeze app	アプリを凍結解除
+Freeze app group	アプリグループを凍結
+Group name or ID	グループ名または ID
+Unfreeze app group	アプリグループを凍結解除
+Launch activity	アクティビティを起動
+Component, e.g. com.android.settings/.Settings	コンポーネント、例: com.android.settings/.Settings
+Open URL	URL を開く
+URL, e.g. https://example.com	URL、例: https://example.com
+HTTP GET webhook	HTTP GET Webhook
+URL (stores body in %HTTP_RESP)	URL（本文を %HTTP_RESP に保存）
+HTTP POST webhook	HTTP POST Webhook
+Force-stop app (Shizuku)	アプリを強制停止 (Shizuku)
+Clear app cache (Shizuku)	アプリキャッシュを消去 (Shizuku)
+Set global setting (Shizuku)	global 設定を変更 (Shizuku)
+Set secure setting (Shizuku)	secure 設定を変更 (Shizuku)
+Set system setting (Shizuku)	system 設定を変更 (Shizuku)
+Send keyevent (Shizuku)	キーイベントを送信 (Shizuku)
+Keycode, e.g. 26 (power), 3 (home)	キーコード、例: 26 (電源)、3 (ホーム)
+Tap screen (Shizuku)	画面をタップ (Shizuku)
+Type text (Shizuku)	テキストを入力 (Shizuku)
+Text (supports %VAR)	テキスト（%VAR に対応）
+Speak text aloud (TTS)	テキストを読み上げ (TTS)
+Message (supports %VAR)	メッセージ（%VAR に対応）
+Send broadcast intent	ブロードキャストインテントを送信
+Set screen timeout (sec)	画面消灯時間を設定 (秒)
+Seconds, e.g. 30, 60, 300	秒、例: 30、60、300
+Set animation scale	アニメーションスケールを設定
+Scale, e.g. 0, 0.5, 1.0	スケール、例: 0、0.5、1.0
+Run another flow	別のフローを実行
+Flow name or ID	フロー名または ID
+Set global variable	グローバル変数を設定
+Stop this flow	このフローを停止
+Toggle flashlight	フラッシュライトを切り替え
+Toggle Do Not Disturb	DND を切り替え
+Toggle Wi-Fi (Shizuku)	Wi-Fi を切り替え (Shizuku)
+Toggle Bluetooth (Shizuku)	Bluetooth を切り替え (Shizuku)
+Toggle Hotspot (Shizuku)	テザリングを切り替え (Shizuku)
+Run shell command (Shizuku)	シェルコマンドを実行 (Shizuku)
+Command (supports %VAR variables)	コマンド（%VAR 変数に対応）
+No actions	アクションなし
+{0} + {1} more	{0} + 他 {1} 件
+Bedtime Quiet Mode (23:00)	おやすみサイレントモード (23:00)
+Bedtime mode enabled at %TIME	%TIME に就寝モードを有効化しました
+Freeze social apps when I sleep	就寝中は SNS アプリを凍結
+NFC: Car Dock Mode	NFC: 車載ドックモード
+Car mode enabled	車載モードを有効化しました
+NFC: Nightstand Sleep Mode	NFC: ベッドサイド就寝モード
+Shake to Toggle Flashlight	シェイクでフラッシュライト切替
+Home Wi-Fi (Ringer Normal, Data Off)	自宅 Wi-Fi（着信通常・データオフ）
+Home	自宅
+College Wi-Fi (Vibrate & DND)	大学 Wi-Fi（バイブ & DND）
+College	大学
+YouTube Comfort (Long Timeout)	YouTube 快適視聴（消灯時間延長）
+Notification → ntfy Webhook	通知 → ntfy Webhook
+Hotspot Auto-Off (15 min)	テザリング自動オフ (15分)
+Night Routine	ナイトルーティン
+Battery Overheat Alert (>42°C)	バッテリー過熱アラート (>42°C)
+Battery temperature high (%TEMP°C)	バッテリー温度が高くなっています (%TEMP°C)
+Headphones Music Ready	ヘッドホン音楽再生準備
+Battery 80% Charge Alert	バッテリー 80% 充電アラート
+Battery reached %BATTERY% — unplug to protect battery health	バッテリーが %BATTERY% に達しました — 劣化を防ぐためプラグを抜いてください
+Low Battery Power Saver (<20%)	低バッテリー省電力モード (<20%)
+Power saver enabled at %BATTERY%	%BATTERY% でバッテリーセーバーを有効化しました
+Screen Off Cleanup	画面オフ時のクリーンアップ
+Desk Tag — Focus Mode	デスクタグ — 集中モード
+Bedside Tag — Sleep	ベッドサイドタグ — 就寝
+Car Mount — Drive Mode	車載マウント — ドライブモード
+Front Door — Home Entry	玄関 — 帰宅
+Gym Locker — Workout	ジムロッカー — ワークアウト
+Guest Tag — Share Wi-Fi	ゲストタグ — Wi-Fi 共有
+Continue	続行
+Stop flow	フローを停止
+Retry, then continue	再試行して続行
+Log it and carry on	ログに記録して続行
+Stop the flow	フローを停止する
+Retry up to {0} more time(s), then carry on	最大 {0} 回再試行してから続行する
+Shizuku is not running	Shizuku が実行されていません
+The Spectra accessibility service is not enabled	Spectra のユーザー補助サービスが有効になっていません
+Stopped by STOP_FLOW	STOP_FLOW により停止しました
+Completed {0} step(s)	{0} ステップを完了しました
+skipped	スキップ
+failed	失敗
+ (+{0} more)	 (他 +{0} 件)
+Step {0} '{1}' {2}{3}{4}	ステップ {0}「{1}」 {2}{3}{4}
+{0}. Flow stopped.	{0}。フローを停止しました。
+NFC tag read: {0}	NFC タグを読み取りました: {0}
+Screen	画面
+Needs Shizuku	Shizuku が必要です
+No data	データなし
+Measuring…	計測中…
+Live FPS Monitor	ライブ FPS モニター
+Live FPS Monitor active	ライブ FPS モニターが有効
+Tap Turn Off to hide the floating FPS overlay	フローティング FPS オーバーレイを非表示にするには「オフにする」をタップしてください
+Turn Off	オフにする
+Protected: Spectra add-on	保護対象: Spectra アドオン
+Protected: current default app (dialer, SMS or assistant)	保護対象: 現在のデフォルトアプリ（電話、SMS、またはアシスタント）
+Shizuku or ADB is not ready	Shizuku または ADB の準備ができていません
+force-stop failed	強制停止に失敗しました
+Frozen	凍結済み
+Unfrozen	凍結解除済み
+Connection lost, batch stopped	接続が失われたためバッチ処理を停止しました
+frozen	凍結済み
+Unfreeze & open {0}	凍結解除して {0} を開く
+Freeze {0}	{0} を凍結
+Froze {0}	{0} を凍結しました
+No group	グループなし
+Failed to start hotspot across all strategies	すべての方式でテザリングの開始に失敗しました
+Failed to stop hotspot across all strategies	すべての方式でテザリングの停止に失敗しました
+{0} failed unlock attempts	{0} 回のロック解除失敗
+Intruder Selfie is on	侵入者セルフィーがオン
+Tap to re-arm Intruder Selfie	タップして侵入者セルフィーを再度有効化
+Until I turn it off (max 2 h)	オフにするまで（最大 2 時間）
+1 hour	1時間
+2 hours	2時間
+Keep Screen On — Duration	画面オン維持 — 時間
+Tap to enable	タップして有効化
+Active — up to 2h	有効 — 最大 2時間
+Active — {0}m	有効 — {0}分
+Active — {0}h	有効 — {0}時間
+Insecure download URL	安全でないダウンロード URL
+Invalid APK package	無効な APK パッケージ
+Unexpected package: {0}	予期しないパッケージ: {0}
+Add-on APK version ({0}) is outdated	アドオン APK のバージョン ({0}) が古すぎます
+Cannot verify main app signature	メインアプリの署名を検証できません
+Add-on signing certificate does not match Spectra	アドオンの署名証明書が Spectra と一致しません
+Could not start installer	インストーラーを起動できませんでした
+Installation cancelled	インストールがキャンセルされました
+Installation failed ({0})	インストールに失敗しました ({0})
+Widget Drawer	ウィジェットドロワー
+Close drawer	ドロワーを閉じる
+No drawer widgets added yet.\nAdd widgets in Lock Screen Widgets settings.	ドロワーウィジェットはまだ追加されていません。\nロック画面ウィジェット設定から追加してください。
+Drag to move · {0}dp	ドラッグして移動 · {0}dp
+Narrower	狭く
+Wider	広く
+Lock frame	フレームをロック
+Done	完了
+Now Playing	再生中
+Tap play	再生をタップ
+Pixel Media	Pixel メディア
+None set	未設定
+Quick Note	クイックメモ
+Tap to jot…	タップしてメモ…
+Drawer	ドロワー
+Tap to interact	タップして操作
+Widget unavailable	ウィジェットを利用できません
+Allow	許可
+Ignore	無視
+Deny	拒否
+Music Leveler Active	ミュージックレベラー有効
+Visualizing audio levels	オーディオレベルを可視化中
+Snooze 15 min	15分スヌーズ
+Snooze 1 hour	1時間スヌーズ
+Snooze 4 hours	4時間スヌーズ
+Could not apply rule to {0}	{0} にルールを適用できませんでした
+Could not save history	履歴を保存できませんでした
+Failed to update disable_window_blurs	disable_window_blurs の更新に失敗しました
+OLED Pixel Saver	OLED ピクセルセーバー
+Keeps the AMOLED subpixel saver overlay active	AMOLED サブピクセルセーバーオーバーレイを有効のままにします
+OLED Pixel Saver Active	OLED ピクセルセーバー有効
+Subpixel grid is active to reduce OLED power draw.	OLED の消費電力を抑えるため、サブピクセルグリッドが有効になっています。
+Share screenshot	スクリーンショットを共有
+Share	共有
+Duress PIN entered in Fake Shutdown	偽シャットダウンで緊急用 PIN が入力されました
+Incorrect PIN	PIN が正しくありません
+Exit Fake Shutdown	偽シャットダウンを終了
+Power off	電源を切る
+Tap again to turn off your phone	もう一度タップして電源を切る
+Test mode · auto-exits in 3 min	テストモード · 3分後に自動終了
+Powering off…	電源を切っています…
+Powering off	電源を切っています
+0% · Shutting down…	0% · シャットダウン中…
+Enter PIN to exit	終了するには PIN を入力してください
+Biometric	生体認証
+Backspace	バックスペース
+accessibility service is off	ユーザー補助サービスがオフ
+no Shizuku or root	Shizuku または root がありません
+This screen is protected, so the menu uses a plain dim background.	この画面は保護されているため、メニューには通常の暗い背景を使用します。
+Could not blur the background ({0}). Using a plain dim instead.	背景をぼかせませんでした ({0})。代わりに通常の暗い背景を使用します。
+screenshot decode failed	スクリーンショットのデコードに失敗しました
+accessibility screenshot error {0}	ユーザー補助スクリーンショットエラー {0}
+accessibility screenshot unavailable	ユーザー補助スクリーンショットが利用できません
+shell screencap failed	シェル screencap に失敗しました
+Could not show the power menu: {0}	電源メニューを表示できませんでした: {0}
+window was refused	ウィンドウの表示が拒否されました
+System power menu	システム電源メニュー
+Power off?	電源を切りますか？
+Restart?	再起動しますか？
+Your phone will shut down.	端末がシャットダウンします。
+Your phone will restart now.	端末を今すぐ再起動します。
+Restart	再起動
+Lock needs Shizuku (start it and grant access) or root	ロックには Shizuku（起動してアクセスを許可）または root が必要です
+Power off needs Shizuku (start it and grant access) or root	電源オフには Shizuku（起動してアクセスを許可）または root が必要です
+Restart needs Shizuku (start it and grant access) or root	再起動には Shizuku（起動してアクセスを許可）または root が必要です
+The phone did not accept the command{0}	端末がコマンドを受け付けませんでした{0}
+No dialer app found to open the emergency dialer	緊急通報ダイヤルを開く電話アプリが見つかりません
+Turn on the Spectra accessibility service or allow "Display over other apps" to show the power menu.	電源メニューを表示するには、Spectra のユーザー補助サービスをオンにするか「他のアプリの上に重ねて表示」を許可してください。
+Could not start the power menu: {0}	電源メニューを起動できませんでした: {0}
+not set	未設定
+Turn on the Spectra accessibility service first. Cover system menu cannot work without it.	先に Spectra のユーザー補助サービスをオンにしてください。システムメニューのオーバーレイはこれがないと動作しません。
+Cover system menu is on.	システムメニューのオーバーレイはオンです。
+Cover system menu is on, but Spectra has not learned your phone's power dialog yet. Use "Learn power dialog" below.	システムメニューのオーバーレイはオンですが、Spectra はまだお使いの端末の電源ダイアログを学習していません。下の「電源ダイアログを学習」を使用してください。
+Power menu trigger is off. The system power menu is unchanged.	電源メニュートリガーはオフです。システムの電源メニューは変更されません。
+Assistant mode needs Shizuku (running, with access granted) or root to change the power button setting. Nothing was changed.	アシスタントモードで電源ボタンの設定を変更するには、Shizuku（実行中でアクセス許可済み）または root が必要です。何も変更されていません。
+Could not read the current power button setting, so it was left alone.	現在の電源ボタンの設定を読み取れなかったため、そのまま維持されました。
+The phone refused to change the power button setting. Nothing was changed.	端末が電源ボタンの設定変更を拒否しました。何も変更されていません。
+This phone ignored the power button setting (it still reads {0}). Assistant mode cannot work here. Try Cover system menu instead.	この端末は電源ボタンの設定を無視しました（現在は {0} のまま）。ここではアシスタントモードは動作しません。代わりに「システムメニューのオーバーレイ」をお試しください。
+Assistant mode is on. Long-press the power button to test it.	アシスタントモードはオンです。電源ボタンを長押ししてテストしてください。
+Power button is set to the assistant action. Now pick Spectra as your default digital assistant (setup card below), otherwise a long press opens your current assistant instead.	電源ボタンがアシスタントアクションに設定されました。次に、Spectra をデフォルトのデジタルアシスタントに選択してください（下のセットアップカード）。設定しない場合、長押しすると現在のアシスタントが開きます。
+(remove the key)	（キーを削除）
+Could not restore your original power button setting because Shizuku or root is not available. Start Shizuku and try again, or run: {0}	Shizuku または root が利用できないため、元の電源ボタン設定を復元できませんでした。Shizuku を起動してやり直すか、次のコマンドを実行してください: {0}
+Could not restore the original power button setting {0}. Try again, or run: {1}	元の電源ボタン設定 {0} を復元できませんでした。もう一度お試しいただくか、次を実行してください: {1}
+The phone did not keep the restored power button setting (reads {0}). Run: {1}	端末が復元した電源ボタン設定を保持しませんでした（現在は {0}）。次を実行してください: {1}
+Could not read usage events	使用状況イベントを読み取れませんでした
+Shizuku is not running or permission is not granted	Shizuku が実行されていないか、権限が許可されていません
+Property reads back as '{0}' after applying {1}	{1} の適用後、プロパティの読み取り値は '{0}' です
+Matrix Rain	マトリックスレイン
+Floating Orbs	フローティングオーブ
+Deep Space	ディープスペース
+Ocean Wave	オーシャンウェーブ
+Percent	パーセント
+Thin	極細
+Light	細字
+Bold	太字
+Breathe	呼吸
+Static	静止
+Your phone was unplugged while locked.	ロック中に端末の充電ケーブルが抜かれました。
+Could not play alarm	アラームを再生できませんでした
+Enhanced open	Enhanced Open
+Not supported (enterprise/WEP)	非対応（エンタープライズ/WEP）
+5G SA only	5G SA のみ
+4G only	4G のみ
+Shizuku command could not run	Shizuku コマンドを実行できませんでした
+Could not read the mode back	モードを読み戻せませんでした
+saved network not restored: Shizuku unavailable	保存されたネットワークは復元されませんでした: Shizuku が利用できません
+Locked · {0}	ロック中 · {0}
+Locked · waiting for Android to switch	ロック中 · Android の切り替え待ち
+Locked · not connected	ロック中 · 未接続
+Fallback · normal Wi-Fi	フォールバック · 通常の Wi-Fi
+Starting	開始中
+password rejected for {0}	{0} のパスワードが拒否されました
+Starting…	開始中…
+Lock turned off: Android didn't let BandLock run in the background. Open BandLock to turn it on again.	ロックがオフになりました: Android が BandLock のバックグラウンド実行を許可しませんでした。BandLock を開いて再度オンにしてください。
+No networks	ネットワークなし
+Signal Lock status	シグナルロックの状態
+Signal Lock alerts	シグナルロックのアラート
+Signal Lock	シグナルロック
+Wrong password for {0}. Remove it and add it again.	{0} のパスワードが間違っています。削除してもう一度追加してください。
+{0}: {1} not usable, using normal Wi-Fi for now.	{0}: {1} は使用できないため、一時的に通常の Wi-Fi を使用しています。
+Not running	未実行
+Needs permission	権限が必要です
+Ready	準備完了
+none	なし
+Battery is critically low{0}.	バッテリー残量が極めて低下しています{0}。
+Location: https://maps.google.com/?q={0},{1}	位置情報: https://maps.google.com/?q={0},{1}
+Last known location: https://maps.google.com/?q={0},{1}	最後の既知の位置情報: https://maps.google.com/?q={0},{1}
+Location: unavailable	位置情報: 利用不可
+EMERGENCY SOS from Spectra.	Spectra からの緊急 SOS。
+EMERGENCY SOS from Spectra: {0}	Spectra からの緊急 SOS: {0}
+SOS not sent	SOS は送信されませんでした
+Add an SOS contact in Privacy & Standby Guard.	プライバシーとスタンバイガードで SOS 連絡先を追加してください。
+SOS sent to {0} contact(s)	{0} 件の連絡先に SOS を送信しました
+Send SOS now	今すぐ SOS を送信
+Tap to send your emergency message.	タップして緊急メッセージを送信します。
+SOS alert copied to clipboard	SOS アラートをクリップボードにコピーしました
+SIM card removed	SIM カードが取り外されました
+Earpiece	受話口
+Wired Headset	有線ヘッドセット
+Headphones	ヘッドフォン
+Line Analog	ラインアナログ
+Line Digital	ラインデジタル
+BT Call	BT 通話
+BT Audio	BT オーディオ
+USB Audio	USB オーディオ
+Telephony	通話
+Aux	Aux
+Bus	バス
+Hearing Aid	補聴器
+Remote Submix	リモートサブミックス
+BLE Audio	BLE オーディオ
+Output {0}	出力 {0}
+SoundMaster Active	SoundMaster 有効
+Routing per-app audio streams	アプリごとに音声ストリームをルーティング中
+Brown Noise	ブラウンノイズ
+Deep warm rumble for deep focus	深い集中を促す温かみのある重低音
+Pink Noise	ピンクノイズ
+Balanced natural rain-like masking	雨音のように自然でバランスの取れたマスキング
+White Noise	ホワイトノイズ
+Crisp full-spectrum sound masking	クリアな全帯域サウンドマスキング
+40 Hz Gamma	40 Hz ガンマ波
+Binaural 200/240 Hz alertness	バイノーラル 200/240 Hz・集中と覚醒
+10 Hz Alpha	10 Hz アルファ波
+Binaural 180/190 Hz calm flow	バイノーラル 180/190 Hz・穏やかなフロー
+4 Hz Theta	4 Hz シータ波
+Binaural 140/144 Hz deep rest	バイノーラル 140/144 Hz・深い休息
+Lock Screen Studio	ロック画面スタジオ
+Notification Studio	通知スタジオ
+Status Bar Studio	ステータスバースタジオ
+Volume Studio	音量スタジオ
+Gesture Studio	ジェスチャースタジオ
+Performance Studio	パフォーマンススタジオ
+Multitasking Studio	マルチタスクスタジオ
+Theme Studio	テーマスタジオ
+All devices	すべてのデバイス
+Battery percentage	バッテリー残量パーセント
+Lock screen notifications	ロック画面の通知
+Always-on display	常時表示ディスプレイ
+Lock and unlock sounds	ロックとロック解除の音
+Pop-up notifications	ポップアップ通知
+Notification badges	通知バッジ
+Touch sounds	タップ操作音
+Touch vibration	タッチバイブレーション
+Show taps	タップを表示
+Animation speed	アニメーション速度
+Fast	高速
+Refresh rate	リフレッシュレート
+Clock seconds	時計の秒表示
+Hide status bar icons	ステータスバーのアイコンを非表示
+All three	3 つすべて
+Extra brightness	輝度の強化
+Motion smoothness	モーションの滑らかさ
+Standard	標準
+High	高
+Enhanced CPU responsiveness	CPU 応答性の強化
+Modes	モード
+Battery saver	バッテリーセーバー
+Battery saver (old)	バッテリーセーバー（旧）
+Screen cast	スクリーンキャスト
+Microphone access	マイクへのアクセス
+QR code scanner	QR コードスキャナー
+Work apps	仕事用アプリ
+Data saver	データセーバー
+Location (old)	位置情報（旧）
+Data saver (old)	データセーバー（旧）
+User switcher	ユーザー切り替え
+Re-applied {0} of {1} kept settings	保持設定 {1} 件中 {0} 件を再適用しました
+ after a SystemUI restart	（SystemUI の再起動後）
+. Failed: 	. 失敗: 
+Other	その他
+Status bar	ステータスバー
+Quick Settings	クイック設定
+UI & gestures	UI とジェスチャー
+Developer	開発者向け
+Cellular & SMS	モバイル通信と SMS
+Tethering	テザリング
+Airplane-mode radios	機内モードの無線通信
+Storage	ストレージ
+Power & night mode	電源とナイトモード
+Needs Android API {0} or newer (this phone is API {1}).	Android API {0} 以降が必要です（この端末は API {1}）。
+Removed after Android API {0}; this phone (API {1}) ignores it.	Android API {0} 以降で廃止されたため、この端末（API {1}）では無視されます。
+Only works on {0}; this phone is {1}.	{0} でのみ動作します。この端末は {1} です。
+Clock	時計
+Mobile signal	モバイル電波
+Rotation	画面の回転
+Sensors off	センサーオフ
+Speakerphone	スピーカーフォン
+Volume / vibrate	音量 / バイブ
+Pick which icons SystemUI hides	SystemUI で非表示にするアイコンを選択
+Samsung and some OEM skins ignore part or all of this list.	Samsung や一部のメーカー製スキンでは、このリストの一部または全部が無視されます。
+Show seconds in the status bar clock	ステータスバーの時計に秒を表示
+Pixel/AOSP. Many OEM clocks ignore it.	Pixel/AOSP 向け。多くのメーカー製時計では無視されます。
+Show the battery percent next to the icon	アイコンの横にバッテリー残量をパーセント表示
+Clock position (One UI)	時計の位置（One UI）
+Move the status bar clock	ステータスバーの時計を移動
+Left	左
+Middle	中央
+Right	右
+Quick Settings tiles	クイック設定タイル
+Reorder, add or remove system tiles, including app tiles	アプリタイルを含むシステムタイルの並び替え・追加・削除
+Samsung, Xiaomi and ColorOS keep their own tile lists and may override this.	Samsung、Xiaomi、ColorOS は独自のタイルリストを保持しているため、これを上書きする場合があります。
+Header tile count	ヘッダーのタイル数
+Tiles in the collapsed Quick Settings row	折りたたんだクイック設定行に表示するタイル数
+Older AOSP builds read this; Android 13+ Pixel layouts mostly ignore it.	古い AOSP ビルドで参照されます。Android 13 以降の Pixel レイアウトではほとんど無視されます。
+Fancy expand animation	リッチ展開アニメーション
+Animated tile movement when pulling down	引き下げる際のタイル移動アニメーション
+Move whole rows	行ごと移動
+Header animation moves full rows of tiles	ヘッダーアニメーションでタイルを行単位で移動
+Tile rows (One UI)	タイルの行数（One UI）
+Rows of tiles in the expanded panel	展開パネルのタイルの行数
+Tile columns (One UI)	タイルの列数（One UI）
+Columns of tiles in the expanded panel	展開パネルのタイルの列数
+Heads-up notifications	ヘッドアップ通知
+Pop-up banners for new notifications	新しい通知をポップアップバナーで表示
+Heads-up snooze length	ヘッドアップのスヌーズ時間
+How long a swiped-up banner stays snoozed	上にスワイプしたバナーをスヌーズする時間
+Full Do Not Disturb panel	完全な DND パネル
+Show the detailed DND options in the volume dialog	音量ダイアログに詳細な DND オプションを表示
+Notification snooze times	通知のスヌーズ時間
+Format: default=60,options_array=15:30:60:120 (minutes)	形式: default=60,options_array=15:30:60:120（分）
+Screen timeout	画面消灯時間
+Turn the screen off after	画面をオフにするまでの時間
+15 seconds	15 秒
+30 seconds	30 秒
+1 minute	1 分
+2 minutes	2 分
+5 minutes	5 分
+10 minutes	10 分
+30 minutes	30 分
+Lock after screen off	画面オフ後のロック
+Delay before the phone locks	端末がロックされるまでの遅延時間
+Immediately	すぐ
+5 seconds	5 秒
+Battery saver trigger	バッテリーセーバーのトリガー
+Auto battery saver at this level (0 = off)	この残量で自動バッテリーセーバーを有効化（0 = オフ）
+Font scale	フォントサイズ倍率
+System text size beyond the Settings presets	設定プリセットを超えたシステム文字サイズ
+Locked rotation	固定された回転方向
+Orientation used when auto-rotate is off	自動回転がオフのときに使用する向き
+Portrait	縦向き
+Landscape	横向き
+Upside down	上下反転
+Reverse landscape	逆横向き
+Show touches	タッチ位置を表示
+Draw a dot where you touch	タップした位置に点を表示
+Brightness level	明るさレベル
+Manual brightness (turns adaptive off on some phones)	手動の明るさ（一部の端末では自動調整がオフになります）
+Some OEMs use a wider range (up to 4095) and clamp this value.	一部のメーカー製端末はより広い範囲（最大 4095）を使用し、この値を制限します。
+Long-press delay	長押しの遅延
+Time before a press counts as long-press	長押しと判定されるまでの時間
+Back gesture width (left)	戻るジェスチャーの幅（左）
+Sensitivity of the left edge	左端の感度
+Pixel/AOSP gesture navigation only.	Pixel/AOSP ジェスチャーナビゲーションのみ。
+Back gesture width (right)	戻るジェスチャーの幅（右）
+Sensitivity of the right edge	右端の感度
+New Internet panel flag	新しいインターネットパネルのフラグ
+settings_provider_model feature flag	settings_provider_model 機能フラグ
+Window animation scale	ウィンドウアニメスケール
+Transition animation scale	トランジションアニメスケール
+Animator duration scale	Animator 再生時間スケール
+Safe headphone volume warning	ヘッドフォン安全音量の警告
+State of the loud-volume warning	大音量警告の状態
+Inactive (warn again later)	非アクティブ（後で再度警告）
+Regions with hearing rules (EU) re-arm it after reboot or 20 h of listening.	聴覚保護規制のある地域（EU）では、再起動後または 20 時間リスニング後に再有効化されます。
+Freeform windows	フリーフォームウィンドウ
+Allow apps in floating windows	アプリをフローティングウィンドウで許可
+Default install location	デフォルトのインストール先
+Automatic	自動
+Internal	内部ストレージ
+External / SD	外部 / SD カード
+USB debugging	USB デバッグ
+Turning this off stops wireless ADB and Shizuku started by ADB	これをオフにすると、ワイヤレス ADB および ADB で起動した Shizuku が停止します
+Wireless debugging	ワイヤレスデバッグ
+Turning this off cuts Spectra's own ADB link	これをオフにすると、Spectra 自身の ADB 接続が切断されます
+Premium SMS confirmation	プレミアム SMS の確認
+Ask before sending to short codes	短縮番号への送信前に確認する
+SMS send limit	SMS 送信上限
+Messages allowed per interval before a warning	警告前に一定間隔で許可されるメッセージ数
+SMS limit interval	SMS 制限の間隔
+Require DUN APN	DUN APN を必須にする
+Carrier tethering APN check (0 lets tethering use your normal APN)	キャリアのテザリング APN チェック（0 にすると通常の APN をテザリングに使用）
+Many carriers enforce this on the network side; the switch may change nothing.	多くのキャリアはネットワーク側でこれを強制しているため、切り替えても変化しない場合があります。
+Disable tethering offload	テザリングのオフロードを無効化
+Turn off hardware offload (fixes some hotspot drops)	ハードウェアオフロードをオフにする（一部ホットスポットの切断を改善）
+Radios turned off by airplane mode	機内モードでオフにする無線通信
+Comma list: cell,bluetooth,wifi,nfc,wimax	カンマ区切りリスト: cell,bluetooth,wifi,nfc,wimax
+Radios you can re-enable in airplane mode	機内モード中に再有効化できる無線通信
+Comma list	カンマ区切りリスト
+Low-storage warning	空き容量不足の警告
+Warn when free space drops below this percent	空き容量がこのパーセントを下回ったときに警告
+Stay awake while plugged in	充電中は画面をスリープさせない
+Any charger	任意の充電器
+Any charger or dock	任意の充電器またはドック
+Dark theme mode	ダークテーマモード
+Custom schedule	カスタムスケジュール
+Takes effect on the next UI-mode change or reboot on some phones.	一部の端末では、次回の UI モード変更または再起動後に反映されます。
+Left lock-screen shortcut	左側のロック画面ショートカット
+Component name (pkg/cls)	コンポーネント名（pkg/cls）
+Android 12+ replaced this with its own shortcut picker.	Android 12 以降では独自のショートカットピッカーに置き換えられました。
+Right lock-screen shortcut	右側のロック画面ショートカット
+Lock-screen shortcuts (One UI)	ロック画面ショートカット（One UI）
+Samsung shortcut string, e.g. pkg/cls;pkg/cls	Samsung ショートカット文字列（例: pkg/cls;pkg/cls）
+Android API	Android API
+Shizuku shell	Shizuku シェル
+Wireless ADB shell	ワイヤレス ADB シェル
+Root shell	Root シェル
+No access	アクセス権なし
+Applied via {0}	{0} 経由で適用されました
+Your phone ignored it (now {0}, wanted {1})	端末に無視されました（現在 {0}、指定値 {1}）
+unexpected error	予期しないエラー
+invalid key name	無効なキー名
+value too long	値が長すぎます
+needs Shizuku, wireless ADB, root or WRITE_SECURE_SETTINGS for {0}/{1}	{0}/{1} には Shizuku、ワイヤレス ADB、root、または WRITE_SECURE_SETTINGS が必要です
+nothing to undo	元に戻す内容はありません
+no backup for this key	このキーのバックアップがありません
+Foreground Service	フォアグラウンドサービス
+Running	実行中
+Foreground	フォアグラウンド
+Service	サービス
+Perceptible	知覚可能
+Cached	キャッシュ済み
+Background	バックグラウンド
+Could not revoke {0} from {1} yet	{1} から {0} をまだ取り消せませんでした
+Waiting for trial theme/font/wallpaper...	お試しテーマ/フォント/壁紙を待機中…
+Applying on {0}	{0} に適用中
+Patched {0}	{0} をパッチしました
+Patch failed — check Shizuku permission	パッチに失敗しました — Shizuku の権限を確認してください
+Trial	お試し
+Theme: {0}	テーマ: {0}
+Font: {0}	フォント: {0}
+Live Wallpaper	ライブ壁紙
+Active Item	有効なアイテム
+Spectra Armed	Spectra 待機中
+Arm Spectra	Spectra を有効化
+Tap to set up Shizuku	タップして Shizuku をセットアップ
+Volume Boost	音量ブースト
+Shake Torch	シェイクでライト
+Twist Camera	ひねってカメラ
+Soundscapes	サウンドスケープ
+Tap to play	タップして再生
+Couldn't change {0}	{0} を変更できませんでした
+Mono Audio	モノラルオーディオ
+Show Taps	タップを表示
+Tap to enter PiP	タップして PiP に入る
+Clean Caches	キャッシュを消去
+Tap to trim	タップして整理
+Trimming…	整理中…
+App caches trimmed	アプリのキャッシュを消去しました
+Cache trim failed	キャッシュの消去に失敗しました
+Switching…	切り替え中…
+Failed – tap to retry	失敗 – タップして再試行
+Vulkan · tap for OpenGL	Vulkan · タップで OpenGL
+OpenGL · tap for Vulkan	OpenGL · タップで Vulkan
+System default · tap for Vulkan	システムデフォルト · タップで Vulkan
+GPU Renderer	GPU レンダラー
+Ask anything	何でも質問
+Could not save snapshot	スナップショットを保存できませんでした
+Before revert	復元前
+Universal PiP Remote	ユニバーサル PiP リモコン
+Rewind	巻き戻し
+Forward	早送り
+ Skip Ad	 広告をスキップ
+ Exit PiP	 PiP を終了
+Ringer silent	サイレントモード
+Ringer vibrate	バイブレーション
+Ringer normal	通常モード
+Stop Live Caption	自動字幕起こしを停止
+Start Live Caption	自動字幕起こしを開始
+Open volume panel	音量パネルを開く
+Unavailable because ring is muted	着信音がミュートのため利用できません
+Fewer options	オプションを折りたたむ
+More options	その他のオプション
+Show fewer options	表示オプションを減らす
+Show more options	その他のオプションを表示
+Device Settings	デバイス設定
+Live Caption	自動字幕起こし
+Settings	設定
+Wired	有線
+This phone	この端末
+Media output	メディア出力
+Choose where audio plays	音声の再生先を選択
+Pair new device	新しいデバイスとペア設定
+Turn on the Spectra accessibility service to open the system power menu	システムの電源メニューを開くには、Spectra のユーザー補助サービスをオンにしてください
+Previous track	前のトラック
+Play or pause	再生 / 一時停止
+Next track	次のトラック
+DND on	DND オン
+DND off	DND オフ
+Per-app	アプリ別
+Sleep off	スリープオフ
+Sleep {0}m	スリープ {0}分
+Sleep timer off	スリープタイマー オフ
+Media pauses in about {0} minutes	約 {0} 分後にメディアを一時停止します
+Wired headphones	有線ヘッドフォン
+Phone speaker	端末のスピーカー
+Grant Do Not Disturb access to change this volume	この音量を変更するには DND アクセスを許可してください
+Grant Do Not Disturb access for Silent mode	サイレントモードには DND アクセスを許可してください
+Audio will play on	音声の再生先
+Media	メディア
+Ring	着信音
+Notification	通知
+Sound settings	サウンド設定
+Enable M3E Volume Panel in Spectra first	先に Spectra で M3E 音量パネルを有効にしてください
+Nearby user	近くのユーザー
+Walkie Talkie message	トランシーバーのメッセージ
+Walkie Talkie	トランシーバー
+Walkie Talkie listening	トランシーバー受信中
+Channel: {0}	チャンネル: {0}
+TALK	通話
+Hold to talk, drag to move	長押しで通話、ドラッグで移動
+Spectra was updated to v{0}	Spectra が v{0} に更新されました
+Shizuku ready	Shizuku 準備完了
+Shizuku off	Shizuku オフ
+Clean	クリーン
+Limit {0}%	上限 {0}%
+Cleaner	クリーナー
+Tasks	タスク
+Sounds	サウンド
+Torch	ライト
+Spectra tools	Spectra ツール
+Action {0} failed	アクション {0} に失敗しました
+Shizuku required to trim caches	キャッシュを消去するには Shizuku が必要です
+Quick Toggles	クイックトグル
+Status & Cache	状態とキャッシュ
+Battery Ring	バッテリーリング
+Tool Launcher	ツールランチャー
+App theme	アプリテーマ
+Cookie	クッキー
+Flower	フラワー
+Clover	クローバー
+Gem	ジェム
+Flip DND	DND 切り替え
+Widget update failed	ウィジェットの更新に失敗しました
+Wireless ADB	ワイヤレス ADB
+Wireless ADB is not connected	ワイヤレス ADB に接続されていません
+Command failed	コマンドが失敗しました
+Dhizuku does not provide a shell backend	Dhizuku はシェルバックエンドを提供しません
+Remove all Google/work accounts and secondary users (including Private Space / app clones) before activation.	有効化する前に、すべての Google/仕事用アカウントとサブユーザー（プライベートスペース / アプリクローンを含む）を削除してください。
+Device-owner status persists across reboots and is difficult to undo without removing Dhizuku properly.	デバイスオーナーのステータスは再起動後も維持され、Dhizuku を適切に削除しない限り元に戻すのが困難です。
+Some OEM devices report freezes or lost work profiles after activation — proceed only if you understand the risk.	一部のメーカー製端末では有効化後にフリーズや仕事用プロファイルの消失が報告されています。リスクを理解した場合のみ続行してください。
+No shell-capable privilege backend is ready	シェル対応の特権バックエンドが準備できていません
+⚠️ Motion Detected!	⚠️ 動きを検知しました！
+Device was moved or tampered with.	端末が移動または操作されました。
+Spectra Active	Spectra 有効
+Gesture & feature monitoring running	ジェスチャーと機能の監視を実行中
+Click	クリック
+Classic Ring	クラシックリング
+Urgent	緊急
+Gentle Pulse	優しいパルス
+Short Tap	ショートタップ
+Long Press	ロングプレス
+Double Tap	ダブルタップ
+Triple Tap	トリプルタップ
+Heartbeat	ハートビート
+Double Heart	ダブルハート
+Rapid Fire	ラピッドファイア
+Slow Pulse	スローパルス
+Escalating	エスカレート
+Descending	ディセンディング
+Drumroll	ドラムロール
+Tick Tock	チックタック
+Knock Knock	ノックノック
+Buzz Buzz	バズバズ
+Wave	ウェーブ
+Syncopated	シンコペーション
+Alarm Clock	目覚まし時計
+Incoming Call	着信
+Military	ミリタリー
+Morse Hi	モールス Hi
+Learned power dialog: {0} / {1}	学習した電源ダイアログ: {0} / {1}
+Power menu failed: {0}	電源メニューに失敗しました: {0}
+Android refused to open the system power menu	Android がシステムの電源メニューを開くことを拒否しました
+Tick	ティック
+Heavy Click	ヘビークリック
+Double Click	ダブルクリック
+Soft	ソフト
+Invalid package name: {0}	無効なパッケージ名: {0}
+Invalid hostname: {0}	無効なホスト名: {0}
+Accessibility Manager	ユーザー補助マネージャー
+{0} of {1} services active	{1} 件中 {0} 件のサービスが有効
+Refresh	更新
+Enforce Keep-Alive	常駐維持を強制
+Restored {0} service(s)	{0} 件のサービスを復元しました
+All keep-alive services active	すべての常駐サービスが有効です
+Grant WRITE_SECURE_SETTINGS or Shizuku first	先に WRITE_SECURE_SETTINGS または Shizuku を許可してください
+Keep-Alive	常駐維持
+Setup needed	セットアップが必要です
+Enable accessibility service	ユーザー補助サービスを有効にする
+Needed to run back-tap actions	背面タップのアクションを実行するために必要です
+Gesture engine	ジェスチャーエンジン
+Enable Back Tap	背面タップを有効化
+Tap sensitivity: {0}%	タップ感度: {0}%
+Double tap action	ダブルタップのアクション
+Triple tap action	トリプルタップのアクション
+Contextual gates	コンテキスト制御
+Block when screen is off	画面オフ時は無効
+Block during a call	通話中は無効
+Block in pocket	ポケット内は無効
+Spectra backup saved	Spectra のバックアップを保存しました
+Backup failed: {0}	バックアップに失敗しました: {0}
+Settings restored	設定を復元しました
+Restore failed: {0}	復元に失敗しました: {0}
+Backup and setup	バックアップとセットアップ
+Back up settings	設定をバックアップ
+Save to a file	ファイルに保存
+Restore settings	設定を復元
+Load from a file	ファイルから読み込み
+Copy ADB grant command	ADB 許可コマンドをコピー
+Run it from a computer to grant permissions	パソコンから実行して権限を付与します
+ADB command	ADB コマンド
+Command copied	コマンドをコピーしました
+Shake for Torch	シェイクでライト
+Enable Shake Torch	シェイクでライトを有効化
+Shake device to toggle flashlight	端末を振ってフラッシュライトを切り替え
+Twist for Camera	ひねってカメラ
+Enable Twist Gesture	ひねってカメラを有効化
+Double wrist twist opens camera	手首を 2 回ひねってカメラを起動
+Gesture controls	ジェスチャーコントロール
+Proximity Guard	近接ガード
+Prevents accidental triggers	誤動作を防止します
+Sensitivity: {0}	感度: {0}
+Threshold (lower is more sensitive)	しきい値（小さいほど高感度）
+Audio & Haptics	オーディオと触覚
+Music & Light	音楽とライト
+Customization	カスタマイズ
+Visuals	ビジュアル
+System controls	システムコントロール
+Developer & Power	開発者と電源
+Requires Shizuku or ADB	Shizuku または ADB が必要
+Overlay	オーバーレイ
+Show floating FPS pill	フローティング FPS ピルを表示
+Mixed Audio	ミックスオーディオ
+Shizuku required	Shizuku が必要です
+Grant Shizuku permission	Shizuku の権限を許可
+Needed to change audio focus and mute apps	オーディオフォーカスの変更とアプリのミュートに必要です
+Actions	アクション
+Restore all	すべて復元
+Undo every mute and focus change	すべてのミュートとフォーカス変更を元に戻す
+SoundMaster is active	SoundMaster が有効です
+Do not unmute captured apps	キャプチャ中のアプリをミュート解除しない
+Loading apps	アプリを読み込み中
+Muted	ミュート中
+Granted	許可済み
+Not granted. Tap to set up	未許可。タップしてセットアップ
+Permissions	権限
+Post notifications	通知の投稿
+Microphone	マイク
+Accessibility service	ユーザー補助サービス
+Display over other apps	他のアプリの上に重ねて表示
+Notification listener	通知へのアクセス
+Usage access	使用状況へのアクセス
+Exact alarms	正確なアラーム
+Appearance	外観
+Light theme	ライトテーマ
+Dynamic colour	ダイナミックカラー
+Snow	スノー
+Live Actions	ライブアクション
+Status bar Live Updates instead of normal notifications	通常通知の代わりにステータスバーのライブアップデートを表示
+Block screenshots	スクリーンショットをブロック
+Allow external automation	外部オートメーションを許可
+Let Tasker and other apps trigger freeze and lock	Tasker などのアプリからフリーズとロックの実行を許可
+More	その他
+Back to Material 3	Material 3 に戻る
+All other settings are there for now	その他の設定は現在そちらにあります
+Sound effects	効果音
+Tap sounds	タップ音
+Switch and slider sounds	スイッチとスライダーの音
+Navigation sounds	ナビゲーション音
+Status sounds	ステータス音
+Expanded	展開済み
+Collapsed	折りたたみ済み
+Unpin	固定解除
+Pin	固定
+Tile actions	タイル操作
+Undo	元に戻す
+Equalizer	イコライザー
+Equalizer presets	イコライザープリセット
+{0} band level	{0} バンドレベル
+Off (0%)	オフ（0%）
+Mild (25%)	弱（25%）
+Medium (50%)	中（50%）
+High (75%)	強（75%）
+Max (100%)	最大（100%）
+Extra large	特大
+Flat	フラット
+Bass Boost	バスブースト
+Treble	高音
+Volume Booster	音量ブースター
+{0}% boost active	{0}% ブースト有効
+Enable Volume Booster	音量ブースターを有効にする
+Volume boost level {0} percent	音量ブーストレベル {0}%
+Volume boost presets	音量ブーストのプリセット
+Ask AI	AIに質問
+Freeze	凍結
+Clean cache	キャッシュを削除
+Quick actions	クイックアクション
+Flows	フロー
+Profiles	プロファイル
+Search	検索
+Christmas Gift	クリスマスギフト
+Use Aurora	Auroraを使う
+Keep my colours	今の色を維持
+From Spectra to you: the new Aurora colours. They are yours to keep, and you can apply them any time from Settings.	Spectraからの贈り物：新しいAuroraカラーです。ずっと使えて、いつでも設定から適用できます。
+Stacked	スタック
+Side by side	並べて表示
+Peak	ピーク
+Freeform	フリーフォーム
+Full screen	全画面
+Blur	ぼかし
+Tue, 1 Dec · 22°	12月1日(火) · 22°
+{0}/3 protections active	保護 {0}/3 件が有効
+ • App Lock off	 • アプリロック オフ
+ • No SOS contact	 • SOS連絡先なし
+Security Health: Strong	セキュリティ健全性：強固
+Security Health: {0}/3	セキュリティ健全性：{0}/3
+Shake, twist, tap and flip actions	シェイク、ツイスト、タップ、フリップ操作
+Equalizer, volume, sounds and vibration	イコライザー、音量、サウンド、バイブレーション
+Colors, blur, tiles and theme tools	カラー、ぼかし、タイル、テーマツール
+Screensaver, media lab, PiP and dimming	スクリーンセーバー、メディアラボ、PiP、減光
+Productivity	生産性
+Flows, studio, freezer and notifications	フロー、スタジオ、凍結、通知
+Cleaner, DPI, GPU, pixel saver and more	クリーナー、DPI、GPU、ピクセルセーバーなど
+Network	ネットワーク
+Wi-Fi, DNS, hotspot and signal	Wi-Fi、DNS、テザリング、電波
+Developer tools	開発者ツール
+Terminal, intents, patcher and Shizuku	ターミナル、インテント、パッチャー、Shizuku
+App & process control	アプリとプロセス管理
+Debloat, downgrade, kill and manage apps	不要アプリ削除、ダウングレード、強制終了、管理
+Audit, quarantine and intruder alerts	監査、隔離、侵入アラート
+Communication	コミュニケーション
+Fake calls	偽の着信
+Sensors & info	センサーと情報
+Battery, device info and benchmarks	バッテリー、端末情報、ベンチマーク
+Music & light	音楽とライト
+Beat-reactive light and level bars	ビートに反応するライトとレベルバー
+1 tweak	1件の調整
+Ask Spectra AI…	Spectra AIに質問…
+Send	送信
+Collapse {0}	{0}を折りたたむ
+Expand {0}	{0}を展開
+Crafted with Material 3 Expressive	Material 3 Expressive で制作
+Unfavorite	お気に入り解除
+Favorite	お気に入り
+More actions	その他の操作
+Studio	スタジオ
+Updates	アップデート
+Close search	検索を閉じる
+Expressive	エクスプレッシブ
+Impact	インパクト
+Airy	エアリー
+Circle	円形
+Sunny	サニー
+Ghostish	ゴースト
+Square	正方形
+Cookie 4-Sided	クッキー(4辺)
+Cookie 7-Sided	クッキー(7辺)
+Cookie 9-Sided	クッキー(9辺)
+Cookie 12-Sided	クッキー(12辺)
+Clover 4-Leaf	四つ葉のクローバー
+Clover 8-Leaf	八つ葉のクローバー
+Soft Burst	ソフトバースト
+Puffy	パフィー
+Puffy Diamond	パフィーダイヤ
+Burst	バースト
+Slanted	スラント
+Arch	アーチ
+Very Sunny	ベリーサニー
+Pentagon	五角形
+Diamond	ひし形
+Tonal Spot	トーナルスポット
+Vibrant	ビブラント
+Search…	検索…
+Pick Accent Color	アクセントカラーを選択
+Apply	適用
+Full Picker	詳細ピッカー
+Auto (Best)	自動（最適）
+In-App	アプリ内
+Category	カテゴリ
+Toggle & Keep-Alive	切り替えと常駐維持
+Enable or disable any Accessibility Service via WRITE_SECURE_SETTINGS or Shizuku, and pin services to Keep-Alive.	WRITE_SECURE_SETTINGSまたはShizukuで任意のユーザー補助サービスを有効・無効にし、常駐維持に固定します。
+ Enforce Keep-Alive ({0})	常駐維持を強制 ({0})
+Installed Services	インストール済みサービス
+No accessibility services found.	ユーザー補助サービスが見つかりませんでした。
+Keep-Alive On	常駐維持オン
+Pin Keep-Alive	常駐維持に固定
+That activity is no longer installed	そのアクティビティはもうインストールされていません
+Activity Studio	アクティビティスタジオ
+Launch any activity, even hidden ones	非表示のものを含む任意のアクティビティを起動
+Private activities need Shizuku	プライベートなアクティビティにはShizukuが必要です
+Public ones launch without it.	パブリックなものはShizukuなしで起動できます。
+Grant	許可する
+Favorites	お気に入り
+Recents	最近使用
+Private · 	プライベート · 
+Launch	起動
+Show system apps	システムアプリを表示
+Nothing here yet.	ここにはまだ何もありません。
+Confirm the shortcut on your home screen	ホーム画面でショートカットを確定してください
+Your launcher does not support this	お使いのランチャーはこの機能に対応していません
+Activity	アクティビティ
+Copied	コピーしました
+Share launch command	起動コマンドを共有
+Shortcut name	ショートカット名
+Action	アクション
+Data URI	データURI
+MIME type	MIMEタイプ
+Extras: key=value, int:/long:/bool:	エクストラ：key=value, int:/long:/bool:
+Shortcut	ショートカット
+Copy name	名前をコピー
+Share command	コマンドを共有
+Free up storage	ストレージの空きを増やす
+Which apps use the most space?	容量を一番使っているアプリは？
+Clear app caches safely	アプリのキャッシュを安全に削除
+What drains my battery?	バッテリーを消費している原因は？
+Which apps run in the background?	バックグラウンドで動いているアプリは？
+Suggest battery-saving tweaks	省電力の調整を提案して
+Freeze apps I don't use	使っていないアプリを凍結
+List apps I haven't opened in a while	しばらく開いていないアプリを一覧表示
+Which apps have risky permissions?	リスクのある権限を持つアプリは？
+Make animations faster	アニメーションを速くする
+Show my display settings	ディスプレイ設定を表示
+Suggest a smoother display setup	より滑らかなディスプレイ設定を提案して
+Give me a device health summary	端末の健全性の概要を教えて
+How much RAM is free?	RAMの空き容量はどのくらい？
+What Android version and patch am I on?	Androidのバージョンとパッチは？
+Thinking…	思考中…
+Reading your device…	端末を読み取り中…
+Checking settings…	設定を確認中…
+Putting it together…	まとめています…
+Action log	操作ログ
+AI settings	AI設定
+End trusted session	信頼セッションを終了
+Ended by you	あなたによって終了
+Trust	信頼
+Start trusted session	信頼セッションを開始
+Start trusted session?	信頼セッションを開始しますか？
+Start	開始
+Reversible actions run without asking until the session ends. Destructive actions always ask. The session ends on timer, when you leave the app, if Shizuku or ADB disconnects, or after 3 failed calls.	セッション終了まで、元に戻せる操作は確認なしで実行されます。破壊的な操作は常に確認を求めます。セッションはタイマー満了、アプリ離脱、ShizukuまたはADBの切断、または3回の呼び出し失敗で終了します。
+Send chats to {0}?	{0}にチャットを送信しますか？
+I agree	同意する
+Your messages, and any device information the assistant reads for you, are sent to the provider you chose using your own API key. Spectra has no server in between. You can revoke this by clearing AI data.	メッセージと、アシスタントが読み取った端末情報は、ご自身のAPIキーを使って選択したプロバイダーに送信されます。Spectraは中間にサーバーを持ちません。AIデータを消去することでいつでも取り消せます。
+Add your API key to start.	開始するにはAPIキーを追加してください。
+Add key	キーを追加
+Shizuku isn't running. The assistant can chat, but can't read or change the system.	Shizukuが実行されていません。チャットはできますが、システムの読み取りや変更はできません。
+Answer without tools	ツールなしで回答
+Change model	モデルを変更
+Top up	チャージ
+Allow destructive action?	破壊的な操作を許可しますか？
+Allow this action?	この操作を許可しますか？
+Arguments: {0}	引数：{0}
+Allow once	今回のみ許可
+No actions yet.	まだ操作履歴はありません。
+Undone.	元に戻しました。
+Undo failed: {0}	元に戻せませんでした：{0}
+Provider	プロバイダー
+API key	APIキー
+Key saved	キーを保存しました
+Encrypted on this device and excluded from backups	この端末で暗号化され、バックアップから除外されます
+Remove key	キーを削除
+Could not remove the key.	キーを削除できませんでした。
+Replace key	キーを置き換え
+Paste your key	キーを貼り付け
+Save	保存
+Get key	キーを取得
+Model	モデル
+Spectra AI needs a model with tool calling. Browse models to see which ones support it.	Spectra AIにはツール呼び出し対応のモデルが必要です。対応モデルはモデル一覧で確認できます。
+This model can't use tools, so Spectra AI can only chat with it	このモデルはツールを使えないため、Spectra AIはチャットのみ利用できます
+Selected	選択済み
+No models returned.	モデルが返されませんでした。
+Could not fetch models.	モデルを取得できませんでした。
+Fetching…	取得中…
+Browse models	モデルを閲覧
+Show {0}	{0}を表示
+Trust session	信頼セッション
+Default duration	デフォルトの時間
+End when app goes to background	アプリがバックグラウンドに移ったら終了
+Access	アクセス
+Full shell access	フルシェルアクセス
+Lets the AI propose raw shell commands. Each one is checked against a denylist and needs your approval.	AIが生のシェルコマンドを提案できるようになります。各コマンドは拒否リストと照合され、あなたの承認が必要です。
+Share screen and notifications with AI	画面と通知をAIと共有
+Off by default. Lets the AI read your screen and notifications, tap and type, and take screenshots (vision models). Content is sent to your provider.	デフォルトはオフです。AIが画面や通知の読み取り、タップ、入力、スクリーンショット撮影（ビジョンモデル）を行えるようになります。内容はプロバイダーに送信されます。
+Data	データ
+View action log	操作ログを表示
+Recent tool calls, with undo where possible	最近のツール呼び出し（可能な場合は元に戻せます）
+Clear chat	チャットを消去
+Clear all AI data	すべてのAIデータを消去
+Removes saved keys, settings and the action log	保存されたキー、設定、操作ログを削除します
+Enable full shell access?	フルシェルアクセスを有効にしますか？
+The AI will be able to propose any shell command with Shizuku or ADB privileges. A wrong command can break your device or lose data. Every command is shown in full and needs your approval, even in a trusted session.	AIがShizukuまたはADB権限で任意のシェルコマンドを提案できるようになります。誤ったコマンドは端末の故障やデータ損失を招く可能性があります。すべてのコマンドは全文が表示され、信頼セッション中でも承認が必要です。
+Are you sure?	よろしいですか？
+Enable shell access	シェルアクセスを有効にする
+Spectra blocks the most dangerous commands, but no filter is perfect. Read every command on the approval card before you tap Allow, and deny anything you do not understand. You can turn this off at any time.	Spectraは最も危険なコマンドをブロックしますが、完璧なフィルターはありません。「許可」をタップする前に承認カード上のコマンドをすべて読み、理解できないものは拒否してください。この設定はいつでもオフにできます。
+Share screen with AI?	画面をAIと共有しますか？
+The AI will be able to read the text on your screen and your recent notifications, send screenshots, and tap or type in other apps. Everything it reads is sent to your chosen provider. It never taps inside Spectra, system dialogs or permission prompts. Do not enable this while sensitive content, such as banking or messages, is on screen.	AIが画面のテキストや最近の通知の読み取り、スクリーンショットの送信、他アプリでのタップや入力を行えるようになります。読み取った内容はすべて選択したプロバイダーに送信されます。Spectra内やシステムダイアログ、権限プロンプト内はタップしません。銀行アプリやメッセージなど機密情報が表示されている間は有効にしないでください。
+Clear all AI data?	すべてのAIデータを消去しますか？
+Saved API keys and every AI setting will be removed from this device.	保存されたAPIキーとすべてのAI設定がこの端末から削除されます。
+Tools	ツール
+Free	無料
+All	すべて
+Works with Spectra AI	Spectra AIで動作
+Chat only	チャットのみ
+Choose a model	モデルを選択
+{0} · {1} models	{0} · {1} モデル
+{0} · {1} of {2} models	{0} · {2} 件中 {1} モデル
+Filter by name or ID	名前またはIDで絞り込み
+No models match this filter.	この条件に一致するモデルはありません。
+CAMERA	カメラ
+LOCATION	位置情報
+CONTACTS	連絡先
+STORAGE	ストレージ
+MEDIA	メディア
+{0} · v{1} ({2} MB)\n\nPermissions ({3}, {4} sensitive):\n	{0} · v{1} ({2} MB)\n\n権限 ({3} 件、機密 {4} 件)：\n
+None declared	宣言なし
+Saved to Downloads/Spectra/	Downloads/Spectra/ に保存しました
+Failed to extract APK	APKの抽出に失敗しました
+Extract APK	APKを抽出
+APK & Permission Auditor	APKと権限の監査
+{0} user apps scanned	{0} 件のユーザーアプリをスキャン済み
+APK Extractor & Auditor	APK抽出と監査
+Audit sensitive permissions and export clean base APKs to Downloads/Spectra	機密権限を監査し、クリーンなベースAPKをDownloads/Spectraに書き出します
+Filter apps by name or package…	アプリ名またはパッケージ名で絞り込み…
+Installed Apps ({0})	インストール済みアプリ ({0})
+{0} sensitive perms · {1} MB · v{2}	機密権限 {0} · {1} MB · v{2}
+Inspect	調査
+Local Privacy Audit	ローカルプライバシー監査
+Apps are sorted by sensitive permission count (Camera, Mic, Location, Contacts, SMS). Tap Inspect to view permissions or export the APK.	アプリは機密権限（カメラ、マイク、位置情報、連絡先、SMS）の数順に並んでいます。「調査」をタップして権限の確認やAPKの書き出しができます。
+App Icon	アプリアイコン
+Launcher icon	ランチャーアイコン
+Seasonal icons	季節のアイコン
+Christmas 20 Dec–1 Jan, Winter 1–19 Dec & 2 Jan–end Feb	クリスマス 12月20日〜1月1日、冬 12月1〜19日 & 1月2日〜2月末
+Icons follow your Material You wallpaper colors. Turn on “Themed icons” in your launcher to use the monochrome style. Some launchers take a few seconds to refresh.	アイコンはMaterial Youの壁紙カラーに連動します。モノクロスタイルを使うにはランチャーで「テーマアイコン」をオンにしてください。反映に数秒かかるランチャーもあります。
+Hide changelog	変更履歴を隠す
+Show changelog	変更履歴を表示
+This release came without notes.	このリリースにはノートがありません。
+Check for updates	アップデートを確認
+v{0} · update available	v{0} · アップデートあり
+v{0} · up to date	v{0} · 最新です
+v{0} · downloading	v{0} · ダウンロード中
+v{0} · installing	v{0} · インストール中
+v{0} · permission needed	v{0} · 権限が必要です
+v{0} · couldn't update	v{0} · 更新できませんでした
+v{0} · checking…	v{0} · 確認中…
+Update to v{0}	v{0} に更新
+Update now	今すぐ更新
+Downloading v{0}	v{0} をダウンロード中
+Installing v{0}	v{0} をインストール中
+Spectra will close and reopen when the update is done.	更新が完了すると、Spectraは一度閉じて再起動します。
+v{0} is downloaded and checked. Android needs your OK once before an app can install its own updates.	v{0} のダウンロードと検証が完了しました。アプリが自身のアップデートをインストールするには、一度だけAndroidの許可が必要です。
+Update didn't finish	更新が完了しませんでした
+Try again	再試行
+You're on the latest version	最新バージョンです
+What's new	新機能
+What's in this version	このバージョンの内容
+Automatic updates	自動アップデート
+Check automatically	自動的に確認
+Look for new Spectra releases in the background	バックグラウンドでSpectraの新しいリリースを確認
+Install automatically	自動的にインストール
+Downloads and installs new versions silently with Shizuku	Shizukuを使って新バージョンをサイレントにダウンロード・インストール
+Downloads new versions and installs them without opening a page	画面を開かずに新バージョンをダウンロードしてインストール
+Wi-Fi only	Wi-Fiのみ
+Don't download updates on mobile data	モバイルデータ通信ではアップデートをダウンロードしない
+Join beta program	ベータプログラムに参加
+Receive early beta builds before stable release	安定版より先に早期ベータビルドを受け取る
+Check every	確認間隔
+How often Spectra looks for updates	Spectraがアップデートを確認する頻度
+Allow installing updates	アップデートのインストールを許可
+Needed once so Spectra can replace itself	Spectraが自身を更新するために一度だけ必要です
+Join beta program?	ベータプログラムに参加しますか？
+Beta builds include unfinished features and may be unstable.	ベータビルドには未完成の機能が含まれており、不安定な場合があります。
+If you leave the beta program later, Android cannot downgrade to an older stable version without uninstalling Spectra and losing your data. Back up your settings first.	後でベータプログラムを離脱する場合、Spectraをアンインストールしてデータを失わずに古い安定版へダウングレードすることはできません。先に設定をバックアップしてください。
+Join beta	ベータに参加
+ARCore installed	ARCoreをインストールしました
+Confirm the install in the system prompt	システムプロンプトでインストールを確定してください
+Install failed: {0}	インストールに失敗しました：{0}
+ARCore Checker	ARCoreチェッカー
+ARCore checks & install	ARCoreの確認とインストール
+ARCore on this phone	この端末のARCore
+Checking your hardware...	ハードウェアを確認中…
+Hardware is capable and ARCore is installed	ハードウェアは対応しており、ARCoreはインストール済みです
+Hardware looks capable. ARCore is not installed	ハードウェアは対応していそうです。ARCoreは未インストールです
+Required hardware is missing. ARCore cannot work here	必要なハードウェアがありません。この端末ではARCoreは動作しません
+Checking	確認中
+Capable	対応
+Not capable	非対応
+Device checks	端末チェック
+Install ARCore APK	ARCore APKをインストール
+Pick an ARCore APK from your storage	ストレージからARCore APKを選択
+Remove current ARCore	現在のARCoreを削除
+Needed first if the new APK is signed differently	新しいAPKの署名が異なる場合、先に削除が必要です
+Open Play Store page	Playストアのページを開く
+Official Google Play Services for AR	公式 Google Play 開発者サービス（AR）
+Re-check	再チェック
+Run the checks again	チェックをもう一度実行
+How this works	仕組み
+Google decides which phones are supported with a list on its servers, and ADB or Shizuku cannot change it. If your hardware checks pass, an ARCore build that you choose and trust may run AR apps on a phone Google did not list. Spectra does not include or download ARCore. Results vary by phone and Google can block them. Silent removal needs Shizuku; otherwise Android asks you to confirm.	Googleはサーバー上のリストで対応端末を決定しており、ADBやShizukuでは変更できません。ハードウェアチェックに合格すれば、信頼できるARCoreビルドで非対応端末でもARアプリが動く場合があります。SpectraはARCoreを含んだりダウンロードしたりしません。結果は端末によって異なり、Googleによりブロックされることがあります。サイレント削除にはShizukuが必要で、ない場合はAndroidの確認画面が出ます。
+Good	良好
+Overheating	過熱
+Dead	故障
+Over Voltage	過電圧
+Cold	低温
+Full	満充電
+Discharging	放電中
+Not Charging	充電していません
+AC Adapter	ACアダプター
+Unplugged	未接続
+{0} mAh remaining	残り {0} mAh
+Battery Health	バッテリー健全性
+Health: {0} · {1}	健全性：{0} · {1}
+Battery Details	バッテリー詳細
+Charge Level	充電レベル
+Peak {0} W	ピーク {0} W
+Maximum Capacity (Shizuku)	最大容量 (Shizuku)
+Maximum Capacity	最大容量
+Estimated battery health vs design	設計容量に対する推定バッテリー健全性
+Kernel Nodes Restricted	カーネルノードが制限されています
+Shizuku Recommended	Shizukuを推奨
+This kernel does not expose charge_full / charge_full_design.	このカーネルは charge_full / charge_full_design を公開していません。
+Grant Shizuku permission to read kernel charge_full, design capacity, and cycle count.	カーネルの charge_full、設計容量、サイクル数を読み取るにはShizuku権限を許可してください。
+OEM Battery Data	OEMバッテリーデータ
+OEM Data Unavailable	OEMデータは利用不可
+Grant Shizuku to read full dumpsys battery diagnostics.	完全な dumpsys battery 診断を読み取るにはShizukuを許可してください。
+Keep Battery Healthy	バッテリーを長持ちさせるには
+Stay between 20–80% charge, avoid overnight charging, and keep temperature below 35°C for maximum battery lifespan.	バッテリー寿命を最大限に保つため、充電残量を20〜80%に保ち、夜間の充電を避け、温度を35°C未満に保ちましょう。
+Delete {0} items?	{0} 件の項目を削除しますか？
+Freed {0} from {1} items	{1} 件から {0} を解放しました
+ ({0} could not be removed)	 ({0} 件は削除できませんでした)
+This permanently removes {0} of files. Review each group first if unsure; anything on your whitelist is skipped.	{0} 分のファイルを完全に削除します。不安な場合は各グループを先に確認してください。ホワイトリストの項目はスキップされます。
+\n\nOrphaned app folders can hold saves or downloads of apps you removed earlier.	\n\n孤立したアプリフォルダには、以前に削除したアプリのセーブデータやダウンロードが含まれていることがあります。
+{0} items • {1}	{0} 件 • {1}
+Keep	残す
+Whitelist & custom rules	ホワイトリストとカスタムルール
+/storage/emulated/0/DCIM or Backups	/storage/emulated/0/DCIM または Backups
+Remove	削除
+Add to whitelist	ホワイトリストに追加
+Matched against the path inside shared storage	共有ストレージ内のパスに対して照合されます
+Invalid regex	無効な正規表現
+Add rule	ルールを追加
+Cache Cleaner	キャッシュクリーナー
+Clear app caches via Shizuku	Shizukuでアプリのキャッシュを削除
+Logs, temp files & leftovers	ログ、一時ファイル、残骸
+Search apps…	アプリを検索…
+App cache	アプリキャッシュ
+Junk files	ジャンクファイル
+ • {0} failed	 • {0} 件失敗
+Nothing was cleared	何も削除されませんでした
+{0} of cache	キャッシュ {0}
+{0} free of {1}	{1} 中 {0} 空き
+Shizuku Ready	Shizuku準備完了
+Shizuku Needed	Shizukuが必要
+Get Shizuku	Shizukuを入手
+Shizuku required to clean	削除にはShizukuが必要です
+Start Shizuku and grant Spectra permission. Sizes may be incomplete until Usage Access or Shizuku is available.	Shizukuを起動してSpectraに権限を許可してください。使用状況へのアクセスまたはShizukuが使えるまでサイズは不完全な場合があります。
+Clearing {0}/{1}…	{0}/{1} を削除中…
+Clearing…	削除中…
+Clear {0} selected	選択した {0} 件を削除
+Clean all caches	すべてのキャッシュを削除
+Clean status	削除ステータス
+Clean finished	削除完了
+With cache	キャッシュあり
+User apps	ユーザーアプリ
+System apps	システムアプリ
+Selection	選択
+Select all ({0} apps)	すべて選択 ({0} アプリ)
+{0} selected • leave empty to clean everything	{0} 件選択中 • 空にするとすべて削除
+Scanning… {0} found	スキャン中… {0} 件発見
+{0} of junk	ジャンク {0}
+{0} items in {1} groups	{1} グループに {0} 件
+Logs, temp files, ad leftovers and empty folders	ログ、一時ファイル、広告の残骸、空フォルダ
+Access needed	アクセスが必要です
+All files access	すべてのファイルへのアクセス
+Spectra needs it to find and remove junk on shared storage. Nothing is deleted until you confirm.	共有ストレージ上のジャンクを検出・削除するために必要です。確認するまで何も削除されません。
+Rescan	再スキャン
+Scan	スキャン
+Cleaning…	削除中…
+Clean {0}	{0} を削除
+Junk cleaned	ジャンクを削除しました
+Nothing to clean	削除するものはありません
+No junk matched your current rules.	現在のルールに一致するジャンクはありませんでした。
+{0} items • {1} • tap to review	{0} 件 • {1} • タップして確認
+What to scan	スキャン対象
+Protect paths, add your own regex rules	パスを保護し、独自の正規表現ルールを追加
+Automation	自動化
+Manual only	手動のみ
+Clean daily	毎日削除
+While idle and battery not low	アイドル中かつバッテリー残量が十分あるとき
+Clean weekly	毎週削除
+Also trim app caches	アプリキャッシュも整理
+Scheduled runs call trim-caches when Shizuku is on	Shizukuがオンのとき、スケジュール実行で trim-caches を呼び出します
+Clear clipboard after cleaning	削除後にクリップボードを消去
+Android may ignore this while Spectra is in the background	Spectraがバックグラウンドにある間、Androidはこの操作を無視する場合があります
+{0} tweaks · {1}	{0} 件の調整 · {1}
+Now: {0}% · Limit: {1}%	現在：{0}% · 上限：{1}%
+Battery Health Guard	バッテリー保護ガード
+UNPLUG NOW — Target {0}% reached	今すぐ抜いてください — 目標の {0}% に達しました
+Armed at {0}%	{0}% で待機中
+Stop alarm	アラームを停止
+Current Battery Level	現在のバッテリー残量
+Limit reached — unplug charger	上限に達しました — 充電器を抜いてください
+Charging toward {0}%	{0}% まで充電中
+Enable Charge Limit Alarm	充電上限アラームを有効にする
+Alarm + notification at set %	設定した % でアラームと通知を鳴らす
+50% – 100% (80% ideal)	50%〜100%（80%が理想）
+Repeat Alarm	アラームを繰り返す
+Keep playing until phone is unplugged	充電器を抜くまで鳴らし続ける
+Alarm Sound	アラーム音
+Custom Ringtone	カスタム着信音
+Default alarm ringtone	デフォルトのアラーム音
+Custom file	カスタムファイル
+Browse	参照
+Reset Ringtone	着信音をリセット
+Use system default alarm	システムのデフォルトアラームを使用
+Preview Alarm	アラームをプレビュー
+Send test notification and vibration	テスト通知とバイブレーションを送信
+Preview	プレビュー
+Charge Alarm Test	充電アラームのテスト
+This is how the alarm looks when battery hits the limit.	バッテリーが上限に達したときのアラームの見え方です。
+Battery Health Tip	バッテリー保護のヒント
+Keeping battery between 20–80% can almost double total battery lifespan. Charging to 100% regularly degrades capacity faster.	バッテリー残量を20〜80%に保つと、寿命がほぼ2倍になります。常に100%まで充電すると容量の劣化が早まります。
+Charging Animation	充電アニメーション
+Expressive plug-in overlay	エクスプレッシブな接続オーバーレイ
+Shows expressive animation when charger connects	充電器を接続したときにリッチなアニメーションを表示
+Overlay Permission Required	オーバーレイ権限が必要です
+Display Over Other Apps must be granted for the animation to appear.	アニメーションを表示するには「他のアプリの上に重ねて表示」を許可する必要があります。
+Live Preview	ライブプレビュー
+Test on screen	画面でテスト
+Animation Controls	アニメーション設定
+Enable Charging Animation	充電アニメーションを有効にする
+Show animation overlay when charger is connected	充電器の接続時にアニメーションオーバーレイを表示
+Display Duration	表示時間
+0s = Until unplugged	0秒 = 抜くまで表示
+Until unplugged	抜くまで表示
+Show Battery Percentage	バッテリー残量を表示
+Display current % inside the animation	アニメーション内に現在の % を表示
+Show Charging Details	充電の詳細を表示
+Charging speed, watts, time to full and temperature	充電速度、ワット数、満充電までの時間、温度
+Animation Style	アニメーションスタイル
+Animation Color	アニメーションカラー
+Use Dynamic Color	ダイナミックカラーを使用
+Match your wallpaper colors instead of a custom color	カスタムカラーの代わりに壁紙の色に合わせる
+Behavior	動作
+Tap or Swipe Up to Dismiss	タップまたは上にスワイプして閉じる
+Full-screen styles only. The Pill never blocks touches.	全画面スタイルのみ。ピル表示はタッチを妨げません。
+Only When Screen Is On	画面オン時のみ
+If you plug in with the screen off, show it when you wake the phone	画面オフで接続した場合、スリープ解除時に表示します
+Haptic Feedback	触覚フィードバック
+A short tick when the animation appears	アニメーション表示時に短い振動を鳴らす
+Show on Lock Screen	ロック画面に表示
+When the phone is locked, shows a full-screen version above the lock screen. It never unlocks the phone.	ロック中はロック画面の上に全画面版を表示します。ロックが解除されることはありません。
+Battery Impact	バッテリーへの影響
+The animation runs briefly (default 4 seconds), stops when you unplug or turn the screen off, and uses minimal battery.	アニメーションは短時間（デフォルト4秒）だけ動作し、抜くか画面オフで停止するためバッテリー消費は最小限です。
+Classic	クラシック
+Space	スペース
+Ocean	オーシャン
+SW	南西
+NW	北西
+Sensor Lab	センサーラボ
+Orientation & Level	傾きと水平器
+Level	水平
+Tilted	傾いています
+High Interference	強い干渉
+Moderate	中程度
+No reading	読み取りなし
+3-Axis Magnetometer	3軸磁気センサー
+Magnetic Field Strength ({0})	磁場強度 ({0})
+Acoustic Decibel Meter	音響デシベル計
+Live Sound Level (dB)	リアルタイム音量 (dB)
+Tap to measure ambient noise	タップして周囲の騒音を測定
+Ambient Noise	周囲の騒音
+Calibration	キャリブレーション
+Move your phone in a figure-8 pattern to calibrate. Keep away from metal objects for accurate readings.	端末を8の字に動かして調整してください。正確な値を得るため金属から離してください。
+Android 15 Control Center	Android 15 コントロールセンター
+Android 17 Control Center	Android 17 コントロールセンター
+Live-blur quick settings that replace the system shade	システムシェードを置き換えるライブブラーのクイック設定
+Accessibility Service Required	ユーザー補助サービスが必要です
+Hosts the overlay, detects the system shade and handles the Back gesture.	オーバーレイの表示、システムシェードの検出、戻るジェスチャーを処理します。
+Open Control Center	コントロールセンターを開く
+Enable Control Center	コントロールセンターを有効にする
+Swipe down to open it instead of the system shade	下にスワイプしてシステムシェードの代わりに開く
+Hide system shade (Shizuku)	システムシェードを非表示 (Shizuku)
+Disables the stock shade while unlocked so it never flashes	ロック解除中は標準シェードを無効化し、一瞬表示されるのを防ぎます
+Allow on Lock Screen	ロック画面で許可
+Off keeps the system shade while the device is locked	オフにするとロック中はシステムシェードを使用します
+Style	スタイル
+Swipe Zone	スワイプ領域
+Side	サイド
+Swipe down on the left half for notifications, on the right half for the Control Center.	左半分を下スワイプで通知、右半分でコントロールセンターを開きます。
+Split	分割
+Width {0}%	幅 {0}%
+Advanced & Diagnostics	詳細設定と診断
+Edge zone tuning, Shizuku pass-through, and live debug stats	エッジ領域の調整、Shizukuパススルー、ライブデバッグ統計
+Cover System Quick Settings	システムのクイック設定を覆う
+Closes the system shade the moment it appears and opens this one	システムシェードが出た瞬間に閉じてこちらを開きます
+Edge Swipe Zone	エッジスワイプ領域
+A thin strip at the top of the screen that follows your finger	指の動きを追従する画面上端の細い帯
+Pass-through touch (Shizuku)	パススルータッチ (Shizuku)
+Reads top-edge pulls without an overlay; falls back to edge zone if unavailable	オーバーレイなしで上端プルを検出します（使えない場合はエッジ領域にフォールバック）
+Zone height {0}% of status bar	領域の高さ：ステータスバーの {0}%
+Shade keyword (optional)	シェードのキーワード（任意）
+Only if your language or OEM labels the system shade differently	言語やOEMによりシステムシェードのラベルが異なる場合のみ指定
+added	追加済み
+not added	未追加
+, unmapped={0}	, 未対応={0}
+Theme	テーマ
+Live blur is enabled ({0}).	ライブブラーが有効です ({0})。
+Window blur is disabled in system developer options, so a static blurred screenshot is used.	システムの開発者向けオプションでウィンドウブラーが無効なため、静止画のぼかしスクリーンショットを使用しています。
+Blur {0} dp	ぼかし {0} dp
+Dim {0}%	暗さ {0}%
+Dynamic Monet Colors	ダイナミックMonetカラー
+Follow your wallpaper colors	壁紙の色に合わせる
+Tick on taps, drags and reorder	タップ、ドラッグ、並べ替え時に振動
+Volume Slider	音量スライダー
+Show a media volume slider under brightness	明るさの下にメディア音量スライダーを表示
+Media Card	メディアカード
+Now playing with controls (needs notification access)	再生中の情報と操作（通知アクセスが必要）
+Custom Accent Color	カスタムアクセントカラー
+Tile Permissions	タイルの権限
+Shizuku / ADB ready	Shizuku / ADB 準備完了
+Shizuku not connected	Shizuku未接続
+Lets Wi-Fi, Bluetooth, mobile data, airplane mode, location and more toggle exactly like the system.	Wi-Fi、Bluetooth、モバイルデータ、機内モード、位置情報などをシステムと同様に切り替えられます。
+Set up	セットアップ
+Modify system settings granted	システム設定の変更を許可済み
+Modify system settings needed	システム設定の変更が必要
+Live brightness, auto-rotate and font scale.	リアルタイムの明るさ、自動回転、フォントサイズ。
+Do Not Disturb access granted	サイレントモードへのアクセス許可済み
+Do Not Disturb access needed	サイレントモードへのアクセスが必要
+Needed for the Do Not Disturb tile without Shizuku.	ShizukuなしでDNDタイルを使うために必要です。
+Notification access granted	通知アクセス許可済み
+Notification access needed	通知アクセスが必要
+Lets the media card read the current player.	メディアカードで現在のプレイヤーを読み取ります。
+Notification access granted via Shizuku	Shizuku経由で通知アクセスを許可済み
+System Quick Settings list was empty or unavailable.	システムのクイック設定リストが空か利用できません。
+Could not read system Quick Settings (connect Shizuku or grant permission).	システムのクイック設定を読み取れませんでした（Shizukuを接続するか権限を許可してください）。
+No supported Quick Settings tiles matched ({0}).	対応するクイック設定タイルが一致しませんでした ({0})。
+ +{0} more	 他 +{0} 件
+Copied {0} tiles via {1}: {2}{3}	{1}経由で {0} 個のタイルをコピーしました：{2}{3}
+Copy tiles from system Quick Settings	システムのクイック設定からタイルをコピー
+Use this layout for system Quick Settings	このレイアウトをシステムのクイック設定に適用
+Reset tile layouts	タイルレイアウトをリセット
+Replace system Quick Settings tiles?	システムのクイック設定タイルを置き換えますか？
+Replace	置き換え
+None of these tiles exist in system Quick Settings	これらのタイルはいずれもシステムのクイック設定に存在しません
+ - undo or restore it in System Tuner	 - システムチューナーで元に戻すか復元できます
+Writes this Control Center layout to Android's own tile list (sysui_qs_tiles). Spectra-only tiles (lock, power, Private DNS) are skipped. Your current system list is backed up first. Samsung, Xiaomi and ColorOS may keep their own list and ignore this.	このコントロールセンターのレイアウトを Android のタイル一覧（sysui_qs_tiles）に書き込みます。Spectra 専用タイル（ロック、電源、プライベート DNS）はスキップされます。現在のシステム一覧は最初にバックアップされます。Samsung、Xiaomi、ColorOS では独自のリストを使用し、この設定が無視される場合があります。
+Keep Screen On	画面を常にオン
+Wake-lock tile to inhibit display sleep	画面のスリープを防ぐウェイク・ロック用タイル
+Toggle face-down Do Not Disturb	伏せてサイレント（DND）を切り替え
+Toggle media gain booster	メディアゲインブースターを切り替え
+Focus Soundscapes	集中サウンドスケープ
+Start or stop offline noise & binaural beats	オフラインのノイズとバイノーラルビートを開始または停止
+Switch Vulkan / OpenGL in one tap (Shizuku)	ワンタップで Vulkan / OpenGL を切り替え（Shizuku）
+Toggle shake-for-flashlight gesture	振ってライト点灯ジェスチャーを切り替え
+Toggle twist-to-launch camera gesture	手首をひねってカメラ起動ジェスチャーを切り替え
+Toggle virtual display PiP via Shizuku	Shizuku 経由で仮想ディスプレイ PiP を切り替え
+Toggle system-wide mono audio via Shizuku	Shizuku 経由でシステム全体のモノラル音声を切り替え
+Toggle touch feedback dots via Shizuku	Shizuku 経由でタップ表示のドットを切り替え
+Trim app caches via Shizuku	Shizuku 経由でアプリのキャッシュを削除
+{0} added to Quick Settings	{0} をクイック設定に追加しました
+{0} is already in Quick Settings	{0} は既にクイック設定にあります
+Dismissed or not added	キャンセルされたか、追加されませんでした
+Swipe down twice → Edit tiles → drag {0}	2 回下にスワイプ → タイルの編集 → {0} をドラッグ
+Custom QS Tiles	カスタム QS タイル
+Spectra Quick Settings controls	Spectra クイック設定コントロール
+Quick Settings Tiles	クイック設定タイル
+Spectra-exclusive tiles for your notification shade	通知シェード用の Spectra 専用タイル
+{0} of {1} active	{1} 件中 {0} 件が有効
+QS Settings	QS 設定
+Add to Quick Settings	クイック設定に追加
+Add	追加
+Enable / Disable Tile Components	タイルコンポーネントの有効 / 無効
+Visible in QS editor	QS エディターに表示
+Hidden from QS editor	QS エディターから非表示
+M3E Home Widgets	M3E ホームウィジェット
+Spectra Widgets	Spectra ウィジェット
+Add and customise home screen widgets	ホーム画面ウィジェットを追加・カスタマイズ
+One-Tap Add (Android 13+)	ワンタップ追加（Android 13 以降）
+Tap Add on any tile to pin it directly to your Quick Settings panel, or toggle components off to keep your QS editor uncluttered.	各タイルの「追加」をタップするとクイック設定パネルに直接ピン留めできます。不要なコンポーネントをオフにすれば、QS エディターをすっきり保てます。
+Couldn't import: use an audio file under 5 MB	インポートできませんでした: 5 MB 未満の音声ファイルを使用してください
+Custom Sounds	カスタムサウンド
+Lock, tap and power audio	ロック、タップ、電源の音声
+Accessibility required	ユーザー補助が必要です
+Tap, lock and unlock sounds need the Accessibility Service.	タップ音、ロック音、ロック解除音にはユーザー補助サービスが必要です。
+Play in silent and vibrate	サイレント・マナーモード時も再生
+Off: event sounds follow your ringer mode	オフ: イベント音は着信モードに従います
+Your own file	カスタムファイル
+Built-in: {0}	内蔵: {0}
+Pick an audio file, up to 5 MB	5 MB までの音声ファイルを選択
+Exported debloat backup	不要アプリ削除のバックアップをエクスポートしました
+Could not write the file	ファイルを書き込めませんでした
+Could not read that file	そのファイルを読み込めませんでした
+Disabled apps stay on the device and can be switched back on at any time.	無効化したアプリは端末に残り、いつでも再度有効にできます。
+Apps are removed for your user only. System apps stay on the device and can be restored; user-installed apps lose their data.	アプリは現在のユーザーからのみ削除されます。システムアプリは端末に残り復元できますが、ユーザーインストールアプリはデータが削除されます。
+{0} {1} Expert or Unsafe: removing them can break calls, boot or the UI.	{0} 件{1} Expert または Unsafe です。削除すると通話、起動、UI に不具合が生じる可能性があります。
+is	は
+are	は
+ {0} could stop the phone from booting. Export a backup first.	 {0} を削除すると端末が起動しなくなる可能性があります。先にバックアップをエクスポートしてください。
+Other active apps rely on some of these:	他の有効なアプリがこれらのいくつかに依存しています:
+• {0} is needed by 	• {0} を必要としているアプリ: 
+ and {0} more	 ほか {0} 件
+…and {0} more	…ほか {0} 件
+{0} protected {1} left out.	保護された {0} {1}除外されました。
+app is	件のアプリは
+apps are	件のアプリは
+Remove updates of system apps first (reset to factory)	先にシステムアプリのアップデートを削除する（出荷時状態にリセット）
+Working…	処理中…
+{0} of {1} done	{1} 件中 {0} 件完了
+ (stopped early)	（途中で停止）
+You can undo this from the history.	履歴から元に戻すことができます。
+Import: {0}	インポート: {0}
+Apply {0}	{0} を適用
+To apply: {0}	適用対象: {0}
+Already in that state: {0}	既にその状態: {0}
+Not on this device: {0}	この端末に存在しない: {0}
+Protected, skipped: {0}	保護済みのためスキップ: {0}
+It runs as one batch you can undo.	元に戻せる 1 つのバッチとして実行されます。
+History	履歴
+Batches you disable or uninstall show up here so you can undo them.	無効化またはアンインストールしたバッチがここに表示され、元に戻すことができます。
+UAD-rated app remover with undo	UAD 評価対応のアプリ削除ツール（元に戻す機能付き）
+Export backup	バックアップをエクスポート
+Import backup or Canta preset	バックアップまたは Canta プリセットをインポート
+Refresh list	リストを更新
+{0} removed · {1} disabled · {2} UAD ratings	削除 {0} · 無効 {1} · UAD 評価 {2}
+Shizuku needed	Shizuku が必要です
+Connect Shizuku (or Spectra's ADB) to disable, uninstall or restore apps. You can still browse and search.	アプリを無効化、アンインストール、復元するには Shizuku（または Spectra の ADB）に接続してください。閲覧と検索はそのまま利用できます。
+No debloat list	不要アプリ削除リストがありません
+Using the saved list	保存済みリストを使用中
+Apps show without UAD ratings. 	アプリは UAD 評価なしで表示されます。
+Saved {0}. 	{0} に保存しました。
+Retry	再試行
+All {0}	すべて {0}
+All lists	すべてのリスト
+Select all in view ({0})	表示中のすべてを選択（{0}）
+Skips protected apps and the Unsafe tier · {0} shown	保護されたアプリと Unsafe ランクをスキップ · {0} 件表示
+No apps match	一致するアプリがありません
+Try another tier, state or search.	別のランク、状態、または検索語をお試しください。
+Protected	保護済み
+User app	ユーザーアプリ
+No version information	バージョン情報なし
+System app	システムアプリ
+Updated	更新済み
+No UAD description for this package.	このパッケージの UAD 説明はありません。
+Needed by: 	必要としているアプリ: 
+Depends on: 	依存先: 
+Core system, launcher, keyboard, Shizuku and Spectra are protected and can't be disabled or removed here.	コアシステム、ランチャー、キーボード、Shizuku、Spectra は保護されており、ここからは無効化・削除できません。
+Package name copied	パッケージ名をコピーしました
+Copy package	パッケージをコピー
+never	なし
+Reverted display scaling	表示スケールを元に戻しました
+Grant Shizuku or WRITE_SECURE_SETTINGS first	先に Shizuku または WRITE_SECURE_SETTINGS を許可してください
+Applied {0} ({1} DPI)	{0}（{1} DPI）を適用しました
+Failed to apply display scaling	表示スケールの適用に失敗しました
+Applied {0} DPI	{0} DPI を適用しました
+Failed to set DPI	DPI の設定に失敗しました
+Display scaling reset to stock	表示スケールを標準にリセットしました
+Failed to reset display scaling	表示スケールのリセットに失敗しました
+Keep {0}?	{0} を維持しますか？
+Display scaling changed to {0}. Auto-reverting in {1}s if you don't confirm.	表示スケールを {0} に変更しました。確認しない場合、{1} 秒後に自動で元に戻ります。
+Revert	元に戻す
+Keep ({0}s)	維持（{0}秒）
+Saved preset "{0}"	プリセット「{0}」を保存しました
+Smallest width (dp), DPI, presets & per-app scaling	最小幅（dp）、DPI、プリセット、アプリごとのスケール
+Global & per-app display density scaling	全体およびアプリごとの表示密度スケール
+Permission Required	権限が必要です
+Grant Shizuku, Root, or WRITE_SECURE_SETTINGS to adjust display scaling.	表示スケールを調整するには、Shizuku、Root、または WRITE_SECURE_SETTINGS を許可してください。
+Grant Shizuku	Shizuku を許可
+Quick Scale Presets	クイックスケールプリセット
+Smallest Width Mode	最小幅モード
+Compact\n360 dp	コンパクト\n360 dp
+Default\n411 dp	標準\n411 dp
+Crisp\n480 dp	高精細\n480 dp
+Reset to Stock Scaling	標準スケールにリセット
+Restore OEM default display density	OEM のデフォルト表示密度に戻す
+Custom Smallest Width & DPI	カスタム最小幅と DPI
+Equivalent density: {0} DPI	相当する密度: {0} DPI
+Enter a value between {0} and {1} dp	{0}〜{1} dp の値を入力してください
+Apply Width	幅を適用
+Equivalent smallest width: {0} dp	相当する最小幅: {0} dp
+Enter a value between {0} and {1} DPI	{0}〜{1} DPI の値を入力してください
+Apply DPI	DPI を適用
+Saved Width Presets	保存済みの幅プリセット
+Create Width Preset	幅プリセットを作成
+Save custom dp presets for one-tap & Quick Settings tile cycling	ワンタップやクイック設定タイルの切り替え用にカスタム dp プリセットを保存
+Delete {0}	{0} を削除
+Remove saved preset	保存済みのプリセットを削除
+Per-App Display Scaling	アプリごとの表示スケール
+Accessibility Service Inactive	ユーザー補助サービスが無効です
+Enable Spectra Accessibility Service so per-app scaling activates automatically when switching apps.	アプリを切り替えた際にアプリごとのスケールを自動適用するには、Spectra のユーザー補助サービスを有効にしてください。
+Configure Per-App Width	アプリごとの幅を設定
+Set a custom smallest width (dp) for individual apps	個別のアプリにカスタム最小幅（dp）を設定
+{0} app override(s) active	{0} 件のアプリ上書き設定が有効
+Choose App	アプリを選択
+Edit	編集
+Clear All Per-App Overrides	アプリごとの上書き設定をすべてクリア
+Remove all per-app width rules and compat overrides	すべてのアプリごとの幅ルールと互換性上書き設定を削除
+15-Second Safety Auto-Revert & QS Tile	15 秒間の安全自動復元と QS タイル
+Global scaling via Shizuku/Root opens a 15-second confirmation sheet. You can also add Spectra's "Display Scale" tile to Quick Settings to cycle saved presets.	Shizuku / Root 経由の全体スケール変更では 15 秒の確認シートが開きます。Spectra の「表示スケール」タイルをクイック設定に追加して、保存済みプリセットを切り替えることもできます。
+New Width Preset	新しい幅プリセット
+Set	設定
+Current device width is {0} dp. Set a custom smallest width ({1}–{2} dp) for {3}.	現在の端末の幅は {0} dp です。{3} のカスタム最小幅（{1}–{2} dp）を設定してください。
+Double & Triple Tap with Gates	ゲート付きダブル・トリプルタップ
+Back Tap Gestures	背面タップジェスチャー
+Tap the back of your phone to trigger actions	端末の背面をタップしてアクションを実行
+Enable Spectra Accessibility to run back-tap actions.	背面タップアクションを実行するには Spectra のユーザー補助を有効にしてください。
+Gesture Engine	ジェスチャーエンジン
+Detect double & triple taps on the back of your device	端末背面のダブルタップとトリプルタップを検出
+Tap Sensitivity: {0}%	タップ感度: {0}%
+Double Tap Action	ダブルタップのアクション
+Triple Tap Action	トリプルタップのアクション
+Contextual Gates	コンテキストゲート
+Block When Screen Is Off	画面オフ時は無効
+Prevent accidental taps while locked	ロック中の誤タップを防止
+Block During Phone Call	通話中は無効
+Ignore taps while in an active call	通話中のタップを無視
+Block In Pocket	ポケット内では無効
+Use proximity sensor to block pocket triggers	近接センサーを使用してポケット内での誤作動を防止
+Electronic	エレクトロニック
+Classical	クラシック
+Bass	バス
+Built-in Equalizer	内蔵イコライザー
+{0}-Band Audio Engine	{0} バンドオーディオエンジン
+Turn on the equaliser first before you play any music to make it work.	機能させるには、音楽を再生する前にイコライザーをオンにしてください。
+Equalizer unavailable — AudioEffect API blocked by this ROM.	イコライザーは利用できません — この ROM では AudioEffect API がブロックされています。
+Active — {0}-band processing ({1} hw bands)	有効 — {0} バンド処理（ハードウェア {1} バンド）
+Tap switch to enable	スイッチをタップして有効化
+Curve	カーブ
+avg {0}{1} dB	平均 {0}{1} dB
+{0}-Band EQ	{0} バンド EQ
+±{0} dB · real-time	±{0} dB · リアルタイム
+Bass Booster	バスブースター
+Drag ring up/down · {0}% strength	リングを上下にドラッグ · 強度 {0}%
+Enable to boost low frequencies	有効にして低音域を強調
+Medium	中
+Heavy	強
+Max	最大
+Presets	プリセット
+Bluetooth Device Auto-EQ	Bluetooth デバイス自動 EQ
+Save Current EQ for {0}	現在の EQ を {0} 用に保存
+Profile saved — tap to overwrite	プロファイル保存済み — タップして上書き
+Bind current bands to this device	現在のバンド設定をこのデバイスに紐付け
+Saved EQ for {0}	{0} 用の保存済み EQ
+Load Saved Profile	保存済みプロファイルを読み込み
+Apply saved EQ curve for {0}	{0} 用の保存済み EQ カーブを適用
+Load	読み込み
+Audio Engine	オーディオエンジン
+Hardware: {0} bands · UI: {1} bands · EQ applies in real time while dragging.	ハードウェア: {0} バンド · UI: {1} バンド · ドラッグ中にリアルタイムで EQ が適用されます。
+Extra Dim	さらに輝度を下げる
+Reduce bright colors beyond minimum brightness	最小輝度よりもさらに明るい色を抑える
+Dim the display below hardware minimum for comfortable night viewing.	夜間でも快適に見られるよう、画面をハードウェアの最小輝度より暗くします。
+Turn On	オンにする
+Grant WRITE_SECURE_SETTINGS or Shizuku	WRITE_SECURE_SETTINGS または Shizuku を許可
+Dimming Intensity: {0}%	減光の強さ: {0}%
+Couldn't load that photo	その写真を読み込めませんでした
+Microphone permission is needed for voice echo	音声エコーにはマイクの権限が必要です
+Fake Call	フェイク着信
+Simulated incoming call	擬似的な着信画面
+Android 17 style call screen with in-call controls	通話中コントロールを備えた Android 17 風の通話画面
+Ringing in {0}s	{0} 秒後に着信
+Notifications Off	通知がオフです
+Notifications Required	通知が必要です
+The call runs as a call notification, which also shows the call chip in the status bar.	着信は通話通知として動作し、ステータスバーに通話チップも表示します。
+Full-Screen Calls Off	全画面着信がオフです
+Without this the call can't open over the lock screen.	これがオフの場合、ロック画面上に着信画面を開けません。
+Display Over Other Apps (Recommended)	他のアプリの上に表示（推奨）
+Lets the call screen open straight away while you're using another app.	他のアプリを使用しているときに着信画面をすぐに開けるようにします。
+Caller Details	発信者の詳細
+Pick from Contacts	連絡先から選択
+Auto-fill name, number and photo	名前、番号、写真を自動入力
+Pick	選択
+Caller Photo	発信者の写真
+Using the letter avatar below	下の文字アバターを使用
+Custom photo set	カスタム写真を設定済み
+Choose	選ぶ
+Remove Photo	写真を削除
+Letter Avatar	文字アバター
+Leave empty to show just the number	番号のみ表示する場合は空欄のままにしてください
+Mobile, Work, Home…	携帯、職場、自宅…
+Second SIM	2 枚目の SIM
+Show "SIM 2" instead of "SIM 1"	「SIM 1」の代わりに「SIM 2」と表示
+HD Voice Badge	HD ボイスバッジ
+Spam Warning	スパム警告
+Show "Suspected spam caller"	「スパム電話の疑い」と表示
+Call Screen Style	通話画面スタイル
+Material 3 Expressive, follows your theme	Material 3 Expressive、テーマに連動
+Detected for your device	お使いの端末で検出
+Simulated OEM call screen	擬似 OEM 通話画面
+Call Engine	通話エンジン
+Standalone	スタンドアロン
+Spectra rings and plays the call itself	Spectra が自ら着信音と通話を再生します
+System call (Telecom)	システム通話（Telecom）
+A real self-managed call: system audio routing, Bluetooth and headset buttons	本物の自己管理通話: システムの音声ルーティング、Bluetooth、ヘッドセットボタンに対応
+Use phone's dialer	端末の電話アプリを使用
+Your own call screen and ringtone. One-tap setup with Shizuku	お使いの通話画面と着信音を使用します。Shizuku でワンタップ設定
+Turn on Spectra Fake Call, then come back	Spectra フェイク着信をオンにしてから戻ってください
+Ringing	着信動作
+Default ringtone	デフォルトの着信音
+Your phone's ringtone	端末の着信音
+Vibrate only	バイブのみ
+Silent vibration	サイレントバイブレーション
+No sound or vibration	音もバイブもなし
+Custom ringtone	カスタム着信音
+Custom file selected	カスタムファイル選択済み
+Pick an audio file	音声ファイルを選択
+Vibrate while ringing	着信中にバイブレーション
+Ring Timeout	着信タイムアウト
+Unanswered calls become a missed call	応答のない着信は不在着信になります
+Answering	応答
+Swipe to answer	スワイプして応答
+Use a slide track instead of two buttons	2 つのボタンの代わりにスライドトラックを使用
+Reply & remind options	返信とリマインドのオプション
+Voice audio	音声オーディオ
+Play a recording after you answer	応答後に録音音声を再生
+Audio file selected	音声ファイル選択済み
+Remove voice audio	音声オーディオを削除
+Voice echo	音声エコー
+Repeats what you say back into the call	話した内容を通話内で繰り返します
+Auto-end Call	通話を自動終了
+End the call by itself after answering	応答後に自動で通話を終了
+Never	しない
+Caller voice (text-to-speech)	発信者の音声（テキスト読み上げ）
+No spoken lines	セリフなし
+A chosen Voice audio file plays instead of these lines	選択した音声オーディオファイルがこれらのセリフの代わりに再生されます
+Trigger	トリガー
+Trigger Delay	トリガー遅延
+Works even if you close the app or lock the phone	アプリを閉じたり端末をロックしても動作します
+Exact alarms are off, timing may drift a little	正確なアラームがオフのため、タイミングがわずかにずれる場合があります
+Instant	即時
+Scheduled	予約
+Incoming call in {0}s…	{0} 秒後に着信…
+Cancel Scheduled Call	予約した着信をキャンセル
+Exact alarms are off, timing may drift	正確なアラームがオフのため、タイミングがずれる場合があります
+Trigger Fake Call Now	今すぐフェイク着信を開始
+Schedule Fake Call ({0}s)	フェイク着信を予約（{0}秒）
+How It Works	仕組み
+The call opens as a full-screen call screen (over the lock screen too) and stays in the status bar as a call chip when minimized. If your phone is on silent or vibrate, the ringer follows that, just like a real call.	着信は全画面通話画面として開き（ロック画面上も対応）、最小化するとステータスバーに通話チップとして表示されます。端末がサイレントまたはバイブモードの場合、本物の通話と同様にそれに従います。
+Set Duress PIN	脅迫用 PIN を設定
+Set Exit PIN	終了用 PIN を設定
+Entering this PIN exits Fake Shutdown normally while silently sending an SOS alert.	この PIN を入力すると、密かに SOS アラートを送信しながら通常どおりフェイク電源オフを終了します。
+Require a 4–12 digit PIN after 5 taps to exit Fake Shutdown. Leave empty to disable.	フェイク電源オフを終了する際、5 回タップした後に 4〜12 桁の PIN を要求します。無効にするには空欄のままにしてください。
+The two PINs must not start the same way	2 つの PIN の先頭部分は同じにしないでください
+Use at least 4 digits	4 桁以上で入力してください
+Fake Shutdown	フェイク電源オフ
+Simulate power-off while keeping anti-theft active	盗難防止を維持したまま電源オフを装う
+Armed (auto)	待機中（自動）
+Intercepts the power menu, silences alerts, locks the screen and keeps tracking running.	電源メニューに割り込み、通知音を消して画面をロックし、追跡を継続します。
+  Test Fake Shutdown (3 min auto-end)	  フェイク電源オフをテスト（3 分で自動終了）
+To exit early: tap the black screen 5 times, then enter your PIN or unlock with biometrics.	早めに終了するには、黒い画面を 5 回タップしてから PIN を入力するか生体認証でロックを解除してください。
+Trigger & Interception	トリガーと割り込み
+Enable Fake Shutdown	フェイク電源オフを有効化
+Allow Fake Shutdown from triggers and the Spectra power menu	トリガーや Spectra 電源メニューからフェイク電源オフを実行可能にする
+Auto-trigger on power menu	電源メニューで自動起動
+Close the system power dialog and start Fake Shutdown automatically	システムの電源ダイアログを閉じ、自動でフェイク電源オフを開始
+Always active (even when unlocked)	常に有効（ロック解除中も含む）
+Off = only intercepts when the lock screen is active	オフ: ロック画面が表示されているときのみ割り込みます
+Route Spectra Power Off to Fake Shutdown	Spectra の電源オフをフェイク電源オフへ転送
+Tapping Power off in Spectra's own power menu triggers Fake Shutdown instead of reboot -p	Spectra 独自の電源メニューで「電源オフ」をタップした際、reboot -p の代わりにフェイク電源オフを起動
+Appearance & Silence	外観と消音
+Shutdown animation style	シャットダウンアニメーションスタイル
+Allow alarms during Fake Shutdown	フェイク電源オフ中のアラームを許可
+Keep alarm clock sounds active while muting calls, media and notifications	通話、メディア、通知をミュートしつつ目覚ましアラームは鳴らします
+Hide incoming call screen	着信画面を隠す
+Pull the black screen back over incoming calls so the phone stays looking off	電源がオフに見え続けるよう、着信画面の上に黒い画面を戻します
+Offline charging indicator	オフライン充電インジケーター
+Show a dim battery percentage when plugged in while faked off	フェイク電源オフ中に充電器を接続した際、薄暗いバッテリー残量を表示
+Exit & Safety Net	終了とセーフティネット
+Biometric / screen-lock exit	生体認証 / 画面ロックによる終了
+Prompt for fingerprint or device PIN after 5 taps	5 回タップ後に指紋認証または端末 PIN を要求
+Custom Spectra PIN	カスタム Spectra PIN
+Configured ({0} digits)	設定済み（{0} 桁）
+Not set (uses device lock)	未設定（端末ロックを使用）
+Change	変更
+Duress PIN (Silent SOS)	脅迫用 PIN（サイレント SOS）
+Configured · sends SOS on exit	設定済み · 終了時に SOS を送信
+Optional secondary PIN that triggers SOS	SOS を発動する任意のサブ PIN
+Intruder Selfie on wrong PIN	PIN 誤入力時の侵入者セルフィー
+Capture an intruder event after 3 wrong PIN attempts	PIN を 3 回間違えた後に侵入者イベントを撮影
+Maximum duration	最大継続時間
+Unlimited	無制限
+Permissions & Diagnostics	権限と診断
+Enabled (locks & intercepts)	有効（ロックと割り込み）
+Required for auto-trigger & instant lock	自動トリガーと即時ロックに必要
+Granted (total silence)	許可済み（完全消音）
+Optional · falls back to silent ringer	任意 · サイレント着信モードにフォールバック
+Using GlobalActions heuristic	GlobalActions ヒューリスティックを使用中
+Learn	学習
+Forget learned dialog	学習したダイアログを忘れる
+Long-press the power button now, wait for the power menu, then close it (15 s window).	今すぐ電源ボタンを長押しし、電源メニューが表示されたら閉じてください（15 秒間）。
+Recent windows seen:	最近検出したウィンドウ:
+How Fake Shutdown protects you	フェイク電源オフの保護仕組み
+Once triggered, Spectra dismisses the real power dialog, plays a short shutdown animation, mutes streams & enables DND, and locks the screen via Accessibility. Any attempt to wake the phone re-shows the black screen and locks again after 1 second.	起動すると Spectra は本物の電源ダイアログを閉じ、短いシャットダウンアニメーションを再生して音声ストリームをミュート・DND を有効にし、ユーザー補助経由で画面をロックします。端末を起動しようとしても再び黒い画面が表示され、1 秒後に再ロックされます。
+Saved, but System UI did not restart — use Force Stop	保存しましたが、System UI を再起動できませんでした — 強制停止を使用してください
+Failed to apply {0}	{0} の適用に失敗しました
+Flagship Actions	フラッグシップアクション
+Reset {0} to Stock	{0} を標準に戻す
+Revert all overrides in this tab back to OEM defaults	このタブのすべての上書き設定を OEM デフォルトに戻す
+Reset {0} tweaks to stock	{0} の調整を標準に戻す
+Reload SystemUI	SystemUI を再起動
+Restart SystemUI so blur, keyguard & prop overrides apply	ぼかし、キーガード、プロパティの上書きを反映させるため SystemUI を再起動
+Reload	再起動
+SystemUI reloaded	SystemUI を再起動しました
+Failed to reload SystemUI — check Shizuku	SystemUI の再起動に失敗しました — Shizuku を確認してください
+Flagship Unlocks	フラッグシップ機能解放
+Multi-OEM overrides & presets	マルチ OEM 上書き設定とプリセット
+Refresh states	状態を更新
+{0} · {1} of {2} unlocked	{0} · {2} 件中 {1} 件解放済み
+Shizuku Permission Required	Shizuku 権限が必要です
+Flagship Unlocks executes privileged settings & system properties via Shizuku without root.	フラッグシップ機能解放は root なしで Shizuku 経由で特権設定とシステムプロパティを実行します。
+Setup	セットアップ
+Start Shizuku service first	先に Shizuku サービスを開始してください
+Showing {0}	{0} を表示中
+Tailored to your detected device. Tap to browse other OEMs.	検出された端末に合わせて調整済みです。タップして他の OEM を閲覧できます。
+Other OEMs	他の OEM
+Apply All ({0})	すべて適用（{0}）
+Applied {0}/{1} flagship tweaks	フラッグシップ調整を {0}/{1} 件適用しました
+SystemUI Service	SystemUI サービス
+Restart SystemUI so blur, keyguard & prop overrides apply immediately	ぼかし、キーガード、プロパティの上書きを即時反映するため SystemUI を再起動
+Safe & Reversible	安全で元に戻せる
+All tweaks run via Shizuku shell and can be reverted anytime with Reset Stock or a reboot (for debug.* props).	すべての調整は Shizuku シェル経由で実行され、「標準に戻す」または再起動（debug.* プロパティの場合）でいつでも元に戻せます。
+Face-down Do Not Disturb	伏せてサイレント（DND）
+Flip to Silence	裏返して消音
+Place your phone face-down to activate Do Not Disturb	端末を伏せて置くとサイレント（DND）を有効にします
+Do Not Disturb Access Required	サイレントモードへのアクセス権限が必要です
+Tap Grant to allow this app to manage DND mode.	「許可」をタップして、このアプリに DND モードの管理を許可してください。
+Enable Flip to DND	伏せて DND を有効化
+Flip face-down → DND on, flip back → DND off	伏せる → DND オン、戻す → DND オフ
+How it Works	仕組み
+The accelerometer detects when the Z-axis reads below -7 m/s² (face-down). DND is activated immediately and disabled when you flip the phone back up.	加速度センサーが Z 軸の値 -7 m/s² 未満（下向き）を検出すると即座に DND を有効にし、表向きに戻すと無効にします。
+Allow risky actions?	リスクのあるアクションを許可しますか？
+Spectra Flows	Spectra フロー
+Automation hub • {0}/{1} active	自動化ハブ • {0}/{1} 件有効
+Flows ({0})	フロー（{0}）
+Templates	テンプレート
+Templates ({0})	テンプレート（{0}）
+Logs	ログ
+Logs ({0})	ログ（{0}）
+New flow	新しいフロー
+Vars	変数
+Import flows from JSON	JSON からフローをインポート
+Export Spectra Flows	Spectra フローをエクスポート
+Export / share flows	フローをエクスポート / 共有
+Quick start	クイックスタート
+NFC Tag	NFC タグ
+Scan any tag by UID or NDEF to run a flow	UID または NDEF でタグをスキャンしてフローを実行
+NFC Flow	NFC フロー
+Battery & Power	バッテリーと電源
+Automate low battery, charging, or overheat alerts	バッテリー低下、充電、過熱のアラートを自動化
+Battery Alert	バッテリーアラート
+Bedtime & Freeze	就寝と凍結
+Schedule dark mode, DND, and app freezing	ダークモード、DND、アプリ凍結をスケジュール
+Bedtime Freeze	就寝凍結
+Shake & Sensors	シェイクとセンサー
+Trigger actions by shaking or waving over proximity	端末を振る、または近接センサーに手をかざしてアクションを起動
+Shake Flashlight	振ってライト
+{0} ready-made templates	{0} 個のすぐに使えるテンプレート
+Switch to the Templates tab for NFC Car Mode, Nightstand Mode, Bedtime Freeze, and more.	NFC カーモード、ナイトスタンドモード、就寝凍結などはテンプレートタブをご覧ください。
+Name, trigger or action	名前、トリガー、またはアクション
+Pause all	すべて一時停止
+Resume all	すべて再開
+ • {0} cond	 • {0} 条件
+Run flow now	フローを今すぐ実行
+{0} (Copy)	{0}（コピー）
+Duplicate flow	フローを複製
+Delete flow	フローを削除
+Sleep	スリープ
+NFC not supported	NFC 非対応
+NFC is ready	NFC の準備ができています
+NFC is turned off	NFC がオフです
+Scan any tag by UID or NDEF MIME (application/vnd.spectra.flow) to trigger flows silently with zero UI.	UID または NDEF MIME（application/vnd.spectra.flow）で任意のタグをスキャンし、UI を表示せずバックグラウンドでフローを実行します。
+NFC settings	NFC 設定
+New NFC Tag Flow	新しい NFC タグフロー
+Create NFC tag flow	NFC タグフローを作成
+No NFC flows yet	NFC フローはまだありません
+Create an NFC flow above or add NFC Car Dock / Nightstand Mode from the Templates tab.	上で NFC フローを作成するか、テンプレートタブから NFC カーモード / ナイトスタンドモードを追加してください。
+Any tag	任意のタグ
+No runs recorded yet	実行履歴はまだありません
+Run a flow manually or wait for a trigger to see live execution history here.	手動でフローを実行するかトリガーを待つと、ここにリアルタイムの実行履歴が表示されます。
+Import	インポート
+Invalid or empty Flows JSON	無効または空のフロー JSON です
+Flow Variables	フロー変数
+Built-in Variables	組み込み変数
+Writing variables	変数の書き方
+Write %NAME or %NAME% (old style) or {{NAME}}. A name that does not exist stays as typed, and %APP never matches inside %APP_NAME.	%NAME、%NAME%（旧形式）、または {{NAME}} と記述します。存在しない名前はそのまま残り、%APP が %APP_NAME の一部に一致することはありません。
+Custom Global Variables	カスタムグローバル変数
+Use SET_GLOBAL_VAR (name=value) in any flow, and gate other flows with VAR_EQUALS or VAR_CONTAINS.	任意のフローで SET_GLOBAL_VAR（name=value）を使用し、他のフローで VAR_EQUALS や VAR_CONTAINS を使って条件分岐できます。
+Flow templates	フローテンプレート
+Edit flow	フローを編集
+1 trigger	1 トリガー
+{0}s cooldown	クールダウン {0}秒
+Details	詳細
+When (Trigger)	いつ（トリガー）
+{0} • Tap to change	{0} • タップして変更
+If (Conditions — optional)	もし（条件 — 任意）
+Required	必須
+Remove condition	条件を削除
+Add condition	条件を追加
+Then (Action steps)	実行内容（アクション手順）
+Move up	上へ移動
+Move down	下へ移動
+Remove step	手順を削除
+If this step fails	この手順が失敗した場合
+Add action step	アクション手順を追加
+Save flow	フローを保存
+Select trigger	トリガーを選択
+Boolean gate	ブールゲート
+Instant action	即時アクション
+Offline synthesized noise & binaural beats	オフライン合成ノイズとバイノーラルビート
+Playing	再生中
+Stopped	停止中
+Output Level	出力レベル
+Soundscape Volume	サウンドスケープ音量
+Soundscape Profile	サウンドスケーププロファイル
+Continuous	連続
+15 minutes	15 分
+60 minutes	60 分
+Sleep Timer	スリープタイマー
+Zero-Asset Audio Synthesis	ゼロアセット音声合成
+Generated in real time on-device with zero network or storage overhead. Use stereo headphones for binaural beats.	ネットワークやストレージを使わず、端末上でリアルタイムに生成されます。バイノーラルビートにはステレオヘッドホンを使用してください。
+unfrozen	凍結解除
+, {0} skipped	、{0} 件スキップ
+, {0} failed	、{0} 件失敗
+Not ready	準備未完了
+Remove from {0}	{0} から削除
+Add to {0}	{0} に追加
+System default	システムデフォルト
+Override active	上書き有効
+No override	上書きなし
+Switch the system graphics API	システムのグラフィックス API を切り替え
+Hardware-accelerated UI rendering backend (debug.hwui.renderer)	ハードウェアアクセラレーション UI レンダリングバックエンド（debug.hwui.renderer）
+Shizuku Required	Shizuku が必要です
+Changing the renderer needs shell access. Start Shizuku and grant permission.	レンダラーを変更するにはシェルアクセスが必要です。Shizuku を開始して権限を許可してください。
+Renderer	レンダラー
+Graphics API	グラフィックス API
+Vulkan can lower temperatures and improve battery life on supported GPU drivers.	対応する GPU ドライバーでは、Vulkan により発熱を抑えバッテリー持ちを改善できる場合があります。
+OpenGL is the most compatible choice and the safe fallback.	OpenGL は最も互換性の高い選択肢で、安全なフォールバックです。
+Applying…	適用中…
+options	オプション
+Options	オプション
+Restart SystemUI after switching	切り替え後に SystemUI を再起動
+Soft-restarts the status bar and shade so they use the new renderer	新しいレンダラーを使用するようステータスバーと通知シェードをソフト再起動
+Restore on boot	起動時に復元
+Re-apply your choice after a reboot, once Shizuku is available	再起動後、Shizuku が利用可能になったら設定を再適用
+Apply & Reset	適用してリセット
+Restarted {0} user apps so they pick up the new renderer	新しいレンダラーを反映するため {0} 個のユーザーアプリを再起動しました
+Force-stop user apps (Gama apply)	ユーザーアプリを強制停止（Gama 適用）
+Renderer override cleared	レンダラーの上書き設定をクリアしました
+Could not clear the override	上書き設定をクリアできませんでした
+Reset to system default	システムデフォルトにリセット
+Good to know	補足情報
+The setting is runtime-only and resets on reboot unless Restore on boot is on. Running apps keep their old renderer until relaunched. Vulkan support depends on your GPU driver and ROM — if the UI misbehaves, switch back to OpenGL or reboot.	この設定は実行時のみ有効で、「起動時に復元」がオンでない限り再起動でリセットされます。実行中のアプリは再起動されるまで元のレンダラーのままです。Vulkan の対応状況は GPU ドライバーと ROM に依存します — UI の動作がおかしくなった場合は OpenGL に戻すか再起動してください。
+Custom Haptics needs the Accessibility Service. Open Settings → Accessibility → Spectra and enable it.	カスタム触覚にはユーザー補助サービスが必要です。設定 → ユーザー補助 → Spectra を開いて有効にしてください。
+Custom Haptics	カスタム触覚
+Tap & scroll vibration tuning	タップおよびスクロール時のバイブレーション調整
+Custom Haptic Engine	カスタム触覚エンジン
+Custom feedback for taps and scrolling	タップやスクロール時のカスタムフィードバック
+Accessibility Service not enabled	ユーザー補助サービスが有効になっていません
+Required for custom haptics	カスタム触覚に必要
+Custom Tap Haptics	カスタムタップ触覚
+Haptic feedback on every tap	タップごとの触覚フィードバック
+Haptics While Scrolling	スクロール時の触覚
+Gentle ticks while scrolling	スクロール中の繊細なクリック感
+Tap Intensity	タップ強度
+Vibration amplitude for tap events	タップイベント時のバイブレーション振幅
+Scroll Intensity	スクロール強度
+Vibration amplitude while scrolling	スクロール時のバイブレーション振幅
+Pattern	パターン
+Test Haptic	触覚をテスト
+Preview {0} pattern	{0} パターンをプレビュー
+Test	テスト
+Download Ever Haptics	Ever Haptics をダウンロード
+Get the full system-wide haptics engine (github.com/hari161008/Ever-Haptics)	完全なシステム全体の触覚エンジンを入手（github.com/hari161008/Ever-Haptics）
+Floating real-time FPS & frame time overlay	フローティングリアルタイム FPS・フレームタイムオーバーレイ
+Z Tweaks blur, glow, 120Hz & OEM overrides	Z Tweaks ぼかし、グロー、120Hz、OEM 上書き設定
+Shake phone to toggle flashlight	端末を振ってライトを切り替え
+Twist wrist to open camera	手首をひねってカメラを起動
+Double & triple-tap back for actions	背面をダブル・トリプルタップしてアクションを実行
+Flip face-down to enable Do Not Disturb	端末を伏せてサイレント（DND）を有効化
+Expressive M3E animation when charger connects	充電器接続時の表現豊かな M3E アニメーション
+Audio Hub	オーディオハブ
+Equalizer, volume boost, leveler & per-app sound	イコライザー、音量ブースト、レベラー、アプリ別サウンド
+Volume Styles	音量スタイル
+Custom volume panel styles	カスタム音量パネルスタイル
+M3E replacement for the quick settings shade	クイック設定シェードの M3E 代替 UI
+Custom Power Menu	カスタム電源メニュー
+Pixel-style blurred power dialog, triggers & shortcuts	Pixel 風ぼかし電源ダイアログ、トリガー、ショートカット
+Lock Screen Widgets	ロック画面ウィジェット
+Glanceable Pixel lockscreen carousel, quick toggles & Hub	一目で確認できる Pixel 風ロック画面カルーセル、クイックトグル、ハブ
+Offline, private captions for phone audio	オフラインでプライバシーを保つ通話・メディア音声の字幕
+Customize tap & scroll vibration	タップとスクロール時のバイブレーションをカスタマイズ
+Lock, unlock, tap & charging sounds	ロック、ロック解除、タップ、充電時のサウンド
+Offline noise & binaural beats	オフラインノイズとバイノーラルビート
+Simultaneous media & per-app mute	同時メディア再生とアプリ別ミュート
+Add Spectra Quick Settings tiles	Spectra クイック設定タイルを追加
+Check ARCore hardware support & manage the package	ARCore ハードウェア対応状況の確認とパッケージ管理
+OS Level Blur	OS レベルのぼかし
+Turn built-in blur on or off, where supported	対応端末で組み込みのぼかし機能をオンまたはオフ
+Compass, magnetometer, level & lux meter	コンパス、磁力計、水準器、照度計
+Screensaver	スクリーンセーバー
+Beautiful screensaver themes	美しいスクリーンセーバーテーマ
+Image Resizer	画像リサイズ
+Resize, strip EXIF & compress to WebP	リサイズ、EXIF削除、WebP圧縮
+Force Picture-in-Picture for any app	任意のアプリでPiPを強制
+Dim screen beyond minimum brightness	画面を最低輝度よりも暗くする
+Launch any activity, pin shortcuts & run with extras	任意のアクティビティ起動・ショートカット固定・エクストラ実行
+History log, auto-dismiss & snooze rules	履歴ログ・自動消去・スヌーズルール
+Spectra Studio	Spectra スタジオ
+Customization for your phone's OS	スマートフォンのOSカスタマイズ
+Automate any trigger → action rule	トリガー → アクションのルールを自動化
+Alert at your set level (does not stop charging)	指定した残量で通知（充電は停止しません）
+Task Manager	タスクマネージャー
+View & kill running processes	実行中のプロセスを表示・終了
+Run local or Shizuku shell commands	ローカルまたはShizukuシェルコマンドを実行
+App Manager	アプリマネージャー
+Freeze, disable or remove apps	アプリの凍結・無効化・削除
+App cache, junk files & scheduled cleaning	アプリキャッシュ・不要ファイル・定期クリーン
+Display Scaling (DPI)	表示スケーリング (DPI)
+Safe DPI presets with 15s auto-revert	15秒自動復帰付きの安全なDPIプリセット
+Switch the system graphics API between Vulkan and OpenGL	システムのグラフィックAPIをVulkanとOpenGL間で切り替え
+Hotspot Manager	ホットスポットマネージャー
+Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list	高度なWi-Fiテザリング — SSID・セキュリティ・MACランダム化・接続一覧
+Lock Wi-Fi band and mobile network mode	Wi-Fiバンドとモバイルネットワークモードを固定
+Hardware-level subpixel black grid saving 11% to 50% battery	ハードウェアレベルのサブピクセル黒グリッドでバッテリーを11%〜50%節約
+Shizuku Bridge	Shizukuブリッジ
+Manage privileged shell access	特権シェルアクセスを管理
+Toggle & keep-alive accessibility services	ユーザー補助サービスの切り替えと常駐維持
+Security Motion Alert	セキュリティ動作アラート
+Alert when device is moved	端末が動かされたときに警告
+Photo of whoever tries to unlock your phone	ロック解除を試みた人物を撮影
+Audit sensitive permissions & export APKs	危険な権限の監査とAPKのエクスポート
+Temporary Permissions	一時的な権限
+Grant a permission for minutes, auto-revoked after	指定した分数だけ権限を付与し、終了後に自動取り消し
+Privacy & Standby Guard	プライバシー＆スタンバイガード
+Clipboard wipe, cam/mic log & standby buckets	クリップボード消去・カメラ/マイク履歴・スタンバイバケット
+Simulate an incoming call	着信をシミュレート
+Battery stats & OEM data	バッテリー統計とOEMデータ
+Music Reactive Light	ミュージックリアクティブライト
+Flash & vibrate to music beats	音楽のビートに合わせてフラッシュ＆振動
+System Tuner	システムチューナー
+Hidden status bar, QS, display & radio settings with undo	隠しステータスバー・QS・画面・通信設定（元に戻す機能付き）
+New	新機能
+Settings Time Machine	設定タイムマシン
+Snapshot, diff & revert every system setting	すべてのシステム設定のスナップショット・差分比較・復元
+Switch to list view	リスト表示に切り替え
+Switch to grid view	グリッド表示に切り替え
+Visible Features	表示する機能
+Search gestures, audio, system…	ジェスチャー・オーディオ・システムを検索…
+ • Root available	 • ルート利用可能
+Update available	アップデートがあります
+Version {0} is ready	バージョン {0} の準備ができました
+Star on GitHub	GitHubでスターを付ける
+Follow Spectra's development	Spectraの開発をフォロー
+All permissions on	すべての権限がオン
+{0} of 3 permissions	3件中 {0}件の権限
+Optional: haptics, key controls and lock-screen overlays	任意：触覚フィードバック・キー操作・ロック画面オーバーレイ
+Display over apps	他のアプリの上に表示
+Needed for overlays and floating tools	オーバーレイとフローティングツールに必要
+Shizuku bridge	Shizukuブリッジ
+Needed for privileged shell tweaks	特権シェル調整に必要
+Fix	修正
+System settings	システム設定
+No matching features	一致する機能がありません
+Try another search term or category.	別の検索語またはカテゴリをお試しください。
+Hid {0}	{0}件を非表示
+Everyday	日常
+System & security	システムとセキュリティ
+Power & info	電源と情報
+WPA3 (Compat)	WPA3 (互換)
+Use device's real MAC address	端末の実際のMACアドレスを使用
+Persistent	永続的
+Same random MAC per network	ネットワークごとに同じランダムMACを使用
+Non-persistent	非永続的
+New random MAC each hotspot session	ホットスポットのセッションごとに新しいランダムMACを使用
+Advanced Wi-Fi tethering — via Shizuku	高度なWi-Fiテザリング — Shizuku経由
+Hotspot Active	ホットスポット有効
+Hotspot Off	ホットスポットオフ
+{0} device(s) connected	{0}台のデバイスが接続中
+Toggle to start sharing your connection	切り替えて接続の共有を開始
+Inactive	非アクティブ
+Hotspot control requires Shizuku to be running and authorized. Go to Shizuku Bridge to set it up.	ホットスポットの制御にはShizukuの実行と許可が必要です。Shizukuブリッジで設定してください。
+Wi-Fi Hotspot	Wi-Fiホットスポット
+Sharing via {0}	{0} で共有中
+Tap to start tethering	タップしてテザリングを開始
+Network Identity	ネットワークID
+No passphrase needed for open networks	オープンネットワークではパスフレーズ不要
+Hidden Network	非公開ネットワーク
+SSID not broadcast — devices must connect manually	SSIDをブロードキャストしません — デバイス側で手動接続が必要です
+Apply Network Settings	ネットワーク設定を適用
+Save SSID, passphrase & config via SoftApConfiguration	SoftApConfiguration経由でSSID・パスフレーズ・設定を保存
+Hotspot configuration applied	ホットスポット設定を適用しました
+Failed to apply hotspot config	ホットスポット設定の適用に失敗しました
+Frequency Band	周波数帯
+Security Type	セキュリティタイプ
+Auto-Shutdown	自動シャットダウン
+Max Connected Devices	最大接続台数
+Connected Devices ({0})	接続中のデバイス ({0})
+Advanced Hotspot Control	高度なホットスポット制御
+Controls Wi-Fi tethering via Shizuku shell commands. Config changes may briefly restart the hotspot. Connected device list reads the kernel ARP table (no root required).	ShizukuシェルコマンドでWi-Fiテザリングを制御します。設定変更時にホットスポットが一時的に再起動することがあります。接続デバイス一覧はカーネルARPテーブルを読み取ります（ルート不要）。
+Sound tools in one place	サウンドツールをひとまとめに
+Tune frequencies	周波数を調整
+Louder than the system maximum	システム最大音量よりも大きく
+Music Leveler	ミュージックレベラー
+Animated equalizer bar across screen	画面を横切るアニメーションイコライザーバー
+Per-app volume and multi-output	アプリごとの音量とマルチ出力
+Freeze apps without uninstalling	アンインストールせずにアプリを凍結
+Disable or remove with undo	元に戻す機能付きで無効化または削除
+Decoding image without metadata…	メタデータなしで画像をデコード中…
+Saving clean copy to Pictures/Spectra…	クリーンなコピーを Pictures/Spectra に保存中…
+{0}×{1} px · EXIF stripped	{0}×{1} px · EXIF削除済み
+Reading original image…	元の画像を読み込み中…
+Compressing to WebP ({0}%)…	WebPに圧縮中 ({0}%)…
+Pass {0} of {1} — scaling 2×…	パス {0}/{1} — 2倍に拡大中…
+Applying edge sharpening…	エッジのシャープ処理中…
+Saving to Pictures/Spectra…	Pictures/Spectra に保存中…
+Preview decode failed	プレビューのデコードに失敗しました
+No image selected.	画像が選択されていません。
+Preparing image…	画像を準備中…
+Applied theme seed {0}	テーマシード {0} を適用しました
+Saved to Pictures/Spectra	Pictures/Spectra に保存しました
+Image is too large for {0} on this device.	この端末では画像が {0} に対して大きすぎます。
+Upscale failed	アップスケールに失敗しました
+Upscaling failed.	アップスケールに失敗しました。
+Resizer, EXIF stripper & WebP compressor	リサイズ・EXIF削除・WebP圧縮ツール
+Upscale	アップスケール
+Image Upscaler	画像アップスケーラー
+Enhance photos 2×, 4×, or 8× locally with multi-pass scaling & sharpening.	マルチパス拡大とシャープ処理で写真をローカルで2倍・4倍・8倍に拡大します。
+Upscaling On-Device…	端末上でアップスケール中…
+Image Saved!	画像を保存しました！
+Upscaled {0} ({1}) · Saved to Pictures/Spectra	{0} にアップスケール ({1}) · Pictures/Spectra に保存
+Something Went Wrong	問題が発生しました
+Could not upscale the selected image. Try a smaller scale.	選択した画像をアップスケールできませんでした。小さい倍率をお試しください。
+Selected image	選択中の画像
+Tap to Choose an Image	タップして画像を選択
+JPG, PNG or WebP — processed locally	JPG・PNG・WebP — 端末内で処理
+Upscale Factor	アップスケール倍率
+1 pass	1パス
+2 passes	2パス
+3 passes	3パス
+WebP Quality	WebP品質
+Compression Quality	圧縮品質
+Strip EXIF Again	EXIFを再度削除
+Strip EXIF & GPS Metadata	EXIF・GPSメタデータを削除
+Compress Again	再度圧縮
+Compress to WebP ({0}%)	WebPに圧縮 ({0}%)
+Extract Palette & Apply M3E Theme	パレットを抽出してM3Eテーマを適用
+Upscale Another Image	別の画像をアップスケール
+Upscale Locally ({0})	ローカルでアップスケール ({0})
+Select any JPEG, PNG, or WebP photo from your gallery.	ギャラリーから任意のJPEG・PNG・WebP写真を選択します。
+Step 1	ステップ 1
+2×, 4×, or 8× progressive resizing (adds no new detail) (capped at 8192 px).	2倍・4倍・8倍の段階的リサイズ（新しいディテールは追加されません）（最大8192 px）。
+Step 2	ステップ 2
+Multi-pass bilinear scaling with 3×3 unsharp-mask detail enhancement.	3×3アンシャープマスクによるディテール強調を備えたマルチパスバイリニア拡大。
+Step 3	ステップ 3
+Result saved directly to Pictures/Spectra and shown in your gallery.	結果は Pictures/Spectra に直接保存され、ギャラリーに表示されます。
+Step 4	ステップ 4
+100% On-Device Processing	100%オンデバイス処理
+All upscaling and sharpening runs locally on your device. No images are ever uploaded.	すべてのアップスケールとシャープ処理は端末内で実行されます。画像がアップロードされることはありません。
+Unlock Intruder Selfie	ロック解除侵入者セルフィー
+See who tried your phone	スマートフォンを触った人物を確認
+Locked	ロック中
+Verify it's you to see photos and settings.	写真と設定を表示するには本人確認を行ってください。
+Camera Access Required	カメラアクセスが必要です
+Needed to take the front camera photo.	フロントカメラで撮影するために必要です。
+Wrong-Password Detection	誤パスワード検出
+Activate device admin so Spectra can see failed unlock attempts.	ロック解除の失敗を検知できるよう、デバイス管理者をアクティベートしてください。
+Activate	アクティベート
+Lets Spectra notice wrong PIN, pattern or password attempts.	誤ったPIN・パターン・パスワードの入力をSpectraが検知できるようにします。
+App Log (optional)	アプリログ（任意）
+Grant usage access to list apps opened after an unlock.	ロック解除後に開かれたアプリを記録するため、使用状況アクセスを許可してください。
+Protection	保護
+Enable Intruder Selfie	侵入者セルフィーを有効化
+Photo on every wrong unlock attempt	ロック解除に失敗するたびに撮影
+Also on successful unlock	ロック解除成功時にも撮影
+Photo and app log each time the phone is unlocked	ロック解除されるたびに写真とアプリログを記録
+Good to Know	知っておくと便利
+Photos stay on this device. Wrong fingerprint or face attempts are not reported by Android; wrong PIN, pattern and password are. Open Spectra once after a reboot to re-arm.	写真はこの端末内にのみ保存されます。指紋や顔認証の失敗はAndroidから通知されず、PIN・パターン・パスワードの失敗のみ検知されます。再起動後は一度Spectraを開いて再有効化してください。
+Delete all {0} records	{0}件の記録をすべて削除
+Phone unlocked	ロック解除されました
+Front camera photo	フロントカメラの写真
+No photo captured	写真は撮影されていません
+Apps opened: 	開かれたアプリ: 
+Tap Ping	タップしてPing
+LAN & Wi-Fi Inspector	LAN・Wi-Fiインスペクター
+Link speed, DNS latency & subnet scan	リンク速度・DNSレイテンシ・サブネットスキャン
+Refresh network	ネットワークを更新
+Network Interface	ネットワークインターフェース
+Measure DNS / TCP Latency	DNS / TCPレイテンシを測定
+1.1.1.1:443 · Last: {0}	1.1.1.1:443 · 前回: {0}
+Timeout	タイムアウト
+Copy Network Summary	ネットワーク概要をコピー
+Copy IP, gateway & DNS to clipboard	IP・ゲートウェイ・DNSをクリップボードにコピー
+Copy	コピー
+Copied!	コピーしました！
+ARP Integrity: Clean	ARP整合性：正常
+ARP Anomaly Detected	ARPの異常を検出
+No duplicate MAC addresses found across {0} neighbor entries.	{0}件のネイバーエントリに重複MACアドレスは見つかりませんでした。
+Duplicate MAC(s) detected: {0}	重複MACを検出: {0}
+Neighbor Cache ({0})	ネイバーキャッシュ ({0})
+Zero-Permission Network Diagnostics	権限不要のネットワーク診断
+Inspects active Wi-Fi link speed, frequency band, gateway, DNS servers, and TCP latency locally.	有効なWi-Fiリンク速度・周波数帯・ゲートウェイ・DNSサーバー・TCPレイテンシをローカルで確認します。
+Could not check add-on release	アドオンのリリースを確認できませんでした
+Unknown size	サイズ不明
+Install Spectra Captions Add-on	Spectra字幕アドオンをインストール
+Install add-on	アドオンをインストール
+Not now	今はしない
+Offline Live Caption runs in an optional signed add-on app ({0}, {1}) so the main Spectra app stays small. Download and install it from GitHub Releases?	オフラインライブ字幕は、Spectra本体を軽量に保つため任意の署名付きアドオンアプリ（{0}、{1}）で動作します。GitHubリリースからダウンロードしてインストールしますか？
+Offline captions for phone audio	端末音声のオフライン字幕
+Signed add-on installed. English captions for media and games.	署名付きアドオンがインストール済みです。メディアやゲームの英語字幕に対応します。
+Add-on update required.	アドオンのアップデートが必要です。
+Add-on signature does not match Spectra.	アドオンの署名がSpectraと一致しません。
+Requires the optional Spectra Captions add-on.	任意のSpectra字幕アドオンが必要です。
+Update	アップデート
+♪ [Music / Audio]	♪ [音楽 / 音声]
+Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition.	ライブ字幕は端末上で完全にオフライン動作します。このピルをタップして2行と5行を切り替えたり、ドラッグして移動したりできます。
+Collapse (2 lines)	折りたたむ（2行）
+Expand (5 lines)	展開する（5行）
+ Speech	 音声
+ Music tag	 音楽タグ
+Untrusted Add-on Signature	信頼できないアドオン署名
+The installed captions add-on is not signed with the same key as Spectra. Uninstall it before reinstalling.	インストールされている字幕アドオンはSpectraと同じキーで署名されていません。再インストールする前にアンインストールしてください。
+Downloading add-on {0}%…	アドオンをダウンロード中 {0}%…
+Installing add-on…	アドオンをインストール中…
+Add-on installed.	アドオンをインストールしました。
+Add-on Installer	アドオンインストーラー
+Add-on & Speech Model	アドオンと音声モデル
+Add-on Setup & Appearance	アドオンの設定と外観
+Permissions, position, text size & offline Vosk model (~40 MB)	権限・位置・文字サイズ・オフラインVoskモデル（約40 MB）
+Uninstall Captions Add-on	字幕アドオンをアンインストール
+Remove the optional add-on and its offline speech model	任意のアドオンとそのオフライン音声モデルを削除
+Foreground app FPS overlay via Shizuku	Shizuku経由のフォアグラウンドアプリFPSオーバーレイ
+Live FPS Overlay	ライブFPSオーバーレイ
+Requires Shizuku / ADB	Shizuku / ADB が必要
+Show Floating FPS Pill	フローティングFPSピルを表示
+Draggable real-time FPS & frame time sparkline	ドラッグ可能なリアルタイムFPS・フレームタイムスパークライン
+Added "{0}"	「{0}」を追加しました
+Could not bind widget	ウィジェットをバインドできませんでした
+Android Widgets, Glanceable Cards & Side Drawer	Androidウィジェット・グランスカード・サイドドロワー
+Host any Android widget, app shortcut & Spectra M3E glanceables on your lock screen and side drawer	任意のAndroidウィジェット・アプリショートカット・Spectra M3Eカードをロック画面とサイドドロワーに配置
+Frame + Drawer	フレーム＋ドロワー
+Frame Active	フレーム有効
+Drawer Active	ドロワー有効
+Test Frame	フレームをテスト
+Overlay & Security	オーバーレイとセキュリティ
+Enable Lock Screen Frame	ロック画面フレームを有効化
+Show the widget frame on lock screen via Accessibility	ユーザー補助経由でロック画面にウィジェットフレームを表示
+Enable Side Widget Drawer	サイドウィジェットドロワーを有効化
+Swipe-in edge handle to open widgets anywhere	画面端のハンドルをスワイプしてどこからでもウィジェットを開く
+Lock Frame Position	フレーム位置を固定
+Prevent long-press dragging and resizing on the overlay	オーバーレイでの長押しドラッグとサイズ変更を防止
+Touch Protection	タッチ保護
+Require an initial tap to arm touches on the lock screen	ロック画面で操作を有効にする前に一度タップを要求
+Require Unlock for Sensitive	機密操作にロック解除を要求
+Guard DND and camera shortcuts while keyguard is locked	キーガードロック中はDNDとカメラショートカットを保護
+Frame Widgets & Shortcuts	フレームのウィジェットとショートカット
+Add Android Widget	Androidウィジェットを追加
+Host any installed home-screen widget in the lock frame	インストール済みのホーム画面ウィジェットをロックフレームに配置
+Add App Shortcut	アプリショートカットを追加
+Quick-launch any app from the widget frame	ウィジェットフレームからアプリをすばやく起動
+Built-in M3E Glanceables	内蔵M3Eグランスカード
+Battery Card	バッテリーカード
+Level & charging status	残量と充電状態
+Now Playing Card	再生中カード
+Album art, animated bars & playback controls	アルバムアート・アニメーションバー・再生コントロール
+Next Alarm Card	次のアラームカード
+Quick Note Card	クイックメモカード
+Quick-Toggle Pills	クイックトグルピル
+Flashlight, DND, Camera & Hub	ライト・DND・カメラ・ハブ
+Frame Layout & Appearance	フレームのレイアウトと外観
+Grid Columns ({0})	グリッド列数 ({0})
+{0} Col	{0}列
+Page Indicator	ページインジケーター
+Always	常時
+Frame Width	フレーム幅
+Top Offset	上部オフセット
+Frame Corner Radius	フレームの角丸半径
+Widget Corner Radius	ウィジェットの角丸半径
+Opacity	不透明度
+Blur Background	背景ぼかし
+Live window blur behind the widget frame (Android 12+)	ウィジェットフレーム背面のライブウィンドウぼかし（Android 12以降）
+Masked Mode	マスクモード
+Transparent wallpaper-tinted scrim instead of solid surface	単色サーフェスの代わりに壁紙の色味を反映した半透明スクリムを使用
+Remember Last Page	前回のページを記憶
+Visibility & Context Rules	表示とコンテキストルール
+Show on Main Lock Screen	メインロック画面に表示
+Show in Notification Shade	通知シェードに表示
+Hide on Security / PIN Page	セキュリティ / PIN画面では非表示
+Hide When Notifications Present	通知があるときは非表示
+Hide When Shade Expanded	シェード展開時は非表示
+Hide in Landscape	横向き時は非表示
+Hide on Specific Apps	特定のアプリでは非表示
+None selected	未選択
+{0} app(s) hidden	{0}件のアプリで非表示
+Side Widget Drawer	サイドウィジェットドロワー
+Handle Side	ハンドル位置（左右）
+Handle Vertical Position	ハンドル縦位置
+Handle Height	ハンドルの高さ
+Add Widget to Drawer	ドロワーにウィジェットを追加
+{0} widget(s) in drawer	ドロワー内に {0}個のウィジェット
+Add Shortcut to Drawer	ドロワーにショートカットを追加
+Open Drawer Preview	ドロワープレビューを開く
+{0}×{1} · Drawer	{0}×{1} · ドロワー
+Drawer Background Blur	ドロワー背景ぼかし
+Close Drawer on Empty Tap	空白タップでドロワーを閉じる
+Column Span ({0} / {1})	列スパン ({0} / {1})
+Height Span ({0})	高さスパン ({0})
+{0}× Height	{0}× 高さ
+Move Up	上へ移動
+Move Down	下へ移動
+Hide on Apps	アプリで非表示
+Restore All	すべて復元
+Multi-Stream Audio	マルチストリームオーディオ
+Set TAKE_AUDIO_FOCUS to Ignore so apps play together, or mute PLAY_AUDIO	TAKE_AUDIO_FOCUSをIgnoreにしてアプリを同時再生するか、PLAY_AUDIOをミュート
+Grant Shizuku permission to modify app audio focus and mute appops.	アプリのオーディオフォーカスとミュートのappopsを変更するにはShizuku権限を付与してください。
+Do not unmute apps currently captured by SoundMaster.	現在SoundMasterでキャプチャ中のアプリはミュート解除しないでください。
+Audio focus	オーディオフォーカス
+Bottom	下部
+32-bar audio overlay	32バーオーディオオーバーレイ
+Active — auto-hides when silent	有効 — 無音時は自動非表示
+Animated 32-bar equalizer overlay	アニメーション32バーイコライザーオーバーレイ
+Display Over Other Apps must be granted first.	先に「他のアプリの上に表示」を許可する必要があります。
+Microphone Permission Required	マイク権限が必要です
+Android requires Record Audio permission to read live Visualizer waveforms.	ライブビジュアライザーの波形を読み取るには、Androidのマイク権限（録音）が必要です。
+Overlay Controls	オーバーレイ操作
+Show Music Leveler	ミュージックレベラーを表示
+Auto-Hide When Silent	無音時に自動非表示
+Hides when no audio is playing	音声が再生されていないときに非表示
+Position	位置
+Edge of screen	画面の端
+Top	上部
+Size & Opacity	サイズと不透明度
+Bar Height	バーの高さ
+Bar Color	バーの色
+Apply Changes	変更を適用
+Restart overlay with updated settings	更新された設定でオーバーレイを再起動
+Microphone Access Required	マイクアクセスが必要です
+Music Reactive Light uses the microphone to detect audio. Tap Grant to allow.	ミュージックリアクティブライトは音声検出にマイクを使用します。「許可」をタップしてください。
+Beat-synced torch & haptics	ビート連動ライト＆触覚
+Glyph-Style Reactive Light	グリフ風リアクティブライト
+Flashlight and vibration pulses in sync with music	音楽に合わせてフラッシュライトとバイブレーションを連動
+Flash with Music	音楽に合わせてフラッシュ
+Pulse torch to the music beat	音楽のビートに合わせてライトを点滅
+Vibrate with Music	音楽に合わせて振動
+Vibration pulses match the music rhythm	音楽のリズムに合わせてバイブレーション
+Very Reactive	非常に高感度
+Only Loud Beats	強いビートのみ
+Very Slow	非常に遅い
+Slow	遅い
+Very Fast	非常に速い
+Very Short	非常に短い
+Short	短い
+Long	長い
+Very Long	非常に長い
+Beat Tuning	ビート調整
+Sensitivity ({0})	感度 ({0})
+Low = quiet audio · High = loud beats	低 = 小さい音 · 高 = 強いビート
+Flash/Vibrate Speed ({0})	フラッシュ / 振動速度 ({0})
+Low = slow blink · High = rapid flash	低 = ゆっくり点滅 · 高 = 高速点滅
+Blink Duration ({0})	点滅時間 ({0})
+Short = sharp strobe · Long = sustained glow	短 = シャープなストロボ · 長 = 持続的な発光
+Vibration Intensity	振動の強さ
+Beat vibration amplitude	ビート振動の振幅
+History, auto-dismiss & snooze rules	履歴・自動消去・スヌーズルール
+Hub is active	ハブは有効です
+Hub is off	ハブはオフです
+{0} active rules · {1} logged	有効なルール {0}件 · ログ {1}件
+Idle	待機中
+Allow Spectra under Notification access. On sideloaded installs, Android 13+ may first need “Allow restricted settings” in App Info.	通知アクセスでSpectraを許可してください。サイドロードした場合は、Android 13以降では先にアプリ情報で「制限付き設定を許可」が必要な場合があります。
+Open App Info (Restricted Settings)	アプリ情報を開く（制限付き設定）
+Tap ⋮ → Allow restricted settings if Notification access is greyed out	通知アクセスがグレーアウトしている場合は ⋮ →「制限付き設定を許可」をタップ
+Hub	ハブ
+Enable Notification Hub	通知ハブを有効化
+Apply rules and (optionally) log incoming notifications	ルールを適用し、（任意で）受信通知を記録
+Keep history log	履歴ログを保持
+On this device: last 200, 7 days, codes hidden	この端末内：最新200件・7日間・コード非表示
+New rule	新規ルール
+Rules	ルール
+Any app	すべてのアプリ
+Delete rule	ルールを削除
+Recent notifications	最近の通知
+Clear log	ログを消去
+Not logged · tap to log again	未記録 · タップして再度記録
+Export history	履歴をエクスポート
+Nothing logged yet	まだ記録がありません
+Turn on the hub and history logging; new notifications will appear here.	ハブと履歴ログを有効にすると、新しい通知がここに表示されます。
+ by rule	（ルール適用）
+Stop logging this app	このアプリの記録を停止
+Create rule for this app	このアプリのルールを作成
+Match (fill at least one)	一致条件（1つ以上入力）
+Then	実行内容
+Save rule	ルールを保存
+Fixed	修正
+Improved	改善
+What's new in v{0}	v{0} の新機能
+System & Service Alerts	システムとサービス通知
+Running & authorized	実行中・許可済み
+Granted for Volume & Power overlays	音量・電源オーバーレイ用に許可済み
+Required for Volume Panel & overlays	音量パネルとオーバーレイに必要
+Community & Support	コミュニティとサポート
+Announcements & releases	お知らせとリリース
+Join	参加
+Get help & chat	ヘルプとチャット
+Share feedback, ideas & questions	フィードバック・アイデア・質問を共有
+Support Spectra development	Spectraの開発を支援
+Support	サポート
+Search changelogs	更新履歴を検索
+No matching changes	一致する変更がありません
+Could not open overlay settings	オーバーレイ設定を開けませんでした
+System-wide window & compositor blur	システム全体のウィンドウ＆コンポジタぼかし
+Checking...	確認中...
+Not Supported	非対応
+OS Blur Enabled	OSぼかし有効
+OS Blur Disabled	OSぼかし無効
+Inspecting SurfaceFlinger & WindowManager	SurfaceFlingerとWindowManagerを確認中
+Requires Android 12 (API 31) or higher	Android 12 (API 31) 以降が必要です
+SurfaceFlinger background blur is disabled on this ROM	このROMではSurfaceFlingerの背景ぼかしが無効になっています
+Cross-window and system UI blurs are active	クロスウィンドウおよびシステムUIぼかしが有効です
+Global blur is enabled, but Battery Saver or Reduced Transparency is suppressing it	グローバルぼかしは有効ですが、バッテリーセーバーまたは透明度の低減によって抑制されています
+Window blurs are currently turned off	ウィンドウぼかしは現在オフになっています
+Unsupported	非対応
+Privilege Required	特権が必要
+Grant Shizuku or WRITE_SECURE_SETTINGS to toggle global window blurs.	グローバルウィンドウぼかしを切り替えるにはShizukuまたはWRITE_SECURE_SETTINGSを付与してください。
+Enable OS Level Blur	OSレベルのぼかしを有効化
+Toggles global disable_window_blurs setting	グローバルなdisable_window_blurs設定を切り替え
+OS level blur enabled.	OSレベルのぼかしを有効にしました。
+OS level blur disabled.	OSレベルのぼかしを無効にしました。
+Failed to toggle OS blur.	OSぼかしの切り替えに失敗しました。
+Refresh Status	状態を更新
+Re-check WindowManager & SurfaceFlinger state	WindowManagerとSurfaceFlingerの状態を再確認
+Supported	対応
+Unknown (default)	不明（デフォルト）
+Diagnostics	診断
+SurfaceFlinger: {0} • WindowManager: {1} • Global setting: {2}	SurfaceFlinger: {0} • WindowManager: {1} • グローバル設定: {2}
+Enabled (0)	有効 (0)
+Disabled (1)	無効 (1)
+Permission Setup	権限のセットアップ
+Required for features to work	機能の動作に必要です
+{0} / {1} permissions granted	{0} / {1} 件の権限を許可済み
+All Set - Continue	準備完了 - 続行
+Grant required permissions above	上の必須権限を許可してください
+Skip (some features may not work)	スキップ（一部機能が動作しない場合があります）
+System Permissions	システム権限
+All required permissions granted	すべての必須権限が許可済みです
+Grant permissions to unlock all tweaks	すべての調整機能を使うには権限を許可してください
+{0} of {1} granted	{1}件中 {0}件許可済み
+{0} (Optional)	{0}（任意）
+Basic Permissions	基本権限
+Camera, microphone, notifications, and media access. Required for Shake Torch, Music Light, and Custom Sounds.	カメラ・マイク・通知・メディアアクセス。シェイクライト・ミュージックライト・カスタムサウンドに必要です。
+Accessibility Service (optional)	ユーザー補助サービス（任意）
+Powers Custom Haptics, Custom Sounds, Screenshot Blocker, Volume Styles, and Custom Nav Bar. Tap 'Open Settings' → find 'Spectra Accessibility' and enable it.	カスタム触覚・カスタムサウンド・スクリーンショットブロック・音量スタイル・カスタムナビゲーションバーに使用します。「設定を開く」→「Spectra ユーザー補助」を有効にしてください。
+Display Over Other Apps	他のアプリの上に表示
+Required for Custom Nav Bar overlay and Volume Style overlays. Tap 'Open Settings' and enable for this app.	カスタムナビゲーションバーおよび音量スタイルオーバーレイに必要です。「設定を開く」でこのアプリを許可してください。
+Notification Access	通知アクセス
+Required for Music Reactive Light to detect music playback. Tap 'Open Settings' → find 'Spectra' and enable.	ミュージックリアクティブライトで音楽再生を検出するために必要です。「設定を開く」→「Spectra」を有効にしてください。
+Usage Access (Stats)	使用状況へのアクセス（統計）
+Required for Task Manager to show accurate app memory usage. Tap 'Open Settings' → find this app and allow.	タスクマネージャーで正確なメモリ使用量を表示するために必要です。「設定を開く」でこのアプリを許可してください。
+Schedule Exact Alarms	正確なアラームのスケジュール
+Required for Auto Reboot scheduling to trigger at precise times. Tap 'Open Settings' → enable for this app.	自動再起動を正確な時刻に実行するために必要です。「設定を開く」でこのアプリを許可してください。
+Shizuku Permission	Shizuku権限
+Powers App Freezer, Cache Cleaner, and advanced shell features. Install & start Shizuku, then tap 'Grant Permission'.	アプリ凍結・キャッシュクリーナー・高度なシェル機能に使用します。Shizukuをインストール・起動してから「権限を許可」をタップしてください。
+Open Settings	設定を開く
+Subtle (~11%)	控えめ（約11%）
+1 black subpixel per 3x3 block. Virtually invisible.	3×3ブロックごとに黒サブピクセル1個。ほとんど目立ちません。
+Balanced (25%)	バランス（25%）
+1 black subpixel per 2x2 block. Recommended daily driver.	2×2ブロックごとに黒サブピクセル1個。普段使いにおすすめ。
+Extreme (50%)	極限（50%）
+Checkerboard grid. Maximum battery reduction for critical battery.	市松模様グリッド。バッテリー危機時の最大節電。
+Hardware-level subpixel black grid	ハードウェアレベルのサブピクセル黒グリッド
+~11% subpixel shutoff	約11%のサブピクセル消灯
+50% subpixel shutoff	50%のサブピクセル消灯
+25% subpixel shutoff	25%のサブピクセル消灯
+Pixel Grid Active	ピクセルグリッド有効
+OLED Grid Inactive	OLEDグリッド無効
+{0} · Battery: {1}	{0} · バッテリー: {1}
+Turns completely off physical subpixels on OLED screens	OLED画面の物理サブピクセルを完全に消灯
+Standby	待機中
+Spectra needs 'Display over other apps' to project the repeating 1px black subpixel mesh.	繰り返しの1px黒サブピクセルメッシュを表示するには、Spectraに「他のアプリの上に表示」が必要です。
+Grant Overlay Permission	オーバーレイ権限を許可
+Open system settings to allow drawing over apps	システム設定を開いて他のアプリの上への描画を許可
+Display Mesh	表示メッシュ
+Enable Pixel Grid	ピクセルグリッドを有効化
+Active across system and all apps	システム全体とすべてのアプリで有効
+Tap to activate black subpixel grid	タップして黒サブピクセルグリッドを有効化
+Subpixel Density	サブピクセル密度
+Standard subpixel reduction.	標準的なサブピクセル削減。
+Selected Profile	選択中のプロファイル
+Battery Automation	バッテリー自動化
+Auto-Enable on Low Battery	低バッテリー時に自動で有効化
+Automatically project grid when unplugged and battery is low	未充電でバッテリー残量が低いときに自動でグリッドを表示
+Trigger Battery Level	トリガーバッテリー残量
+How OLED Power Saving Works	OLED省電力の仕組み
+Unlike LCD panels which use a uniform backlight, AMOLED and OLED displays illuminate every subpixel individually. True black (#000000) pixels are completely unpowered. By blanking 11% to 50% of screen pixels in an un-interpolated repeating mesh, battery drain drops proportionally without degrading touch responsiveness.	均一なバックライトを使うLCDパネルとは異なり、AMOLEDおよびOLEDディスプレイは各サブピクセルを個別に発光させます。完全な黒（#000000）ピクセルは電力を一切消費しません。補間なしの繰り返しメッシュで画面ピクセルの11%〜50%を消灯することで、タッチ応答性を落とさずにバッテリー消費を比例的に削減できます。
+Replace or augment the system power dialog with live blur, lock, emergency & restart actions.	システム電源ダイアログをライブぼかし・ロック・緊急・再起動アクション付きに置き換えまたは拡張します。
+Needs Permission	権限が必要です
+Test Power Menu	電源メニューをテスト
+Power menu trigger	電源メニューのトリガー
+Open the Spectra power menu with	Spectra電源メニューを開く方法
+Assistant	アシスタント
+Cover system menu	システムメニューを覆う
+A long press on the power button opens the digital assistant, which is Spectra, and Spectra shows only its power menu. Your original power button setting is saved and put back when you switch this off.	電源ボタンを長押しするとデジタルアシスタント（Spectra）が開き、Spectraは電源メニューのみを表示します。元の電源ボタン設定は保存され、この機能をオフにすると元に戻ります。
+The system power menu still opens, then Spectra replaces it with its own. Nothing in system settings is changed.	システム電源メニューは引き続き開きますが、Spectraが独自のメニューで置き換えます。システム設定は変更されません。
+Off: the system power menu is used. The Quick Settings tile "Spectra Power menu" still opens this menu.	オフ：システム電源メニューを使用します。クイック設定タイル「Spectra 電源メニュー」からも開けます。
+Could not change the trigger	トリガーを変更できませんでした
+The phone is not using the assistant action	端末がアシスタントアクションを使用していません
+power_button_long_press reads {0} instead of 5. Some phones reset or ignore it. Select Assistant again, and if it keeps reverting, use Cover system menu.	power_button_long_press が 5 ではなく {0} を返しています。一部の端末ではリセットまたは無視されます。もう一度「アシスタント」を選択し、戻ってしまう場合は「システムメニューを覆う」を使用してください。
+Allowed	許可済み
+Not allowed (only needed when the accessibility service is off)	未許可（ユーザー補助サービスがオフの場合のみ必要）
+Off (needed for Cover system menu and for showing the menu over the lock screen)	オフ（「システムメニューを覆う」およびロック画面上での表示に必要）
+Root available	ルート利用可能
+Not available (needed for Assistant mode, Power off and Restart)	利用不可（アシスタントモード・電源オフ・再起動に必要）
+Not Spectra (needed for Assistant mode)	Spectra以外（アシスタントモードに必要）
+Choosing Spectra replaces your current assistant (for example Google Assistant or Gemini) as the default.	Spectraを選択すると、現在のデフォルトアシスタント（Google AssistantやGeminiなど）が置き換えられます。
+  Show power menu now	  今すぐ電源メニューを表示
+System power dialog	システム電源ダイアログ
+Not learned yet. Cover system menu only reacts to the exact window learned here, so it never fires on other system windows.	未学習です。「システムメニューを覆う」はここで学習した正確なウィンドウにのみ反応するため、他のシステムウィンドウで誤動作することはありません。
+Learned: {0} / {1}	学習済み: {0} / {1}
+Waiting...	待機中...
+Learn power dialog	電源ダイアログを学習
+Forget	忘れる
+Now long-press the power button on this phone, wait for the power menu to appear, then close it. This window waits 15 seconds.	このスマートフォンの電源ボタンを長押しし、電源メニューが表示されたら閉じてください。15秒間待機します。
+Recent windows seen (also in logcat, tag SpectraPowerMenu):	最近検出したウィンドウ（logcat、タグ SpectraPowerMenu にも出力）:
+Blur strength	ぼかし強度
+Dim	暗さ
+Always blur from a screenshot	常にスクリーンショットからぼかす
+Use if the background looks only dimmed. Skips the system blur and blurs a screenshot instead	背景が暗くなるだけの場合に使用します。システムぼかしをスキップしてスクリーンショットをぼかします
+Missing	不足
+Tap Scan to inspect	「スキャン」をタップして確認
+Clipboard cleared	クリップボードを消去しました
+Standby Bucket · {0}	スタンバイバケット · {0}
+Active (unrestricted)	アクティブ（制限なし）
+Working Set	ワーキングセット
+Frequent	頻繁
+Rare (battery saver)	まれ（バッテリーセーバー）
+Restricted (deep sleep)	制限付き（ディープスリープ）
+Failed (Shizuku required)	失敗（Shizukuが必要）
+Clipboard guard, sensor log & standby buckets	クリップボードガード・センサー履歴・スタンバイバケット
+Wipe clipboard, audit camera/mic clients, and restrict background standby	クリップボードを消去し、カメラ/マイク利用アプリを確認し、バックグラウンド待機を制限
+Auto-clear {0}s	自動消去 {0}秒
+Anti-Theft & SOS	盗難防止とSOS
+Per-App Lock	アプリごとのロック
+Require biometric or device PIN for locked apps	ロックされたアプリに生体認証または端末PINを要求
+SIM-Swap Guard	SIM交換ガード
+Trigger SOS alert if SIM card is removed	SIMカードが抜かれたらSOSアラートを発報
+Charger Tamper Guard	充電器取り外しガード
+Alert if charger is unplugged while locked	ロック中に充電器が抜かれたら警告
+Low-Battery Location Ping	低バッテリー位置情報通知
+Text your last location to SOS contacts when battery is critically low	バッテリー残量が危険水準になったとき最後の位置情報をSOS連絡先にSMS送信
+Configure auto-trigger, PIN, duress SOS, and shutdown look	自動トリガー・PIN・強要時SOS・シャットダウン画面を設定
+Trigger Emergency SOS	緊急SOSを発報
+Dispatch SOS alert	SOSアラートを送信
+SOS Contacts	SOS連絡先
+Who gets the alert	アラートの送信先
+No contact yet: SOS can only be copied to the clipboard.	連絡先が未登録です：SOSはクリップボードにコピーのみ可能です。
+Locked Apps	ロック中のアプリ
+Clipboard Guard	クリップボードガード
+Scheduled Wipe Timer	定期消去タイマー
+Clearing clipboard in {0}s	{0}秒後にクリップボードを消去
+Clear Clipboard Now	今すぐクリップボードを消去
+Immediately erase sensitive OTPs & passwords	機密のOTPやパスワードを即座に消去
+Wipe	消去
+Camera & Mic Usage Log (Shizuku)	カメラ・マイク使用ログ（Shizuku）
+Scan Recent Sensor Access	最近のセンサーアクセスをスキャン
+Query dumpsys media.camera & audio	dumpsys media.camera・audioを照会
+Requires Shizuku permission	Shizuku権限が必要です
+No active camera clients	アクティブなカメラクライアントなし
+No active mic clients	アクティブなマイククライアントなし
+App Standby Buckets (Shizuku)	アプリスタンバイバケット（Shizuku）
+Bucket	バケット
+Granular Battery & Privacy Control	詳細なバッテリー・プライバシー制御
+Standby buckets restrict background jobs without disabling or freezing apps.	スタンバイバケットは、アプリを無効化・凍結せずにバックグラウンドジョブを制限します。
+Your phone does not expose its tile list here; the list starts empty. Applying writes a new list.	お使いの端末ではタイル一覧が公開されていないため、リストは空の状態で始まります。適用すると新しいリストが書き込まれます。
+Drag the handle to reorder. Your original list is backed up.	ハンドルをドラッグして並べ替えます。元のリストはバックアップされます。
+Drag {0}	{0}をドラッグ
+Hide tile list	タイル一覧を非表示
+Add tiles	タイルを追加
+App tile	アプリタイル
+Couldn't reach the reviews server. Check your connection.	レビューサーバーに接続できませんでした。接続を確認してください。
+Rate & Review	評価とレビュー
+Tell others what you think	ご感想をお聞かせください
+Reviews not configured	レビューが設定されていません
+Set SPECTRA_FIREBASE_API_KEY and SPECTRA_FIREBASE_PROJECT_ID in gradle.properties.	gradle.properties に SPECTRA_FIREBASE_API_KEY と SPECTRA_FIREBASE_PROJECT_ID を設定してください。
+Your review	あなたのレビュー
+Review updated	レビューを更新しました
+Thanks for your review!	レビューありがとうございます！
+Couldn't save review	レビューを保存できませんでした
+Wait 30 seconds between edits	編集の間隔は30秒以上空けてください
+Almost there! Wait a minute and try again	もう少しです。1分ほど待ってからもう一度お試しください
+Post review	レビューを投稿
+Review deleted	レビューを削除しました
+Couldn't delete review	レビューを削除できませんでした
+No account needed. Reviews are public and also appear on the Spectra website.	アカウント不要。レビューは公開され、Spectraのウェブサイトにも表示されます。
+Latest reviews	最新のレビュー
+No reviews yet. Be the first!	まだレビューはありません。最初のレビューを投稿しましょう！
+Load more	さらに読み込む
+Anonymous	匿名
+From the app	アプリから
+From the web	ウェブから
+Tap anywhere to close	どこかタップして閉じる
+Filled	塗りつぶし
+Windows Phone\nScreensaver Preview\ncoming in full app preview	Windows Phone\nスクリーンセーバープレビュー\nフルアプリプレビューで公開予定
+Pulse	パルス
+My City	マイシティ
+FRI	金
+SAT	土
+Design workshop	デザインワークショップ
+Studio A	スタジオA
+All day	終日
+Numbers	数字
+Retro	レトロ
+Fade In	フェードイン
+Fade Duration	フェード時間
+Clock Style	時計のスタイル
+Clock Color	時計の色
+Show Date	日付を表示
+Display date line below time	時刻の下に日付を表示
+Show Battery %	バッテリー残量%を表示
+Show device battery level	端末のバッテリー残量を表示
+Color & Size	色とサイズ
+Accent Color	アクセントカラー
+Content Scale	コンテンツの拡大率
+Movement & Burn-in	移動と焼き付き防止
+Burn-in Protection	焼き付き防止
+Periodically shift content to protect OLED panels	OLEDパネル保護のため定期的にコンテンツを移動
+Shift Interval	移動間隔
+Floating Animation	フローティングアニメーション
+Content drifts slowly across the screen	画面上をゆっくりと漂うように移動
+Drift Speed	ドリフト速度
+Animation	アニメーション
+Ripple	リップル
+Pulse Speed	パルス速度
+Glow	グロー
+Glow Color	グローの色
+Glow Shape	グローの形状
+Wide Oval	ワイドオーバル
+Glow Size	グローのサイズ
+Glow Intensity	グローの強度
+Glow Layers	グローのレイヤー数
+Glow X Position	グローのX位置
+{0}% from left	左から {0}%
+Glow Y Position	グローのY位置
+{0}% from top	上から {0}%
+Secondary Glow	セカンダリグロー
+Add a second offset glow bloom for depth	奥行きを出すためオフセットされた2つ目のグローを追加
+Secondary Glow Color	セカンダリグローの色
+Background Color	背景色
+Edge Vignette	エッジビネット
+Dark radial vignette around the glow for cinematic look	グロー周囲を暗くしてシネマティックな印象に
+Number & Battery	数字とバッテリー
+Use Real Battery Level	実際のバッテリー残量を使用
+Read actual device battery %	端末の実際のバッテリー%を読み取る
+Preview Percentage	プレビューのパーセント
+Number Font Weight	数字の太さ
+Number Color	数字の色
+Number Size	数字のサイズ
+Number Opacity	数字の不透明度
+Number X Position	数字のX位置
+Number Y Position	数字のY位置
+Letter Spacing	文字間隔
+Percentage Suffix	パーセント記号
+Suffix Size	記号のサイズ
+{0}% of number	数字の {0}%
+Show Charging Label	充電ラベルを表示
+Display a custom text above the percentage	パーセントの上にカスタムテキストを表示
+Label Text	ラベルテキスト
+Arc & Bolt	アークと稲妻
+Show Arc & Bolt	アークと稲妻を表示
+Curved progress arc below the percentage with a lightning bolt	パーセントの下に稲妻付きの進行アークを表示
+Arc Color	アークの色
+Arc Reflects Charge Level	アークに充電量を反映
+Arc length equals the battery percentage	アークの長さをバッテリー残量に連動
+Arc Stroke Width	アークの線幅
+Arc Radius	アークの半径
+{0}% of width	幅の {0}%
+Gap: Number to Arc	数字とアークの間隔
+Arc Start Angle	アークの開始角度
+Arc Sweep Angle	アークの掃引角度
+Bolt Style	稲妻のスタイル
+Outline	アウトライン
+Bolt Size	稲妻のサイズ
+Bolt Vertical Offset	稲妻の垂直オフセット
+Arc X Position	アークのX位置
+Arc Y Adjustment	アークのY調整
+Branding	ブランディング
+Show Branding Text	ブランドテキストを表示
+Brand name shown at the bottom of the screen	画面下部に表示されるブランド名
+Branding Text	ブランドテキスト
+Branding X Position	ブランドのX位置
+Branding Y Position	ブランドのY位置
+Layout & Style	レイアウトとスタイル
+Clock Alignment	時計の配置
+Center	中央
+Clock Vertical Position	時計の垂直位置
+{0}% down screen	画面上から {0}%
+Left Margin	左マージン
+{0}% of screen width	画面幅の {0}%
+Compact Spacing	コンパクトな間隔
+Tighter line spacing between elements	要素間の行間を狭くする
+Colors & Font	色とフォント
+Global Text Color	全体のテキスト色
+Clock Digits Color	時計の数字の色
+Font: Segoe WP (Authentic Windows Phone)	フォント：Segoe WP（Windows Phone風）
+Global Font Scale	全体のフォントサイズ倍率
+Text Sizes — 0 = auto	テキストサイズ — 0 = 自動
+Clock Size (sp)	時計サイズ (sp)
+Clock Multiplier	時計の倍率
+Date Size (sp)	日付サイズ (sp)
+Weather Text Size (sp)	天気テキストサイズ (sp)
+Notification Size (sp)	通知サイズ (sp)
+24-Hour Time	24時間表示
+Use 24-hour format instead of 12-hour AM/PM	12時間（AM/PM）の代わりに24時間形式を使用
+Show Seconds	秒を表示
+Display HH:MM:SS	HH:MM:SS 形式で表示
+Show Alarm Icon	アラームアイコンを表示
+Superscript alarm indicator next to the time	時刻の横に上付きアラーム表示
+Date	日付
+Display day of week and calendar date	曜日とカレンダーの日付を表示
+Date Opacity	日付の不透明度
+Show Week Number	週番号を表示
+Append 'W42' week number to the date line	日付の末尾に「W42」形式の週番号を追加
+Weather	天気
+Show Weather Block	天気ブロックを表示
+Requires Full layout — appears above the clock	フルレイアウトが必要 — 時計の上に表示されます
+Show Divider Line	区切り線を表示
+Horizontal separator between weather and clock	天気と時計の間に水平線を表示
+City Name	都市名
+Condition	天気状況
+Light rain	小雨
+Current Temperature	現在の気温
+Low	最低
+Forecast Day 2	予報2日目
+Label	ラベル
+Forecast Day 3	予報3日目
+Calendar Events	カレンダー予定
+Show Events	予定を表示
+Display upcoming calendar entries below the clock	時計の下に直近のカレンダー予定を表示
+Event 1	予定1
+Time / Duration	時刻／時間
+Event 2	予定2
+Team standup	チームスタンドアップ
+10:00 AM	10:00
+Notifications & Battery	通知とバッテリー
+Show Battery	バッテリーを表示
+Drawn battery icon with charge level and percentage	充電量とパーセント付きのバッテリーアイコンを描画
+Show Notification Counts	通知件数を表示
+Phone and email counts at the bottom	下部に電話・メールの件数を表示
+Display Style	表示スタイル
+Icons	アイコン
+Both	両方
+Missed Calls	不在着信
+Unread Emails	未読メール
+Preview Screensaver	スクリーンセーバーをプレビュー
+System Screensaver Settings	システムスクリーンセーバー設定
+Unlock security settings	セキュリティ設定のロック解除
+Anti-theft movement alarm	盗難防止・移動アラーム
+ALARM: Device Moved!	警告：端末が移動されました！
+Motion Guard	モーションガード
+Movement detected while armed	警戒中に移動を検知しました
+Sound alarm if the locked phone is moved	ロック中の端末が移動されたときにアラームを鳴らす
+Alarm Triggered	アラーム作動
+Armed	警戒中
+Disarmed	解除中
+Stop Alarm	アラーム停止
+Enable Motion Guard	モーションガードを有効にする
+Sound alarm if device is moved	端末が移動されたらアラームを鳴らす
+Sensitivity	感度
+Movement threshold	移動のしきい値
+Play loud alarm when motion detected	移動検知時に大音量のアラームを再生
+Custom Sound	カスタムサウンド
+Reset Alarm Sound	アラーム音をリセット
+Restore default alarm ringtone	デフォルトのアラーム音に戻す
+Test Alarm Sound	アラーム音をテスト
+Preview alarm playback	アラーム再生をプレビュー
+Silence active alarm	鳴動中のアラームを消音
+Arms when locked	ロック時に警戒開始
+Lock the phone and set it down. Moving it sounds the alarm; unlocking stops it.	画面をロックして端末を置きます。動かすとアラームが鳴り、ロック解除で停止します。
+Reset All Settings?	すべての設定をリセットしますか？
+This resets all Spectra preferences and theme options back to defaults.	Spectraの全設定とテーマオプションを初期状態に戻します。
+All settings reset	すべての設定をリセットしました
+Build & System Diagnostics	ビルドとシステム診断
+Spectra Diagnostics	Spectra診断情報
+Diagnostics copied	診断情報をコピーしました
+Theme & Color	テーマとカラー
+Theme Mode	テーマモード
+Dynamic Color (Monet)	ダイナミックカラー（Monet）
+Adapt palette from your wallpaper	壁紙に合わせて配色を調整
+AMOLED Pure Black	AMOLEDピュアブラック
+True #000000 window surface in dark mode	ダークモードで純黒（#000000）の背景を使用
+ColorOS-style Home and Settings	ColorOS風のホームと設定
+Spectra Glass (preview)	Spectraグラス（プレビュー）
+Liquid glass dock & overlays (Android 14+)	リキッドグラスドックとオーバーレイ（Android 14以降）
+Expressive Bloom Background	エクスプレッシブ・ブルーム背景
+Morphing Material 3 shapes behind cards	カードの背後に変化するMaterial 3の図形を表示
+Launch Animation	起動アニメーション
+Shape Morph	シェイプモーフ
+Spectrum Reveal	スペクトラムリビール
+Expressive Icon Shapes	エクスプレッシブアイコン形状
+Cookie, clover & flower badge silhouettes	クッキー・クローバー・フラワー型のバッジ
+Expressive Header	エクスプレッシブヘッダー
+Tinted M3E header with decorative accents	装飾アクセント付きのM3Eカラーヘッダー
+Home Card Watermark Glyphs	ホームカードの透かしアイコン
+Large tinted M3E glyph icons on Home feature cards	ホーム機能カードに大きな淡色のM3Eアイコンを表示
+Holiday theme	ホリデーテーマ
+Winter Spectrum decorations. Automatic: 20 December to 2 January.	ウィンタースペクトラム装飾（自動：12月20日〜1月2日）
+Snow follows tilt	傾きに合わせて雪が舞う
+Header flakes lean with your phone. Uses the accelerometer	ヘッダーの雪が端末の傾きに反応（加速度センサー使用）
+Bento Colors	ベントウカラー
+Soft colors	ソフトカラー
+Color Style	カラースタイル
+Aurora colours	オーロラカラー
+Christmas Gift: tap to apply	クリスマスギフト：タップして適用
+Custom Seed Accent	カスタムシードカラー
+Disables Dynamic Color when picked	選択するとダイナミックカラーを無効化
+Default seed	デフォルトシード
+Active: System Blur	有効：システムブラー
+Active: In-App Blur	有効：アプリ内ブラー
+Background Blur	背景ぼかし
+Navbar Backdrop Blur	ナビバー背景ぼかし
+Real gaussian blur on the content behind the bottom bar	下部バー背後のコンテンツにガウスぼかしを適用
+Header Glass Blur	ヘッダーグラスぼかし
+Header turns see-through and blurs the content under it while you scroll	スクロール時にヘッダーが半透明になり背後をぼかす
+Navbar Tab Labels	ナビバーのタブラベル
+Selected tab expands to show its name	選択中のタブを展開して名前を表示
+Show status bar Live Updates instead of normal notifications	通常の通知の代わりにステータスバーのライブアップデートを表示
+Blur Effects	ぼかし効果
+Sheets, dialogs & back gesture · {0}	シート・ダイアログ・戻るジェスチャー · {0}
+Blur Engine	ぼかしエンジン
+Blur During Back Gesture	戻るジェスチャー中のぼかし
+Depth-blur the screen behind while swiping back	戻るスワイプ中に背後の画面に奥行きぼかしを適用
+Blur Strength	ぼかしの強さ
+Backdrop Dim	背景の暗さ
+Motion	モーション
+Subtle	控えめ
+Sound Effects	効果音
+Soft sounds for taps, switches, navigation and results	タップ・スイッチ・画面遷移・結果の控えめな効果音
+Follows your media volume	メディア音量に連動
+Tap Sounds	タップ音
+Buttons, rows and cards	ボタン・行・カード
+Switch & Slider Sounds	スイッチ・スライダー音
+Toggles, chips, segmented buttons and sliders	トグル・チップ・セグメントボタン・スライダー
+Navigation Sounds	ナビゲーション音
+Bottom bar, back gesture, dialogs and sheets	下部バー・戻るジェスチャー・ダイアログ・シート
+Status Sounds	ステータス音
+Confirm, refresh, success and error	確認・更新・成功・エラー
+Typography & Icons	タイポグラフィとアイコン
+Variable Font Family	バリアブルフォントファミリー
+Variable Axis Preset	バリアブル軸プリセット
+Solid Icons	塗りつぶしアイコン
+Use solid filled icons and badges across the app	アプリ全体で塗りつぶしスタイルのアイコンとバッジを使用
+Legacy Slider UI	旧スライダーUI
+Use the old star-thumb slider instead of the pill slider	ピル型スライダーの代わりに星型つまみの旧スライダーを使用
+Post Notifications	通知の投稿
+Accessibility Service	ユーザー補助サービス
+Notification Listener	通知へのアクセス
+Usage Access	使用状況へのアクセス
+Exact Alarms	正確なアラーム
+Granted & ready	許可済み・準備完了
+Tap to grant	タップして許可
+Runtime Permissions	実行時権限
+Camera, Mic & Notifications granted	カメラ・マイク・通知が許可されています
+Tap to request Camera, Mic & Notifications	タップしてカメラ・マイク・通知をリクエスト
+Grant All via ADB	ADBですべて許可
+Copy one-line adb shell command or run via Shizuku	1行のadb shellコマンドをコピー、またはShizukuで実行
+Backup & Updates	バックアップとアップデート
+Allow External Automation	外部からの自動化を許可
+Allow Tasker / third-party apps to trigger freeze & lock intents	Taskerなどのサードパーティアプリから凍結・ロックのインテントを実行可能にする
+Block Screenshots in Spectra	Spectra内のスクリーンショットを禁止
+Prevent screenshots & screen recording of Spectra windows	Spectraウィンドウのスクリーンショットと画面録画を防止
+Check for updates, changelogs and auto-install	アップデートの確認、変更履歴、自動インストール
+Rate & Review Spectra	Spectraを評価・レビュー
+Leave a rating, read what others say	評価を投稿したり他のユーザーの声を読む
+Customise and add home screen widgets	ホーム画面ウィジェットのカスタマイズと追加
+Backup Settings	設定をバックアップ
+Export Spectra configuration to JSON	Spectraの設定をJSONにエクスポート
+Restore Settings	設定を復元
+Import configuration from JSON backup	JSONバックアップから設定をインポート
+Reset All Settings	すべての設定をリセット
+Restore factory defaults	初期設定に戻す
+Developer & Community	開発者とコミュニティ
+Developer Profile Picture	開発者のプロフィール画像
+Lead Architect & Android Developer	リードアーキテクト & Android開発者
+Contact	お問い合わせ
+Developer Created Apps	開発者のその他のアプリ
+Explore other open-source apps & projects by Vanshu	Vanshuの他のオープンソースアプリやプロジェクトを見る
+About Spectra	Spectraについて
+Spectra on GitHub	GitHub上のSpectra
+shreyagarwal72/Spectra · Source code & stars	shreyagarwal72/Spectra · ソースコード・スター
+Releases & Changelog	リリースと変更履歴
+Download latest builds & view release notes	最新ビルドのダウンロードとリリースノート
+Community Discussions	コミュニティディスカッション
+Share ideas, showcases & feedback	アイデア・紹介・フィードバックを共有
+Telegram Channel	Telegramチャンネル
+Announcements & releases · @unknown_labs	お知らせ・リリース · @unknown_labs
+Telegram Support Group	Telegramサポートグループ
+Get help & chat · @championworkspace	ヘルプ・チャット · @championworkspace
+Report Bug / Request Feature	バグ報告／機能リクエスト
+Open an issue on GitHub	GitHubでIssueを作成
+License	ライセンス
+Copy Command	コマンドをコピー
+Spectra ADB Permissions	Spectra ADB権限
+ADB command copied	ADBコマンドをコピーしました
+Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:	USBデバッグを有効にしたPCから次のコマンドを実行すると、Spectraの全権限を一括付与できます：
+Permissions granted via Shizuku	Shizuku経由で権限を付与しました
+Run via Shizuku	Shizukuで実行
+Could not read settings (is Shizuku running?)	設定を読み取れませんでした（Shizukuは起動していますか？）
+Saved {0} settings	{0}件の設定を保存しました
+Snapshot failed (is Shizuku running?)	スナップショットに失敗しました（Shizukuは起動していますか？）
+Backup failed, nothing was changed	バックアップに失敗したため、変更は行われませんでした
+Reverted {0} of {1}	{1}件中{0}件を元に戻しました
+Undid {0} of {1}	{1}件中{0}件の操作を取り消しました
+Snapshot, diff and revert system settings	システム設定のスナップショット・差分比較・復元
+Shizuku active	Shizuku有効
+Capture every system, secure and global setting, then see exactly what changed	system・secure・globalの全設定を記録し、変更点を正確に確認
+Take snapshot now	今すぐスナップショットを作成
+Daily automatic snapshot	毎日の自動スナップショット
+Taken when Spectra starts and Shizuku is ready	Spectra起動時にShizukuの準備が整っていれば実行
+Hide noisy values	ノイズの多い値を非表示
+Timestamps and counters are left out of the diff and Revert all	タイムスタンプやカウンターを差分と一括復元から除外
+Undo last revert ({0})	直前の復元を取り消す（{0}）
+Snapshots	スナップショット
+{0} settings · tap to compare with now	{0}件の設定 · タップして現在と比較
+Delete snapshot	スナップショットを削除
+Nothing changed	変更はありません
+{0} settings differ	{0}件の設定が異なります
+Compared with “{0}”. Values that change on their own (clocks, counters) show up too, so revert only what you recognise.	「{0}」との比較。自動的に変わる値（時計やカウンターなど）も表示されるため、把握している項目のみ復元してください。
+Revert all ({0})	すべて復元（{0}）
+Changes ({0})	変更点（{0}）
+Showing the first {0}. Use the filter to narrow it down.	最初の{0}件を表示しています。フィルターで絞り込んでください。
+Safety net	セーフティネット
+Keys that control USB debugging, accessibility, notification access and keyboards are protected and can never be reverted from here. Snapshots stay on this device.	USBデバッグ、ユーザー補助、通知アクセス、キーボードを制御するキーは保護されており、ここからは復元できません。スナップショットはこの端末内に保存されます。
+Revert {0} settings?	{0}件の設定を復元しますか？
+Every changed setting that is not protected goes back to its snapshot value.	保護されていない変更済み設定はすべてスナップショット時の値に戻ります。
+Gesture flashlight toggle	ジェスチャーでライト切替
+Shake to Toggle Torch	振ってフラッシュライト切替
+Shake your phone to turn the flashlight on or off	端末を振ってフラッシュライトをオン／オフ
+Gesture Controls	ジェスチャー操作
+Block torch when phone is covered or in pocket	端末が覆われている・ポケット内ではライトを無効化
+Ultra Sensitive	超高感度
+Very Sensitive	とても敏感
+Sensitive	敏感
+Firm Shake	強めに振る
+Hard Shake	強く振る
+Very Hard Shake	非常に強く振る
+Accelerometer threshold (1 – 50 m/s²)	加速度しきい値 (1 – 50 m/s²)
+Battery Optimized	バッテリー最適化済み
+Uses hardware accelerometer with low-power batching. Proximity Guard prevents accidental pocket triggers.	低消費電力バッチ処理でハードウェア加速度センサーを使用。近接ガードがポケット内の誤作動を防ぎます。
+Force-stop any app instantly via shell	シェル経由で任意のアプリを即座に強制停止
+Clear app caches with elevated access	特権アクセスでアプリキャッシュを消去
+Maps Power Saving	マップ省電力モード
+Launch Maps MinMode via privileged am start	特権am startでマップのMinModeを起動
+Kill background processes with am kill	am killでバックグラウンドプロセスを終了
+Run any shell command at adb privilege level	ADB権限レベルで任意のシェルコマンドを実行
+Active & ready	有効・準備完了
+Running — permission needed	起動中 — 権限が必要です
+ADB is Connected	ADB接続済み
+Shizuku is Active	Shizuku有効
+Shizuku Running	Shizuku起動中
+Shizuku Not Running	Shizuku未起動
+Features run through Spectra's built-in ADB connection. Shizuku is not required.	機能はSpectra内蔵のADB接続で動作します。Shizukuは不要です。
+All Shizuku-powered features are unlocked and ready to use.	Shizuku対応の全機能がアンロックされ、利用できます。
+Shizuku service is running. Tap Grant Permission to unlock all features.	Shizukuサービスは起動中です。「権限を付与」をタップして全機能を有効にしてください。
+Start the Shizuku service via ADB or root to unlock advanced features.	高度な機能を利用するには、ADBまたはrootでShizukuサービスを起動してください。
+ADB Connected	ADB接続済み
+Active & Granted	有効・許可済み
+Get App	アプリを入手
+Open App	アプリを開く
+Bridge Status	ブリッジ状態
+Not granted	未許可
+Install / Open Shizuku App	Shizukuアプリのインストール／起動
+Download or launch Shizuku from Play Store	PlayストアからダウンロードまたはShizukuを起動
+Grant Permission	権限を付与
+Allow Spectra to use Shizuku privileged APIs	SpectraにShizuku特権APIの使用を許可
+Open Shizuku App	Shizukuアプリを開く
+Manage authorized apps and service status	許可済みアプリとサービス状態を管理
+How to Start Shizuku	Shizukuの起動方法
+1. Install Shizuku	1. Shizukuをインストール
+Download from Google Play or GitHub and open once.	Google PlayまたはGitHubからダウンロードして一度開きます。
+Get	入手
+Developer Options → Wireless Debugging → Pair in Shizuku.	開発者向けオプション → ワイヤレスデバッグ → Shizukuでペア設定。
+Tap Grant Permission above and allow in Shizuku.	上の「権限を付与」をタップし、Shizukuで許可します。
+Built-in ADB	内蔵ADB
+Spectra's own ADB client. No PC and no Shizuku app needed.	Spectra独自のADBクライアント。PCもShizukuアプリも不要です。
+Not connected	未接続
+Pair with Wireless debugging	ワイヤレスデバッグでペア設定
+Needs Wi-Fi (internet not required). A notification lets you type the pairing code.	Wi-Fiが必要（インターネット不要）。通知からペア設定コードを入力できます。
+Pair	ペア設定
+Connect (Wireless debugging)	接続（ワイヤレスデバッグ）
+After pairing, with Wireless debugging switched on.	ペア設定後、ワイヤレスデバッグをオンにした状態で接続します。
+Connect	接続
+ADB connected	ADBに接続しました
+Could not connect. Pair first and keep Wi-Fi on	接続できませんでした。先にペア設定を行い、Wi-Fiをオンにしてください
+Connect with no Wi-Fi	Wi-Fiなしで接続
+Run `adb tcpip 5555` once from a PC over USB. Spectra then connects locally until the next reboot.	USB接続のPCから一度 `adb tcpip 5555` を実行してください。再起動するまでローカル接続できます。
+Could not connect. Run adb tcpip 5555 first	接続できませんでした。先に adb tcpip 5555 を実行してください
+Start Shizuku via ADB	ADB経由でShizukuを起動
+Optional. Uses the start script the Shizuku app creates.	任意。Shizukuアプリが作成する起動スクリプトを使用します。
+Disconnect	切断
+Close Spectra's ADB connection	SpectraのADB接続を閉じる
+After Reboot	再起動後
+Reconnect after reboot	再起動後に再接続
+ADB sessions end on reboot. Needs Wi-Fi on, or an earlier adb tcpip 5555.	ADBセッションは再起動で終了します。Wi-Fiオン、または事前に adb tcpip 5555 が必要です。
+Start Shizuku after reconnecting	再接続後にShizukuを起動
+Only if the Shizuku app is installed	Shizukuアプリがインストールされている場合のみ
+WRITE_SECURE_SETTINGS is granted once, so Spectra can switch debugging on itself.	WRITE_SECURE_SETTINGS は一度付与すれば、Spectraが自動でデバッグを有効にできます。
+Grant once from ADB: pm grant {0} android.permission.WRITE_SECURE_SETTINGS	ADBから一度だけ付与：pm grant {0} android.permission.WRITE_SECURE_SETTINGS
+Needs grant	付与が必要
+One-tap setup	ワンタップセットアップ
+Done. Check each feature's status.	完了しました。各機能の状態を確認してください。
+Some grants may have failed	一部の付与に失敗した可能性があります
+Grant permissions	権限を付与
+Grant and enable accessibility	付与してユーザー補助を有効化
+Shizuku-Powered Features	Shizuku対応機能
+Quick Shizuku Tools	Shizukuクイックツール
+Put device into idle mode immediately	端末を即座にアイドルモードへ移行
+Run	実行
+Deep Doze enabled	ディープDozeを有効にしました
+Set window, transition & animator to 0.5x	ウィンドウ・トランジション・アニメーターを0.5xに設定
+Animations set to 0.5x	アニメーションを0.5xに設定しました
+Bypass restrictive Wi-Fi login checks	制限付きWi-Fiログインチェックをバイパス
+Captive portal disabled	キャプティブポータルを無効化しました
+Show visual feedback for taps	タップの視覚フィードバックを表示
+Toggle	切替
+Toggled show touches	タップ表示を切り替えました
+About Shizuku	Shizukuについて
+Shizuku by RikkaApps lets apps use system APIs with shell (ADB) privileges without root. API 13.1.5.	RikkaApps製のShizukuにより、rootなしでシェル（ADB）権限のシステムAPIを利用できます。API 13.1.5。
+Allow notifications so Spectra can ask for the pairing code	ペア設定コードの入力を求めるため通知を許可してください
+Turn on Wireless debugging, tap Pair device with pairing code, then answer the notification	ワイヤレスデバッグをオンにし、「ペア設定コードによるデバイスのペア設定」をタップしてから通知に応答してください
+Radio Info is not available on this phone	この端末ではラジオ情報（Radio Info）は利用できません
+{0} set on data SIM	データSIMに{0}を設定しました
+No output	出力なし
+Use 5G SA only?	5G SAのみを使用しますか？
+Without 5G SA coverage you will have no mobile network. Calls, including emergency calls, may not work if your phone or carrier lacks VoNR. Tap Auto to switch back.	5G SA圏外ではモバイルネットワークに接続できません。端末やキャリアがVoNRに非対応の場合、緊急通報を含む通話ができなくなることがあります。「自動」をタップすると元に戻せます。
+Lock your Wi-Fi band and mobile network	Wi-Fiバンドとモバイルネットワークを固定
+No Wi-Fi	Wi-Fi未接続
+Connect to Wi-Fi and turn on location	Wi-Fiに接続し、位置情報をオンにしてください
+Lock on	ロックオン
+Lock off	ロックオフ
+Location needed	位置情報が必要です
+Android only shows Wi-Fi networks to apps with precise location.	Androidでは正確な位置情報権限を持つアプリにのみWi-Fiネットワークが表示されます。
+Allow location all the time	位置情報を常に許可
+Needed so the lock keeps working in the background.	バックグラウンドでもロックを維持するために必要です。
+saved	保存済み
+Locked networks	ロック中のネットワーク
+Band lock	バンドロック
+Falls back to normal Wi-Fi if your band drops	指定バンドが切れた場合は通常のWi-Fiへ切り替わります
+Wrong password. Remove and add again.	パスワードが間違っています。削除して追加し直してください。
+Lock current network	現在のネットワークをロック
+At least 8 characters. Stored encrypted on this phone.	8文字以上。この端末内に暗号化して保存されます。
+Lock added. Approve Android's prompt if shown.	ロックを追加しました。Androidの確認ダイアログが出たら承認してください。
+Android refused the lock (code {0})	Androidがロックを拒否しました（コード {0}）
+Lock to {0}	{0}にロック
+{0} not found in scan	スキャンで{0}が見つかりませんでした
+Mobile network (Shizuku)	モバイルネットワーク（Shizuku）
+Grant Shizuku to change the mobile network mode.	モバイルネットワークモードを変更するにはShizukuを許可してください。
+Mode not confirmed	モードを確認できませんでした
+{0}\nCheck Phone Radio Info below.	{0}\n下の電話ラジオ情報を確認してください。
+Return to Auto	自動に戻す
+Phone Radio Info	電話ラジオ情報
+Android's hidden network test menu	Androidの隠しネットワークテストメニュー
+SoundMaster started	SoundMasterを開始しました
+Select App	アプリを選択
+Select Output Device	出力デバイスを選択
+System Default Output	システムデフォルト出力
+Balance & 3-Band EQ	バランスと3バンドEQ
+L / R Balance: {0}	L / R バランス：{0}
+Low (0–250 Hz): {0}%	低音 (0–250 Hz)：{0}%
+Mid (250–2k Hz): {0}%	中音 (250–2k Hz)：{0}%
+High (2k–20k Hz): {0}%	高音 (2k–20k Hz)：{0}%
+Per-app volume, multi-output & EQ	アプリ別音量・マルチ出力・EQ
+Capturing {0} Streams	{0}件のストリームをキャプチャ中
+SoundMaster Ready	SoundMaster準備完了
+Independent per-app volume (up to 200%), multi-output routing, balance & EQ	アプリ別の独立音量（最大200%）、マルチ出力ルーティング、バランス、EQ
+Grant Shizuku permission to mute native app audio during capture.	キャプチャ中に元のアプリ音をミュートするにはShizuku権限を許可してください。
+Audio Capture Permission	音声キャプチャ権限
+Android requires RECORD_AUDIO permission for AudioPlaybackCapture.	AudioPlaybackCaptureにはAndroidのRECORD_AUDIO権限が必要です。
+Engine Controls	エンジン操作
+Start Audio Capture	音声キャプチャを開始
+Add App Output	アプリ出力を追加
+Stop Engine	エンジンを停止
+Default Output	デフォルト出力
+EQ & Balance	EQとバランス
+Flagship & Blur Studio	フラッグシップ・ブラー・スタジオ
+OS Blur & Glass	OSブラーとグラス
+Charging animation	充電アニメーション
+Home Screen Studio	ホーム画面スタジオ
+Quick Panel Studio	クイックパネルスタジオ
+Volume panel styles	音量パネルスタイル
+Volume booster	音量ブースター
+Custom sounds	カスタムサウンド
+Haptics	触覚フィードバック
+Back tap	背面タップ
+Automation Studio	自動化スタジオ
+GPU renderer	GPUレンダラー
+Could not change the setting	設定を変更できませんでした
+Changes apply to the whole phone. Options are experimental and some may need a restart.	変更は端末全体に適用されます。オプションは実験的なもので、再起動が必要な場合があります。
+Studio tools open below. Start Shizuku to use the OS options.	スタジオツールは下に開きます。OSオプションを使うにはShizukuを起動してください。
+Quick animation scale	クイックアニメーション速度
+tool	ツール
+tools	ツール
+option	オプション
+Restore this studio	このスタジオを復元
+Restore everything	すべて復元
+Check Shizuku again	Shizukuを再確認
+Unable to open link	リンクを開けませんでした
+Applied {0}	{0}を適用しました
+Requires Shizuku permission or use Radio Info	Shizuku権限またはラジオ情報（Radio Info）が必要です
+Radio Info activity not available on this ROM	このROMではラジオ情報アクティビティを利用できません
+Wi-Fi service unavailable	Wi-Fiサービスが利用できません
+Wi-Fi band lock cleared (Auto)	Wi-Fiバンドロックを解除しました（自動）
+Requires Android 10+	Android 10以降が必要です
+Connect to a Wi-Fi network first	先にWi-Fiネットワークに接続してください
+No {0} AP found for {1}	{1}用の{0} APが見つかりませんでした
+Pinned {0} to {1}	{0}を{1}に固定しました
+Band suggestion status: {0}	バンド指定ステータス：{0}
+Dedicated App	専用アプリ
+Install Switcher 5G	Switcher 5Gをインストール
+Get the standalone Switcher 5G app for quick 5G/LTE band locking, tile shortcuts, and carrier-specific radio controls.	5G/LTEバンドロック、タイルショートカット、キャリア別の無線コントロールがすばやく使える単体アプリ「Switcher 5G」を入手します。
+Install Dedicated App	専用アプリをインストール
+Quick Network Modes (Shizuku)	クイックネットワークモード（Shizuku）
+5G Only (NR Only)	5Gのみ（NRのみ）
+Lock cellular radio strictly to 5G NR	モバイル回線を5G NRのみに固定します
+5G / LTE Auto	5G / LTE 自動
+Prefer 5G NR with LTE fallback	5G NRを優先し、LTEにフォールバックします
+4G LTE Only	4G LTEのみ
+Lock cellular radio to 4G LTE	モバイル回線を4G LTEに固定します
+System Radio Tools	システム無線ツール
+Open Phone Radio Info	電話の無線情報を開く
+Launch hidden *#*#4636#*#* network testing menu	非表示の *#*#4636#*#* ネットワークテストメニューを起動します
+Wi-Fi Band Lock (BandLock)	Wi-Fiバンドロック（BandLock）
+5 GHz Only	5 GHzのみ
+Pin current Wi-Fi SSID to 5 GHz BSSID	現在のWi-Fi SSIDを5 GHzのBSSIDに固定します
+2.4 GHz Only	2.4 GHzのみ
+Pin current Wi-Fi SSID to 2.4 GHz BSSID	現在のWi-Fi SSIDを2.4 GHzのBSSIDに固定します
+6 GHz Only (Wi-Fi 6E/7)	6 GHzのみ（Wi-Fi 6E/7）
+Pin current Wi-Fi SSID to 6 GHz BSSID	現在のWi-Fi SSIDを6 GHzのBSSIDに固定します
+Auto (Unlock Band)	自動（バンド固定を解除）
+Clear Wi-Fi band suggestion pin	Wi-Fiバンド指定の固定を解除します
+ - reboot to see it	 - 再起動すると反映されます
+ - may need a SystemUI restart	 - SystemUIの再起動が必要な場合があります
+Hidden Android settings with backup & undo	バックアップと元に戻す機能付きの非表示Android設定
+Limited access	アクセス制限あり
+Only public settings can change. Start Shizuku, pair wireless ADB or grant root for the rest.	変更できるのは公開設定のみです。それ以外はShizukuを起動するか、ワイヤレスADBでペア設定、またはroot権限を付与してください。
+Secure and global keys write directly. Hidden keys still need a shell to read.	セキュアおよびグローバルキーは直接書き込めます。非表示キーの読み取りには引き続きシェルが必要です。
+Every key can be read and written. Originals are backed up before each change.	すべてのキーを読み書きできます。変更前に元の値がバックアップされます。
+{0} changed · {1} kept	{0}件変更 · {1}件維持
+Grant WRITE_SECURE_SETTINGS	WRITE_SECURE_SETTINGSを付与
+One tap through the shell. Lets tiles and widgets change settings even when Shizuku is off.	シェル経由でワンタップ付与。Shizukuがオフでもタイルやウィジェットから設定を変更できます。
+Permission granted	権限を付与しました
+Grant failed	付与に失敗しました
+Keep applied	適用を維持
+Re-apply kept settings	維持設定を再適用
+After reboot, after a SystemUI restart and every 15 minutes. Pin a setting below to keep it.	再起動後、SystemUIの再起動後、および15分ごとに再適用します。維持したい設定を下でピン留めしてください。
+Re-applied {0} settings	{0}件の設定を再適用しました
+Re-apply now	今すぐ再適用
+{0} settings don't apply to this phone	{0}件の設定はこの端末に適用されません
+Shown greyed out with the reason.	理由とともにグレーアウト表示されます。
+Hidden because of your Android version or phone brand.	Androidバージョンまたは端末メーカーの都合により非表示です。
+Show why	理由を表示
+Undo: {0}	元に戻す: {0}
+Per-app immersive mode: not available	アプリ別没入モード: 利用不可
+It relied on the policy_control setting, which Android 11 removed. Spectra needs Android 12+, so it is left out.	Android 11で削除されたpolicy_control設定に依存していました。SpectraはAndroid 12以降が必要なため除外されています。
+No settings match "{0}".	「{0}」に一致する設定はありません。
+Change {0}?	{0}を変更しますか？
+. Spectra may lose its shell access until you turn it back on.	。再度オンにするまで、Spectraのシェルアクセスが失われる場合があります。
+Restore all?	すべて復元しますか？
+Restored {0} settings	{0}件の設定を復元しました
+Restored {0}, {1} failed	{0}件復元、{1}件失敗
+Puts back the original value of {0} changed settings and stops keeping {1} pinned ones.	変更された{0}件の設定を元の値に戻し、ピン留めされた{1}件の維持を停止します。
+Not set	未設定
+ · not set	 · 未設定
+Not yet verified on a real device by Spectra.	Spectraによる実機での検証はまだ行われていません。
+Needs a reboot.	再起動が必要です。
+May need a SystemUI restart.	SystemUIの再起動が必要な場合があります。
+Kept	維持中
+\nLeave empty to delete the key.	\nキーを削除するには空欄のままにしてください。
+Also kept: {0}	こちらも維持中: {0}
+Stopped {0}	{0}を停止しました
+Could not stop {0}	{0}を停止できませんでした
+Active Apps	実行中のアプリ
+{0} with running services	{0}件（サービス実行中）
+Memory	メモリ
+{0} MB available • {1} with foreground services	空き {0} MB • フォアグラウンドサービス {1}件
+Shizuku is not ready	Shizukuの準備ができていません
+Android blocks apps from reading other running processes. Connect Shizuku (or wireless ADB) to list active apps with exact PSS/RSS memory, foreground services, CPU, and force-stop controls.	Androidは他アプリの実行中プロセスの読み取りを制限しています。正確なPSS/RSSメモリ、フォアグラウンドサービス、CPU使用率、強制停止コントロールを表示するにはShizuku（またはワイヤレスADB）に接続してください。
+Set up Shizuku	Shizukuをセットアップ
+Active apps or packages	実行中のアプリまたはパッケージ
+Could not read services	サービスを読み取れませんでした
+No running services found	実行中のサービスが見つかりません
+Check Shizuku, then tap refresh.	Shizukuを確認してから更新をタップしてください。
+Try clearing the search or turning on System apps.	検索条件をクリアするか、システムアプリを表示してみてください。
+No matching active apps	一致する実行中アプリはありません
+Try clearing your search filter.	検索フィルターをクリアしてみてください。
+Tap refresh to query running processes.	更新をタップして実行中プロセスを取得します。
+Stop {0}?	{0}を停止しますか？
+Force stop	強制停止
+This app is important to your phone. Stopping it can break the keyboard, home screen, calls or other features until it restarts.	このアプリは端末の動作に重要です。停止すると再起動するまでキーボード、ホーム画面、通話などの機能が正常に動作しなくなる可能性があります。
+Package	パッケージ
+Version	バージョン
+State	状態
+{0} (FG Service)	{0}（FGサービス）
+Uptime	稼働時間
+{0} • shows notification	{0} • 通知を表示
+Grant for minutes, auto-revoke after	指定分数だけ付与し、その後自動で取り消し
+Give an app camera, mic or location only while you need it	必要な間だけアプリにカメラ、マイク、位置情報を許可します
+New temporary grant	新規一時付与
+Active grants ({0})	有効な付与（{0}件）
+Revokes in {0} min	{0}分後に取り消し
+Expired, waiting for Shizuku to revoke	期限切れ（Shizukuによる取り消し待ち）
+Revoked {0}	{0}を取り消しました
+Could not revoke (is Shizuku running?)	取り消せませんでした（Shizukuは実行中ですか？）
+Revoke now	今すぐ取り消す
+Only permissions the app does not hold yet can be granted, so a permission you gave permanently is never taken away. If the phone restarts or Shizuku stops, the revoke runs as soon as Shizuku is back.	アプリがまだ保持していない権限のみ付与できるため、恒久的に許可した権限が奪われることはありません。端末の再起動やShizukuの停止があった場合、Shizukuが復旧次第すぐに取り消されます。
+{0} granted to {1} for {2} min	{1}に{0}を{2}分間付与しました
+Grant failed (is Shizuku running?)	付与に失敗しました（Shizukuは実行中ですか？）
+Choose an app	アプリを選択
+Reading permissions…	権限を読み込み中…
+This app has no runtime permission left to grant (it either holds them all or declares none).	このアプリには一時付与できるランタイム権限が残っていません（すべて許可済みか、宣言されていません）。
+Revoke after	取り消しまでの時間
+Grant temporarily	一時的に付与
+Local ADB ready. Type a shell command or pick a preset below.	ローカルADBの準備ができました。シェルコマンドを入力するか、下のプリセットを選んでください。
+Error: {0}	エラー: {0}
+Bookmarks & History	ブックマークと履歴
+Bookmarks	ブックマーク
+Recent	最近
+Local ADB	ローカルADB
+Shizuku ADB	Shizuku ADB
+Shizuku (Unavailable)	Shizuku（利用不可）
+Local sh	ローカルsh
+Enter ADB shell command…	ADBシェルコマンドを入力…
+Bookmark	ブックマーク
+Search output	出力を検索
+Copy output	出力をコピー
+Local ADB Output	ローカルADB出力
+Output copied	出力をコピーしました
+Filter output…	出力をフィルター…
+Oppo / Realme / OnePlus Theme Store	Oppo / Realme / OnePlus テーマストア
+Patcher Listening	パッチャー待機中
+Theme Patcher Ready	テーマパッチャー準備完了
+Detected: {0}	検出: {0}
+No ColorOS/OPlus Theme Store detected	ColorOS/OPlus テーマストアが検出されませんでした
+Grant Shizuku permission to reset trial system properties and stop Theme Store.	試用システムプロパティをリセットしてテーマストアを停止するため、Shizuku権限を付与してください。
+How to Use	使い方
+1. Tap Launch & Patch below.\n2. Apply any paid theme, font, or live wallpaper as a free trial.\n3. Spectra monitors the trial flags for up to 3 minutes, force-stops Theme Store, and clears the trial expiration.	1. 下の「起動してパッチ」をタップします。\n2. 有料テーマ、フォント、またはライブ壁紙を無料試用として適用します。\n3. Spectraが最大3分間試用フラグを監視し、テーマストアを強制停止して試用期限をクリアします。
+Unable to launch Theme Store	テーマストアを起動できません
+Launch Theme Store & Patch	テーマストアを起動してパッチ
+Stop Patcher Service	パッチャーサービスを停止
+Quick wrist gesture launch	手首のクイックジェスチャーで起動
+Twist Wrist to Open Camera	手首をひねってカメラを起動
+Rotate your wrist twice quickly to launch camera	手首を素早く2回ひねってカメラを起動します
+Only trigger when phone is not resting flat/covered	端末が平らに置かれていない／覆われていないときのみ反応
+Firm	強め
+Strong Twist Only	強くひねったときのみ
+Gyroscope angular velocity (0.3 – 8.0 rad/s)	ジャイロスコープ角速度（0.3 – 8.0 rad/s）
+Gyroscope Detection	ジャイロスコープ検出
+Uses the gyroscope sensor with Proximity Guard to prevent accidental triggers on a table.	テーブル上での誤作動を防ぐため、近接ガードと併用してジャイロスコープセンサーを使用します。
+Overlay Display Active	オーバーレイディスプレイ有効
+Universal PiP Ready	ユニバーサルPiP準備完了
+Creates a virtual overlay display via Shizuku for any app	任意のアプリ向けにShizuku経由で仮想オーバーレイディスプレイを作成します
+Grant Shizuku permission to manage overlay display devices.	オーバーレイディスプレイデバイスを管理するため、Shizuku権限を付与してください。
+PiP Controls	PiPコントロール
+e.g. com.google.android.youtube	例: com.google.android.youtube
+Could not start PiP	PiPを開始できませんでした
+Start PiP	PiPを開始
+Stop PiP	PiPを停止
+Open Floating Media Remote	フローティングメディアリモコンを開く
+Quick Toggle Notification	クイック切替通知
+Post a persistent notification to toggle PiP from anywhere while watching video in another app.	他のアプリで動画視聴中でも、どこからでもPiPを切り替えられる常駐通知を表示します。
+Notification permission required	通知権限が必要です
+Tap to toggle Universal PiP	タップしてユニバーサルPiPを切り替え
+Captures foreground app into overlay PiP	フォアグラウンドアプリをオーバーレイPiPに取り込みます
+PiP notification posted	PiP通知を表示しました
+Show PiP Toggle Notification	PiP切替通知を表示
+{0} of {1} visible on Home	ホームに表示: {0}/{1}
+Hide All	すべて非表示
+Show All	すべて表示
+Search features…	機能を検索…
+{0} of {1} features visible	表示中の機能: {0}/{1}
+Tap any section header to collapse or row to toggle	セクション見出しをタップして折りたたみ、行をタップして切り替え
+No features match "{0}"	「{0}」に一致する機能はありません
+No boost (0 dB)	ブーストなし（0 dB）
+Subtle (+{0} dB)	控えめ（+{0} dB）
+Noticeable (+{0} dB)	中程度（+{0} dB）
+Strong (+{0} dB)	強め（+{0} dB）
+EXTREME (+{0} dB)	最大級（+{0} dB）
+LoudnessEnhancer audio gain	LoudnessEnhancerオーディオゲイン
+Amplify media output beyond the system maximum	メディア出力をシステム最大値を超えて増幅します
+Audio Boost	オーディオブースト
+Enable Volume Boost	音量ブーストを有効にする
+Pushes volume to max + amplifies further	音量を最大にしてさらに増幅します
+Boost Level	ブーストレベル
+0 dB to +150 dB LoudnessEnhancer gain	0 dB ～ +150 dB LoudnessEnhancerゲイン
+Speaker Safety Warning	スピーカー安全警告
+Extremely high boost levels can permanently damage speakers and earphones. Increase gradually and test at low volumes first.	極端に高いブーストレベルはスピーカーやイヤホンを永久に損傷する恐れがあります。小さな音量からテストし、徐々に上げてください。
+Volume & Power	音量と電源
+Android 15 M3E Panel	Android 15 M3Eパネル
+Android 17 M3E Panel	Android 17 M3Eパネル
+Interactive expressive volume bar, multi-stream sheet & 2x2 power menu	表現力豊かなインタラクティブ音量バー、マルチストリームシート、2x2電源メニュー
+Display Over Other Apps Required	他のアプリの上に表示する権限が必要です
+Needed to render the M3E volume & power overlays.	M3E音量・電源オーバーレイを描画するために必要です。
+Needed to intercept hardware volume key presses.	ハードウェア音量キーの押下を検出するために必要です。
+Side Pill	サイドピル
+Full Panel	フルパネル
+Output device	出力デバイス
+Test volume	テスト音量
+Overlay Service	オーバーレイサービス
+Enable M3E Volume Panel	M3E音量パネルを有効にする
+Replaces the system volume panel	システム音量パネルを置き換えます
+Tick when dragging or tapping	ドラッグまたはタップ時に振動フィードバック
+Open More Options by Default	詳細オプションをデフォルトで開く
+Off keeps the panel compact; expand it from the panel any time	オフにするとコンパクトな表示になり、パネルからいつでも展開できます
+Slider Style	スライダースタイル
+Placement & Timing	配置とタイミング
+Screen Edge	画面端
+Auto-Dismiss Timeout	自動非表示までの時間
+Encrypted push-to-talk on your Wi-Fi	同一Wi-Fi上の暗号化プッシュ・トゥ・トーク
+Talk	通話
+Chat	チャット
+Transmitting…	送信中…
+{0} is talking	{0}が話しています
+No one else on this channel yet	このチャンネルにはまだ誰もいません
+Nearby: {0}	付近: {0}
+Live	ライブ
+Grant Microphone	マイク権限を付与
+Tap to stop	タップして停止
+Tap to talk	タップして話す
+Microphone Required	マイク権限が必要です
+Same-Network Broadcast	同一ネットワーク配信
+Grant microphone permission to transmit audio.	音声を送信するにはマイク権限を付与してください。
+Both phones must be on the same Wi-Fi network or hotspot.	両方の端末が同じWi-Fiネットワークまたはテザリングに接続されている必要があります。
+Messages appear here when received	受信したメッセージがここに表示されます
+Type a message…	メッセージを入力…
+Background talk	バックグラウンド通話
+Keeps listening and shows a hold-to-talk button	待機を継続し、長押し通話ボタンを表示します
+Channel	チャンネル
+Both phones need the same name and password	両方の端末で同じ名前とパスワードが必要です
+Joined channel	チャンネルに参加しました
+Join channel	チャンネルに参加
+Hello	こんにちは
+Color	カラー
+AMOLED black	AMOLEDブラック
+Background & shape	背景と形状
+Opacity {0}%	不透明度 {0}%
+Corner radius {0}dp	角の丸み {0}dp
+Compact	コンパクト
+Show header	ヘッダーを表示
+Show button labels	ボタンラベルを表示
+Open Spectra on background tap	背景タップでSpectraを開く
+Text size {0}%	文字サイズ {0}%
+Quick Toggles (tap in the order you want)	クイックトグル（使いたい順にタップ）
+Stats	統計
+Shizuku status	Shizukuの状態
+Charge limit	充電上限
+Tool Launcher (up to 8)	ツールランチャー（最大8個）
+Background refresh	バックグラウンド更新
+Add to home screen	ホーム画面に追加
+Add from the launcher widget picker	ランチャーのウィジェットピッカーから追加します
+Reset to default	デフォルトに戻す
+Use global settings	グローバル設定を使用
+Quick Presets	クイックプリセット
+One-tap profiles from hyperosunfcker. Experimental visual tweaks are excluded.	hyperosunfcker由来のワンタッププロファイル。実験的なビジュアル調整は除外されています。
+Visual Capability Levels	ビジュアル能力レベル
+CPU & GPU Computility levels (0 = Stock, 6 = Max). Higher values can increase heat and battery drain. HyperOS 3.1+ blocks persist.sys.* without root.	CPU・GPUコンピューティングレベル（0 = 標準、6 = 最大）。高い値は発熱とバッテリー消費を増やす可能性があります。HyperOS 3.1以降はrootなしでpersist.sys.*をブロックします。
+CPU Level: {0}	CPUレベル: {0}
+CPU level set to {0}	CPUレベルを{0}に設定しました
+GPU Level: {0}	GPUレベル: {0}
+GPU level set to {0}	GPUレベルを{0}に設定しました
+Memory, Battery & Telemetry	メモリ・バッテリー・テレメトリ
+Restrict PowerKeeper (AppOps)	PowerKeeperを制限（AppOps）
+Deny WRITE_SETTINGS, GET_USAGE_STATS & RUN_IN_BACKGROUND for com.miui.powerkeeper	com.miui.powerkeeper の WRITE_SETTINGS、GET_USAGE_STATS、RUN_IN_BACKGROUND を拒否します
+PowerKeeper updated	PowerKeeperを更新しました
+Optimize Doze Whitelist	Dozeホワイトリストを最適化
+Remove Facebook services/appmanager from persistent Doze allowlist	Facebookサービス/appmanagerを常駐Doze許可リストから削除します
+Doze whitelist updated	Dozeホワイトリストを更新しました
+Restrict GMS Standby	GMSスタンバイを制限
+Set GMS/GSF to rare bucket (40) and remove from Doze allowlist. May delay notifications	GMS/GSFをレアバケット（40）に設定し、Doze許可リストから削除します。通知が遅れる場合があります
+GMS standby updated	GMSスタンバイを更新しました
+Freeze Telemetry & Ads	テレメトリと広告を凍結
+Disable com.miui.msa.global and com.miui.daemon (fallback: user uninstall)	com.miui.msa.global と com.miui.daemon を無効化します（失敗時はユーザーアンインストール）
+Telemetry updated	テレメトリを更新しました
+Open Hidden Performance Menu	非表示のパフォーマンスメニューを開く
+Launch com.android.settings/.fuelgauge.PowerModeSettings	com.android.settings/.fuelgauge.PowerModeSettings を起動
+Activity not available on this ROM	このROMではアクティビティを利用できません
+Phantom Process Limit	ファントムプロセス上限
+Phantom limit: {0}	ファントム上限: {0}
+Experimental Visual Tweaks	実験的なビジュアル調整
+Low-level persist.sys.* and system visual flags. Not included in presets; test one at a time.	低レベルの persist.sys.* およびシステムビジュアルフラグ。プリセットには含まれません。1つずつテストしてください。
+Show	表示
+Advanced Visual Release	高度なビジュアルリリース
+Visual release: {0}	ビジュアルリリース: {0}
+NothingProxy detected	NothingProxyを検出しました
+NothingProxy not found	NothingProxyが見つかりません
+Feature overrides live in persist.sys.config.custom (read at boot). Changes are reversible and require a reboot.	機能のオーバーライドは persist.sys.config.custom に保存され、起動時に読み込まれます。変更は元に戻せますが、再起動が必要です。
+com.nothing.proxy is only present on Nothing OS / CMF OS devices. Use Nothing-tweaks on PC if needed.	com.nothing.proxy は Nothing OS / CMF OS 端末にのみ存在します。必要に応じてPCの Nothing-tweaks を使用してください。
+Feature Flags	機能フラグ
+Use Nothing-tweaks (com.nothing.proxy) to toggle {0}, then reboot	Nothing-tweaks（com.nothing.proxy）で{0}を切り替えてから再起動してください
+Reboot Device	端末を再起動
+Zygote reads persist.sys.config.custom at boot to apply updated feature bits	Zygoteが起動時に persist.sys.config.custom を読み込み、更新された機能ビットを適用します
+Reboot	再起動
+Reboot failed — check Shizuku	再起動に失敗しました — Shizukuを確認してください
+Hidden One UI Controls	One UI非表示コントロール
+Turn Off GOS	GOSをオフにする
+Disable Samsung Game Optimizing Service (com.samsung.android.game.gos). Device may run warmer	Samsung Game Optimizing Service（com.samsung.android.game.gos）を無効化します。端末が温かくなる場合があります
+Turn Off Doze	Dozeをオフにする
+Reduce delayed notifications while screen is off (resets on reboot)	画面オフ時の通知遅延を減らします（再起動でリセットされます）
+Mute Camera Shutter	カメラシャッター音をミュート
+Override region-forced camera shutter sound so it follows ringer mode	地域強制のカメラシャッター音を上書きし、着信モードに従わせます
+Shutter mute {0}	シャッターミュート {0}
+Force Dark Mode	強制ダークモード
+Apply Android force-dark rendering to apps without a dark theme	ダークテーマ非対応アプリにAndroidの強制ダーク描画を適用します
+Force dark {0}	強制ダーク {0}
+Settings writes are blocked	設定の書き込みがブロックされています
+Open Settings > Developer options manually	「設定 > 開発者向けオプション」を手動で開いてください
+Effects	エフェクト
+Failed to {0} {1}	{1}の{0}に失敗しました
+apply	適用
+{0} saved, but System UI did not restart — use Force Stop System UI	{0}を保存しましたが、System UIが再起動しませんでした — System UIを強制停止してください
+Failed to change AOD style	AODスタイルの変更に失敗しました
+Always-On Display	Always-On Display
+Full-screen AOD	フルスクリーンAOD
+Partial screen	部分表示
+Full-screen shows your wallpaper on AOD. Turn Always-On Display on in system Settings first.	フルスクリーンではAODに壁紙を表示します。先にシステム設定でAlways-On Displayをオンにしてください。
+Animation & Blur Tier	アニメーションとぼかしティア
+Sets persist.sys.oplus.anim_level (requires root on most builds). Reboot for full effect.	persist.sys.oplus.anim_level を設定します（ほとんどのビルドでrootが必要）。完全な反映には再起動してください。
+Set {0} = {1} ({2})	{0} = {1}（{2}）に設定しました
+Failed to set animation tier	アニメーションティアの設定に失敗しました
+Behaviour	動作
+Turn Back On After Restart	再起動後に自動でオンに戻す
+When Shizuku starts after a reboot, the effects you had on come back by themselves.	再起動後にShizukuが起動すると、有効にしていたエフェクトが自動的に復帰します。
+Restart System UI After A Change	変更後にSystem UIを再起動
+Needed for changes to show. The screen flickers and your phone locks for a moment.	変更を反映するために必要です。画面がちらつき、一瞬ロックされます。
+Restart UI Now	今すぐUIを再起動
+Restart System UI so pending effects show immediately	System UIを再起動して保留中のエフェクトをすぐに反映します
+System UI restarted	System UIを再起動しました
+Couldn't restart System UI — try Force Stop	System UIを再起動できませんでした — 強制停止をお試しください
+Force Stop System UI	System UIを強制停止
+Stronger restart when Restart UI Now does nothing. The screen flickers	「今すぐUIを再起動」が効かない場合の強力な再起動です。画面がちらつきます
+Force stop failed — check Shizuku	強制停止に失敗しました — Shizukuを確認してください
+Copy Oplus Diagnostics	Oplus診断情報をコピー
+Copies device info and every blur, glass, AOD and material key your phone has, so a tweak that does nothing can be checked	端末情報および端末内のすべてのぼかし、ガラス、AOD、マテリアルキーをコピーします。効かない調整の確認に役立ちます
+Spectra diagnostics	Spectra診断情報
+Diagnostics copied ({0} chars)	診断情報をコピーしました（{0}文字）
+Reset To Stock	標準状態にリセット
+Turn every effect above off and restore the OEM look	上記のすべてのエフェクトをオフにし、メーカー標準の外観に戻します
+Some effects could not be reset	一部のエフェクトをリセットできませんでした
+Reset done, but System UI did not restart — use Force Stop	リセットしましたが、System UIが再起動しませんでした — 強制停止してください
+Reset to stock	標準にリセット
+Quick Profiles	クイックプロファイル
+One-tap profiles from originos-toolkit. Every tweak is reversible.	originos-toolkit由来のワンタッププロファイル。すべての調整は元に戻せます。
+{0} applied ({1}/{2})	{0}を適用しました（{1}/{2}）
+Toggle Flashlight	ライトを切り替え
+Take Screenshot	スクリーンショットを撮る
+Expand Notifications	通知パネルを展開
+Play / Pause Media	メディアの再生 / 一時停止
+Open Volume Panel	音量パネルを開く
+Go Home	ホームに戻る
+Launch: {0}	起動: {0}
+Launch App	アプリを起動
+Start Shizuku and allow Spectra first	先にShizukuを起動し、Spectraを許可してください
+Allow "Display over other apps" for Spectra first	先にSpectraに「他のアプリの上に表示」を許可してください
+Restored all audio appops	すべてのオーディオAppOpsを復元しました
+Prism	プリズム
+Light Loop	ライトループ
+Pinwheel	風車
+Frost Prism	フロストプリズム
+Christmas	クリスマス
+Glass	ガラス
+Tap	タップ
+On buttons and clickable items	ボタンやクリック可能な項目上
+Screen lock	画面ロック
+When the screen turns off	画面がオフになったとき
+After the device is unlocked	端末のロックが解除された後
+When power is plugged in	電源が接続されたとき
+Charger removed	充電器が取り外されたとき
+When power is unplugged	電源が切断されたとき
+Low battery	バッテリー残量低下
+When Android reports low battery	Androidがバッテリー残量低下を報告したとき
+screencap -p   (the image is sent to your AI provider)	screencap -p   （画像はAIプロバイダーに送信されます）
+svc usb is blocked.	svc usb はブロックされています。
+find -delete, -exec and -ok are blocked.	find -delete、-exec、-ok はブロックされています。
+sed -i is blocked.	sed -i はブロックされています。
+cmd notification is blocked (the Share toggle governs notifications).	cmd notification はブロックされています（共有トグルが通知を管理します）。
+cmd {0} is blocked.	cmd {0} はブロックされています。
+settings reset is blocked.	settings reset はブロックされています。
+setprop needs a key.	setprop にはキーが必要です。
+pm grant {0} {1}   (revoked automatically after {2} min)	pm grant {0} {1}   （{2}分後に自動取り消し）
+pm install failed ({0})	pm install に失敗しました（{0}）
+Shizuku (direct)	Shizuku（直接）
+Display Scale	表示スケール
+Daily	毎日
+Could not reach GitHub Releases	GitHub Releasesに接続できませんでした
+No assets in release {0}	リリース{0}にアセットがありません
+No {0} Captions add-on APK found in {1}	{1}に{0}用の字幕アドオンAPKが見つかりません
+screencap failed	screencapに失敗しました
+Emergency	緊急
+Lock	ロック
+service refused to start	サービスの起動が拒否されました
+Volume boost (sets media to max)	音量ブースト（メディア音量を最大に設定）
+Could not open the file	ファイルを開けませんでした
+Filter apps	アプリをフィルター
+Add QS tile	QSタイルを追加
+Add shortcut	ショートカットを追加
+Info	情報
+Endpoint (https only)	エンドポイント（httpsのみ）
+Model name	モデル名
+Search models	モデルを検索
+Health	健全性
+Voltage	電圧
+Live Current	現在の電流
+Live Power	現在の電力
+Technology	種類
+Power Source	電源
+Charge Counter	充電カウンター
+Design Capacity	設計容量
+Current Full Charge	現在の満充電容量
+Cycle Count	サイクル回数
+First Usage Date	初回使用日
+Manufacturing Date	製造日
+Protect a path or folder name	パスまたはフォルダー名を保護
+Custom delete rule (regex)	カスタム削除ルール（正規表現）
+Bearing	方位
+Surface Level	水平器
+Pitch	ピッチ
+Roll	ロール
+Ambient Light	周囲の照度
+Brightness	明るさ
+Search apps or packages	アプリまたはパッケージを検索
+Smallest Width ({0}–{1} dp)	最小幅（{0}–{1} dp）
+Display Density ({0}–{1} DPI)	表示密度（{0}–{1} DPI）
+Preset Name (e.g. Gaming, Reading)	プリセット名（例: ゲーム、読書）
+Search apps	アプリを検索
+Smallest Width (dp)	最小幅（dp）
+Connected Bluetooth Output	接続中のBluetooth出力
+Caller Name	発信者名
+Phone Number	電話番号
+Phone number	電話番号
+Call Label	通話ラベル
+Custom lines	カスタム行
+Digits (4–12)	桁数（4–12）
+Spectra Accessibility Service	Spectraユーザー補助サービス
+Do Not Disturb access	DNDアクセス
+Power dialog signature	電源ダイアログ署名
+Search flows	フローを検索
+Paste exported JSON	エクスポートしたJSONを貼り付け
+Flow name (optional)	フロー名（任意）
+Cooldown seconds (default 2)	クールダウン秒数（デフォルト 2）
+Network Name (SSID)	ネットワーク名（SSID）
+Passphrase	パスフレーズ
+Unable to read selected image	選択した画像を読み取れませんでした
+Unsupported or corrupted image	非対応または破損した画像です
+Unsupported image	非対応の画像
+Pick Your Image	画像を選択
+Choose Scale	拡大率を選択
+On-Device Sharpening	端末内シャープ化
+Auto-Saved	自動保存済み
+Local IPv4	ローカルIPv4
+DNS Servers	DNSサーバー
+Wi-Fi Link Speed	Wi-Fiリンク速度
+Radio Band	無線バンド
+Search widgets or apps	ウィジェットまたはアプリを検索
+Search history	検索履歴
+App package, e.g. com.instagram.android	アプリパッケージ（例: com.instagram.android）
+Keyword in title or text	タイトルまたは本文のキーワード
+Shizuku Service	Shizukuサービス
+Overlay Permission	オーバーレイ権限
+GitHub Discussions	GitHub Discussions
+Buy Me a Coffee	Buy Me a Coffee
+Shizuku or root	Shizukuまたはroot
+Default digital assistant	デフォルトのデジタルアシスタント
+Camera Clients	カメラクライアント
+Audio / Mic Clients	オーディオ／マイククライアント
+Name (optional)	名前（任意）
+Review	レビュー
+Snapshot {0}	スナップショット {0}
+Filter by key or namespace	キーまたは名前空間でフィルター
+Permission	権限
+2a. Start via ADB	2a. ADB経由で開始
+2b. Wireless ADB (Android 11+)	2b. ワイヤレスADB（Android 11以降）
+3. Grant Permission	3. 権限を付与
+ADB connection	ADB接続
+Turn on debugging at boot	起動時にデバッグをオンにする
+Force Deep Doze	ディープDozeを強制
+Disable Captive Portal	キャプティブポータルを無効化
+Toggle Show Touches	タップ表示を切り替え
+Wi-Fi password	Wi-Fiパスワード
+App Volume ({0}%)	アプリ音量（{0}%）
+Search settings or keys	設定またはキーを検索
+Value	値
+Package Name (optional)	パッケージ名（任意）
+Channel name	チャンネル名
+Password	パスワード
+User	ユーザー
+Name	名前
+Play/Pause	再生/一時停止
+{0} star	{0}つ星
+{0} stars	{0}つ星
+{0} details	{0}の詳細
+Spectra Power menu	Spectra電源メニュー
+. Failed: {0}	。失敗: {0}
+• {0} is needed by {1}	• {0}は{1}に必要です
+Disable {0} app	{0}個のアプリを無効化
+Disable {0} apps	{0}個のアプリを無効化
+Enable {0} app	{0}個のアプリを有効化
+Enable {0} apps	{0}個のアプリを有効化
+Uninstall {0} app	{0}個のアプリをアンインストール
+Uninstall {0} apps	{0}個のアプリをアンインストール
+Restore {0} app	{0}個のアプリを復元
+Restore {0} apps	{0}個のアプリを復元
+Disable {0} app?	{0}個のアプリを無効化しますか？
+Disable {0} apps?	{0}個のアプリを無効化しますか？
+Enable {0} app?	{0}個のアプリを有効化しますか？
+Enable {0} apps?	{0}個のアプリを有効化しますか？
+Uninstall {0} app?	{0}個のアプリをアンインストールしますか？
+Uninstall {0} apps?	{0}個のアプリをアンインストールしますか？
+Restore {0} app?	{0}個のアプリを復元しますか？
+Restore {0} apps?	{0}個のアプリを復元しますか？
+Disable anyway	構わず無効化
+Enable anyway	構わず有効化
+Uninstall anyway	構わずアンインストール
+Restore anyway	構わず復元
+Previous batch {0} app	前回のバッチ {0}個
+Previous batch {0} apps	前回のバッチ {0}個
+Recommended {0}	推奨 {0}
+Advanced {0}	高度 {0}
+Expert {0}	エキスパート {0}
+Unsafe {0}	危険 {0}
+Unlisted {0}	未掲載 {0}
+{0} frozen	{0}件凍結
+{0} unfrozen	{0}件凍結解除
+{0} tool, {1} option	{0}個のツール、{1}個のオプション
+{0} tool, {1} options	{0}個のツール、{1}個のオプション
+{0} tools, {1} option	{0}個のツール、{1}個のオプション
+{0} tools, {1} options	{0}個のツール、{1}個のオプション
+(missing)	（見つかりません）
+(removed)	（削除済み）
+{0} devices	{0}台のデバイス
+{0} active	{0}件有効
+{0} hidden	{0}件非表示
+{0} tiles	{0}個のタイル
+{0} running	{0}件実行中
+{0} snapshots	{0}個のスナップショット
+{0} tweaks	{0}個の調整
+{0} selected	{0}件選択中
+{0} applied	{0}件適用済み
+{0} pinned	{0}件ピン留め
+{0} steps	{0}ステップ
+{0} step	{0}ステップ
+{0} blocks	{0}ブロック
+{0} cond	{0}条件
+{0} review	{0}件のレビュー
+{0} reviews	{0}件のレビュー
+ (you)	（あなた）
+0.5x Animation Scales	0.5x アニメーションスケール
+enabled	有効
+disabled	無効
+GOS enabled	GOS有効
+GOS disabled	GOS無効
+Doze enabled	Doze有効
+Doze disabled	Doze無効
+The action timed out.	操作がタイムアウトしました。
+Action failed.	操作に失敗しました。
+Action failed unexpectedly.	操作が予期せず失敗しました。
+Undo failed.	元に戻すのに失敗しました。
+Tool failed.	ツールが失敗しました。
+The tool timed out.	ツールがタイムアウトしました。
+Tool failed unexpectedly.	ツールが予期せず失敗しました。
+App Lock off	アプリロック オフ
+No SOS contact	SOS連絡先なし

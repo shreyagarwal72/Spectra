@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.ui.m3e.SpectraIcons
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Intent
 import android.net.Uri
@@ -41,7 +44,7 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -520,15 +523,7 @@ private fun LazyListScope.appCacheSection(
     }
 
     item(key = "actions") {
-        PetalButton(
-            onClick = onClean,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = shizukuReady && !cleaning,
-        ) {
-            if (cleaning) {
-                PetalLoadingIndicator(Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-            }
+        val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
             Icon(Icons.Rounded.CleaningServices, null, Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
@@ -536,10 +531,17 @@ private fun LazyListScope.appCacheSection(
                     cleaning && progress != null -> "Clearing ${progress.first}/${progress.second}…"
                     cleaning -> "Clearing…"
                     selected.isNotEmpty() -> "Clear ${selected.size} selected"
-                    else -> "Clean all caches"
+                    else -> "Hold to clean all caches"
                 },
                 style = PetalText.button,
             )
+        }
+        val canClean = shizukuReady && !cleaning
+        if (selected.isEmpty() && !cleaning) {
+            // Clearing everything needs a deliberate hold.
+            app.spectra.tweaker.ui.m3e.PetalHoldButton(onClean, Modifier.fillMaxWidth(), canClean, content = label)
+        } else {
+            PetalButton(onClick = onClean, modifier = Modifier.fillMaxWidth(), enabled = canClean, isLoading = cleaning, content = label)
         }
     }
 
@@ -681,18 +683,22 @@ private fun LazyListScope.junkSection(
     }
 
     item(key = "junk_actions") {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PetalTonalButton(onClick = onScan, modifier = Modifier.weight(1f), enabled = allFiles && !scanning && !junkCleaning) {
-                if (scanning) { PetalLoadingIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
-                Text(if (scanned) "Rescan" else "Scan", style = PetalText.button)
-            }
-            PetalButton(
-                onClick = onClean,
-                modifier = Modifier.weight(1f),
-                enabled = !scanning && !junkCleaning && junk.any { it.category in selectedCats },
-            ) {
-                if (junkCleaning) { PetalLoadingIndicator(Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
-                Text(if (junkCleaning) "Cleaning…" else "Clean ${fmt(selectedBytes)}", style = PetalText.button)
+        val busy = scanning || junkCleaning
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            if (busy) { PetalLoadingIndicator(Modifier.size(24.dp)); Spacer(Modifier.width(8.dp)) }
+            val canClean = !busy && junk.any { it.category in selectedCats }
+            var menu by remember { mutableStateOf(false) }
+            Box {
+                app.spectra.tweaker.ui.m3e.PetalSplitButton(
+                    primaryLabel = if (canClean) "Clean ${fmt(selectedBytes)}" else if (scanned) "Rescan" else "Scan",
+                    primaryIcon = SpectraIcons.Refresh,
+                    onPrimaryClick = { if (canClean) onClean() else onScan() },
+                    onSecondaryClick = { menu = true },
+                    enabled = allFiles && !busy,
+                )
+                app.spectra.tweaker.ui.m3e.PetalDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(if (scanned) "Rescan" else "Scan") }, onClick = { menu = false; onScan() })
+                }
             }
         }
     }

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.PetalButton
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -30,7 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -129,7 +132,7 @@ fun ReviewsScreen(navController: NavController) {
                                     IconButton(onClick = { rating = s }) {
                                         Icon(
                                             if (s <= rating) SpectraIcons.Star else SpectraIcons.StarOutline,
-                                            contentDescription = "$s star${if (s > 1) "s" else ""}",
+                                            contentDescription = trText("$s star${if (s > 1) "s" else ""}"),
                                             tint = if (s <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                         )
                                     }
@@ -197,7 +200,7 @@ fun ReviewsScreen(navController: NavController) {
 
             item(key = "list_title") { Text("Latest reviews", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
             if (reviews.isEmpty() && error == null) {
-                item { Text("No reviews yet. Be the first!", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { PetalEmptyState("No reviews yet. Be the first!") }
             }
             items(reviews, key = { it.id }) { r -> ReviewCard(r, isMine = r.id == repo.uid) }
             if (canLoadMore) {
@@ -259,7 +262,7 @@ private fun ReviewCard(r: Review, isMine: Boolean) {
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (r.text.isNotBlank()) Text(r.text, style = MaterialTheme.typography.bodyMedium)
+            if (r.text.isNotBlank()) RawText(r.text, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.volume
 
+import app.spectra.tweaker.i18n.trText
 import android.content.Context
 import android.content.Intent
 import android.media.AudioDeviceInfo
@@ -41,7 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -151,7 +152,7 @@ fun PixelMediaOutputSheet(
                             Text("Choose where audio plays", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close")
+                            Icon(Icons.Rounded.Close, contentDescription = trText("Close"))
                         }
                     }
 
@@ -188,7 +189,7 @@ fun PixelMediaOutputSheet(
                                     Modifier.size(24.dp).clip(CircleShape).background(scheme.primary),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(Icons.Rounded.Check, contentDescription = "Active", tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.Check, contentDescription = trText("Active"), tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }

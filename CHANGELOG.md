@@ -1,5 +1,31 @@
 # Spectra Changelog
 
+## [v3.3] — 2027-01-02
+
+### Spectra v3.3 (330)
+
+#### 🌍 Localization (24 Languages — 100% Phrasebook Parity)
+- Added full **102,212-row** phrasebook translations (`4,444` rows each) + `strings.xml`, `label_strings.xml`, and `widget_strings.xml` for **23 non-English languages**:
+  - **Indian / South Asian:** Hindi (`hi`), Hinglish (`hi-Latn`), Bengali (`bn`), Malayalam (`ml`), Nepali (`ne`), Sinhala (`si`), Tamil (`ta`)
+  - **Global Major:** Arabic (`ar`), German (`de`), Spanish (`es`), French (`fr`), Indonesian (`id`), Italian (`it`), Japanese (`ja`), Korean (`ko`), Dutch (`nl`), Polish (`pl`), Portuguese (Brazil) (`pt-BR`), Russian (`ru`), Turkish (`tr`), Ukrainian (`uk`), Vietnamese (`vi`), Simplified Chinese (`zh-CN`)
+- Added **M3E searchable language picker** (`SpectraLanguageSheet`) in Settings & Welcome page with live search across native/English names and native intro greetings for all 24 languages.
+- Added **`crowdin.yml`** for ongoing community translations across `main` and `m3e-refresh`.
+- Refactored `SpectraTr.kt` for lazy on-demand phrasebook loading and updated `SpectraPhrasebookTest.kt` to automatically validate every `.tsv` file.
+
+#### ✨ Material 3 Expressive (M3E) Refresh
+- **Unified M3E design:** removed COUI and Glass preview themes in favor of a focused, cohesive M3E experience with rounder grouped rows (`28dp`/`8dp`), pill active rows, and official M3E components (`AlertDialog`, `Slider`, `SegmentedListItem`, `ToggleButton`, split buttons, icon buttons).
+- **New M3E search:** typo-tolerant ranking, recents, suggestions, and highlights.
+- **Expressive interactions:** hold-to-confirm, button loading states, Flows FAB menu, Clean split button, Freezer & Debloater floating selection toolbars, shape-changing hero badge, animated RAM counter, wavy ring gauges, pull-to-refresh, swipe-to-remove, and Home quick panel.
+- **Sheets & onboarding:** bottom sheet popups with centered headers (model picker, tool info, Shizuku guide, Fake Shutdown PIN, filter sheet) and first-run tour.
+
+#### 🐛 Bug Fixes & Polish
+- Honoured *Blur During Back Gesture* setting and improved snow tilt visibility.
+- Fixed reduce-motion pulse, touch targets, light dynamic color, and added confirmation dialog for *Apply All*.
+- Added missing imports for flagship apply confirmation and kept `trailing` as the last `PetalGroupRow` parameter.
+
+---
+
+
 ## [v3.2.4] — 2027-01-01
 
 ### Spectra v3.2.4 (324)

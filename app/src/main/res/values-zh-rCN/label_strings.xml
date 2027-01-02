@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra 电源菜单</string>
+    <string name="label_volume">Spectra 音量</string>
+    <string name="label_control_center">Spectra 控制中心</string>
+    <string name="label_display_scale">显示缩放</string>
+    <string name="label_arm">启用 Spectra 防护</string>
+    <string name="label_soundscapes">白噪音</string>
+    <string name="label_shake_torch">摇一摇手电筒</string>
+    <string name="label_twist_camera">甩一甩相机</string>
+    <string name="label_universal_pip">全局画中画</string>
+    <string name="label_show_taps">显示点按操作</string>
+    <string name="label_clean_caches">清理缓存</string>
+    <string name="label_gpu_renderer">GPU 渲染器</string>
+    <string name="label_intruder_selfie">Spectra 入侵者自拍</string>
+    <string name="label_widget_toggles">Spectra 快捷开关</string>
+    <string name="label_widget_status">Spectra 状态与缓存</string>
+    <string name="label_widget_soundscapes">Spectra 白噪音</string>
+    <string name="label_widget_battery">Spectra 电池圆环</string>
+    <string name="label_widget_launcher">Spectra 工具启动器</string>
+    <string name="widget_preview_freezer_count">已选择 4 个应用</string>
+    <string name="widget_preview_stop_all">全部停止</string>
+    <string name="widget_preview_brown_noise">布朗噪音</string>
+    <string name="widget_preview_pink">粉红</string>
+    <string name="widget_preview_white">白色</string>
+    <string name="widget_preview_brown_on">● 布朗</string>
+    <string name="widget_preview_flip_dnd">翻转勿扰</string>
+    <string name="widget_preview_sound">声音</string>
+    <string name="widget_preview_torch">手电筒</string>
+    <string name="widget_preview_freezer">冻结器</string>
+    <string name="widget_preview_tasks">任务</string>
+    <string name="widget_preview_battery">31.0°C • 上限 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku 就绪</string>
+    <string name="widget_preview_clean">清理</string>
+</resources>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.rememberWinterSpectrum
 import app.spectra.tweaker.features.systemsettings.SystemSettingsCatalog
 import androidx.compose.ui.graphics.graphicsLayer
@@ -99,7 +100,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -177,6 +178,18 @@ data class FeatureItem(
     val iconColor: Long = 0xFF2196F3L,
     val badge: String? = null,
 )
+
+/** Features whose own screen blocks its main action until Shizuku is ready. */
+internal val ShizukuOnlyRoutes by lazy {
+    setOf(
+        Screen.GpuRenderer.route,
+        Screen.SettingsTimeMachine.route,
+        Screen.TempPermissions.route,
+        Screen.TaskManager.route,
+        Screen.MixedAudio.route,
+        Screen.UniversalPip.route,
+    )
+}
 
 val SpectraAllFeatures: List<FeatureItem> = listOf(
     // Flagship Unlocks
@@ -322,6 +335,8 @@ fun HomeScreen(navController: NavController) {
             val matchesQuery = searchQuery.isBlank() ||
                 item.title.contains(searchQuery, ignoreCase = true) ||
                 item.subtitle.contains(searchQuery, ignoreCase = true) ||
+                trText(item.title).contains(searchQuery, ignoreCase = true) ||
+                trText(item.subtitle).contains(searchQuery, ignoreCase = true) ||
                 item.category.contains(searchQuery, ignoreCase = true)
             matchesCat && matchesQuery
         }
@@ -334,22 +349,11 @@ fun HomeScreen(navController: NavController) {
         grouped.keys.toList().inSpectraOrder().associateWith { grouped.getValue(it) }
     }
 
-    val glass = app.spectra.tweaker.ui.glass.LocalUiStyle.current == app.spectra.tweaker.ui.glass.UiStyle.GLASS
-
     val homeHeaderActions = buildList {
-        if (glass) {
-            add(
-                HomeHeaderAction(
-                    icon = Icons.Rounded.Settings,
-                    contentDescription = "Settings",
-                    onClick = { navController.navigate(Screen.Settings.route) { launchSingleTop = true } },
-                )
-            )
-        }
         add(
             HomeHeaderAction(
                 icon = if (bentoHome) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                contentDescription = if (bentoHome) "Switch to list view" else "Switch to grid view",
+                contentDescription = trText(if (bentoHome) "Switch to list view" else "Switch to grid view"),
                 onClick = {
                     selectedCategory = "All"
                     scope.launch { AppPreferences.set(AppPreferences.HOME_BENTO_BETA, !bentoHome) }
@@ -359,9 +363,30 @@ fun HomeScreen(navController: NavController) {
         add(
             HomeHeaderAction(
                 icon = Icons.Rounded.Visibility,
-                contentDescription = "Visible Features",
+                contentDescription = trText("Visible Features"),
                 onClick = { navController.navigate(Screen.VisibleFeatures.route) },
             )
+        )
+    }
+
+    // Starts as "seen" so nothing flashes while the stored value loads.
+    val tourSeen by remember { AppPreferences.get(AppPreferences.FIRST_RUN_TOUR_SEEN, false) }.collectAsState(initial = true)
+    if (!tourSeen) {
+        FirstRunTour(onDone = { scope.launch { AppPreferences.set(AppPreferences.FIRST_RUN_TOUR_SEEN, true) } })
+    }
+
+    var quickPanel by remember { mutableStateOf(false) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    if (quickPanel) {
+        HomeQuickPanel(
+            features = favoriteFeatures.ifEmpty {
+                visibleFeatures.filter { it.route in setOf(Screen.ShakeTorch.route, Screen.Haptics.route, Screen.Flows.route) }
+            }.take(5),
+            shizukuReady = shizukuOk,
+            accessibilityOn = a11yOk,
+            onOpen = { quickPanel = false; navController.navigate(it) },
+            onSearch = { quickPanel = false; SpectraSearchState.open() },
+            onDismiss = { quickPanel = false },
         )
     }
 
@@ -373,6 +398,10 @@ fun HomeScreen(navController: NavController) {
                 title = "Spectra",
                 actions = homeHeaderActions,
                 containerAlpha = alpha,
+                onPull = {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    quickPanel = true
+                },
                 bottomContent = if (searchActive) {
                     {
                         SpectraSearchField(
@@ -390,6 +419,15 @@ fun HomeScreen(navController: NavController) {
     ) { padding ->
         val readyCount = listOf(a11yOk, overlayOk, shizukuOk).count { it }
 
+        if (searchActive) {
+            SpectraSearchResults(
+                features = visibleFeatures,
+                onOpen = { navController.navigate(it) },
+                modifier = Modifier.fillMaxSize().padding(padding),
+            )
+            return@SpectraScaffold
+        }
+
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).graphicsLayer {
                 val shown = app.spectra.tweaker.ui.launch.LaunchTarget.content
@@ -399,40 +437,6 @@ fun HomeScreen(navController: NavController) {
             contentPadding = spectraNavBarContentPadding(),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            if (glass && !filtering) {
-                item(key = "shizuku_status") {
-                    // Passive binary check only: never invoke `su` on launch so no root prompt fires.
-                    val rootDetected = remember {
-                        listOf(
-                            "/system/xbin/su",
-                            "/system/bin/su",
-                            "/sbin/su",
-                            "/su/bin/su",
-                            "/data/local/su",
-                            "/data/local/bin/su",
-                            "/data/local/xbin/su",
-                        ).any { java.io.File(it).exists() }
-                    }
-                    val statusText = buildString {
-                        append(if (shizukuOk) "Shizuku ready" else "Shizuku not connected")
-                        if (rootDetected) append(" • Root available")
-                    }
-                    // Solid on purpose: status text never sits on glass.
-                    Surface(
-                        onClick = { navController.navigate(Screen.Shizuku.route) },
-                        shape = androidx.compose.foundation.shape.CircleShape,
-                        color = if (shizukuOk || rootDetected) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            statusText,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
-            }
             if (!filtering) {
                 item(key = "featured_carousel") {
                     val featured = remember(visibleFeatures, availableUpdate) {
@@ -655,8 +659,8 @@ fun HomeScreen(navController: NavController) {
                     AppPreferences.setFeatureHidden(feature.route, true)
                     snackbarHostState.currentSnackbarData?.dismiss()
                     val res = snackbarHostState.showSnackbar(
-                        message = "Hid ${feature.title}",
-                        actionLabel = "Undo",
+                        message = trText("Hid ${feature.title}"),
+                        actionLabel = trText("Undo"),
                         duration = SnackbarDuration.Short,
                     )
                     if (res == SnackbarResult.ActionPerformed) {
@@ -803,14 +807,20 @@ private fun HomeFeatureRow(
                     {
                         Icon(
                             imageVector = Icons.Rounded.Star,
-                            contentDescription = "Favorite",
+                            contentDescription = trText("Favorite"),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),
                         )
                     }
                 } else null,
             )
-            if (feature.badge != null) {
+            // Say what a feature needs before the user opens it.
+            val badge = if (feature.route in ShizukuOnlyRoutes && !app.spectra.tweaker.shizuku.ShizukuManager.isReady()) {
+                "Needs Shizuku"
+            } else {
+                feature.badge
+            }
+            if (badge != null) {
                 Surface(
                     shape = RoundedCornerShape(999.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer,
@@ -820,7 +830,7 @@ private fun HomeFeatureRow(
                         .padding(top = 10.dp, end = 12.dp),
                 ) {
                     Text(
-                        text = feature.badge,
+                        text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     )

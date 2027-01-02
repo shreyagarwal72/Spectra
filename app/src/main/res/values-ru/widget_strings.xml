@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Фонарик, переворот для «Не беспокоить», звуковые фоны и DNS</string>
+    <string name="widget_desc_status">Батарея, температура и очистка кэша в одно касание</string>
+    <string name="widget_desc_dns">Переключение частного DNS в одно касание</string>
+    <string name="widget_desc_soundscapes">Звуки для концентрации и переключение режимов</string>
+    <string name="widget_desc_battery">Кольцо батареи с температурой и лимитом заряда</string>
+    <string name="widget_desc_freezer">Остановка выбранных приложений и повторный запуск</string>
+    <string name="widget_desc_launcher">Ярлыки для ваших любимых инструментов Spectra</string>
+</resources>

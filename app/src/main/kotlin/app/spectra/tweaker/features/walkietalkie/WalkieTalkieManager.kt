@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.walkietalkie
 
+import app.spectra.tweaker.i18n.trText
 import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.Context
@@ -233,7 +234,7 @@ object WalkieTalkieManager {
             2001,
             NotificationCompat.Builder(ctx, SpectraApp.CHANNEL_ALERTS)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                .setContentTitle("Walkie Talkie message")
+                .setContentTitle(trText("Walkie Talkie message"))
                 .setContentText(text)
                 .setAutoCancel(true)
                 .build(),

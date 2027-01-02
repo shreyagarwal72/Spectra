@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.PetalFilterChip
 import app.spectra.tweaker.ui.m3e.VariableFontFactory
 import app.spectra.tweaker.ui.m3e.SpectraIcons
@@ -68,7 +69,7 @@ import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -147,7 +148,6 @@ fun SettingsScreen(navController: NavController) {
     val themeMode by rememberCachedPref(AppPreferences.DARK_THEME, 0)
     val amoledEnabled by rememberCachedPref(AppPreferences.AMOLED_ENABLED, false)
     val bloomEnabled by rememberCachedPref(AppPreferences.BLOOM_ENABLED, false)
-    val uiStyleName by rememberCachedPref(AppPreferences.UI_STYLE, "M3E")
     val launchStyle by rememberCachedPref(AppPreferences.LAUNCH_ANIMATION_STYLE, "M3E")
     val sfxEnabled by rememberCachedPref(AppPreferences.SFX_ENABLED, true)
     val sfxVolume by rememberCachedPref(AppPreferences.SFX_VOLUME, 0.7f)
@@ -387,30 +387,6 @@ fun SettingsScreen(navController: NavController) {
                         onCheckedChange = { scope.launch { AppPreferences.set(AppPreferences.AMOLED_ENABLED, it) } },
                         position = PetalGroupPosition.MIDDLE,
                     )
-
-                    PetalSettingsToggleRow(
-                        title = "COUI (beta)",
-                        subtitle = "ColorOS-style Home and Settings",
-                        icon = SpectraIcons.Palette,
-                        checked = uiStyleName == "COUI",
-                        onCheckedChange = { on ->
-                            scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "COUI" else "M3E") }
-                        },
-                        position = PetalGroupPosition.MIDDLE,
-                    )
-                    // Android 14+ only (UiStyle.glassAvailable).
-                    if (app.spectra.tweaker.ui.glass.UiStyle.glassAvailable) {
-                        PetalSettingsToggleRow(
-                            title = "Spectra Glass (preview)",
-                            subtitle = "Liquid glass dock & overlays (Android 14+)",
-                            icon = SpectraIcons.AutoAwesome,
-                            checked = uiStyleName == "GLASS",
-                            onCheckedChange = { on ->
-                                scope.launch { AppPreferences.set(AppPreferences.UI_STYLE, if (on) "GLASS" else "M3E") }
-                            },
-                            position = PetalGroupPosition.MIDDLE,
-                        )
-                    }
 
                     PetalSettingsToggleRow(
                         title = "Expressive Bloom Background",
@@ -993,7 +969,7 @@ fun SettingsScreen(navController: NavController) {
                                 ) {
                                     Image(
                                         painter = painterResource(id = R.drawable.avatar_developer),
-                                        contentDescription = "Developer Profile Picture",
+                                        contentDescription = trText("Developer Profile Picture"),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize(),
                                     )

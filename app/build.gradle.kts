@@ -18,8 +18,8 @@ android {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 324
-        versionName = "3.2.4"
+        versionCode = 330
+        versionName = "3.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
@@ -141,7 +141,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "hi", "b+hi+Latn")
+        localeFilters += listOf("en", "hi", "b+hi+Latn", "pt")
     }
 
     bundle {
@@ -181,10 +181,6 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    // COUI spike: separate UI toolkit, used only by ui/coui.
-    implementation(libs.coui.ui)
-    implementation(libs.coui.preference)
-    implementation(libs.coui.icons)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.material.icons.extended)

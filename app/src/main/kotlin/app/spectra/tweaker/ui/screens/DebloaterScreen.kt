@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.material3.HorizontalFloatingToolbar
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -45,7 +46,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -397,7 +398,24 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                     )
                 }
 
-                item(key = "tiers") {
+                item(key = "filters") {
+                    var showFilters by remember { mutableStateOf(false) }
+                    val f = state.filter
+                    val active = listOf(f.tier != null, f.state != StateFilter.ANY, f.listName != null).count { it }
+                    app.spectra.tweaker.ui.m3e.PetalButton(onClick = { showFilters = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (active > 0) "Filters ($active)" else "Filters")
+                    }
+                    if (showFilters) {
+                        PetalBottomSheet(onDismissRequest = { showFilters = false }, title = "Filters") {
+                            Column(
+                                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                    app.spectra.tweaker.ui.m3e.PetalButton(
+                        onClick = { vm.setTier(null); vm.setStateFilter(StateFilter.ANY); vm.setListFilter(null) },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = active > 0,
+                    ) { Text("Reset filters (${state.visible.size} apps shown)") }
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PetalFilterChip(
                             selected = state.filter.tier == null,
@@ -412,19 +430,14 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                             )
                         }
                     }
-                }
 
-                item(key = "state") {
                     PetalConnectedButtonGroup(
                         items = StateFilter.entries.map { PetalConnectedButtonItem(it.label) },
                         selectedIndex = StateFilter.entries.indexOf(state.filter.state),
                         onSelect = { vm.setStateFilter(StateFilter.entries[it]) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-
                 if (state.listCategories.size > 1) {
-                    item(key = "lists") {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PetalFilterChip(selected = state.filter.listName == null, onClick = { vm.setListFilter(null) }, label = { Text("All lists") })
                             state.listCategories.forEach { cat ->
@@ -436,10 +449,28 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                             }
                         }
                     }
+                            }
+                        }
+                    }
                 }
 
                 if (state.loading) {
                     item(key = "loading") { PetalLinearProgress(modifier = Modifier.fillMaxWidth()) }
+                }
+
+                if (!state.loading && state.visible.isEmpty()) {
+                    item(key = "empty") {
+                        PetalInfoCard(
+                            icon = SpectraIcons.Search,
+                            title = "No apps match",
+                            subtitle = "Your search or filters are hiding every app.",
+                            actionLabel = "Reset",
+                            onAction = {
+                                vm.setQuery(""); vm.setTier(null)
+                                vm.setStateFilter(StateFilter.ANY); vm.setListFilter(null)
+                            },
+                        )
+                    }
                 }
 
                 item(key = "select_all") {
@@ -491,22 +522,21 @@ fun DebloaterScreen(navController: NavController, vm: DebloaterViewModel = viewM
                 enter = fadeIn() + slideInVertically { it / 2 },
                 exit = fadeOut() + slideOutVertically { it / 2 },
             ) {
-                PetalGroupContainerCard(position = PetalGroupPosition.SINGLE) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${selectedItems.size} selected", style = PetalText.rowTitle, modifier = Modifier.weight(1f))
-                            PetalTonalButton(onClick = vm::clearSelection) { Text("Clear") }
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(DebloatAction.DISABLE, DebloatAction.ENABLE, DebloatAction.UNINSTALL, DebloatAction.RESTORE).forEach { action ->
-                                val n = selectedItems.count { it.isEligibleFor(action) }
-                                if (n > 0) {
-                                    val click = { vm.request(action) }
-                                    if (action == DebloatAction.UNINSTALL) {
-                                        PetalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
-                                    } else {
-                                        PetalTonalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
-                                    }
+                HorizontalFloatingToolbar(expanded = true) {
+                    Row(
+                        Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        PetalTonalButton(onClick = vm::clearSelection) { Text("Clear ${selectedItems.size}") }
+                        listOf(DebloatAction.DISABLE, DebloatAction.ENABLE, DebloatAction.UNINSTALL, DebloatAction.RESTORE).forEach { action ->
+                            val n = selectedItems.count { it.isEligibleFor(action) }
+                            if (n > 0) {
+                                val click = { vm.request(action) }
+                                if (action == DebloatAction.UNINSTALL) {
+                                    PetalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
+                                } else {
+                                    PetalTonalButton(onClick = click, enabled = state.ready) { Text("${action.verb} ($n)") }
                                 }
                             }
                         }

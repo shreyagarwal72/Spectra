@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.LoadingIndicator
+import app.spectra.tweaker.ui.m3e.PetalEmptyState
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.basicMarquee
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -64,7 +68,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -206,7 +210,7 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (showSettings || showLog) {
                     IconButton(onClick = { if (showLog) showLog = false else showSettings = false }) {
-                        Icon(SpectraIcons.AutoMirrored.ArrowBack, contentDescription = "Back")
+                        Icon(SpectraIcons.AutoMirrored.ArrowBack, contentDescription = trText("Back"))
                     }
                 }
                 Text(
@@ -238,10 +242,10 @@ fun AiAssistantSheet(onDismiss: () -> Unit, onOpenShizuku: () -> Unit) {
                         )
                     }
                     IconButton(onClick = { showSettings = true }) {
-                        Icon(SpectraIcons.Settings, contentDescription = "AI settings")
+                        Icon(SpectraIcons.Settings, contentDescription = trText("AI settings"))
                     }
                 }
-                IconButton(onClick = onDismiss) { Icon(SpectraIcons.Close, contentDescription = "Close") }
+                IconButton(onClick = onDismiss) { Icon(SpectraIcons.Close, contentDescription = trText("Close")) }
             }
             AiTrustSession.endReason?.let { reason ->
                 if (sessionEnds == 0L && !showSettings && !showLog) {
@@ -473,7 +477,7 @@ private fun HeaderChip(text: String, icon: ImageVector, active: Boolean, descrip
 @Composable
 private fun SetupBanner(text: String, action: String, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
     ) {
@@ -503,7 +507,7 @@ private fun CollapsedErrorRow(
     } else {
         val scheme = MaterialTheme.colorScheme
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.shapes.small,
             color = scheme.surfaceContainer,
             contentColor = scheme.onSurfaceVariant,
             onClick = { expanded = true },
@@ -537,7 +541,7 @@ private fun ErrorCard(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = scheme.errorContainer,
         contentColor = scheme.onErrorContainer,
         modifier = Modifier.fillMaxWidth(),
@@ -601,7 +605,7 @@ private fun AiLogPage(modifier: Modifier = Modifier) {
     val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT) }
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         status?.let { Text(it, style = PetalText.rowSubtitle) }
-        if (entries.isEmpty()) Text("No actions yet.", style = PetalText.rowSubtitle)
+        if (entries.isEmpty()) PetalEmptyState("No actions yet.")
         entries.forEachIndexed { i, e ->
             PetalGroupRow(
                 icon = SpectraIcons.Build,
@@ -656,7 +660,7 @@ private fun ChatBubble(item: AiChatItem) {
         ) {
             // Selectable so users can copy commands or values the assistant suggests.
             SelectionContainer {
-                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+                RawText(if (isError) trText(text) else text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
             }
         }
     }
@@ -676,9 +680,9 @@ private fun ToolRow(item: AiChatItem.Tool) {
                 Icon(SpectraIcons.Build, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
                 Text(item.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 when (item.status) {
-                    AiToolStatus.RUNNING -> CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    AiToolStatus.DONE -> Icon(SpectraIcons.Check, contentDescription = "Done", modifier = Modifier.size(18.dp), tint = scheme.primary)
-                    AiToolStatus.FAILED -> Icon(SpectraIcons.Close, contentDescription = "Failed", modifier = Modifier.size(18.dp), tint = scheme.error)
+                    AiToolStatus.RUNNING -> LoadingIndicator(modifier = Modifier.size(22.dp))
+                    AiToolStatus.DONE -> Icon(SpectraIcons.Check, contentDescription = trText("Done"), modifier = Modifier.size(18.dp), tint = scheme.primary)
+                    AiToolStatus.FAILED -> Icon(SpectraIcons.Close, contentDescription = trText("Failed"), modifier = Modifier.size(18.dp), tint = scheme.error)
                 }
             }
             if (expanded) {
@@ -861,7 +865,7 @@ private fun AiSettingsPage(
                             pickedNoToolsId = null
                             scope.launch { AppPreferences.set(modelKey, m) }
                         },
-                        trailing = { if (m == model) Icon(SpectraIcons.Check, contentDescription = "Selected") },
+                        trailing = { if (m == model) Icon(SpectraIcons.Check, contentDescription = trText("Selected")) },
                     )
                 }
             }
@@ -1097,20 +1101,11 @@ private fun ModelPickerDialog(
         }
     }
     val scheme = MaterialTheme.colorScheme
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = scheme.surfaceContainerHigh,
-            tonalElevation = 6.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-                .heightIn(max = screenHeight * 0.85f),
+    PetalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.heightIn(max = screenHeight * 0.85f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Choose a model", style = PetalText.sheetTitle)
@@ -1122,7 +1117,7 @@ private fun ModelPickerDialog(
                         Text(countLabel, style = PetalText.rowSubtitle)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(SpectraIcons.Close, contentDescription = "Close")
+                        Icon(SpectraIcons.Close, contentDescription = trText("Close"))
                     }
                 }
                 PetalGroupTextFieldRow(
@@ -1144,7 +1139,7 @@ private fun ModelPickerDialog(
                 }
                 if (sections.isEmpty()) {
                     Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
-                        Text("No models match this filter.", style = PetalText.rowSubtitle)
+                        PetalEmptyState("No models match this filter.")
                     }
                 } else {
                     LazyColumn(
@@ -1153,7 +1148,7 @@ private fun ModelPickerDialog(
                     ) {
                         sections.forEach { (header, group) ->
                             stickyHeader(key = "hdr_$header") {
-                                Surface(color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                                Surface(color = scheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                                     Text(
                                         text = "$header (${group.size})",
                                         style = MaterialTheme.typography.labelLarge,
@@ -1172,7 +1167,6 @@ private fun ModelPickerDialog(
                         }
                     }
                 }
-            }
         }
     }
 }
@@ -1231,7 +1225,7 @@ private fun ModelPickerRow(
                 }
             }
             if (selected) {
-                Icon(SpectraIcons.Check, contentDescription = "Selected", modifier = Modifier.size(20.dp))
+                Icon(SpectraIcons.Check, contentDescription = trText("Selected"), modifier = Modifier.size(20.dp))
             }
         }
     }

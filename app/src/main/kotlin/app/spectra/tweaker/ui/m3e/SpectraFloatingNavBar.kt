@@ -3,6 +3,7 @@
 // (EssentialsFloatingToolbar.kt, MIT, sameerasw.com).
 package app.spectra.tweaker.ui.m3e
 
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material3.SmallFloatingActionButton
@@ -97,7 +98,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
@@ -339,7 +340,7 @@ fun SpectraFloatingNavBar(
                 }
                 .size(aiSize),
         ) {
-            Icon(SpectraIcons.SmartToy, contentDescription = "Spectra AI", modifier = Modifier.size(20.dp))
+            Icon(SpectraIcons.SmartToy, contentDescription = trText("Spectra AI"), modifier = Modifier.size(20.dp))
         }
     }
     Box(
@@ -400,11 +401,11 @@ fun SpectraFloatingNavBar(
                     ) { icon ->
                         Icon(
                             imageVector = icon,
-                            contentDescription = when {
+                            contentDescription = trText(when {
                                 isDetail -> "Home"
                                 searchActive -> "Close search"
                                 else -> "Search"
-                            },
+                            }),
                         )
                     }
                 }
@@ -449,7 +450,7 @@ fun SpectraFloatingNavBar(
                                 ) {
                                     Icon(
                                         imageVector = SpectraIcons.AutoMirrored.ArrowBack,
-                                        contentDescription = "Back",
+                                        contentDescription = trText("Back"),
                                         modifier = Modifier.size(24.dp),
                                     )
                                 }
@@ -500,7 +501,7 @@ fun SpectraFloatingNavBar(
                                         contentAlignment = Alignment.Center,
                                         label = "toolbar_title",
                                     ) { shown ->
-                                        androidx.compose.material3.Text(
+                                        app.spectra.tweaker.ui.m3e.TrText(
                                             text = shown,
                                             style = MaterialTheme.typography.titleMedium,
                                             color = toolbarContent,

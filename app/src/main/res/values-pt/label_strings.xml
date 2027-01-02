@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Menu de energia do Spectra</string>
+    <string name="label_volume">Volume do Spectra</string>
+    <string name="label_control_center">Central de controle do Spectra</string>
+    <string name="label_display_scale">Escala da tela</string>
+    <string name="label_arm">Armar o Spectra</string>
+    <string name="label_soundscapes">Paisagens sonoras</string>
+    <string name="label_shake_torch">Agitar para lanterna</string>
+    <string name="label_twist_camera">Girar para câmera</string>
+    <string name="label_universal_pip">PiP universal</string>
+    <string name="label_show_taps">Mostrar toques</string>
+    <string name="label_clean_caches">Limpar caches</string>
+    <string name="label_gpu_renderer">Renderizador da GPU</string>
+    <string name="label_intruder_selfie">Selfie do intruso do Spectra</string>
+    <string name="label_widget_toggles">Alternâncias rápidas do Spectra</string>
+    <string name="label_widget_status">Status e cache do Spectra</string>
+    <string name="label_widget_soundscapes">Paisagens sonoras do Spectra</string>
+    <string name="label_widget_battery">Anel da bateria do Spectra</string>
+    <string name="label_widget_launcher">Ferramentas do Spectra</string>
+    <string name="widget_preview_freezer_count">4 apps selecionados</string>
+    <string name="widget_preview_stop_all">Parar tudo</string>
+    <string name="widget_preview_brown_noise">Ruído marrom</string>
+    <string name="widget_preview_pink">Rosa</string>
+    <string name="widget_preview_white">Branco</string>
+    <string name="widget_preview_brown_on">● Marrom</string>
+    <string name="widget_preview_flip_dnd">Virar p/ NP</string>
+    <string name="widget_preview_sound">Som</string>
+    <string name="widget_preview_torch">Lanterna</string>
+    <string name="widget_preview_freezer">Congelador</string>
+    <string name="widget_preview_tasks">Tarefas</string>
+    <string name="widget_preview_battery">31.0°C • Limite 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku pronto</string>
+    <string name="widget_preview_clean">Limpar</string>
+</resources>

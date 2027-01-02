@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import androidx.compose.material3.Text as RawText
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.runtime.DisposableEffect
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
@@ -41,7 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -214,7 +216,7 @@ fun TerminalScreen(navController: NavController) {
                             },
                             trailing = {
                                 IconButton(onClick = { toggleBookmark(item) }) {
-                                    Icon(SpectraIcons.Delete, contentDescription = "Remove")
+                                    Icon(SpectraIcons.Delete, contentDescription = trText("Remove"))
                                 }
                             },
                         )
@@ -308,7 +310,7 @@ fun TerminalScreen(navController: NavController) {
                                     IconButton(onClick = { toggleBookmark(command) }) {
                                         Icon(
                                             if (isSaved) SpectraIcons.Bookmark else SpectraIcons.BookmarkBorder,
-                                            contentDescription = "Bookmark",
+                                            contentDescription = trText("Bookmark"),
                                         )
                                     }
                                 }
@@ -317,7 +319,7 @@ fun TerminalScreen(navController: NavController) {
                         )
                         ExpressiveIconButton(
                             icon = SpectraIcons.AutoMirrored.Send,
-                            contentDescription = "Run",
+                            contentDescription = trText("Run"),
                             onClick = { runCommand(command) },
                             size = 48.dp,
                             containerColor = scheme.primaryContainer,
@@ -357,13 +359,13 @@ fun TerminalScreen(navController: NavController) {
                 )
                 ExpressiveIconButton(
                     icon = SpectraIcons.Search,
-                    contentDescription = "Search output",
+                    contentDescription = trText("Search output"),
                     onClick = { showSearch = !showSearch },
                     size = 44.dp,
                 )
                 ExpressiveIconButton(
                     icon = SpectraIcons.ContentCopy,
-                    contentDescription = "Copy output",
+                    contentDescription = trText("Copy output"),
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Local ADB Output", lines.joinToString("\n") { it.text }))
@@ -409,7 +411,7 @@ fun TerminalScreen(navController: NavController) {
                                 LineType.INFO -> scheme.onSurfaceVariant
                                 LineType.OUTPUT -> scheme.onSurface
                             }
-                            Text(
+                            RawText(
                                 text = line.text,
                                 color = color,
                                 fontFamily = FontFamily.Monospace,

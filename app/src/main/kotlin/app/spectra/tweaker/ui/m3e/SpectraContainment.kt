@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.toShape
+import androidx.compose.material3.MaterialShapes
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.foundation.basicMarquee
 
 import android.view.HapticFeedbackConstants
@@ -55,6 +59,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -63,7 +69,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.contentColorFor
@@ -105,9 +111,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.spectra.tweaker.ui.glass.LocalUiStyle
-import app.spectra.tweaker.ui.glass.UiStyle
-import app.spectra.tweaker.ui.glass.engine.maybeGlass
 
 enum class PetalBadgeVariant {
     PRIMARY,
@@ -187,7 +190,7 @@ fun PetalSettingsSection(
             if (collapsible) {
                 Icon(
                     imageVector = SpectraIcons.ExpandMore,
-                    contentDescription = if (expanded) "Collapse $title" else "Expand $title",
+                    contentDescription = trText(if (expanded) "Collapse $title" else "Expand $title"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 4.dp).size(20.dp).rotate(chevronRotation),
                 )
@@ -313,6 +316,7 @@ fun PetalGroupRow(
     iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     danger: Boolean = false,
     enabled: Boolean = true,
+    active: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     @Suppress("NAME_SHADOWING")
@@ -321,36 +325,25 @@ fun PetalGroupRow(
     val subtitle = subtitle?.let { tr(it) }
     val source = remember { MutableInteractionSource() }
     val scale = rememberPetalGroupPressScale(source)
-    val shape = rememberPetalGroupShape(position)
+    val shape = rememberPetalActiveShape(position, active)
     val activeSurfaceColor = petalGroupSurfaceColor()
-    Card(
+    SegmentedListItem(
         onClick = onClick,
+        shapes = ListItemDefaults.shapes(shape = shape),
         enabled = enabled,
-        shape = shape,
-        colors = CardDefaults.cardColors(
+        modifier = modifier.fillMaxWidth().heightIn(min = 70.dp).scale(scale).snowCap(position),
+        colors = ListItemDefaults.segmentedColors(
             containerColor = activeSurfaceColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
             disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
             disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
         interactionSource = source,
-        modifier = modifier.fillMaxWidth().scale(scale).snowCap(position),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PetalGroupIconBadge(icon, iconContainer, iconTint)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(end = 6.dp)) {
-                Text(
-                    title,
-                    style = PetalText.rowTitle,
-                    color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
-                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
-            }
+        leadingContent = { PetalGroupIconBadge(icon, iconContainer, iconTint) },
+        supportingContent = subtitle?.let { text -> { Text(text, style = PetalText.rowSubtitle) } },
+        trailingContent = {
             if (trailing != null) {
                 trailing()
             } else {
@@ -360,7 +353,13 @@ fun PetalGroupRow(
                     tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
+        },
+    ) {
+        Text(
+            title,
+            style = PetalText.rowTitle,
+            color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -416,6 +415,7 @@ fun PetalSettingsToggleRow(
         iconContainer = badgeContainer,
         iconTint = badgeTint,
         enabled = enabled,
+        active = checked,
         trailing = {
             IconSwitch(
                 checked = checked,
@@ -450,6 +450,7 @@ fun PetalGroupToggleRow(
         iconContainer = iconContainer,
         iconTint = iconTint,
         enabled = enabled,
+        active = checked,
         trailing = {
             IconSwitch(
                 checked = checked,
@@ -483,38 +484,27 @@ fun PetalGroupListRow(
     } else {
         petalGroupSurfaceColor()
     }
-    Card(
-        shape = shape,
-        colors = CardDefaults.cardColors(
+    SegmentedListItem(
+        onClick = onClick,
+        onLongClick = onLongClick?.let {
+            {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                it()
+            }
+        },
+        shapes = ListItemDefaults.shapes(shape = shape),
+        modifier = modifier.fillMaxWidth().heightIn(min = minHeight).scale(scale),
+        colors = ListItemDefaults.segmentedColors(
             containerColor = rowContainerColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .scale(scale)
-            .clip(shape)
-            .combinedClickable(
-                interactionSource = source,
-                indication = ripple(),
-                onClick = onClick,
-                onLongClick = onLongClick?.let {
-                    {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        it()
-                    }
-                },
-            ),
+        contentPadding = contentPadding,
+        verticalAlignment = Alignment.CenterVertically,
+        interactionSource = source,
+        leadingContent = leading,
+        trailingContent = trailing,
     ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = minHeight).padding(contentPadding),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leading()
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(end = 6.dp), content = content)
-            trailing?.invoke()
-        }
+        Column(content = content)
     }
 }
 
@@ -542,24 +532,15 @@ fun PetalHeroCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(30.dp),
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    useGlass: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
-    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                if (isGlass) Modifier.maybeGlass(
-                    cornerRadius = 30.dp,
-                    tint = containerColor.copy(alpha = 0.66f),
-                ) else Modifier
-            )
             .snowCap(),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = resolvedContainer,
+            containerColor = containerColor,
             contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
                 MaterialTheme.colorScheme.onSurface
             },
@@ -569,43 +550,6 @@ fun PetalHeroCard(
     )
 }
 
-@Composable
-fun PetalActionCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shape: Shape = RoundedCornerShape(24.dp),
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    useGlass: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val source = remember { MutableInteractionSource() }
-    val scale = rememberPetalGroupPressScale(source)
-    val isGlass = useGlass && LocalUiStyle.current == UiStyle.GLASS
-    val resolvedContainer = if (isGlass) Color.Transparent else containerColor
-    Card(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .scale(scale)
-            .then(
-                if (isGlass) Modifier.maybeGlass(
-                    cornerRadius = 24.dp,
-                    tint = containerColor.copy(alpha = 0.62f),
-                ) else Modifier
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = resolvedContainer,
-            contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse {
-                MaterialTheme.colorScheme.onSurface
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        interactionSource = source,
-        content = content,
-    )
-}
 
 @Composable
 fun PetalStatusHeroCard(
@@ -651,13 +595,17 @@ fun PetalStatusHeroCard(
                         PetalLoadingIndicator(Modifier.size(24.dp))
                     }
                 } else {
-                    PetalGroupIconBadge(
-                        icon = icon,
-                        container = badgeContainer,
-                        tint = badgeContent,
-                        size = 48.dp,
-                        iconSize = 24.dp,
+                    val turn by animateFloatAsState(
+                        if (statusActive) 180f else 0f,
+                        spring(dampingRatio = 0.6f, stiffness = 300f),
+                        label = "heroTurn",
                     )
+                    // The badge spins and swaps circle for a cookie shape when the tool turns on.
+                    val badgeShape = if (turn > 90f) MaterialShapes.Cookie9Sided.toShape() else CircleShape
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.matchParentSize().rotate(turn).clip(badgeShape).background(badgeContainer))
+                        Icon(icon, contentDescription = null, tint = badgeContent, modifier = Modifier.size(24.dp))
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, style = PetalText.cardTitle, color = contentColor)
@@ -715,42 +663,24 @@ fun PetalSelectableOptionCard(
     subtitle: String? = null,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    val cardShape = RoundedCornerShape(24.dp)
-    val source = remember { MutableInteractionSource() }
-    val scale = rememberPetalGroupPressScale(source)
-    val container by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else petalGroupSurfaceColor(),
-        animationSpec = PetalSpring.quick(),
-        label = "petalOptionContainer",
-    )
-    Surface(
+    SegmentedListItem(
+        selected = selected,
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().scale(scale),
-        shape = cardShape,
-        color = container,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-        interactionSource = source,
-        border = null,
+        shapes = ListItemDefaults.shapes(shape = RoundedCornerShape(24.dp)),
+        modifier = modifier.fillMaxWidth().heightIn(min = 70.dp),
+        colors = ListItemDefaults.segmentedColors(
+            containerColor = petalGroupSurfaceColor(),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedSupportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        leadingContent = leading,
+        supportingContent = subtitle?.let { text -> { Text(text, style = PetalText.rowSubtitle) } },
     ) {
-        Row(
-            Modifier.heightIn(min = 70.dp).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leading?.invoke()
-            if (leading != null) Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).padding(end = 6.dp)) {
-                Text(title, style = PetalText.rowTitle)
-                subtitle?.let { Text(it, style = PetalText.rowSubtitle) }
-            }
-            if (selected) {
-                Box(
-                    Modifier.size(28.dp).clip(ExpressiveButtonShape).background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(SpectraIcons.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-                }
-            }
-        }
+        Text(title, style = PetalText.rowTitle)
     }
 }
 
@@ -768,73 +698,30 @@ fun PetalFilterChip(
     border: BorderStroke? = null,
 ) {
     val context = LocalContext.current
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
-    val chipTint = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f)
-    }
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        FilterChip(
-            selected = selected,
-            onClick = {
-                SpectraHapticEngine.selectionChanged(context)
-                onClick()
-            },
-            label = label,
-            modifier = modifier.maybeGlass(
-                cornerRadius = 14.dp,
-                tint = chipTint,
-                heightHint = 36.dp,
-            ),
-            enabled = enabled,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            shape = shape,
-            colors = colors ?: FilterChipDefaults.filterChipColors(
-                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                selectedContainerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.primaryContainer,
-                labelColor = MaterialTheme.colorScheme.onSurface,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
-            ),
-            border = border,
-        )
-    }
+    FilterChip(
+        selected = selected,
+        onClick = {
+            SpectraHapticEngine.selectionChanged(context)
+            onClick()
+        },
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        shape = shape,
+        colors = colors ?: FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+        ),
+        border = border,
+    )
 }
 
-@Composable
-fun PetalAssistChip(
-    onClick: () -> Unit,
-    label: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(14.dp),
-    colors: ChipColors? = null,
-) {
-    val isGlass = LocalUiStyle.current == UiStyle.GLASS
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        AssistChip(
-            onClick = onClick,
-            label = label,
-            modifier = modifier.maybeGlass(
-                cornerRadius = 14.dp,
-                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f),
-                heightHint = 36.dp,
-            ),
-            enabled = enabled,
-            leadingIcon = leadingIcon,
-            shape = shape,
-            colors = colors ?: AssistChipDefaults.assistChipColors(
-                containerColor = if (isGlass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                labelColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            border = null,
-        )
-    }
-}
 
 @Composable
 fun PetalInfoCard(
@@ -888,13 +775,6 @@ fun PetalInfoCard(
     }
 }
 
-@Composable
-fun PetalDivider(modifier: Modifier = Modifier) {
-    androidx.compose.material3.HorizontalDivider(
-        modifier = modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-    )
-}
 
 @Composable
 fun PetalToggleRow(
@@ -917,18 +797,6 @@ fun PetalToggleRow(
     )
 }
 
-@Composable
-fun PetalFeatureSection(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    PetalSettingsSection(
-        title = title,
-        modifier = modifier,
-        content = content,
-    )
-}
 
 private val PetalRotatingBadgeVariants = listOf(
     PetalBadgeVariant.PRIMARY,
@@ -1522,64 +1390,6 @@ fun PetalRowGroup(
     }
 }
 
-// Signature M3E attribution footer placed at the end of Home and Settings.
-@Composable
-fun SpectraSignatureFooter(
-    modifier: Modifier = Modifier,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    PetalGroupContainerCard(
-        modifier = modifier.fillMaxWidth(),
-        position = PetalGroupPosition.SINGLE,
-        containerColor = colorScheme.surfaceContainerLow,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    Modifier
-                        .width(24.dp)
-                        .height(1.dp)
-                        .background(colorScheme.primary.copy(alpha = 0.30f)),
-                )
-                Box(
-                    Modifier
-                        .size(28.dp)
-                        .clip(PetalMaterialShapes.Flower.toShape())
-                        .background(colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = SpectraIcons.AutoAwesome,
-                        contentDescription = null,
-                        tint = colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
-                Box(
-                    Modifier
-                        .width(24.dp)
-                        .height(1.dp)
-                        .background(colorScheme.primary.copy(alpha = 0.30f)),
-                )
-            }
-
-            Text(
-                text = "Crafted with Material 3 Expressive",
-                style = PetalText.caption,
-                color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-            )
-        }
-    }
-}
 
 /**
  * Petal-styled Material 3 Expressive swipe row backed by [Animatable] + [draggable]:
@@ -1749,3 +1559,14 @@ fun PetalSwipeActionRow(
 
 
 
+
+/** One look for "nothing to show" states. */
+@Composable
+fun PetalEmptyState(message: String, modifier: Modifier = Modifier) {
+    Text(
+        text = tr(message),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp),
+        style = PetalText.rowSubtitle,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}

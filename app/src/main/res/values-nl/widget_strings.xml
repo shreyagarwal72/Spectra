@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Zaklamp, omdraaien voor Niet storen, soundscapes en DNS-schakelaars</string>
+    <string name="widget_desc_status">Batterij, temperatuur en cache opschonen met één tik</string>
+    <string name="widget_desc_dns">Privé-DNS wisselen met één tik</string>
+    <string name="widget_desc_soundscapes">Focusgeluiden afspelen en modi wisselen</string>
+    <string name="widget_desc_battery">Batterijring met temperatuur en laadlimiet</string>
+    <string name="widget_desc_freezer">Gekozen apps geforceerd stoppen en opnieuw starten</string>
+    <string name="widget_desc_launcher">Snelkoppelingen naar uw favoriete Spectra-tools</string>
+</resources>

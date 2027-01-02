@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.m3e
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.AlertDialog
+import app.spectra.tweaker.i18n.trText
 import androidx.compose.animation.core.animateFloat
 
 import androidx.compose.foundation.background
@@ -50,7 +54,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -120,13 +124,20 @@ fun SpectraScaffold(
     contentBehindNavBar: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val toolInfo = LocalToolInfoAction.current
+    val allActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        headerActions()
+        if (toolInfo != null) {
+            HeaderActionIcon(icon = SpectraIcons.Info, contentDescription = "About this tool", onClick = toolInfo)
+        }
+    }
     if (contentBehindNavBar) {
         SpectraOverlayScaffold(
             title = title,
             pageKey = pageKey,
             subtitle = subtitle,
             onBack = onBack,
-            headerActions = headerActions,
+            headerActions = allActions,
             headerBottomContent = headerBottomContent,
             customHeader = customHeader,
             floatingActionButton = floatingActionButton,
@@ -150,7 +161,7 @@ fun SpectraScaffold(
                         title = title,
                         subtitle = subtitle,
                         onBack = onBack,
-                        actions = headerActions,
+                        actions = allActions,
                         bottomContent = headerBottomContent,
                     )
                 }
@@ -359,9 +370,10 @@ fun PetalBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     title: String? = null,
+    blurSurface: PetalBlurSurface = PetalBlurSurface.SHEETS,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val blurState = rememberPetalBlurState(PetalBlurSurface.SHEETS)
+    val blurState = rememberPetalBlurState(blurSurface)
     androidx.compose.runtime.DisposableEffect(Unit) {
         SpectraDepth.openSheets++
         onDispose { SpectraDepth.openSheets-- }
@@ -377,12 +389,12 @@ fun PetalBottomSheet(
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
-        scrimColor = rememberPetalSheetScrim(PetalBlurSurface.SHEETS),
+        scrimColor = rememberPetalSheetScrim(blurSurface),
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         dragHandle = { BottomSheetDefaults.DragHandle() },
         modifier = modifier,
     ) {
-        PetalSheetBlur(PetalBlurSurface.SHEETS)
+        PetalSheetBlur(blurSurface)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -406,6 +418,10 @@ fun PetalBottomSheet(
     }
 }
 
+/**
+ * Every Spectra popup: a bottom sheet with a centred icon and title, a full-width main button and a
+ * quiet dismiss button under it. Swiping it away only dismisses, it never confirms.
+ */
 @Composable
 fun PetalDialog(
     onDismissRequest: () -> Unit,
@@ -416,91 +432,74 @@ fun PetalDialog(
     dismissText: String? = "Cancel",
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val blurState = rememberPetalBlurState(PetalBlurSurface.DIALOGS)
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        SpectraDepth.openSheets++
-        onDispose { SpectraDepth.openSheets-- }
-    }
-    // The card is only see-through when the OS blur is really running. With blur off, in battery saver or
-    // on the in-app fallback, a see-through card lets the page text ghost through it.
-    val glass = blurState.active && blurState.mode == PetalBlurMode.SYSTEM
-    // Full-window dialog: the blur and dim cover the whole page behind it (not just the card's rectangle),
-    // and the card is centred with a height limit so long content scrolls instead of pushing the buttons off.
-    Dialog(
+    val scheme = MaterialTheme.colorScheme
+    val destructive = onConfirm != null &&
+        listOf("Delete", "Clear", "Reset", "Remove", "Uninstall", "Wipe").any { confirmText.startsWith(it, true) }
+    PetalBottomSheet(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = modifier,
+        blurSurface = PetalBlurSurface.DIALOGS,
     ) {
-        LaunchedEffect(Unit) { app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.OPEN) }
-        PetalWindowBlurEffect(
-            state = blurState,
-            fallbackDim = 0.32f,
-            visible = true,
-            manageDim = true,
-        )
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) { detectTapGestures(onTap = { onDismissRequest() }) }
-                .imePadding()
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            contentAlignment = Alignment.Center,
+        // Only this part scrolls, so the buttons below always stay in view.
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
         ) {
             Surface(
-                modifier = modifier
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = maxHeight)
-                    .spectraTapSounds()
-                    // Taps on the card must not reach the outside-tap dismiss above.
-                    .pointerInput(Unit) { detectTapGestures(onTap = { }) },
-                shape = RoundedCornerShape(30.dp),
-                color = if (glass) {
-                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                tonalElevation = 6.dp,
+                shape = RoundedCornerShape(50),
+                color = if (destructive) scheme.errorContainer else scheme.surfaceContainerHighest,
+                contentColor = if (destructive) scheme.onErrorContainer else scheme.primary,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(72.dp),
             ) {
-                Column(Modifier.padding(24.dp)) {
-                    Text(title, style = PetalText.dialogTitle)
-                    Spacer(Modifier.height(14.dp))
-                    // Only this part scrolls; the title above and the buttons below stay in view.
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        content()
-                    }
-                    Spacer(Modifier.height(20.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (dismissText != null) {
-                            TextButton(onClick = onDismissRequest) {
-                                Text(dismissText, style = PetalText.button)
-                            }
-                        }
-                        if (onConfirm != null) {
-                            Button(
-                                onClick = {
-                                    app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
-                                    onConfirm()
-                                },
-                                shape = ExpressiveButtonShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                            ) {
-                                Text(confirmText, style = PetalText.button)
-                            }
-                        }
-                    }
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        if (destructive) SpectraIcons.Warning else SpectraIcons.Info,
+                        contentDescription = null,
+                        modifier = Modifier.size(34.dp),
+                    )
                 }
+            }
+            Text(
+                title,
+                style = PetalText.dialogTitle.copy(fontWeight = FontWeight.ExtraBold),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp, bottom = 20.dp),
+            )
+            content()
+        }
+        Spacer(Modifier.height(20.dp))
+        if (onConfirm != null) {
+            Button(
+                onClick = {
+                    app.spectra.tweaker.utils.SpectraSounds.play(app.spectra.tweaker.utils.Sfx.CONFIRM)
+                    onConfirm()
+                },
+                shapes = petalButtonShapes(),
+                colors = if (destructive) {
+                    ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError)
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Text(confirmText, style = PetalText.button)
+            }
+        }
+        if (dismissText != null) {
+            TextButton(
+                onClick = onDismissRequest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(dismissText, style = PetalText.button)
             }
         }
     }
@@ -533,7 +532,7 @@ fun SpectraSearchField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(SpectraIcons.Close, contentDescription = "Clear")
+                    Icon(SpectraIcons.Close, contentDescription = trText("Clear"))
                 }
             }
         },
@@ -756,6 +755,9 @@ fun SpectraColorPickerRow(
     }
 }
 
+/** Set by tool pages so the shared header can offer an "About" button. */
+val LocalToolInfoAction = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
+
 // Official Material 3 Expressive PullToRefreshBox with morphing LoadingIndicator.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -785,35 +787,3 @@ fun SpectraPullToRefreshBox(
     )
 }
 
-/**
- * Reusable Material 3 1.5.0 tooltip wrapper with a caret.
- */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@androidx.compose.runtime.Composable
-fun PetalTooltipBox(
-    tooltipText: String,
-    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
-    content: @androidx.compose.runtime.Composable () -> Unit,
-) {
-    val state = androidx.compose.material3.rememberTooltipState()
-    androidx.compose.material3.TooltipBox(
-        positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(
-            androidx.compose.material3.TooltipAnchorPosition.Above,
-        ),
-        tooltip = {
-            androidx.compose.material3.Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                color = androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface,
-            ) {
-                androidx.compose.material3.Text(
-                    text = tooltipText,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface,
-                    modifier = androidx.compose.ui.Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-        },
-        state = state,
-        modifier = modifier,
-        content = content,
-    )
-}

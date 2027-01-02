@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.fps
 
+import app.spectra.tweaker.i18n.trText
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -28,7 +29,7 @@ class LiveFpsService : Service() {
         }
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Live FPS Monitor", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_ID, trText("Live FPS Monitor"), NotificationManager.IMPORTANCE_LOW),
         )
         val stop = PendingIntent.getService(
             this, 0,
@@ -37,10 +38,10 @@ class LiveFpsService : Service() {
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_info_details)
-            .setContentTitle("Live FPS Monitor active")
-            .setContentText("Tap Turn Off to hide the floating FPS overlay")
+            .setContentTitle(trText("Live FPS Monitor active"))
+            .setContentText(trText("Tap Turn Off to hide the floating FPS overlay"))
             .setOngoing(true)
-            .addAction(0, "Turn Off", stop)
+            .addAction(0, trText("Turn Off"), stop)
             .build()
         ServiceCompat.startForeground(this, NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         LiveFpsOverlay.start(this)

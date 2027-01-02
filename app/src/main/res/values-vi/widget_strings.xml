@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Nút bật tắt đèn pin, úp để bật DND, âm thanh nền và DNS</string>
+    <string name="widget_desc_status">Pin, nhiệt độ và dọn bộ nhớ đệm chỉ với một chạm</string>
+    <string name="widget_desc_dns">Chuyển đổi DNS riêng tư chỉ với một chạm</string>
+    <string name="widget_desc_soundscapes">Phát âm thanh tập trung và chuyển chế độ</string>
+    <string name="widget_desc_battery">Vòng pin hiển thị nhiệt độ và giới hạn sạc</string>
+    <string name="widget_desc_freezer">Buộc dừng các ứng dụng đã chọn và mở lại chúng</string>
+    <string name="widget_desc_launcher">Lối tắt đến các công cụ Spectra yêu thích của bạn</string>
+</resources>

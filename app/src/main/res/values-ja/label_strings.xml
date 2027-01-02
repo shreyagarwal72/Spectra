@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra 電源メニュー</string>
+    <string name="label_volume">Spectra 音量</string>
+    <string name="label_control_center">Spectra コントロールセンター</string>
+    <string name="label_display_scale">表示スケール</string>
+    <string name="label_arm">Spectra を有効化</string>
+    <string name="label_soundscapes">サウンドスケープ</string>
+    <string name="label_shake_torch">シェイクでライト</string>
+    <string name="label_twist_camera">ひねってカメラ</string>
+    <string name="label_universal_pip">ユニバーサル PiP</string>
+    <string name="label_show_taps">タップを表示</string>
+    <string name="label_clean_caches">キャッシュを削除</string>
+    <string name="label_gpu_renderer">GPU レンダラー</string>
+    <string name="label_intruder_selfie">Spectra 侵入者セルフィー</string>
+    <string name="label_widget_toggles">Spectra クイックトグル</string>
+    <string name="label_widget_status">Spectra ステータスとキャッシュ</string>
+    <string name="label_widget_soundscapes">Spectra サウンドスケープ</string>
+    <string name="label_widget_battery">Spectra バッテリーリング</string>
+    <string name="label_widget_launcher">Spectra ツールランチャー</string>
+    <string name="widget_preview_freezer_count">4 個のアプリを選択</string>
+    <string name="widget_preview_stop_all">すべて停止</string>
+    <string name="widget_preview_brown_noise">ブラウンノイズ</string>
+    <string name="widget_preview_pink">ピンク</string>
+    <string name="widget_preview_white">ホワイト</string>
+    <string name="widget_preview_brown_on">● ブラウン</string>
+    <string name="widget_preview_flip_dnd">伏せてサイレント</string>
+    <string name="widget_preview_sound">サウンド</string>
+    <string name="widget_preview_torch">ライト</string>
+    <string name="widget_preview_freezer">凍結</string>
+    <string name="widget_preview_tasks">タスク</string>
+    <string name="widget_preview_battery">31.0°C • 上限 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku 準備完了</string>
+    <string name="widget_preview_clean">消去</string>
+</resources>

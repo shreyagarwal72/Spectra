@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Torch, Flip karke DND, Soundscapes aur DNS toggle</string>
+    <string name="widget_desc_status">Battery, temperature aur ek-tap cache safai</string>
+    <string name="widget_desc_dns">Ek tap mein Private DNS badlein</string>
+    <string name="widget_desc_soundscapes">Focus sounds chalayein aur mode badlein</string>
+    <string name="widget_desc_battery">Temperature aur charge limit ke saath battery ring</string>
+    <string name="widget_desc_freezer">Chune gaye apps ko force-stop karein aur dubara kholein</string>
+    <string name="widget_desc_launcher">Aapke pasandida Spectra tools ke shortcuts</string>
+</resources>

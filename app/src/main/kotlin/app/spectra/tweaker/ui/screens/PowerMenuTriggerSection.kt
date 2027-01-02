@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.content.Context
@@ -18,7 +19,7 @@ import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -332,7 +333,7 @@ private fun StatusRow(
     ) {
         Icon(
             imageVector = if (ok) SpectraIcons.CheckCircle else SpectraIcons.Error,
-            contentDescription = if (ok) "OK" else "Missing",
+            contentDescription = trText(if (ok) "OK" else "Missing"),
             tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             modifier = Modifier.size(22.dp),
         )

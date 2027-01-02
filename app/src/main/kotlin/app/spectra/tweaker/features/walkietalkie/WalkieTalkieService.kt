@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.walkietalkie
 
+import app.spectra.tweaker.i18n.trText
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -35,17 +36,17 @@ class WalkieTalkieService : Service() {
             return START_NOT_STICKY
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Walkie Talkie", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, trText("Walkie Talkie"), NotificationManager.IMPORTANCE_LOW),
         )
         val stop = PendingIntent.getService(
             this, 0, Intent(this, WalkieTalkieService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Walkie Talkie listening")
-            .setContentText("Channel: ${WalkieTalkieManager.channel}")
+            .setContentTitle(trText("Walkie Talkie listening"))
+            .setContentText(trText("Channel: ${WalkieTalkieManager.channel}"))
             .setOngoing(true)
-            .addAction(0, "Turn off", stop)
+            .addAction(0, trText("Turn off"), stop)
             .build()
         try {
             startForeground(4210, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
@@ -65,8 +66,8 @@ class WalkieTalkieService : Service() {
         val px = resources.displayMetrics.density
         val circle = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(IDLE) }
         val view = TextView(this).apply {
-            text = "TALK"
-            contentDescription = "Hold to talk, drag to move"
+            text = trText("TALK")
+            contentDescription = trText("Hold to talk, drag to move")
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             background = circle

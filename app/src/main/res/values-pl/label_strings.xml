@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Menu zasilania Spectra</string>
+    <string name="label_volume">Głośność Spectra</string>
+    <string name="label_control_center">Centrum sterowania Spectra</string>
+    <string name="label_display_scale">Skala wyświetlania</string>
+    <string name="label_arm">Uzbrój Spectra</string>
+    <string name="label_soundscapes">Pejzaże dźwiękowe</string>
+    <string name="label_shake_torch">Potrząśnij dla latarki</string>
+    <string name="label_twist_camera">Obróć dla aparatu</string>
+    <string name="label_universal_pip">Uniwersalny PiP</string>
+    <string name="label_show_taps">Pokaż dotknięcia</string>
+    <string name="label_clean_caches">Wyczyść pamięć podręczną</string>
+    <string name="label_gpu_renderer">Renderer GPU</string>
+    <string name="label_intruder_selfie">Selfie intruza Spectra</string>
+    <string name="label_widget_toggles">Szybkie przełączniki Spectra</string>
+    <string name="label_widget_status">Status i pamięć Spectra</string>
+    <string name="label_widget_soundscapes">Pejzaże dźwiękowe Spectra</string>
+    <string name="label_widget_battery">Pierścień baterii Spectra</string>
+    <string name="label_widget_launcher">Launcher narzędzi Spectra</string>
+    <string name="widget_preview_freezer_count">Wybrano 4 aplikacje</string>
+    <string name="widget_preview_stop_all">Zatrzymaj wszystkie</string>
+    <string name="widget_preview_brown_noise">Szum brązowy</string>
+    <string name="widget_preview_pink">Różowy</string>
+    <string name="widget_preview_white">Biały</string>
+    <string name="widget_preview_brown_on">● Brązowy</string>
+    <string name="widget_preview_flip_dnd">Odwróć DND</string>
+    <string name="widget_preview_sound">Dźwięk</string>
+    <string name="widget_preview_torch">Latarka</string>
+    <string name="widget_preview_freezer">Zamrażarka</string>
+    <string name="widget_preview_tasks">Zadania</string>
+    <string name="widget_preview_battery">31.0°C • Limit 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku gotowe</string>
+    <string name="widget_preview_clean">Wyczyść</string>
+</resources>

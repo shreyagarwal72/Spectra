@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra पावर मेन्यू</string>
+    <string name="label_volume">Spectra वॉल्यूम</string>
+    <string name="label_control_center">Spectra कंट्रोल सेंटर</string>
+    <string name="label_display_scale">डिस्प्ले स्केल</string>
+    <string name="label_arm">Spectra सक्रिय करें</string>
+    <string name="label_soundscapes">साउंडस्केप्स</string>
+    <string name="label_shake_torch">हिलाकर टॉर्च</string>
+    <string name="label_twist_camera">घुमाकर कैमरा</string>
+    <string name="label_universal_pip">यूनिवर्सल PiP</string>
+    <string name="label_show_taps">टैप दिखाएँ</string>
+    <string name="label_clean_caches">कैश साफ़ करें</string>
+    <string name="label_gpu_renderer">GPU रेंडरर</string>
+    <string name="label_intruder_selfie">Spectra घुसपैठिया सेल्फ़ी</string>
+    <string name="label_widget_toggles">Spectra क्विक टॉगल्स</string>
+    <string name="label_widget_status">Spectra स्थिति और कैश</string>
+    <string name="label_widget_soundscapes">Spectra साउंडस्केप्स</string>
+    <string name="label_widget_battery">Spectra बैटरी रिंग</string>
+    <string name="label_widget_launcher">Spectra टूल लॉन्चर</string>
+    <string name="widget_preview_freezer_count">4 ऐप्स चुने गए</string>
+    <string name="widget_preview_stop_all">सभी रोकें</string>
+    <string name="widget_preview_brown_noise">ब्राउन नॉइज़</string>
+    <string name="widget_preview_pink">पिंक</string>
+    <string name="widget_preview_white">व्हाइट</string>
+    <string name="widget_preview_brown_on">● ब्राउन</string>
+    <string name="widget_preview_flip_dnd">पलटकर DND</string>
+    <string name="widget_preview_sound">ध्वनि</string>
+    <string name="widget_preview_torch">टॉर्च</string>
+    <string name="widget_preview_freezer">फ़्रीज़र</string>
+    <string name="widget_preview_tasks">टास्क</string>
+    <string name="widget_preview_battery">31.0°C • सीमा 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku तैयार</string>
+    <string name="widget_preview_clean">साफ़ करें</string>
+</resources>

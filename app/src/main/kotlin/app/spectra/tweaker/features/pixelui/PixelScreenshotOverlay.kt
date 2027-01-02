@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.pixelui
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.accessibilityservice.AccessibilityService
@@ -43,7 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -157,7 +158,7 @@ object PixelScreenshotOverlay {
                                     val img = remember(bitmap) { bitmap.asImageBitmap() }
                                     Image(
                                         bitmap = img,
-                                        contentDescription = "Screenshot",
+                                        contentDescription = trText("Screenshot"),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier
                                             .width(64.dp)
@@ -183,13 +184,13 @@ object PixelScreenshotOverlay {
                                                         putExtra(Intent.EXTRA_STREAM, savedUri)
                                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                                                     }
-                                                    runCatching { app.startActivity(Intent.createChooser(share, "Share screenshot").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                                    runCatching { app.startActivity(Intent.createChooser(share, trText("Share screenshot")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                                 }
                                                 dismiss(app)
                                             },
                                             modifier = Modifier.size(38.dp),
                                         ) {
-                                            Icon(SpectraIcons.Share, contentDescription = "Share", modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.Share, contentDescription = trText("Share"), modifier = Modifier.size(18.dp))
                                         }
                                         if (savedUri != null) {
                                             FilledTonalIconButton(
@@ -199,11 +200,11 @@ object PixelScreenshotOverlay {
                                                 },
                                                 modifier = Modifier.size(38.dp),
                                             ) {
-                                                Icon(SpectraIcons.Delete, contentDescription = "Delete", modifier = Modifier.size(18.dp))
+                                                Icon(SpectraIcons.Delete, contentDescription = trText("Delete"), modifier = Modifier.size(18.dp))
                                             }
                                         }
                                         IconButton(onClick = { dismiss(app) }, modifier = Modifier.size(38.dp)) {
-                                            Icon(SpectraIcons.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))
+                                            Icon(SpectraIcons.Close, contentDescription = trText("Close"), modifier = Modifier.size(18.dp))
                                         }
                                     }
                                 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.intruder
 
+import app.spectra.tweaker.i18n.trText
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -146,13 +147,13 @@ class IntruderService : Service() {
 
         private fun notification(c: Context, text: String): Notification {
             c.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CHANNEL, "Intruder Selfie", NotificationManager.IMPORTANCE_LOW))
+                NotificationChannel(CHANNEL, trText("Intruder Selfie"), NotificationManager.IMPORTANCE_LOW))
             val open = PendingIntent.getActivity(c, 0,
                 Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE)
             return Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_tile_dnd)
-                .setContentTitle(text)
+                .setContentTitle(trText(text))
                 .setContentIntent(open)
                 .build()
         }

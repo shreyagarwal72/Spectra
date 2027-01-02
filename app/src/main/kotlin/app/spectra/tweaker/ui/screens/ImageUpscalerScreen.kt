@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 
+import androidx.compose.material3.LinearWavyProgressIndicator
+import app.spectra.tweaker.i18n.trText
 import app.spectra.tweaker.utils.SpectraSounds
 import android.content.Context
 import android.graphics.Bitmap
@@ -53,7 +55,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import app.spectra.tweaker.ui.m3e.TrText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -353,12 +355,13 @@ fun ImageUpscalerScreen(navController: NavController) {
     }
 
     val infiniteTransition = rememberInfiniteTransition(label = "anim")
-    val borderAlpha by infiniteTransition.animateFloat(
+    val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.3f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1000, easing = EaseInOutSine), RepeatMode.Reverse),
         label = "border"
     )
+    val borderAlpha = if (app.spectra.tweaker.ui.m3e.PetalSpring.reduceMotion) 1f else pulseAlpha
 
     SpectraScaffold(
         title = "Image Resizer",
@@ -454,11 +457,10 @@ fun ImageUpscalerScreen(navController: NavController) {
                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
                             textAlign = TextAlign.Center
                         )
-                        LinearProgressIndicator(
+                        LinearWavyProgressIndicator(
                             progress = { progress },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.extraLarge),
+                                .fillMaxWidth(),
                             color = MaterialTheme.colorScheme.secondary
                         )
                     }
@@ -538,7 +540,7 @@ fun ImageUpscalerScreen(navController: NavController) {
                         ) {
                             Image(
                                 bitmap = preview.asImageBitmap(),
-                                contentDescription = "Selected image",
+                                contentDescription = trText("Selected image"),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxWidth()

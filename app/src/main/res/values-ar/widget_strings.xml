@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">مفاتيح الكشاف وقلب لعدم الإزعاج والأصوات المحيطة وDNS</string>
+    <string name="widget_desc_status">البطارية والحرارة وتنظيف الذاكرة المؤقتة بنقرة واحدة</string>
+    <string name="widget_desc_dns">تبديل DNS الخاص بنقرة واحدة</string>
+    <string name="widget_desc_soundscapes">تشغيل أصوات التركيز والتبديل بين الأوضاع</string>
+    <string name="widget_desc_battery">حلقة بطارية مع درجة الحرارة وحد الشحن</string>
+    <string name="widget_desc_freezer">إيقاف إجباري للتطبيقات المختارة وإعادة تشغيلها</string>
+    <string name="widget_desc_launcher">اختصارات لأدوات Spectra المفضلة لديك</string>
+</resources>
