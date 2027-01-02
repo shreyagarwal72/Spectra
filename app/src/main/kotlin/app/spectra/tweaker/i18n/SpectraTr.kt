@@ -17,8 +17,8 @@ private fun load(context: Context): Map<String, List<String>> = table ?: runCatc
     }
 }.getOrDefault(emptyMap()).also { table = it }
 
-/** English text to Brazilian Portuguese, from assets/i18n/pt-BR.tsv. */
-private object Portuguese {
+/** English text to a target language, from a two-column TSV phrasebook asset. */
+private class PhrasebookLang(private val assetPath: String) {
     @Volatile private var book: SpectraPhrasebook? = null
     private val cache = LruCache<String, String>(1024)
 
@@ -30,13 +30,21 @@ private object Portuguese {
 
     @Synchronized
     private fun book(context: Context): SpectraPhrasebook = book ?: runCatching {
-        context.assets.open("i18n/pt-BR.tsv").bufferedReader().useLines { SpectraPhrasebook(it) }
+        context.assets.open(assetPath).bufferedReader().useLines { SpectraPhrasebook(it) }
     }.getOrElse { SpectraPhrasebook(emptySequence()) }.also { book = it }
 }
 
+private val Portuguese = PhrasebookLang("i18n/pt-BR.tsv")
+private val Hindi = PhrasebookLang("i18n/hi.tsv")
+
 internal fun translated(context: Context, locale: Locale, text: String): String = when (locale.language) {
     "pt" -> Portuguese.translate(context, text)
-    "hi" -> load(context)[text]?.let { if (locale.script == "Latn") it[2] else it[1] } ?: text
+    "hi" -> if (locale.script == "Latn") {
+        load(context)[text]?.getOrNull(2) ?: text
+    } else {
+        val hit = Hindi.translate(context, text)
+        if (hit !== text) hit else load(context)[text]?.getOrNull(1) ?: text
+    }
     else -> text
 }
 

@@ -39,12 +39,19 @@ class SpectraPhrasebookTest {
     @Test
     fun everyRowIsComplete() {
         val placeholder = Regex("\\{\\d\\}")
-        file.forEachLine { line ->
-            val columns = line.split('\t')
-            assertEquals(line, 2, columns.size)
-            assertTrue(line, columns.all { it.isNotBlank() })
-            val (source, target) = columns.map { c -> placeholder.findAll(c).map { it.value }.sorted().toList() }
-            assertEquals(line, source, target)
+        val files = listOf("pt-BR.tsv", "hi.tsv").mapNotNull { name ->
+            listOf("src/main/assets/i18n/$name", "app/src/main/assets/i18n/$name")
+                .map(::File).firstOrNull { it.exists() }
+        }
+        assertTrue("Expected phrasebook TSV files", files.isNotEmpty())
+        for (f in files) {
+            f.forEachLine { line ->
+                val columns = line.split('\t')
+                assertEquals("${f.name}: $line", 2, columns.size)
+                assertTrue("${f.name}: $line", columns.all { it.isNotBlank() })
+                val (source, target) = columns.map { c -> placeholder.findAll(c).map { it.value }.sorted().toList() }
+                assertEquals("${f.name}: $line", source, target)
+            }
         }
     }
 }
