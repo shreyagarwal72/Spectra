@@ -266,6 +266,12 @@ Pushes to `main` run [android_build.yml](.github/workflows/android_build.yml), w
 
 <a id="license"></a>
 
+## Translations
+
+- **Brazilian Portuguese (`pt-BR`):** [@odorizzioficial](https://github.com/odorizzioficial) (Odorizzi) — [#32](https://github.com/shreyagarwal72/Spectra/pull/32)
+
+<br/>
+
 ## <img alt="License" src="docs/readme/v2/h-license.webp" width="100%">
 
 Released under the [GNU General Public License v3.0 or later](LICENSE). Copyright &copy; 2026 Spectra ([shreyagarwal72](https://github.com/shreyagarwal72)).
