@@ -39,7 +39,7 @@ class SpectraPhrasebookTest {
     @Test
     fun everyRowIsComplete() {
         val placeholder = Regex("\\{\\d\\}")
-        val files = listOf("pt-BR.tsv", "hi.tsv").mapNotNull { name ->
+        val files = listOf("pt-BR.tsv", "hi.tsv", "hi-Latn.tsv").mapNotNull { name ->
             listOf("src/main/assets/i18n/$name", "app/src/main/assets/i18n/$name")
                 .map(::File).firstOrNull { it.exists() }
         }

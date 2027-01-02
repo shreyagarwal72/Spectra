@@ -36,11 +36,13 @@ private class PhrasebookLang(private val assetPath: String) {
 
 private val Portuguese = PhrasebookLang("i18n/pt-BR.tsv")
 private val Hindi = PhrasebookLang("i18n/hi.tsv")
+private val Hinglish = PhrasebookLang("i18n/hi-Latn.tsv")
 
 internal fun translated(context: Context, locale: Locale, text: String): String = when (locale.language) {
     "pt" -> Portuguese.translate(context, text)
     "hi" -> if (locale.script == "Latn") {
-        load(context)[text]?.getOrNull(2) ?: text
+        val hit = Hinglish.translate(context, text)
+        if (hit !== text) hit else load(context)[text]?.getOrNull(2) ?: text
     } else {
         val hit = Hindi.translate(context, text)
         if (hit !== text) hit else load(context)[text]?.getOrNull(1) ?: text
