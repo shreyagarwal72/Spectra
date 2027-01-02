@@ -193,11 +193,10 @@ fun WelcomeScreen(
     var introDone by rememberSaveable { mutableStateOf(isUpdate) }
     val intro = remember { Animatable(if (introDone) 1f else 0f) }
     val greetings = remember {
-        val last = when (app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)) {
-            "hi" -> "नमस्ते"
-            else -> "Hello"
-        }
-        listOf("Hello", "Hola", "Bonjour", "Ciao", "こんにちは", last)
+        val last = app.spectra.tweaker.ui.m3e.SpectraLanguage.greetingFor(
+            app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context),
+        )
+        listOf("Hello", "Hola", "Bonjour", "Ciao", "こんにちは", last).distinct()
     }
     var greeting by remember { mutableStateOf(if (introDone) greetings.lastIndex else 0) }
     var skipIntro by remember { mutableStateOf(false) }
@@ -495,12 +494,22 @@ private fun TravellingGreeting(word: String, index: Int, intro: () -> Float) {
     }
 }
 
-/** Language as a connected group, two per row: outer corners round, inner corners tight, selection a pill. */
+/** Language quick picks + searchable M3E sheet for all 24 languages. */
 @Composable
 private fun SegmentedLanguage() {
     val context = LocalContext.current
     val selected = app.spectra.tweaker.ui.m3e.SpectraLanguage.current(context)
-    val options = listOf("" to stringResource(R.string.language_system), "en" to "English", "hi" to "हिन्दी", "hi-Latn" to "Hinglish", "pt-BR" to "Português (Brasil)")
+    var showSheet by remember { mutableStateOf(false) }
+    val options = listOf(
+        "" to stringResource(R.string.language_system),
+        "en" to "English",
+        "hi" to "हिन्दी",
+        "hi-Latn" to "Hinglish",
+        "es" to "Español",
+        "pt-BR" to "Português (Brasil)",
+    )
+    val selectedOption = app.spectra.tweaker.ui.m3e.SpectraLanguage.optionFor(selected)
+    val selectedOutsideQuick = options.none { it.first == selected }
     val rows = options.chunked(2)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         rows.forEachIndexed { row, pair ->
@@ -526,6 +535,58 @@ private fun SegmentedLanguage() {
                 }
             }
         }
+        androidx.compose.material3.Surface(
+            onClick = { showSheet = true },
+            shape = CircleShape,
+            color = if (selectedOutsideQuick) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = if (selectedOutsideQuick) {
+                        "${selectedOption.nativeName} · ${selectedOption.englishName}"
+                    } else {
+                        "More languages"
+                    },
+                    style = PetalText.button,
+                    color = if (selectedOutsideQuick) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                )
+                androidx.compose.material3.Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                    Text(
+                        text = "${app.spectra.tweaker.ui.m3e.SpectraLanguage.all.size - 1} available",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+        }
+    }
+    if (showSheet) {
+        app.spectra.tweaker.ui.m3e.SpectraLanguageSheet(
+            selectedTag = selected,
+            onDismiss = { showSheet = false },
+            onSelect = { tag ->
+                showSheet = false
+                app.spectra.tweaker.ui.m3e.SpectraLanguage.set(context, tag)
+            },
+        )
     }
 }
 
