@@ -18,8 +18,8 @@ android {
         applicationId = "com.spectra.tweaker"
         minSdk = 31
         targetSdk = 37
-        versionCode = 330
-        versionName = "3.3"
+        versionCode = 331
+        versionName = "3.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Enforce Spectra versioning: X.Y (stable) or X.Y.Z (beta), minor/patch in 0..9,
@@ -141,7 +141,11 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("en", "hi", "b+hi+Latn", "pt")
+        localeFilters += listOf(
+            "en", "ar", "bn", "de", "es", "fr", "hi", "b+hi+Latn",
+            "id", "in", "it", "ja", "ko", "ml", "ne", "nl", "pl",
+            "pt", "ru", "si", "ta", "tr", "uk", "vi", "zh-rCN",
+        )
     }
 
     bundle {
@@ -149,7 +153,6 @@ android {
         language { enableSplit = false }
         abi { enableSplit = true }
         density { enableSplit = true }
-        language { enableSplit = true }
     }
 
     packaging {
