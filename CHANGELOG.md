@@ -9,7 +9,6 @@
   - **Indian / South Asian:** Hindi (`hi`), Hinglish (`hi-Latn`), Bengali (`bn`), Malayalam (`ml`), Nepali (`ne`), Sinhala (`si`), Tamil (`ta`)
   - **Global Major:** Arabic (`ar`), German (`de`), Spanish (`es`), French (`fr`), Indonesian (`id`), Italian (`it`), Japanese (`ja`), Korean (`ko`), Dutch (`nl`), Polish (`pl`), Portuguese (Brazil) (`pt-BR`), Russian (`ru`), Turkish (`tr`), Ukrainian (`uk`), Vietnamese (`vi`), Simplified Chinese (`zh-CN`)
 - Added **M3E searchable language picker** (`SpectraLanguageSheet`) in Settings & Welcome page with live search across native/English names and native intro greetings for all 24 languages.
-- Added **`crowdin.yml`** for ongoing community translations across `main` and `m3e-refresh`.
 - Refactored `SpectraTr.kt` for lazy on-demand phrasebook loading and updated `SpectraPhrasebookTest.kt` to automatically validate every `.tsv` file.
 
 #### ✨ Material 3 Expressive (M3E) Refresh

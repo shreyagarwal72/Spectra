@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
 import app.spectra.tweaker.utils.Sfx
-import androidx.compose.material3.Slider
+import app.spectra.tweaker.ui.m3e.PetalSlider
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import app.spectra.tweaker.utils.SpectraSounds
@@ -79,7 +79,7 @@ fun ExtraDimScreen(navController: NavController) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text("Dimming Intensity: ${strength.toInt()}%", style = PetalText.cardTitle)
                         Spacer(Modifier.height(8.dp))
-                        Slider(
+                        PetalSlider(
                             value = strength,
                             onValueChange = { v ->
                                 // Same soft tick as before: 24 buckets across the track.
