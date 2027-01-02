@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Taschenlampe, Umdrehen für Nicht stören, Klangwelten und DNS-Schalter</string>
+    <string name="widget_desc_status">Akku, Temperatur und Cache-Bereinigung mit einem Tipp</string>
+    <string name="widget_desc_dns">Privates DNS mit einem Tipp umschalten</string>
+    <string name="widget_desc_soundscapes">Fokus-Klänge abspielen und Modi wechseln</string>
+    <string name="widget_desc_battery">Akkuring mit Temperatur und Ladelimit</string>
+    <string name="widget_desc_freezer">Ausgewählte Apps stoppen und wieder starten</string>
+    <string name="widget_desc_launcher">Verknüpfungen zu deinen bevorzugten Spectra-Werkzeugen</string>
+</resources>

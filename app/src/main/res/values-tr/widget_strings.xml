@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Fener, Çevir DND, ses ortamları ve DNS anahtarları</string>
+    <string name="widget_desc_status">Pil, sıcaklık ve tek dokunuşla önbellek temizleme</string>
+    <string name="widget_desc_dns">Tek dokunuşla Özel DNS değiştirin</string>
+    <string name="widget_desc_soundscapes">Odaklanma sesleri çalın ve mod değiştirin</string>
+    <string name="widget_desc_battery">Sıcaklık ve şarj sınırlı pil halkası</string>
+    <string name="widget_desc_freezer">Seçilen uygulamaları zorla durdurun ve yeniden başlatın</string>
+    <string name="widget_desc_launcher">Favori Spectra araçlarınıza kısayollar</string>
+</resources>

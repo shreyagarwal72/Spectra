@@ -39,10 +39,10 @@ class SpectraPhrasebookTest {
     @Test
     fun everyRowIsComplete() {
         val placeholder = Regex("\\{\\d\\}")
-        val files = listOf("pt-BR.tsv", "hi.tsv", "hi-Latn.tsv").mapNotNull { name ->
-            listOf("src/main/assets/i18n/$name", "app/src/main/assets/i18n/$name")
-                .map(::File).firstOrNull { it.exists() }
-        }
+        val dir = listOf("src/main/assets/i18n", "app/src/main/assets/i18n")
+            .map(::File).first { it.isDirectory }
+        val files = dir.listFiles { f -> f.isFile && f.extension == "tsv" && f.name != "ui.tsv" }
+            ?.sortedBy { it.name }.orEmpty()
         assertTrue("Expected phrasebook TSV files", files.isNotEmpty())
         for (f in files) {
             f.forEachLine { line ->

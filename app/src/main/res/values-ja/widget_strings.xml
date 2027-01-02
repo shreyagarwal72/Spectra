@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">ライト、伏せてサイレント、サウンドスケープ、DNS のトグル</string>
+    <string name="widget_desc_status">バッテリー、温度、ワンタップでのキャッシュ削除</string>
+    <string name="widget_desc_dns">ワンタップでプライベート DNS を切り替え</string>
+    <string name="widget_desc_soundscapes">集中用サウンドの再生とモード切り替え</string>
+    <string name="widget_desc_battery">温度と充電上限付きのバッテリーリング</string>
+    <string name="widget_desc_freezer">選択したアプリを強制停止して再起動</string>
+    <string name="widget_desc_launcher">よく使う Spectra ツールへのショートカット</string>
+</resources>

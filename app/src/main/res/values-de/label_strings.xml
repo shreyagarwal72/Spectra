@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra Ein/Aus-Menü</string>
+    <string name="label_volume">Spectra Lautstärke</string>
+    <string name="label_control_center">Spectra Kontrollzentrum</string>
+    <string name="label_display_scale">Anzeigeskalierung</string>
+    <string name="label_arm">Spectra aktivieren</string>
+    <string name="label_soundscapes">Klangwelten</string>
+    <string name="label_shake_torch">Schütteln für Taschenlampe</string>
+    <string name="label_twist_camera">Drehen für Kamera</string>
+    <string name="label_universal_pip">Universelles PiP</string>
+    <string name="label_show_taps">Tippvorgänge anzeigen</string>
+    <string name="label_clean_caches">Caches leeren</string>
+    <string name="label_gpu_renderer">GPU-Renderer</string>
+    <string name="label_intruder_selfie">Spectra Eindringling-Selfie</string>
+    <string name="label_widget_toggles">Spectra Schnellschalter</string>
+    <string name="label_widget_status">Spectra Status &amp; Cache</string>
+    <string name="label_widget_soundscapes">Spectra Klangwelten</string>
+    <string name="label_widget_battery">Spectra Akkuring</string>
+    <string name="label_widget_launcher">Spectra Werkzeug-Starter</string>
+    <string name="widget_preview_freezer_count">4 Apps ausgewählt</string>
+    <string name="widget_preview_stop_all">Alle stoppen</string>
+    <string name="widget_preview_brown_noise">Braunes Rauschen</string>
+    <string name="widget_preview_pink">Rosa</string>
+    <string name="widget_preview_white">Weiß</string>
+    <string name="widget_preview_brown_on">● Braun</string>
+    <string name="widget_preview_flip_dnd">Flip DND</string>
+    <string name="widget_preview_sound">Ton</string>
+    <string name="widget_preview_torch">Lampe</string>
+    <string name="widget_preview_freezer">Freezer</string>
+    <string name="widget_preview_tasks">Aufgaben</string>
+    <string name="widget_preview_battery">31.0°C • Limit 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku bereit</string>
+    <string name="widget_preview_clean">Bereinigen</string>
+</resources>
