@@ -682,17 +682,31 @@ private fun FlowEditorSheet(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Live Flow Summary Strip
+            // Live Flow Summary Strip (non-interactive tonal badges)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PetalFilterChip(selected = true, onClick = {}, label = { Text("1 trigger") })
-                PetalFilterChip(selected = conditions.isNotEmpty(), onClick = {}, label = { Text("${conditions.size} cond") })
-                PetalFilterChip(selected = steps.isNotEmpty(), onClick = {}, label = { Text("${steps.size} steps") })
-                PetalFilterChip(selected = false, onClick = {}, label = { Text("${cooldownText.ifBlank { "0" }}s cooldown") })
+                listOf(
+                    "1 trigger" to true,
+                    "${conditions.size} cond" to conditions.isNotEmpty(),
+                    "${steps.size} steps" to steps.isNotEmpty(),
+                    "${cooldownText.ifBlank { "0" }}s cooldown" to false,
+                ).forEach { (badge, active) ->
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Text(
+                            text = badge,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                }
             }
 
             PetalSettingsSection(title = "Details") {
