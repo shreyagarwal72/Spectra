@@ -8,13 +8,20 @@
     <locale android:name="fr" />
     <locale android:name="hi" />
     <locale android:name="hi-Latn" />
+    <locale android:name="id" />
+    <locale android:name="it" />
     <locale android:name="ja" />
+    <locale android:name="ko" />
     <locale android:name="ml" />
     <locale android:name="ne" />
+    <locale android:name="nl" />
+    <locale android:name="pl" />
     <locale android:name="pt-BR" />
     <locale android:name="ru" />
     <locale android:name="si" />
     <locale android:name="ta" />
     <locale android:name="tr" />
+    <locale android:name="uk" />
+    <locale android:name="vi" />
     <locale android:name="zh-CN" />
 </locale-config>

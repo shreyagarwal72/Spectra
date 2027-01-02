@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra-aan/uit-menu</string>
+    <string name="label_volume">Spectra-volume</string>
+    <string name="label_control_center">Spectra-bedieningspaneel</string>
+    <string name="label_display_scale">Schermgrootte</string>
+    <string name="label_arm">Spectra activeren</string>
+    <string name="label_soundscapes">Soundscapes</string>
+    <string name="label_shake_torch">Schud-zaklamp</string>
+    <string name="label_twist_camera">Draai-camera</string>
+    <string name="label_universal_pip">Universele PiP</string>
+    <string name="label_show_taps">Aanrakingen tonen</string>
+    <string name="label_clean_caches">Caches opschonen</string>
+    <string name="label_gpu_renderer">GPU-renderer</string>
+    <string name="label_intruder_selfie">Spectra-indringerselfie</string>
+    <string name="label_widget_toggles">Spectra Snelle schakelaars</string>
+    <string name="label_widget_status">Spectra Status &amp; Cache</string>
+    <string name="label_widget_soundscapes">Spectra Soundscapes</string>
+    <string name="label_widget_battery">Spectra Batterijring</string>
+    <string name="label_widget_launcher">Spectra Tool-launcher</string>
+    <string name="widget_preview_freezer_count">4 apps geselecteerd</string>
+    <string name="widget_preview_stop_all">Alles stoppen</string>
+    <string name="widget_preview_brown_noise">Bruine ruis</string>
+    <string name="widget_preview_pink">Roze</string>
+    <string name="widget_preview_white">Wit</string>
+    <string name="widget_preview_brown_on">● Bruin</string>
+    <string name="widget_preview_flip_dnd">Omdraaien DND</string>
+    <string name="widget_preview_sound">Geluid</string>
+    <string name="widget_preview_torch">Zaklamp</string>
+    <string name="widget_preview_freezer">Vriezer</string>
+    <string name="widget_preview_tasks">Taken</string>
+    <string name="widget_preview_battery">31.0°C • Limiet 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku gereed</string>
+    <string name="widget_preview_clean">Opschonen</string>
+</resources>

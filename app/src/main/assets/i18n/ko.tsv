@@ -1,0 +1,4444 @@
+Ended when the app went to the background	앱이 백그라운드로 이동하여 종료됨
+Enjoying Spectra?	Spectra가 마음에 드시나요?
+Rate Spectra	Spectra 평가하기
+Maybe later	나중에
+If Spectra has been helpful, a quick rating or review helps others discover it.	Spectra가 도움이 되셨다면, 간단한 별점이나 리뷰가 다른 사용자들이 앱을 찾는 데 큰 도움이 됩니다.
+Background Service	백그라운드 서비스
+Keeps gesture/haptic features running	제스처 및 햅틱 기능 유지
+Alerts	알림
+App alerts and notifications	앱 경고 및 알림
+App updates	앱 업데이트
+New Spectra versions, update progress and what's new	Spectra 새 버전, 업데이트 진행 상황 및 새로운 기능
+Pairing…	페어링 중…
+Checking the code	코드 확인 중
+Looking for pairing port…	페어링 포트 찾는 중…
+Open Wireless debugging → Pair device with pairing code	무선 디버깅 열기 → 페어링 코드로 기기 페어링
+Pairing code	페어링 코드
+Enter pairing code	페어링 코드 입력
+Cancel	취소
+Pairing port found	페어링 포트를 찾았습니다
+Tap the button, then type the code from the dialog	버튼을 탭한 다음 대화상자의 코드를 입력하세요
+No pairing port yet	아직 페어링 포트를 찾지 못했습니다
+Keep the pairing dialog open and try again	페어링 대화상자를 열어 둔 채로 다시 시도하세요
+Pairing failed	페어링 실패
+Check the code and that the dialog is still open	코드와 대화상자가 열려 있는지 확인하세요
+Paired	페어링됨
+Connecting…	연결 중…
+Connected	연결됨
+Paired, connect failed	페어링됨, 연결 실패
+Spectra now has ADB access	이제 Spectra에 ADB 액세스 권한이 있습니다
+Turn Wireless debugging on and tap Connect in Spectra	무선 디버깅을 켜고 Spectra에서 연결을 탭하세요
+ADB pairing	ADB 페어링
+ADB command still running	ADB 명령어가 아직 실행 중입니다
+pair failed: {0}: {1}	페어링 실패: {0}: {1}
+No Wi-Fi connection. Wireless debugging needs a Wi-Fi network.	Wi-Fi 연결이 없습니다. 무선 디버깅에는 Wi-Fi 네트워크가 필요합니다.
+Wireless debugging is switched off in Developer options.	개발자 옵션에서 무선 디버깅이 꺼져 있습니다.
+Could not connect. Pair Spectra first, or the saved key was rejected (forget it and pair again).	연결할 수 없습니다. Spectra를 먼저 페어링하세요. 또는 저장된 키가 거부되었습니다(키를 삭제하고 다시 페어링하세요).
+Nothing is listening on 127.0.0.1:{0}. Run adb tcpip {1} from a PC first.	127.0.0.1:{0}에서 수신 대기 중인 항목이 없습니다. 먼저 PC에서 adb tcpip {1}을 실행하세요.
+connect({0}) failed: {1}: {2}	connect({0}) 실패: {1}: {2}
+openStream failed: {0}: {1}	openStream 실패: {0}: {1}
+ADB is not connected	ADB가 연결되지 않았습니다
+ADB command failed	ADB 명령어 실패
+Open the Shizuku app once so it creates start.sh, then try again	Shizuku 앱을 한 번 열어 start.sh를 생성한 후 다시 시도하세요
+Shizuku started	Shizuku 시작됨
+Shizuku did not start in time	Shizuku가 제시간에 시작되지 않았습니다
+Invalid component name	잘못된 컴포넌트 이름입니다
+Extra keys may only use letters, digits, . _ -	추가 키에는 영문자, 숫자, . _ -만 사용할 수 있습니다
+Could not start activity	액티비티를 시작할 수 없습니다
+This activity is private. Grant Shizuku to launch it.	비공개 액티비티입니다. 실행하려면 Shizuku 권한을 부여하세요.
+I stopped after 12 tool steps. Ask me to continue if you want more.	도구 단계를 12회 수행한 후 중단했습니다. 계속하려면 말씀해 주세요.
+Too many tool calls in one step. Call fewer tools at once.	한 단계에서 너무 많은 도구를 호출했습니다. 한 번에 호출하는 도구 수를 줄여 주세요.
+Unknown tool '{0}'.	알 수 없는 도구 '{0}'입니다.
+Invalid call.	잘못된 호출입니다.
+Invalid argument.	잘못된 인수입니다.
+Shizuku or ADB connection lost	Shizuku 또는 ADB 연결이 끊어졌습니다
+user denied	사용자 거부
+denied	거부됨
+confirmed	확인됨
+Something went wrong.	문제가 발생했습니다.
+Cancelled	취소됨
+Confirm that you agree to send chats to your AI provider first.	먼저 AI 제공업체로 대화를 전송하는 데 동의해 주세요.
+Set a valid https:// endpoint in AI settings.	AI 설정에서 올바른 https:// 엔드포인트를 설정하세요.
+Choose a model in AI settings.	AI 설정에서 모델을 선택하세요.
+Add your API key in AI settings.	AI 설정에서 API 키를 추가하세요.
+The provider rejected your API key. Check it in AI settings.	제공업체가 API 키를 거부했습니다. AI 설정에서 확인하세요.
+Your provider credit is too low for this model. Top up, or pick a cheaper or free model.	이 모델을 사용하기에 제공업체 크레딧이 부족합니다. 충전하거나 더 저렴한 모델 또는 무료 모델을 선택하세요.
+This model can't use tools, so Spectra AI can't read or change your system with it. Pick a model that supports tool calling, or answer without tools.	이 모델은 도구를 사용할 수 없어 Spectra AI가 시스템을 읽거나 변경할 수 없습니다. 도구 호출을 지원하는 모델을 선택하거나 도구 없이 답변하세요.
+The provider couldn't find this model. Pick another one in AI settings.	제공업체에서 이 모델을 찾을 수 없습니다. AI 설정에서 다른 모델을 선택하세요.
+Rate limit or quota reached. Wait a moment and try again.	요청 한도 또는 할당량에 도달했습니다. 잠시 후 다시 시도하세요.
+The provider had a server error ({0}). Try again shortly.	제공업체 서버 오류가 발생했습니다({0}). 잠시 후 다시 시도하세요.
+The provider rejected the request ({0}).	제공업체가 요청을 거부했습니다({0}).
+Network problem. Check your connection and the endpoint.	네트워크 문제가 발생했습니다. 연결 상태와 엔드포인트를 확인하세요.
+Unexpected error talking to the provider.	제공업체와 통신하는 중 예기치 않은 오류가 발생했습니다.
+Only https:// endpoints are supported.	https:// 엔드포인트만 지원됩니다.
+The endpoint address is not valid.	엔드포인트 주소가 올바르지 않습니다.
+Request cancelled	요청이 취소되었습니다
+Request failed after retries.	재시도 후에도 요청에 실패했습니다.
+Key is empty.	키가 비어 있습니다.
+Secure storage is unavailable on this device, so the key was not saved.	이 기기에서는 보안 저장소를 사용할 수 없어 키가 저장되지 않았습니다.
+Could not write the key to storage.	저장소에 키를 쓸 수 없습니다.
+Saved key is corrupted. Remove it and add it again.	저장된 키가 손상되었습니다. 삭제 후 다시 추가하세요.
+Saved key cannot be decrypted. Remove it and add it again.	저장된 키를 복호화할 수 없습니다. 삭제 후 다시 추가하세요.
+Custom (OpenAI-compatible)	사용자 지정 (OpenAI 호환)
+Custom	사용자 지정
+Invalid input.	잘못된 입력입니다.
+The command timed out.	명령어 실행 시간이 초과되었습니다.
+Failed (exit {0}): {1}	실패 (종료 코드 {0}): {1}
+Could not tell which app is in front, so input is refused.	전면에 표시된 앱을 확인할 수 없어 입력이 거부되었습니다.
+The screenshot timed out.	스크린샷 촬영 시간이 초과되었습니다.
+The screenshot was too large.	스크린샷 크기가 너무 큽니다.
+The screenshot is too large to send.	스크린샷 크기가 너무 커서 전송할 수 없습니다.
+Could not read the screenshot.	스크린샷을 읽을 수 없습니다.
+Could not decode the screenshot.	스크린샷을 디코딩할 수 없습니다.
+Blocked: {0}	차단됨: {0}
+The command timed out after {0} s.	{0}초 후 명령어 실행 시간이 초과되었습니다.
+Exit code {0}: {1}	종료 코드 {0}: {1}
+(no output, exit 0)	(출력 없음, 종료 코드 0)
+No Shizuku or ADB connection.	Shizuku 또는 ADB 연결이 없습니다.
+Could not start a shell process.	셸 프로세스를 시작할 수 없습니다.
+Brace expansion is not allowed. Write each argument out.	중괄호 확장은 허용되지 않습니다. 각 인수를 직접 작성하세요.
+Heredocs are not allowed.	Heredoc은 허용되지 않습니다.
+Unterminated quote.	닫히지 않은 따옴표가 있습니다.
+Variables, command substitution and backticks are not allowed. Write the literal command.	변수, 명령어 치환 및 백틱은 허용되지 않습니다. 실제 명령어를 직접 작성하세요.
+Privilege escalation	권한 상승
+Root tooling	루트 도구
+Changing SELinux	SELinux 변경
+Nested shells	중첩 셸
+Interpreters	인터프리터
+Archive extraction (can overwrite files)	압축 해제(파일 덮어쓰기 가능)
+Formatting	포맷
+Partitioning	파티션 분할
+Wiping storage	저장소 초기화
+Disk encryption	디스크 암호화
+Volume daemon	볼륨 데몬
+Boot control	부팅 제어
+Verified boot	확인된 부팅
+Flashing	플래싱
+Mounting	마운트
+Kernel modules	커널 모듈
+Use force_stop instead	대신 force_stop을 사용하세요
+Stopping system services	시스템 서비스 중지
+Starting system services	시스템 서비스 시작
+Raw binder calls	원시 Binder 호출
+Device policy	기기 정책
+Lock settings	잠금 설정
+Network tools	네트워크 도구
+Use the input tool	input 도구를 사용하세요
+Random UI events	임의 UI 이벤트
+Raw input events	원시 입력 이벤트
+Use the screen_dump tool	screen_dump 도구를 사용하세요
+Use the screenshot tool	screenshot 도구를 사용하세요
+Screen recording	화면 녹화
+Empty command.	명령어가 비어 있습니다.
+Command is longer than {0} characters.	명령어가 {0}자를 초과합니다.
+Control characters are not allowed.	제어 문자는 허용되지 않습니다.
+A redirect has no target.	리디렉션 대상이 없습니다.
+Redirects may only write to /dev/null, /sdcard/<folder>/<item> or /data/local/tmp/<item>.	리디렉션은 /dev/null, /sdcard/<folder>/<item> 또는 /data/local/tmp/<item>에만 쓸 수 있습니다.
+Blocked command '{0}': {1}.	차단된 명령어 '{0}': {1}.
+Blocked command '{0}': formatting.	차단된 명령어 '{0}': 포맷.
+reboot with an argument (bootloader, recovery, ...) is blocked. Plain 'reboot' is allowed.	인수가 포함된 reboot(bootloader, recovery 등)는 차단됩니다. 일반 'reboot'만 허용됩니다.
+Rebooting into bootloader, recovery or fastboot is blocked.	bootloader, recovery 또는 fastboot으로 재부팅하는 것은 차단됩니다.
+Changing input methods is blocked. Only 'ime list' is allowed.	입력 방법 변경은 차단됩니다. 'ime list'만 허용됩니다.
+'~' is not allowed. Use absolute paths.	'~'는 허용되지 않습니다. 절대 경로를 사용하세요.
+Touches protected data ('{0}').	보호된 데이터('{0}')에 접근합니다.
+Reading private data providers ('{0}') is blocked.	비공개 데이터 제공자('{0}') 읽기는 차단됩니다.
+'..' in paths is not allowed.	경로에 '..'를 사용할 수 없습니다.
+Wildcards in the first path component are not allowed.	첫 번째 경로 구성 요소에는 와일드카드를 사용할 수 없습니다.
+Wildcards directly under /data are not allowed.	/data 바로 아래에는 와일드카드를 사용할 수 없습니다.
+Changing files is only allowed on /sdcard/<folder>/<item> or /data/local/tmp/<item> with absolute paths and no wildcard in the first folder.	파일 변경은 첫 번째 폴더에 와일드카드가 없는 절대 경로를 사용하여 /sdcard/<folder>/<item> 또는 /data/local/tmp/<item>에서만 허용됩니다.
+{0} refused for '{1}'. {2}	'{1}'에 대해 {0}이(가) 거부되었습니다. {2}
+dd of='{0}' refused. {1}	dd of='{0}'이(가) 거부되었습니다. {1}
+Changing the launcher is blocked.	런처 변경은 차단됩니다.
+'{0}' is protected (system core, Spectra, Shizuku, launcher or keyboard).	'{0}'은(는) 보호된 항목입니다(시스템 코어, Spectra, Shizuku, 런처 또는 키보드).
+Could not read the setting key.	설정 키를 읽을 수 없습니다.
+Writing the setting '{0}' is blocked.	설정 '{0}' 쓰기는 차단됩니다.
+Writing settings through content providers is blocked.	콘텐츠 제공자를 통한 설정 쓰기는 차단됩니다.
+Setting the property '{0}' is blocked.	속성 '{0}' 설정은 차단됩니다.
+Session expired	세션 만료됨
+Ended after 3 failed tool calls	도구 호출 3회 실패 후 종료됨
+Ended while the app was in the background	앱이 백그라운드에 있는 동안 종료됨
+{0} is protected (system core, Spectra, Shizuku, launcher or keyboard).	{0}은(는) 보호된 항목입니다(시스템 코어, Spectra, Shizuku, 런처 또는 키보드).
+Writing '{0}' is not allowed.	'{0}' 쓰기는 허용되지 않습니다.
+Invalid value.	잘못된 값입니다.
+Cannot restore this setting.	이 설정을 복원할 수 없습니다.
+on	켜짐
+off	꺼짐
+No flashlight found.	플래시라이트를 찾을 수 없습니다.
+Notification service unavailable.	알림 서비스를 사용할 수 없습니다.
+Do Not Disturb access is not granted to Spectra.	Spectra에 방해 금지 권한이 부여되지 않았습니다.
+Do Not Disturb {0}	방해 금지 {0}
+media volume {0}%	미디어 볼륨 {0}%
+Cannot open {0} (no launcher activity)	{0}을(를) 열 수 없습니다(런처 액티비티 없음)
+No launcher activity for {0}	{0}의 런처 액티비티가 없습니다
+Open {0}	{0} 열기
+Per-app cache clearing needs Android 13+.	앱별 캐시 삭제는 Android 13 이상이 필요합니다.
+Failed: {0}	실패: {0}
+cache cleared	캐시 삭제됨
+{0} is not a grantable permission for {1} right now.	현재 {1}에 {0} 권한을 부여할 수 없습니다.
+The grant failed.	권한 부여에 실패했습니다.
+granted for {0} min	{0}분 동안 부여됨
+Invalid permission.	잘못된 권한입니다.
+Path not allowed. It must be below /sdcard and at least two levels deep.	허용되지 않는 경로입니다. /sdcard 아래 2단계 이상의 경로여야 합니다.
+Path must be a .apk below /sdcard.	경로는 /sdcard 아래의 .apk 파일이어야 합니다.
+Invalid mode.	잘못된 모드입니다.
+Invalid Gemini model id	잘못된 Gemini 모델 ID입니다
+The provider sent a response Spectra could not read.	제공업체가 Spectra에서 읽을 수 없는 응답을 보냈습니다.
+The provider blocked this request.	제공업체가 이 요청을 차단했습니다.
+The provider returned an empty reply.	제공업체가 빈 응답을 반환했습니다.
+The endpoint did not return a model list.	엔드포인트가 모델 목록을 반환하지 않았습니다.
+App Locked	앱 잠김
+Authenticate to open {0}	{0}을(를) 열려면 인증하세요
+Unlock	잠금 해제
+Set a screen lock or fingerprint in system settings to unlock apps.	앱 잠금을 해제하려면 시스템 설정에서 화면 잠금 또는 지문을 설정하세요.
+Unlock {0}	{0} 잠금 해제
+Shizuku process unavailable	Shizuku 프로세스를 사용할 수 없습니다
+Shizuku install failed	Shizuku 설치 실패
+Could not start the installer	설치 프로그램을 시작할 수 없습니다
+Installation was cancelled	설치가 취소되었습니다
+Installation was blocked. Allow Spectra to install apps and try again.	설치가 차단되었습니다. Spectra의 앱 설치 권한을 허용한 후 다시 시도하세요.
+Conflicts with the installed version (signature mismatch?)	설치된 버전과 충돌합니다(서명 불일치?)
+This build is not compatible with your device	이 빌드는 기기와 호환되지 않습니다
+Not enough storage to install the update	업데이트를 설치할 저장 공간이 부족합니다
+Installation failed (code {0})	설치 실패 (코드 {0})
+Spectra v{0} is available	Spectra v{0} 사용 가능
+Tap to see what's new	새로운 기능을 보려면 탭하세요
+Spectra update is ready	Spectra 업데이트 준비 완료
+Tap to finish installing	설치를 완료하려면 탭하세요
+Allow Spectra to install updates	Spectra의 업데이트 설치 허용
+v{0} is downloaded. Tap to grant permission and finish.	v{0}이(가) 다운로드되었습니다. 탭하여 권한을 부여하고 설치를 완료하세요.
+Spectra update failed	Spectra 업데이트 실패
+Spectra updated to v{0}	Spectra가 v{0}(으)로 업데이트되었습니다
+In-app updates are disabled in this build ({0})	이 빌드에서는 앱 내 업데이트가 비활성화되어 있습니다({0})
+GitHub rate limit reached. Try again in a while.	GitHub 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.
+GitHub returned HTTP {0}	GitHub에서 HTTP {0} 응답을 반환했습니다
+No releases published yet	아직 게시된 릴리스가 없습니다
+The latest release has no APK attached	최신 릴리스에 첨부된 APK가 없습니다
+No internet connection	인터넷 연결 없음
+Connection timed out	연결 시간 초과
+Could not check for updates	업데이트를 확인할 수 없습니다
+Another update is already running	다른 업데이트가 이미 진행 중입니다
+Verifying…	확인 중…
+Installing with Shizuku…	Shizuku로 설치 중…
+Installing…	설치 중…
+Download failed	다운로드 실패
+Not enough free storage for the update	업데이트에 필요한 여유 공간이 부족합니다
+Download failed (HTTP {0})	다운로드 실패 (HTTP {0})
+Download was interrupted. Tap retry to continue.	다운로드가 중단되었습니다. 계속하려면 다시 시도를 탭하세요.
+Could not save the downloaded file	다운로드한 파일을 저장할 수 없습니다
+No internet connection. Tap retry to continue.	인터넷 연결이 없습니다. 계속하려면 다시 시도를 탭하세요.
+Connection timed out. Tap retry to continue.	연결 시간이 초과되었습니다. 계속하려면 다시 시도를 탭하세요.
+The download is corrupt (checksum mismatch)	다운로드한 파일이 손상되었습니다(체크섬 불일치)
+The downloaded file is not a valid APK	다운로드한 파일이 올바른 APK가 아닙니다
+The downloaded APK is for a different app	다운로드한 APK는 다른 앱용입니다
+This build is not newer than the installed one	이 빌드는 설치된 버전보다 최신 버전이 아닙니다
+File not found or empty	파일을 찾을 수 없거나 비어 있습니다
+Installing via Shizuku...	Shizuku로 설치 중...
+Extracting compatible APK slices...	호환되는 APK 분할 파일 추출 중...
+No APK files found inside bundle	번들 내에서 APK 파일을 찾을 수 없습니다
+Committing installation session...	설치 세션 커밋 중...
+Install code {0}	설치 코드 {0}
+Android version	Android 버전
+ARCore needs Android 7.0 (API 24) or newer	ARCore에는 Android 7.0(API 24) 이상이 필요합니다
+Accelerometer	가속도계
+Gyroscope	자이로스코프
+Version {0}.{1}	버전 {0}.{1}
+64-bit support	64비트 지원
+arm64 available	arm64 사용 가능
+32-bit only. Current ARCore builds target 64-bit	32비트 전용입니다. 현재 ARCore 빌드는 64비트를 대상으로 합니다
+Phone declares AR support	기기에서 AR 지원 선언
+The system reports the AR camera feature	시스템이 AR 카메라 기능을 보고함
+Not declared by the phone maker. This is what 'unsupported' usually means	제조사에서 선언하지 않았습니다. 보통 '지원되지 않음'의 원인입니다
+ARCore (Google Play Services for AR)	ARCore (Google Play Services for AR)
+Installed, version {0}	설치됨, 버전 {0}
+Not installed	설치되지 않음
+Camera2 (back camera)	Camera2 (후면 카메라)
+No back camera found	후면 카메라를 찾을 수 없음
+LIMITED	LIMITED
+FULL	FULL
+LEVEL 3	LEVEL 3
+EXTERNAL	EXTERNAL
+unknown	알 수 없음
+Hardware level {0}	하드웨어 수준 {0}
+Hardware level LEGACY. Camera2 is too limited for AR	하드웨어 수준 LEGACY. AR을 사용하기에 Camera2 기능이 너무 제한적입니다
+Could not read the camera: {0}	카메라를 읽을 수 없음: {0}
+unknown error	알 수 없는 오류
+Present	지원됨
+Missing. ARCore needs it for motion tracking	없음. ARCore 모션 추적에 필요합니다
+Reading the file...	파일 읽는 중...
+Could not open the selected file	선택한 파일을 열 수 없습니다
+That file is not a valid APK	해당 파일은 올바른 APK가 아닙니다
+That APK is {0}, not ARCore ({1})	해당 APK는 ARCore({1})가 아니라 {0}입니다
+Install failed	설치 실패
+ARCore is not installed	ARCore가 설치되지 않았습니다
+ARCore removed	ARCore 제거됨
+Could not remove ARCore: {0}	ARCore를 제거할 수 없음: {0}
+Confirm the removal in the system dialog	시스템 대화상자에서 제거를 확인하세요
+Package Names	패키지 이름
+Cache Sizes	캐시 크기
+Invalid package name	잘못된 패키지 이름
+Per-app cache clearing needs Android 13+. Use Clean All instead.	앱별 캐시 삭제는 Android 13 이상이 필요합니다. 대신 모두 정리를 사용하세요.
+trim-caches failed ({0}): {1}	trim-caches 실패 ({0}): {1}
+trim-caches failed	trim-caches 실패
+Spectra cleaned your device	Spectra가 기기를 정리했습니다
+Freed {0}	{0} 확보됨
+Logs & temp files	로그 및 임시 파일
+*.log, *.tmp and logs/temp folders	*.log, *.tmp 및 logs/temp 폴더
+Empty files & folders	빈 파일 및 폴더
+Zero-byte files and folders with nothing in them	0바이트 파일 및 비어 있는 폴더
+Ad & tracker leftovers	광고 및 추적기 잔여 파일
+Known ad SDK, analytics and thumbnail junk	알려진 광고 SDK, 분석 도구 및 썸네일 정크 파일
+Installer files	설치 파일
+Downloaded .apk / .apks / .apkm / .aab packages	다운로드된 .apk / .apks / .apkm / .aab 패키지
+Orphaned app folders	잔여 앱 폴더
+Android/data and obb folders of uninstalled apps (needs Shizuku)	제거된 앱의 Android/data 및 obb 폴더 (Shizuku 필요)
+Custom rules	사용자 지정 규칙
+Items matched by your own regex rules	직접 설정한 정규식 규칙과 일치하는 항목
+Charge Alarm — {0}%	충전 알림 — {0}%
+Battery at {0}%. Unplug now to protect battery health (limit: {1}%)	배터리 {0}%. 배터리 수명 보호를 위해 지금 충전기를 분리하세요(제한: {1}%)
+Lock screen launch failed	잠금 화면 실행 실패
+Power	전원
+Time left	남은 시간
+Temperature	온도
+Wireless	무선
+Fast charging	고속 충전
+Charging	충전 중
+{0}h {1}m to full	완충까지 {0}시간 {1}분
+{0}m to full	완충까지 {0}분
+Pixel Ripple	Pixel Ripple
+Android 17 Pixel sparkle ripple expanding from the USB-C port	USB-C 포트에서 퍼져 나가는 Android 17 Pixel 스파클 리플
+M3E Loader Ring	M3E 로더 링
+Wavy circular progress ring that ripples faster on fast chargers	고속 충전 시 물결이 더 빠르게 움직이는 원형 진행 링
+Morph Orbit	모프 오빗
+Morphing Material shape inside a wavy ring with an orbiting bolt	물결 모양 링 안에서 변형되는 Material 도형과 공전하는 번개 아이콘
+Liquid Fill	리퀴드 필
+Layered waves rise to your battery level	겹쳐진 물결이 배터리 잔량만큼 차오르는 효과
+Bloom	블룸
+Soft morphing shapes drifting behind a bold percentage	굵은 퍼센트 숫자 뒤에서 부드럽게 변형되며 흐르는 도형
+Pill	필
+Small pill at the top that never blocks touches	터치를 방해하지 않는 상단의 작은 알약 형태
+Minimal	미니멀
+Tiny text and a thin bar, easy on OLED	OLED에 부담을 줄이는 작은 텍스트와 얇은 막대
+Monitoring (shell uid)	모니터링 중 (shell uid)
+startMonitor failed: {0}	startMonitor 실패: {0}
+Active	활성
+Cleared	삭제됨
+{0} needs Shizuku, wireless ADB or root. Opening Android's page instead.	{0}에는 Shizuku, 무선 ADB 또는 루트가 필요합니다. 대신 Android 설정 페이지를 엽니다.
+Private DNS	프라이빗 DNS
+Mobile data	모바일 데이터
+Allow Do Not Disturb access for Spectra to switch it directly.	직접 전환하려면 Spectra에 방해 금지 액세스 권한을 허용하세요.
+This phone has no flashlight.	이 기기에는 플래시라이트가 없습니다.
+Unable to toggle flashlight.	플래시라이트를 전환할 수 없습니다.
+Airplane mode	비행기 모드
+Allow "Modify system settings" for Spectra to switch rotation.	회전을 전환하려면 Spectra에 "시스템 설정 수정" 권한을 허용하세요.
+Location	위치
+Hotspot	핫스팟
+Could not change the hotspot.	핫스팟을 변경할 수 없습니다.
+Battery Saver	절전 모드
+Dark theme	어두운 테마
+Color inversion	색상 반전
+Color correction	색상 보정
+Night Light	야간 모드
+Extra dim	더 어둡게
+One-handed mode	한 손 모드
+Mic access	마이크 액세스
+Camera access	카메라 액세스
+Ringer mode	벨소리 모드
+Adaptive brightness	자동 밝기
+Unknown tile.	알 수 없는 타일입니다.
+That switch failed.	전환에 실패했습니다.
+Rear Flashlight	후면 플래시라이트
+Front Flashlight	전면 플래시라이트
+Secondary Flashlight	보조 플래시라이트
+System Screen Record tile is internal to SystemUI on this device.	이 기기에서 시스템 화면 녹화 타일은 SystemUI 내부 전용입니다.
+QR scanner is not available on this device.	이 기기에서는 QR 스캐너를 사용할 수 없습니다.
+Device controls are not available on this device.	이 기기에서는 기기 제어를 사용할 수 없습니다.
+Wallet app is not installed.	월렛 앱이 설치되지 않았습니다.
+System	시스템
+Allow "Modify system settings" for Spectra to change the font size.	글꼴 크기를 변경하려면 Spectra에 "시스템 설정 수정" 권한을 허용하세요.
+Could not change the font size.	글꼴 크기를 변경할 수 없습니다.
+Could not open that page.	해당 페이지를 열 수 없습니다.
+Could not stop app (connect Shizuku).	앱을 중지할 수 없습니다(Shizuku를 연결하세요).
+{0} needs Shizuku, wireless ADB or root. Opening its app instead.	{0}에는 Shizuku, 무선 ADB 또는 루트가 필요합니다. 대신 해당 앱을 엽니다.
+Nothing more to show for this tile.	이 타일에 표시할 추가 정보가 없습니다.
+Connect Shizuku (or allow "Modify system settings") to change brightness.	밝기를 변경하려면 Shizuku를 연결하거나 "시스템 설정 수정"을 허용하세요.
+Allow "Modify system settings" or connect Shizuku to change adaptive brightness.	자동 밝기를 변경하려면 "시스템 설정 수정"을 허용하거나 Shizuku를 연결하세요.
+Allow notification access	알림 액세스 허용
+Tap to turn it on for Spectra so notifications can show here.	여기에 알림이 표시되도록 탭하여 Spectra의 권한을 켜세요.
+No notifications	알림 없음
+Show fewer groups	그룹 적게 보기
++{0} more notification groups	+{0}개의 알림 그룹 더 보기
+Manage	관리
+Clear all	모두 지우기
+Expand group	그룹 펼치기
++{0} more	+{0}개 더 보기
+Clear	지우기
+Collapse group	그룹 접기
+Collapse	접기
+Expand	펼치기
+Close	닫기
+Dismiss	무시
+Open	열기
+Unavailable	사용 불가
+Data saver is on	데이터 절약 모드 켜짐
+On	켜짐
+Off	꺼짐
+Connecting...	연결 중...
+1 device	기기 1개
+Alarm: 	알람: 
+No alarm set	설정된 알람 없음
+Silent	무음
+Vibrate	진동
+Sound	소리
+Capture screen	화면 캡처
+Tap to cast	탭하여 전송
+Recording	녹화 중
+Tap to record	탭하여 녹화
+Available	사용 가능
+Blocked	차단됨
+Paused	일시정지됨
+Priority only	중요 알림만
+Alarms only	알람만
+Total silence	완전 무음
+Until sunrise	일출까지
+On at sunset	일몰 시 켜짐
+Until {0}	{0}까지
+On at {0}	{0}에 켜짐
+Until bedtime ends	취침 시간 종료까지
+On at bedtime	취침 시간에 켜짐
+Turn on Control Center in Spectra first	먼저 Spectra에서 제어 센터를 켜세요
+Turn on the Spectra accessibility service first	먼저 Spectra 접근성 서비스를 켜세요
+Do Not Disturb	방해 금지
+DND	DND
+Dark	다크
+Flashlight	플래시라이트
+Airplane	비행기 모드
+Auto-rotate	자동 회전
+Saver	절전
+Invert	반전
+Night	야간
+One-handed	한 손 모드
+Mic	마이크
+Camera	카메라
+Device controls	기기 제어
+Controls	제어
+QR scanner	QR 스캐너
+QR scan	QR 스캔
+Screen record	화면 녹화
+Record	녹화
+Work profile	직장 프로필
+Work	직장
+Colors	색상
+Hearing devices	보청기 기기
+Hearing	보청기
+Wallet	월렛
+Record issue	문제 기록
+Ringer	벨소리
+Auto	자동
+Screen saver	화면 보호기
+Notes	메모
+Cast	전송
+Alarm	알람
+Screenshot	스크린샷
+Font size	글꼴 크기
+Lock screen	잠금 화면
+Power menu	전원 메뉴
+Connectivity	연결
+Utilities	유틸리티
+Display	디스플레이
+Privacy	개인정보 보호
+Accessibility	접근성
+Tile	타일
+None	없음
+Unknown	알 수 없음
+Hidden	숨겨짐
+Error (bind timeout)	오류 (바인딩 시간 초과)
+Off (Shizuku not ready)	꺼짐 (Shizuku 준비 안 됨)
+Error (null binder)	오류 (null 바인더)
+Off (disconnected)	꺼짐 (연결 끊김)
+Error (binding died)	오류 (바인딩 종료됨)
+Binding...	바인딩 중...
+Error ({0})	오류 ({0})
+Fallback (bind timeout)	대체 동작 (바인딩 시간 초과)
+Fallback ({0})	대체 동작 ({0})
+Fallback (Shizuku not ready)	대체 동작 (Shizuku 준비 안 됨)
+Fallback (null binder)	대체 동작 (null 바인더)
+Fallback (disconnected)	대체 동작 (연결 끊김)
+Fallback (binding died)	대체 동작 (바인딩 종료됨)
+Probing...	확인 중...
+Level {0} / {1}	수준 {0} / {1}
+Turn off	끄기
+Turn on	켜기
+Wi-Fi: On	Wi-Fi: 켜짐
+Wi-Fi: Off	Wi-Fi: 꺼짐
+Data: On	데이터: 켜짐
+Data: Off	데이터: 꺼짐
+Internet settings	인터넷 설정
+Open settings	설정 열기
+Control Center	제어 센터
+Notifications	알림
+Full in {0}m	완충까지 {0}분
+Full in {0}h	완충까지 {0}시간
+Full in {0}h {1}m	완충까지 {0}시간 {1}분
+Edit tiles	타일 편집
+Back	뒤로
+Reset	초기화
+Select tiles to rearrange and resize	타일을 선택하여 재배치하거나 크기를 조절하세요
+Page {0}	페이지 {0}
+Remove {0}	{0} 제거
+Small	작게
+Wide	넓게
+Large	크게
+From system apps	시스템 앱에서
+From apps	앱에서
+Search tiles or apps	타일 또는 앱 검색
+Clear search	검색어 지우기
+Add {0}	{0} 추가
+Output	출력
+Previous	이전
+Next	다음
+Pause	일시정지
+Play	재생
+1 app is active	앱 1개 활성
+{0} apps are active	앱 {0}개 활성
+Owner	소유자
+Spectra settings	Spectra 설정
+Android settings	Android 설정
+Active apps	활성 앱
+{0} running foreground {1}	실행 중인 포그라운드 {1} {0}개
+service	서비스
+services	서비스
+No active foreground services.	활성 포그라운드 서비스가 없습니다.
+App info	앱 정보
+Stop	중지
+Hidden API restrictions could not be lifted	숨겨진 API 제한을 해제할 수 없습니다
+Unknown package	알 수 없는 패키지
+Reset of '{0}' failed ({1}); uninstalling anyway	'{0}' 초기화 실패 ({1}); 그대로 제거합니다
+'{0}': installer reported success but the package is still installed	'{0}': 설치 프로그램이 성공을 보고했으나 패키지가 여전히 설치되어 있습니다
+Installer reported success but the package is still installed	설치 프로그램이 성공을 보고했으나 패키지가 여전히 설치되어 있습니다
+Restoring '{0}'	'{0}' 복원 중
+The installer did not answer in time	설치 프로그램이 제시간에 응답하지 않았습니다
+Operation on '{0}' failed	'{0}' 작업 실패
+Spectra backup (v1)	Spectra 백업 (v1)
+Spectra backup	Spectra 백업
+Canta preset	Canta 프리셋
+Previous batch	이전 일괄 작업
+Recommended	권장
+Advanced	고급
+Expert	전문가
+Unsafe	위험
+Unlisted	목록에 없음
+Disable	비활성화
+Disabled	비활성화됨
+Enable	활성화
+Enabled	활성화됨
+Uninstall	제거
+Uninstalled	제거됨
+Restore	복원
+Restored	복원됨
+Any	모두
+Removed	제거됨
+Could not refresh the list: {0}	목록을 새로고침할 수 없음: {0}
+Debloat list is up to date	디블로트 목록이 최신 상태입니다
+Connect Shizuku or ADB first	먼저 Shizuku 또는 ADB를 연결하세요
+Protected apps can't be changed	보호된 앱은 변경할 수 없습니다
+Nothing to {0}	{0}할 항목이 없습니다
+Undid	실행 취소됨
+That file isn't a Spectra backup or a Canta preset	해당 파일은 Spectra 백업 또는 Canta 프리셋이 아닙니다
+Imported	가져옴
+Shizuku or ADB is not connected	Shizuku 또는 ADB가 연결되지 않았습니다
+Protected: core system, launcher, keyboard, Shizuku or Spectra	보호됨: 시스템 코어, 런처, 키보드, Shizuku 또는 Spectra
+Undid “{0}”	“{0}” 실행 취소됨
+{0} (partly undone)	{0} (일부 실행 취소됨)
+Failed	실패
+The package state did not change	패키지 상태가 변경되지 않았습니다
+Downloaded list was empty or invalid	다운로드한 목록이 비어 있거나 올바르지 않습니다
+Could not check for list updates	목록 업데이트를 확인할 수 없습니다
+No debloat list available	사용 가능한 디블로트 목록이 없습니다
+List server answered HTTP {0}	목록 서버가 HTTP {0} 응답을 반환했습니다
+Network error	네트워크 오류
+{0} Ready	{0} 준비됨
+Secure Settings Ready	보안 설정 준비됨
+Root Ready	루트 준비됨
+Permission Needed	권한 필요
+Grant Shizuku or Secure Settings to scale display	디스플레이 배율을 조정하려면 Shizuku 또는 보안 설정 권한을 부여하세요
+Reset to stock scaling	기본 배율로 초기화
+Failed to change display scaling	디스플레이 배율을 변경하지 못했습니다
+Mom	엄마
+Hello? Can you hear me?\nWhere are you right now?\nOkay, please come home soon, I need your help.	여보세요? 내 말 들려?\n지금 어디야?\n알겠어, 도움이 필요하니까 얼른 집에 와.
+Boss	상사
+Hi, sorry to call you like this.\nSomething urgent came up with the work.\nCan you step out and call me back in five minutes?	안녕하세요, 갑자기 전화해서 죄송합니다.\n업무에 급한 일이 생겼습니다.\n잠시 자리 비우고 5분 뒤에 다시 전화 주실 수 있을까요?
+Friend	친구
+Hey! What are you doing?\nI'm waiting outside.\nHurry up, we're going to be late.	야! 뭐 해?\n나 밖에서 기다리고 있어.\n빨리 나와, 늦겠어.
+Delivery	배달
+Hello, I have a delivery for you.\nI'm near your address.\nCan you come and collect it, please?	안녕하세요, 배달 왔습니다.\n주소지 근처입니다.\n나와서 받아가시겠어요?
+Default	기본
+Vibrate Only	진동만
+Mobile	휴대전화
+Message sent to {0}	{0}에게 메시지를 보냈습니다
+Reminder set for {0} min	{0}분 후 알림 설정됨
+Allow Microphone permission in Fake Call settings for voice echo	음성 에코를 사용하려면 가짜 전화 설정에서 마이크 권한을 허용하세요
+Enter a number first	먼저 번호를 입력하세요
+Calling {0}…	{0}에 거는 중…
+Incoming fake calls	수신 가짜 전화
+Ongoing fake call	진행 중인 가짜 전화
+Missed fake calls	부재중 가짜 전화
+Call	통화
+Incoming call	수신 전화
+On hold	대기 중
+Ongoing call	통화 중
+Missed call	부재중 전화
+Can't talk right now. What's up?	지금 통화할 수 없어요. 무슨 일이세요?
+I'll call you back.	다시 전화할게요.
+I'm on my way.	가는 중이에요.
+Can I call you later?	나중에 전화해도 될까요?
+In 5 minutes	5분 후
+In 15 minutes	15분 후
+In 1 hour	1시간 후
+Incoming call · Silenced	수신 전화 · 무음
+Suspected spam caller	스팸 전화 의심
+Reply	답장
+Remind me	알림 설정
+Silence	무음
+Decline	거절
+Answer	받기
+Swipe right to answer, left to decline	오른쪽으로 밀어서 받기, 왼쪽으로 밀어서 거절
+Speaker	스피커
+Phone	수화기
+Unmute	음소거 해제
+Mute	음소거
+Keypad	키패드
+Add call	통화 추가
+Resume	통화 재개
+Hold	대기
+Echo On	에코 켜짐
+Echo	에코
+End call	통화 종료
+Delete	삭제
+Hide	숨기기
+End	종료
+Call declined	통화 거절됨
+Call ended · {0}	통화 종료 · {0}
+Reply with a message	메시지로 답장
+Minimize	최소화
+Spectra Fake Call	Spectra 가짜 전화
+Flagship · 1	플래그십 · 1
+Full real-time Gaussian blur and flagship system animations.	전체 실시간 가우시안 블러 및 플래그십 시스템 애니메이션.
+Midrange · 2	중급기 · 2
+Balanced transitions with lighter blur layers.	가벼운 블러 레이어와 균형 잡힌 전환 효과.
+Low end · 3	보급기 · 3
+Minimal animations and opaque surfaces without live blur.	라이브 블러 없는 최소한의 애니메이션과 불투명한 표면.
+Control Center Glass Blur	제어 센터 유리 블러
+Temporary SystemUI Gaussian blur (debug.systemui.gaussblur_level). Restart SystemUI to apply.	임시 SystemUI 가우시안 블러 (debug.systemui.gaussblur_level). 적용하려면 SystemUI를 다시 시작하세요.
+Live Control Center Blur	라이브 제어 센터 블러
+Enable translucent material blur across SystemUI panels	SystemUI 패널 전반에 반투명 머티리얼 블러 활성화
+Live Alert Blur	라이브 알림 블러
+Temporary Live Alert / Capsule blur (debug.systemui.anim_level). Restart SystemUI to apply.	임시 라이브 알림 / 캡슐 블러 (debug.systemui.anim_level). 적용하려면 SystemUI를 다시 시작하세요.
+Contour Glow	윤곽선 발광
+Enable luminous edge stroke borders on cards & sheets	카드 및 시트에 빛나는 테두리 효과 활성화
+Wallpaper Blur	배경화면 블러
+Blur wallpaper & background during app open/close transitions	앱 열기/닫기 전환 시 배경화면 및 배경 흐리게 처리
+Full-Screen AOD	전체 화면 AOD
+TrueColorOS 7-key AOD unlock (Full/Partial, Local, Energy override, Panoramic, All-day & Workshop).	TrueColorOS 7-키 AOD 잠금 해제 (전체/부분, 로컬, 에너지 재정의, 파노라마, 종일 및 워크숍).
+Force 120Hz Everywhere	모든 곳에서 120Hz 강제 적용
+Set peak_refresh_rate=120, min_refresh_rate=0 and user_refresh_rate=120 across HyperOS apps	HyperOS 앱 전반에 peak_refresh_rate=120, min_refresh_rate=0 및 user_refresh_rate=120 설정
+Stacked Recent Apps	스택형 최근 앱
+Set task_stack_view_layout_style=2 for stacked card recents on supported HyperOS/POCO launchers	지원되는 HyperOS/POCO 런처에서 스택형 카드 최근 앱을 위해 task_stack_view_layout_style=2 설정
+Control Center Blur (Glassy)	제어 센터 블러 (유리 효과)
+Experimental: enable persist.sys.background_blur_supported (HyperOS 3.0 and earlier)	실험적: persist.sys.background_blur_supported 활성화 (HyperOS 3.0 이하)
+View Smooth Corners	뷰 부드러운 모서리
+Window Smooth Corners	창 부드러운 모서리
+MI Shadow Renderer	MI 그림자 렌더러
+Default Blur Status	기본 블러 상태
+Blur Noise	블러 노이즈
+Enhanced Device Level List	향상된 기기 레벨 목록
+Linkage State	연결 상태
+Force Max Refresh Rate (144Hz)	최대 주사율 강제 적용 (144Hz)
+Pin peak & min refresh rate to 144Hz to bypass OriginOS per-app clamps	OriginOS의 앱별 제한을 우회하기 위해 최대 및 최소 주사율을 144Hz로 고정
+Live Refresh Rate Overlay	실시간 주사율 오버레이
+Show current display refresh rate in the corner of the screen	화면 모서리에 현재 디스플레이 주사율 표시
+Fast Animation Speed (0.5×)	빠른 애니메이션 속도 (0.5×)
+Cut window, transition and animator duration scales in half	창, 전환 및 애니메이터 지속 시간 배율을 절반으로 줄임
+Disable Window Blurs	창 블러 비활성화
+Turn off compositor window blurs for lower GPU load and smoother UI	GPU 부하를 줄이고 UI를 부드럽게 하기 위해 컴포지터 창 블러 끄기
+Force GPU Rendering	GPU 렌더링 강제 적용
+Force 2D hardware rendering via GPU (global/force_gpu_rendering)	GPU를 통한 2D 하드웨어 렌더링 강제 적용 (global/force_gpu_rendering)
+Disable Wi-Fi Background Scanning	Wi-Fi 백그라운드 검색 비활성화
+Stop background Wi-Fi scanning when Wi-Fi is off	Wi-Fi가 꺼져 있을 때 백그라운드 Wi-Fi 검색 중지
+Disable Bluetooth Scanning	Bluetooth 검색 비활성화
+Stop background BLE scanning when Bluetooth is off	Bluetooth가 꺼져 있을 때 백그라운드 BLE 검색 중지
+Disable Mobile Data Always On	모바일 데이터 항상 켜기 비활성화
+Let cellular radio sleep when connected to Wi-Fi	Wi-Fi에 연결되어 있을 때 셀룰러 통신을 절전 모드로 전환
+Enable App Standby	앱 대기 모드 활성화
+Ensure unused apps are throttled by Android App Standby	사용하지 않는 앱이 Android 앱 대기 모드로 제한되도록 설정
+Battery Saver at 30%	배터리 30%에서 절전 모드
+Automatically trigger Battery Saver when battery drops to 30%	배터리가 30% 이하로 떨어지면 자동으로 절전 모드 실행
+Private DNS (AdGuard)	개인 DNS (AdGuard)
+Use encrypted DNS (dns.adguard-dns.com) to block ads and trackers	암호화된 DNS(dns.adguard-dns.com)를 사용하여 광고 및 추적기 차단
+Disable Ad Tracking	광고 추적 비활성화
+Set secure/limit_ad_tracking=1 to opt out of ad personalization	광고 개인화를 거부하기 위해 secure/limit_ad_tracking=1 설정
+Hide Sensitive Lockscreen Content	잠금 화면 민감한 내용 숨기기
+Hide private notification details on the lock screen	잠금 화면에서 개인적인 알림 세부 정보 숨기기
+Extra-Wide Back Gesture	초광각 뒤로 가기 제스처
+Enable wider edge swipe zone for gesture back navigation	제스처 뒤로 가기 탐색을 위한 더 넓은 가장자리 스와이프 영역 활성화
+Skip Immersive Mode Prompt	몰입형 모드 안내 건너뛰기
+Suppress full-screen confirmation dialogs inside games and videos	게임 및 동영상 내부의 전체 화면 확인 대화 상자 숨기기
+Extra Brightness Mode	추가 밝기 모드
+Unlock peak manual outdoor display brightness	최대 수동 야외 디스플레이 밝기 잠금 해제
+Enhanced CPU Responsiveness	향상된 CPU 응답성
+Enable One UI high-responsiveness processing profile	One UI 고응답성 처리 프로필 활성화
+Adaptive High Refresh Rate	적응형 고주사율
+Force One UI motion smoothness mode to High (2)	One UI 모션 부드러움 모드를 높음(2)으로 강제 설정
+Keep Wireless in Airplane Mode	비행기 모드에서 무선 유지
+Keep Wi-Fi, Bluetooth & NFC enabled when Airplane Mode turns on	비행기 모드가 켜져 있을 때 Wi-Fi, Bluetooth 및 NFC 유지
+System Window Blurs	시스템 창 블러
+Enable AOSP translucent window blur rendering	AOSP 반투명 창 블러 렌더링 활성화
+External Display Desktop Mode	외부 디스플레이 데스크톱 모드
+Unlock desktop windowing on secondary HDMI/Miracast screens (pair with Force Resizeable & Freeform)	보조 HDMI/Miracast 화면에서 데스크톱 창 모드 잠금 해제 (크기 조정 및 자유 형식 강제와 함께 사용)
+Force Peak 120Hz Refresh Rate	최대 120Hz 주사율 강제 적용
+Lock min & peak refresh rate to 120Hz on supported panels	지원되는 패널에서 최소 및 최대 주사율을 120Hz로 고정
+Force Resizeable & Freeform Windows	크기 조정 및 자유 형식 창 강제
+Allow any app to open in split-screen or floating windows	모든 앱을 분할 화면 또는 플로팅 창으로 열 수 있도록 허용
+SkiaVK Vulkan UI Renderer	SkiaVK Vulkan UI 렌더러
+Switch HWUI 2D rendering pipeline to Vulkan	HWUI 2D 렌더링 파이프라인을 Vulkan으로 전환
+0.5× Expressive Animation Speed	0.5× 빠른 애니메이션 속도
+Snappier window, transition & animator scales	더 빠릿한 창, 전환 및 애니메이터 배율
+Android is blocking settings writes. Turn on "Disable permission monitoring" in Developer Options, reboot, then try again.	Android가 설정 쓰기를 차단하고 있습니다. 개발자 옵션에서 "권한 모니터링 비활성화"를 켜고 재부팅한 후 다시 시도하세요.
+command failed	명령 실패
+{0}: the system ignored {1}	{0}: 시스템이 {1}을(를) 무시했습니다
+persist.sys.* requires root access on most ColorOS/OxygenOS builds.	대부분의 ColorOS/OxygenOS 빌드에서는 persist.sys.*에 루트 권한이 필요합니다.
+The system ignored {0} (requires root on most builds).	시스템이 {0}을(를) 무시했습니다 (대부분의 빌드에서 루트 권한 필요).
+Max Perf	최대 성능
+Balanced	균형
+Gaming	게임
+Battery	배터리
+Stock	기본값
+{0} ignored by system (HyperOS 3.1+ blocks persist.sys.* without root).	시스템이 {0}을(를) 무시했습니다 (HyperOS 3.1+에서는 루트 없이 persist.sys.* 차단).
+Failed to set {0} (may require root).	{0} 설정 실패 (루트 권한이 필요할 수 있음).
+active	활성
+{0} applied (CPU/GPU levels skipped — blocked on this build)	{0} 적용됨 (CPU/GPU 레벨 건너뜀 — 이 빌드에서 차단됨)
+{0} preset applied	{0} 프리셋 적용됨
+AI dictation via the Essential Key and keyboard voice button (NTF_ESSENTIAL_VOICE). Reboot required.	Essential 키 및 키보드 음성 버튼을 통한 AI 받아쓰기 (NTF_ESSENTIAL_VOICE). 재부팅 필요.
+Lightweight SystemUI blur flag from Phone (4a) (NTF_SUPPORT_BACKGROUND_BLUR_LITE). Reboot required.	Phone (4a)의 경량 SystemUI 블러 플래그 (NTF_SUPPORT_BACKGROUND_BLUR_LITE). 재부팅 필요.
+Glass Panels	유리 패널
+Control centre, notification shade, volume panel and power menu blur what is behind them. Combines Live Control Center blur with optional session-only Gauss blur.	제어 센터, 알림 창, 볼륨 패널 및 전원 메뉴의 뒷배경을 흐리게 처리합니다. 라이브 제어 센터 블러와 선택적인 세션 전용 가우시안 블러를 결합합니다.
+Glass tiles and cards get a bright edge highlight.	유리 타일과 카드에 밝은 테두리 하이라이트가 적용됩니다.
+cancelled	취소됨
+Back Tap	뒷면 탭
+Flip to DND	뒤집어서 DND
+Motion Alert	동작 알림
+Intruder Selfie	침입자 셀카
+SOS Emergency	SOS 긴급 호출
+Notification Hub	알림 허브
+App Freezer	앱 동결
+Temp Permissions	임시 권한
+Charge Alarm	충전 알람
+Universal PiP	범용 PiP
+Volume Panel	볼륨 패널
+Display Scaling	디스플레이 배율
+Power Menu	전원 메뉴
+Paused for 10 minutes: it ran too often and may be looping	10분간 일시중지됨: 너무 자주 실행되어 무한 루프 가능성이 있음
+Sub-flow recursion limit (5) reached	하위 플로우 재귀 제한(5)에 도달했습니다
+Skipped overlapping run	중복 실행 건너뜀
+Execution error	실행 오류
+Flow '{0}' failed	플로우 '{0}' 실패
+Did not succeed. The step has no parameter ({0})	성공하지 못했습니다. 단계에 매개변수({0})가 없습니다
+The action did not succeed	작업에 실패했습니다
+Spectra Flow	Spectra 플로우
+Charger connected	충전기 연결됨
+Charger disconnected	충전기 연결 해제됨
+Battery low	배터리 부족
+Battery okay again	배터리 정상 복구됨
+Battery drops below %	배터리가 % 미만으로 떨어짐
+Percent (1-99), e.g. 20	퍼센트 (1-99), 예: 20
+Battery reaches above %	배터리가 % 이상에 도달함
+Percent (1-100), e.g. 80	퍼센트 (1-100), 예: 80
+Screen turns on	화면이 켜짐
+Device	기기
+Screen turns off	화면이 꺼짐
+Device unlocked	기기 잠금 해제됨
+Airplane mode toggled	비행기 모드 전환됨
+Wi-Fi connected	Wi-Fi 연결됨
+Optional SSID filter (blank = any)	선택적 SSID 필터 (비워두면 모두)
+Wi-Fi disconnected	Wi-Fi 연결 해제됨
+Bluetooth device connected	Bluetooth 기기 연결됨
+Bluetooth device disconnected	Bluetooth 기기 연결 해제됨
+Wired headset plugged in	유선 헤드셋 연결됨
+Audio	오디오
+Wired headset unplugged	유선 헤드셋 연결 해제됨
+Ringer mode changed	벨소리 모드 변경됨
+App opened	앱 열림
+Apps & Time	앱 및 시간
+Package name filter (blank = any)	패키지 이름 필터 (비워두면 모두)
+Notification received	알림 수신됨
+Package or keyword (blank = any)	패키지 또는 키워드 (비워두면 모두)
+Time of day (HH:MM)	시간 (HH:MM)
+24h time, e.g. 22:30	24시간 형식, 예: 22:30
+NFC tag scanned	NFC 태그 스캔됨
+NFC & Tags	NFC 및 태그
+Tag UID or NDEF payload (blank = any)	태그 UID 또는 NDEF 페이로드 (비워두면 모두)
+Device booted	기기 부팅됨
+USB / OTG connected	USB / OTG 연결됨
+USB / OTG disconnected	USB / OTG 연결 해제됨
+Hotspot turned on	핫스팟 켜짐
+Hotspot turned off	핫스팟 꺼짐
+VPN connected	VPN 연결됨
+VPN disconnected	VPN 연결 해제됨
+Phone shaken	휴대전화 흔듦
+Sensors	센서
+Proximity sensor waved	근접 센서 감지됨
+Flipped face down	화면이 아래로 향함
+Battery temp above °C	배터리 온도 °C 초과
+Celsius, e.g. 40	섭씨, 예: 40
+App closed	앱 닫힘
+Package name filter	패키지 이름 필터
+App installed	앱 설치됨
+App uninstalled	앱 제거됨
+Custom broadcast intent	사용자 지정 브로드캐스트 인텐트
+Scripting	스크립팅
+Intent action string	인텐트 액션 문자열
+Quick Settings tile clicked	빠른 설정 타일 클릭됨
+Tile label or ID	타일 레이블 또는 ID
+Back Tap gesture	뒷면 탭 제스처
+Gestures	제스처
+Twist gesture	비틀기 제스처
+Flip-to-DND gesture	뒤집어서 DND 제스처
+Wrong unlock attempt	잘못된 잠금 해제 시도
+Security	보안
+Charge limit reached	충전 제한 도달
+SIM card changed	SIM 카드 변경됨
+Entered geofence	지오펜스 진입
+Geofence name	지오펜스 이름
+Exited geofence	지오펜스 이탈
+Exact time of day	정확한 시간
+Every N minutes	N분마다
+Interval in minutes	간격(분)
+Bluetooth device by name	이름별 Bluetooth 기기
+Device name filter	기기 이름 필터
+Charger type changed	충전기 유형 변경됨
+AC, USB, or WIRELESS	AC, USB 또는 WIRELESS
+Media playback started	미디어 재생 시작됨
+Media playback stopped	미디어 재생 중지됨
+Cell network type changed	셀룰러 네트워크 유형 변경됨
+5G, 4G, 3G, etc.	5G, 4G, 3G 등
+Manual / Shortcut only	수동 / 바로가기 전용
+Battery below %	배터리 % 미만
+Percent (1-100), e.g. 30	퍼센트 (1-100), 예: 30
+Battery at or above %	배터리 % 이상
+Percent (0-100), e.g. 80	퍼센트 (0-100), 예: 80
+Device is charging	기기 충전 중
+Device is not charging	기기 충전 중 아님
+Time between (HH:MM-HH:MM)	시간 범위 (HH:MM-HH:MM)
+Wi-Fi is connected	Wi-Fi 연결됨
+Wi-Fi SSID equals	Wi-Fi SSID 일치
+Network name (SSID)	네트워크 이름 (SSID)
+Screen is on	화면 켜져 있음
+Headset is plugged in	헤드셋 연결됨
+Dark theme is on	다크 테마 켜짐
+Shizuku / ADB is ready	Shizuku / ADB 준비됨
+Foreground app is	포그라운드 앱이 다음임
+Package name	패키지 이름
+Bluetooth is connected	Bluetooth 연결됨
+Airplane mode is on	비행기 모드 켜짐
+Battery saver is on	배터리 절약 모드 켜짐
+NFC is enabled	NFC 활성화됨
+Day of week is	요일 일치
+e.g. MON,TUE,WED	예: MON,TUE,WED
+Variable equals	변수 일치
+Variable contains	변수 포함
+App is frozen	앱 동결됨
+Inside geofence	지오펜스 내부
+Charger type is	충전기 유형
+Screen is locked	화면 잠김
+Media is playing	미디어 재생 중
+App is running	앱 실행 중
+Turn Wi-Fi on (Shizuku)	Wi-Fi 켜기 (Shizuku)
+Turn Wi-Fi off (Shizuku)	Wi-Fi 끄기 (Shizuku)
+Turn Mobile Data on (Shizuku)	모바일 데이터 켜기 (Shizuku)
+Turn Mobile Data off (Shizuku)	모바일 데이터 끄기 (Shizuku)
+Turn Bluetooth on (Shizuku)	Bluetooth 켜기 (Shizuku)
+Turn Bluetooth off (Shizuku)	Bluetooth 끄기 (Shizuku)
+Turn NFC on (Shizuku)	NFC 켜기 (Shizuku)
+Turn NFC off (Shizuku)	NFC 끄기 (Shizuku)
+Airplane mode on (Shizuku)	비행기 모드 켜기 (Shizuku)
+Airplane mode off (Shizuku)	비행기 모드 끄기 (Shizuku)
+Dark theme on (Shizuku)	다크 테마 켜기 (Shizuku)
+Dark theme off (Shizuku)	다크 테마 끄기 (Shizuku)
+Battery Saver on (Shizuku)	배터리 절약 모드 켜기 (Shizuku)
+Battery Saver off (Shizuku)	배터리 절약 모드 끄기 (Shizuku)
+Auto-rotate on	자동 회전 켜기
+Auto-rotate off	자동 회전 끄기
+Night Light on	야간 조명 켜기
+Night Light off	야간 조명 끄기
+Extra dim on	더 어둡게 켜기
+Extra dim off	더 어둡게 끄기
+Set brightness %	밝기 % 설정
+Percent (0-100)	퍼센트 (0-100)
+Adaptive brightness on	밝기 최적화 켜기
+Adaptive brightness off	밝기 최적화 끄기
+Turn flashlight on	손전등 켜기
+Turn flashlight off	손전등 끄기
+Ringer: sound	벨소리: 소리
+Audio & Media	오디오 및 미디어
+Ringer: vibrate	벨소리: 진동
+Ringer: silent	벨소리: 무음
+Do Not Disturb on	방해 금지 모드 켜기
+Do Not Disturb off	방해 금지 모드 끄기
+Set media volume %	미디어 볼륨 % 설정
+Volume percent (0-100)	볼륨 퍼센트 (0-100)
+Set ring volume %	벨소리 볼륨 % 설정
+Set alarm volume %	알람 볼륨 % 설정
+Media: Play / Pause	미디어: 재생 / 일시정지
+Media: Next track	미디어: 다음 트랙
+Media: Previous track	미디어: 이전 트랙
+Press Home	홈 누르기
+Press Back	뒤로 가기 누르기
+Open Recents	최근 앱 열기
+Take screenshot	스크린샷 찍기
+Open Spectra Control Center	Spectra 제어 센터 열기
+Open Spectra Power Menu	Spectra 전원 메뉴 열기
+Tap screen (x,y)	화면 탭 (x,y)
+Coordinates, e.g. 540,1200	좌표, 예: 540,1200
+Swipe screen (x1,y1,x2,y2,ms)	화면 스와이프 (x1,y1,x2,y2,ms)
+Wait (delay)	대기 (지연)
+Seconds, e.g. 3 or 0.5	초, 예: 3 또는 0.5
+Set clipboard text	클립보드 텍스트 설정
+Text (supports %BATTERY, %TIME, %APP, etc.)	텍스트 (%BATTERY, %TIME, %APP 등 지원)
+Duration in ms, e.g. 120	지속 시간(ms), 예: 120
+Show toast	토스트 표시
+Message (supports %VAR variables)	메시지 (%VAR 변수 지원)
+Show notification	알림 표시
+Text (supports %VAR variables)	텍스트 (%VAR 변수 지원)
+Launch app	앱 실행
+Apps & Web	앱 및 웹
+Package name, e.g. com.spotify.music	패키지 이름, 예: com.spotify.music
+Freeze app	앱 동결
+Package name, e.g. com.instagram.android	패키지 이름, 예: com.instagram.android
+Unfreeze app	앱 동결 해제
+Freeze app group	앱 그룹 동결
+Group name or ID	그룹 이름 또는 ID
+Unfreeze app group	앱 그룹 동결 해제
+Launch activity	액티비티 실행
+Component, e.g. com.android.settings/.Settings	컴포넌트, 예: com.android.settings/.Settings
+Open URL	URL 열기
+URL, e.g. https://example.com	URL, 예: https://example.com
+HTTP GET webhook	HTTP GET 웹훅
+URL (stores body in %HTTP_RESP)	URL (본문을 %HTTP_RESP에 저장)
+HTTP POST webhook	HTTP POST 웹훅
+Force-stop app (Shizuku)	앱 강제 종료 (Shizuku)
+Clear app cache (Shizuku)	앱 캐시 지우기 (Shizuku)
+Set global setting (Shizuku)	글로벌 설정 지정 (Shizuku)
+Set secure setting (Shizuku)	보안 설정 지정 (Shizuku)
+Set system setting (Shizuku)	시스템 설정 지정 (Shizuku)
+Send keyevent (Shizuku)	키 이벤트 전송 (Shizuku)
+Keycode, e.g. 26 (power), 3 (home)	키코드, 예: 26 (전원), 3 (홈)
+Tap screen (Shizuku)	화면 탭 (Shizuku)
+Type text (Shizuku)	텍스트 입력 (Shizuku)
+Text (supports %VAR)	텍스트 (%VAR 지원)
+Speak text aloud (TTS)	텍스트 음성 출력 (TTS)
+Message (supports %VAR)	메시지 (%VAR 지원)
+Send broadcast intent	브로드캐스트 인텐트 전송
+Set screen timeout (sec)	화면 시간 초과 설정 (초)
+Seconds, e.g. 30, 60, 300	초, 예: 30, 60, 300
+Set animation scale	애니메이션 배율 설정
+Scale, e.g. 0, 0.5, 1.0	배율, 예: 0, 0.5, 1.0
+Run another flow	다른 플로우 실행
+Flow name or ID	플로우 이름 또는 ID
+Set global variable	전역 변수 설정
+Stop this flow	이 플로우 중지
+Toggle flashlight	손전등 전환
+Toggle Do Not Disturb	방해 금지 모드 전환
+Toggle Wi-Fi (Shizuku)	Wi-Fi 전환 (Shizuku)
+Toggle Bluetooth (Shizuku)	Bluetooth 전환 (Shizuku)
+Toggle Hotspot (Shizuku)	핫스팟 전환 (Shizuku)
+Run shell command (Shizuku)	셸 명령 실행 (Shizuku)
+Command (supports %VAR variables)	명령 (%VAR 변수 지원)
+No actions	작업 없음
+{0} + {1} more	{0} + {1}개 더
+Bedtime Quiet Mode (23:00)	취침 조용한 모드 (23:00)
+Bedtime mode enabled at %TIME	%TIME에 취침 모드 활성화됨
+Freeze social apps when I sleep	잘 때 소셜 앱 동결
+NFC: Car Dock Mode	NFC: 차량 도크 모드
+Car mode enabled	차량 모드 활성화됨
+NFC: Nightstand Sleep Mode	NFC: 침대 옆 수면 모드
+Shake to Toggle Flashlight	흔들어서 손전등 전환
+Home Wi-Fi (Ringer Normal, Data Off)	집 Wi-Fi (벨소리 보통, 데이터 끄기)
+Home	집
+College Wi-Fi (Vibrate & DND)	학교 Wi-Fi (진동 및 DND)
+College	학교
+YouTube Comfort (Long Timeout)	YouTube 편안한 모드 (긴 화면 시간 초과)
+Notification → ntfy Webhook	알림 → ntfy 웹훅
+Hotspot Auto-Off (15 min)	핫스팟 자동 끄기 (15분)
+Night Routine	야간 루틴
+Battery Overheat Alert (>42°C)	배터리 과열 경고 (>42°C)
+Battery temperature high (%TEMP°C)	배터리 온도 높음 (%TEMP°C)
+Headphones Music Ready	헤드폰 음악 준비 완료
+Battery 80% Charge Alert	배터리 80% 충전 알림
+Battery reached %BATTERY% — unplug to protect battery health	배터리가 %BATTERY%에 도달했습니다 — 배터리 수명 보호를 위해 분리하세요
+Low Battery Power Saver (<20%)	저배터리 절전 모드 (<20%)
+Power saver enabled at %BATTERY%	%BATTERY%에서 절전 모드 활성화됨
+Screen Off Cleanup	화면 꺼짐 정리
+Desk Tag — Focus Mode	책상 태그 — 집중 모드
+Bedside Tag — Sleep	침대 옆 태그 — 수면
+Car Mount — Drive Mode	차량 거치대 — 운전 모드
+Front Door — Home Entry	현관문 — 귀가
+Gym Locker — Workout	헬스장 사물함 — 운동
+Guest Tag — Share Wi-Fi	게스트 태그 — Wi-Fi 공유
+Continue	계속
+Stop flow	플로우 중지
+Retry, then continue	재시도 후 계속
+Log it and carry on	기록하고 계속 진행
+Stop the flow	플로우 중지
+Retry up to {0} more time(s), then carry on	최대 {0}회 더 재시도한 후 계속 진행
+Shizuku is not running	Shizuku가 실행 중이 아닙니다
+The Spectra accessibility service is not enabled	Spectra 접근성 서비스가 활성화되지 않았습니다
+Stopped by STOP_FLOW	STOP_FLOW에 의해 중지됨
+Completed {0} step(s)	{0}단계 완료됨
+skipped	건너뜀
+failed	실패
+ (+{0} more)	 (+{0}개 더)
+Step {0} '{1}' {2}{3}{4}	{0}단계 '{1}' {2}{3}{4}
+{0}. Flow stopped.	{0}. 플로우가 중지되었습니다.
+NFC tag read: {0}	NFC 태그 읽음: {0}
+Screen	화면
+Needs Shizuku	Shizuku 필요
+No data	데이터 없음
+Measuring…	측정 중…
+Live FPS Monitor	실시간 FPS 모니터
+Live FPS Monitor active	실시간 FPS 모니터 활성
+Tap Turn Off to hide the floating FPS overlay	플로팅 FPS 오버레이를 숨기려면 끄기를 탭하세요
+Turn Off	끄기
+Protected: Spectra add-on	보호됨: Spectra 애드온
+Protected: current default app (dialer, SMS or assistant)	보호됨: 현재 기본 앱 (전화, SMS 또는 어시스턴트)
+Shizuku or ADB is not ready	Shizuku 또는 ADB가 준비되지 않았습니다
+force-stop failed	강제 종료 실패
+Frozen	동결됨
+Unfrozen	동결 해제됨
+Connection lost, batch stopped	연결이 끊어져 일괄 작업이 중지되었습니다
+frozen	동결됨
+Unfreeze & open {0}	{0} 동결 해제 및 열기
+Freeze {0}	{0} 동결
+Froze {0}	{0} 동결됨
+No group	그룹 없음
+Failed to start hotspot across all strategies	모든 방법으로 핫스팟을 시작하지 못했습니다
+Failed to stop hotspot across all strategies	모든 방법으로 핫스팟을 중지하지 못했습니다
+{0} failed unlock attempts	잠금 해제 시도 {0}회 실패
+Intruder Selfie is on	침입자 셀카 켜짐
+Tap to re-arm Intruder Selfie	침입자 셀카를 다시 활성화하려면 탭하세요
+Until I turn it off (max 2 h)	끌 때까지 (최대 2시간)
+1 hour	1시간
+2 hours	2시간
+Keep Screen On — Duration	화면 켜짐 유지 — 시간
+Tap to enable	활성화하려면 탭하세요
+Active — up to 2h	활성 — 최대 2시간
+Active — {0}m	활성 — {0}분
+Active — {0}h	활성 — {0}시간
+Insecure download URL	안전하지 않은 다운로드 URL
+Invalid APK package	잘못된 APK 패키지
+Unexpected package: {0}	예상치 못한 패키지: {0}
+Add-on APK version ({0}) is outdated	애드온 APK 버전({0})이 오래되었습니다
+Cannot verify main app signature	메인 앱 서명을 확인할 수 없습니다
+Add-on signing certificate does not match Spectra	애드온 서명 인증서가 Spectra와 일치하지 않습니다
+Could not start installer	설치 프로그램을 시작할 수 없습니다
+Installation cancelled	설치가 취소되었습니다
+Installation failed ({0})	설치 실패 ({0})
+Widget Drawer	위젯 서랍
+Close drawer	서랍 닫기
+No drawer widgets added yet.\nAdd widgets in Lock Screen Widgets settings.	아직 추가된 서랍 위젯이 없습니다.\n잠금 화면 위젯 설정에서 위젯을 추가하세요.
+Drag to move · {0}dp	드래그하여 이동 · {0}dp
+Narrower	좁게
+Wider	넓게
+Lock frame	프레임 잠금
+Done	완료
+Now Playing	지금 재생 중
+Tap play	재생을 탭하세요
+Pixel Media	Pixel 미디어
+None set	설정 안 됨
+Quick Note	빠른 메모
+Tap to jot…	탭하여 메모…
+Drawer	서랍
+Tap to interact	탭하여 상호작용
+Widget unavailable	위젯을 사용할 수 없음
+Allow	허용
+Ignore	무시
+Deny	거부
+Music Leveler Active	음악 레벨러 활성
+Visualizing audio levels	오디오 레벨 시각화 중
+Snooze 15 min	15분 다시 알림
+Snooze 1 hour	1시간 다시 알림
+Snooze 4 hours	4시간 다시 알림
+Could not apply rule to {0}	{0}에 규칙을 적용할 수 없습니다
+Could not save history	기록을 저장할 수 없습니다
+Failed to update disable_window_blurs	disable_window_blurs를 업데이트하지 못했습니다
+OLED Pixel Saver	OLED 픽셀 세이버
+Keeps the AMOLED subpixel saver overlay active	AMOLED 서브픽셀 세이버 오버레이를 활성 상태로 유지합니다
+OLED Pixel Saver Active	OLED 픽셀 세이버 활성
+Subpixel grid is active to reduce OLED power draw.	OLED 전력 소모를 줄이기 위해 서브픽셀 그리드가 활성화되어 있습니다.
+Share screenshot	스크린샷 공유
+Share	공유
+Duress PIN entered in Fake Shutdown	가짜 종료에서 강압 PIN이 입력되었습니다
+Incorrect PIN	잘못된 PIN
+Exit Fake Shutdown	가짜 종료 종료
+Power off	전원 끄기
+Tap again to turn off your phone	휴대전화를 끄려면 다시 탭하세요
+Test mode · auto-exits in 3 min	테스트 모드 · 3분 후 자동 종료
+Powering off…	전원 끄는 중…
+Powering off	전원 끄는 중
+0% · Shutting down…	0% · 종료 중…
+Enter PIN to exit	종료하려면 PIN을 입력하세요
+Biometric	생체 인식
+Backspace	백스페이스
+accessibility service is off	접근성 서비스가 꺼져 있음
+no Shizuku or root	Shizuku 또는 루트 없음
+This screen is protected, so the menu uses a plain dim background.	이 화면은 보호되어 있어 메뉴에 단순 어두운 배경이 사용됩니다.
+Could not blur the background ({0}). Using a plain dim instead.	배경을 흐리게 할 수 없습니다({0}). 대신 단순 어두운 배경을 사용합니다.
+screenshot decode failed	스크린샷 디코딩 실패
+accessibility screenshot error {0}	접근성 스크린샷 오류 {0}
+accessibility screenshot unavailable	접근성 스크린샷을 사용할 수 없음
+shell screencap failed	셸 screencap 실패
+Could not show the power menu: {0}	전원 메뉴를 표시할 수 없습니다: {0}
+window was refused	창이 거부됨
+System power menu	시스템 전원 메뉴
+Power off?	전원을 끄시겠습니까?
+Restart?	다시 시작하시겠습니까?
+Your phone will shut down.	휴대전화가 종료됩니다.
+Your phone will restart now.	휴대전화가 지금 다시 시작됩니다.
+Restart	다시 시작
+Lock needs Shizuku (start it and grant access) or root	잠금에는 Shizuku(실행 및 권한 부여) 또는 루트가 필요합니다
+Power off needs Shizuku (start it and grant access) or root	전원 끄기에는 Shizuku(실행 및 권한 부여) 또는 루트가 필요합니다
+Restart needs Shizuku (start it and grant access) or root	다시 시작에는 Shizuku(실행 및 권한 부여) 또는 루트가 필요합니다
+The phone did not accept the command{0}	휴대전화가 명령을 수락하지 않았습니다{0}
+No dialer app found to open the emergency dialer	긴급 전화 다이얼러를 열 전화 앱을 찾을 수 없습니다
+Turn on the Spectra accessibility service or allow "Display over other apps" to show the power menu.	전원 메뉴를 표시하려면 Spectra 접근성 서비스를 켜거나 "다른 앱 위에 표시"를 허용하세요.
+Could not start the power menu: {0}	전원 메뉴를 시작할 수 없습니다: {0}
+not set	설정되지 않음
+Turn on the Spectra accessibility service first. Cover system menu cannot work without it.	먼저 Spectra 접근성 서비스를 켜세요. 접근성 서비스 없이는 시스템 메뉴 덮기 기능을 사용할 수 없습니다.
+Cover system menu is on.	시스템 메뉴 덮기가 켜져 있습니다.
+Cover system menu is on, but Spectra has not learned your phone's power dialog yet. Use "Learn power dialog" below.	시스템 메뉴 덮기가 켜져 있지만 Spectra가 아직 휴대전화의 전원 대화상자를 학습하지 못했습니다. 아래의 "전원 대화상자 학습"을 사용하세요.
+Power menu trigger is off. The system power menu is unchanged.	전원 메뉴 트리거가 꺼져 있습니다. 시스템 전원 메뉴가 변경되지 않았습니다.
+Assistant mode needs Shizuku (running, with access granted) or root to change the power button setting. Nothing was changed.	어시스턴트 모드에서는 전원 버튼 설정을 변경하기 위해 Shizuku(실행 중이며 권한 허용됨) 또는 루트 권한이 필요합니다. 아무것도 변경되지 않았습니다.
+Could not read the current power button setting, so it was left alone.	현재 전원 버튼 설정을 읽을 수 없어 그대로 유지했습니다.
+The phone refused to change the power button setting. Nothing was changed.	휴대전화가 전원 버튼 설정 변경을 거부했습니다. 아무것도 변경되지 않았습니다.
+This phone ignored the power button setting (it still reads {0}). Assistant mode cannot work here. Try Cover system menu instead.	이 휴대전화는 전원 버튼 설정을 무시했습니다(여전히 {0}(으)로 읽힘). 여기서는 어시스턴트 모드를 사용할 수 없습니다. 대신 시스템 메뉴 덮기를 사용해 보세요.
+Assistant mode is on. Long-press the power button to test it.	어시스턴트 모드가 켜져 있습니다. 전원 버튼을 길게 눌러 테스트해 보세요.
+Power button is set to the assistant action. Now pick Spectra as your default digital assistant (setup card below), otherwise a long press opens your current assistant instead.	전원 버튼이 어시스턴트 동작으로 설정되었습니다. 이제 기본 디지털 어시스턴트로 Spectra를 선택하세요(아래 설정 카드). 그렇지 않으면 길게 누를 때 현재 어시스턴트가 열립니다.
+(remove the key)	(키 제거)
+Could not restore your original power button setting because Shizuku or root is not available. Start Shizuku and try again, or run: {0}	Shizuku 또는 루트 권한을 사용할 수 없어 원래 전원 버튼 설정을 복원할 수 없습니다. Shizuku를 시작하고 다시 시도하거나 다음 명령을 실행하세요: {0}
+Could not restore the original power button setting {0}. Try again, or run: {1}	원래 전원 버튼 설정 {0}을(를) 복원할 수 없습니다. 다시 시도하거나 다음 명령을 실행하세요: {1}
+The phone did not keep the restored power button setting (reads {0}). Run: {1}	휴대전화가 복원된 전원 버튼 설정을 유지하지 못했습니다({0}(으)로 읽힘). 다음 명령을 실행하세요: {1}
+Could not read usage events	사용 기록 이벤트를 읽을 수 없습니다
+Shizuku is not running or permission is not granted	Shizuku가 실행 중이 아니거나 권한이 허용되지 않았습니다
+Property reads back as '{0}' after applying {1}	{1} 적용 후 속성이 '{0}'(으)로 읽힙니다
+Matrix Rain	매트릭스 레인
+Floating Orbs	부유하는 오브
+Deep Space	깊은 우주
+Ocean Wave	오션 웨이브
+Percent	백분율
+Thin	얇게
+Light	가늘게
+Bold	굵게
+Breathe	숨쉬기
+Static	고정
+Your phone was unplugged while locked.	잠긴 상태에서 휴대전화 충전 케이블이 분리되었습니다.
+Could not play alarm	알람을 재생할 수 없습니다
+Enhanced open	향상된 개방형(OWE)
+Not supported (enterprise/WEP)	지원되지 않음(엔터프라이즈/WEP)
+5G SA only	5G SA 전용
+4G only	4G 전용
+Shizuku command could not run	Shizuku 명령을 실행할 수 없습니다
+Could not read the mode back	모드를 다시 읽을 수 없습니다
+saved network not restored: Shizuku unavailable	저장된 네트워크가 복원되지 않음: Shizuku를 사용할 수 없음
+Locked · {0}	잠김 · {0}
+Locked · waiting for Android to switch	잠김 · Android 전환 대기 중
+Locked · not connected	잠김 · 연결되지 않음
+Fallback · normal Wi-Fi	대체 · 일반 Wi-Fi
+Starting	시작 중
+password rejected for {0}	{0}의 비밀번호가 거부됨
+Starting…	시작 중…
+Lock turned off: Android didn't let BandLock run in the background. Open BandLock to turn it on again.	잠금이 꺼졌습니다: Android가 BandLock의 백그라운드 실행을 허용하지 않았습니다. BandLock을 열어 다시 켜세요.
+No networks	네트워크 없음
+Signal Lock status	신호 잠금 상태
+Signal Lock alerts	신호 잠금 알림
+Signal Lock	신호 잠금
+Wrong password for {0}. Remove it and add it again.	{0}의 비밀번호가 잘못되었습니다. 제거한 뒤 다시 추가하세요.
+{0}: {1} not usable, using normal Wi-Fi for now.	{0}: {1}을(를) 사용할 수 없어 현재 일반 Wi-Fi를 사용 중입니다.
+Not running	실행 중이 아님
+Needs permission	권한 필요
+Ready	준비됨
+none	없음
+Battery is critically low{0}.	배터리가 매우 부족합니다{0}.
+Location: https://maps.google.com/?q={0},{1}	위치: https://maps.google.com/?q={0},{1}
+Last known location: https://maps.google.com/?q={0},{1}	마지막으로 확인된 위치: https://maps.google.com/?q={0},{1}
+Location: unavailable	위치: 사용할 수 없음
+EMERGENCY SOS from Spectra.	Spectra 긴급 SOS.
+EMERGENCY SOS from Spectra: {0}	Spectra 긴급 SOS: {0}
+SOS not sent	SOS 전송 실패
+Add an SOS contact in Privacy & Standby Guard.	개인정보 및 대기 가드에서 SOS 연락처를 추가하세요.
+SOS sent to {0} contact(s)	연락처 {0}곳에 SOS를 보냈습니다
+Send SOS now	지금 SOS 보내기
+Tap to send your emergency message.	탭하여 긴급 메시지를 보냅니다.
+SOS alert copied to clipboard	SOS 알림이 클립보드에 복사되었습니다
+SIM card removed	SIM 카드가 제거되었습니다
+Earpiece	수화기
+Wired Headset	유선 헤드셋
+Headphones	헤드폰
+Line Analog	아날로그 라인
+Line Digital	디지털 라인
+BT Call	BT 통화
+BT Audio	BT 오디오
+USB Audio	USB 오디오
+Telephony	전화 통신
+Aux	Aux
+Bus	버스
+Hearing Aid	보청기
+Remote Submix	원격 서브믹스
+BLE Audio	BLE 오디오
+Output {0}	출력 {0}
+SoundMaster Active	SoundMaster 활성
+Routing per-app audio streams	앱별 오디오 스트림 라우팅 중
+Brown Noise	브라운 노이즈
+Deep warm rumble for deep focus	깊은 집중을 위한 깊고 따뜻한 저음
+Pink Noise	핑크 노이즈
+Balanced natural rain-like masking	빗소리처럼 균형 잡힌 자연스러운 마스킹
+White Noise	화이트 노이즈
+Crisp full-spectrum sound masking	또렷한 전대역 사운드 마스킹
+40 Hz Gamma	40 Hz 감마
+Binaural 200/240 Hz alertness	바이노럴 200/240 Hz 집중력 향상
+10 Hz Alpha	10 Hz 알파
+Binaural 180/190 Hz calm flow	바이노럴 180/190 Hz 차분한 몰입
+4 Hz Theta	4 Hz 세타
+Binaural 140/144 Hz deep rest	바이노럴 140/144 Hz 깊은 휴식
+Lock Screen Studio	잠금 화면 스튜디오
+Notification Studio	알림 스튜디오
+Status Bar Studio	상태 표시줄 스튜디오
+Volume Studio	볼륨 스튜디오
+Gesture Studio	제스처 스튜디오
+Performance Studio	성능 스튜디오
+Multitasking Studio	멀티태스킹 스튜디오
+Theme Studio	테마 스튜디오
+All devices	모든 기기
+Battery percentage	배터리 잔량(%)
+Lock screen notifications	잠금 화면 알림
+Always-on display	Always-on display
+Lock and unlock sounds	잠금 및 잠금 해제 소리
+Pop-up notifications	팝업 알림
+Notification badges	알림 배지
+Touch sounds	터치음
+Touch vibration	터치 진동
+Show taps	터치 표시
+Animation speed	애니메이션 속도
+Fast	빠름
+Refresh rate	화면 주사율
+Clock seconds	시계 초 표시
+Hide status bar icons	상태 표시줄 아이콘 숨기기
+All three	세 가지 모두
+Extra brightness	더 밝게
+Motion smoothness	부드러운 모션
+Standard	일반
+High	높음
+Enhanced CPU responsiveness	CPU 응답성 향상
+Modes	모드
+Battery saver	절전 모드
+Battery saver (old)	절전 모드(구버전)
+Screen cast	화면 전송
+Microphone access	마이크 액세스
+QR code scanner	QR 코드 스캐너
+Work apps	업무용 앱
+Data saver	데이터 절약 모드
+Location (old)	위치(구버전)
+Data saver (old)	데이터 절약 모드(구버전)
+User switcher	사용자 전환
+Re-applied {0} of {1} kept settings	유지 설정 {1}개 중 {0}개 다시 적용됨
+ after a SystemUI restart	 (SystemUI 재시작 후)
+. Failed: 	. 실패: 
+Other	기타
+Status bar	상태 표시줄
+Quick Settings	빠른 설정
+UI & gestures	UI 및 제스처
+Developer	개발자
+Cellular & SMS	셀룰러 및 SMS
+Tethering	테더링
+Airplane-mode radios	비행기 탑승 모드 무선 장치
+Storage	저장공간
+Power & night mode	전원 및 야간 모드
+Needs Android API {0} or newer (this phone is API {1}).	Android API {0} 이상이 필요합니다(현재 휴대전화: API {1}).
+Removed after Android API {0}; this phone (API {1}) ignores it.	Android API {0} 이후 제거됨; 이 휴대전화(API {1})에서는 무시됩니다.
+Only works on {0}; this phone is {1}.	{0}에서만 작동합니다(현재 휴대전화: {1}).
+Clock	시계
+Mobile signal	모바일 신호
+Rotation	회전
+Sensors off	센서 끄기
+Speakerphone	스피커폰
+Volume / vibrate	볼륨 / 진동
+Pick which icons SystemUI hides	SystemUI가 숨길 아이콘 선택
+Samsung and some OEM skins ignore part or all of this list.	삼성 및 일부 제조사 UI는 이 목록의 일부 또는 전체를 무시합니다.
+Show seconds in the status bar clock	상태 표시줄 시계에 초 표시
+Pixel/AOSP. Many OEM clocks ignore it.	Pixel/AOSP 전용. 많은 제조사 시계에서는 무시됩니다.
+Show the battery percent next to the icon	아이콘 옆에 배터리 잔량(%) 표시
+Clock position (One UI)	시계 위치 (One UI)
+Move the status bar clock	상태 표시줄 시계 이동
+Left	왼쪽
+Middle	가운데
+Right	오른쪽
+Quick Settings tiles	빠른 설정 타일
+Reorder, add or remove system tiles, including app tiles	앱 타일을 포함한 시스템 타일 순서 변경, 추가 또는 제거
+Samsung, Xiaomi and ColorOS keep their own tile lists and may override this.	삼성, 샤오미 및 ColorOS는 자체 타일 목록을 유지하며 이 설정을 덮어쓸 수 있습니다.
+Header tile count	헤더 타일 개수
+Tiles in the collapsed Quick Settings row	접힌 빠른 설정 줄에 표시할 타일 수
+Older AOSP builds read this; Android 13+ Pixel layouts mostly ignore it.	구형 AOSP 빌드에서 사용되며 Android 13+ Pixel 레이아웃에서는 대부분 무시됩니다.
+Fancy expand animation	화려한 펼침 애니메이션
+Animated tile movement when pulling down	아래로 내릴 때 타일 이동 애니메이션 표시
+Move whole rows	전체 행 이동
+Header animation moves full rows of tiles	헤더 애니메이션에서 타일을 전체 행 단위로 이동
+Tile rows (One UI)	타일 행 (One UI)
+Rows of tiles in the expanded panel	펼친 패널의 타일 행 수
+Tile columns (One UI)	타일 열 (One UI)
+Columns of tiles in the expanded panel	펼친 패널의 타일 열 수
+Heads-up notifications	헤드업 알림
+Pop-up banners for new notifications	새 알림용 팝업 배너
+Heads-up snooze length	헤드업 다시 알림 시간
+How long a swiped-up banner stays snoozed	위로 밀어 숨긴 배너가 다시 알림 상태인 시간
+Full Do Not Disturb panel	전체 방해 금지 패널
+Show the detailed DND options in the volume dialog	볼륨 대화상자에 상세 DND 옵션 표시
+Notification snooze times	알림 다시 알림 시간
+Format: default=60,options_array=15:30:60:120 (minutes)	형식: default=60,options_array=15:30:60:120 (분)
+Screen timeout	화면 자동 꺼짐 시간
+Turn the screen off after	다음 시간 후 화면 끄기
+15 seconds	15초
+30 seconds	30초
+1 minute	1분
+2 minutes	2분
+5 minutes	5분
+10 minutes	10분
+30 minutes	30분
+Lock after screen off	화면 꺼짐 후 잠금
+Delay before the phone locks	휴대전화가 잠기기 전 지연 시간
+Immediately	즉시
+5 seconds	5초
+Battery saver trigger	절전 모드 자동 켜짐 기준
+Auto battery saver at this level (0 = off)	이 수준에서 절전 모드 자동 켜짐 (0 = 끄기)
+Font scale	글꼴 크기 비율
+System text size beyond the Settings presets	설정 프리셋을 벗어난 시스템 텍스트 크기
+Locked rotation	잠긴 회전 방향
+Orientation used when auto-rotate is off	자동 회전이 꺼졌을 때 사용할 화면 방향
+Portrait	세로
+Landscape	가로
+Upside down	상하 반전
+Reverse landscape	역방향 가로
+Show touches	터치 위치 표시
+Draw a dot where you touch	터치하는 위치에 점 표시
+Brightness level	밝기 수준
+Manual brightness (turns adaptive off on some phones)	수동 밝기(일부 휴대전화에서는 자동 밝기가 꺼짐)
+Some OEMs use a wider range (up to 4095) and clamp this value.	일부 제조사는 더 넓은 범위(최대 4095)를 사용하며 이 값을 제한합니다.
+Long-press delay	길게 누르기 지연 시간
+Time before a press counts as long-press	길게 누르기로 인식되기까지의 시간
+Back gesture width (left)	뒤로 가기 제스처 너비 (왼쪽)
+Sensitivity of the left edge	왼쪽 가장자리 민감도
+Pixel/AOSP gesture navigation only.	Pixel/AOSP 제스처 탐색 전용.
+Back gesture width (right)	뒤로 가기 제스처 너비 (오른쪽)
+Sensitivity of the right edge	오른쪽 가장자리 민감도
+New Internet panel flag	새 인터넷 패널 플래그
+settings_provider_model feature flag	settings_provider_model 기능 플래그
+Window animation scale	창 애니메이션 배율
+Transition animation scale	전환 애니메이션 배율
+Animator duration scale	애니메이터 길이 배율
+Safe headphone volume warning	안전 헤드폰 볼륨 경고
+State of the loud-volume warning	큰 소리 볼륨 경고 상태
+Inactive (warn again later)	비활성 (나중에 다시 경고)
+Regions with hearing rules (EU) re-arm it after reboot or 20 h of listening.	청력 보호 규정이 있는 지역(EU)에서는 재부팅 또는 20시간 청취 후 다시 활성화됩니다.
+Freeform windows	자유 형식 창
+Allow apps in floating windows	플로팅 창에서 앱 실행 허용
+Default install location	기본 설치 위치
+Automatic	자동
+Internal	내부 저장소
+External / SD	외부 / SD 카드
+USB debugging	USB 디버깅
+Turning this off stops wireless ADB and Shizuku started by ADB	이 옵션을 끄면 무선 ADB와 ADB로 시작된 Shizuku가 중지됩니다
+Wireless debugging	무선 디버깅
+Turning this off cuts Spectra's own ADB link	이 옵션을 끄면 Spectra의 자체 ADB 연결이 끊어집니다
+Premium SMS confirmation	유료 SMS 확인
+Ask before sending to short codes	특수 번호로 보내기 전에 확인
+SMS send limit	SMS 전송 제한
+Messages allowed per interval before a warning	경고 전 구간당 허용되는 메시지 수
+SMS limit interval	SMS 제한 구간
+Require DUN APN	DUN APN 필요
+Carrier tethering APN check (0 lets tethering use your normal APN)	통신사 테더링 APN 확인(0으로 설정 시 일반 APN 사용)
+Many carriers enforce this on the network side; the switch may change nothing.	많은 통신사가 네트워크 측에서 이를 강제하므로 스위치를 바꿔도 변화가 없을 수 있습니다.
+Disable tethering offload	테더링 오프로드 비활성화
+Turn off hardware offload (fixes some hotspot drops)	하드웨어 오프로드 끄기(일부 핫스팟 끊김 해결)
+Radios turned off by airplane mode	비행기 탑승 모드에서 꺼지는 무선 장치
+Comma list: cell,bluetooth,wifi,nfc,wimax	쉼표로 구분: cell,bluetooth,wifi,nfc,wimax
+Radios you can re-enable in airplane mode	비행기 탑승 모드에서 다시 켤 수 있는 무선 장치
+Comma list	쉼표로 구분된 목록
+Low-storage warning	저장공간 부족 경고
+Warn when free space drops below this percent	남은 공간이 이 비율 미만으로 떨어지면 경고
+Stay awake while plugged in	충전 중 화면 켜짐 유지
+Any charger	모든 충전기
+Any charger or dock	모든 충전기 또는 독
+Dark theme mode	어두운 테마 모드
+Custom schedule	사용자 지정 일정
+Takes effect on the next UI-mode change or reboot on some phones.	일부 휴대전화에서는 다음 UI 모드 변경 또는 재부팅 시 적용됩니다.
+Left lock-screen shortcut	왼쪽 잠금 화면 바로가기
+Component name (pkg/cls)	구성요소 이름 (pkg/cls)
+Android 12+ replaced this with its own shortcut picker.	Android 12+에서는 자체 바로가기 선택기로 대체되었습니다.
+Right lock-screen shortcut	오른쪽 잠금 화면 바로가기
+Lock-screen shortcuts (One UI)	잠금 화면 바로가기 (One UI)
+Samsung shortcut string, e.g. pkg/cls;pkg/cls	삼성 바로가기 문자열(예: pkg/cls;pkg/cls)
+Android API	Android API
+Shizuku shell	Shizuku 셸
+Wireless ADB shell	무선 ADB 셸
+Root shell	루트 셸
+No access	권한 없음
+Applied via {0}	{0}(으)로 적용됨
+Your phone ignored it (now {0}, wanted {1})	휴대전화가 무시했습니다(현재 {0}, 요청값 {1})
+unexpected error	예기치 않은 오류
+invalid key name	잘못된 키 이름
+value too long	값이 너무 깁니다
+needs Shizuku, wireless ADB, root or WRITE_SECURE_SETTINGS for {0}/{1}	{0}/{1}에는 Shizuku, 무선 ADB, 루트 또는 WRITE_SECURE_SETTINGS가 필요합니다
+nothing to undo	실행 취소할 항목 없음
+no backup for this key	이 키에 대한 백업 없음
+Foreground Service	포그라운드 서비스
+Running	실행 중
+Foreground	포그라운드
+Service	서비스
+Perceptible	인지 가능
+Cached	캐시됨
+Background	백그라운드
+Could not revoke {0} from {1} yet	아직 {1}에서 {0} 권한을 취소할 수 없습니다
+Waiting for trial theme/font/wallpaper...	체험판 테마/글꼴/배경화면 대기 중...
+Applying on {0}	{0}에 적용 중
+Patched {0}	{0} 패치 완료
+Patch failed — check Shizuku permission	패치 실패 — Shizuku 권한을 확인하세요
+Trial	체험판
+Theme: {0}	테마: {0}
+Font: {0}	글꼴: {0}
+Live Wallpaper	라이브 배경화면
+Active Item	활성 항목
+Spectra Armed	Spectra 활성화됨
+Arm Spectra	Spectra 활성화
+Tap to set up Shizuku	탭하여 Shizuku 설정
+Volume Boost	볼륨 부스트
+Shake Torch	흔들어 손전등
+Twist Camera	돌려 카메라 열기
+Soundscapes	사운드스케이프
+Tap to play	탭하여 재생
+Couldn't change {0}	{0}을(를) 변경할 수 없습니다
+Mono Audio	모노 오디오
+Show Taps	터치 표시
+Tap to enter PiP	탭하여 PiP 모드 진입
+Clean Caches	캐시 정리
+Tap to trim	탭하여 정리
+Trimming…	정리 중…
+App caches trimmed	앱 캐시를 정리했습니다
+Cache trim failed	캐시 정리 실패
+Switching…	전환 중…
+Failed – tap to retry	실패 – 탭하여 다시 시도
+Vulkan · tap for OpenGL	Vulkan · 탭하여 OpenGL로 전환
+OpenGL · tap for Vulkan	OpenGL · 탭하여 Vulkan으로 전환
+System default · tap for Vulkan	시스템 기본 · 탭하여 Vulkan으로 전환
+GPU Renderer	GPU 렌더러
+Ask anything	무엇이든 물어보세요
+Could not save snapshot	스냅샷을 저장할 수 없습니다
+Before revert	되돌리기 전
+Universal PiP Remote	유니버설 PiP 리모컨
+Rewind	되감기
+Forward	앞으로 감기
+ Skip Ad	 광고 건너뛰기
+ Exit PiP	 PiP 종료
+Ringer silent	벨소리 무음
+Ringer vibrate	벨소리 진동
+Ringer normal	벨소리 일반
+Stop Live Caption	실시간 자막 중지
+Start Live Caption	실시간 자막 시작
+Open volume panel	볼륨 패널 열기
+Unavailable because ring is muted	벨소리가 음소거되어 사용할 수 없음
+Fewer options	옵션 접기
+More options	옵션 더 보기
+Show fewer options	옵션 적게 보기
+Show more options	옵션 더 보기
+Device Settings	기기 설정
+Live Caption	실시간 자막
+Settings	설정
+Wired	유선
+This phone	이 휴대전화
+Media output	미디어 출력
+Choose where audio plays	오디오 재생 기기 선택
+Pair new device	새 기기 연결
+Turn on the Spectra accessibility service to open the system power menu	시스템 전원 메뉴를 열려면 Spectra 접근성 서비스를 켜세요
+Previous track	이전 트랙
+Play or pause	재생 또는 일시정지
+Next track	다음 트랙
+DND on	DND 켜짐
+DND off	DND 꺼짐
+Per-app	앱별
+Sleep off	취침 꺼짐
+Sleep {0}m	취침 {0}분
+Sleep timer off	취침 타이머 꺼짐
+Media pauses in about {0} minutes	약 {0}분 후 미디어가 일시정지됩니다
+Wired headphones	유선 헤드폰
+Phone speaker	휴대전화 스피커
+Grant Do Not Disturb access to change this volume	이 볼륨을 변경하려면 방해 금지 접근 권한을 허용하세요
+Grant Do Not Disturb access for Silent mode	무음 모드를 사용하려면 방해 금지 접근 권한을 허용하세요
+Audio will play on	오디오 재생 기기
+Media	미디어
+Ring	벨소리
+Notification	알림
+Sound settings	소리 설정
+Enable M3E Volume Panel in Spectra first	먼저 Spectra에서 M3E 볼륨 패널을 활성화하세요
+Nearby user	근처 사용자
+Walkie Talkie message	워키토키 메시지
+Walkie Talkie	워키토키
+Walkie Talkie listening	워키토키 수신 대기 중
+Channel: {0}	채널: {0}
+TALK	말하기
+Hold to talk, drag to move	길게 눌러 말하기, 드래그하여 이동
+Spectra was updated to v{0}	Spectra가 v{0}(으)로 업데이트되었습니다
+Shizuku ready	Shizuku 준비됨
+Shizuku off	Shizuku 꺼짐
+Clean	정리
+Limit {0}%	제한 {0}%
+Cleaner	클리너
+Tasks	작업
+Sounds	소리
+Torch	손전등
+Spectra tools	Spectra 도구
+Action {0} failed	{0} 작업 실패
+Shizuku required to trim caches	캐시를 정리하려면 Shizuku가 필요합니다
+Quick Toggles	빠른 토글
+Status & Cache	상태 및 캐시
+Battery Ring	배터리 링
+Tool Launcher	도구 실행기
+App theme	앱 테마
+Cookie	쿠키
+Flower	꽃
+Clover	클로버
+Gem	보석
+Flip DND	DND 전환
+Widget update failed	위젯 업데이트 실패
+Wireless ADB	무선 ADB
+Wireless ADB is not connected	무선 ADB가 연결되어 있지 않습니다
+Command failed	명령 실패
+Dhizuku does not provide a shell backend	Dhizuku는 셸 백엔드를 제공하지 않습니다
+Remove all Google/work accounts and secondary users (including Private Space / app clones) before activation.	활성화하기 전에 모든 Google/업무 계정과 보조 사용자(비공개 공간 / 앱 클론 포함)를 제거하세요.
+Device-owner status persists across reboots and is difficult to undo without removing Dhizuku properly.	기기 소유자 상태는 재부팅 후에도 유지되며 Dhizuku를 올바르게 제거하지 않으면 되돌리기 어렵습니다.
+Some OEM devices report freezes or lost work profiles after activation — proceed only if you understand the risk.	일부 제조사 기기에서는 활성화 후 멈춤 또는 업무 프로필 손실이 보고되었습니다 — 위험을 이해한 경우에만 진행하세요.
+No shell-capable privilege backend is ready	셸을 지원하는 권한 백엔드가 준비되지 않았습니다
+⚠️ Motion Detected!	⚠️ 움직임 감지됨!
+Device was moved or tampered with.	기기가 움직였거나 조작되었습니다.
+Spectra Active	Spectra 활성
+Gesture & feature monitoring running	제스처 및 기능 모니터링 실행 중
+Click	클릭
+Classic Ring	클래식 벨소리
+Urgent	긴급
+Gentle Pulse	부드러운 펄스
+Short Tap	짧게 탭
+Long Press	길게 누르기
+Double Tap	두 번 탭
+Triple Tap	세 번 탭
+Heartbeat	심장 박동
+Double Heart	이중 심장 박동
+Rapid Fire	연사
+Slow Pulse	느린 펄스
+Escalating	점진적 상승
+Descending	점진적 하강
+Drumroll	드럼롤
+Tick Tock	똑딱
+Knock Knock	똑똑
+Buzz Buzz	윙윙
+Wave	물결
+Syncopated	싱코페이션
+Alarm Clock	알람 시계
+Incoming Call	수신 전화
+Military	군대식
+Morse Hi	모스 Hi
+Learned power dialog: {0} / {1}	학습된 전원 대화상자: {0} / {1}
+Power menu failed: {0}	전원 메뉴 실패: {0}
+Android refused to open the system power menu	Android가 시스템 전원 메뉴 열기를 거부했습니다
+Tick	틱
+Heavy Click	강한 클릭
+Double Click	더블 클릭
+Soft	부드러움
+Invalid package name: {0}	잘못된 패키지 이름: {0}
+Invalid hostname: {0}	잘못된 호스트 이름: {0}
+Accessibility Manager	접근성 관리자
+{0} of {1} services active	서비스 {1}개 중 {0}개 활성
+Refresh	새로고침
+Enforce Keep-Alive	연결 유지 강제 적용
+Restored {0} service(s)	서비스 {0}개를 복원했습니다
+All keep-alive services active	모든 연결 유지 서비스가 활성 상태입니다
+Grant WRITE_SECURE_SETTINGS or Shizuku first	먼저 WRITE_SECURE_SETTINGS 또는 Shizuku 권한을 허용하세요
+Keep-Alive	연결 유지
+Setup needed	설정 필요
+Enable accessibility service	접근성 서비스 활성화
+Needed to run back-tap actions	후면 탭 동작을 실행하는 데 필요합니다
+Gesture engine	제스처 엔진
+Enable Back Tap	후면 탭 활성화
+Tap sensitivity: {0}%	탭 민감도: {0}%
+Double tap action	두 번 탭 동작
+Triple tap action	세 번 탭 동작
+Contextual gates	상황별 제한
+Block when screen is off	화면이 꺼져 있을 때 차단
+Block during a call	통화 중 차단
+Block in pocket	주머니 안에서 차단
+Spectra backup saved	Spectra 백업이 저장되었습니다
+Backup failed: {0}	백업 실패: {0}
+Settings restored	설정이 복원되었습니다
+Restore failed: {0}	복원 실패: {0}
+Backup and setup	백업 및 설정
+Back up settings	설정 백업
+Save to a file	파일로 저장
+Restore settings	설정 복원
+Load from a file	파일에서 불러오기
+Copy ADB grant command	ADB 권한 부여 명령 복사
+Run it from a computer to grant permissions	컴퓨터에서 실행하여 권한을 부여하세요
+ADB command	ADB 명령
+Command copied	명령이 복사되었습니다
+Shake for Torch	흔들어 손전등 켜기
+Enable Shake Torch	흔들어 손전등 활성화
+Shake device to toggle flashlight	기기를 흔들어 손전등을 켜거나 끕니다
+Twist for Camera	돌려 카메라 열기
+Enable Twist Gesture	돌리기 제스처 활성화
+Double wrist twist opens camera	손목을 두 번 돌리면 카메라가 열립니다
+Gesture controls	제스처 제어
+Proximity Guard	근접 감지 가드
+Prevents accidental triggers	오작동 방지
+Sensitivity: {0}	민감도: {0}
+Threshold (lower is more sensitive)	임계값(낮을수록 민감함)
+Audio & Haptics	오디오 및 햅틱
+Music & Light	음악 및 조명
+Customization	맞춤설정
+Visuals	시각 효과
+System controls	시스템 제어
+Developer & Power	개발자 및 전원
+Requires Shizuku or ADB	Shizuku 또는 ADB 필요
+Overlay	오버레이
+Show floating FPS pill	플로팅 FPS 알약 표시
+Mixed Audio	혼합 오디오
+Shizuku required	Shizuku 필요
+Grant Shizuku permission	Shizuku 권한 허용
+Needed to change audio focus and mute apps	오디오 포커스를 변경하고 앱을 음소거하는 데 필요합니다
+Actions	작업
+Restore all	모두 복원
+Undo every mute and focus change	모든 음소거 및 포커스 변경 실행 취소
+SoundMaster is active	SoundMaster 활성 상태
+Do not unmute captured apps	캡처된 앱 음소거 해제 안 함
+Loading apps	앱 불러오는 중
+Muted	음소거됨
+Granted	허용됨
+Not granted. Tap to set up	허용되지 않음. 탭하여 설정
+Permissions	권한
+Post notifications	알림 게시
+Microphone	마이크
+Accessibility service	접근성 서비스
+Display over other apps	다른 앱 위에 표시
+Notification listener	알림 리스너
+Usage access	사용정보 접근
+Exact alarms	정확한 알람
+Appearance	화면 스타일
+Light theme	밝은 테마
+Dynamic colour	동적 색상
+Snow	스노우
+Live Actions	실시간 작업
+Status bar Live Updates instead of normal notifications	일반 알림 대신 상태 표시줄 실시간 업데이트 표시
+Block screenshots	스크린샷 차단
+Allow external automation	외부 자동화 허용
+Let Tasker and other apps trigger freeze and lock	Tasker 및 기타 앱이 중지 및 잠금을 트리거할 수 있도록 허용
+More	더 보기
+Back to Material 3	Material 3로 돌아가기
+All other settings are there for now	현재 나머지 모든 설정이 여기에 있습니다
+Sound effects	효과음
+Tap sounds	탭 소리
+Switch and slider sounds	스위치 및 슬라이더 소리
+Navigation sounds	탐색 소리
+Status sounds	상태 소리
+Expanded	펼침
+Collapsed	접힘
+Unpin	고정 해제
+Pin	고정
+Tile actions	타일 작업
+Undo	실행 취소
+Equalizer	이퀄라이저
+Equalizer presets	이퀄라이저 프리셋
+{0} band level	{0} 대역 레벨
+Off (0%)	끔 (0%)
+Mild (25%)	약함 (25%)
+Medium (50%)	중간 (50%)
+High (75%)	강함 (75%)
+Max (100%)	최대 (100%)
+Extra large	아주 크게
+Flat	플랫
+Bass Boost	베이스 부스트
+Treble	고음
+Volume Booster	볼륨 부스터
+{0}% boost active	{0}% 부스트 활성
+Enable Volume Booster	볼륨 부스터 사용
+Volume boost level {0} percent	볼륨 부스트 수준 {0}%
+Volume boost presets	볼륨 부스트 프리셋
+Ask AI	AI에게 질문
+Freeze	동결
+Clean cache	캐시 정리
+Quick actions	빠른 작업
+Flows	플로우
+Profiles	프로필
+Search	검색
+Christmas Gift	크리스마스 선물
+Use Aurora	Aurora 사용
+Keep my colours	내 색상 유지
+From Spectra to you: the new Aurora colours. They are yours to keep, and you can apply them any time from Settings.	Spectra가 드리는 선물: 새로운 Aurora 색상입니다. 언제든지 설정에서 적용할 수 있습니다.
+Stacked	스택형
+Side by side	나란히
+Peak	피크
+Freeform	프리폼
+Full screen	전체 화면
+Blur	블러
+Tue, 1 Dec · 22°	12월 1일 (화) · 22°
+{0}/3 protections active	보호 기능 {0}/3개 활성
+ • App Lock off	 • 앱 잠금 꺼짐
+ • No SOS contact	 • SOS 연락처 없음
+Security Health: Strong	보안 상태: 안전
+Security Health: {0}/3	보안 상태: {0}/3
+Shake, twist, tap and flip actions	흔들기, 비틀기, 탭 및 뒤집기 동작
+Equalizer, volume, sounds and vibration	이퀄라이저, 볼륨, 소리 및 진동
+Colors, blur, tiles and theme tools	색상, 블러, 타일 및 테마 도구
+Screensaver, media lab, PiP and dimming	화면 보호기, 미디어 랩, PiP 및 밝기 조절
+Productivity	생산성
+Flows, studio, freezer and notifications	플로우, 스튜디오, 동결 및 알림
+Cleaner, DPI, GPU, pixel saver and more	클리너, DPI, GPU, 픽셀 세이버 등
+Network	네트워크
+Wi-Fi, DNS, hotspot and signal	Wi-Fi, DNS, 핫스팟 및 신호
+Developer tools	개발자 도구
+Terminal, intents, patcher and Shizuku	터미널, 인텐트, 패처 및 Shizuku
+App & process control	앱 및 프로세스 제어
+Debloat, downgrade, kill and manage apps	기본 앱 제거, 다운그레이드, 종료 및 앱 관리
+Audit, quarantine and intruder alerts	감사, 격리 및 침입자 알림
+Communication	커뮤니케이션
+Fake calls	가짜 전화
+Sensors & info	센서 및 정보
+Battery, device info and benchmarks	배터리, 기기 정보 및 벤치마크
+Music & light	음악 및 조명
+Beat-reactive light and level bars	비트 반응형 조명 및 레벨 바
+1 tweak	트윅 1개
+Ask Spectra AI…	Spectra AI에게 질문…
+Send	전송
+Collapse {0}	{0} 접기
+Expand {0}	{0} 펼치기
+Crafted with Material 3 Expressive	Material 3 Expressive로 제작
+Unfavorite	즐겨찾기 해제
+Favorite	즐겨찾기
+More actions	추가 작업
+Studio	스튜디오
+Updates	업데이트
+Close search	검색 닫기
+Expressive	익스프레시브
+Impact	임팩트
+Airy	에어리
+Circle	원형
+Sunny	써니
+Ghostish	고스티시
+Square	사각형
+Cookie 4-Sided	4면 쿠키
+Cookie 7-Sided	7면 쿠키
+Cookie 9-Sided	9면 쿠키
+Cookie 12-Sided	12면 쿠키
+Clover 4-Leaf	네잎클로버
+Clover 8-Leaf	팔잎클로버
+Soft Burst	소프트 버스트
+Puffy	퍼피
+Puffy Diamond	퍼피 다이아몬드
+Burst	버스트
+Slanted	기울어진 사각형
+Arch	아치
+Very Sunny	베리 써니
+Pentagon	오각형
+Diamond	다이아몬드
+Tonal Spot	토널 스팟
+Vibrant	비브런트
+Search…	검색…
+Pick Accent Color	강조 색상 선택
+Apply	적용
+Full Picker	전체 선택기
+Auto (Best)	자동 (최적)
+In-App	인앱
+Category	카테고리
+Toggle & Keep-Alive	전환 및 유지
+Enable or disable any Accessibility Service via WRITE_SECURE_SETTINGS or Shizuku, and pin services to Keep-Alive.	WRITE_SECURE_SETTINGS 또는 Shizuku를 통해 접근성 서비스를 켜거나 끄고 유지 목록에 고정합니다.
+ Enforce Keep-Alive ({0})	 유지 강제 적용 ({0})
+Installed Services	설치된 서비스
+No accessibility services found.	설치된 접근성 서비스가 없습니다.
+Keep-Alive On	유지 켜짐
+Pin Keep-Alive	유지 고정
+That activity is no longer installed	해당 액티비티가 더 이상 설치되어 있지 않습니다
+Activity Studio	액티비티 스튜디오
+Launch any activity, even hidden ones	숨겨진 액티비티까지 모두 실행
+Private activities need Shizuku	비공개 액티비티는 Shizuku가 필요합니다
+Public ones launch without it.	공개 액티비티는 Shizuku 없이 실행됩니다.
+Grant	권한 허용
+Favorites	즐겨찾기
+Recents	최근 항목
+Private · 	비공개 · 
+Launch	실행
+Show system apps	시스템 앱 표시
+Nothing here yet.	아직 항목이 없습니다.
+Confirm the shortcut on your home screen	홈 화면에서 바로가기를 확인하세요
+Your launcher does not support this	사용 중인 런처에서 지원하지 않습니다
+Activity	액티비티
+Copied	복사됨
+Share launch command	실행 명령 공유
+Shortcut name	바로가기 이름
+Action	작업
+Data URI	데이터 URI
+MIME type	MIME 유형
+Extras: key=value, int:/long:/bool:	추가 정보: key=value, int:/long:/bool:
+Shortcut	바로가기
+Copy name	이름 복사
+Share command	명령 공유
+Free up storage	저장 공간 확보
+Which apps use the most space?	저장 공간을 가장 많이 사용하는 앱은?
+Clear app caches safely	앱 캐시를 안전하게 정리해 줘
+What drains my battery?	배터리를 소모하는 원인은?
+Which apps run in the background?	백그라운드에서 실행 중인 앱은?
+Suggest battery-saving tweaks	배터리 절약 트윅 추천
+Freeze apps I don't use	자주 안 쓰는 앱 동결
+List apps I haven't opened in a while	오랫동안 열지 않은 앱 목록
+Which apps have risky permissions?	위험한 권한이 있는 앱은?
+Make animations faster	애니메이션을 더 빠르게 해 줘
+Show my display settings	디스플레이 설정 보기
+Suggest a smoother display setup	더 부드러운 디스플레이 설정 추천
+Give me a device health summary	기기 상태 요약해 줘
+How much RAM is free?	사용 가능한 RAM은 얼마야?
+What Android version and patch am I on?	현재 Android 버전과 보안 패치는?
+Thinking…	생각 중…
+Reading your device…	기기 정보 읽는 중…
+Checking settings…	설정 확인 중…
+Putting it together…	내용 정리 중…
+Action log	작업 로그
+AI settings	AI 설정
+End trusted session	신뢰 세션 종료
+Ended by you	사용자가 종료함
+Trust	신뢰
+Start trusted session	신뢰 세션 시작
+Start trusted session?	신뢰 세션을 시작할까요?
+Start	시작
+Reversible actions run without asking until the session ends. Destructive actions always ask. The session ends on timer, when you leave the app, if Shizuku or ADB disconnects, or after 3 failed calls.	세션이 끝날 때까지 되돌릴 수 있는 작업은 확인 없이 실행됩니다. 되돌릴 수 없는 작업은 항상 확인합니다. 세션은 타이머 종료, 앱 이탈, Shizuku 또는 ADB 연결 해제, 3회 연속 실패 시 종료됩니다.
+Send chats to {0}?	대화를 {0}(으)로 전송할까요?
+I agree	동의합니다
+Your messages, and any device information the assistant reads for you, are sent to the provider you chose using your own API key. Spectra has no server in between. You can revoke this by clearing AI data.	메시지와 어시스턴트가 읽는 기기 정보는 본인의 API 키를 사용하여 선택한 제공업체로 전송됩니다. Spectra는 중간 서버를 운영하지 않습니다. AI 데이터를 삭제하여 언제든 철회할 수 있습니다.
+Add your API key to start.	시작하려면 API 키를 추가하세요.
+Add key	키 추가
+Shizuku isn't running. The assistant can chat, but can't read or change the system.	Shizuku가 실행 중이 아닙니다. 대화는 가능하지만 시스템을 읽거나 변경할 수 없습니다.
+Answer without tools	도구 없이 답변
+Change model	모델 변경
+Top up	충전
+Allow destructive action?	위험한 작업을 허용할까요?
+Allow this action?	이 작업을 허용할까요?
+Arguments: {0}	인수: {0}
+Allow once	한 번 허용
+No actions yet.	아직 작업이 없습니다.
+Undone.	실행 취소됨.
+Undo failed: {0}	실행 취소 실패: {0}
+Provider	제공업체
+API key	API 키
+Key saved	키 저장됨
+Encrypted on this device and excluded from backups	이 기기에 암호화되어 저장되며 백업에서 제외됩니다
+Remove key	키 삭제
+Could not remove the key.	키를 삭제할 수 없습니다.
+Replace key	키 변경
+Paste your key	API 키 붙여넣기
+Save	저장
+Get key	키 발급
+Model	모델
+Spectra AI needs a model with tool calling. Browse models to see which ones support it.	Spectra AI는 도구 호출을 지원하는 모델이 필요합니다. 모델 목록에서 지원 여부를 확인하세요.
+This model can't use tools, so Spectra AI can only chat with it	이 모델은 도구를 사용할 수 없어 대화만 가능합니다
+Selected	선택됨
+No models returned.	반환된 모델이 없습니다.
+Could not fetch models.	모델을 불러올 수 없습니다.
+Fetching…	불러오는 중…
+Browse models	모델 둘러보기
+Show {0}	{0} 보기
+Trust session	신뢰 세션
+Default duration	기본 지속 시간
+End when app goes to background	앱이 백그라운드로 이동하면 종료
+Access	접근 권한
+Full shell access	전체 셸 접근
+Lets the AI propose raw shell commands. Each one is checked against a denylist and needs your approval.	AI가 직접 셸 명령을 제안할 수 있습니다. 모든 명령은 차단 목록과 대조되며 사용자의 승인이 필요합니다.
+Share screen and notifications with AI	AI와 화면 및 알림 공유
+Off by default. Lets the AI read your screen and notifications, tap and type, and take screenshots (vision models). Content is sent to your provider.	기본적으로 꺼져 있습니다. AI가 화면과 알림을 읽고, 탭 및 입력, 스크린샷 촬영(비전 모델)을 할 수 있습니다. 내용은 선택한 제공업체로 전송됩니다.
+Data	데이터
+View action log	작업 로그 보기
+Recent tool calls, with undo where possible	최근 도구 호출 기록 (가능한 경우 실행 취소 가능)
+Clear chat	대화 지우기
+Clear all AI data	모든 AI 데이터 삭제
+Removes saved keys, settings and the action log	저장된 키, 설정 및 작업 로그를 삭제합니다
+Enable full shell access?	전체 셸 접근을 켤까요?
+The AI will be able to propose any shell command with Shizuku or ADB privileges. A wrong command can break your device or lose data. Every command is shown in full and needs your approval, even in a trusted session.	AI가 Shizuku 또는 ADB 권한으로 모든 셸 명령을 제안할 수 있게 됩니다. 잘못된 명령은 기기를 손상시키거나 데이터를 잃게 할 수 있습니다. 신뢰 세션에서도 모든 명령이 전체 표시되며 승인이 필요합니다.
+Are you sure?	정말 계속할까요?
+Enable shell access	셸 접근 켜기
+Spectra blocks the most dangerous commands, but no filter is perfect. Read every command on the approval card before you tap Allow, and deny anything you do not understand. You can turn this off at any time.	Spectra는 가장 위험한 명령을 차단하지만 어떤 필터도 완벽하지 않습니다. 허용을 누르기 전에 승인 카드의 모든 명령을 읽고 이해할 수 없는 명령은 거부하세요. 언제든지 끌 수 있습니다.
+Share screen with AI?	AI와 화면을 공유할까요?
+The AI will be able to read the text on your screen and your recent notifications, send screenshots, and tap or type in other apps. Everything it reads is sent to your chosen provider. It never taps inside Spectra, system dialogs or permission prompts. Do not enable this while sensitive content, such as banking or messages, is on screen.	AI가 화면의 텍스트와 최근 알림을 읽고, 스크린샷을 전송하며, 다른 앱에서 탭하거나 입력할 수 있습니다. 읽은 모든 내용은 선택한 제공업체로 전송됩니다. Spectra 내부, 시스템 대화상자, 권한 창은 탭하지 않습니다. 금융 정보나 메시지 등 민감한 내용이 화면에 있을 때는 켜지 마세요.
+Clear all AI data?	모든 AI 데이터를 삭제할까요?
+Saved API keys and every AI setting will be removed from this device.	저장된 API 키와 모든 AI 설정이 이 기기에서 삭제됩니다.
+Tools	도구
+Free	무료
+All	전체
+Works with Spectra AI	Spectra AI 지원
+Chat only	대화 전용
+Choose a model	모델 선택
+{0} · {1} models	{0} · 모델 {1}개
+{0} · {1} of {2} models	{0} · {2}개 중 {1}개
+Filter by name or ID	이름 또는 ID로 필터링
+No models match this filter.	필터와 일치하는 모델이 없습니다.
+CAMERA	카메라
+LOCATION	위치
+CONTACTS	연락처
+STORAGE	저장 공간
+MEDIA	미디어
+{0} · v{1} ({2} MB)\n\nPermissions ({3}, {4} sensitive):\n	{0} · v{1} ({2} MB)\n\n권한 ({3}개, 민감 {4}개):\n
+None declared	선언된 항목 없음
+Saved to Downloads/Spectra/	Downloads/Spectra/에 저장됨
+Failed to extract APK	APK 추출 실패
+Extract APK	APK 추출
+APK & Permission Auditor	APK 및 권한 감사 도구
+{0} user apps scanned	사용자 앱 {0}개 스캔됨
+APK Extractor & Auditor	APK 추출 및 감사 도구
+Audit sensitive permissions and export clean base APKs to Downloads/Spectra	민감한 권한을 검사하고 기본 APK를 Downloads/Spectra로 내보냅니다
+Filter apps by name or package…	앱 이름 또는 패키지로 필터링…
+Installed Apps ({0})	설치된 앱 ({0})
+{0} sensitive perms · {1} MB · v{2}	민감 권한 {0}개 · {1} MB · v{2}
+Inspect	검사
+Local Privacy Audit	로컬 개인정보 감사
+Apps are sorted by sensitive permission count (Camera, Mic, Location, Contacts, SMS). Tap Inspect to view permissions or export the APK.	앱은 민감한 권한 수(카메라, 마이크, 위치, 연락처, SMS) 순으로 정렬됩니다. 검사를 탭해 권한을 보거나 APK를 내보내세요.
+App Icon	앱 아이콘
+Launcher icon	런처 아이콘
+Seasonal icons	계절 아이콘
+Christmas 20 Dec–1 Jan, Winter 1–19 Dec & 2 Jan–end Feb	크리스마스 12월 20일–1월 1일, 겨울 12월 1–19일 및 1월 2일–2월 말
+Icons follow your Material You wallpaper colors. Turn on “Themed icons” in your launcher to use the monochrome style. Some launchers take a few seconds to refresh.	아이콘이 Material You 배경화면 색상을 따릅니다. 단색 스타일을 사용하려면 런처에서 "테마 아이콘"을 켜세요. 일부 런처는 반영까지 몇 초가 걸립니다.
+Hide changelog	변경 내역 숨기기
+Show changelog	변경 내역 보기
+This release came without notes.	이번 릴리스에는 별도의 노트가 없습니다.
+Check for updates	업데이트 확인
+v{0} · update available	v{0} · 업데이트 가능
+v{0} · up to date	v{0} · 최신 버전
+v{0} · downloading	v{0} · 다운로드 중
+v{0} · installing	v{0} · 설치 중
+v{0} · permission needed	v{0} · 권한 필요
+v{0} · couldn't update	v{0} · 업데이트 실패
+v{0} · checking…	v{0} · 확인 중…
+Update to v{0}	v{0}(으)로 업데이트
+Update now	지금 업데이트
+Downloading v{0}	v{0} 다운로드 중
+Installing v{0}	v{0} 설치 중
+Spectra will close and reopen when the update is done.	업데이트가 완료되면 Spectra가 닫혔다가 다시 열립니다.
+v{0} is downloaded and checked. Android needs your OK once before an app can install its own updates.	v{0} 다운로드 및 확인이 완료되었습니다. 앱이 자체 업데이트를 설치하려면 Android에서 한 번 허용해야 합니다.
+Update didn't finish	업데이트가 완료되지 않았습니다
+Try again	다시 시도
+You're on the latest version	최신 버전을 사용 중입니다
+What's new	새로운 기능
+What's in this version	이번 버전의 변경 사항
+Automatic updates	자동 업데이트
+Check automatically	자동 확인
+Look for new Spectra releases in the background	백그라운드에서 새 Spectra 버전을 확인합니다
+Install automatically	자동 설치
+Downloads and installs new versions silently with Shizuku	Shizuku로 새 버전을 조용히 다운로드하고 설치합니다
+Downloads new versions and installs them without opening a page	새 버전을 다운로드하고 별도 화면 없이 설치합니다
+Wi-Fi only	Wi-Fi 전용
+Don't download updates on mobile data	모바일 데이터로 업데이트를 다운로드하지 않습니다
+Join beta program	베타 프로그램 참여
+Receive early beta builds before stable release	정식 출시 전에 베타 빌드를 먼저 받습니다
+Check every	확인 주기
+How often Spectra looks for updates	Spectra가 업데이트를 확인하는 빈도
+Allow installing updates	업데이트 설치 허용
+Needed once so Spectra can replace itself	Spectra가 자체 업데이트를 설치하기 위해 한 번 필요합니다
+Join beta program?	베타 프로그램에 참여할까요?
+Beta builds include unfinished features and may be unstable.	베타 빌드에는 미완성 기능이 포함되어 있으며 불안정할 수 있습니다.
+If you leave the beta program later, Android cannot downgrade to an older stable version without uninstalling Spectra and losing your data. Back up your settings first.	나중에 베타 프로그램을 나가면 Spectra를 삭제하고 데이터를 잃지 않는 한 이전 정식 버전으로 다운그레이드할 수 없습니다. 먼저 설정을 백업하세요.
+Join beta	베타 참여
+ARCore installed	ARCore 설치됨
+Confirm the install in the system prompt	시스템 창에서 설치를 확인하세요
+Install failed: {0}	설치 실패: {0}
+ARCore Checker	ARCore 검사기
+ARCore checks & install	ARCore 확인 및 설치
+ARCore on this phone	이 기기의 ARCore
+Checking your hardware...	하드웨어 확인 중...
+Hardware is capable and ARCore is installed	하드웨어가 지원되며 ARCore가 설치되어 있습니다
+Hardware looks capable. ARCore is not installed	하드웨어가 지원되는 것으로 보입니다. ARCore가 설치되어 있지 않습니다
+Required hardware is missing. ARCore cannot work here	필수 하드웨어가 없습니다. 이 기기에서는 ARCore를 사용할 수 없습니다
+Checking	확인 중
+Capable	지원됨
+Not capable	지원되지 않음
+Device checks	기기 검사
+Install ARCore APK	ARCore APK 설치
+Pick an ARCore APK from your storage	저장소에서 ARCore APK 선택
+Remove current ARCore	현재 ARCore 제거
+Needed first if the new APK is signed differently	새 APK의 서명이 다를 경우 먼저 필요합니다
+Open Play Store page	Play 스토어 페이지 열기
+Official Google Play Services for AR	공식 Google Play AR 서비스
+Re-check	다시 확인
+Run the checks again	검사를 다시 실행합니다
+How this works	작동 방식
+Google decides which phones are supported with a list on its servers, and ADB or Shizuku cannot change it. If your hardware checks pass, an ARCore build that you choose and trust may run AR apps on a phone Google did not list. Spectra does not include or download ARCore. Results vary by phone and Google can block them. Silent removal needs Shizuku; otherwise Android asks you to confirm.	Google은 서버 목록으로 지원 기기를 결정하며 ADB나 Shizuku로는 변경할 수 없습니다. 하드웨어 검사를 통과하면 신뢰할 수 있는 ARCore 빌드를 통해 Google 목록에 없는 기기에서도 AR 앱이 작동할 수 있습니다. Spectra는 ARCore를 포함하거나 다운로드하지 않습니다. 결과는 기기마다 다를 수 있으며 Google이 차단할 수 있습니다. 무음 제거에는 Shizuku가 필요하며, 그렇지 않으면 Android가 확인을 요청합니다.
+Good	좋음
+Overheating	과열
+Dead	방전/고장
+Over Voltage	과전압
+Cold	저온
+Full	완충
+Discharging	방전 중
+Not Charging	충전 중 아님
+AC Adapter	AC 어댑터
+Unplugged	연결 해제됨
+{0} mAh remaining	{0} mAh 남음
+Battery Health	배터리 상태
+Health: {0} · {1}	상태: {0} · {1}
+Battery Details	배터리 세부 정보
+Charge Level	충전량
+Peak {0} W	최대 {0} W
+Maximum Capacity (Shizuku)	최대 용량 (Shizuku)
+Maximum Capacity	최대 용량
+Estimated battery health vs design	설계 용량 대비 추정 배터리 상태
+Kernel Nodes Restricted	커널 노드 제한됨
+Shizuku Recommended	Shizuku 권장
+This kernel does not expose charge_full / charge_full_design.	이 커널은 charge_full / charge_full_design을 노출하지 않습니다.
+Grant Shizuku permission to read kernel charge_full, design capacity, and cycle count.	커널 charge_full, 설계 용량 및 사이클 횟수를 읽으려면 Shizuku 권한을 허용하세요.
+OEM Battery Data	OEM 배터리 데이터
+OEM Data Unavailable	OEM 데이터 사용 불가
+Grant Shizuku to read full dumpsys battery diagnostics.	전체 dumpsys 배터리 진단을 읽으려면 Shizuku를 허용하세요.
+Keep Battery Healthy	배터리 건강 유지
+Stay between 20–80% charge, avoid overnight charging, and keep temperature below 35°C for maximum battery lifespan.	배터리 수명을 최대화하려면 충전량을 20–80%로 유지하고 밤새 충전을 피하며 온도를 35°C 이하로 유지하세요.
+Delete {0} items?	{0}개 항목을 삭제할까요?
+Freed {0} from {1} items	{1}개 항목에서 {0} 확보됨
+ ({0} could not be removed)	 ({0}개는 삭제할 수 없음)
+This permanently removes {0} of files. Review each group first if unsure; anything on your whitelist is skipped.	{0}의 파일이 영구적으로 삭제됩니다. 확실하지 않으면 각 그룹을 먼저 확인하세요. 화이트리스트 항목은 건너뜁니다.
+\n\nOrphaned app folders can hold saves or downloads of apps you removed earlier.	\n\n남은 앱 폴더에는 이전에 삭제한 앱의 저장 데이터나 다운로드 파일이 있을 수 있습니다.
+{0} items • {1}	{0}개 항목 • {1}
+Keep	유지
+Whitelist & custom rules	화이트리스트 및 사용자 지정 규칙
+/storage/emulated/0/DCIM or Backups	/storage/emulated/0/DCIM 또는 Backups
+Remove	제거
+Add to whitelist	화이트리스트에 추가
+Matched against the path inside shared storage	공유 저장소 내 경로와 일치시킴
+Invalid regex	잘못된 정규식
+Add rule	규칙 추가
+Cache Cleaner	캐시 클리너
+Clear app caches via Shizuku	Shizuku로 앱 캐시 정리
+Logs, temp files & leftovers	로그, 임시 파일 및 잔여 파일
+Search apps…	앱 검색…
+App cache	앱 캐시
+Junk files	정크 파일
+ • {0} failed	 • {0}개 실패
+Nothing was cleared	정리된 항목 없음
+{0} of cache	캐시 {0}
+{0} free of {1}	{1} 중 {0} 사용 가능
+Shizuku Ready	Shizuku 준비됨
+Shizuku Needed	Shizuku 필요
+Get Shizuku	Shizuku 설치
+Shizuku required to clean	정리하려면 Shizuku가 필요합니다
+Start Shizuku and grant Spectra permission. Sizes may be incomplete until Usage Access or Shizuku is available.	Shizuku를 시작하고 Spectra 권한을 허용하세요. 사용량 접근 또는 Shizuku를 사용할 수 있을 때까지 크기가 불완전할 수 있습니다.
+Clearing {0}/{1}…	정리 중 ({0}/{1})…
+Clearing…	정리 중…
+Clear {0} selected	선택한 {0}개 정리
+Clean all caches	모든 캐시 정리
+Clean status	정리 상태
+Clean finished	정리 완료
+With cache	캐시 있음
+User apps	사용자 앱
+System apps	시스템 앱
+Selection	선택
+Select all ({0} apps)	모두 선택 ({0}개 앱)
+{0} selected • leave empty to clean everything	{0}개 선택됨 • 비워 두면 모두 정리
+Scanning… {0} found	스캔 중… {0}개 발견
+{0} of junk	정크 {0}
+{0} items in {1} groups	{1}개 그룹에 {0}개 항목
+Logs, temp files, ad leftovers and empty folders	로그, 임시 파일, 광고 잔여 파일 및 빈 폴더
+Access needed	접근 권한 필요
+All files access	모든 파일 접근 권한
+Spectra needs it to find and remove junk on shared storage. Nothing is deleted until you confirm.	공유 저장소의 정크 파일을 찾고 삭제하려면 이 권한이 필요합니다. 확인하기 전에는 아무것도 삭제되지 않습니다.
+Rescan	다시 스캔
+Scan	스캔
+Cleaning…	정리 중…
+Clean {0}	{0} 정리
+Junk cleaned	정크 파일 정리됨
+Nothing to clean	정리할 항목 없음
+No junk matched your current rules.	현재 규칙과 일치하는 정크 파일이 없습니다.
+{0} items • {1} • tap to review	{0}개 항목 • {1} • 탭하여 검토
+What to scan	스캔 대상
+Protect paths, add your own regex rules	경로 보호, 사용자 지정 정규식 규칙 추가
+Automation	자동화
+Manual only	수동만
+Clean daily	매일 정리
+While idle and battery not low	유휴 상태이고 배터리가 부족하지 않을 때
+Clean weekly	매주 정리
+Also trim app caches	앱 캐시도 함께 정리
+Scheduled runs call trim-caches when Shizuku is on	Shizuku가 켜져 있으면 예약 실행 시 trim-caches 호출
+Clear clipboard after cleaning	정리 후 클립보드 지우기
+Android may ignore this while Spectra is in the background	Spectra가 백그라운드에 있으면 Android가 이를 무시할 수 있습니다
+{0} tweaks · {1}	트윅 {0}개 · {1}
+Now: {0}% · Limit: {1}%	현재: {0}% · 제한: {1}%
+Battery Health Guard	배터리 건강 보호
+UNPLUG NOW — Target {0}% reached	지금 충전기 분리 — 목표 {0}% 도달
+Armed at {0}%	{0}%에서 알림 대기 중
+Stop alarm	알람 중지
+Current Battery Level	현재 배터리 잔량
+Limit reached — unplug charger	제한 도달 — 충전기를 분리하세요
+Charging toward {0}%	{0}%까지 충전 중
+Enable Charge Limit Alarm	충전 제한 알람 사용
+Alarm + notification at set %	설정한 %에서 알람 및 알림
+50% – 100% (80% ideal)	50% – 100% (80% 권장)
+Repeat Alarm	알람 반복
+Keep playing until phone is unplugged	충전기를 분리할 때까지 계속 울림
+Alarm Sound	알람 소리
+Custom Ringtone	사용자 지정 벨소리
+Default alarm ringtone	기본 알람 벨소리
+Custom file	사용자 지정 파일
+Browse	찾아보기
+Reset Ringtone	벨소리 초기화
+Use system default alarm	시스템 기본 알람 사용
+Preview Alarm	알람 미리 듣기
+Send test notification and vibration	테스트 알림 및 진동 보내기
+Preview	미리 보기
+Charge Alarm Test	충전 알람 테스트
+This is how the alarm looks when battery hits the limit.	배터리가 제한에 도달하면 알람이 이렇게 표시됩니다.
+Battery Health Tip	배터리 건강 팁
+Keeping battery between 20–80% can almost double total battery lifespan. Charging to 100% regularly degrades capacity faster.	배터리를 20–80%로 유지하면 총 수명이 거의 두 배로 늘어납니다. 100%까지 자주 충전하면 용량이 더 빨리 줄어듭니다.
+Charging Animation	충전 애니메이션
+Expressive plug-in overlay	충전 연결 시 익스프레시브 오버레이
+Shows expressive animation when charger connects	충전기를 연결하면 애니메이션을 표시합니다
+Overlay Permission Required	오버레이 권한 필요
+Display Over Other Apps must be granted for the animation to appear.	애니메이션을 표시하려면 다른 앱 위에 표시 권한이 필요합니다.
+Live Preview	실시간 미리 보기
+Test on screen	화면에서 테스트
+Animation Controls	애니메이션 제어
+Enable Charging Animation	충전 애니메이션 사용
+Show animation overlay when charger is connected	충전기를 연결하면 애니메이션 오버레이를 표시합니다
+Display Duration	표시 시간
+0s = Until unplugged	0초 = 연결 해제 시까지
+Until unplugged	연결 해제 시까지
+Show Battery Percentage	배터리 잔량 표시
+Display current % inside the animation	애니메이션 안에 현재 % 표시
+Show Charging Details	충전 세부 정보 표시
+Charging speed, watts, time to full and temperature	충전 속도, 와트, 완충까지 남은 시간 및 온도
+Animation Style	애니메이션 스타일
+Animation Color	애니메이션 색상
+Use Dynamic Color	동적 색상 사용
+Match your wallpaper colors instead of a custom color	사용자 지정 색상 대신 배경화면 색상에 맞춤
+Behavior	동작
+Tap or Swipe Up to Dismiss	탭하거나 위로 스와이프하여 닫기
+Full-screen styles only. The Pill never blocks touches.	전체 화면 스타일에만 적용됩니다. 알약형은 터치를 차단하지 않습니다.
+Only When Screen Is On	화면이 켜져 있을 때만
+If you plug in with the screen off, show it when you wake the phone	화면이 꺼진 상태에서 연결하면 화면을 켤 때 표시
+Haptic Feedback	햅틱 피드백
+A short tick when the animation appears	애니메이션이 나타날 때 짧은 진동
+Show on Lock Screen	잠금 화면에 표시
+When the phone is locked, shows a full-screen version above the lock screen. It never unlocks the phone.	잠긴 상태에서 잠금 화면 위에 전체 화면 버전을 표시합니다. 잠금을 해제하지는 않습니다.
+Battery Impact	배터리 영향
+The animation runs briefly (default 4 seconds), stops when you unplug or turn the screen off, and uses minimal battery.	애니메이션은 짧게(기본 4초) 실행되며 충전기를 빼거나 화면을 끄면 중지되어 배터리를 거의 소모하지 않습니다.
+Classic	클래식
+Space	우주
+Ocean	바다
+SW	남서
+NW	북서
+Sensor Lab	센서 랩
+Orientation & Level	방향 및 수평계
+Level	수평
+Tilted	기울어짐
+High Interference	강한 간섭
+Moderate	보통
+No reading	측정값 없음
+3-Axis Magnetometer	3축 자력계
+Magnetic Field Strength ({0})	자기장 세기 ({0})
+Acoustic Decibel Meter	데시벨 측정기
+Live Sound Level (dB)	실시간 소음 수준 (dB)
+Tap to measure ambient noise	탭하여 주변 소음 측정
+Ambient Noise	주변 소음
+Calibration	보정
+Move your phone in a figure-8 pattern to calibrate. Keep away from metal objects for accurate readings.	보정하려면 기기를 8자 모양으로 움직이세요. 정확한 측정을 위해 금속 물체에서 멀리 떨어지세요.
+Android 15 Control Center	Android 15 제어 센터
+Android 17 Control Center	Android 17 제어 센터
+Live-blur quick settings that replace the system shade	시스템 알림창을 대체하는 실시간 블러 빠른 설정
+Accessibility Service Required	접근성 서비스 필요
+Hosts the overlay, detects the system shade and handles the Back gesture.	오버레이를 실행하고 시스템 알림창을 감지하며 뒤로 가기 제스처를 처리합니다.
+Open Control Center	제어 센터 열기
+Enable Control Center	제어 센터 사용
+Swipe down to open it instead of the system shade	시스템 알림창 대신 아래로 스와이프하여 열기
+Hide system shade (Shizuku)	시스템 알림창 숨기기 (Shizuku)
+Disables the stock shade while unlocked so it never flashes	잠금 해제 상태에서 기본 알림창이 깜빡이지 않도록 비활성화합니다
+Allow on Lock Screen	잠금 화면에서 허용
+Off keeps the system shade while the device is locked	끄면 기기가 잠겨 있을 때 시스템 알림창을 유지합니다
+Style	스타일
+Swipe Zone	스와이프 영역
+Side	측면
+Swipe down on the left half for notifications, on the right half for the Control Center.	왼쪽 절반을 아래로 스와이프하면 알림, 오른쪽 절반은 제어 센터가 열립니다.
+Split	분할
+Width {0}%	너비 {0}%
+Advanced & Diagnostics	고급 및 진단
+Edge zone tuning, Shizuku pass-through, and live debug stats	가장자리 영역 조정, Shizuku 패스스루 및 실시간 디버그 통계
+Cover System Quick Settings	시스템 빠른 설정 덮기
+Closes the system shade the moment it appears and opens this one	시스템 알림창이 나타나는 즉시 닫고 이 창을 엽니다
+Edge Swipe Zone	가장자리 스와이프 영역
+A thin strip at the top of the screen that follows your finger	손가락을 따라오는 화면 상단의 얇은 영역
+Pass-through touch (Shizuku)	패스스루 터치 (Shizuku)
+Reads top-edge pulls without an overlay; falls back to edge zone if unavailable	오버레이 없이 상단 가장자리 당기기를 감지합니다. 사용할 수 없으면 가장자리 영역으로 대체됩니다.
+Zone height {0}% of status bar	상태 표시줄의 {0}% 높이
+Shade keyword (optional)	알림창 키워드 (선택 사항)
+Only if your language or OEM labels the system shade differently	언어 또는 제조사가 시스템 알림창을 다르게 표시하는 경우에만 사용
+added	추가됨
+not added	추가되지 않음
+, unmapped={0}	, 매핑 안 됨={0}
+Theme	테마
+Live blur is enabled ({0}).	실시간 블러가 활성화되었습니다({0}).
+Window blur is disabled in system developer options, so a static blurred screenshot is used.	시스템 개발자 옵션에서 창 블러가 비활성화되어 있어 정적 블러 스크린샷을 사용합니다.
+Blur {0} dp	블러 {0} dp
+Dim {0}%	어둡기 {0}%
+Dynamic Monet Colors	동적 Monet 색상
+Follow your wallpaper colors	배경화면 색상 따르기
+Tick on taps, drags and reorder	탭, 드래그 및 순서 변경 시 진동
+Volume Slider	볼륨 슬라이더
+Show a media volume slider under brightness	밝기 아래에 미디어 볼륨 슬라이더 표시
+Media Card	미디어 카드
+Now playing with controls (needs notification access)	재생 중인 미디어 및 제어 버튼 (알림 접근 권한 필요)
+Custom Accent Color	사용자 지정 강조 색상
+Tile Permissions	타일 권한
+Shizuku / ADB ready	Shizuku / ADB 준비됨
+Shizuku not connected	Shizuku 연결 안 됨
+Lets Wi-Fi, Bluetooth, mobile data, airplane mode, location and more toggle exactly like the system.	Wi-Fi, Bluetooth, 모바일 데이터, 비행기 모드, 위치 등을 시스템과 동일하게 전환할 수 있습니다.
+Set up	설정
+Modify system settings granted	시스템 설정 수정 허용됨
+Modify system settings needed	시스템 설정 수정 필요
+Live brightness, auto-rotate and font scale.	실시간 밝기, 자동 회전 및 글꼴 크기.
+Do Not Disturb access granted	방해 금지 접근 허용됨
+Do Not Disturb access needed	방해 금지 접근 필요
+Needed for the Do Not Disturb tile without Shizuku.	Shizuku 없이 방해 금지 타일을 사용하려면 필요합니다.
+Notification access granted	알림 접근 허용됨
+Notification access needed	알림 접근 필요
+Lets the media card read the current player.	미디어 카드가 현재 플레이어를 읽을 수 있도록 합니다.
+Notification access granted via Shizuku	Shizuku로 알림 접근 허용됨
+System Quick Settings list was empty or unavailable.	시스템 빠른 설정 목록이 비어 있거나 사용할 수 없습니다.
+Could not read system Quick Settings (connect Shizuku or grant permission).	시스템 빠른 설정을 읽을 수 없습니다(Shizuku 연결 또는 권한 허용).
+No supported Quick Settings tiles matched ({0}).	지원되는 빠른 설정 타일이 일치하지 않습니다({0}).
+ +{0} more	 외 {0}개
+Copied {0} tiles via {1}: {2}{3}	{1}을(를) 통해 타일 {0}개 복사됨: {2}{3}
+Copy tiles from system Quick Settings	시스템 빠른 설정에서 타일 복사
+Use this layout for system Quick Settings	이 레이아웃을 시스템 빠른 설정에 적용
+Reset tile layouts	타일 레이아웃 초기화
+Replace system Quick Settings tiles?	시스템 빠른 설정 타일을 교체할까요?
+Replace	교체
+None of these tiles exist in system Quick Settings	이 중 시스템 빠른 설정에 존재하는 타일이 없습니다
+ - undo or restore it in System Tuner	 - 시스템 튜너에서 실행 취소하거나 복원하세요
+Writes this Control Center layout to Android's own tile list (sysui_qs_tiles). Spectra-only tiles (lock, power, Private DNS) are skipped. Your current system list is backed up first. Samsung, Xiaomi and ColorOS may keep their own list and ignore this.	이 제어 센터 레이아웃을 Android 기본 타일 목록(sysui_qs_tiles)에 기록합니다. Spectra 전용 타일(잠금, 전원, 프라이빗 DNS)은 건너뜁니다. 현재 시스템 목록이 먼저 백업됩니다. Samsung, Xiaomi, ColorOS는 자체 목록을 유지하여 이를 무시할 수 있습니다.
+Keep Screen On	화면 켜짐 유지
+Wake-lock tile to inhibit display sleep	화면 절전을 방지하는 Wake-lock 타일
+Toggle face-down Do Not Disturb	뒤집어 놓아 방해 금지 모드(DND) 전환
+Toggle media gain booster	미디어 게인 부스터 전환
+Focus Soundscapes	집중 사운드스케이프
+Start or stop offline noise & binaural beats	오프라인 노이즈 및 바이노럴 비트 시작/중지
+Switch Vulkan / OpenGL in one tap (Shizuku)	한 번의 탭으로 Vulkan / OpenGL 전환 (Shizuku)
+Toggle shake-for-flashlight gesture	흔들어 손전등 제스처 전환
+Toggle twist-to-launch camera gesture	비틀어 카메라 실행 제스처 전환
+Toggle virtual display PiP via Shizuku	Shizuku를 통해 가상 디스플레이 PiP 전환
+Toggle system-wide mono audio via Shizuku	Shizuku를 통해 시스템 전체 모노 오디오 전환
+Toggle touch feedback dots via Shizuku	Shizuku를 통해 터치 피드백 점 전환
+Trim app caches via Shizuku	Shizuku를 통해 앱 캐시 정리
+{0} added to Quick Settings	빠른 설정에 {0} 추가됨
+{0} is already in Quick Settings	{0}은(는) 이미 빠른 설정에 있습니다
+Dismissed or not added	취소되었거나 추가되지 않음
+Swipe down twice → Edit tiles → drag {0}	두 번 아래로 스와이프 → 타일 편집 → {0} 드래그
+Custom QS Tiles	사용자 지정 QS 타일
+Spectra Quick Settings controls	Spectra 빠른 설정 제어
+Quick Settings Tiles	빠른 설정 타일
+Spectra-exclusive tiles for your notification shade	알림창용 Spectra 전용 타일
+{0} of {1} active	{1}개 중 {0}개 활성
+QS Settings	QS 설정
+Add to Quick Settings	빠른 설정에 추가
+Add	추가
+Enable / Disable Tile Components	타일 구성 요소 활성화 / 비활성화
+Visible in QS editor	QS 편집기에 표시됨
+Hidden from QS editor	QS 편집기에서 숨겨짐
+M3E Home Widgets	M3E 홈 위젯
+Spectra Widgets	Spectra 위젯
+Add and customise home screen widgets	홈 화면 위젯 추가 및 사용자 지정
+One-Tap Add (Android 13+)	원탭 추가 (Android 13+)
+Tap Add on any tile to pin it directly to your Quick Settings panel, or toggle components off to keep your QS editor uncluttered.	타일에서 추가를 탭하여 빠른 설정 패널에 바로 고정하거나, 구성 요소를 꺼서 QS 편집기를 깔끔하게 유지하세요.
+Couldn't import: use an audio file under 5 MB	가져올 수 없음: 5 MB 미만의 오디오 파일을 사용하세요
+Custom Sounds	사용자 지정 사운드
+Lock, tap and power audio	잠금, 탭 및 전원 오디오
+Accessibility required	접근성 권한 필요
+Tap, lock and unlock sounds need the Accessibility Service.	탭, 잠금 및 잠금 해제 사운드에는 접근성 서비스가 필요합니다.
+Play in silent and vibrate	무음 및 진동 모드에서 재생
+Off: event sounds follow your ringer mode	끄기: 이벤트 사운드가 벨소리 모드를 따릅니다
+Your own file	내 파일
+Built-in: {0}	내장: {0}
+Pick an audio file, up to 5 MB	최대 5 MB의 오디오 파일 선택
+Exported debloat backup	디블로트 백업 내보냄
+Could not write the file	파일을 쓸 수 없습니다
+Could not read that file	해당 파일을 읽을 수 없습니다
+Disabled apps stay on the device and can be switched back on at any time.	비활성화된 앱은 기기에 남아 있으며 언제든지 다시 켤 수 있습니다.
+Apps are removed for your user only. System apps stay on the device and can be restored; user-installed apps lose their data.	앱은 현재 사용자에게서만 제거됩니다. 시스템 앱은 기기에 남아 있어 복원할 수 있지만, 사용자 설치 앱은 데이터가 삭제됩니다.
+{0} {1} Expert or Unsafe: removing them can break calls, boot or the UI.	{0} {1} Expert 또는 Unsafe 등급입니다. 제거하면 통화, 부팅 또는 UI가 손상될 수 있습니다.
+is	은(는)
+are	은(는)
+ {0} could stop the phone from booting. Export a backup first.	 {0}은(는) 휴대폰 부팅을 멈추게 할 수 있습니다. 먼저 백업을 내보내세요.
+Other active apps rely on some of these:	다른 활성 앱이 이 중 일부에 의존합니다:
+• {0} is needed by 	• {0}이(가) 다음 앱에 필요함: 
+ and {0} more	 외 {0}개
+…and {0} more	…외 {0}개
+{0} protected {1} left out.	보호된 {1} {0}개가 제외되었습니다.
+app is	앱
+apps are	앱
+Remove updates of system apps first (reset to factory)	시스템 앱 업데이트 먼저 제거 (공장 초기화)
+Working…	작업 중…
+{0} of {1} done	{1}개 중 {0}개 완료
+ (stopped early)	 (조기 중지됨)
+You can undo this from the history.	기록에서 이 작업을 실행 취소할 수 있습니다.
+Import: {0}	가져오기: {0}
+Apply {0}	{0} 적용
+To apply: {0}	적용 대상: {0}
+Already in that state: {0}	이미 해당 상태: {0}
+Not on this device: {0}	이 기기에 없음: {0}
+Protected, skipped: {0}	보호됨, 건너뜀: {0}
+It runs as one batch you can undo.	실행 취소 가능한 단일 일괄 작업으로 실행됩니다.
+History	기록
+Batches you disable or uninstall show up here so you can undo them.	비활성화하거나 제거한 일괄 작업이 여기에 표시되어 실행 취소할 수 있습니다.
+UAD-rated app remover with undo	실행 취소를 지원하는 UAD 등급 기반 앱 제거 도구
+Export backup	백업 내보내기
+Import backup or Canta preset	백업 또는 Canta 프리셋 가져오기
+Refresh list	목록 새로고침
+{0} removed · {1} disabled · {2} UAD ratings	{0}개 제거됨 · {1}개 비활성화됨 · UAD 등급 {2}개
+Shizuku needed	Shizuku 필요
+Connect Shizuku (or Spectra's ADB) to disable, uninstall or restore apps. You can still browse and search.	앱을 비활성화, 제거 또는 복원하려면 Shizuku(또는 Spectra의 ADB)를 연결하세요. 탐색 및 검색은 계속할 수 있습니다.
+No debloat list	디블로트 목록 없음
+Using the saved list	저장된 목록 사용 중
+Apps show without UAD ratings. 	앱이 UAD 등급 없이 표시됩니다. 
+Saved {0}. 	{0}에 저장됨. 
+Retry	다시 시도
+All {0}	전체 {0}
+All lists	모든 목록
+Select all in view ({0})	표시된 항목 모두 선택 ({0})
+Skips protected apps and the Unsafe tier · {0} shown	보호된 앱 및 Unsafe 등급 제외 · {0}개 표시됨
+No apps match	일치하는 앱 없음
+Try another tier, state or search.	다른 등급, 상태 또는 검색어로 시도해 보세요.
+Protected	보호됨
+User app	사용자 앱
+No version information	버전 정보 없음
+System app	시스템 앱
+Updated	업데이트됨
+No UAD description for this package.	이 패키지에 대한 UAD 설명이 없습니다.
+Needed by: 	필요로 하는 앱: 
+Depends on: 	의존성: 
+Core system, launcher, keyboard, Shizuku and Spectra are protected and can't be disabled or removed here.	핵심 시스템, 런처, 키보드, Shizuku 및 Spectra는 보호되어 여기에서 비활성화하거나 제거할 수 없습니다.
+Package name copied	패키지 이름 복사됨
+Copy package	패키지 복사
+never	안 함
+Reverted display scaling	디스플레이 배율이 복원됨
+Grant Shizuku or WRITE_SECURE_SETTINGS first	먼저 Shizuku 또는 WRITE_SECURE_SETTINGS 권한을 허용하세요
+Applied {0} ({1} DPI)	{0} 적용됨 ({1} DPI)
+Failed to apply display scaling	디스플레이 배율 적용 실패
+Applied {0} DPI	{0} DPI 적용됨
+Failed to set DPI	DPI 설정 실패
+Display scaling reset to stock	디스플레이 배율이 기본값으로 초기화됨
+Failed to reset display scaling	디스플레이 배율 초기화 실패
+Keep {0}?	{0}을(를) 유지할까요?
+Display scaling changed to {0}. Auto-reverting in {1}s if you don't confirm.	디스플레이 배율이 {0}(으)로 변경되었습니다. 확인하지 않으면 {1}초 후 자동으로 복원됩니다.
+Revert	복원
+Keep ({0}s)	유지 ({0}초)
+Saved preset "{0}"	"{0}" 프리셋 저장됨
+Smallest width (dp), DPI, presets & per-app scaling	최소 너비(dp), DPI, 프리셋 및 앱별 배율
+Global & per-app display density scaling	전체 및 앱별 디스플레이 밀도 배율
+Permission Required	권한 필요
+Grant Shizuku, Root, or WRITE_SECURE_SETTINGS to adjust display scaling.	디스플레이 배율을 조정하려면 Shizuku, Root 또는 WRITE_SECURE_SETTINGS 권한을 허용하세요.
+Grant Shizuku	Shizuku 허용
+Quick Scale Presets	빠른 배율 프리셋
+Smallest Width Mode	최소 너비 모드
+Compact\n360 dp	콤팩트\n360 dp
+Default\n411 dp	기본\n411 dp
+Crisp\n480 dp	선명함\n480 dp
+Reset to Stock Scaling	기본 배율로 초기화
+Restore OEM default display density	OEM 기본 디스플레이 밀도로 복원
+Custom Smallest Width & DPI	사용자 지정 최소 너비 및 DPI
+Equivalent density: {0} DPI	동일 밀도: {0} DPI
+Enter a value between {0} and {1} dp	{0}~{1} dp 사이의 값을 입력하세요
+Apply Width	너비 적용
+Equivalent smallest width: {0} dp	동일 최소 너비: {0} dp
+Enter a value between {0} and {1} DPI	{0}~{1} DPI 사이의 값을 입력하세요
+Apply DPI	DPI 적용
+Saved Width Presets	저장된 너비 프리셋
+Create Width Preset	너비 프리셋 생성
+Save custom dp presets for one-tap & Quick Settings tile cycling	원탭 및 빠른 설정 타일 전환을 위한 사용자 지정 dp 프리셋 저장
+Delete {0}	{0} 삭제
+Remove saved preset	저장된 프리셋 제거
+Per-App Display Scaling	앱별 디스플레이 배율
+Accessibility Service Inactive	접근성 서비스 비활성
+Enable Spectra Accessibility Service so per-app scaling activates automatically when switching apps.	앱 전환 시 앱별 배율이 자동으로 적용되도록 Spectra 접근성 서비스를 활성화하세요.
+Configure Per-App Width	앱별 너비 구성
+Set a custom smallest width (dp) for individual apps	개별 앱의 사용자 지정 최소 너비(dp) 설정
+{0} app override(s) active	앱 재정의 {0}개 활성
+Choose App	앱 선택
+Edit	편집
+Clear All Per-App Overrides	모든 앱별 재정의 지우기
+Remove all per-app width rules and compat overrides	모든 앱별 너비 규칙 및 호환성 재정의 제거
+15-Second Safety Auto-Revert & QS Tile	15초 안전 자동 복원 및 QS 타일
+Global scaling via Shizuku/Root opens a 15-second confirmation sheet. You can also add Spectra's "Display Scale" tile to Quick Settings to cycle saved presets.	Shizuku/Root를 통한 전체 배율 변경 시 15초 확인 시트가 열립니다. 빠른 설정에 Spectra의 "디스플레이 배율" 타일을 추가해 저장된 프리셋을 순환할 수도 있습니다.
+New Width Preset	새 너비 프리셋
+Set	설정
+Current device width is {0} dp. Set a custom smallest width ({1}–{2} dp) for {3}.	현재 기기 너비는 {0} dp입니다. {3}의 사용자 지정 최소 너비({1}–{2} dp)를 설정하세요.
+Double & Triple Tap with Gates	제한 조건이 있는 두 번 및 세 번 탭
+Back Tap Gestures	후면 탭 제스처
+Tap the back of your phone to trigger actions	휴대폰 뒷면을 탭하여 작업 실행
+Enable Spectra Accessibility to run back-tap actions.	후면 탭 작업을 실행하려면 Spectra 접근성을 활성화하세요.
+Gesture Engine	제스처 엔진
+Detect double & triple taps on the back of your device	기기 뒷면의 두 번 및 세 번 탭 감지
+Tap Sensitivity: {0}%	탭 감도: {0}%
+Double Tap Action	두 번 탭 작업
+Triple Tap Action	세 번 탭 작업
+Contextual Gates	상황별 제한
+Block When Screen Is Off	화면 꺼짐 시 차단
+Prevent accidental taps while locked	잠금 상태에서 오작동 탭 방지
+Block During Phone Call	통화 중 차단
+Ignore taps while in an active call	통화 중에는 탭 무시
+Block In Pocket	주머니 속 차단
+Use proximity sensor to block pocket triggers	근접 센서를 사용하여 주머니 속 오작동 차단
+Electronic	일렉트로닉
+Classical	클래식
+Bass	베이스
+Built-in Equalizer	내장 이퀄라이저
+{0}-Band Audio Engine	{0}밴드 오디오 엔진
+Turn on the equaliser first before you play any music to make it work.	작동하려면 음악을 재생하기 전에 먼저 이퀄라이저를 켜세요.
+Equalizer unavailable — AudioEffect API blocked by this ROM.	이퀄라이저를 사용할 수 없음 — 이 ROM에서 AudioEffect API가 차단되었습니다.
+Active — {0}-band processing ({1} hw bands)	활성 — {0}밴드 처리 ({1}개 하드웨어 밴드)
+Tap switch to enable	스위치를 탭하여 활성화
+Curve	곡선
+avg {0}{1} dB	평균 {0}{1} dB
+{0}-Band EQ	{0}밴드 EQ
+±{0} dB · real-time	±{0} dB · 실시간
+Bass Booster	베이스 부스터
+Drag ring up/down · {0}% strength	링을 위/아래로 드래그 · 강도 {0}%
+Enable to boost low frequencies	저주파 부스트를 활성화하세요
+Medium	중간
+Heavy	강함
+Max	최대
+Presets	프리셋
+Bluetooth Device Auto-EQ	Bluetooth 기기 자동 EQ
+Save Current EQ for {0}	{0}용 현재 EQ 저장
+Profile saved — tap to overwrite	프로필 저장됨 — 덮어쓰려면 탭하세요
+Bind current bands to this device	현재 밴드 설정을 이 기기에 연결
+Saved EQ for {0}	{0}용 저장된 EQ
+Load Saved Profile	저장된 프로필 불러오기
+Apply saved EQ curve for {0}	{0}용 저장된 EQ 곡선 적용
+Load	불러오기
+Audio Engine	오디오 엔진
+Hardware: {0} bands · UI: {1} bands · EQ applies in real time while dragging.	하드웨어: {0}밴드 · UI: {1}밴드 · 드래그하는 동안 EQ가 실시간으로 적용됩니다.
+Extra Dim	더 어둡게
+Reduce bright colors beyond minimum brightness	최소 밝기 이하로 밝은 색상 낮추기
+Dim the display below hardware minimum for comfortable night viewing.	편안한 야간 시청을 위해 화면을 하드웨어 최소 밝기 이하로 어둡게 합니다.
+Turn On	켜기
+Grant WRITE_SECURE_SETTINGS or Shizuku	WRITE_SECURE_SETTINGS 또는 Shizuku 권한 허용
+Dimming Intensity: {0}%	어둡게 하기 강도: {0}%
+Couldn't load that photo	해당 사진을 불러올 수 없습니다
+Microphone permission is needed for voice echo	음성 에코 기능을 사용하려면 마이크 권한이 필요합니다
+Fake Call	가짜 전화
+Simulated incoming call	가상 수신 전화
+Android 17 style call screen with in-call controls	통화 중 제어 기능이 포함된 Android 17 스타일 통화 화면
+Ringing in {0}s	{0}초 후 벨 울림
+Notifications Off	알림 꺼짐
+Notifications Required	알림 권한 필요
+The call runs as a call notification, which also shows the call chip in the status bar.	통화는 통화 알림으로 실행되며 상태 표시줄에도 통화 칩이 표시됩니다.
+Full-Screen Calls Off	전체 화면 통화 꺼짐
+Without this the call can't open over the lock screen.	이 권한이 없으면 잠금 화면 위에 통화 화면을 열 수 없습니다.
+Display Over Other Apps (Recommended)	다른 앱 위에 표시 (권장)
+Lets the call screen open straight away while you're using another app.	다른 앱을 사용하는 중에도 통화 화면이 바로 열리도록 합니다.
+Caller Details	발신자 정보
+Pick from Contacts	연락처에서 선택
+Auto-fill name, number and photo	이름, 번호 및 사진 자동 입력
+Pick	선택
+Caller Photo	발신자 사진
+Using the letter avatar below	아래의 문자 아바타 사용 중
+Custom photo set	사용자 지정 사진 설정됨
+Choose	선택
+Remove Photo	사진 제거
+Letter Avatar	문자 아바타
+Leave empty to show just the number	번호만 표시하려면 비워 두세요
+Mobile, Work, Home…	휴대전화, 직장, 집…
+Second SIM	두 번째 SIM
+Show "SIM 2" instead of "SIM 1"	"SIM 1" 대신 "SIM 2" 표시
+HD Voice Badge	HD 음성 배지
+Spam Warning	스팸 경고
+Show "Suspected spam caller"	"스팸 의심 전화" 표시
+Call Screen Style	통화 화면 스타일
+Material 3 Expressive, follows your theme	Material 3 Expressive, 테마에 맞춤
+Detected for your device	기기에 맞춰 감지됨
+Simulated OEM call screen	가상 OEM 통화 화면
+Call Engine	통화 엔진
+Standalone	독립 실행형
+Spectra rings and plays the call itself	Spectra가 직접 벨소리와 통화를 재생합니다
+System call (Telecom)	시스템 통화 (Telecom)
+A real self-managed call: system audio routing, Bluetooth and headset buttons	실제 자체 관리 통화: 시스템 오디오 라우팅, Bluetooth 및 헤드셋 버튼 지원
+Use phone's dialer	휴대폰 기본 전화 앱 사용
+Your own call screen and ringtone. One-tap setup with Shizuku	기본 통화 화면과 벨소리 사용. Shizuku로 원탭 설정
+Turn on Spectra Fake Call, then come back	Spectra 가짜 전화를 켠 후 다시 돌아오세요
+Ringing	벨 울림
+Default ringtone	기본 벨소리
+Your phone's ringtone	휴대폰의 벨소리
+Vibrate only	진동만
+Silent vibration	무음 진동
+No sound or vibration	소리 및 진동 없음
+Custom ringtone	사용자 지정 벨소리
+Custom file selected	사용자 지정 파일 선택됨
+Pick an audio file	오디오 파일 선택
+Vibrate while ringing	벨이 울릴 때 진동
+Ring Timeout	벨소리 시간 초과
+Unanswered calls become a missed call	부재중 전화로 처리됨
+Answering	통화 수신
+Swipe to answer	밀어서 받기
+Use a slide track instead of two buttons	두 개의 버튼 대신 슬라이드 트랙 사용
+Reply & remind options	답장 및 알림 옵션
+Voice audio	음성 오디오
+Play a recording after you answer	전화를 받은 후 녹음 파일 재생
+Audio file selected	오디오 파일 선택됨
+Remove voice audio	음성 오디오 제거
+Voice echo	음성 에코
+Repeats what you say back into the call	말하는 내용을 통화로 다시 들려줍니다
+Auto-end Call	통화 자동 종료
+End the call by itself after answering	전화를 받은 후 자동으로 통화 종료
+Never	안 함
+Caller voice (text-to-speech)	발신자 음성 (TTS)
+No spoken lines	음성 대사 없음
+A chosen Voice audio file plays instead of these lines	이 대사 대신 선택한 음성 오디오 파일이 재생됩니다
+Trigger	실행
+Trigger Delay	실행 지연 시간
+Works even if you close the app or lock the phone	앱을 닫거나 휴대폰을 잠가도 작동합니다
+Exact alarms are off, timing may drift a little	정확한 알람이 꺼져 있어 시간이 다소 어긋날 수 있습니다
+Instant	즉시
+Scheduled	예약
+Incoming call in {0}s…	{0}초 후 수신 전화…
+Cancel Scheduled Call	예약된 통화 취소
+Exact alarms are off, timing may drift	정확한 알람이 꺼져 있어 시간이 어긋날 수 있습니다
+Trigger Fake Call Now	지금 가짜 전화 걸기
+Schedule Fake Call ({0}s)	가짜 전화 예약 ({0}초)
+How It Works	작동 방식
+The call opens as a full-screen call screen (over the lock screen too) and stays in the status bar as a call chip when minimized. If your phone is on silent or vibrate, the ringer follows that, just like a real call.	통화는 전체 화면(잠금 화면 포함)으로 열리며 최소화하면 상태 표시줄에 통화 칩으로 유지됩니다. 휴대폰이 무음 또는 진동 모드이면 실제 전화처럼 벨소리도 그에 따릅니다.
+Set Duress PIN	비상 PIN 설정
+Set Exit PIN	종료 PIN 설정
+Entering this PIN exits Fake Shutdown normally while silently sending an SOS alert.	이 PIN을 입력하면 가짜 종료를 정상적으로 종료하면서 조용히 SOS 알림을 보냅니다.
+Require a 4–12 digit PIN after 5 taps to exit Fake Shutdown. Leave empty to disable.	가짜 종료를 나가기 위해 5번 탭한 후 4–12자리 PIN을 요구합니다. 비활성화하려면 비워 두세요.
+The two PINs must not start the same way	두 PIN은 같은 숫자로 시작할 수 없습니다
+Use at least 4 digits	4자리 이상 입력하세요
+Fake Shutdown	가짜 종료
+Simulate power-off while keeping anti-theft active	도난 방지 기능을 유지한 채 전원 꺼짐 시뮬레이션
+Armed (auto)	대기 중 (자동)
+Intercepts the power menu, silences alerts, locks the screen and keeps tracking running.	전원 메뉴를 가로채고 알림을 무음으로 전환하며 화면을 잠근 채 추적을 유지합니다.
+  Test Fake Shutdown (3 min auto-end)	  가짜 종료 테스트 (3분 후 자동 종료)
+To exit early: tap the black screen 5 times, then enter your PIN or unlock with biometrics.	미리 종료하려면 검은 화면을 5번 탭한 다음 PIN을 입력하거나 생체 인식으로 잠금을 해제하세요.
+Trigger & Interception	실행 및 가로채기
+Enable Fake Shutdown	가짜 종료 활성화
+Allow Fake Shutdown from triggers and the Spectra power menu	실행 조건 및 Spectra 전원 메뉴에서 가짜 종료 허용
+Auto-trigger on power menu	전원 메뉴에서 자동 실행
+Close the system power dialog and start Fake Shutdown automatically	시스템 전원 대화상자를 닫고 자동으로 가짜 종료 시작
+Always active (even when unlocked)	항상 활성 (잠금 해제 시 포함)
+Off = only intercepts when the lock screen is active	끄기 = 잠금 화면이 활성 상태일 때만 가로챔
+Route Spectra Power Off to Fake Shutdown	Spectra 전원 끄기를 가짜 종료로 연결
+Tapping Power off in Spectra's own power menu triggers Fake Shutdown instead of reboot -p	Spectra 전원 메뉴에서 전원 끄기를 탭하면 reboot -p 대신 가짜 종료를 실행합니다
+Appearance & Silence	화면 및 무음
+Shutdown animation style	종료 애니메이션 스타일
+Allow alarms during Fake Shutdown	가짜 종료 중 알람 허용
+Keep alarm clock sounds active while muting calls, media and notifications	통화, 미디어 및 알림을 음소거하면서 알람 소리는 유지합니다
+Hide incoming call screen	수신 전화 화면 숨기기
+Pull the black screen back over incoming calls so the phone stays looking off	휴대폰이 꺼진 것처럼 보이도록 수신 전화 화면 위로 검은 화면을 다시 덮습니다
+Offline charging indicator	오프라인 충전 표시기
+Show a dim battery percentage when plugged in while faked off	가짜 종료 상태에서 충전기를 연결하면 흐릿한 배터리 잔량을 표시합니다
+Exit & Safety Net	종료 및 안전장치
+Biometric / screen-lock exit	생체 인식 / 화면 잠금으로 종료
+Prompt for fingerprint or device PIN after 5 taps	5번 탭한 후 지문 또는 기기 PIN 요청
+Custom Spectra PIN	사용자 지정 Spectra PIN
+Configured ({0} digits)	설정됨 ({0}자리)
+Not set (uses device lock)	설정되지 않음 (기기 잠금 사용)
+Change	변경
+Duress PIN (Silent SOS)	비상 PIN (무음 SOS)
+Configured · sends SOS on exit	설정됨 · 종료 시 SOS 전송
+Optional secondary PIN that triggers SOS	SOS를 발송하는 선택적 보조 PIN
+Intruder Selfie on wrong PIN	PIN 오류 시 침입자 셀카
+Capture an intruder event after 3 wrong PIN attempts	PIN을 3번 틀리면 침입자 이벤트 기록
+Maximum duration	최대 지속 시간
+Unlimited	무제한
+Permissions & Diagnostics	권한 및 진단
+Enabled (locks & intercepts)	활성화됨 (잠금 및 가로채기)
+Required for auto-trigger & instant lock	자동 실행 및 즉시 잠금에 필요
+Granted (total silence)	허용됨 (완전 무음)
+Optional · falls back to silent ringer	선택 사항 · 무음 벨소리로 대체됨
+Using GlobalActions heuristic	GlobalActions 휴리스틱 사용 중
+Learn	학습
+Forget learned dialog	학습된 대화상자 잊기
+Long-press the power button now, wait for the power menu, then close it (15 s window).	지금 전원 버튼을 길게 눌러 전원 메뉴가 나타날 때까지 기다린 후 닫으세요 (15초 제한).
+Recent windows seen:	최근 감지된 창:
+How Fake Shutdown protects you	가짜 종료의 보호 방식
+Once triggered, Spectra dismisses the real power dialog, plays a short shutdown animation, mutes streams & enables DND, and locks the screen via Accessibility. Any attempt to wake the phone re-shows the black screen and locks again after 1 second.	실행되면 Spectra는 실제 전원 대화상자를 닫고 짧은 종료 애니메이션을 재생하며 오디오 스트림을 음소거하고 DND를 켠 뒤 접근성을 통해 화면을 잠급니다. 휴대폰을 깨우려는 시도가 있으면 검은 화면을 다시 표시하고 1초 후 다시 잠급니다.
+Saved, but System UI did not restart — use Force Stop	저장되었지만 시스템 UI가 다시 시작되지 않았습니다 — 강제 중지를 사용하세요
+Failed to apply {0}	{0} 적용 실패
+Flagship Actions	플래그십 작업
+Reset {0} to Stock	{0} 기본값으로 초기화
+Revert all overrides in this tab back to OEM defaults	이 탭의 모든 재정의를 OEM 기본값으로 되돌립니다
+Reset {0} tweaks to stock	{0} 트윅을 기본값으로 초기화
+Reload SystemUI	SystemUI 다시 불러오기
+Restart SystemUI so blur, keyguard & prop overrides apply	블러, 키가드 및 속성 재정의가 적용되도록 SystemUI를 다시 시작합니다
+Reload	다시 불러오기
+SystemUI reloaded	SystemUI 다시 불러옴
+Failed to reload SystemUI — check Shizuku	SystemUI 다시 불러오기 실패 — Shizuku를 확인하세요
+Flagship Unlocks	플래그십 잠금 해제
+Multi-OEM overrides & presets	멀티 OEM 재정의 및 프리셋
+Refresh states	상태 새로고침
+{0} · {1} of {2} unlocked	{0} · {2}개 중 {1}개 잠금 해제됨
+Shizuku Permission Required	Shizuku 권한 필요
+Flagship Unlocks executes privileged settings & system properties via Shizuku without root.	플래그십 잠금 해제는 루팅 없이 Shizuku를 통해 권한 있는 설정 및 시스템 속성을 실행합니다.
+Setup	설정
+Start Shizuku service first	먼저 Shizuku 서비스를 시작하세요
+Showing {0}	{0} 표시 중
+Tailored to your detected device. Tap to browse other OEMs.	감지된 기기에 맞춰 조정되었습니다. 다른 OEM을 보려면 탭하세요.
+Other OEMs	다른 OEM
+Apply All ({0})	모두 적용 ({0})
+Applied {0}/{1} flagship tweaks	플래그십 트윅 {0}/{1}개 적용됨
+SystemUI Service	SystemUI 서비스
+Restart SystemUI so blur, keyguard & prop overrides apply immediately	블러, 키가드 및 속성 재정의가 즉시 적용되도록 SystemUI를 다시 시작합니다
+Safe & Reversible	안전하고 되돌릴 수 있음
+All tweaks run via Shizuku shell and can be reverted anytime with Reset Stock or a reboot (for debug.* props).	모든 트윅은 Shizuku 셸로 실행되며 기본값 초기화 또는 재부팅(debug.* 속성)으로 언제든지 되돌릴 수 있습니다.
+Face-down Do Not Disturb	뒤집어 놓아 방해 금지 모드(DND)
+Flip to Silence	뒤집어서 무음
+Place your phone face-down to activate Do Not Disturb	휴대폰을 뒤집어 놓아 방해 금지 모드(DND) 활성화
+Do Not Disturb Access Required	방해 금지 모드(DND) 권한 필요
+Tap Grant to allow this app to manage DND mode.	허용을 탭하여 이 앱이 DND 모드를 관리할 수 있도록 허용하세요.
+Enable Flip to DND	뒤집어 DND 활성화
+Flip face-down → DND on, flip back → DND off	뒤집어 놓기 → DND 켜짐, 다시 뒤집기 → DND 꺼짐
+How it Works	작동 방식
+The accelerometer detects when the Z-axis reads below -7 m/s² (face-down). DND is activated immediately and disabled when you flip the phone back up.	가속도계가 Z축 값이 -7 m/s² 미만(뒤집어 놓은 상태)인 것을 감지합니다. DND가 즉시 활성화되며 휴대폰을 다시 똑바로 놓으면 비활성화됩니다.
+Allow risky actions?	위험한 작업을 허용할까요?
+Spectra Flows	Spectra 플로우
+Automation hub • {0}/{1} active	자동화 허브 • {0}/{1}개 활성
+Flows ({0})	플로우 ({0})
+Templates	템플릿
+Templates ({0})	템플릿 ({0})
+Logs	로그
+Logs ({0})	로그 ({0})
+New flow	새 플로우
+Vars	변수
+Import flows from JSON	JSON에서 플로우 가져오기
+Export Spectra Flows	Spectra 플로우 내보내기
+Export / share flows	플로우 내보내기 / 공유
+Quick start	빠른 시작
+NFC Tag	NFC 태그
+Scan any tag by UID or NDEF to run a flow	UID 또는 NDEF로 태그를 스캔하여 플로우 실행
+NFC Flow	NFC 플로우
+Battery & Power	배터리 및 전원
+Automate low battery, charging, or overheat alerts	배터리 부족, 충전 또는 과열 알림 자동화
+Battery Alert	배터리 알림
+Bedtime & Freeze	취침 및 동결
+Schedule dark mode, DND, and app freezing	다크 모드, DND 및 앱 동결 예약
+Bedtime Freeze	취침 동결
+Shake & Sensors	흔들기 및 센서
+Trigger actions by shaking or waving over proximity	흔들거나 근접 센서 위에서 손을 흔들어 작업 실행
+Shake Flashlight	흔들어 손전등
+{0} ready-made templates	바로 사용할 수 있는 템플릿 {0}개
+Switch to the Templates tab for NFC Car Mode, Nightstand Mode, Bedtime Freeze, and more.	NFC 차량 모드, 침대 협탁 모드, 취침 동결 등을 보려면 템플릿 탭으로 전환하세요.
+Name, trigger or action	이름, 트리거 또는 작업
+Pause all	모두 일시중지
+Resume all	모두 재개
+ • {0} cond	 • 조건 {0}개
+Run flow now	지금 플로우 실행
+{0} (Copy)	{0} (사본)
+Duplicate flow	플로우 복제
+Delete flow	플로우 삭제
+Sleep	절전
+NFC not supported	NFC가 지원되지 않음
+NFC is ready	NFC가 준비되었습니다
+NFC is turned off	NFC가 꺼져 있습니다
+Scan any tag by UID or NDEF MIME (application/vnd.spectra.flow) to trigger flows silently with zero UI.	UID 또는 NDEF MIME(application/vnd.spectra.flow)으로 태그를 스캔하여 UI 없이 조용히 플로우를 실행하세요.
+NFC settings	NFC 설정
+New NFC Tag Flow	새 NFC 태그 플로우
+Create NFC tag flow	NFC 태그 플로우 생성
+No NFC flows yet	아직 NFC 플로우가 없습니다
+Create an NFC flow above or add NFC Car Dock / Nightstand Mode from the Templates tab.	위에서 NFC 플로우를 생성하거나 템플릿 탭에서 NFC 차량 거치대 / 침대 협탁 모드를 추가하세요.
+Any tag	모든 태그
+No runs recorded yet	아직 기록된 실행 내역이 없습니다
+Run a flow manually or wait for a trigger to see live execution history here.	플로우를 수동으로 실행하거나 트리거를 기다리면 실시간 실행 기록이 여기에 표시됩니다.
+Import	가져오기
+Invalid or empty Flows JSON	잘못되었거나 비어 있는 플로우 JSON입니다
+Flow Variables	플로우 변수
+Built-in Variables	내장 변수
+Writing variables	변수 작성 방법
+Write %NAME or %NAME% (old style) or {{NAME}}. A name that does not exist stays as typed, and %APP never matches inside %APP_NAME.	%NAME, %NAME%(이전 스타일) 또는 {{NAME}} 형식으로 작성하세요. 존재하지 않는 이름은 입력한 그대로 유지되며, %APP은 %APP_NAME 내부와 일치하지 않습니다.
+Custom Global Variables	사용자 지정 전역 변수
+Use SET_GLOBAL_VAR (name=value) in any flow, and gate other flows with VAR_EQUALS or VAR_CONTAINS.	아무 플로우에서나 SET_GLOBAL_VAR(name=value)를 사용하고, 다른 플로우에서 VAR_EQUALS 또는 VAR_CONTAINS로 조건을 제한하세요.
+Flow templates	플로우 템플릿
+Edit flow	플로우 편집
+1 trigger	트리거 1개
+{0}s cooldown	재사용 대기시간 {0}초
+Details	세부 정보
+When (Trigger)	언제 (트리거)
+{0} • Tap to change	{0} • 변경하려면 탭하세요
+If (Conditions — optional)	조건 (선택 사항)
+Required	필수
+Remove condition	조건 제거
+Add condition	조건 추가
+Then (Action steps)	실행 (작업 단계)
+Move up	위로 이동
+Move down	아래로 이동
+Remove step	단계 제거
+If this step fails	이 단계가 실패할 경우
+Add action step	작업 단계 추가
+Save flow	플로우 저장
+Select trigger	트리거 선택
+Boolean gate	불리언 게이트
+Instant action	즉시 실행
+Offline synthesized noise & binaural beats	오프라인 합성 노이즈 및 바이노럴 비트
+Playing	재생 중
+Stopped	중지됨
+Output Level	출력 레벨
+Soundscape Volume	사운드스케이프 볼륨
+Soundscape Profile	사운드스케이프 프로필
+Continuous	연속 재생
+15 minutes	15분
+60 minutes	60분
+Sleep Timer	취침 타이머
+Zero-Asset Audio Synthesis	무에셋 오디오 합성
+Generated in real time on-device with zero network or storage overhead. Use stereo headphones for binaural beats.	네트워크나 저장 공간 부담 없이 기기에서 실시간으로 생성됩니다. 바이노럴 비트는 스테레오 헤드폰을 사용해 주세요.
+unfrozen	동결 해제됨
+, {0} skipped	, {0}개 건너뜀
+, {0} failed	, {0}개 실패
+Not ready	준비되지 않음
+Remove from {0}	{0}에서 제거
+Add to {0}	{0}에 추가
+System default	시스템 기본값
+Override active	재정의 활성
+No override	재정의 없음
+Switch the system graphics API	시스템 그래픽 API 전환
+Hardware-accelerated UI rendering backend (debug.hwui.renderer)	하드웨어 가속 UI 렌더링 백엔드 (debug.hwui.renderer)
+Shizuku Required	Shizuku 필요
+Changing the renderer needs shell access. Start Shizuku and grant permission.	렌더러를 변경하려면 셸 권한이 필요합니다. Shizuku를 시작하고 권한을 허용하세요.
+Renderer	렌더러
+Graphics API	그래픽 API
+Vulkan can lower temperatures and improve battery life on supported GPU drivers.	Vulkan은 지원되는 GPU 드라이버에서 발열을 줄이고 배터리 수명을 향상시킬 수 있습니다.
+OpenGL is the most compatible choice and the safe fallback.	OpenGL은 가장 호환성이 높고 안전한 기본 대안입니다.
+Applying…	적용 중…
+options	옵션
+Options	옵션
+Restart SystemUI after switching	전환 후 SystemUI 다시 시작
+Soft-restarts the status bar and shade so they use the new renderer	새 렌더러를 사용하도록 상태 표시줄과 알림창을 부드럽게 다시 시작합니다
+Restore on boot	부팅 시 복원
+Re-apply your choice after a reboot, once Shizuku is available	재부팅 후 Shizuku를 사용할 수 있게 되면 선택한 설정을 다시 적용합니다
+Apply & Reset	적용 및 초기화
+Restarted {0} user apps so they pick up the new renderer	새 렌더러를 적용하기 위해 사용자 앱 {0}개를 다시 시작했습니다
+Force-stop user apps (Gama apply)	사용자 앱 강제 중지 (Gama 적용)
+Renderer override cleared	렌더러 재정의가 지워졌습니다
+Could not clear the override	재정의를 지울 수 없습니다
+Reset to system default	시스템 기본값으로 초기화
+Good to know	참고 사항
+The setting is runtime-only and resets on reboot unless Restore on boot is on. Running apps keep their old renderer until relaunched. Vulkan support depends on your GPU driver and ROM — if the UI misbehaves, switch back to OpenGL or reboot.	이 설정은 런타임 전용이며 부팅 시 복원이 켜져 있지 않으면 재부팅 시 초기화됩니다. 실행 중인 앱은 다시 시작할 때까지 이전 렌더러를 유지합니다. Vulkan 지원은 GPU 드라이버와 ROM에 따라 다르므로, UI에 문제가 발생하면 OpenGL로 다시 전환하거나 재부팅하세요.
+Custom Haptics needs the Accessibility Service. Open Settings → Accessibility → Spectra and enable it.	사용자 지정 햅틱에는 접근성 서비스가 필요합니다. 설정 → 접근성 → Spectra로 이동해 활성화하세요.
+Custom Haptics	사용자 지정 햅틱
+Tap & scroll vibration tuning	탭 및 스크롤 진동 조정
+Custom Haptic Engine	사용자 지정 햅틱 엔진
+Custom feedback for taps and scrolling	탭 및 스크롤에 대한 사용자 지정 피드백
+Accessibility Service not enabled	접근성 서비스가 활성화되지 않음
+Required for custom haptics	사용자 지정 햅틱에 필요
+Custom Tap Haptics	사용자 지정 탭 햅틱
+Haptic feedback on every tap	모든 탭에 햅틱 피드백 제공
+Haptics While Scrolling	스크롤 시 햅틱
+Gentle ticks while scrolling	스크롤할 때 부드러운 진동
+Tap Intensity	탭 강도
+Vibration amplitude for tap events	탭 이벤트의 진동 강도
+Scroll Intensity	스크롤 강도
+Vibration amplitude while scrolling	스크롤 이벤트의 진동 강도
+Pattern	패턴
+Test Haptic	햅틱 테스트
+Preview {0} pattern	{0} 패턴 미리보기
+Test	테스트
+Download Ever Haptics	Ever Haptics 다운로드
+Get the full system-wide haptics engine (github.com/hari161008/Ever-Haptics)	전체 시스템 햅틱 엔진 받기 (github.com/hari161008/Ever-Haptics)
+Floating real-time FPS & frame time overlay	플로팅 실시간 FPS 및 프레임 시간 오버레이
+Z Tweaks blur, glow, 120Hz & OEM overrides	Z 트윅 블러, 글로우, 120Hz 및 OEM 재정의
+Shake phone to toggle flashlight	휴대폰을 흔들어 손전등 전환
+Twist wrist to open camera	손목을 비틀어 카메라 열기
+Double & triple-tap back for actions	뒷면을 두 번 및 세 번 탭하여 작업 실행
+Flip face-down to enable Do Not Disturb	뒤집어 놓아 방해 금지 모드(DND) 활성화
+Expressive M3E animation when charger connects	충전기 연결 시 Expressive M3E 애니메이션
+Audio Hub	오디오 허브
+Equalizer, volume boost, leveler & per-app sound	이퀄라이저, 볼륨 부스트, 레벨러 및 앱별 사운드
+Volume Styles	볼륨 스타일
+Custom volume panel styles	사용자 지정 볼륨 패널 스타일
+M3E replacement for the quick settings shade	빠른 설정창을 대체하는 M3E 스타일
+Custom Power Menu	사용자 지정 전원 메뉴
+Pixel-style blurred power dialog, triggers & shortcuts	Pixel 스타일 블러 전원 대화상자, 트리거 및 바로가기
+Lock Screen Widgets	잠금 화면 위젯
+Glanceable Pixel lockscreen carousel, quick toggles & Hub	한눈에 보는 Pixel 잠금 화면 캐러셀, 빠른 토글 및 허브
+Offline, private captions for phone audio	휴대폰 오디오용 오프라인 개인 자막
+Customize tap & scroll vibration	탭 및 스크롤 진동 사용자 지정
+Lock, unlock, tap & charging sounds	잠금, 잠금 해제, 탭 및 충전 사운드
+Offline noise & binaural beats	오프라인 노이즈 및 바이노럴 비트
+Simultaneous media & per-app mute	동시 미디어 재생 및 앱별 음소거
+Add Spectra Quick Settings tiles	Spectra 빠른 설정 타일 추가
+Check ARCore hardware support & manage the package	ARCore 하드웨어 지원 확인 및 패키지 관리
+OS Level Blur	OS 수준 블러
+Turn built-in blur on or off, where supported	지원되는 기기에서 기본 블러 켜기 또는 끄기
+Compass, magnetometer, level & lux meter	나침반, 자력계, 수평계 및 조도계
+Screensaver	화면 보호기
+Beautiful screensaver themes	아름다운 화면 보호기 테마
+Image Resizer	이미지 크기 조정
+Resize, strip EXIF & compress to WebP	크기 조절, EXIF 제거 및 WebP 압축
+Force Picture-in-Picture for any app	모든 앱에서 PIP(화면 속 화면) 강제 실행
+Dim screen beyond minimum brightness	최소 밝기보다 더 어둡게 화면 조절
+Launch any activity, pin shortcuts & run with extras	활동 실행, 바로가기 고정 및 추가 인자 실행
+History log, auto-dismiss & snooze rules	기록 로그, 자동 닫기 및 다시 알림 규칙
+Spectra Studio	Spectra 스튜디오
+Customization for your phone's OS	휴대폰 OS 맞춤 설정
+Automate any trigger → action rule	트리거 → 작업 규칙 자동화
+Alert at your set level (does not stop charging)	설정한 잔량에서 알림(충전은 중단되지 않음)
+Task Manager	작업 관리자
+View & kill running processes	실행 중인 프로세스 보기 및 종료
+Run local or Shizuku shell commands	로컬 또는 Shizuku 셸 명령 실행
+App Manager	앱 관리자
+Freeze, disable or remove apps	앱 동결, 사용 중지 또는 제거
+App cache, junk files & scheduled cleaning	앱 캐시, 불필요한 파일 및 예약 정리
+Display Scaling (DPI)	화면 배율(DPI)
+Safe DPI presets with 15s auto-revert	15초 자동 복구되는 안전한 DPI 프리셋
+Switch the system graphics API between Vulkan and OpenGL	시스템 그래픽 API를 Vulkan과 OpenGL 간에 전환
+Hotspot Manager	핫스팟 관리자
+Advanced Wi-Fi tethering — SSID, security, MAC randomization, client list	고급 Wi-Fi 테더링 — SSID, 보안, MAC 무작위화, 클라이언트 목록
+Lock Wi-Fi band and mobile network mode	Wi-Fi 대역 및 모바일 네트워크 모드 고정
+Hardware-level subpixel black grid saving 11% to 50% battery	배터리를 11%~50% 절약하는 하드웨어 수준 서브픽셀 블랙 그리드
+Shizuku Bridge	Shizuku 브리지
+Manage privileged shell access	권한 있는 셸 접근 관리
+Toggle & keep-alive accessibility services	접근성 서비스 전환 및 유지
+Security Motion Alert	보안 움직임 알림
+Alert when device is moved	기기가 움직이면 알림
+Photo of whoever tries to unlock your phone	휴대폰 잠금 해제를 시도한 사람의 사진 촬영
+Audit sensitive permissions & export APKs	민감한 권한 감사 및 APK 내보내기
+Temporary Permissions	임시 권한
+Grant a permission for minutes, auto-revoked after	몇 분간 권한 부여 후 자동 취소
+Privacy & Standby Guard	개인정보 및 대기 보호
+Clipboard wipe, cam/mic log & standby buckets	클립보드 삭제, 카메라/마이크 로그 및 대기 버킷
+Simulate an incoming call	가짜 수신 전화 시뮬레이션
+Battery stats & OEM data	배터리 통계 및 OEM 데이터
+Music Reactive Light	음악 반응형 조명
+Flash & vibrate to music beats	음악 비트에 맞춰 플래시 및 진동
+System Tuner	시스템 튜너
+Hidden status bar, QS, display & radio settings with undo	실행 취소 가능한 숨겨진 상태 표시줄, QS, 디스플레이 및 무선 설정
+New	신규
+Settings Time Machine	설정 타임머신
+Snapshot, diff & revert every system setting	모든 시스템 설정 스냅샷, 비교 및 복원
+Switch to list view	목록 보기로 전환
+Switch to grid view	그리드 보기로 전환
+Visible Features	표시할 기능
+Search gestures, audio, system…	제스처, 오디오, 시스템 검색…
+ • Root available	 • 루트 사용 가능
+Update available	업데이트 사용 가능
+Version {0} is ready	버전 {0}이(가) 준비되었습니다
+Star on GitHub	GitHub에서 스타 남기기
+Follow Spectra's development	Spectra 개발 소식 팔로우
+All permissions on	모든 권한 허용됨
+{0} of 3 permissions	권한 3개 중 {0}개
+Optional: haptics, key controls and lock-screen overlays	선택 사항: 햅틱, 키 제어 및 잠금 화면 오버레이
+Display over apps	다른 앱 위에 표시
+Needed for overlays and floating tools	오버레이 및 플로팅 도구에 필요
+Shizuku bridge	Shizuku 브리지
+Needed for privileged shell tweaks	권한 있는 셸 조정에 필요
+Fix	해결
+System settings	시스템 설정
+No matching features	일치하는 기능이 없습니다
+Try another search term or category.	다른 검색어나 카테고리를 시도해 보세요.
+Hid {0}	{0}개 숨김
+Everyday	일상
+System & security	시스템 및 보안
+Power & info	전원 및 정보
+WPA3 (Compat)	WPA3 (호환)
+Use device's real MAC address	기기의 실제 MAC 주소 사용
+Persistent	지속적
+Same random MAC per network	네트워크마다 동일한 무작위 MAC 사용
+Non-persistent	비지속적
+New random MAC each hotspot session	핫스팟 세션마다 새 무작위 MAC 사용
+Advanced Wi-Fi tethering — via Shizuku	고급 Wi-Fi 테더링 — Shizuku 사용
+Hotspot Active	핫스팟 활성
+Hotspot Off	핫스팟 꺼짐
+{0} device(s) connected	기기 {0}대 연결됨
+Toggle to start sharing your connection	연결 공유를 시작하려면 전환하세요
+Inactive	비활성
+Hotspot control requires Shizuku to be running and authorized. Go to Shizuku Bridge to set it up.	핫스팟 제어에는 Shizuku 실행 및 권한 승인이 필요합니다. Shizuku 브리지에서 설정하세요.
+Wi-Fi Hotspot	Wi-Fi 핫스팟
+Sharing via {0}	{0}(으)로 공유 중
+Tap to start tethering	탭하여 테더링 시작
+Network Identity	네트워크 정보
+No passphrase needed for open networks	개방형 네트워크는 비밀번호가 필요 없습니다
+Hidden Network	숨겨진 네트워크
+SSID not broadcast — devices must connect manually	SSID가 표시되지 않아 기기에서 직접 연결해야 합니다
+Apply Network Settings	네트워크 설정 적용
+Save SSID, passphrase & config via SoftApConfiguration	SoftApConfiguration으로 SSID, 비밀번호 및 설정 저장
+Hotspot configuration applied	핫스팟 설정이 적용되었습니다
+Failed to apply hotspot config	핫스팟 설정 적용에 실패했습니다
+Frequency Band	주파수 대역
+Security Type	보안 유형
+Auto-Shutdown	자동 종료
+Max Connected Devices	최대 연결 기기 수
+Connected Devices ({0})	연결된 기기 ({0})
+Advanced Hotspot Control	고급 핫스팟 제어
+Controls Wi-Fi tethering via Shizuku shell commands. Config changes may briefly restart the hotspot. Connected device list reads the kernel ARP table (no root required).	Shizuku 셸 명령으로 Wi-Fi 테더링을 제어합니다. 설정 변경 시 핫스팟이 잠시 재시작될 수 있습니다. 연결된 기기 목록은 커널 ARP 테이블을 읽습니다(루트 불필요).
+Sound tools in one place	사운드 도구를 한곳에
+Tune frequencies	주파수 조정
+Louder than the system maximum	시스템 최대치보다 크게
+Music Leveler	뮤직 레벨러
+Animated equalizer bar across screen	화면을 가로지르는 애니메이션 이퀄라이저 바
+Per-app volume and multi-output	앱별 볼륨 및 다중 출력
+Freeze apps without uninstalling	삭제하지 않고 앱 동결
+Disable or remove with undo	실행 취소 가능한 사용 중지 또는 제거
+Decoding image without metadata…	메타데이터 없이 이미지 디코딩 중…
+Saving clean copy to Pictures/Spectra…	정리된 사본을 Pictures/Spectra에 저장 중…
+{0}×{1} px · EXIF stripped	{0}×{1} px · EXIF 제거됨
+Reading original image…	원본 이미지 읽는 중…
+Compressing to WebP ({0}%)…	WebP로 압축 중 ({0}%)…
+Pass {0} of {1} — scaling 2×…	{1}단계 중 {0}단계 — 2× 확대 중…
+Applying edge sharpening…	윤곽선 선명하게 처리 중…
+Saving to Pictures/Spectra…	Pictures/Spectra에 저장 중…
+Preview decode failed	미리보기 디코딩 실패
+No image selected.	선택된 이미지가 없습니다.
+Preparing image…	이미지 준비 중…
+Applied theme seed {0}	테마 시드 {0} 적용됨
+Saved to Pictures/Spectra	Pictures/Spectra에 저장됨
+Image is too large for {0} on this device.	이 기기에서 {0}을(를) 처리하기에 이미지가 너무 큽니다.
+Upscale failed	업스케일 실패
+Upscaling failed.	업스케일에 실패했습니다.
+Resizer, EXIF stripper & WebP compressor	크기 조절, EXIF 제거 및 WebP 압축기
+Upscale	업스케일
+Image Upscaler	이미지 업스케일러
+Enhance photos 2×, 4×, or 8× locally with multi-pass scaling & sharpening.	다중 패스 확대 및 선명화로 사진을 로컬에서 2×, 4×, 8× 향상합니다.
+Upscaling On-Device…	기기 내에서 업스케일 중…
+Image Saved!	이미지 저장됨!
+Upscaled {0} ({1}) · Saved to Pictures/Spectra	{0} 업스케일됨 ({1}) · Pictures/Spectra에 저장됨
+Something Went Wrong	문제가 발생했습니다
+Could not upscale the selected image. Try a smaller scale.	선택한 이미지를 업스케일할 수 없습니다. 더 작은 배율을 시도해 보세요.
+Selected image	선택한 이미지
+Tap to Choose an Image	탭하여 이미지 선택
+JPG, PNG or WebP — processed locally	JPG, PNG 또는 WebP — 로컬에서 처리
+Upscale Factor	업스케일 배율
+1 pass	1패스
+2 passes	2패스
+3 passes	3패스
+WebP Quality	WebP 품질
+Compression Quality	압축 품질
+Strip EXIF Again	EXIF 다시 제거
+Strip EXIF & GPS Metadata	EXIF 및 GPS 메타데이터 제거
+Compress Again	다시 압축
+Compress to WebP ({0}%)	WebP로 압축 ({0}%)
+Extract Palette & Apply M3E Theme	팔레트 추출 및 M3E 테마 적용
+Upscale Another Image	다른 이미지 업스케일
+Upscale Locally ({0})	로컬에서 업스케일 ({0})
+Select any JPEG, PNG, or WebP photo from your gallery.	갤러리에서 JPEG, PNG 또는 WebP 사진을 선택하세요.
+Step 1	1단계
+2×, 4×, or 8× progressive resizing (adds no new detail) (capped at 8192 px).	2×, 4× 또는 8× 단계별 크기 조절(새 세부 정보는 추가되지 않음, 최대 8192 px).
+Step 2	2단계
+Multi-pass bilinear scaling with 3×3 unsharp-mask detail enhancement.	3×3 언샤프 마스크 세부 향상과 다중 패스 바이리니어 스케일링.
+Step 3	3단계
+Result saved directly to Pictures/Spectra and shown in your gallery.	결과는 Pictures/Spectra에 직접 저장되며 갤러리에 표시됩니다.
+Step 4	4단계
+100% On-Device Processing	100% 기기 내 처리
+All upscaling and sharpening runs locally on your device. No images are ever uploaded.	모든 업스케일 및 선명화 작업은 기기에서 로컬로 실행됩니다. 이미지는 절대 업로드되지 않습니다.
+Unlock Intruder Selfie	침입자 셀카 잠금 해제
+See who tried your phone	누가 휴대폰을 시도했는지 확인
+Locked	잠김
+Verify it's you to see photos and settings.	사진과 설정을 보려면 본인 확인을 하세요.
+Camera Access Required	카메라 접근 권한 필요
+Needed to take the front camera photo.	전면 카메라 사진을 촬영하는 데 필요합니다.
+Wrong-Password Detection	잘못된 비밀번호 감지
+Activate device admin so Spectra can see failed unlock attempts.	Spectra가 실패한 잠금 해제 시도를 감지하도록 기기 관리자를 활성화하세요.
+Activate	활성화
+Lets Spectra notice wrong PIN, pattern or password attempts.	Spectra가 잘못된 PIN, 패턴 또는 비밀번호 시도를 감지할 수 있습니다.
+App Log (optional)	앱 로그(선택 사항)
+Grant usage access to list apps opened after an unlock.	잠금 해제 후 열린 앱 목록을 보려면 사용 정보 접근 권한을 허용하세요.
+Protection	보호
+Enable Intruder Selfie	침입자 셀카 사용
+Photo on every wrong unlock attempt	잘못된 잠금 해제 시도마다 사진 촬영
+Also on successful unlock	잠금 해제 성공 시에도 촬영
+Photo and app log each time the phone is unlocked	휴대폰 잠금 해제 시마다 사진 및 앱 로그 기록
+Good to Know	알아두기
+Photos stay on this device. Wrong fingerprint or face attempts are not reported by Android; wrong PIN, pattern and password are. Open Spectra once after a reboot to re-arm.	사진은 이 기기에만 저장됩니다. 잘못된 지문이나 얼굴 인식 시도는 Android에서 보고하지 않으며, 잘못된 PIN, 패턴 및 비밀번호만 보고됩니다. 재부팅 후 Spectra를 한 번 열어 다시 활성화하세요.
+Delete all {0} records	기록 {0}개 모두 삭제
+Phone unlocked	휴대폰 잠금 해제됨
+Front camera photo	전면 카메라 사진
+No photo captured	촬영된 사진 없음
+Apps opened: 	열린 앱: 
+Tap Ping	핑 탭
+LAN & Wi-Fi Inspector	LAN 및 Wi-Fi 검사기
+Link speed, DNS latency & subnet scan	링크 속도, DNS 지연 시간 및 서브넷 스캔
+Refresh network	네트워크 새로고침
+Network Interface	네트워크 인터페이스
+Measure DNS / TCP Latency	DNS / TCP 지연 시간 측정
+1.1.1.1:443 · Last: {0}	1.1.1.1:443 · 최근: {0}
+Timeout	시간 초과
+Copy Network Summary	네트워크 요약 복사
+Copy IP, gateway & DNS to clipboard	IP, 게이트웨이 및 DNS를 클립보드에 복사
+Copy	복사
+Copied!	복사됨!
+ARP Integrity: Clean	ARP 무결성: 정상
+ARP Anomaly Detected	ARP 이상 감지됨
+No duplicate MAC addresses found across {0} neighbor entries.	{0}개 이웃 항목에서 중복된 MAC 주소가 발견되지 않았습니다.
+Duplicate MAC(s) detected: {0}	중복된 MAC 감지됨: {0}
+Neighbor Cache ({0})	이웃 캐시 ({0})
+Zero-Permission Network Diagnostics	무권한 네트워크 진단
+Inspects active Wi-Fi link speed, frequency band, gateway, DNS servers, and TCP latency locally.	활성 Wi-Fi 링크 속도, 주파수 대역, 게이트웨이, DNS 서버 및 TCP 지연 시간을 로컬에서 검사합니다.
+Could not check add-on release	애드온 릴리스를 확인할 수 없습니다
+Unknown size	크기 알 수 없음
+Install Spectra Captions Add-on	Spectra 자막 애드온 설치
+Install add-on	애드온 설치
+Not now	나중에
+Offline Live Caption runs in an optional signed add-on app ({0}, {1}) so the main Spectra app stays small. Download and install it from GitHub Releases?	오프라인 실시간 자막은 기본 Spectra 앱 크기를 작게 유지하기 위해 선택형 서명 애드온 앱({0}, {1})에서 실행됩니다. GitHub Releases에서 다운로드하여 설치할까요?
+Offline captions for phone audio	휴대폰 오디오용 오프라인 자막
+Signed add-on installed. English captions for media and games.	서명된 애드온이 설치되었습니다. 미디어 및 게임용 영어 자막을 제공합니다.
+Add-on update required.	애드온 업데이트가 필요합니다.
+Add-on signature does not match Spectra.	애드온 서명이 Spectra와 일치하지 않습니다.
+Requires the optional Spectra Captions add-on.	선택형 Spectra 자막 애드온이 필요합니다.
+Update	업데이트
+♪ [Music / Audio]	♪ [음악 / 오디오]
+Live Caption runs completely offline on your device. Tap this pill anytime to expand between 2 and 5 lines, or drag it to reposition.	실시간 자막은 기기에서 완전히 오프라인으로 실행됩니다. 이 알약을 탭해 2줄과 5줄 사이로 펼치거나 드래그해 위치를 바꿀 수 있습니다.
+Collapse (2 lines)	접기 (2줄)
+Expand (5 lines)	펼치기 (5줄)
+ Speech	 음성
+ Music tag	 음악 태그
+Untrusted Add-on Signature	신뢰할 수 없는 애드온 서명
+The installed captions add-on is not signed with the same key as Spectra. Uninstall it before reinstalling.	설치된 자막 애드온이 Spectra와 동일한 키로 서명되지 않았습니다. 제거한 후 다시 설치하세요.
+Downloading add-on {0}%…	애드온 다운로드 중 {0}%…
+Installing add-on…	애드온 설치 중…
+Add-on installed.	애드온이 설치되었습니다.
+Add-on Installer	애드온 설치 프로그램
+Add-on & Speech Model	애드온 및 음성 모델
+Add-on Setup & Appearance	애드온 설정 및 모양
+Permissions, position, text size & offline Vosk model (~40 MB)	권한, 위치, 글자 크기 및 오프라인 Vosk 모델 (~40 MB)
+Uninstall Captions Add-on	자막 애드온 제거
+Remove the optional add-on and its offline speech model	선택형 애드온 및 오프라인 음성 모델 제거
+Foreground app FPS overlay via Shizuku	Shizuku를 통한 포그라운드 앱 FPS 오버레이
+Live FPS Overlay	실시간 FPS 오버레이
+Requires Shizuku / ADB	Shizuku / ADB 필요
+Show Floating FPS Pill	플로팅 FPS 알약 표시
+Draggable real-time FPS & frame time sparkline	드래그 가능한 실시간 FPS 및 프레임 시간 스파크라인
+Added "{0}"	"{0}" 추가됨
+Could not bind widget	위젯을 바인딩할 수 없습니다
+Android Widgets, Glanceable Cards & Side Drawer	Android 위젯, 한눈에 보기 카드 및 측면 서랍
+Host any Android widget, app shortcut & Spectra M3E glanceables on your lock screen and side drawer	잠금 화면과 측면 서랍에 모든 Android 위젯, 앱 바로가기 및 Spectra M3E 카드를 배치하세요
+Frame + Drawer	프레임 + 서랍
+Frame Active	프레임 활성
+Drawer Active	서랍 활성
+Test Frame	프레임 테스트
+Overlay & Security	오버레이 및 보안
+Enable Lock Screen Frame	잠금 화면 프레임 사용
+Show the widget frame on lock screen via Accessibility	접근성을 통해 잠금 화면에 위젯 프레임 표시
+Enable Side Widget Drawer	측면 위젯 서랍 사용
+Swipe-in edge handle to open widgets anywhere	어디서나 가장자리 핸들을 스와이프해 위젯 열기
+Lock Frame Position	프레임 위치 고정
+Prevent long-press dragging and resizing on the overlay	오버레이에서 길게 눌러 드래그 및 크기 조절 방지
+Touch Protection	터치 보호
+Require an initial tap to arm touches on the lock screen	잠금 화면에서 터치를 활성화하려면 첫 탭 필요
+Require Unlock for Sensitive	민감한 항목은 잠금 해제 필요
+Guard DND and camera shortcuts while keyguard is locked	잠금 상태에서는 DND 및 카메라 바로가기 보호
+Frame Widgets & Shortcuts	프레임 위젯 및 바로가기
+Add Android Widget	Android 위젯 추가
+Host any installed home-screen widget in the lock frame	설치된 홈 화면 위젯을 잠금 프레임에 추가
+Add App Shortcut	앱 바로가기 추가
+Quick-launch any app from the widget frame	위젯 프레임에서 모든 앱 빠르게 실행
+Built-in M3E Glanceables	기본 제공 M3E 카드
+Battery Card	배터리 카드
+Level & charging status	잔량 및 충전 상태
+Now Playing Card	현재 재생 중 카드
+Album art, animated bars & playback controls	앨범 아트, 애니메이션 바 및 재생 제어
+Next Alarm Card	다음 알람 카드
+Quick Note Card	빠른 메모 카드
+Quick-Toggle Pills	빠른 전환 알약
+Flashlight, DND, Camera & Hub	손전등, DND, 카메라 및 허브
+Frame Layout & Appearance	프레임 레이아웃 및 모양
+Grid Columns ({0})	그리드 열 ({0})
+{0} Col	{0}열
+Page Indicator	페이지 표시기
+Always	항상
+Frame Width	프레임 너비
+Top Offset	상단 여백
+Frame Corner Radius	프레임 모서리 반경
+Widget Corner Radius	위젯 모서리 반경
+Opacity	불투명도
+Blur Background	배경 흐림
+Live window blur behind the widget frame (Android 12+)	위젯 프레임 뒤의 실시간 창 흐림 (Android 12+)
+Masked Mode	마스크 모드
+Transparent wallpaper-tinted scrim instead of solid surface	단색 표면 대신 배경화면 색조의 투명 스크림
+Remember Last Page	마지막 페이지 기억
+Visibility & Context Rules	표시 및 상황 규칙
+Show on Main Lock Screen	기본 잠금 화면에 표시
+Show in Notification Shade	알림 창에 표시
+Hide on Security / PIN Page	보안 / PIN 페이지에서 숨기기
+Hide When Notifications Present	알림이 있을 때 숨기기
+Hide When Shade Expanded	알림 창이 펼쳐졌을 때 숨기기
+Hide in Landscape	가로 모드에서 숨기기
+Hide on Specific Apps	특정 앱에서 숨기기
+None selected	선택 없음
+{0} app(s) hidden	앱 {0}개 숨김
+Side Widget Drawer	측면 위젯 서랍
+Handle Side	핸들 위치
+Handle Vertical Position	핸들 세로 위치
+Handle Height	핸들 높이
+Add Widget to Drawer	서랍에 위젯 추가
+{0} widget(s) in drawer	서랍에 위젯 {0}개
+Add Shortcut to Drawer	서랍에 바로가기 추가
+Open Drawer Preview	서랍 미리보기 열기
+{0}×{1} · Drawer	{0}×{1} · 서랍
+Drawer Background Blur	서랍 배경 흐림
+Close Drawer on Empty Tap	빈 공간 탭 시 서랍 닫기
+Column Span ({0} / {1})	열 너비 ({0} / {1})
+Height Span ({0})	높이 ({0})
+{0}× Height	{0}× 높이
+Move Up	위로 이동
+Move Down	아래로 이동
+Hide on Apps	앱에서 숨기기
+Restore All	모두 복원
+Multi-Stream Audio	멀티 스트림 오디오
+Set TAKE_AUDIO_FOCUS to Ignore so apps play together, or mute PLAY_AUDIO	앱이 함께 재생되도록 TAKE_AUDIO_FOCUS를 무시로 설정하거나 PLAY_AUDIO를 음소거하세요
+Grant Shizuku permission to modify app audio focus and mute appops.	앱 오디오 포커스 및 음소거 appops를 수정하려면 Shizuku 권한을 허용하세요.
+Do not unmute apps currently captured by SoundMaster.	현재 SoundMaster에서 캡처 중인 앱은 음소거를 해제하지 않습니다.
+Audio focus	오디오 포커스
+Bottom	하단
+32-bar audio overlay	32바 오디오 오버레이
+Active — auto-hides when silent	활성 — 무음 시 자동 숨김
+Animated 32-bar equalizer overlay	애니메이션 32바 이퀄라이저 오버레이
+Display Over Other Apps must be granted first.	먼저 다른 앱 위에 표시 권한을 허용해야 합니다.
+Microphone Permission Required	마이크 권한 필요
+Android requires Record Audio permission to read live Visualizer waveforms.	실시간 Visualizer 파형을 읽으려면 Android의 오디오 녹음 권한이 필요합니다.
+Overlay Controls	오버레이 제어
+Show Music Leveler	뮤직 레벨러 표시
+Auto-Hide When Silent	무음 시 자동 숨김
+Hides when no audio is playing	재생 중인 오디오가 없을 때 숨김
+Position	위치
+Edge of screen	화면 가장자리
+Top	상단
+Size & Opacity	크기 및 불투명도
+Bar Height	막대 높이
+Bar Color	막대 색상
+Apply Changes	변경 사항 적용
+Restart overlay with updated settings	업데이트된 설정으로 오버레이 재시작
+Microphone Access Required	마이크 접근 권한 필요
+Music Reactive Light uses the microphone to detect audio. Tap Grant to allow.	음악 반응형 조명은 오디오를 감지하기 위해 마이크를 사용합니다. 허용하려면 권한 부여를 탭하세요.
+Beat-synced torch & haptics	비트 동기화 손전등 및 햅틱
+Glyph-Style Reactive Light	글리프 스타일 반응형 조명
+Flashlight and vibration pulses in sync with music	음악에 맞춰 손전등과 진동이 반응
+Flash with Music	음악에 맞춰 플래시
+Pulse torch to the music beat	음악 비트에 맞춰 손전등 깜빡임
+Vibrate with Music	음악에 맞춰 진동
+Vibration pulses match the music rhythm	음악 리듬에 맞춰 진동
+Very Reactive	매우 민감
+Only Loud Beats	큰 비트만
+Very Slow	매우 느림
+Slow	느림
+Very Fast	매우 빠름
+Very Short	매우 짧음
+Short	짧음
+Long	김
+Very Long	매우 김
+Beat Tuning	비트 조정
+Sensitivity ({0})	민감도 ({0})
+Low = quiet audio · High = loud beats	낮음 = 조용한 오디오 · 높음 = 큰 비트
+Flash/Vibrate Speed ({0})	플래시/진동 속도 ({0})
+Low = slow blink · High = rapid flash	낮음 = 느린 깜빡임 · 높음 = 빠른 플래시
+Blink Duration ({0})	깜빡임 지속 시간 ({0})
+Short = sharp strobe · Long = sustained glow	짧음 = 짧은 스트로브 · 김 = 지속 점등
+Vibration Intensity	진동 강도
+Beat vibration amplitude	비트 진동 세기
+History, auto-dismiss & snooze rules	기록, 자동 닫기 및 다시 알림 규칙
+Hub is active	허브 활성
+Hub is off	허브 꺼짐
+{0} active rules · {1} logged	활성 규칙 {0}개 · 기록 {1}개
+Idle	대기 중
+Allow Spectra under Notification access. On sideloaded installs, Android 13+ may first need “Allow restricted settings” in App Info.	알림 접근에서 Spectra를 허용하세요. 사이드로드 설치 시 Android 13+에서는 먼저 앱 정보의 “제한된 설정 허용”이 필요할 수 있습니다.
+Open App Info (Restricted Settings)	앱 정보 열기 (제한된 설정)
+Tap ⋮ → Allow restricted settings if Notification access is greyed out	알림 접근이 비활성화되어 있으면 ⋮ → 제한된 설정 허용을 탭하세요
+Hub	허브
+Enable Notification Hub	알림 허브 사용
+Apply rules and (optionally) log incoming notifications	규칙을 적용하고 (선택적으로) 수신 알림 기록
+Keep history log	기록 로그 유지
+On this device: last 200, 7 days, codes hidden	이 기기에 저장: 최근 200개, 7일, 코드 숨김
+New rule	새 규칙
+Rules	규칙
+Any app	모든 앱
+Delete rule	규칙 삭제
+Recent notifications	최근 알림
+Clear log	로그 지우기
+Not logged · tap to log again	기록 안 됨 · 탭하여 다시 기록
+Export history	기록 내보내기
+Nothing logged yet	아직 기록된 항목 없음
+Turn on the hub and history logging; new notifications will appear here.	허브와 기록 로깅을 켜면 새 알림이 여기에 표시됩니다.
+ by rule	 규칙에 의해
+Stop logging this app	이 앱 기록 중지
+Create rule for this app	이 앱의 규칙 만들기
+Match (fill at least one)	조건 (하나 이상 입력)
+Then	동작
+Save rule	규칙 저장
+Fixed	수정됨
+Improved	개선됨
+What's new in v{0}	v{0}의 새로운 기능
+System & Service Alerts	시스템 및 서비스 알림
+Running & authorized	실행 중 및 승인됨
+Granted for Volume & Power overlays	볼륨 및 전원 오버레이에 허용됨
+Required for Volume Panel & overlays	볼륨 패널 및 오버레이에 필요
+Community & Support	커뮤니티 및 지원
+Announcements & releases	공지 및 릴리스
+Join	참여
+Get help & chat	도움말 및 채팅
+Share feedback, ideas & questions	피드백, 아이디어 및 질문 공유
+Support Spectra development	Spectra 개발 후원
+Support	후원
+Search changelogs	변경 로그 검색
+No matching changes	일치하는 변경 사항 없음
+Could not open overlay settings	오버레이 설정을 열 수 없습니다
+System-wide window & compositor blur	시스템 전체 창 및 컴포지터 흐림
+Checking...	확인 중...
+Not Supported	지원되지 않음
+OS Blur Enabled	OS 흐림 활성화됨
+OS Blur Disabled	OS 흐림 비활성화됨
+Inspecting SurfaceFlinger & WindowManager	SurfaceFlinger 및 WindowManager 검사 중
+Requires Android 12 (API 31) or higher	Android 12 (API 31) 이상 필요
+SurfaceFlinger background blur is disabled on this ROM	이 ROM에서는 SurfaceFlinger 배경 흐림이 비활성화되어 있습니다
+Cross-window and system UI blurs are active	창 간 및 시스템 UI 흐림이 활성화되어 있습니다
+Global blur is enabled, but Battery Saver or Reduced Transparency is suppressing it	전역 흐림이 켜져 있지만 배터리 절약 또는 투명도 축소로 인해 억제되고 있습니다
+Window blurs are currently turned off	창 흐림이 현재 꺼져 있습니다
+Unsupported	지원되지 않음
+Privilege Required	권한 필요
+Grant Shizuku or WRITE_SECURE_SETTINGS to toggle global window blurs.	전역 창 흐림을 전환하려면 Shizuku 또는 WRITE_SECURE_SETTINGS 권한을 허용하세요.
+Enable OS Level Blur	OS 수준 흐림 사용
+Toggles global disable_window_blurs setting	전역 disable_window_blurs 설정 전환
+OS level blur enabled.	OS 수준 흐림이 활성화되었습니다.
+OS level blur disabled.	OS 수준 흐림이 비활성화되었습니다.
+Failed to toggle OS blur.	OS 흐림 전환에 실패했습니다.
+Refresh Status	상태 새로고침
+Re-check WindowManager & SurfaceFlinger state	WindowManager 및 SurfaceFlinger 상태 다시 확인
+Supported	지원됨
+Unknown (default)	알 수 없음 (기본값)
+Diagnostics	진단
+SurfaceFlinger: {0} • WindowManager: {1} • Global setting: {2}	SurfaceFlinger: {0} • WindowManager: {1} • 전역 설정: {2}
+Enabled (0)	활성화됨 (0)
+Disabled (1)	비활성화됨 (1)
+Permission Setup	권한 설정
+Required for features to work	기능 작동에 필요
+{0} / {1} permissions granted	권한 {0} / {1}개 허용됨
+All Set - Continue	설정 완료 - 계속
+Grant required permissions above	위의 필수 권한을 허용하세요
+Skip (some features may not work)	건너뛰기 (일부 기능이 작동하지 않을 수 있음)
+System Permissions	시스템 권한
+All required permissions granted	모든 필수 권한이 허용됨
+Grant permissions to unlock all tweaks	모든 조정을 사용하려면 권한을 허용하세요
+{0} of {1} granted	{1}개 중 {0}개 허용됨
+{0} (Optional)	{0} (선택 사항)
+Basic Permissions	기본 권한
+Camera, microphone, notifications, and media access. Required for Shake Torch, Music Light, and Custom Sounds.	카메라, 마이크, 알림 및 미디어 접근. 흔들어 손전등, 음악 조명 및 사용자 지정 사운드에 필요합니다.
+Accessibility Service (optional)	접근성 서비스 (선택 사항)
+Powers Custom Haptics, Custom Sounds, Screenshot Blocker, Volume Styles, and Custom Nav Bar. Tap 'Open Settings' → find 'Spectra Accessibility' and enable it.	사용자 지정 햅틱, 사용자 지정 사운드, 스크린샷 차단기, 볼륨 스타일 및 사용자 지정 내비게이션 바를 구동합니다. '설정 열기' → 'Spectra Accessibility'를 찾아 활성화하세요.
+Display Over Other Apps	다른 앱 위에 표시
+Required for Custom Nav Bar overlay and Volume Style overlays. Tap 'Open Settings' and enable for this app.	사용자 지정 내비게이션 바 오버레이 및 볼륨 스타일 오버레이에 필요합니다. '설정 열기'를 탭하고 이 앱에 대해 허용하세요.
+Notification Access	알림 접근
+Required for Music Reactive Light to detect music playback. Tap 'Open Settings' → find 'Spectra' and enable.	음악 반응형 조명이 음악 재생을 감지하는 데 필요합니다. '설정 열기' → 'Spectra'를 찾아 활성화하세요.
+Usage Access (Stats)	사용 정보 접근 (통계)
+Required for Task Manager to show accurate app memory usage. Tap 'Open Settings' → find this app and allow.	작업 관리자가 정확한 앱 메모리 사용량을 표시하는 데 필요합니다. '설정 열기' → 이 앱을 찾아 허용하세요.
+Schedule Exact Alarms	정확한 알람 예약
+Required for Auto Reboot scheduling to trigger at precise times. Tap 'Open Settings' → enable for this app.	자동 재부팅 예약이 정확한 시간에 실행되는 데 필요합니다. '설정 열기' → 이 앱에 대해 허용하세요.
+Shizuku Permission	Shizuku 권한
+Powers App Freezer, Cache Cleaner, and advanced shell features. Install & start Shizuku, then tap 'Grant Permission'.	앱 동결기, 캐시 클리너 및 고급 셸 기능을 구동합니다. Shizuku를 설치 및 시작한 뒤 '권한 부여'를 탭하세요.
+Open Settings	설정 열기
+Subtle (~11%)	약하게 (~11%)
+1 black subpixel per 3x3 block. Virtually invisible.	3x3 블록당 검은 서브픽셀 1개. 거의 보이지 않습니다.
+Balanced (25%)	균형 (25%)
+1 black subpixel per 2x2 block. Recommended daily driver.	2x2 블록당 검은 서브픽셀 1개. 일상 사용에 권장됩니다.
+Extreme (50%)	최대 (50%)
+Checkerboard grid. Maximum battery reduction for critical battery.	체커보드 그리드. 배터리가 매우 부족할 때 최대 절전.
+Hardware-level subpixel black grid	하드웨어 수준 서브픽셀 블랙 그리드
+~11% subpixel shutoff	~11% 서브픽셀 꺼짐
+50% subpixel shutoff	50% 서브픽셀 꺼짐
+25% subpixel shutoff	25% 서브픽셀 꺼짐
+Pixel Grid Active	픽셀 그리드 활성
+OLED Grid Inactive	OLED 그리드 비활성
+{0} · Battery: {1}	{0} · 배터리: {1}
+Turns completely off physical subpixels on OLED screens	OLED 화면의 물리적 서브픽셀을 완전히 끕니다
+Standby	대기 중
+Spectra needs 'Display over other apps' to project the repeating 1px black subpixel mesh.	반복되는 1px 검은 서브픽셀 메시를 표시하려면 Spectra에 '다른 앱 위에 표시' 권한이 필요합니다.
+Grant Overlay Permission	오버레이 권한 허용
+Open system settings to allow drawing over apps	시스템 설정을 열어 다른 앱 위에 표시 허용
+Display Mesh	메시 표시
+Enable Pixel Grid	픽셀 그리드 사용
+Active across system and all apps	시스템 및 모든 앱에서 활성
+Tap to activate black subpixel grid	탭하여 검은 서브픽셀 그리드 활성화
+Subpixel Density	서브픽셀 밀도
+Standard subpixel reduction.	표준 서브픽셀 감소.
+Selected Profile	선택된 프로필
+Battery Automation	배터리 자동화
+Auto-Enable on Low Battery	배터리 부족 시 자동 활성화
+Automatically project grid when unplugged and battery is low	충전기 분리 및 배터리 부족 시 그리드 자동 표시
+Trigger Battery Level	실행 배터리 잔량
+How OLED Power Saving Works	OLED 절전 작동 방식
+Unlike LCD panels which use a uniform backlight, AMOLED and OLED displays illuminate every subpixel individually. True black (#000000) pixels are completely unpowered. By blanking 11% to 50% of screen pixels in an un-interpolated repeating mesh, battery drain drops proportionally without degrading touch responsiveness.	균일한 백라이트를 사용하는 LCD 패널과 달리 AMOLED 및 OLED 디스플레이는 각 서브픽셀을 개별적으로 발광합니다. 완전한 검은색(#000000) 픽셀은 전력이 전혀 소모되지 않습니다. 보간되지 않은 반복 메시로 화면 픽셀의 11%~50%를 끄면 터치 반응성을 저하시키지 않으면서 배터리 소모가 비례하여 줄어듭니다.
+Replace or augment the system power dialog with live blur, lock, emergency & restart actions.	실시간 흐림, 잠금, 긴급 및 재시작 작업으로 시스템 전원 대화상자를 대체하거나 보강합니다.
+Needs Permission	권한 필요
+Test Power Menu	전원 메뉴 테스트
+Power menu trigger	전원 메뉴 트리거
+Open the Spectra power menu with	Spectra 전원 메뉴 열기 방식
+Assistant	어시스턴트
+Cover system menu	시스템 메뉴 덮기
+A long press on the power button opens the digital assistant, which is Spectra, and Spectra shows only its power menu. Your original power button setting is saved and put back when you switch this off.	전원 버튼을 길게 누르면 디지털 어시스턴트(Spectra)가 열리며 Spectra 전원 메뉴만 표시됩니다. 기존 전원 버튼 설정은 저장되며 이 기능을 끄면 복원됩니다.
+The system power menu still opens, then Spectra replaces it with its own. Nothing in system settings is changed.	시스템 전원 메뉴가 열린 후 Spectra가 자체 메뉴로 교체합니다. 시스템 설정은 변경되지 않습니다.
+Off: the system power menu is used. The Quick Settings tile "Spectra Power menu" still opens this menu.	꺼짐: 시스템 전원 메뉴를 사용합니다. 빠른 설정 타일 "Spectra Power menu"로는 여전히 이 메뉴를 열 수 있습니다.
+Could not change the trigger	트리거를 변경할 수 없습니다
+The phone is not using the assistant action	휴대폰이 어시스턴트 작업을 사용하지 않고 있습니다
+power_button_long_press reads {0} instead of 5. Some phones reset or ignore it. Select Assistant again, and if it keeps reverting, use Cover system menu.	power_button_long_press 값이 5가 아닌 {0}입니다. 일부 기기에서는 이 값을 초기화하거나 무시합니다. 어시스턴트를 다시 선택하고 계속 되돌아가면 '시스템 메뉴 덮기'를 사용하세요.
+Allowed	허용됨
+Not allowed (only needed when the accessibility service is off)	허용되지 않음 (접근성 서비스가 꺼져 있을 때만 필요)
+Off (needed for Cover system menu and for showing the menu over the lock screen)	꺼짐 (시스템 메뉴 덮기 및 잠금 화면 위에 메뉴 표시에 필요)
+Root available	루트 사용 가능
+Not available (needed for Assistant mode, Power off and Restart)	사용 불가 (어시스턴트 모드, 전원 끄기 및 재시작에 필요)
+Not Spectra (needed for Assistant mode)	Spectra가 아님 (어시스턴트 모드에 필요)
+Choosing Spectra replaces your current assistant (for example Google Assistant or Gemini) as the default.	Spectra를 선택하면 현재 기본 어시스턴트(예: Google 어시스턴트 또는 Gemini)가 대체됩니다.
+  Show power menu now	  지금 전원 메뉴 표시
+System power dialog	시스템 전원 대화상자
+Not learned yet. Cover system menu only reacts to the exact window learned here, so it never fires on other system windows.	아직 학습되지 않았습니다. '시스템 메뉴 덮기'는 여기에서 학습된 정확한 창에만 반응하므로 다른 시스템 창에서는 작동하지 않습니다.
+Learned: {0} / {1}	학습됨: {0} / {1}
+Waiting...	대기 중...
+Learn power dialog	전원 대화상자 학습
+Forget	삭제
+Now long-press the power button on this phone, wait for the power menu to appear, then close it. This window waits 15 seconds.	이제 휴대폰의 전원 버튼을 길게 눌러 전원 메뉴가 나타날 때까지 기다린 다음 닫으세요. 이 창은 15초간 대기합니다.
+Recent windows seen (also in logcat, tag SpectraPowerMenu):	최근 감지된 창 (logcat 태그 SpectraPowerMenu에도 표시):
+Blur strength	흐림 강도
+Dim	어둡게
+Always blur from a screenshot	항상 스크린샷에서 흐림 처리
+Use if the background looks only dimmed. Skips the system blur and blurs a screenshot instead	배경이 어둡게만 보일 때 사용하세요. 시스템 흐림을 건너뛰고 스크린샷을 흐리게 처리합니다
+Missing	없음
+Tap Scan to inspect	검사를 탭하여 확인
+Clipboard cleared	클립보드를 지웠습니다
+Standby Bucket · {0}	대기 버킷 · {0}
+Active (unrestricted)	활성 (제한 없음)
+Working Set	작업 세트
+Frequent	자주 사용
+Rare (battery saver)	드물게 (배터리 절약)
+Restricted (deep sleep)	제한됨 (깊은 절전)
+Failed (Shizuku required)	실패 (Shizuku 필요)
+Clipboard guard, sensor log & standby buckets	클립보드 보호, 센서 로그 및 대기 버킷
+Wipe clipboard, audit camera/mic clients, and restrict background standby	클립보드 삭제, 카메라/마이크 클라이언트 감사 및 백그라운드 대기 제한
+Auto-clear {0}s	자동 지우기 {0}초
+Anti-Theft & SOS	도난 방지 및 SOS
+Per-App Lock	앱별 잠금
+Require biometric or device PIN for locked apps	잠긴 앱에 생체 인식 또는 기기 PIN 필요
+SIM-Swap Guard	SIM 교체 보호
+Trigger SOS alert if SIM card is removed	SIM 카드가 제거되면 SOS 알림 발송
+Charger Tamper Guard	충전기 분리 감지
+Alert if charger is unplugged while locked	잠금 상태에서 충전기가 분리되면 알림
+Low-Battery Location Ping	배터리 부족 위치 전송
+Text your last location to SOS contacts when battery is critically low	배터리가 매우 부족할 때 SOS 연락처로 마지막 위치 문자 전송
+Configure auto-trigger, PIN, duress SOS, and shutdown look	자동 실행, PIN, 강제 SOS 및 종료 화면 설정
+Trigger Emergency SOS	긴급 SOS 발송
+Dispatch SOS alert	SOS 알림 전송
+SOS Contacts	SOS 연락처
+Who gets the alert	알림 수신자
+No contact yet: SOS can only be copied to the clipboard.	아직 연락처가 없습니다. SOS는 클립보드에만 복사할 수 있습니다.
+Locked Apps	잠긴 앱
+Clipboard Guard	클립보드 보호
+Scheduled Wipe Timer	예약 삭제 타이머
+Clearing clipboard in {0}s	{0}초 후 클립보드 지우기
+Clear Clipboard Now	지금 클립보드 지우기
+Immediately erase sensitive OTPs & passwords	민감한 OTP 및 비밀번호 즉시 삭제
+Wipe	지우기
+Camera & Mic Usage Log (Shizuku)	카메라 및 마이크 사용 기록 (Shizuku)
+Scan Recent Sensor Access	최근 센서 접근 스캔
+Query dumpsys media.camera & audio	dumpsys media.camera 및 audio 조회
+Requires Shizuku permission	Shizuku 권한 필요
+No active camera clients	활성 카메라 클라이언트 없음
+No active mic clients	활성 마이크 클라이언트 없음
+App Standby Buckets (Shizuku)	앱 대기 버킷 (Shizuku)
+Bucket	버킷
+Granular Battery & Privacy Control	세부 배터리 및 개인정보 제어
+Standby buckets restrict background jobs without disabling or freezing apps.	대기 버킷은 앱을 비활성화하거나 동결하지 않고 백그라운드 작업을 제한합니다.
+Your phone does not expose its tile list here; the list starts empty. Applying writes a new list.	이 휴대전화는 여기에서 타일 목록을 노출하지 않아 빈 목록으로 시작합니다. 적용하면 새 목록을 기록합니다.
+Drag the handle to reorder. Your original list is backed up.	핸들을 드래그하여 순서를 변경하세요. 원래 목록은 백업됩니다.
+Drag {0}	{0} 드래그
+Hide tile list	타일 목록 숨기기
+Add tiles	타일 추가
+App tile	앱 타일
+Couldn't reach the reviews server. Check your connection.	리뷰 서버에 연결할 수 없습니다. 연결 상태를 확인하세요.
+Rate & Review	평가 및 리뷰
+Tell others what you think	다른 사용자에게 의견을 공유하세요
+Reviews not configured	리뷰가 구성되지 않음
+Set SPECTRA_FIREBASE_API_KEY and SPECTRA_FIREBASE_PROJECT_ID in gradle.properties.	gradle.properties에서 SPECTRA_FIREBASE_API_KEY 및 SPECTRA_FIREBASE_PROJECT_ID를 설정하세요.
+Your review	내 리뷰
+Review updated	리뷰가 업데이트되었습니다
+Thanks for your review!	리뷰를 남겨주셔서 감사합니다!
+Couldn't save review	리뷰를 저장할 수 없습니다
+Wait 30 seconds between edits	수정 사이에 30초를 기다려 주세요
+Almost there! Wait a minute and try again	거의 다 됐습니다! 잠시 후 다시 시도하세요
+Post review	리뷰 게시
+Review deleted	리뷰가 삭제되었습니다
+Couldn't delete review	리뷰를 삭제할 수 없습니다
+No account needed. Reviews are public and also appear on the Spectra website.	계정이 필요 없습니다. 리뷰는 공개되며 Spectra 웹사이트에도 표시됩니다.
+Latest reviews	최신 리뷰
+No reviews yet. Be the first!	아직 리뷰가 없습니다. 첫 번째 리뷰를 남겨보세요!
+Load more	더 보기
+Anonymous	익명
+From the app	앱에서 작성
+From the web	웹에서 작성
+Tap anywhere to close	아무 곳이나 탭하여 닫기
+Filled	채워짐
+Windows Phone\nScreensaver Preview\ncoming in full app preview	Windows Phone\n화면 보호기 미리보기\n전체 앱 미리보기에서 제공 예정
+Pulse	펄스
+My City	내 도시
+FRI	금
+SAT	토
+Design workshop	디자인 워크숍
+Studio A	스튜디오 A
+All day	종일
+Numbers	숫자
+Retro	레트로
+Fade In	페이드 인
+Fade Duration	페이드 지속 시간
+Clock Style	시계 스타일
+Clock Color	시계 색상
+Show Date	날짜 표시
+Display date line below time	시간 아래에 날짜 표시
+Show Battery %	배터리 % 표시
+Show device battery level	기기 배터리 잔량 표시
+Color & Size	색상 및 크기
+Accent Color	강조 색상
+Content Scale	콘텐츠 크기 비율
+Movement & Burn-in	움직임 및 번인 방지
+Burn-in Protection	번인 방지
+Periodically shift content to protect OLED panels	OLED 패널 보호를 위해 콘텐츠 위치를 주기적으로 이동
+Shift Interval	이동 간격
+Floating Animation	부유 애니메이션
+Content drifts slowly across the screen	콘텐츠가 화면을 천천히 떠다닙니다
+Drift Speed	이동 속도
+Animation	애니메이션
+Ripple	물결
+Pulse Speed	펄스 속도
+Glow	글로우
+Glow Color	글로우 색상
+Glow Shape	글로우 모양
+Wide Oval	넓은 타원형
+Glow Size	글로우 크기
+Glow Intensity	글로우 강도
+Glow Layers	글로우 레이어
+Glow X Position	글로우 X 위치
+{0}% from left	왼쪽에서 {0}%
+Glow Y Position	글로우 Y 위치
+{0}% from top	위에서 {0}%
+Secondary Glow	보조 글로우
+Add a second offset glow bloom for depth	깊이감을 위한 두 번째 오프셋 글로우 효과 추가
+Secondary Glow Color	보조 글로우 색상
+Background Color	배경 색상
+Edge Vignette	가장자리 비네팅
+Dark radial vignette around the glow for cinematic look	시네마틱한 느낌을 위해 글로우 주변에 어두운 방사형 비네팅 적용
+Number & Battery	숫자 및 배터리
+Use Real Battery Level	실제 배터리 잔량 사용
+Read actual device battery %	실제 기기 배터리 % 읽기
+Preview Percentage	미리보기 퍼센트
+Number Font Weight	숫자 글꼴 굵기
+Number Color	숫자 색상
+Number Size	숫자 크기
+Number Opacity	숫자 불투명도
+Number X Position	숫자 X 위치
+Number Y Position	숫자 Y 위치
+Letter Spacing	자간
+Percentage Suffix	퍼센트 기호(%)
+Suffix Size	기호 크기
+{0}% of number	숫자의 {0}%
+Show Charging Label	충전 레이블 표시
+Display a custom text above the percentage	퍼센트 위에 사용자 지정 텍스트 표시
+Label Text	레이블 텍스트
+Arc & Bolt	호 및 번개 아이콘
+Show Arc & Bolt	호 및 번개 아이콘 표시
+Curved progress arc below the percentage with a lightning bolt	퍼센트 아래에 번개 아이콘이 있는 곡선 진행률 호 표시
+Arc Color	호 색상
+Arc Reflects Charge Level	호 길이에 충전 잔량 반영
+Arc length equals the battery percentage	호 길이가 배터리 퍼센트와 일치합니다
+Arc Stroke Width	호 선 두께
+Arc Radius	호 반경
+{0}% of width	너비의 {0}%
+Gap: Number to Arc	숫자와 호 사이의 간격
+Arc Start Angle	호 시작 각도
+Arc Sweep Angle	호 회전 각도
+Bolt Style	번개 스타일
+Outline	윤곽선
+Bolt Size	번개 크기
+Bolt Vertical Offset	번개 수직 오프셋
+Arc X Position	호 X 위치
+Arc Y Adjustment	호 Y 미세 조정
+Branding	브랜딩
+Show Branding Text	브랜딩 텍스트 표시
+Brand name shown at the bottom of the screen	화면 하단에 브랜드 이름 표시
+Branding Text	브랜딩 텍스트
+Branding X Position	브랜딩 X 위치
+Branding Y Position	브랜딩 Y 위치
+Layout & Style	레이아웃 및 스타일
+Clock Alignment	시계 정렬
+Center	가운데
+Clock Vertical Position	시계 수직 위치
+{0}% down screen	화면 상단에서 {0}%
+Left Margin	왼쪽 여백
+{0}% of screen width	화면 너비의 {0}%
+Compact Spacing	좁은 간격
+Tighter line spacing between elements	요소 간 줄 간격 축소
+Colors & Font	색상 및 글꼴
+Global Text Color	전체 텍스트 색상
+Clock Digits Color	시계 숫자 색상
+Font: Segoe WP (Authentic Windows Phone)	글꼴: Segoe WP (오리지널 Windows Phone)
+Global Font Scale	전체 글꼴 크기 비율
+Text Sizes — 0 = auto	텍스트 크기 — 0 = 자동
+Clock Size (sp)	시계 크기 (sp)
+Clock Multiplier	시계 배율
+Date Size (sp)	날짜 크기 (sp)
+Weather Text Size (sp)	날씨 텍스트 크기 (sp)
+Notification Size (sp)	알림 크기 (sp)
+24-Hour Time	24시간제
+Use 24-hour format instead of 12-hour AM/PM	12시간(오전/오후) 대신 24시간 형식 사용
+Show Seconds	초 표시
+Display HH:MM:SS	HH:MM:SS 형식으로 표시
+Show Alarm Icon	알람 아이콘 표시
+Superscript alarm indicator next to the time	시간 옆에 위 첨자 알람 표시기 추가
+Date	날짜
+Display day of week and calendar date	요일 및 날짜 표시
+Date Opacity	날짜 불투명도
+Show Week Number	주차 표시
+Append 'W42' week number to the date line	날짜 뒤에 'W42'와 같이 주차 표시 추가
+Weather	날씨
+Show Weather Block	날씨 블록 표시
+Requires Full layout — appears above the clock	전체 레이아웃 필요 — 시계 위에 표시됩니다
+Show Divider Line	구분선 표시
+Horizontal separator between weather and clock	날씨와 시계 사이의 가로 구분선
+City Name	도시 이름
+Condition	날씨 상태
+Light rain	가벼운 비
+Current Temperature	현재 기온
+Low	최저
+Forecast Day 2	2일 차 예보
+Label	레이블
+Forecast Day 3	3일 차 예보
+Calendar Events	일정
+Show Events	일정 표시
+Display upcoming calendar entries below the clock	시계 아래에 다가오는 일정 표시
+Event 1	일정 1
+Time / Duration	시간 / 기간
+Event 2	일정 2
+Team standup	팀 스탠드업
+10:00 AM	오전 10:00
+Notifications & Battery	알림 및 배터리
+Show Battery	배터리 표시
+Drawn battery icon with charge level and percentage	충전 잔량 및 퍼센트가 포함된 배터리 아이콘 표시
+Show Notification Counts	알림 수 표시
+Phone and email counts at the bottom	하단에 전화 및 이메일 알림 수 표시
+Display Style	표시 스타일
+Icons	아이콘
+Both	모두
+Missed Calls	부재중 전화
+Unread Emails	읽지 않은 이메일
+Preview Screensaver	화면 보호기 미리보기
+System Screensaver Settings	시스템 화면 보호기 설정
+Unlock security settings	보안 설정 잠금 해제
+Anti-theft movement alarm	도난 방지 움직임 알람
+ALARM: Device Moved!	알람: 기기가 움직였습니다!
+Motion Guard	모션 가드
+Movement detected while armed	경계 모드 중 움직임 감지됨
+Sound alarm if the locked phone is moved	잠긴 휴대전화가 움직이면 알람 울리기
+Alarm Triggered	알람 울림
+Armed	경계 중
+Disarmed	해제됨
+Stop Alarm	알람 중지
+Enable Motion Guard	모션 가드 활성화
+Sound alarm if device is moved	기기가 움직이면 알람 울리기
+Sensitivity	민감도
+Movement threshold	움직임 임계값
+Play loud alarm when motion detected	움직임 감지 시 큰 알람 소리 재생
+Custom Sound	사용자 지정 소리
+Reset Alarm Sound	알람 소리 초기화
+Restore default alarm ringtone	기본 알람 벨소리 복원
+Test Alarm Sound	알람 소리 테스트
+Preview alarm playback	알람 재생 미리보기
+Silence active alarm	활성 알람 끄기
+Arms when locked	잠금 시 자동 경계
+Lock the phone and set it down. Moving it sounds the alarm; unlocking stops it.	휴대전화를 잠그고 내려놓으세요. 움직이면 알람이 울리고, 잠금을 해제하면 중지됩니다.
+Reset All Settings?	모든 설정을 초기화하시겠습니까?
+This resets all Spectra preferences and theme options back to defaults.	모든 Spectra 환경설정 및 테마 옵션이 기본값으로 초기화됩니다.
+All settings reset	모든 설정이 초기화되었습니다
+Build & System Diagnostics	빌드 및 시스템 진단
+Spectra Diagnostics	Spectra 진단
+Diagnostics copied	진단 정보가 복사되었습니다
+Theme & Color	테마 및 색상
+Theme Mode	테마 모드
+Dynamic Color (Monet)	동적 색상 (Monet)
+Adapt palette from your wallpaper	배경화면에서 색상 팔레트 자동 적용
+AMOLED Pure Black	AMOLED 순수 블랙
+True #000000 window surface in dark mode	다크 모드에서 실제 #000000 배경 적용
+ColorOS-style Home and Settings	ColorOS 스타일 홈 및 설정
+Spectra Glass (preview)	Spectra 글래스 (미리보기)
+Liquid glass dock & overlays (Android 14+)	리퀴드 글래스 독 및 오버레이 (Android 14+)
+Expressive Bloom Background	익스프레시브 블룸 배경
+Morphing Material 3 shapes behind cards	카드 뒤에서 변형되는 Material 3 도형
+Launch Animation	실행 애니메이션
+Shape Morph	도형 모핑
+Spectrum Reveal	스펙트럼 리빌
+Expressive Icon Shapes	익스프레시브 아이콘 모양
+Cookie, clover & flower badge silhouettes	쿠키, 클로버, 꽃 모양 배지 실루엣
+Expressive Header	익스프레시브 헤더
+Tinted M3E header with decorative accents	장식 포인트가 적용된 M3E 헤더
+Home Card Watermark Glyphs	홈 카드 워터마크 글리프
+Large tinted M3E glyph icons on Home feature cards	홈 기능 카드의 대형 M3E 워터마크 아이콘
+Holiday theme	홀리데이 테마
+Winter Spectrum decorations. Automatic: 20 December to 2 January.	겨울 스펙트럼 장식. 자동 적용: 12월 20일 ~ 1월 2일.
+Snow follows tilt	기울기에 따라 내리는 눈
+Header flakes lean with your phone. Uses the accelerometer	헤더의 눈송이가 휴대전화 기울기에 따라 기울어집니다. 가속도계 사용
+Bento Colors	벤토 색상
+Soft colors	부드러운 색상
+Color Style	색상 스타일
+Aurora colours	오로라 색상
+Christmas Gift: tap to apply	크리스마스 선물: 탭하여 적용
+Custom Seed Accent	사용자 지정 시드 강조 색상
+Disables Dynamic Color when picked	선택 시 동적 색상이 비활성화됩니다
+Default seed	기본 시드
+Active: System Blur	활성: 시스템 블러
+Active: In-App Blur	활성: 앱 내 블러
+Background Blur	배경 블러
+Navbar Backdrop Blur	내비게이션 바 배경 블러
+Real gaussian blur on the content behind the bottom bar	하단 바 뒤 콘텐츠에 실제 가우시안 블러 적용
+Header Glass Blur	헤더 글래스 블러
+Header turns see-through and blurs the content under it while you scroll	스크롤할 때 헤더가 반투명해지며 아래 콘텐츠를 흐리게 처리
+Navbar Tab Labels	내비게이션 바 탭 레이블
+Selected tab expands to show its name	선택된 탭이 확장되어 이름 표시
+Show status bar Live Updates instead of normal notifications	일반 알림 대신 상태 표시줄 실시간 업데이트 표시
+Blur Effects	블러 효과
+Sheets, dialogs & back gesture · {0}	시트, 대화상자 및 뒤로 제스처 · {0}
+Blur Engine	블러 엔진
+Blur During Back Gesture	뒤로 제스처 중 블러
+Depth-blur the screen behind while swiping back	뒤로 스와이프할 때 뒤 화면에 깊이 블러 적용
+Blur Strength	블러 강도
+Backdrop Dim	배경 어둡게
+Motion	모션
+Subtle	은은하게
+Sound Effects	효과음
+Soft sounds for taps, switches, navigation and results	탭, 스위치, 탐색 및 결과에 대한 부드러운 소리
+Follows your media volume	미디어 볼륨을 따름
+Tap Sounds	탭 소리
+Buttons, rows and cards	버튼, 행 및 카드
+Switch & Slider Sounds	스위치 및 슬라이더 소리
+Toggles, chips, segmented buttons and sliders	토글, 칩, 세그먼트 버튼 및 슬라이더
+Navigation Sounds	탐색 소리
+Bottom bar, back gesture, dialogs and sheets	하단 바, 뒤로 제스처, 대화상자 및 시트
+Status Sounds	상태 소리
+Confirm, refresh, success and error	확인, 새로고침, 성공 및 오류
+Typography & Icons	타이포그래피 및 아이콘
+Variable Font Family	가변 글꼴 패밀리
+Variable Axis Preset	가변 축 프리셋
+Solid Icons	채워진 아이콘
+Use solid filled icons and badges across the app	앱 전체에 채워진 아이콘 및 배지 사용
+Legacy Slider UI	이전 슬라이더 UI
+Use the old star-thumb slider instead of the pill slider	알약형 슬라이더 대신 이전 별 모양 썸 슬라이더 사용
+Post Notifications	알림 게시
+Accessibility Service	접근성 서비스
+Notification Listener	알림 리스너
+Usage Access	사용 정보 접근
+Exact Alarms	정확한 알람
+Granted & ready	허용됨 및 준비 완료
+Tap to grant	탭하여 허용
+Runtime Permissions	런타임 권한
+Camera, Mic & Notifications granted	카메라, 마이크 및 알림 권한 허용됨
+Tap to request Camera, Mic & Notifications	탭하여 카메라, 마이크 및 알림 권한 요청
+Grant All via ADB	ADB로 모두 허용
+Copy one-line adb shell command or run via Shizuku	한 줄짜리 adb shell 명령어를 복사하거나 Shizuku로 실행
+Backup & Updates	백업 및 업데이트
+Allow External Automation	외부 자동화 허용
+Allow Tasker / third-party apps to trigger freeze & lock intents	Tasker / 서드파티 앱이 동결 및 잠금 인텐트를 실행하도록 허용
+Block Screenshots in Spectra	Spectra에서 스크린샷 차단
+Prevent screenshots & screen recording of Spectra windows	Spectra 창의 스크린샷 및 화면 녹화 방지
+Check for updates, changelogs and auto-install	업데이트 확인, 변경 기록 및 자동 설치
+Rate & Review Spectra	Spectra 평가 및 리뷰
+Leave a rating, read what others say	평점을 남기고 다른 사용자의 의견 보기
+Customise and add home screen widgets	홈 화면 위젯 사용자 지정 및 추가
+Backup Settings	설정 백업
+Export Spectra configuration to JSON	Spectra 구성을 JSON으로 내보내기
+Restore Settings	설정 복원
+Import configuration from JSON backup	JSON 백업에서 구성 가져오기
+Reset All Settings	모든 설정 초기화
+Restore factory defaults	공장 기본값 복원
+Developer & Community	개발자 및 커뮤니티
+Developer Profile Picture	개발자 프로필 사진
+Lead Architect & Android Developer	수석 아키텍트 및 Android 개발자
+Contact	연락처
+Developer Created Apps	개발자 제작 앱
+Explore other open-source apps & projects by Vanshu	Vanshu의 다른 오픈소스 앱 및 프로젝트 살펴보기
+About Spectra	Spectra 정보
+Spectra on GitHub	GitHub의 Spectra
+shreyagarwal72/Spectra · Source code & stars	shreyagarwal72/Spectra · 소스 코드 및 스타
+Releases & Changelog	릴리스 및 변경 기록
+Download latest builds & view release notes	최신 빌드 다운로드 및 릴리스 노트 보기
+Community Discussions	커뮤니티 토론
+Share ideas, showcases & feedback	아이디어, 쇼케이스 및 피드백 공유
+Telegram Channel	Telegram 채널
+Announcements & releases · @unknown_labs	공지 및 릴리스 · @unknown_labs
+Telegram Support Group	Telegram 지원 그룹
+Get help & chat · @championworkspace	도움 및 채팅 · @championworkspace
+Report Bug / Request Feature	버그 신고 / 기능 요청
+Open an issue on GitHub	GitHub에서 이슈 열기
+License	라이선스
+Copy Command	명령어 복사
+Spectra ADB Permissions	Spectra ADB 권한
+ADB command copied	ADB 명령어가 복사되었습니다
+Run this command from your computer with USB Debugging enabled to grant all Spectra permissions at once:	USB 디버깅이 활성화된 상태에서 컴퓨터로 이 명령어를 실행하여 모든 Spectra 권한을 한 번에 부여하세요:
+Permissions granted via Shizuku	Shizuku를 통해 권한이 부여되었습니다
+Run via Shizuku	Shizuku로 실행
+Could not read settings (is Shizuku running?)	설정을 읽을 수 없습니다 (Shizuku가 실행 중인가요?)
+Saved {0} settings	{0}개 설정 저장됨
+Snapshot failed (is Shizuku running?)	스냅샷 실패 (Shizuku가 실행 중인가요?)
+Backup failed, nothing was changed	백업 실패, 변경된 내용 없음
+Reverted {0} of {1}	{1}개 중 {0}개 되돌림
+Undid {0} of {1}	{1}개 중 {0}개 실행 취소
+Snapshot, diff and revert system settings	시스템 설정 스냅샷, 비교 및 되돌리기
+Shizuku active	Shizuku 활성
+Capture every system, secure and global setting, then see exactly what changed	모든 시스템, 보안 및 전역 설정을 캡처하고 변경된 항목을 정확히 확인하세요
+Take snapshot now	지금 스냅샷 생성
+Daily automatic snapshot	매일 자동 스냅샷
+Taken when Spectra starts and Shizuku is ready	Spectra 시작 및 Shizuku 준비 시 생성됨
+Hide noisy values	노이즈 값 숨기기
+Timestamps and counters are left out of the diff and Revert all	타임스탬프와 카운터는 비교 및 모두 되돌리기에서 제외됩니다
+Undo last revert ({0})	마지막 되돌리기 취소 ({0})
+Snapshots	스냅샷
+{0} settings · tap to compare with now	{0}개 설정 · 탭하여 현재와 비교
+Delete snapshot	스냅샷 삭제
+Nothing changed	변경 사항 없음
+{0} settings differ	{0}개 설정이 다름
+Compared with “{0}”. Values that change on their own (clocks, counters) show up too, so revert only what you recognise.	“{0}”와(과) 비교했습니다. 자동으로 변하는 값(시계, 카운터)도 표시되므로 아는 항목만 되돌리세요.
+Revert all ({0})	모두 되돌리기 ({0})
+Changes ({0})	변경 사항 ({0})
+Showing the first {0}. Use the filter to narrow it down.	처음 {0}개 항목을 표시 중입니다. 필터를 사용하여 좁히세요.
+Safety net	안전장치
+Keys that control USB debugging, accessibility, notification access and keyboards are protected and can never be reverted from here. Snapshots stay on this device.	USB 디버깅, 접근성, 알림 접근 및 키보드를 제어하는 키는 보호되며 여기에서 되돌릴 수 없습니다. 스냅샷은 이 기기에만 저장됩니다.
+Revert {0} settings?	{0}개 설정을 되돌리시겠습니까?
+Every changed setting that is not protected goes back to its snapshot value.	보호되지 않은 모든 변경된 설정이 스냅샷 값으로 돌아갑니다.
+Gesture flashlight toggle	제스처 손전등 토글
+Shake to Toggle Torch	흔들어서 손전등 켜기/끄기
+Shake your phone to turn the flashlight on or off	휴대전화를 흔들어 손전등을 켜거나 끕니다
+Gesture Controls	제스처 제어
+Block torch when phone is covered or in pocket	휴대전화가 가려져 있거나 주머니에 있을 때 손전등 차단
+Ultra Sensitive	매우 민감
+Very Sensitive	상당히 민감
+Sensitive	민감
+Firm Shake	강하게 흔들기
+Hard Shake	세게 흔들기
+Very Hard Shake	아주 세게 흔들기
+Accelerometer threshold (1 – 50 m/s²)	가속도계 임계값 (1 – 50 m/s²)
+Battery Optimized	배터리 최적화
+Uses hardware accelerometer with low-power batching. Proximity Guard prevents accidental pocket triggers.	저전력 배칭으로 하드웨어 가속도계를 사용합니다. 근접 가드가 주머니 속 오작동을 방지합니다.
+Force-stop any app instantly via shell	shell을 통해 모든 앱을 즉시 강제 종료
+Clear app caches with elevated access	상승된 권한으로 앱 캐시 삭제
+Maps Power Saving	지도 절전 모드
+Launch Maps MinMode via privileged am start	권한 있는 am start로 지도 최소 모드 실행
+Kill background processes with am kill	am kill로 백그라운드 프로세스 종료
+Run any shell command at adb privilege level	adb 권한 수준에서 모든 shell 명령어 실행
+Active & ready	활성 및 준비 완료
+Running — permission needed	실행 중 — 권한 필요
+ADB is Connected	ADB 연결됨
+Shizuku is Active	Shizuku 활성
+Shizuku Running	Shizuku 실행 중
+Shizuku Not Running	Shizuku 실행 안 됨
+Features run through Spectra's built-in ADB connection. Shizuku is not required.	기능이 Spectra 내장 ADB 연결을 통해 실행됩니다. Shizuku가 필요하지 않습니다.
+All Shizuku-powered features are unlocked and ready to use.	모든 Shizuku 기반 기능이 잠금 해제되어 사용할 준비가 되었습니다.
+Shizuku service is running. Tap Grant Permission to unlock all features.	Shizuku 서비스가 실행 중입니다. 모든 기능을 잠금 해제하려면 권한 허용을 탭하세요.
+Start the Shizuku service via ADB or root to unlock advanced features.	고급 기능을 잠금 해제하려면 ADB 또는 루트로 Shizuku 서비스를 시작하세요.
+ADB Connected	ADB 연결됨
+Active & Granted	활성 및 허용됨
+Get App	앱 받기
+Open App	앱 열기
+Bridge Status	브리지 상태
+Not granted	허용되지 않음
+Install / Open Shizuku App	Shizuku 앱 설치 / 열기
+Download or launch Shizuku from Play Store	Play 스토어에서 Shizuku 다운로드 또는 실행
+Grant Permission	권한 허용
+Allow Spectra to use Shizuku privileged APIs	Spectra가 Shizuku 권한 API를 사용하도록 허용
+Open Shizuku App	Shizuku 앱 열기
+Manage authorized apps and service status	승인된 앱 및 서비스 상태 관리
+How to Start Shizuku	Shizuku 시작 방법
+1. Install Shizuku	1. Shizuku 설치
+Download from Google Play or GitHub and open once.	Google Play 또는 GitHub에서 다운로드하고 한 번 실행하세요.
+Get	받기
+Developer Options → Wireless Debugging → Pair in Shizuku.	개발자 옵션 → 무선 디버깅 → Shizuku에서 페어링.
+Tap Grant Permission above and allow in Shizuku.	위의 권한 허용을 탭하고 Shizuku에서 허용하세요.
+Built-in ADB	내장 ADB
+Spectra's own ADB client. No PC and no Shizuku app needed.	Spectra 자체 ADB 클라이언트입니다. PC와 Shizuku 앱이 필요 없습니다.
+Not connected	연결되지 않음
+Pair with Wireless debugging	무선 디버깅으로 페어링
+Needs Wi-Fi (internet not required). A notification lets you type the pairing code.	Wi-Fi 필요(인터넷 불필요). 알림을 통해 페어링 코드를 입력할 수 있습니다.
+Pair	페어링
+Connect (Wireless debugging)	연결 (무선 디버깅)
+After pairing, with Wireless debugging switched on.	페어링 후 무선 디버깅이 켜진 상태에서 연결하세요.
+Connect	연결
+ADB connected	ADB 연결됨
+Could not connect. Pair first and keep Wi-Fi on	연결할 수 없습니다. 먼저 페어링하고 Wi-Fi를 켜두세요
+Connect with no Wi-Fi	Wi-Fi 없이 연결
+Run `adb tcpip 5555` once from a PC over USB. Spectra then connects locally until the next reboot.	USB로 PC에서 `adb tcpip 5555`를 한 번 실행하세요. 다음 재부팅까지 Spectra가 로컬로 연결됩니다.
+Could not connect. Run adb tcpip 5555 first	연결할 수 없습니다. 먼저 adb tcpip 5555를 실행하세요
+Start Shizuku via ADB	ADB로 Shizuku 시작
+Optional. Uses the start script the Shizuku app creates.	선택 사항. Shizuku 앱이 생성한 시작 스크립트를 사용합니다.
+Disconnect	연결 해제
+Close Spectra's ADB connection	Spectra의 ADB 연결 닫기
+After Reboot	재부팅 후
+Reconnect after reboot	재부팅 후 다시 연결
+ADB sessions end on reboot. Needs Wi-Fi on, or an earlier adb tcpip 5555.	재부팅 시 ADB 세션이 종료됩니다. Wi-Fi가 켜져 있거나 이전에 adb tcpip 5555를 실행했어야 합니다.
+Start Shizuku after reconnecting	재연결 후 Shizuku 시작
+Only if the Shizuku app is installed	Shizuku 앱이 설치된 경우에만
+WRITE_SECURE_SETTINGS is granted once, so Spectra can switch debugging on itself.	WRITE_SECURE_SETTINGS 권한을 한 번 부여하면 Spectra가 자체적으로 디버깅을 켤 수 있습니다.
+Grant once from ADB: pm grant {0} android.permission.WRITE_SECURE_SETTINGS	ADB에서 한 번 부여: pm grant {0} android.permission.WRITE_SECURE_SETTINGS
+Needs grant	권한 필요
+One-tap setup	원탭 설정
+Done. Check each feature's status.	완료되었습니다. 각 기능의 상태를 확인하세요.
+Some grants may have failed	일부 권한 부여에 실패했을 수 있습니다
+Grant permissions	권한 부여
+Grant and enable accessibility	접근성 권한 부여 및 활성화
+Shizuku-Powered Features	Shizuku 기반 기능
+Quick Shizuku Tools	빠른 Shizuku 도구
+Put device into idle mode immediately	기기를 즉시 유휴 모드로 전환
+Run	실행
+Deep Doze enabled	딥 도즈 활성화됨
+Set window, transition & animator to 0.5x	창, 전환 및 애니메이터 배율을 0.5x로 설정
+Animations set to 0.5x	애니메이션이 0.5x로 설정됨
+Bypass restrictive Wi-Fi login checks	제한적인 Wi-Fi 로그인 확인 우회
+Captive portal disabled	캡티브 포털 비활성화됨
+Show visual feedback for taps	탭 시 시각적 피드백 표시
+Toggle	토글
+Toggled show touches	터치 표시 전환됨
+About Shizuku	Shizuku 정보
+Shizuku by RikkaApps lets apps use system APIs with shell (ADB) privileges without root. API 13.1.5.	RikkaApps의 Shizuku를 사용하면 루트 없이 shell (ADB) 권한으로 시스템 API를 사용할 수 있습니다. API 13.1.5.
+Allow notifications so Spectra can ask for the pairing code	Spectra가 페어링 코드를 요청할 수 있도록 알림을 허용하세요
+Turn on Wireless debugging, tap Pair device with pairing code, then answer the notification	무선 디버깅을 켜고 페어링 코드로 기기 페어링을 탭한 다음 알림에 입력하세요
+Radio Info is not available on this phone	이 휴대전화에서 라디오 정보를 사용할 수 없습니다
+{0} set on data SIM	데이터 SIM에 {0} 설정됨
+No output	출력 없음
+Use 5G SA only?	5G SA만 사용하시겠습니까?
+Without 5G SA coverage you will have no mobile network. Calls, including emergency calls, may not work if your phone or carrier lacks VoNR. Tap Auto to switch back.	5G SA 커버리지가 없으면 모바일 네트워크를 사용할 수 없습니다. 휴대전화나 통신사가 VoNR을 지원하지 않으면 긴급 통화를 포함한 통화가 작동하지 않을 수 있습니다. 자동을 탭하여 되돌리세요.
+Lock your Wi-Fi band and mobile network	Wi-Fi 대역 및 모바일 네트워크 잠금
+No Wi-Fi	Wi-Fi 없음
+Connect to Wi-Fi and turn on location	Wi-Fi에 연결하고 위치를 켜세요
+Lock on	잠금 켜짐
+Lock off	잠금 꺼짐
+Location needed	위치 권한 필요
+Android only shows Wi-Fi networks to apps with precise location.	Android는 정확한 위치 권한이 있는 앱에만 Wi-Fi 네트워크를 표시합니다.
+Allow location all the time	항상 위치 허용
+Needed so the lock keeps working in the background.	잠금이 백그라운드에서 계속 작동하도록 하는 데 필요합니다.
+saved	저장됨
+Locked networks	잠긴 네트워크
+Band lock	대역 잠금
+Falls back to normal Wi-Fi if your band drops	대역 연결이 끊기면 일반 Wi-Fi로 대체됩니다
+Wrong password. Remove and add again.	잘못된 비밀번호입니다. 삭제 후 다시 추가하세요.
+Lock current network	현재 네트워크 잠금
+At least 8 characters. Stored encrypted on this phone.	최소 8자 이상. 이 휴대전화에 암호화되어 저장됩니다.
+Lock added. Approve Android's prompt if shown.	잠금이 추가되었습니다. Android 메시지가 표시되면 승인하세요.
+Android refused the lock (code {0})	Android가 잠금을 거부했습니다 (코드 {0})
+Lock to {0}	{0}에 잠금
+{0} not found in scan	스캔에서 {0}을(를) 찾을 수 없습니다
+Mobile network (Shizuku)	모바일 네트워크 (Shizuku)
+Grant Shizuku to change the mobile network mode.	모바일 네트워크 모드를 변경하려면 Shizuku 권한을 허용하세요.
+Mode not confirmed	모드가 확인되지 않음
+{0}\nCheck Phone Radio Info below.	{0}\n아래의 휴대전화 라디오 정보를 확인하세요.
+Return to Auto	자동으로 돌아가기
+Phone Radio Info	휴대전화 라디오 정보
+Android's hidden network test menu	Android의 숨겨진 네트워크 테스트 메뉴
+SoundMaster started	SoundMaster 시작됨
+Select App	앱 선택
+Select Output Device	출력 기기 선택
+System Default Output	시스템 기본 출력
+Balance & 3-Band EQ	밸런스 및 3밴드 EQ
+L / R Balance: {0}	좌 / 우 밸런스: {0}
+Low (0–250 Hz): {0}%	저음 (0–250 Hz): {0}%
+Mid (250–2k Hz): {0}%	중음 (250–2k Hz): {0}%
+High (2k–20k Hz): {0}%	고음 (2k–20k Hz): {0}%
+Per-app volume, multi-output & EQ	앱별 볼륨, 다중 출력 및 EQ
+Capturing {0} Streams	{0}개 스트림 캡처 중
+SoundMaster Ready	SoundMaster 준비 완료
+Independent per-app volume (up to 200%), multi-output routing, balance & EQ	독립적인 앱별 볼륨(최대 200%), 다중 출력 라우팅, 밸런스 및 EQ
+Grant Shizuku permission to mute native app audio during capture.	캡처 중 기본 앱 오디오를 음소거하려면 Shizuku 권한을 허용하세요.
+Audio Capture Permission	오디오 캡처 권한
+Android requires RECORD_AUDIO permission for AudioPlaybackCapture.	Android에서는 AudioPlaybackCapture를 위해 RECORD_AUDIO 권한이 필요합니다.
+Engine Controls	엔진 제어
+Start Audio Capture	오디오 캡처 시작
+Add App Output	앱 출력 추가
+Stop Engine	엔진 중지
+Default Output	기본 출력
+EQ & Balance	EQ 및 밸런스
+Flagship & Blur Studio	플래그십 및 블러 스튜디오
+OS Blur & Glass	OS 블러 및 글래스
+Charging animation	충전 애니메이션
+Home Screen Studio	홈 화면 스튜디오
+Quick Panel Studio	빠른 설정창 스튜디오
+Volume panel styles	볼륨 패널 스타일
+Volume booster	볼륨 부스터
+Custom sounds	사용자 지정 소리
+Haptics	햅틱
+Back tap	뒷면 탭
+Automation Studio	자동화 스튜디오
+GPU renderer	GPU 렌더러
+Could not change the setting	설정을 변경할 수 없습니다
+Changes apply to the whole phone. Options are experimental and some may need a restart.	변경 사항은 휴대전화 전체에 적용됩니다. 옵션은 실험적이며 일부는 재시작이 필요할 수 있습니다.
+Studio tools open below. Start Shizuku to use the OS options.	스튜디오 도구가 아래에 열립니다. OS 옵션을 사용하려면 Shizuku를 시작하세요.
+Quick animation scale	빠른 애니메이션 배율
+tool	도구
+tools	도구
+option	옵션
+Restore this studio	이 스튜디오 복원
+Restore everything	모두 복원
+Check Shizuku again	Shizuku 다시 확인
+Unable to open link	링크를 열 수 없습니다
+Applied {0}	{0} 적용됨
+Requires Shizuku permission or use Radio Info	Shizuku 권한이 필요하거나 라디오 정보를 사용하세요
+Radio Info activity not available on this ROM	이 ROM에서는 라디오 정보 액티비티를 사용할 수 없습니다
+Wi-Fi service unavailable	Wi-Fi 서비스를 사용할 수 없음
+Wi-Fi band lock cleared (Auto)	Wi-Fi 대역 잠금 해제됨 (자동)
+Requires Android 10+	Android 10 이상 필요
+Connect to a Wi-Fi network first	먼저 Wi-Fi 네트워크에 연결하세요
+No {0} AP found for {1}	{1}에 대한 {0} AP를 찾을 수 없음
+Pinned {0} to {1}	{0}을(를) {1}에 고정함
+Band suggestion status: {0}	대역 제안 상태: {0}
+Dedicated App	전용 앱
+Install Switcher 5G	Switcher 5G 설치
+Get the standalone Switcher 5G app for quick 5G/LTE band locking, tile shortcuts, and carrier-specific radio controls.	빠른 5G/LTE 대역 고정, 타일 바로가기, 통신사별 무선 제어 기능을 위한 독립형 Switcher 5G 앱을 설치하세요.
+Install Dedicated App	전용 앱 설치
+Quick Network Modes (Shizuku)	빠른 네트워크 모드 (Shizuku)
+5G Only (NR Only)	5G 전용 (NR 전용)
+Lock cellular radio strictly to 5G NR	셀룰러 무선을 5G NR로만 고정
+5G / LTE Auto	5G / LTE 자동
+Prefer 5G NR with LTE fallback	5G NR 우선, 필요 시 LTE 전환
+4G LTE Only	4G LTE 전용
+Lock cellular radio to 4G LTE	셀룰러 무선을 4G LTE로만 고정
+System Radio Tools	시스템 무선 도구
+Open Phone Radio Info	휴대전화 무선 정보 열기
+Launch hidden *#*#4636#*#* network testing menu	숨겨진 *#*#4636#*#* 네트워크 테스트 메뉴 실행
+Wi-Fi Band Lock (BandLock)	Wi-Fi 대역 고정 (BandLock)
+5 GHz Only	5GHz 전용
+Pin current Wi-Fi SSID to 5 GHz BSSID	현재 Wi-Fi SSID를 5GHz BSSID에 고정
+2.4 GHz Only	2.4GHz 전용
+Pin current Wi-Fi SSID to 2.4 GHz BSSID	현재 Wi-Fi SSID를 2.4GHz BSSID에 고정
+6 GHz Only (Wi-Fi 6E/7)	6GHz 전용 (Wi-Fi 6E/7)
+Pin current Wi-Fi SSID to 6 GHz BSSID	현재 Wi-Fi SSID를 6GHz BSSID에 고정
+Auto (Unlock Band)	자동 (대역 고정 해제)
+Clear Wi-Fi band suggestion pin	Wi-Fi 대역 제안 고정 해제
+ - reboot to see it	 - 적용하려면 재부팅하세요
+ - may need a SystemUI restart	 - SystemUI 재시작이 필요할 수 있습니다
+Hidden Android settings with backup & undo	백업 및 실행 취소가 가능한 숨겨진 Android 설정
+Limited access	제한된 액세스
+Only public settings can change. Start Shizuku, pair wireless ADB or grant root for the rest.	공개 설정만 변경할 수 있습니다. 나머지를 변경하려면 Shizuku를 시작하거나 무선 ADB를 페어링하거나 루트 권한을 부여하세요.
+Secure and global keys write directly. Hidden keys still need a shell to read.	보안 및 전역 키는 직접 쓸 수 있습니다. 숨겨진 키를 읽으려면 여전히 셸이 필요합니다.
+Every key can be read and written. Originals are backed up before each change.	모든 키를 읽고 쓸 수 있습니다. 변경 전 원본 값이 백업됩니다.
+{0} changed · {1} kept	{0}개 변경됨 · {1}개 유지됨
+Grant WRITE_SECURE_SETTINGS	WRITE_SECURE_SETTINGS 권한 부여
+One tap through the shell. Lets tiles and widgets change settings even when Shizuku is off.	셸을 통해 한 번에 부여합니다. Shizuku가 꺼져 있어도 타일과 위젯이 설정을 변경할 수 있습니다.
+Permission granted	권한이 부여되었습니다
+Grant failed	권한 부여 실패
+Keep applied	계속 적용
+Re-apply kept settings	유지 중인 설정 다시 적용
+After reboot, after a SystemUI restart and every 15 minutes. Pin a setting below to keep it.	재부팅 후, SystemUI 재시작 후, 그리고 15분마다 적용합니다. 유지할 설정을 아래에서 고정하세요.
+Re-applied {0} settings	설정 {0}개 다시 적용됨
+Re-apply now	지금 다시 적용
+{0} settings don't apply to this phone	이 기기에 적용되지 않는 설정 {0}개
+Shown greyed out with the reason.	사유와 함께 회색으로 표시됩니다.
+Hidden because of your Android version or phone brand.	Android 버전 또는 기기 제조사 때문에 숨겨졌습니다.
+Show why	사유 보기
+Undo: {0}	실행 취소: {0}
+Per-app immersive mode: not available	앱별 몰입 모드: 사용 불가
+It relied on the policy_control setting, which Android 11 removed. Spectra needs Android 12+, so it is left out.	Android 11에서 제거된 policy_control 설정에 의존합니다. Spectra는 Android 12 이상이 필요하므로 제외되었습니다.
+No settings match "{0}".	"{0}"과(와) 일치하는 설정이 없습니다.
+Change {0}?	{0}을(를) 변경할까요?
+. Spectra may lose its shell access until you turn it back on.	. 다시 켤 때까지 Spectra의 셸 액세스가 끊길 수 있습니다.
+Restore all?	모두 복원할까요?
+Restored {0} settings	설정 {0}개 복원됨
+Restored {0}, {1} failed	{0}개 복원됨, {1}개 실패
+Puts back the original value of {0} changed settings and stops keeping {1} pinned ones.	변경된 설정 {0}개의 원래 값을 복원하고 고정된 설정 {1}개의 유지를 중지합니다.
+Not set	설정되지 않음
+ · not set	 · 설정되지 않음
+Not yet verified on a real device by Spectra.	Spectra에서 아직 실제 기기 검증이 되지 않았습니다.
+Needs a reboot.	재부팅이 필요합니다.
+May need a SystemUI restart.	SystemUI 재시작이 필요할 수 있습니다.
+Kept	유지됨
+\nLeave empty to delete the key.	\n비워두면 키가 삭제됩니다.
+Also kept: {0}	추가 유지됨: {0}
+Stopped {0}	{0} 중지됨
+Could not stop {0}	{0}을(를) 중지할 수 없습니다
+Active Apps	활성 앱
+{0} with running services	실행 중인 서비스 {0}개
+Memory	메모리
+{0} MB available • {1} with foreground services	{0} MB 사용 가능 • 포그라운드 서비스 {1}개
+Shizuku is not ready	Shizuku가 준비되지 않았습니다
+Android blocks apps from reading other running processes. Connect Shizuku (or wireless ADB) to list active apps with exact PSS/RSS memory, foreground services, CPU, and force-stop controls.	Android는 다른 실행 중인 프로세스 읽기를 차단합니다. Shizuku(또는 무선 ADB)를 연결해 정확한 PSS/RSS 메모리, 포그라운드 서비스, CPU, 강제 중지 제어와 함께 활성 앱을 확인하세요.
+Set up Shizuku	Shizuku 설정
+Active apps or packages	활성 앱 또는 패키지
+Could not read services	서비스를 읽을 수 없습니다
+No running services found	실행 중인 서비스를 찾을 수 없습니다
+Check Shizuku, then tap refresh.	Shizuku를 확인한 다음 새로고침을 누르세요.
+Try clearing the search or turning on System apps.	검색어를 지우거나 시스템 앱 표시를 켜보세요.
+No matching active apps	일치하는 활성 앱이 없습니다
+Try clearing your search filter.	검색 필터를 지워보세요.
+Tap refresh to query running processes.	실행 중인 프로세스를 조회하려면 새로고침을 누르세요.
+Stop {0}?	{0}을(를) 중지할까요?
+Force stop	강제 중지
+This app is important to your phone. Stopping it can break the keyboard, home screen, calls or other features until it restarts.	이 앱은 기기에 중요한 앱입니다. 중지하면 다시 시작될 때까지 키보드, 홈 화면, 통화 등의 기능이 작동하지 않을 수 있습니다.
+Package	패키지
+Version	버전
+State	상태
+{0} (FG Service)	{0} (포그라운드 서비스)
+Uptime	가동 시간
+{0} • shows notification	{0} • 알림 표시됨
+Grant for minutes, auto-revoke after	분 단위로 부여 후 자동 철회
+Give an app camera, mic or location only while you need it	필요한 동안만 앱에 카메라, 마이크, 위치 권한 부여
+New temporary grant	새 임시 권한 부여
+Active grants ({0})	활성 권한 ({0})
+Revokes in {0} min	{0}분 후 철회
+Expired, waiting for Shizuku to revoke	만료됨, Shizuku 철회 대기 중
+Revoked {0}	{0} 철회됨
+Could not revoke (is Shizuku running?)	철회할 수 없습니다 (Shizuku가 실행 중인가요?)
+Revoke now	지금 철회
+Only permissions the app does not hold yet can be granted, so a permission you gave permanently is never taken away. If the phone restarts or Shizuku stops, the revoke runs as soon as Shizuku is back.	앱이 아직 보유하지 않은 권한만 부여할 수 있으므로 영구적으로 부여한 권한은 회수되지 않습니다. 기기가 재부팅되거나 Shizuku가 중지되면 Shizuku가 다시 실행되는 즉시 철회됩니다.
+{0} granted to {1} for {2} min	{1}에 {0} 권한을 {2}분 동안 부여함
+Grant failed (is Shizuku running?)	부여 실패 (Shizuku가 실행 중인가요?)
+Choose an app	앱 선택
+Reading permissions…	권한 읽는 중…
+This app has no runtime permission left to grant (it either holds them all or declares none).	이 앱에는 부여할 수 있는 런타임 권한이 남아 있지 않습니다 (모두 보유 중이거나 선언된 권한이 없음).
+Revoke after	철회 시간
+Grant temporarily	임시로 부여
+Local ADB ready. Type a shell command or pick a preset below.	로컬 ADB 준비 완료. 셸 명령어를 입력하거나 아래 프리셋을 선택하세요.
+Error: {0}	오류: {0}
+Bookmarks & History	북마크 및 기록
+Bookmarks	북마크
+Recent	최근
+Local ADB	로컬 ADB
+Shizuku ADB	Shizuku ADB
+Shizuku (Unavailable)	Shizuku (사용 불가)
+Local sh	로컬 sh
+Enter ADB shell command…	ADB 셸 명령어 입력…
+Bookmark	북마크
+Search output	출력 검색
+Copy output	출력 복사
+Local ADB Output	로컬 ADB 출력
+Output copied	출력이 복사되었습니다
+Filter output…	출력 필터링…
+Oppo / Realme / OnePlus Theme Store	Oppo / Realme / OnePlus 테마 스토어
+Patcher Listening	패처 대기 중
+Theme Patcher Ready	테마 패처 준비 완료
+Detected: {0}	감지됨: {0}
+No ColorOS/OPlus Theme Store detected	ColorOS/OPlus 테마 스토어가 감지되지 않았습니다
+Grant Shizuku permission to reset trial system properties and stop Theme Store.	체험판 시스템 속성을 재설정하고 테마 스토어를 중지하려면 Shizuku 권한을 부여하세요.
+How to Use	사용 방법
+1. Tap Launch & Patch below.\n2. Apply any paid theme, font, or live wallpaper as a free trial.\n3. Spectra monitors the trial flags for up to 3 minutes, force-stops Theme Store, and clears the trial expiration.	1. 아래 '실행 및 패치'를 누르세요.\n2. 유료 테마, 글꼴 또는 라이브 배경화면을 무료 체험으로 적용하세요.\n3. Spectra가 최대 3분 동안 체험판 플래그를 모니터링하고 테마 스토어를 강제 중지하여 체험 만료를 지웁니다.
+Unable to launch Theme Store	테마 스토어를 실행할 수 없습니다
+Launch Theme Store & Patch	테마 스토어 실행 및 패치
+Stop Patcher Service	패처 서비스 중지
+Quick wrist gesture launch	빠른 손목 제스처 실행
+Twist Wrist to Open Camera	손목을 돌려 카메라 열기
+Rotate your wrist twice quickly to launch camera	카메라를 실행하려면 손목을 빠르게 두 번 돌리세요
+Only trigger when phone is not resting flat/covered	휴대전화가 평평하게 놓여 있거나 가려져 있지 않을 때만 작동
+Firm	단단하게
+Strong Twist Only	강한 회전만 감지
+Gyroscope angular velocity (0.3 – 8.0 rad/s)	자이로스코프 각속도 (0.3 – 8.0 rad/s)
+Gyroscope Detection	자이로스코프 감지
+Uses the gyroscope sensor with Proximity Guard to prevent accidental triggers on a table.	책상 위에서 실수로 작동하는 것을 방지하기 위해 근접 가드와 함께 자이로스코프 센서를 사용합니다.
+Overlay Display Active	오버레이 디스플레이 활성
+Universal PiP Ready	유니버설 PiP 준비 완료
+Creates a virtual overlay display via Shizuku for any app	Shizuku를 통해 모든 앱용 가상 오버레이 디스플레이 생성
+Grant Shizuku permission to manage overlay display devices.	오버레이 디스플레이 장치를 관리하려면 Shizuku 권한을 부여하세요.
+PiP Controls	PiP 제어
+e.g. com.google.android.youtube	예: com.google.android.youtube
+Could not start PiP	PiP를 시작할 수 없습니다
+Start PiP	PiP 시작
+Stop PiP	PiP 중지
+Open Floating Media Remote	플로팅 미디어 리모컨 열기
+Quick Toggle Notification	빠른 전환 알림
+Post a persistent notification to toggle PiP from anywhere while watching video in another app.	다른 앱에서 동영상을 보는 중 어디서나 PiP를 전환할 수 있도록 고정 알림을 표시합니다.
+Notification permission required	알림 권한이 필요합니다
+Tap to toggle Universal PiP	유니버설 PiP를 전환하려면 누르세요
+Captures foreground app into overlay PiP	포그라운드 앱을 오버레이 PiP로 캡처합니다
+PiP notification posted	PiP 알림이 표시되었습니다
+Show PiP Toggle Notification	PiP 전환 알림 표시
+{0} of {1} visible on Home	홈에 {1}개 중 {0}개 표시됨
+Hide All	모두 숨기기
+Show All	모두 표시
+Search features…	기능 검색…
+{0} of {1} features visible	{1}개 중 {0}개 기능 표시됨
+Tap any section header to collapse or row to toggle	섹션 헤더를 눌러 접거나 행을 눌러 전환하세요
+No features match "{0}"	"{0}"과(와) 일치하는 기능이 없습니다
+No boost (0 dB)	부스트 없음 (0 dB)
+Subtle (+{0} dB)	약하게 (+{0} dB)
+Noticeable (+{0} dB)	뚜렷하게 (+{0} dB)
+Strong (+{0} dB)	강하게 (+{0} dB)
+EXTREME (+{0} dB)	극강 (+{0} dB)
+LoudnessEnhancer audio gain	LoudnessEnhancer 오디오 게인
+Amplify media output beyond the system maximum	시스템 최대치를 넘어 미디어 출력을 증폭
+Audio Boost	오디오 부스트
+Enable Volume Boost	볼륨 부스트 사용
+Pushes volume to max + amplifies further	볼륨을 최대로 높이고 추가로 증폭합니다
+Boost Level	부스트 레벨
+0 dB to +150 dB LoudnessEnhancer gain	0 dB ~ +150 dB LoudnessEnhancer 게인
+Speaker Safety Warning	스피커 안전 경고
+Extremely high boost levels can permanently damage speakers and earphones. Increase gradually and test at low volumes first.	지나치게 높은 부스트 레벨은 스피커와 이어폰을 영구적으로 손상시킬 수 있습니다. 서서히 높이고 먼저 낮은 볼륨에서 테스트하세요.
+Volume & Power	볼륨 및 전원
+Android 15 M3E Panel	Android 15 M3E 패널
+Android 17 M3E Panel	Android 17 M3E 패널
+Interactive expressive volume bar, multi-stream sheet & 2x2 power menu	대화형 볼륨 바, 멀티 스트림 시트 및 2x2 전원 메뉴
+Display Over Other Apps Required	다른 앱 위에 표시 권한 필요
+Needed to render the M3E volume & power overlays.	M3E 볼륨 및 전원 오버레이를 표시하는 데 필요합니다.
+Needed to intercept hardware volume key presses.	하드웨어 볼륨 버튼 입력을 가로채는 데 필요합니다.
+Side Pill	사이드 필
+Full Panel	전체 패널
+Output device	출력 장치
+Test volume	볼륨 테스트
+Overlay Service	오버레이 서비스
+Enable M3E Volume Panel	M3E 볼륨 패널 사용
+Replaces the system volume panel	시스템 볼륨 패널 대체
+Tick when dragging or tapping	드래그하거나 누를 때 진동
+Open More Options by Default	기본적으로 추가 옵션 열기
+Off keeps the panel compact; expand it from the panel any time	끄면 패널이 컴팩트하게 유지되며 언제든 펼칠 수 있습니다
+Slider Style	슬라이더 스타일
+Placement & Timing	위치 및 타이밍
+Screen Edge	화면 가장자리
+Auto-Dismiss Timeout	자동 닫힘 시간
+Encrypted push-to-talk on your Wi-Fi	Wi-Fi에서 암호화된 무전 통신
+Talk	대화
+Chat	채팅
+Transmitting…	전송 중…
+{0} is talking	{0}님이 말하는 중
+No one else on this channel yet	이 채널에 아직 다른 사용자가 없습니다
+Nearby: {0}	주변: {0}
+Live	실시간
+Grant Microphone	마이크 권한 부여
+Tap to stop	중지하려면 누르세요
+Tap to talk	말하려면 누르세요
+Microphone Required	마이크 권한 필요
+Same-Network Broadcast	동일 네트워크 브로드캐스트
+Grant microphone permission to transmit audio.	오디오를 전송하려면 마이크 권한을 부여하세요.
+Both phones must be on the same Wi-Fi network or hotspot.	두 기기가 같은 Wi-Fi 네트워크 또는 핫스팟에 연결되어 있어야 합니다.
+Messages appear here when received	수신된 메시지가 여기에 표시됩니다
+Type a message…	메시지 입력…
+Background talk	백그라운드 대화
+Keeps listening and shows a hold-to-talk button	계속 수신하고 길게 눌러 말하기 버튼을 표시합니다
+Channel	채널
+Both phones need the same name and password	두 기기 모두 동일한 이름과 비밀번호가 필요합니다
+Joined channel	채널에 참여했습니다
+Join channel	채널 참여
+Hello	안녕하세요
+Color	색상
+AMOLED black	AMOLED 블랙
+Background & shape	배경 및 모양
+Opacity {0}%	불투명도 {0}%
+Corner radius {0}dp	모서리 반경 {0}dp
+Compact	컴팩트
+Show header	헤더 표시
+Show button labels	버튼 레이블 표시
+Open Spectra on background tap	배경을 누르면 Spectra 열기
+Text size {0}%	텍스트 크기 {0}%
+Quick Toggles (tap in the order you want)	빠른 전환 (원하는 순서대로 누르세요)
+Stats	통계
+Shizuku status	Shizuku 상태
+Charge limit	충전 제한
+Tool Launcher (up to 8)	도구 런처 (최대 8개)
+Background refresh	백그라운드 새로고침
+Add to home screen	홈 화면에 추가
+Add from the launcher widget picker	런처 위젯 선택기에서 추가하세요
+Reset to default	기본값으로 재설정
+Use global settings	전역 설정 사용
+Quick Presets	빠른 프리셋
+One-tap profiles from hyperosunfcker. Experimental visual tweaks are excluded.	hyperosunfcker의 원탭 프로필. 실험적 시각 트윅은 제외됩니다.
+Visual Capability Levels	시각 기능 수준
+CPU & GPU Computility levels (0 = Stock, 6 = Max). Higher values can increase heat and battery drain. HyperOS 3.1+ blocks persist.sys.* without root.	CPU 및 GPU 연산 능력 수준 (0 = 기본, 6 = 최대). 값이 높을수록 발열과 배터리 소모가 증가할 수 있습니다. HyperOS 3.1 이상은 루트 없이 persist.sys.*를 차단합니다.
+CPU Level: {0}	CPU 수준: {0}
+CPU level set to {0}	CPU 수준이 {0}(으)로 설정됨
+GPU Level: {0}	GPU 수준: {0}
+GPU level set to {0}	GPU 수준이 {0}(으)로 설정됨
+Memory, Battery & Telemetry	메모리, 배터리 및 텔레메트리
+Restrict PowerKeeper (AppOps)	PowerKeeper 제한 (AppOps)
+Deny WRITE_SETTINGS, GET_USAGE_STATS & RUN_IN_BACKGROUND for com.miui.powerkeeper	com.miui.powerkeeper의 WRITE_SETTINGS, GET_USAGE_STATS 및 RUN_IN_BACKGROUND 거부
+PowerKeeper updated	PowerKeeper 업데이트됨
+Optimize Doze Whitelist	Doze 허용 목록 최적화
+Remove Facebook services/appmanager from persistent Doze allowlist	지속적인 Doze 허용 목록에서 Facebook 서비스/appmanager 제거
+Doze whitelist updated	Doze 허용 목록 업데이트됨
+Restrict GMS Standby	GMS 대기 모드 제한
+Set GMS/GSF to rare bucket (40) and remove from Doze allowlist. May delay notifications	GMS/GSF를 드문 사용 버킷(40)으로 설정하고 Doze 허용 목록에서 제거합니다. 알림이 지연될 수 있습니다
+GMS standby updated	GMS 대기 모드 업데이트됨
+Freeze Telemetry & Ads	텔레메트리 및 광고 동결
+Disable com.miui.msa.global and com.miui.daemon (fallback: user uninstall)	com.miui.msa.global 및 com.miui.daemon 비활성화 (대체: 사용자 제거)
+Telemetry updated	텔레메트리 업데이트됨
+Open Hidden Performance Menu	숨겨진 성능 메뉴 열기
+Launch com.android.settings/.fuelgauge.PowerModeSettings	com.android.settings/.fuelgauge.PowerModeSettings 실행
+Activity not available on this ROM	이 ROM에서는 사용할 수 없는 액티비티입니다
+Phantom Process Limit	팬텀 프로세스 제한
+Phantom limit: {0}	팬텀 제한: {0}
+Experimental Visual Tweaks	실험적 시각 트윅
+Low-level persist.sys.* and system visual flags. Not included in presets; test one at a time.	하위 수준 persist.sys.* 및 시스템 시각 플래그. 프리셋에 포함되지 않으며 하나씩 테스트하세요.
+Show	표시
+Advanced Visual Release	고급 시각 릴리스
+Visual release: {0}	시각 릴리스: {0}
+NothingProxy detected	NothingProxy 감지됨
+NothingProxy not found	NothingProxy를 찾을 수 없음
+Feature overrides live in persist.sys.config.custom (read at boot). Changes are reversible and require a reboot.	기능 재정의는 persist.sys.config.custom에 저장됩니다(부팅 시 읽음). 변경 사항은 되돌릴 수 있으며 재부팅이 필요합니다.
+com.nothing.proxy is only present on Nothing OS / CMF OS devices. Use Nothing-tweaks on PC if needed.	com.nothing.proxy는 Nothing OS / CMF OS 기기에만 있습니다. 필요하면 PC에서 Nothing-tweaks를 사용하세요.
+Feature Flags	기능 플래그
+Use Nothing-tweaks (com.nothing.proxy) to toggle {0}, then reboot	Nothing-tweaks (com.nothing.proxy)로 {0}을(를) 전환한 다음 재부팅하세요
+Reboot Device	기기 재부팅
+Zygote reads persist.sys.config.custom at boot to apply updated feature bits	업데이트된 기능 비트를 적용하기 위해 Zygote가 부팅 시 persist.sys.config.custom을 읽습니다
+Reboot	재부팅
+Reboot failed — check Shizuku	재부팅 실패 — Shizuku를 확인하세요
+Hidden One UI Controls	숨겨진 One UI 제어
+Turn Off GOS	GOS 끄기
+Disable Samsung Game Optimizing Service (com.samsung.android.game.gos). Device may run warmer	삼성 게임 최적화 서비스(com.samsung.android.game.gos) 비활성화. 기기 온도가 높아질 수 있습니다
+Turn Off Doze	Doze 끄기
+Reduce delayed notifications while screen is off (resets on reboot)	화면이 꺼진 동안 알림 지연 감소 (재부팅 시 초기화)
+Mute Camera Shutter	카메라 셔터음 음소거
+Override region-forced camera shutter sound so it follows ringer mode	지역 강제 카메라 셔터음을 벨소리 모드를 따르도록 재정의
+Shutter mute {0}	셔터음 음소거 {0}
+Force Dark Mode	강제 다크 모드
+Apply Android force-dark rendering to apps without a dark theme	다크 테마가 없는 앱에 Android 강제 다크 렌더링 적용
+Force dark {0}	강제 다크 {0}
+Settings writes are blocked	설정 쓰기가 차단되었습니다
+Open Settings > Developer options manually	설정 > 개발자 옵션을 수동으로 여세요
+Effects	효과
+Failed to {0} {1}	{1} {0} 실패
+apply	적용
+{0} saved, but System UI did not restart — use Force Stop System UI	{0} 저장됨, 하지만 System UI가 재시작되지 않음 — System UI 강제 중지를 사용하세요
+Failed to change AOD style	AOD 스타일 변경 실패
+Always-On Display	Always-On Display
+Full-screen AOD	전체 화면 AOD
+Partial screen	부분 화면
+Full-screen shows your wallpaper on AOD. Turn Always-On Display on in system Settings first.	전체 화면은 AOD에 배경화면을 표시합니다. 먼저 시스템 설정에서 Always-On Display를 켜세요.
+Animation & Blur Tier	애니메이션 및 블러 단계
+Sets persist.sys.oplus.anim_level (requires root on most builds). Reboot for full effect.	persist.sys.oplus.anim_level 설정 (대부분의 빌드에서 루트 필요). 완전한 적용을 위해 재부팅하세요.
+Set {0} = {1} ({2})	{0} = {1} ({2}) 설정됨
+Failed to set animation tier	애니메이션 단계 설정 실패
+Behaviour	동작
+Turn Back On After Restart	재시작 후 다시 켜기
+When Shizuku starts after a reboot, the effects you had on come back by themselves.	재부팅 후 Shizuku가 시작되면 켜 두었던 효과가 자동으로 다시 적용됩니다.
+Restart System UI After A Change	변경 후 System UI 재시작
+Needed for changes to show. The screen flickers and your phone locks for a moment.	변경 사항을 표시하는 데 필요합니다. 화면이 깜빡이고 기기가 잠시 잠깁니다.
+Restart UI Now	지금 UI 재시작
+Restart System UI so pending effects show immediately	대기 중인 효과가 즉시 표시되도록 System UI 재시작
+System UI restarted	System UI 재시작됨
+Couldn't restart System UI — try Force Stop	System UI를 재시작할 수 없습니다 — 강제 중지를 시도하세요
+Force Stop System UI	System UI 강제 중지
+Stronger restart when Restart UI Now does nothing. The screen flickers	지금 UI 재시작이 작동하지 않을 때 사용하는 더 강력한 재시작입니다. 화면이 깜빡입니다
+Force stop failed — check Shizuku	강제 중지 실패 — Shizuku를 확인하세요
+Copy Oplus Diagnostics	Oplus 진단 복사
+Copies device info and every blur, glass, AOD and material key your phone has, so a tweak that does nothing can be checked	기기 정보와 기기의 모든 블러, 글래스, AOD, 머티리얼 키를 복사하여 작동하지 않는 트윅을 확인할 수 있습니다
+Spectra diagnostics	Spectra 진단
+Diagnostics copied ({0} chars)	진단이 복사되었습니다 ({0}자)
+Reset To Stock	기본값으로 초기화
+Turn every effect above off and restore the OEM look	위의 모든 효과를 끄고 OEM 기본 모양으로 복원합니다
+Some effects could not be reset	일부 효과를 초기화할 수 없습니다
+Reset done, but System UI did not restart — use Force Stop	초기화 완료, 하지만 System UI가 재시작되지 않음 — 강제 중지를 사용하세요
+Reset to stock	기본값으로 초기화
+Quick Profiles	빠른 프로필
+One-tap profiles from originos-toolkit. Every tweak is reversible.	originos-toolkit의 원탭 프로필. 모든 트윅은 되돌릴 수 있습니다.
+{0} applied ({1}/{2})	{0} 적용됨 ({1}/{2})
+Toggle Flashlight	손전등 전환
+Take Screenshot	스크린샷 찍기
+Expand Notifications	알림 펼치기
+Play / Pause Media	미디어 재생 / 일시정지
+Open Volume Panel	볼륨 패널 열기
+Go Home	홈으로 이동
+Launch: {0}	실행: {0}
+Launch App	앱 실행
+Start Shizuku and allow Spectra first	먼저 Shizuku를 시작하고 Spectra를 허용하세요
+Allow "Display over other apps" for Spectra first	먼저 Spectra에 "다른 앱 위에 표시" 권한을 허용하세요
+Restored all audio appops	모든 오디오 appops 복원됨
+Prism	프리즘
+Light Loop	라이트 루프
+Pinwheel	바람개비
+Frost Prism	프로스트 프리즘
+Christmas	크리스마스
+Glass	글래스
+Tap	탭
+On buttons and clickable items	버튼 및 클릭 가능한 항목에서
+Screen lock	화면 잠금
+When the screen turns off	화면이 꺼질 때
+After the device is unlocked	기기 잠금이 해제된 후
+When power is plugged in	전원이 연결될 때
+Charger removed	충전기 분리됨
+When power is unplugged	전원이 분리될 때
+Low battery	배터리 부족
+When Android reports low battery	Android에서 배터리 부족을 알릴 때
+screencap -p   (the image is sent to your AI provider)	screencap -p   (이미지가 AI 제공업체로 전송됩니다)
+svc usb is blocked.	svc usb는 차단되어 있습니다.
+find -delete, -exec and -ok are blocked.	find -delete, -exec 및 -ok는 차단되어 있습니다.
+sed -i is blocked.	sed -i는 차단되어 있습니다.
+cmd notification is blocked (the Share toggle governs notifications).	cmd notification은 차단되어 있습니다 (공유 전환이 알림을 제어합니다).
+cmd {0} is blocked.	cmd {0}은(는) 차단되어 있습니다.
+settings reset is blocked.	settings reset은 차단되어 있습니다.
+setprop needs a key.	setprop에는 키가 필요합니다.
+pm grant {0} {1}   (revoked automatically after {2} min)	pm grant {0} {1}   ({2}분 후 자동 철회)
+pm install failed ({0})	pm install 실패 ({0})
+Shizuku (direct)	Shizuku (직접)
+Display Scale	디스플레이 크기
+Daily	매일
+Could not reach GitHub Releases	GitHub Releases에 연결할 수 없습니다
+No assets in release {0}	릴리스 {0}에 자산이 없습니다
+No {0} Captions add-on APK found in {1}	{1}에서 {0} 자막 추가 기능 APK를 찾을 수 없습니다
+screencap failed	screencap 실패
+Emergency	긴급
+Lock	잠금
+service refused to start	서비스 시작이 거부되었습니다
+Volume boost (sets media to max)	볼륨 부스트 (미디어를 최대로 설정)
+Could not open the file	파일을 열 수 없습니다
+Filter apps	앱 필터
+Add QS tile	빠른 설정 타일 추가
+Add shortcut	바로가기 추가
+Info	정보
+Endpoint (https only)	엔드포인트 (https만 허용)
+Model name	모델 이름
+Search models	모델 검색
+Health	건강 상태
+Voltage	전압
+Live Current	실시간 전류
+Live Power	실시간 전력
+Technology	배터리 기술
+Power Source	전원 공급원
+Charge Counter	충전 카운터
+Design Capacity	설계 용량
+Current Full Charge	현재 완충 용량
+Cycle Count	사이클 수
+First Usage Date	최초 사용일
+Manufacturing Date	제조일
+Protect a path or folder name	경로 또는 폴더 이름 보호
+Custom delete rule (regex)	사용자 지정 삭제 규칙 (정규식)
+Bearing	방위각
+Surface Level	수평계
+Pitch	피치
+Roll	롤
+Ambient Light	주변 조도
+Brightness	밝기
+Search apps or packages	앱 또는 패키지 검색
+Smallest Width ({0}–{1} dp)	최소 너비 ({0}–{1} dp)
+Display Density ({0}–{1} DPI)	화면 밀도 ({0}–{1} DPI)
+Preset Name (e.g. Gaming, Reading)	프리셋 이름 (예: 게임, 독서)
+Search apps	앱 검색
+Smallest Width (dp)	최소 너비 (dp)
+Connected Bluetooth Output	연결된 Bluetooth 출력
+Caller Name	발신자 이름
+Phone Number	전화번호
+Phone number	전화번호
+Call Label	통화 레이블
+Custom lines	사용자 지정 줄
+Digits (4–12)	자릿수 (4–12)
+Spectra Accessibility Service	Spectra 접근성 서비스
+Do Not Disturb access	방해 금지 모드 액세스
+Power dialog signature	전원 대화상자 서명
+Search flows	플로우 검색
+Paste exported JSON	내보낸 JSON 붙여넣기
+Flow name (optional)	플로우 이름 (선택 사항)
+Cooldown seconds (default 2)	대기 시간(초, 기본 2)
+Network Name (SSID)	네트워크 이름 (SSID)
+Passphrase	암호
+Unable to read selected image	선택한 이미지를 읽을 수 없습니다
+Unsupported or corrupted image	지원되지 않거나 손상된 이미지
+Unsupported image	지원되지 않는 이미지
+Pick Your Image	이미지 선택
+Choose Scale	배율 선택
+On-Device Sharpening	기기 내 선명화
+Auto-Saved	자동 저장됨
+Local IPv4	로컬 IPv4
+DNS Servers	DNS 서버
+Wi-Fi Link Speed	Wi-Fi 링크 속도
+Radio Band	무선 대역
+Search widgets or apps	위젯 또는 앱 검색
+Search history	검색 기록
+App package, e.g. com.instagram.android	앱 패키지 (예: com.instagram.android)
+Keyword in title or text	제목 또는 본문의 키워드
+Shizuku Service	Shizuku 서비스
+Overlay Permission	오버레이 권한
+GitHub Discussions	GitHub Discussions
+Buy Me a Coffee	Buy Me a Coffee
+Shizuku or root	Shizuku 또는 루트
+Default digital assistant	기본 디지털 어시스턴트
+Camera Clients	카메라 클라이언트
+Audio / Mic Clients	오디오 / 마이크 클라이언트
+Name (optional)	이름 (선택 사항)
+Review	리뷰
+Snapshot {0}	스냅샷 {0}
+Filter by key or namespace	키 또는 네임스페이스로 필터링
+Permission	권한
+2a. Start via ADB	2a. ADB로 시작
+2b. Wireless ADB (Android 11+)	2b. 무선 ADB (Android 11+)
+3. Grant Permission	3. 권한 부여
+ADB connection	ADB 연결
+Turn on debugging at boot	부팅 시 디버깅 켜기
+Force Deep Doze	강제 딥 Doze
+Disable Captive Portal	캡티브 포털 비활성화
+Toggle Show Touches	터치 표시 전환
+Wi-Fi password	Wi-Fi 비밀번호
+App Volume ({0}%)	앱 볼륨 ({0}%)
+Search settings or keys	설정 또는 키 검색
+Value	값
+Package Name (optional)	패키지 이름 (선택 사항)
+Channel name	채널 이름
+Password	비밀번호
+User	사용자
+Name	이름
+Play/Pause	재생/일시정지
+{0} star	별 {0}개
+{0} stars	별 {0}개
+{0} details	{0} 세부 정보
+Spectra Power menu	Spectra 전원 메뉴
+. Failed: {0}	. 실패: {0}
+• {0} is needed by {1}	• {0}은(는) {1}에 필요합니다
+Disable {0} app	앱 {0}개 비활성화
+Disable {0} apps	앱 {0}개 비활성화
+Enable {0} app	앱 {0}개 활성화
+Enable {0} apps	앱 {0}개 활성화
+Uninstall {0} app	앱 {0}개 제거
+Uninstall {0} apps	앱 {0}개 제거
+Restore {0} app	앱 {0}개 복원
+Restore {0} apps	앱 {0}개 복원
+Disable {0} app?	앱 {0}개를 비활성화할까요?
+Disable {0} apps?	앱 {0}개를 비활성화할까요?
+Enable {0} app?	앱 {0}개를 활성화할까요?
+Enable {0} apps?	앱 {0}개를 활성화할까요?
+Uninstall {0} app?	앱 {0}개를 제거할까요?
+Uninstall {0} apps?	앱 {0}개를 제거할까요?
+Restore {0} app?	앱 {0}개를 복원할까요?
+Restore {0} apps?	앱 {0}개를 복원할까요?
+Disable anyway	그래도 비활성화
+Enable anyway	그래도 활성화
+Uninstall anyway	그래도 제거
+Restore anyway	그래도 복원
+Previous batch {0} app	이전 일괄 작업 앱 {0}개
+Previous batch {0} apps	이전 일괄 작업 앱 {0}개
+Recommended {0}	권장 {0}
+Advanced {0}	고급 {0}
+Expert {0}	전문가 {0}
+Unsafe {0}	위험 {0}
+Unlisted {0}	미등재 {0}
+{0} frozen	{0}개 동결됨
+{0} unfrozen	{0}개 동결 해제됨
+{0} tool, {1} option	도구 {0}개, 옵션 {1}개
+{0} tool, {1} options	도구 {0}개, 옵션 {1}개
+{0} tools, {1} option	도구 {0}개, 옵션 {1}개
+{0} tools, {1} options	도구 {0}개, 옵션 {1}개
+(missing)	(없음)
+(removed)	(제거됨)
+{0} devices	기기 {0}대
+{0} active	{0}개 활성
+{0} hidden	{0}개 숨김
+{0} tiles	타일 {0}개
+{0} running	{0}개 실행 중
+{0} snapshots	스냅샷 {0}개
+{0} tweaks	트윅 {0}개
+{0} selected	{0}개 선택됨
+{0} applied	{0}개 적용됨
+{0} pinned	{0}개 고정됨
+{0} steps	{0}단계
+{0} step	{0}단계
+{0} blocks	{0}블록
+{0} cond	조건 {0}개
+{0} review	리뷰 {0}개
+{0} reviews	리뷰 {0}개
+ (you)	 (나)
+0.5x Animation Scales	0.5x 애니메이션 배율
+enabled	활성화됨
+disabled	비활성화됨
+GOS enabled	GOS 활성화됨
+GOS disabled	GOS 비활성화됨
+Doze enabled	Doze 활성화됨
+Doze disabled	Doze 비활성화됨
+The action timed out.	작업 시간이 초과되었습니다.
+Action failed.	작업에 실패했습니다.
+Action failed unexpectedly.	예기치 않게 작업에 실패했습니다.
+Undo failed.	실행 취소에 실패했습니다.
+Tool failed.	도구 실행에 실패했습니다.
+The tool timed out.	도구 실행 시간이 초과되었습니다.
+Tool failed unexpectedly.	예기치 않게 도구 실행에 실패했습니다.
+App Lock off	앱 잠금 꺼짐
+No SOS contact	SOS 연락처 없음

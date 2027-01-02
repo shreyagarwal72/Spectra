@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Меню живлення Spectra</string>
+    <string name="label_volume">Гучність Spectra</string>
+    <string name="label_control_center">Центр керування Spectra</string>
+    <string name="label_display_scale">Масштаб дисплея</string>
+    <string name="label_arm">Активувати Spectra</string>
+    <string name="label_soundscapes">Звукові пейзажі</string>
+    <string name="label_shake_torch">Струсити для ліхтарика</string>
+    <string name="label_twist_camera">Повернути для камери</string>
+    <string name="label_universal_pip">Універсальний PiP</string>
+    <string name="label_show_taps">Показувати дотики</string>
+    <string name="label_clean_caches">Очистити кеш</string>
+    <string name="label_gpu_renderer">Рендерер GPU</string>
+    <string name="label_intruder_selfie">Селфі зловмисника Spectra</string>
+    <string name="label_widget_toggles">Швидкі перемикачі Spectra</string>
+    <string name="label_widget_status">Статус і кеш Spectra</string>
+    <string name="label_widget_soundscapes">Звукові пейзажі Spectra</string>
+    <string name="label_widget_battery">Кільце батареї Spectra</string>
+    <string name="label_widget_launcher">Панель інструментів Spectra</string>
+    <string name="widget_preview_freezer_count">Вибрано 4 додатки</string>
+    <string name="widget_preview_stop_all">Зупинити всі</string>
+    <string name="widget_preview_brown_noise">Коричневий шум</string>
+    <string name="widget_preview_pink">Рожевий</string>
+    <string name="widget_preview_white">Білий</string>
+    <string name="widget_preview_brown_on">● Коричневий</string>
+    <string name="widget_preview_flip_dnd">Перевернути DND</string>
+    <string name="widget_preview_sound">Звук</string>
+    <string name="widget_preview_torch">Ліхтарик</string>
+    <string name="widget_preview_freezer">Заморожувач</string>
+    <string name="widget_preview_tasks">Завдання</string>
+    <string name="widget_preview_battery">31.0°C • Ліміт 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku готовий</string>
+    <string name="widget_preview_clean">Очистити</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Latarka, odwróć dla Nie przeszkadzać, pejzaże dźwiękowe i przełączniki DNS</string>
+    <string name="widget_desc_status">Bateria, temperatura i czyszczenie pamięci podręcznej jednym dotknięciem</string>
+    <string name="widget_desc_dns">Przełącz prywatny DNS jednym dotknięciem</string>
+    <string name="widget_desc_soundscapes">Odtwarzaj dźwięki skupienia i przełączaj tryby</string>
+    <string name="widget_desc_battery">Pierścień baterii z temperaturą i limitem ładowania</string>
+    <string name="widget_desc_freezer">Wymuś zatrzymanie wybranych aplikacji i uruchom je ponownie</string>
+    <string name="widget_desc_launcher">Skróty do Twoich ulubionych narzędzi Spectra</string>
+</resources>

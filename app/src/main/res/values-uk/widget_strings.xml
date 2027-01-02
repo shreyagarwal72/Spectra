@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">Ліхтарик, перемикач DND, звукові пейзажі та DNS</string>
+    <string name="widget_desc_status">Батарея, температура та очищення кешу в один дотик</string>
+    <string name="widget_desc_dns">Перемикання приватного DNS в один дотик</string>
+    <string name="widget_desc_soundscapes">Відтворення звуків для фокусу та зміна режимів</string>
+    <string name="widget_desc_battery">Кільце батареї з температурою та лімітом заряду</string>
+    <string name="widget_desc_freezer">Примусова зупинка вибраних додатків і повторний запуск</string>
+    <string name="widget_desc_launcher">Ярлики до ваших улюблених інструментів Spectra</string>
+</resources>

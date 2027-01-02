@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">손전등, 뒤집어 DND, 사운드스케이프 및 DNS 토글</string>
+    <string name="widget_desc_status">배터리, 온도 및 원탭 캐시 정리</string>
+    <string name="widget_desc_dns">한 번의 탭으로 프라이빗 DNS 전환</string>
+    <string name="widget_desc_soundscapes">집중 사운드 재생 및 모드 전환</string>
+    <string name="widget_desc_battery">온도 및 충전 한도가 있는 배터리 링</string>
+    <string name="widget_desc_freezer">선택한 앱을 강제 중지하고 다시 실행</string>
+    <string name="widget_desc_launcher">자주 사용하는 Spectra 도구 바로가기</string>
+</resources>

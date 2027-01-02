@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra 전원 메뉴</string>
+    <string name="label_volume">Spectra 볼륨</string>
+    <string name="label_control_center">Spectra 제어 센터</string>
+    <string name="label_display_scale">디스플레이 배율</string>
+    <string name="label_arm">Spectra 활성화</string>
+    <string name="label_soundscapes">사운드스케이프</string>
+    <string name="label_shake_torch">흔들어 손전등 켜기</string>
+    <string name="label_twist_camera">비틀어 카메라 켜기</string>
+    <string name="label_universal_pip">범용 PiP</string>
+    <string name="label_show_taps">탭 표시</string>
+    <string name="label_clean_caches">캐시 정리</string>
+    <string name="label_gpu_renderer">GPU 렌더러</string>
+    <string name="label_intruder_selfie">Spectra 침입자 셀카</string>
+    <string name="label_widget_toggles">Spectra 빠른 토글</string>
+    <string name="label_widget_status">Spectra 상태 및 캐시</string>
+    <string name="label_widget_soundscapes">Spectra 사운드스케이프</string>
+    <string name="label_widget_battery">Spectra 배터리 링</string>
+    <string name="label_widget_launcher">Spectra 도구 런처</string>
+    <string name="widget_preview_freezer_count">4개 앱 선택됨</string>
+    <string name="widget_preview_stop_all">모두 중지</string>
+    <string name="widget_preview_brown_noise">브라운 노이즈</string>
+    <string name="widget_preview_pink">핑크</string>
+    <string name="widget_preview_white">화이트</string>
+    <string name="widget_preview_brown_on">● 브라운</string>
+    <string name="widget_preview_flip_dnd">뒤집어 DND</string>
+    <string name="widget_preview_sound">소리</string>
+    <string name="widget_preview_torch">손전등</string>
+    <string name="widget_preview_freezer">동결기</string>
+    <string name="widget_preview_tasks">작업</string>
+    <string name="widget_preview_battery">31.0°C • 한도 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku 준비됨</string>
+    <string name="widget_preview_clean">정리</string>
+</resources>

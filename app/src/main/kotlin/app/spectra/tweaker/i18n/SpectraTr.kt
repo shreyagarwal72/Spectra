@@ -45,14 +45,23 @@ private val SupportedTags = mapOf(
     "de" to "i18n/de.tsv",
     "es" to "i18n/es.tsv",
     "fr" to "i18n/fr.tsv",
+    "id" to "i18n/id.tsv",
+    "in" to "i18n/id.tsv",
+    "it" to "i18n/it.tsv",
     "ja" to "i18n/ja.tsv",
+    "ko" to "i18n/ko.tsv",
     "ml" to "i18n/ml.tsv",
     "ne" to "i18n/ne.tsv",
+    "nl" to "i18n/nl.tsv",
+    "pl" to "i18n/pl.tsv",
     "pt" to "i18n/pt-BR.tsv",
+    "pt-BR" to "i18n/pt-BR.tsv",
     "ru" to "i18n/ru.tsv",
     "si" to "i18n/si.tsv",
     "ta" to "i18n/ta.tsv",
     "tr" to "i18n/tr.tsv",
+    "uk" to "i18n/uk.tsv",
+    "vi" to "i18n/vi.tsv",
     "zh-CN" to "i18n/zh-CN.tsv",
     "zh-TW" to "i18n/zh-TW.tsv",
     "zh" to "i18n/zh-CN.tsv",
@@ -66,6 +75,7 @@ internal fun translated(context: Context, locale: Locale, text: String): String 
         val hit = phrasebook("i18n/hi.tsv").translate(context, text)
         if (hit !== text) hit else load(context)[text]?.getOrNull(1) ?: text
     }
+    "pt" -> phrasebook(SupportedTags.getValue("pt-BR")).translate(context, text)
     "zh" -> {
         val key = if (locale.country == "TW" || locale.script == "Hant") "zh-TW" else "zh-CN"
         phrasebook(SupportedTags.getValue(key)).translate(context, text)
