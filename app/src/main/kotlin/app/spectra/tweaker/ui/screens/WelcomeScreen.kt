@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.ui.screens
+import app.spectra.tweaker.ui.m3e.SpectraMorphShape
 import app.spectra.tweaker.R
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -10,9 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.asComposePath
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.toPath
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -25,7 +23,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -605,31 +602,6 @@ private fun SegmentedProgress(count: Int, filled: Int, modifier: Modifier = Modi
     }
 }
 
-/** Flows between M3E shapes forever. Holds the first shape when motion is reduced. */
-@Composable
-private fun MorphingBackdrop(still: Boolean, modifier: Modifier) {
-    val morphs = remember {
-        val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst, MaterialShapes.Clover8Leaf)
-        shapes.indices.map { Morph(shapes[it], shapes[(it + 1) % shapes.size]) }
-    }
-    val phase = remember { Animatable(0f) }
-    LaunchedEffect(still) {
-        if (still) {
-            phase.snapTo(0f)
-        } else {
-            phase.animateTo(morphs.size.toFloat(), infiniteRepeatable(tween(2400 * morphs.size, easing = LinearEasing)))
-        }
-    }
-    val color = MaterialTheme.colorScheme.surfaceContainerHigh
-    Canvas(modifier) {
-        val step = phase.value.toInt() % morphs.size
-        val path = morphs[step].toPath(phase.value % 1f)
-        // MaterialShapes are defined in a 1 x 1 box.
-        path.transform(android.graphics.Matrix().apply { setScale(size.width, size.height) })
-        drawPath(path.asComposePath(), color)
-    }
-}
-
 @Composable
 private fun DonePage(onFix: () -> Unit) {
     val context = LocalContext.current
@@ -649,7 +621,7 @@ private fun DonePage(onFix: () -> Unit) {
     val burst = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(still) { burst.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 180f)) }
     Box(Modifier.size(160.dp).graphicsLayer { scaleX = burst.value; scaleY = burst.value }, contentAlignment = Alignment.Center) {
-        MorphingBackdrop(still, Modifier.fillMaxSize())
+        SpectraMorphShape(MaterialTheme.colorScheme.surfaceContainerHigh, still, Modifier.fillMaxSize())
         Icon(SpectraIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(64.dp))
     }
     PageHeading(stringResource(R.string.welcome_all_set))

@@ -39,7 +39,7 @@ object LaunchTarget {
     var content by mutableStateOf(1f)
 }
 
-private const val STEP = 0.22f
+private const val STEP = 0.33f
 private const val GO = 1.42f
 internal const val M3E_SECONDS = GO + 1.15f
 
@@ -54,8 +54,8 @@ private fun spring(t: Float, damping: Float, stiffness: Float): Float {
 private fun smooth(x: Float) = x.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
 private fun mix(a: Float, b: Float, f: Float) = a + (b - a) * f
 
-/** Circle, cookie, clover, sunny, pentagon, flower, circle: lobes and depth. */
-private val Shapes = listOf(0 to 0f, 9 to 0.075f, 4 to 0.19f, 8 to 0.13f, 5 to 0.09f, 6 to 0.15f, 0 to 0f)
+/** Circle, cookie, clover, flower, circle: lobes and depth. */
+private val Shapes = listOf(0 to 0f, 9 to 0.075f, 4 to 0.19f, 6 to 0.15f, 0 to 0f)
 
 private fun radius(shape: Pair<Int, Float>, angle: Float) =
     if (shape.first == 0) 36f else 37f * (1f + shape.second * cos(shape.first * angle))
@@ -70,7 +70,7 @@ internal fun M3eSplash(seconds: () -> Float) {
     val bottom = colorResource(R.color.spectra_splash_ray_bot)
     val scheme = MaterialTheme.colorScheme
     val blue = lerp(cookie, mid, 0.25f)
-    val tones = listOf(cookie, blue, lerp(cookie, top, 0.3f), lerp(cookie, bottom, 0.25f), lerp(blue, top, 0.2f), blue, cookie)
+    val tones = listOf(cookie, blue, lerp(cookie, top, 0.3f), lerp(blue, top, 0.2f), cookie)
 
     Canvas(Modifier.fillMaxSize()) {
         val t = seconds()
@@ -84,24 +84,38 @@ internal fun M3eSplash(seconds: () -> Float) {
         val alpha = 1f - smooth((u - 0.55f) / 0.45f)
 
         var pulse = 1f
+        var pop = 0f
         if (u < 0f) {
-            val springs = FloatArray(6) { spring(t - 0.04f - it * STEP, 0.62f, 420f) }
-            var turn = 0f
-            repeat(6) { turn += (PI.toFloat() / 3f) * spring(t - 0.04f - it * STEP, 0.72f, 240f) }
             val envelope = smooth(t / 0.3f) * smooth(-u / 0.3f)
             pulse = 1f + 0.03f * envelope * (1f - cos(2f * PI.toFloat() * (t - 0.04f) / STEP))
-            var color: Color = tones[0]
-            repeat(6) { color = lerp(color, tones[it + 1], springs[it].coerceIn(0f, 1f)) }
-            val path = Path()
-            for (i in 0 until 180) {
-                val angle = i * 2f * PI.toFloat() / 180f
-                var r = 36f
-                repeat(6) { r += (radius(Shapes[it + 1], angle) - radius(Shapes[it], angle)) * springs[it] }
-                val p = splash(54f + r * pulse * cos(angle + turn), 54f + r * pulse * sin(angle + turn))
-                if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+            // The prism squashes and pops back each time a morph starts.
+            repeat(4) {
+                val since = t - 0.04f - it * STEP
+                if (since > 0f) pop += exp(-9f * since) * sin(18f * since)
             }
-            path.close()
-            drawPath(path, color)
+            pop *= smooth(-u / 0.3f)
+
+            fun outline(time: Float, grow: Float, alpha: Float) {
+                val springs = FloatArray(4) { spring(time - 0.04f - it * STEP, 0.55f, 420f) }
+                var turn = 0f
+                repeat(4) { turn += (PI.toFloat() / 2f) * spring(time - 0.04f - it * STEP, 0.72f, 240f) }
+                var color: Color = tones[0]
+                repeat(4) { color = lerp(color, tones[it + 1], springs[it].coerceIn(0f, 1f)) }
+                val path = Path()
+                for (i in 0 until 180) {
+                    val angle = i * 2f * PI.toFloat() / 180f
+                    var r = 36f
+                    repeat(4) { r += (radius(Shapes[it + 1], angle) - radius(Shapes[it], angle)) * springs[it] }
+                    val d = r * grow * pulse
+                    val p = splash(54f + d * cos(angle + turn), 54f + d * sin(angle + turn))
+                    if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+                }
+                path.close()
+                drawPath(path, color, alpha = alpha)
+            }
+            // A faint halo that trails the shape by a beat, then fades before landing.
+            outline(t - 0.09f, 1.22f, 0.22f * envelope)
+            outline(t, 1f, 1f)
         } else if (headerBox != null && landing) {
             val m = spring(u, 0.72f, 190f)
             val w = min(1f, spring(u - 0.02f, 0.95f, 190f))
@@ -126,8 +140,14 @@ internal fun M3eSplash(seconds: () -> Float) {
         val scale = mix(unit * pulse, markScale, colorShift)
         val markAlpha = if (landing) 1f - smooth((u - 0.85f) / 0.3f) else 1f - smooth(u / 0.4f)
 
+        // Starts where the system splash draws it, then glides to the middle of the shape.
+        val centring = smooth(t / 0.3f)
+
         fun point(x: Float, y: Float): Offset {
-            val from = splash(47f + (x - 47f) * pulse, 55f + (y - 55f) * pulse)
+            val from = splash(
+                47f + 7f * centring + (x - 47f) * pulse * (1f + 0.14f * pop),
+                55f - 1.33f * centring + (y - 55f) * pulse * (1f - 0.10f * pop),
+            )
             val box = markBox ?: return from
             val toX = box.left + (box.width - 69f * markScale) / 2f + (x - 18f) * markScale
             val toY = box.top + (box.height - 45f * markScale) / 2f + (y - 29f) * markScale

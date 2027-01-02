@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.spectra.tweaker.features.charging
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
 import app.spectra.tweaker.ui.m3e.SpectraIcons
 
 import android.graphics.Matrix
@@ -271,6 +275,21 @@ private fun rememberPulse(ms: Int): State<Float> {
     )
 }
 
+/** 0 and 1 in turn, springing to each and then resting, for M3E shape morphs. */
+@Composable
+private fun rememberSpringMorph(stepMs: Int): State<Float> {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(stepMs) {
+        var target = 1f
+        while (true) {
+            launch { progress.animateTo(target, spring(dampingRatio = 0.6f, stiffness = 200f)) }
+            delay(stepMs.toLong())
+            target = 1f - target
+        }
+    }
+    return progress.asState()
+}
+
 private fun boltPath(cx: Float, cy: Float, s: Float): Path = Path().apply {
     moveTo(cx + s * 0.35f, cy - s)
     lineTo(cx - s * 0.10f, cy - s * 0.05f)
@@ -496,7 +515,7 @@ private fun LoaderRingStyle(accent: Color, state: ChargingUiState, showPercent: 
 private fun MorphOrbitStyle(accent: Color, state: ChargingUiState, showPercent: Boolean, showInfo: Boolean, modifier: Modifier) {
     val level = rememberAnimatedLevel(state.level)
     val phase = rememberPhase(state.speed, 4200, 1800)
-    val morphT = rememberPulse(2600)
+    val morphT = rememberSpringMorph(1300)
     val spin = rememberLoop(24000)
     val morph = remember {
         Morph(PetalMaterialShapes.Cookie9Sided.polygon, PetalMaterialShapes.Flower.polygon)
@@ -615,7 +634,7 @@ private fun LiquidStyle(accent: Color, state: ChargingUiState, showPercent: Bool
 private fun BloomStyle(accent: Color, state: ChargingUiState, showPercent: Boolean, showInfo: Boolean, modifier: Modifier) {
     val level = rememberAnimatedLevel(state.level)
     val drift = rememberPhase(state.speed, 9000, 4500)
-    val morphT = rememberPulse(3200)
+    val morphT = rememberSpringMorph(1600)
     val morphs = remember {
         listOf(
             Morph(PetalMaterialShapes.Clover4Leaf.polygon, PetalMaterialShapes.Flower.polygon),
