@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra බල මෙනුව</string>
+    <string name="label_volume">Spectra ශබ්දය</string>
+    <string name="label_control_center">Spectra පාලන මධ්‍යස්ථානය</string>
+    <string name="label_display_scale">දර්ශන පරිමාණය</string>
+    <string name="label_arm">Spectra සූදානම් කරන්න</string>
+    <string name="label_soundscapes">ශබ්ද දර්ශන</string>
+    <string name="label_shake_torch">සොලවා ටෝච්</string>
+    <string name="label_twist_camera">කරකවා කැමරා</string>
+    <string name="label_universal_pip">විශ්වීය PiP</string>
+    <string name="label_show_taps">තට්ටු පෙන්වන්න</string>
+    <string name="label_clean_caches">කෑෂ් පිරිසිදු කරන්න</string>
+    <string name="label_gpu_renderer">GPU රෙන්ඩරර්</string>
+    <string name="label_intruder_selfie">Spectra ආක්‍රමණික සෙල්ෆි</string>
+    <string name="label_widget_toggles">Spectra ඉක්මන් ටොගල්</string>
+    <string name="label_widget_status">Spectra තත්ත්වය &amp; කෑෂ්</string>
+    <string name="label_widget_soundscapes">Spectra ශබ්ද දර්ශන</string>
+    <string name="label_widget_battery">Spectra බැටරි වළල්ල</string>
+    <string name="label_widget_launcher">Spectra මෙවලම් දියත්කය</string>
+    <string name="widget_preview_freezer_count">යෙදුම් 4 තෝරාගෙන ඇත</string>
+    <string name="widget_preview_stop_all">සියල්ල නවත්වන්න</string>
+    <string name="widget_preview_brown_noise">දුඹුරු ශබ්දය</string>
+    <string name="widget_preview_pink">රෝස</string>
+    <string name="widget_preview_white">සුදු</string>
+    <string name="widget_preview_brown_on">● දුඹුරු</string>
+    <string name="widget_preview_flip_dnd">හරවා DND</string>
+    <string name="widget_preview_sound">ශබ්දය</string>
+    <string name="widget_preview_torch">ටෝච්</string>
+    <string name="widget_preview_freezer">ෆ්‍රීසරය</string>
+    <string name="widget_preview_tasks">කාර්යයන්</string>
+    <string name="widget_preview_battery">31.0°C • සීමාව 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku සූදානම්</string>
+    <string name="widget_preview_clean">පිරිසිදු කරන්න</string>
+</resources>

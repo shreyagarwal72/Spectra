@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">टर्च, फ्लिप DND, साउन्डस्केप र DNS टगलहरू</string>
+    <string name="widget_desc_status">ब्याट्री, तापमान र एक-ट्याप क्यास सफाइ</string>
+    <string name="widget_desc_dns">एक ट्यापमा निजी DNS बदल्नुहोस्</string>
+    <string name="widget_desc_soundscapes">फोकस ध्वनि बजाउनुहोस् र मोड बदल्नुहोस्</string>
+    <string name="widget_desc_battery">तापमान र चार्ज सीमासहितको ब्याट्री रिङ</string>
+    <string name="widget_desc_freezer">छानिएका एपहरू फोर्स-स्टप गरी पुनः खोल्नुहोस्</string>
+    <string name="widget_desc_launcher">तपाईंका मनपर्ने Spectra उपकरणहरूका सर्टकटहरू</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra পাওয়ার মেনু</string>
+    <string name="label_volume">Spectra ভলিউম</string>
+    <string name="label_control_center">Spectra কন্ট্রোল সেন্টার</string>
+    <string name="label_display_scale">ডিসপ্লে স্কেল</string>
+    <string name="label_arm">Spectra সক্রিয় করুন</string>
+    <string name="label_soundscapes">সাউন্ডস্কেপস</string>
+    <string name="label_shake_torch">ঝাঁকিয়ে টর্চ</string>
+    <string name="label_twist_camera">ঘুরিয়ে ক্যামেরা</string>
+    <string name="label_universal_pip">ইউনিভার্সাল PiP</string>
+    <string name="label_show_taps">ট্যাপ দেখান</string>
+    <string name="label_clean_caches">ক্যাশে পরিষ্কার করুন</string>
+    <string name="label_gpu_renderer">GPU রেন্ডারার</string>
+    <string name="label_intruder_selfie">Spectra অনুপ্রবেশকারী সেলফি</string>
+    <string name="label_widget_toggles">Spectra কুইক টগল</string>
+    <string name="label_widget_status">Spectra স্ট্যাটাস ও ক্যাশে</string>
+    <string name="label_widget_soundscapes">Spectra সাউন্ডস্কেপস</string>
+    <string name="label_widget_battery">Spectra ব্যাটারি রিং</string>
+    <string name="label_widget_launcher">Spectra টুল লঞ্চার</string>
+    <string name="widget_preview_freezer_count">৪টি অ্যাপ নির্বাচিত</string>
+    <string name="widget_preview_stop_all">সব বন্ধ করুন</string>
+    <string name="widget_preview_brown_noise">ব্রাউন নয়েজ</string>
+    <string name="widget_preview_pink">পিঙ্ক</string>
+    <string name="widget_preview_white">হোয়াইট</string>
+    <string name="widget_preview_brown_on">● ব্রাউন</string>
+    <string name="widget_preview_flip_dnd">উল্টে DND</string>
+    <string name="widget_preview_sound">শব্দ</string>
+    <string name="widget_preview_torch">টর্চ</string>
+    <string name="widget_preview_freezer">ফ্রিজার</string>
+    <string name="widget_preview_tasks">টাস্ক</string>
+    <string name="widget_preview_battery">31.0°C • সীমা 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku প্রস্তুত</string>
+    <string name="widget_preview_clean">পরিষ্কার</string>
+</resources>

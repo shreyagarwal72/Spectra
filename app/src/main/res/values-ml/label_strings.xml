@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_power_menu">Spectra പവർ മെനു</string>
+    <string name="label_volume">Spectra വോളിയം</string>
+    <string name="label_control_center">Spectra കൺട്രോൾ സെന്റർ</string>
+    <string name="label_display_scale">ഡിസ്പ്ലേ സ്കെയിൽ</string>
+    <string name="label_arm">Spectra സജ്ജമാക്കുക</string>
+    <string name="label_soundscapes">സൗണ്ട്‌സ്കേപ്പുകൾ</string>
+    <string name="label_shake_torch">ഷേക്ക് ടോർച്ച്</string>
+    <string name="label_twist_camera">ട്വിസ്റ്റ് ക്യാമറ</string>
+    <string name="label_universal_pip">യൂണിവേഴ്സൽ PiP</string>
+    <string name="label_show_taps">ടാപ്പുകൾ കാണിക്കുക</string>
+    <string name="label_clean_caches">കാഷെ വൃത്തിയാക്കുക</string>
+    <string name="label_gpu_renderer">GPU റെൻഡറർ</string>
+    <string name="label_intruder_selfie">Spectra ഇൻട്രൂഡർ സെൽഫി</string>
+    <string name="label_widget_toggles">Spectra ക്വിക്ക് ടോഗിളുകൾ</string>
+    <string name="label_widget_status">Spectra സ്റ്റാറ്റസ് &amp; കാഷെ</string>
+    <string name="label_widget_soundscapes">Spectra സൗണ്ട്‌സ്കേപ്പുകൾ</string>
+    <string name="label_widget_battery">Spectra ബാറ്ററി റിംഗ്</string>
+    <string name="label_widget_launcher">Spectra ടൂൾ ലോഞ്ചർ</string>
+    <string name="widget_preview_freezer_count">4 ആപ്പുകൾ തിരഞ്ഞെടുത്തു</string>
+    <string name="widget_preview_stop_all">എല്ലാം നിർത്തുക</string>
+    <string name="widget_preview_brown_noise">ബ്രൗൺ നോയ്സ്</string>
+    <string name="widget_preview_pink">പിങ്ക്</string>
+    <string name="widget_preview_white">വൈറ്റ്</string>
+    <string name="widget_preview_brown_on">● ബ്രൗൺ</string>
+    <string name="widget_preview_flip_dnd">ഫ്ലിപ്പ് DND</string>
+    <string name="widget_preview_sound">ശബ്ദം</string>
+    <string name="widget_preview_torch">ടോർച്ച്</string>
+    <string name="widget_preview_freezer">ഫ്രീസർ</string>
+    <string name="widget_preview_tasks">ടാസ്കുകൾ</string>
+    <string name="widget_preview_battery">31.0°C • പരിധി 80%</string>
+    <string name="widget_preview_status">31.0°C • Shizuku തയ്യാർ</string>
+    <string name="widget_preview_clean">വൃത്തിയാക്കുക</string>
+</resources>

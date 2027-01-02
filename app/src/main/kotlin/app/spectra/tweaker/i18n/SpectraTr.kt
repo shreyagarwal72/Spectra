@@ -41,12 +41,17 @@ private fun phrasebook(assetPath: String): PhrasebookLang =
 
 private val SupportedTags = mapOf(
     "ar" to "i18n/ar.tsv",
+    "bn" to "i18n/bn.tsv",
     "de" to "i18n/de.tsv",
     "es" to "i18n/es.tsv",
     "fr" to "i18n/fr.tsv",
     "ja" to "i18n/ja.tsv",
+    "ml" to "i18n/ml.tsv",
+    "ne" to "i18n/ne.tsv",
     "pt" to "i18n/pt-BR.tsv",
     "ru" to "i18n/ru.tsv",
+    "si" to "i18n/si.tsv",
+    "ta" to "i18n/ta.tsv",
     "tr" to "i18n/tr.tsv",
     "zh-CN" to "i18n/zh-CN.tsv",
     "zh-TW" to "i18n/zh-TW.tsv",

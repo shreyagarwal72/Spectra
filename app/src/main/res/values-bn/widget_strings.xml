@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc_toggles">টর্চ, উল্টে DND, সাউন্ডস্কেপ ও DNS টগল</string>
+    <string name="widget_desc_status">ব্যাটারি, তাপমাত্রা এবং এক-ট্যাপে ক্যাশে পরিষ্কার</string>
+    <string name="widget_desc_dns">এক ট্যাপে প্রাইভেট DNS পরিবর্তন করুন</string>
+    <string name="widget_desc_soundscapes">ফোকাস শব্দ চালান ও মোড পরিবর্তন করুন</string>
+    <string name="widget_desc_battery">তাপমাত্রা ও চার্জ সীমাসহ ব্যাটারি রিং</string>
+    <string name="widget_desc_freezer">নির্বাচিত অ্যাপ ফোর্স-স্টপ করুন এবং আবার চালু করুন</string>
+    <string name="widget_desc_launcher">আপনার প্রিয় Spectra টুলগুলোর শর্টকাট</string>
+</resources>
