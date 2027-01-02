@@ -1,0 +1,26 @@
+# Crowdin configuration for Spectra
+# https://developer.crowdin.com/configuration-file/
+project_id_env: CROWDIN_PROJECT_ID
+api_token_env: CROWDIN_PERSONAL_TOKEN
+base_path: .
+base_url: 'https://api.crowdin.com'
+preserve_hierarchy: 1
+
+files:
+  - source: /app/src/main/res/values/strings.xml
+    ignore:
+      - /app/src/main/res/values-v*/
+      - /app/src/main/res/values-night*/
+    translation: /app/src/main/res/values-%android_code%/strings.xml
+
+  - source: /app/src/main/res/values/label_strings.xml
+    ignore:
+      - /app/src/main/res/values-v*/
+      - /app/src/main/res/values-night*/
+    translation: /app/src/main/res/values-%android_code%/label_strings.xml
+
+  - source: /app/src/main/res/values/widget_strings.xml
+    ignore:
+      - /app/src/main/res/values-v*/
+      - /app/src/main/res/values-night*/
+    translation: /app/src/main/res/values-%android_code%/widget_strings.xml
